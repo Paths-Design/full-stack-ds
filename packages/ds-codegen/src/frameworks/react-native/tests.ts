@@ -242,7 +242,9 @@ function activationHandlerProp(ir: ComponentIR): string {
 function buttonTest(ir: ComponentIR): string {
   const proof = variantBackgroundProof(ir);
   const imports = renderImports(ir);
-  const expectedRole = ir.dom?.bindings["aria-pressed"] ? "togglebutton" : "button";
+  const pressed = ir.dom?.bindings["aria-pressed"];
+  const pressedHasDefault = pressed?.kind === "prop" && ir.styledProps.some(prop => prop.name === pressed.prop && prop.defaultExpr !== undefined);
+  const expectedRole = pressed && (pressed.kind !== "prop" || pressedHasDefault) ? "togglebutton" : "button";
   const handlerProp = activationHandlerProp(ir);
   if (proof) {
     imports.splice(
@@ -280,7 +282,7 @@ function pressedAccessibilityStateTestBody(ir: ComponentIR): string[] {
     ...rendererHelper(`<${ir.name} ${propName}={true} testID="subject">Save</${ir.name}>`),
     `${INDENT}${INDENT}const subject = renderer!.root.findAllByProps({ testID: "subject" }).at(-1)!;`,
     `${INDENT}${INDENT}expect(subject.props.accessibilityRole).toBe("togglebutton");`,
-    `${INDENT}${INDENT}expect(subject.props.accessibilityState).toMatchObject({ selected: true });`,
+    `${INDENT}${INDENT}expect(subject.props.accessibilityState).toMatchObject({ checked: true });`,
     `${INDENT}});`,
   ];
 }

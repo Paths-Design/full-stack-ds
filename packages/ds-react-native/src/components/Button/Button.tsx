@@ -66,8 +66,8 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? ariaLabel}
       onPress={() => onClick?.()}
       accessibilityLabelledBy={accessibilityLabelledBy}
-      accessibilityRole="togglebutton"
-      accessibilityState={{ disabled: disabled, expanded: String(ariaExpanded) === "true", selected: String(ariaPressed) === "true", busy: String(loading) === "true" }}
+      accessibilityRole={((ariaPressed) == null ? "button" : "togglebutton")}
+      accessibilityState={{ disabled: disabled, ...((ariaExpanded) == null ? {} : { expanded: String(ariaExpanded) === "true" }), ...((ariaPressed) == null ? {} : { checked: String(ariaPressed) === "true" }), busy: String(loading) === "true" }}
     >
       {loading ? (
       <Spinner

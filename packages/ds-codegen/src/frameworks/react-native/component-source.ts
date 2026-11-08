@@ -502,7 +502,6 @@ function emitImports(ir: ComponentIR, component: string): string {
   if (isCheckboxControl(ir)) rnValueImports.add("View");
   if (isCheckboxControl(ir)) rnValueImports.add("Pressable");
   if (rootPressableAcceptsOnPress(ir)) rnTypeImports.add("GestureResponderEvent");
-  if (treeHasBindingName(ir.dom, "role")) rnTypeImports.add("AccessibilityRole");
   const surfaceLowering = rnSurfaceLowering(ir);
   if (surfaceLowering?.mode === "modal") {
     rnValueImports.add("Modal");
@@ -2143,7 +2142,7 @@ function emitNodeProps(
     }
     if (name === "role") {
       props.push(
-        `${pad}accessibilityRole={((${expr} === "presentation" ? "none" : ${expr}) as AccessibilityRole)}`,
+        `${pad}accessibilityRole={${rnRoleBindingExpr(binding, ir, component, node.bindings["aria-pressed"])}}`,
       );
       continue;
     }
@@ -2161,11 +2160,11 @@ function emitNodeProps(
       continue;
     }
     if (name === "aria-expanded") {
-      accessibilityState.push(`expanded: ${rnBooleanishExpr(expr)}`);
+      accessibilityState.push(rnOptionalBooleanState("expanded", expr));
       continue;
     }
     if (name === "aria-pressed") {
-      accessibilityState.push(`selected: ${rnBooleanishExpr(expr)}`);
+      accessibilityState.push(rnOptionalBooleanState("checked", expr));
       continue;
     }
     if (name === "aria-current") {
@@ -2271,12 +2270,12 @@ function emitNodeProps(
   }
   if (!node.bindings.role) {
     const role = node.attrs.role ?? roleFromNode(node);
-    const accessibilityRole = rnAccessibilityRole(
-      role,
-      component,
-      node.bindings["aria-pressed"] !== undefined,
-    );
-    if (accessibilityRole) props.push(`${pad}accessibilityRole=${JSON.stringify(accessibilityRole)}`);
+    const accessibilityRole = rnAccessibilityRole(role, component);
+    if (accessibilityRole) {
+      const pressed = node.bindings["aria-pressed"];
+      if (accessibilityRole === "button" && pressed) props.push(`${pad}accessibilityRole={${rnRoleBindingExpr({ kind: "literal", value: role! }, ir, component, pressed)}}`);
+      else props.push(`${pad}accessibilityRole=${JSON.stringify(accessibilityRole)}`);
+    }
   }
   const selection = selectionLowering(ir);
   // The selecting node is the accessible element for its item, so the item's
@@ -2352,10 +2351,11 @@ function rnBooleanishExpr(expr: string): string {
   return `String(${expr}) === "true"`;
 }
 
-function treeHasBindingName(node: DomNodeIR | undefined, name: string): boolean {
-  if (!node) return false;
-  if (node.bindings[name]) return true;
-  return node.children.some((child) => treeHasBindingName(child, name));
+// Source fact: ARIA Booleanish bindings distinguish absence from explicit false.
+// Applies by: optional state binding, independent of component and prop names.
+// Removable when: native accessibility uses the same nullable value vocabulary.
+function rnOptionalBooleanState(key: string, expr: string): string {
+  return `...((${expr}) == null ? {} : { ${key}: ${rnBooleanishExpr(expr)} })`;
 }
 
 function citationMetadataUsesProp(node: DomNodeIR | undefined, prop: string): boolean {
@@ -2451,25 +2451,15 @@ function roleFromNode(node: DomNodeIR): string | undefined {
   return undefined;
 }
 
-function rnAccessibilityRole(
-  role: string | undefined,
-  component: string,
-  hasPressedState = false,
-): string | undefined {
+const RN_ROLE_NAMES: Readonly<Record<string, string>> = {
+  presentation: "none", switch: "switch", button: "button", checkbox: "checkbox",
+  radio: "radio", radiogroup: "radiogroup", progressbar: "progressbar", img: "image",
+  image: "image", link: "link", tab: "tab", menu: "menu", menuitem: "menuitem", alert: "alert",
+};
+
+function rnAccessibilityRole(role: string | undefined, component: string): string | undefined {
   if (!role) return component === "RNText" ? "text" : undefined;
-  if (role === "presentation") return "none";
-  if (role === "switch") return "switch";
-  if (role === "button" && hasPressedState) return "togglebutton";
-  if (role === "button") return "button";
-  if (role === "checkbox") return "checkbox";
-  if (role === "radio" || role === "radiogroup") return role;
-  if (role === "progressbar") return "progressbar";
-  if (role === "img") return "image";
-  if (role === "link") return "link";
-  if (role === "tab") return "tab";
-  if (role === "menu") return "menu";
-  if (role === "menuitem") return "menuitem";
-  if (role === "alert") return "alert";
+  if (Object.prototype.hasOwnProperty.call(RN_ROLE_NAMES, role)) return RN_ROLE_NAMES[role];
   // A pressable that opens a list of choices (Select's trigger). A combobox
   // TextInput keeps its native text-field semantics instead: the platform
   // role would describe a picker, not the editable field it is.
@@ -2481,6 +2471,25 @@ function rnAccessibilityRole(
   // accessibility state carries its aria-selected.
   if (role === "option" && component === "Pressable") return "button";
   return undefined;
+}
+
+// Source fact: semantic role bindings and the native host capability.
+// Applies by: binding kind and role vocabulary; static and bound roles share a map.
+// Removable when: React Native accepts the contract's web role vocabulary directly.
+function rnRoleBindingExpr(binding: BindingExpression, ir: ComponentIR, component: string, pressed?: BindingExpression): string {
+  const literal = (role: string): string => {
+    const native = rnAccessibilityRole(role, component);
+    if (native === "button" && pressed) return `((${bindingExpr(pressed, ir)}) == null ? "button" : "togglebutton")`;
+    return native ? JSON.stringify(native) : "undefined";
+  };
+  if (binding.kind === "literal") return literal(binding.value);
+  if (binding.kind === "conditional") return `(${bindingExpr(binding.condition, ir)} ? ${rnRoleBindingExpr(binding.whenTrue, ir, component, pressed)} : ${rnRoleBindingExpr(binding.whenFalse, ir, component, pressed)})`;
+  // Dynamic role props are checked against the same finite native vocabulary,
+  // rather than asserting an arbitrary web string is an AccessibilityRole.
+  const roles = [...Object.keys(RN_ROLE_NAMES), "combobox", "gridcell", "option"];
+  const branches = roles.filter(role => rnAccessibilityRole(role, component) !== undefined)
+    .map(role => `role === ${JSON.stringify(role)} ? ${literal(role)} : `).join("");
+  return `((role: unknown) => ${branches}undefined)(${bindingExpr(binding, ir)})`;
 }
 
 function rootPressableAcceptsOnPress(ir: ComponentIR): boolean {

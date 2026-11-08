@@ -1,5 +1,5 @@
 // @generated:start imports
-import type { AccessibilityRole, StyleProp, TextStyle } from "react-native";
+import type { StyleProp, TextStyle } from "react-native";
 import { View } from "react-native";
 import { type ReactNode, useMemo } from "react";
 import { NativeGlyph } from "../../primitives/glyph";
@@ -43,7 +43,7 @@ export function Icon({
     <View
       testID={testID}
       style={[styles.root, variantStyleForSize, style]}
-      accessibilityRole={(((decorative ? "presentation" : "img") === "presentation" ? "none" : (decorative ? "presentation" : "img")) as AccessibilityRole)}
+      accessibilityRole={(decorative ? "none" : "image")}
       accessible={!(String((decorative ? "true" : "false")) === "true")}
       accessibilityLabel={accessibilityLabel ?? ariaLabel}
       accessibilityLabelledBy={accessibilityLabelledBy}

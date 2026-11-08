@@ -119,7 +119,7 @@ export function Command({
               placeholder={placeholder}
               value={String(search ?? "")}
               onChangeText={(next: string) => setSearchValue(next)}
-              accessibilityState={{ expanded: String(open) === "true" }}
+              accessibilityState={{ ...((open) == null ? {} : { expanded: String(open) === "true" }) }}
             />
           </View>
           <View

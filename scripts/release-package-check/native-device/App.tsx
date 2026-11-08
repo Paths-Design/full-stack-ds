@@ -9,7 +9,8 @@ const theme = { tokens: { "semantic.color.action.background.primary.default": "#
 export default function App() {
   const [count, setCount] = useState(0);
   const [disabled, setDisabled] = useState(false);
-  const [selected, setSelected] = useState(false);
+  const [selected, setSelected] = useState<boolean | undefined>(undefined);
+  const selection = selected === undefined ? "omitted" : selected ? "on" : "off";
   return (
     <FsdsThemeProvider value={theme}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -27,8 +28,8 @@ export default function App() {
           </Pressable>
           <Text style={styles.body}>Action: {disabled ? "disabled" : "enabled"}</Text>
           <Button variant="secondary" size="large" ariaLabel="Toggle selection" ariaPressed={selected}
-            testID="toggle-selection" onClick={() => setSelected(value => !value)}>
-            {selected ? "Selection: on" : "Selection: off"}
+            testID="toggle-selection" onClick={() => setSelected(value => value === undefined ? false : value === false ? true : undefined)}>
+            Selection: {selection}
           </Button>
           <Text style={styles.note}>Primary action theme: #123456</Text>
           <Text selectable style={styles.identity}>Source: __FSDS_SOURCE_REVISION__</Text>

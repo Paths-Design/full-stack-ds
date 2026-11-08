@@ -1,5 +1,5 @@
 // @generated:start imports
-import type { AccessibilityRole, StyleProp, ViewStyle } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
 import { View } from "react-native";
 import { type ReactNode, useMemo } from "react";
 import { MotionPart, MotionPartScope } from "../../primitives/motion-parts";
@@ -53,7 +53,7 @@ export function Skeleton({
     <View
       testID={testID}
       style={[styles.root, variantStyleForVariant, variantStyleForAnimate, style]}
-      accessibilityRole={(((decorative ? "presentation" : "status") === "presentation" ? "none" : (decorative ? "presentation" : "status")) as AccessibilityRole)}
+      accessibilityRole={(decorative ? "none" : undefined)}
       accessible={!(String((decorative ? "true" : "false")) === "true")}
       accessibilityLabel={accessibilityLabel ?? ariaLabel}
       accessibilityLabelledBy={accessibilityLabelledBy}

@@ -72,7 +72,7 @@ export function ShowMore({
         style={styles.trigger}
         onPress={() => setExpandedValue(!expanded)}
         accessibilityRole="button"
-        accessibilityState={{ expanded: String(expanded) === "true" }}
+        accessibilityState={{ ...((expanded) == null ? {} : { expanded: String(expanded) === "true" }) }}
       >
         <RNText style={styles.rootText}>{(expanded ? showLessLabel : showMoreLabel)}</RNText>
       </Pressable>
