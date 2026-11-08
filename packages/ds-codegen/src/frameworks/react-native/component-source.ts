@@ -2477,9 +2477,9 @@ function rnAccessibilityRole(role: string | undefined, component: string): strin
 // Applies by: binding kind and role vocabulary; static and bound roles share a map.
 // Removable when: React Native accepts the contract's web role vocabulary directly.
 function rnRoleBindingExpr(binding: BindingExpression, ir: ComponentIR, component: string, pressed?: BindingExpression): string {
-  const literal = (role: string): string => {
+  const literal = (role: string, pressedValue = pressed ? bindingExpr(pressed, ir) : undefined): string => {
     const native = rnAccessibilityRole(role, component);
-    if (native === "button" && pressed) return `((${bindingExpr(pressed, ir)}) == null ? "button" : "togglebutton")`;
+    if (native === "button" && pressedValue !== undefined) return `((${pressedValue}) == null ? "button" : "togglebutton")`;
     return native ? JSON.stringify(native) : "undefined";
   };
   if (binding.kind === "literal") return literal(binding.value);
@@ -2488,8 +2488,12 @@ function rnRoleBindingExpr(binding: BindingExpression, ir: ComponentIR, componen
   // rather than asserting an arbitrary web string is an AccessibilityRole.
   const roles = [...Object.keys(RN_ROLE_NAMES), "combobox", "gridcell", "option"];
   const branches = roles.filter(role => rnAccessibilityRole(role, component) !== undefined)
-    .map(role => `role === ${JSON.stringify(role)} ? ${literal(role)} : `).join("");
-  return `((role: unknown) => ${branches}undefined)(${bindingExpr(binding, ir)})`;
+    .map(role => `role === ${JSON.stringify(role)} ? ${literal(role, pressed ? "pressedValue" : undefined)} : `).join("");
+  // Evaluate authored expressions outside the wrapper so its local names cannot
+  // capture a consumer prop with the same identifier.
+  const parameters = pressed ? "role: unknown, pressedValue: unknown" : "role: unknown";
+  const argumentValues = bindingExpr(binding, ir) + (pressed ? `, ${bindingExpr(pressed, ir)}` : "");
+  return `((${parameters}) => ${branches}undefined)(${argumentValues})`;
 }
 
 function rootPressableAcceptsOnPress(ir: ComponentIR): boolean {

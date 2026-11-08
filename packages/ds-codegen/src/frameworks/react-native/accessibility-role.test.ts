@@ -67,6 +67,20 @@ describe("React Native bound role and optional state semantics", () => {
     }
   });
 
+  it.each(["role", "pressedValue", "nativeRole"])("does not capture a pressed binding named %s in the dynamic role wrapper", pressedProp => {
+    const authored = JSON.parse(JSON.stringify(contract("Button")).replaceAll("ariaPressed", pressedProp)) as ComponentContract;
+    authored.props!.designed!.members!.push({ name: "semanticRole", propType: { kind: "string" } });
+    rootNode(authored).bindings!.role = "prop:semanticRole";
+    const generated = generateReactNativeComponentSource(buildComponentIR(authored)).componentFile;
+    for (const value of [undefined, false, true]) {
+      const values = { semanticRole: "button", [pressedProp]: value, ariaExpanded: undefined, disabled: false, loading: false };
+      expect(hostProp(generated, "accessibilityRole", values)).toBe(value === undefined ? "button" : "togglebutton");
+      const state = hostProp(generated, "accessibilityState", values) as Record<string, unknown>;
+      expect(Object.hasOwn(state, "checked")).toBe(value !== undefined);
+      if (value !== undefined) expect(state.checked).toBe(value);
+    }
+  });
+
   it("keeps a renamed action plain when optional toggle and disclosure values are omitted", () => {
     const renamed = JSON.stringify(contract("Button")).replaceAll("Button", "ActionProbe").replaceAll("ariaPressed", "engaged").replaceAll("ariaExpanded", "revealed");
     const generated = generateReactNativeComponentSource(buildComponentIR(JSON.parse(renamed) as ComponentContract)).componentFile;
