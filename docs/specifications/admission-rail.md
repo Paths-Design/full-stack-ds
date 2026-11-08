@@ -5,7 +5,7 @@ status: implemented
 title: Generated artifact admission rail
 owner: "@darianrosebrook"
 updated: 2026-10-20
-verified_at_commit: 0d647e9ee
+verified_at_commit: 72dfa54d0
 governs:
   - packages/ds-codegen/src/validation/types.ts
   - packages/ds-codegen/src/validation/admission-descriptor.ts
