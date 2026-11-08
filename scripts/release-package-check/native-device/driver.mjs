@@ -144,6 +144,11 @@ export function peerFiles(host) {
 export function assertPackedSource(selected, rebuilt) {
   assert.deepEqual(selected, rebuilt, "Selected tarball differs from a fresh pack of checked source");
 }
+export function hostFiles(host) {
+  // IDE metadata and compiler outputs do not feed the command-line build.
+  // Actual Gradle scripts, wrapper properties, Metro config and app sources do.
+  return files(host, new Set(["node_modules", ".git", ".gradle", ".kotlin", ".cxx", ".local", ".idea", "build", "Pods"]));
+}
 export function unpack(config, run, archive, target) {
   const listing = run("archive-list", "tar", ["-tzf", archive], config.repo).trimEnd().split("\n"), details = run("archive-types", "tar", ["-tvzf", archive], config.repo).trimEnd().split("\n");
   assert.equal(listing.length, details.length);
@@ -170,8 +175,7 @@ function inputs(config, run) {
     driver: hashFile(self), fixture: hashFile(config.app),
     node: { executable: process.execPath, version: process.version, sha256: hashFile(process.execPath) },
     java: { root: config.java, release: hashFile(join(config.java, "release")) }, sdk: config.sdk,
-    // Gradle/Kotlin generated state is not an authored host input.
-    host: files(config.host, new Set(["node_modules", ".git", ".gradle", ".kotlin", ".cxx", ".local", "build", "Pods"])),
+    host: hostFiles(config.host),
     packedSource, installed: installed(config, rows), peers: peerFiles(config.host),
   };
 }

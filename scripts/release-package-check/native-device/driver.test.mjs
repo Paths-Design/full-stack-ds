@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { androidTools, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, inspectMap, peerFiles, unpack } from "./driver.mjs";
+import { androidTools, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, hostFiles, inspectMap, peerFiles, unpack } from "./driver.mjs";
 
 test("command success requires uninterrupted zero exit", () => {
   assert.doesNotThrow(() => assertSuccess({ status: 0, signal: null, error: undefined }, "good"));
@@ -74,6 +74,21 @@ test("runtime peer inventories detect same-version changes and preserve authored
     mkdirSync(join(root, "node_modules/react-native/ReactAndroid/build"), { recursive: true });
     writeFileSync(join(root, "node_modules/react-native/ReactAndroid/build/generated"), "generated");
     assert.ok(!Object.hasOwn(peerFiles(root)["react-native"], "ReactAndroid/build/generated"));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+test("IDE metadata is excluded while actual Gradle build inputs remain bound", () => {
+  const root = mkdtempSync(join(tmpdir(), "fsds-native-host-"));
+  try {
+    mkdirSync(join(root, "android/.idea"), { recursive: true });
+    const build = join(root, "android/build.gradle"), metadata = join(root, "android/.idea/gradle.xml");
+    writeFileSync(build, "original build input");
+    writeFileSync(metadata, "IDE metadata");
+    const before = hostFiles(root), record = { inputs: before, identity: digest(before) };
+    assert.deepEqual(before, { "android/build.gradle": digest("original build input") });
+    writeFileSync(metadata, "changed IDE metadata");
+    assert.doesNotThrow(() => assertBound(record, hostFiles(root)));
+    writeFileSync(build, "changed build input");
+    assert.throws(() => assertBound(record, hostFiles(root)), /Inputs changed/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 test("only requested API36 ARM64 emulator is admitted", () => {
