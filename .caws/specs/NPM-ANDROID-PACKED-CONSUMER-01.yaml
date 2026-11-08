@@ -9,6 +9,7 @@ created_by_session: '01a1657d-8f2b-7202-8d26-b1d0cec2342d'
 blast_radius:
   modules:
     - 'Pinned Android application consuming packed React Native and iconography releases'
+    - 'Generic React Native role and optional accessibility state lowering'
   data_migration: false
 operational_rollback_slo: 5m
 scope:
@@ -24,6 +25,7 @@ scope:
 invariants:
   - 'FSDS runtime imports resolve from real installed tarballs without workspace source aliases or test mocks'
   - 'Build and interaction evidence identify source payload and APK while retaining native and whole-release proof boundaries'
+  - 'Native role conversion applies equally to static and bound semantic facts without component-name dispatch'
 acceptance:
   - id: A1
     given: 'a clean checked candidate and pinned native host'
@@ -37,6 +39,16 @@ acceptance:
     given: 'retained source payload build and device evidence'
     when: 'candidate identity or command results are invalid and the harness checks run'
     then: 'invalid evidence is refused and required package regression checks pass with explicit native OS assistive technology and whole-release limits'
+  - id: A4
+    given: 'contract-derived roles and optional pressed or expanded accessibility bindings'
+    when: >-
+      renamed producer fixtures execute omitted false and true values and the
+      rebuilt packed Icon and Button render on Android
+    then: >-
+      informative image roles use the native image vocabulary without a launch crash
+      plain buttons keep button semantics and authored pressed values use checked
+      state with remaining native state-removal and assistive-technology limits
+      explicit
 observability:
   - 'Retain exact tarballs inventories native dependency locks build logs APK hashes emulator properties and visible interaction screenshots outside the disposable host'
 rollback:
