@@ -15,7 +15,8 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const self = fileURLToPath(import.meta.url);
-const pins = { react: "19.2.6", "react-native": "0.85.3", "react-native-svg": "15.15.5" };
+// Match the official RN template and its bundled renderer version.
+const pins = { react: "19.2.3", "react-native": "0.85.3", "react-native-svg": "15.15.5" };
 const packageNames = ["react-native", "iconography"];
 const sourcePaths = ["packages/ds-react-native", "packages/ds-iconography", "LICENSE", "THIRD_PARTY_NOTICES"];
 const slash = value => value.replaceAll("\\", "/");
