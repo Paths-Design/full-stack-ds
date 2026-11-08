@@ -191,6 +191,11 @@ function prepare(config, run) {
   const manifest = json(manifestFile);
   manifest.packageManager = "pnpm@10.14.0";
   Object.assign(manifest.dependencies, pins, Object.fromEntries(rows.map(row => [row.name, "file:" + row.archive])));
+  // Before registry publication, transitive FSDS dependencies must select the
+  // same validated archives as the direct dependencies. Metro remains unaliased.
+  manifest.pnpm = { ...manifest.pnpm, overrides: { ...manifest.pnpm?.overrides,
+    ...Object.fromEntries(rows.map(row => [row.name, "file:" + row.archive])),
+  } };
   Object.assign(manifest.devDependencies, { "@react-native/babel-preset": "0.85.3", "@react-native/metro-config": "0.85.3" });
   save(manifestFile, manifest);
   let app = readFileSync(config.app, "utf8");
