@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { crumbsData, crumbsReact, crumbsVue, crumbsSvelteState, crumbsSvelteTemplate, crumbsAngularFields, crumbsAngularTemplate, crumbsLit, verifyBreadcrumbs } from "./breadcrumbs.mjs";
 import { citationData, citationReact, citationVue, citationSvelteState, citationSvelteTemplate, citationAngularTemplate, citationAngularFields, citationLit, verifyBlockquote } from "./blockquote.mjs";
+import { navListData, navListReact, navListVue, navListSvelteState, navListSvelteTemplate, navListAngularFields, navListAngularTemplate, navListLit, verifyNavList } from "./navlist.mjs";
 
 const WEB = ["react", "vue", "svelte", "angular", "lit"];
 const MARKDOWN_HEADING = "دليل 日本語";
@@ -38,6 +39,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { Blockquote, Markdown } from "@full-stack-ds/react";
 import { Breadcrumbs, BreadcrumbsItem } from "@full-stack-ds/react";
+import { NavList, type NavListOrientation } from "@full-stack-ds/react";
 import { Button, Icon, Links, Postcard, type PostcardStats, type LinkActivationEvent, useFsdsMessages, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@full-stack-ds/react";
 import { FsdsMessagesProvider } from "@full-stack-ds/react/primitives";
 ${markdownData}
@@ -46,6 +48,8 @@ ${citationData}
 ${citationReact}
 ${crumbsData}
 ${crumbsReact}
+${navListData}
+${navListReact}
 function PostcardConsumer() {
   const [author, setAuthor] = React.useState(postcardAuthor);
   const [stats, setStats] = React.useState(initialPostcardStats);
@@ -82,6 +86,7 @@ function App() {
   return React.createElement("main", null,
     React.createElement(CitationConsumer),
     React.createElement(CrumbsConsumer),
+    React.createElement(NavListConsumer),
     React.createElement(PostcardConsumer),
     React.createElement("section", { id: "markdown-consumer", lang: "ar", dir: "rtl", style: { width: "240px" } },
       React.createElement("button", { id: "before-markdown" }, "Before Markdown"),
@@ -126,6 +131,7 @@ const vue = `${imports("vue")}
 import { createApp, h, ref } from "vue";
 import { Blockquote, Markdown } from "@full-stack-ds/vue";
 import { Breadcrumbs, BreadcrumbsItem } from "@full-stack-ds/vue";
+import { NavList, type NavListOrientation } from "@full-stack-ds/vue";
 import { Button, Icon, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@full-stack-ds/vue";
 import { provideFsdsMessages } from "@full-stack-ds/vue";
 ${markdownData}
@@ -134,6 +140,8 @@ ${citationData}
 ${citationVue}
 ${crumbsData}
 ${crumbsVue}
+${navListData}
+${navListVue}
 const PostcardConsumer = { setup() {
   const author = ref(postcardAuthor);
   const stats = ref(initialPostcardStats);
@@ -171,6 +179,7 @@ createApp({ setup() {
   return () => h("main", null, [
     h(CitationConsumer),
     h(CrumbsConsumer),
+    h(NavListConsumer),
     h(PostcardConsumer),
     h("section", { id: "markdown-consumer", lang: "ar", dir: "rtl", style: "width:240px" }, [
       h("button", { id: "before-markdown" }, "Before Markdown"),
@@ -219,6 +228,7 @@ createApp({ setup() {
 const svelteApp = `<script lang="ts">
   import { Blockquote, Markdown } from "@full-stack-ds/svelte";
   import { Breadcrumbs, BreadcrumbsItem } from "@full-stack-ds/svelte";
+  import { NavList, type NavListOrientation } from "@full-stack-ds/svelte";
   import { Button, Icon, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@full-stack-ds/svelte";
   import { setFsdsMessages } from "@full-stack-ds/svelte/primitives";
   ${markdownData}
@@ -227,6 +237,8 @@ const svelteApp = `<script lang="ts">
   ${citationSvelteState}
   ${crumbsData}
   ${crumbsSvelteState}
+  ${navListData}
+  ${navListSvelteState}
   let postcardCurrentAuthor = $state(postcardAuthor);
   let postcardStats = $state(initialPostcardStats);
   let postcardCatalog = $state({});
@@ -251,6 +263,7 @@ const svelteApp = `<script lang="ts">
 <main>
   ${citationSvelteTemplate}
   ${crumbsSvelteTemplate}
+  ${navListSvelteTemplate}
   <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
     <button id="before-markdown">Before Markdown</button>
     <Markdown content={markdownSource} />
@@ -310,17 +323,20 @@ import { Component, enableProdMode, provideZonelessChangeDetection, signal } fro
 import { bootstrapApplication } from "@angular/platform-browser";
 import { BlockquoteComponent, MarkdownComponent } from "@full-stack-ds/angular";
 import { BreadcrumbsComponent, BreadcrumbsItemComponent } from "@full-stack-ds/angular";
+import { NavListComponent, type NavListOrientation } from "@full-stack-ds/angular";
 import { ButtonComponent, IconComponent, LinksComponent, PostcardComponent, type PostcardStats, type LinkActivationEvent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent } from "@full-stack-ds/angular";
 import { provideFsdsMessages, type FsdsMessageCatalog } from "@full-stack-ds/angular";
 ${markdownData}
 ${postcardData}
 ${citationData}
 ${crumbsData}
+${navListData}
 const postcardCatalog = signal<FsdsMessageCatalog>({});
-@Component({ selector: "packed-consumer", standalone: true, imports: [BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
+@Component({ selector: "packed-consumer", standalone: true, imports: [NavListComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
   <main>
     ${citationAngularTemplate}
     ${crumbsAngularTemplate}
+    ${navListAngularTemplate}
     <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
       <button id="before-markdown">Before Markdown</button>
       <fsds-markdown [content]="markdownSource" />
@@ -378,6 +394,7 @@ class PackedConsumer {
   readonly markdownSource = markdownSource;
   ${citationAngularFields}
   ${crumbsAngularFields}
+  ${navListAngularFields}
   readonly postcardAuthor = signal(postcardAuthor);
   readonly postcardStats = signal<PostcardStats>(initialPostcardStats);
   readonly postcardDirection = signal("ltr");
@@ -412,6 +429,7 @@ bootstrapApplication(PackedConsumer, { providers: [provideZonelessChangeDetectio
 const lit = `${imports("lit")}
 import { BlockquoteElement, MarkdownElement } from "@full-stack-ds/lit";
 import { BreadcrumbsElement, BreadcrumbsItemElement } from "@full-stack-ds/lit";
+import { NavListElement, type NavListOrientation } from "@full-stack-ds/lit";
 import { ButtonElement, IconElement, LinksElement, PostcardElement, type PostcardStats, type LinkActivationEvent, StackElement as RootStack, TableElement, tableCaption, tableHead, tableBody, tableFooter, tableRow, tableHeaderCell, tableCell } from "@full-stack-ds/lit";
 import { StackElement, setFsdsMessages } from "@full-stack-ds/lit/primitives";
 ${markdownData}
@@ -420,6 +438,8 @@ ${citationData}
 ${citationLit}
 ${crumbsData}
 ${crumbsLit}
+${navListData}
+${navListLit}
 const markdownConsumer = document.createElement("section");
 Object.assign(markdownConsumer, { id: "markdown-consumer", lang: "ar", dir: "rtl" });
 markdownConsumer.style.width = "240px";
@@ -1200,12 +1220,13 @@ export async function verifyBrowsers({ repo, consumer, evidence }) {
         await verifyPostcard({ page, framework, evidence, expect, observation });
         await verifyBlockquote({ page, framework, evidence, expect, observation });
         await verifyBreadcrumbs({ page, framework, evidence, expect, observation });
+        await verifyNavList({ page, framework, evidence, expect, observation });
         await verifyMarkdown({ page, framework, evidence, expect, observation });
         await page.screenshot({ path: join(evidence, `packed-${framework}.png`), fullPage: true });
         assert.deepEqual(failures, [], framework + ": browser failures");
         observation.passed = true;
         observations.push(observation);
-        console.log(`Installed ${framework}: Button, Icon, Links activation/focus/navigation, Table metadata, Postcard engagement/messages/narrow RTL, Blockquote metadata, Breadcrumbs navigation, Markdown inert-protocol/local-fragment/RTL facts, tokens and styles verified`);
+        console.log(`Installed ${framework}: Button, Icon, Links activation/focus/navigation, Table metadata, Postcard engagement/messages/narrow RTL, Blockquote metadata, Breadcrumbs navigation, NavList orientation/RTL updates, Markdown inert-protocol/local-fragment/RTL facts, tokens and styles verified`);
       } catch (error) { observation.error = error.stack ?? String(error); throw error; }
       finally { observation.failures = failures; writeFileSync(join(evidence, `browser-${framework}.json`), JSON.stringify(observation, null, 2)); await page.close(); }
     }

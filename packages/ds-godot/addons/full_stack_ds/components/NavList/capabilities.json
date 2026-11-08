@@ -189,6 +189,8 @@
     "list.list-style: platform web only",
     "list.margin: platform web only",
     "list.padding: platform web only",
+    "--vertical __list.flex-direction: platform web,ios,android only",
+    "--horizontal __list.flex-direction: platform web,ios,android only",
     "item: selector targets part item with no generated host",
     ".nav-list__item:hover: selector targets part item with no generated host",
     ".nav-list__item:focus-visible: selector targets part item with no generated host",

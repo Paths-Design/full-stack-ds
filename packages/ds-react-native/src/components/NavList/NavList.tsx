@@ -25,6 +25,7 @@ export interface NavListProps {
 
 // @generated:start component
 export function NavList({
+  orientation = "vertical",
   ariaLabel,
   children,
   style,
@@ -42,7 +43,7 @@ export function NavList({
       accessibilityLabelledBy={accessibilityLabelledBy}
     >
       <View
-        style={styles.list}
+        style={[styles.list, orientation === "vertical" ? styles.partVariant_4_list : undefined, orientation === "horizontal" ? styles.partVariant_5_list : undefined]}
       >
         {renderTextChildren(children)}
       </View>

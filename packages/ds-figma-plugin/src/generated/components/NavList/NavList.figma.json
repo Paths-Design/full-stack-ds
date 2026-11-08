@@ -410,6 +410,18 @@
         }
       },
       {
+        "selector": ".nav-list--vertical .nav-list__list",
+        "declarations": {
+          "flex-direction": "column"
+        }
+      },
+      {
+        "selector": ".nav-list--horizontal .nav-list__list",
+        "declarations": {
+          "flex-direction": "row"
+        }
+      },
+      {
         "selector": ".nav-list__item",
         "declarations": {
           "display": "block",

@@ -107,6 +107,14 @@ export class NavListElement extends LitElement {
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
     }
 
+    .nav-list--vertical .nav-list__list {
+      flex-direction: column;
+    }
+
+    .nav-list--horizontal .nav-list__list {
+      flex-direction: row;
+    }
+
     .nav-list__item {
       display: block;
       color: var(--fsds-nav-list-design-item-foreground-color, var(--fsds-nav-list-color-foreground-default, var(--_fsds-nav-list-color-foreground-default, #474647)));
@@ -262,6 +270,14 @@ export class NavListListElement extends LitElement {
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
     }
 
+    .nav-list--vertical .nav-list__list {
+      flex-direction: column;
+    }
+
+    .nav-list--horizontal .nav-list__list {
+      flex-direction: row;
+    }
+
     .nav-list__item {
       display: block;
       color: var(--fsds-nav-list-design-item-foreground-color, var(--fsds-nav-list-color-foreground-default, var(--_fsds-nav-list-color-foreground-default, #474647)));
@@ -394,6 +410,14 @@ export class NavListItemElement extends LitElement {
       list-style: none;
       margin: 0;
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
+    }
+
+    .nav-list--vertical .nav-list__list {
+      flex-direction: column;
+    }
+
+    .nav-list--horizontal .nav-list__list {
+      flex-direction: row;
     }
 
     .nav-list__item {

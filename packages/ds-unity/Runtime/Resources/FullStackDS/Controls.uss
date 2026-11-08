@@ -6535,6 +6535,14 @@
     padding: 0;
 }
 
+.nav-list--vertical .nav-list__list {
+    flex-direction: column;
+}
+
+.nav-list--horizontal .nav-list__list {
+    flex-direction: row;
+}
+
 .nav-list__item {
     display: flex;
     flex-direction: column;
