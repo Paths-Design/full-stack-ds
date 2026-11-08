@@ -222,7 +222,7 @@ function prepare(config, run) {
   for (const row of rows) {
     // A manifest SHA identifies an archive but cannot establish its source.
     // Rebuild through the package's real prepack and compare every shipped byte.
-    run("source-pack", "corepack", ["pnpm", "pack", "--pack-destination", repacked], join(config.repo, "packages/ds-" + row.short));
+    run("source-pack", "pnpm", ["pack", "--pack-destination", repacked], join(config.repo, "packages/ds-" + row.short));
     const rebuilt = unpack(config, run, join(repacked, `full-stack-ds-${row.short}-${row.version}.tgz`), join(config.evidence, "source-" + row.short));
     const selected = unpack(config, run, row.archive, join(config.evidence, "unpacked-" + row.short));
     assertPackedSource(selected, rebuilt);
