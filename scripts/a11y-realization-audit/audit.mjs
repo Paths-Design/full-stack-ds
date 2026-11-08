@@ -501,41 +501,50 @@ function nativeStateValues(source, stateKey, attribute) {
   };
   const propertyName = name => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text
     : ts.isComputedPropertyName(name) && ts.isStringLiteral(name.expression) ? name.expression.text : undefined;
-  const objectValues = expression => {
+  const objectValues = (expression, key) => {
     expression = unwrap(expression);
     if (!expression) return [UNKNOWN_NATIVE_STATE];
-    if (ts.isConditionalExpression(expression)) return [...objectValues(expression.whenTrue), ...objectValues(expression.whenFalse)];
+    if (ts.isConditionalExpression(expression)) return [...objectValues(expression.whenTrue, key), ...objectValues(expression.whenFalse, key)];
     if (!ts.isObjectLiteralExpression(expression)) return [UNKNOWN_NATIVE_STATE];
     let values = [MISSING_NATIVE_STATE];
     for (const property of expression.properties) {
       if (ts.isSpreadAssignment(property)) {
         const previous = values;
-        values = objectValues(property.expression).flatMap(value => value === MISSING_NATIVE_STATE ? previous : [value]);
+        values = objectValues(property.expression, key).flatMap(value => value === MISSING_NATIVE_STATE ? previous : [value]);
       } else {
         const name = propertyName(property.name);
-        if (name === stateKey) values = [ts.isPropertyAssignment(property) ? unwrap(property.initializer)
+        if (name === key) values = [ts.isPropertyAssignment(property) ? unwrap(property.initializer)
           : ts.isShorthandPropertyAssignment(property) ? property.name : UNKNOWN_NATIVE_STATE];
         else if (name === undefined) values = [UNKNOWN_NATIVE_STATE];
       }
     }
     return values;
   };
-  const values = [];
+  const carriers = [];
+  const merge = (previous, overrides) => overrides.flatMap(value => value === MISSING_NATIVE_STATE ? previous : [value]);
   const visit = node => {
-    if (ts.isJsxAttribute(node)) {
-      const initializer = node.initializer;
-      if (node.name.getText(file) === "accessibilityState" && initializer && ts.isJsxExpression(initializer)) {
-        values.push(...objectValues(initializer.expression));
-      } else if (node.name.getText(file) === attribute && initializer) {
-        if (ts.isJsxExpression(initializer) && initializer.expression) values.push(unwrap(initializer.expression));
-        else if (ts.isStringLiteral(initializer)) values.push(initializer);
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      let states = [MISSING_NATIVE_STATE], aria = [MISSING_NATIVE_STATE];
+      for (const property of node.attributes.properties) {
+        if (ts.isJsxSpreadAttribute(property)) {
+          states = merge(states, objectValues(property.expression, "accessibilityState"));
+          aria = merge(aria, objectValues(property.expression, attribute));
+        } else {
+          const initializer = property.initializer;
+          const value = initializer && ts.isJsxExpression(initializer) ? unwrap(initializer.expression) ?? UNKNOWN_NATIVE_STATE
+            : initializer ?? ts.factory.createTrue();
+          if (property.name.getText(file) === "accessibilityState") states = [value];
+          else if (property.name.getText(file) === attribute) aria = [value];
+        }
       }
+      carriers.push(states.flatMap(value => value === MISSING_NATIVE_STATE || value === UNKNOWN_NATIVE_STATE ? [value] : objectValues(value, stateKey)), aria);
     }
     ts.forEachChild(node, visit);
   };
   visit(file);
-  return values.map(value => {
-    if (value === MISSING_NATIVE_STATE || value === UNKNOWN_NATIVE_STATE) return { kind: "unknown" };
+  return carriers.map(values => values.map(value => {
+    if (value === MISSING_NATIVE_STATE) return { kind: "missing" };
+    if (value === UNKNOWN_NATIVE_STATE) return { kind: "unknown" };
     if (value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword) {
       return { kind: "constant", value: value.kind === ts.SyntaxKind.TrueKeyword ? "true" : "false" };
     }
@@ -543,7 +552,7 @@ function nativeStateValues(source, stateKey, attribute) {
       return { kind: "constant", value: value.text ?? "null" };
     }
     return { kind: "dynamic" };
-  });
+  }));
 }
 
 /** Constant state forms accepted only where the contract itself pins the
@@ -1586,8 +1595,10 @@ function classifyStateAttribute(obligation, kind, srcBundle, contractTags, famil
     if (stateKey === null || stateKey === undefined) {
       return { verdict: "excluded", reason: `no react-native surface for ${attribute}` };
     }
-    const values = nativeStateValues(ownSrc, stateKey, attribute);
-    const dynamic = values.some(value => value.kind === "dynamic");
+    const carriers = nativeStateValues(ownSrc, stateKey, attribute);
+    const values = carriers.flat();
+    const qualified = carriers.filter(carrier => !carrier.some(value => value.kind === "unknown")).flat();
+    const dynamic = qualified.some(value => value.kind === "dynamic");
     if (obligation.declaredStatic) {
       // An emitted constant must be the declared one.
       const wrong = values.find(value => value.kind === "constant" && value.value !== obligation.declaredValue);
@@ -1597,7 +1608,7 @@ function classifyStateAttribute(obligation, kind, srcBundle, contractTags, famil
           reason: `declared ${attribute}="${obligation.declaredValue}" but emitted accessibilityState.${stateKey}: ${wrong.value}`,
         };
       }
-      const present = values.some(value => value.kind === "constant") || dynamic;
+      const present = qualified.some(value => value.kind === "constant") || dynamic;
       return present
         ? { verdict: "realized", via: "static as declared" }
         : { verdict: "unrealized", reason: `declared ${attribute} is not emitted as accessibilityState.${stateKey}` };

@@ -838,6 +838,12 @@ for (const [name, source, expected] of [
   ["later constant overrides binding", '<Pressable accessibilityState={{ selected: isActive, ...{ selected: false } }} />', "unrealized"],
   ["later unknown spread may override", '<Pressable accessibilityState={{ selected: isActive, ...other }} />', "unrealized"],
   ["unknown computed key may override", '<Pressable accessibilityState={{ selected: isActive, [key]: false }} />', "unrealized"],
+  ["conditional unknown spread may override", '<Pressable accessibilityState={{ selected: isActive, ...(flag ? {} : other) }} />', "unrealized"],
+  ["later JSX spread replaces the carrier", '<Pressable accessibilityState={{ selected: isActive }} {...{ accessibilityState: { selected: false } }} />', "unrealized"],
+  ["conditional JSX spread may replace the carrier", '<Pressable accessibilityState={{ selected: isActive }} {...(flag ? {} : other)} />', "unrealized"],
+  ["later explicit carrier overrides unknown JSX spread", '<Pressable {...other} accessibilityState={{ selected: isActive }} />', "realized"],
+  ["later explicit constant replaces the carrier", '<Pressable accessibilityState={{ selected: isActive }} accessibilityState={{ selected: false }} />', "unrealized"],
+  ["another independent valid carrier remains", '<><Pressable accessibilityState={{ selected: isActive, ...(flag ? {} : other) }} /><Pressable accessibilityState={{ selected: isActive }} /></>', "realized"],
 ]) {
   check(`react-native ${name}`, classify(selectedState, "native-mobile", source, new Set()).verdict, expected);
 }
