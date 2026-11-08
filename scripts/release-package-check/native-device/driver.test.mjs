@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { androidTools, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, hostFiles, inspectMap, peerFiles, unpack } from "./driver.mjs";
+import { androidTools, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, hostFiles, inspectMap, installedBasePath, peerFiles, unpack } from "./driver.mjs";
 
 test("command success requires uninterrupted zero exit", () => {
   assert.doesNotThrow(() => assertSuccess({ status: 0, signal: null, error: undefined }, "good"));
@@ -95,6 +95,13 @@ test("only requested API36 ARM64 emulator is admitted", () => {
   const device = { sdk: "36", abi: "arm64-v8a", qemu: "1", avd: "FSDS_Release_API36" };
   assert.doesNotThrow(() => assertDevice(device, device.avd));
   for (const changed of [{ sdk: "35" }, { abi: "x86_64" }, { qemu: "0" }, { avd: "Other" }]) assert.throws(() => assertDevice({ ...device, ...changed }, device.avd));
+});
+test("Android randomized install paths are admitted only for the selected base APK", () => {
+  const applicationId = "com.fsdspackedconsumer";
+  const path = "/data/app/~~LzXcrJDrtrcDeahRlWc3lQ==/com.fsdspackedconsumer-_j49SvWJIF0pnobFd2bHJg==/base.apk";
+  assert.equal(installedBasePath("package:" + path + "\r\n", applicationId), path);
+  assert.equal(installedBasePath("package:/data/app/com.fsdspackedconsumer-1/base.apk", applicationId), "/data/app/com.fsdspackedconsumer-1/base.apk");
+  for (const output of ["package:" + path + "\npackage:" + path, "package:" + path.replace("com.fsdspackedconsumer-", "com.other-"), "package:" + path.replace("~~LzXcrJDrtrcDeahRlWc3lQ==", ".."), "package:" + path.replace("/data/app/", "/sdcard/"), "package:" + path.replace("base.apk", "split.apk"), "package:" + path + ";echo bad", ""]) assert.throws(() => installedBasePath(output, applicationId));
 });
 const host = "/isolated/consumer";
 const required = ["node_modules/@full-stack-ds/react-native/dist/index.js", "node_modules/@full-stack-ds/react-native/dist/primitives/index.js", "node_modules/@full-stack-ds/react-native/dist/tokens/index.js", "node_modules/@full-stack-ds/iconography/index.mjs", "node_modules/react-native/index.js", "node_modules/react-native-svg/src/index.ts"];

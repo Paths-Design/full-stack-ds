@@ -48,6 +48,16 @@ export function assertDevice({ sdk, abi, qemu, avd }, expectedAvd) {
   assert.equal(qemu, "1", "Selected device must be an emulator");
   assert.equal(avd, expectedAvd, "Selected AVD differs");
 }
+export function installedBasePath(output, applicationId) {
+  const paths = output.trim().split(/\r?\n/);
+  assert.equal(paths.length, 1, "Expected a single installed base APK");
+  assert.match(applicationId, /^[A-Za-z0-9_.]+$/);
+  assert.match(paths[0], /^package:\/data\/app\/[A-Za-z0-9_./=+~-]+\/base\.apk$/);
+  const path = paths[0].slice("package:".length), parts = path.split("/");
+  assert.ok(!parts.some(part => part === "." || part === ".."), "Installed path traverses directories");
+  assert.ok(parts.at(-2).startsWith(applicationId + "-"), "Installed path belongs to another application");
+  return path;
+}
 
 export function files(root, ignored = new Set()) {
   const result = {};
@@ -313,11 +323,9 @@ function install(config, run, prepared, options) {
   const device = { serial: options.serial, sdk: property("ro.build.version.sdk"), abi: property("ro.product.cpu.abi"), qemu: property("ro.kernel.qemu"), avd: adb("avd", ["emu", "avd", "name"]).trim().split(/\r?\n/)[0] };
   assertDevice(device, options.avd);
   assert.match(adb("install", ["install", "-r", built.apk.path]), /^Success\s*$/m);
-  const paths = adb("installed-path", ["shell", "pm", "path", built.applicationId]).trim().split(/\r?\n/);
-  assert.equal(paths.length, 1, "Expected a single installed base APK");
-  assert.match(paths[0], /^package:\/data\/app\/[A-Za-z0-9_./=+-]+\/base\.apk$/);
+  const path = installedBasePath(adb("installed-path", ["shell", "pm", "path", built.applicationId]), built.applicationId);
   const target = join(config.evidence, "installed-base.apk");
-  adb("pull-installed", ["pull", paths[0].slice("package:".length), target]);
+  adb("pull-installed", ["pull", path, target]);
   assertFileHash(target, built.apk.sha256);
   save(join(config.evidence, "installed.json"), { identity: built.identity, apkSha256: built.apk.sha256, applicationId: built.applicationId, device, boundary: "Installation identity only; visible UI, pointer interaction and accessibility observations require separate evidence." });
 }
