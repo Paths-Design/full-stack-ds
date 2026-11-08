@@ -209,6 +209,7 @@ const FRAMEWORK_EMITTER_SOURCES: Record<FrameworkId, readonly string[]> = {
     "packages/ds-codegen/src/frameworks/react-native/surface-emit.ts",
     "packages/ds-codegen/src/frameworks/react-native/surface-tests.ts",
     "packages/ds-codegen/src/frameworks/react-native/tests.ts",
+    "packages/ds-codegen/src/native-style-rules.ts",
   ],
 };
 

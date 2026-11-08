@@ -326,7 +326,10 @@ describe("Unity passive anatomy path", () => {
     expect(source).toContain("public partial class UnrelatedNavItem : VisualElement");
     expect(source).toContain('AddToClassList("nav-list__list");');
     expect(source).toContain('AddToClassList("nav-list__item");');
-    expect(source).not.toMatch(/Orientation|AriaLabel/);
+    expect(source).toContain('[UxmlAttribute] public string Orientation');
+    expect(source).toContain('Variants.Get(this, "nav-list", "vertical", "horizontal")');
+    expect(source).toContain('Orientation = "vertical";');
+    expect(source).not.toMatch(/AriaLabel/);
   });
 
   it("omits the iteration subtree and keeps only carrier axes for Skeleton", () => {
