@@ -199,13 +199,14 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
       const facts = {
         id,
         direction: await nav.locator(".nav-list__list").evaluate(el => getComputedStyle(el).flexDirection),
-        itemTops: await nav.locator("a").evaluateAll(links => links.map(el => el.parentElement.getBoundingClientRect().top)),
+        itemTops: await page.locator(`#navlist-nested-consumer a[id^="navlist-nested-${id}-"]`).evaluateAll(links => links.map(el => el.parentElement.getBoundingClientRect().top)),
       };
       nested.push(facts);
     }
     observation.navList.nested = nested;
     await page.locator("#navlist-nested-consumer").screenshot({ path: join(evidence, `packed-navlist-${framework}-nested-rtl-240.png`) });
     for (const facts of nested) {
+      assert.equal(facts.itemTops.length, ITEMS.length, framework + ": observe every projected nested item");
       assert.equal(facts.direction, "column", framework + ": outer horizontal orientation must not override inner " + facts.id);
       assert.ok(facts.itemTops[0] < facts.itemTops[1], framework + ": inner " + facts.id + " items stay vertically stacked");
     }
