@@ -7,6 +7,10 @@ const ITEMS = ["الأول", "日本語"];
 export const navListData = `
 const navListLabel = ${JSON.stringify(LABEL)};
 const navListItems = ${JSON.stringify(ITEMS)};
+const navListNestedCases = [
+  { id: "explicit", label: "Inner explicit", orientation: "vertical" },
+  { id: "default", label: "Inner default", orientation: undefined },
+] satisfies { id: string; label: string; orientation: NavListOrientation | undefined }[];
 const navListModes = [
   { key: "horizontal", value: "horizontal", label: "Horizontal" },
   { key: "vertical", value: "vertical", label: "Vertical" },
@@ -24,6 +28,12 @@ function NavListConsumer() {
       React.createElement("li", { key: index }, React.createElement("a", { id: "navlist-link-" + index, href: "#navlist-destination-" + index, "aria-current": index === 1 ? "page" : undefined }, label)))),
     React.createElement("button", { id: "after-navlist" }, "After navigation"));
 }
+function NavListNestedConsumer() {
+  return React.createElement("section", { id: "navlist-nested-consumer", dir: "rtl", lang: "ar", style: { width: "240px" } },
+    React.createElement(NavList, { orientation: "horizontal", ariaLabel: "Outer nested" }, navListNestedCases.map(probe =>
+      React.createElement("li", { key: probe.id }, React.createElement(NavList, { orientation: probe.orientation, ariaLabel: probe.label },
+        navListItems.map((label, index) => React.createElement("li", { key: index }, React.createElement("a", { id: "navlist-nested-" + probe.id + "-" + index, href: "#nested-" + probe.id + "-" + index }, label))))))));
+}
 `;
 export const navListVue = `
 const NavListConsumer = { setup() {
@@ -34,6 +44,13 @@ const NavListConsumer = { setup() {
     h(NavList, { orientation: orientation.value, ariaLabel: navListLabel }, { default: () => navListItems.map((label, index) =>
       h("li", { key: index }, [h("a", { id: "navlist-link-" + index, href: "#navlist-destination-" + index, "aria-current": index === 1 ? "page" : undefined }, label)])) }),
     h("button", { id: "after-navlist" }, "After navigation"),
+  ]);
+} };
+const NavListNestedConsumer = { setup() {
+  return () => h("section", { id: "navlist-nested-consumer", dir: "rtl", lang: "ar", style: "width:240px" }, [
+    h(NavList, { orientation: "horizontal", ariaLabel: "Outer nested" }, { default: () => navListNestedCases.map(probe =>
+      h("li", { key: probe.id }, [h(NavList, { orientation: probe.orientation, ariaLabel: probe.label }, { default: () => navListItems.map((label, index) =>
+        h("li", { key: index }, [h("a", { id: "navlist-nested-" + probe.id + "-" + index, href: "#nested-" + probe.id + "-" + index }, label)])) })])) }),
   ]);
 } };
 `;
@@ -47,11 +64,19 @@ export const navListSvelteTemplate = `
   </NavList>
   <button id="after-navlist">After navigation</button>
 </section>
+<section id="navlist-nested-consumer" dir="rtl" lang="ar" style="width:240px">
+  <NavList orientation="horizontal" ariaLabel="Outer nested">
+    {#each navListNestedCases as probe (probe.id)}<li><NavList orientation={probe.orientation} ariaLabel={probe.label}>
+      {#each navListItems as label, index (index)}<li><a id={"navlist-nested-" + probe.id + "-" + index} href={"#nested-" + probe.id + "-" + index}>{label}</a></li>{/each}
+    </NavList></li>{/each}
+  </NavList>
+</section>
 `;
 export const navListAngularFields = `
 readonly navListLabel = navListLabel;
 readonly navListItems = navListItems;
 readonly navListModes = navListModes;
+readonly navListNestedCases = navListNestedCases;
 readonly navListOrientation = signal<NavListOrientation | undefined>(undefined);
 `;
 export const navListAngularTemplate = `
@@ -62,6 +87,13 @@ export const navListAngularTemplate = `
     @for (label of navListItems; track $index) { <li><a [id]="'navlist-link-' + $index" [href]="'#navlist-destination-' + $index" [attr.aria-current]="$index === 1 ? 'page' : null">{{ label }}</a></li> }
   </fsds-nav-list>
   <button id="after-navlist">After navigation</button>
+</section>
+<section id="navlist-nested-consumer" dir="rtl" lang="ar" style="width:240px">
+  <fsds-nav-list orientation="horizontal" ariaLabel="Outer nested">
+    @for (probe of navListNestedCases; track probe.id) { <li><fsds-nav-list [orientation]="probe.orientation" [ariaLabel]="probe.label">
+      @for (label of navListItems; track $index) { <li><a [id]="'navlist-nested-' + probe.id + '-' + $index" [href]="'#nested-' + probe.id + '-' + $index">{{ label }}</a></li> }
+    </fsds-nav-list></li> }
+  </fsds-nav-list>
 </section>
 `;
 export const navListLit = `
@@ -86,6 +118,23 @@ navListItems.forEach((label, index) => {
 });
 navListConsumer.append(beforeNavList, navList, afterNavList);
 document.getElementById("app")!.append(navListConsumer);
+const navListNestedConsumer = document.createElement("section");
+Object.assign(navListNestedConsumer, { id: "navlist-nested-consumer", dir: "rtl", lang: "ar" });
+navListNestedConsumer.style.width = "240px";
+const navListOuter = new NavListElement();
+Object.assign(navListOuter, { orientation: "horizontal", ariaLabel: "Outer nested" });
+for (const probe of navListNestedCases) {
+  const outerItem = document.createElement("li"), inner = new NavListElement();
+  Object.assign(inner, { orientation: probe.orientation, ariaLabel: probe.label });
+  navListItems.forEach((label, index) => {
+    const item = document.createElement("li"), anchor = document.createElement("a");
+    Object.assign(anchor, { id: "navlist-nested-" + probe.id + "-" + index, href: "#nested-" + probe.id + "-" + index, textContent: label });
+    item.append(anchor); inner.append(item);
+  });
+  outerItem.append(inner); navListOuter.append(outerItem);
+}
+navListNestedConsumer.append(navListOuter);
+document.getElementById("app")!.append(navListNestedConsumer);
 `;
 
 export async function verifyNavList({ page, framework, evidence, expect, observation }) {
@@ -144,6 +193,22 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
     await capture("horizontal-again", "row");
     await page.locator("#navlist-default").click();
     await capture("omitted-again", "column");
+    const nested = [];
+    for (const [id, label] of [["explicit", "Inner explicit"], ["default", "Inner default"]]) {
+      const nav = page.getByRole("navigation", { name: label, exact: true });
+      const facts = {
+        id,
+        direction: await nav.locator(".nav-list__list").evaluate(el => getComputedStyle(el).flexDirection),
+        itemTops: await nav.locator("a").evaluateAll(links => links.map(el => el.parentElement.getBoundingClientRect().top)),
+      };
+      nested.push(facts);
+    }
+    observation.navList.nested = nested;
+    await page.locator("#navlist-nested-consumer").screenshot({ path: join(evidence, `packed-navlist-${framework}-nested-rtl-240.png`) });
+    for (const facts of nested) {
+      assert.equal(facts.direction, "column", framework + ": outer horizontal orientation must not override inner " + facts.id);
+      assert.ok(facts.itemTops[0] < facts.itemTops[1], framework + ": inner " + facts.id + " items stay vertically stacked");
+    }
     writeFileSync(join(evidence, `browser-navlist-${framework}-AX.json`), JSON.stringify(ax, null, 2));
   } finally {
     await cdp.detach();

@@ -41,4 +41,25 @@ describe("NavList — behavioral surfaces", () => {
     expect(direction()).toBe("column");
     act(() => renderer.unmount());
   });
+
+  it("keeps nested instance orientation independent of the outer instance", () => {
+    const content = (orientation: "vertical" | "horizontal") => <>
+      <NavList testID="inner-explicit" orientation={orientation}><Text>الأول</Text><Text>日本語</Text></NavList>
+      <NavList testID="inner-default"><Text>الأول</Text><Text>日本語</Text></NavList>
+    </>;
+    const renderer = mountNavList({ orientation: "horizontal", children: content("vertical") });
+    const direction = (id: string) => {
+      const instance = renderer.root.findAllByProps({ testID: id }).at(-1)!;
+      const list = instance.children.find(child => typeof child !== "string")!;
+      return StyleSheet.flatten(list.props.style)?.flexDirection ?? "column";
+    };
+    expect(direction("subject")).toBe("row");
+    expect(direction("inner-explicit")).toBe("column");
+    expect(direction("inner-default")).toBe("column");
+    act(() => renderer.update(<NavList testID="subject" orientation="vertical">{content("horizontal")}</NavList>));
+    expect(direction("subject")).toBe("column");
+    expect(direction("inner-explicit")).toBe("row");
+    expect(direction("inner-default")).toBe("column");
+    act(() => renderer.unmount());
+  });
 });

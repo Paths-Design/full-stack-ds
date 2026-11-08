@@ -107,11 +107,11 @@ export class NavListElement extends LitElement {
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
     }
 
-    .nav-list--vertical .nav-list__list {
+    .nav-list--vertical > .nav-list__list {
       flex-direction: column;
     }
 
-    .nav-list--horizontal .nav-list__list {
+    .nav-list--horizontal > .nav-list__list {
       flex-direction: row;
     }
 
@@ -270,11 +270,11 @@ export class NavListListElement extends LitElement {
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
     }
 
-    .nav-list--vertical .nav-list__list {
+    .nav-list--vertical > .nav-list__list {
       flex-direction: column;
     }
 
-    .nav-list--horizontal .nav-list__list {
+    .nav-list--horizontal > .nav-list__list {
       flex-direction: row;
     }
 
@@ -412,11 +412,11 @@ export class NavListItemElement extends LitElement {
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
     }
 
-    .nav-list--vertical .nav-list__list {
+    .nav-list--vertical > .nav-list__list {
       flex-direction: column;
     }
 
-    .nav-list--horizontal .nav-list__list {
+    .nav-list--horizontal > .nav-list__list {
       flex-direction: row;
     }
 

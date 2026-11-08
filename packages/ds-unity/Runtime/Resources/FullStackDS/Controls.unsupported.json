@@ -8140,6 +8140,22 @@
     },
     {
       "component": "NavList",
+      "sourceKey": ".nav-list--horizontal > .nav-list__list",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "NavList",
+      "sourceKey": ".nav-list--vertical > .nav-list__list",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "NavList",
       "sourceKey": ".nav-list__item:focus-visible",
       "part": "item",
       "property": "outline-offset",

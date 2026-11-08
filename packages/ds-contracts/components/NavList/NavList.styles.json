@@ -51,16 +51,28 @@
       }
     }
   },
+  ".nav-list--vertical > .nav-list__list": {
+    "flex-direction": {
+      "literal": "column",
+      "platforms": ["web"]
+    }
+  },
+  ".nav-list--horizontal > .nav-list__list": {
+    "flex-direction": {
+      "literal": "row",
+      "platforms": ["web"]
+    }
+  },
   "--vertical __list": {
     "flex-direction": {
       "literal": "column",
-      "platforms": ["web", "ios", "android"]
+      "platforms": ["ios", "android"]
     }
   },
   "--horizontal __list": {
     "flex-direction": {
       "literal": "row",
-      "platforms": ["web", "ios", "android"]
+      "platforms": ["ios", "android"]
     }
   },
   "item": {

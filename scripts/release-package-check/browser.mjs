@@ -87,6 +87,7 @@ function App() {
     React.createElement(CitationConsumer),
     React.createElement(CrumbsConsumer),
     React.createElement(NavListConsumer),
+    React.createElement(NavListNestedConsumer),
     React.createElement(PostcardConsumer),
     React.createElement("section", { id: "markdown-consumer", lang: "ar", dir: "rtl", style: { width: "240px" } },
       React.createElement("button", { id: "before-markdown" }, "Before Markdown"),
@@ -180,6 +181,7 @@ createApp({ setup() {
     h(CitationConsumer),
     h(CrumbsConsumer),
     h(NavListConsumer),
+    h(NavListNestedConsumer),
     h(PostcardConsumer),
     h("section", { id: "markdown-consumer", lang: "ar", dir: "rtl", style: "width:240px" }, [
       h("button", { id: "before-markdown" }, "Before Markdown"),
