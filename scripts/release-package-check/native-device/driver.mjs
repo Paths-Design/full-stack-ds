@@ -53,8 +53,9 @@ export function files(root, ignored = new Set()) {
   const result = {};
   function visit(directory) {
     for (const name of readdirSync(directory).sort()) {
-      if (ignored.has(name)) continue;
-      const path = join(directory, name), stat = lstatSync(path);
+      const path = join(directory, name);
+      if (ignored.has(name) || ignored.has(slash(relative(root, path)))) continue;
+      const stat = lstatSync(path);
       assert.ok(!stat.isSymbolicLink(), `Unexpected symlink: ${path}`);
       if (stat.isDirectory()) visit(path);
       else {
@@ -133,8 +134,36 @@ function installed(config, rows) {
   for (const name of ["react-native", "react-native-svg"]) assert.equal(realpathSync(createRequire(join(config.host, "node_modules", name, "package.json")).resolve("react/package.json")), reactPath);
   return packageFiles;
 }
+export function peerFiles(host) {
+  // Bind direct runtime-peer source bytes as well as versions. Nested dependency
+  // resolution remains bounded by the retained host lock and trusted pnpm install.
+  // These exact Gradle output directories are generated from the bound sources.
+  const generated = new Set(["node_modules", "ReactAndroid/build", "ReactAndroid/hermes-engine/build", "android/build", "android/.cxx"]);
+  return Object.fromEntries(Object.keys(pins).map(name => [name, files(join(host, "node_modules", name), generated)]));
+}
+export function assertPackedSource(selected, rebuilt) {
+  assert.deepEqual(selected, rebuilt, "Selected tarball differs from a fresh pack of checked source");
+}
+function unpack(config, run, archive, target) {
+  const listing = run("archive-list", "tar", ["-tzf", archive]).trimEnd().split("\n"), details = run("archive-types", "tar", ["-tvzf", archive]).trimEnd().split("\n");
+  assert.equal(listing.length, details.length);
+  assert.equal(new Set(listing).size, listing.length);
+  listing.forEach((entry, index) => {
+    assert.match(entry, /^package\/[A-Za-z0-9_./@-]+$/);
+    assert.ok(!entry.split("/").some(part => part === "." || part === ".."));
+    assert.ok(details[index].startsWith("-") || details[index].startsWith("d"));
+  });
+  mkdirSync(target);
+  run("archive-extract", "tar", ["-xzf", archive, "-C", target]);
+  return files(join(target, "package"));
+}
 function inputs(config, run) {
   const rows = payloads(config);
+  const packedSource = Object.fromEntries(rows.map(row => {
+    const rebuilt = files(join(config.evidence, "source-" + row.short, "package"));
+    assertPackedSource(files(join(config.evidence, "unpacked-" + row.short, "package")), rebuilt);
+    return [row.short, rebuilt];
+  }));
   return {
     source: source(config, run), payloadManifest: hashFile(join(config.release, "payloads.json")),
     payloads: rows.map(({ name, version, archive, sha256 }) => ({ name, version, archive, sha256 })),
@@ -143,7 +172,7 @@ function inputs(config, run) {
     java: { root: config.java, release: hashFile(join(config.java, "release")) }, sdk: config.sdk,
     // Gradle/Kotlin generated state is not an authored host input.
     host: files(config.host, new Set(["node_modules", ".git", ".gradle", ".kotlin", ".cxx", ".local", "build", "Pods"])),
-    installed: installed(config, rows),
+    packedSource, installed: installed(config, rows), peers: peerFiles(config.host),
   };
 }
 
@@ -151,13 +180,16 @@ export function inspectMap(map, host) {
   assert.equal(map.version, 3);
   assert.ok(Array.isArray(map.sources) && map.sources.length > 0);
   assert.ok(!map.sections, "Expected actual flat Metro packager map");
+  assert.equal(typeof (map.sourceRoot ?? ""), "string");
+  const root = slash(map.sourceRoot ?? "");
+  assert.ok(!/^[a-z]+:/i.test(root), "Unexpected source-map URL");
   const sources = map.sources.map(value => {
     assert.equal(typeof value, "string");
-    const text = slash(value);
+    assert.ok(!/^[a-z]+:/i.test(slash(value)), "Unexpected source-map URL");
+    const text = slash(resolve(host, root, slash(value)));
     assert.ok(!/\/packages\/ds-(?:react-native|iconography)\//.test("/" + text), `Workspace FSDS source reached release bundle: ${text}`);
     assert.ok(!/(?:^|\/)(?:__tests__|__mocks__)(?:\/|$)|(?:^|\/)test-react-native(?:-svg)?\.tsx$/.test(text), `Mock/test source reached release bundle: ${text}`);
-    assert.ok(!/^[a-z]+:/i.test(text), "Unexpected source-map URL");
-    return slash(resolve(host, map.sourceRoot || "", value));
+    return text;
   });
   const prefix = slash(join(host, "node_modules/@full-stack-ds")) + "/";
   for (const file of sources.filter(file => file.includes("/node_modules/@full-stack-ds/"))) assert.ok(file.startsWith(prefix), `FSDS source escaped installed host: ${file}`);
@@ -185,6 +217,17 @@ export function androidTools(config) {
 function prepare(config, run) {
   assert.ok(!existsSync(config.host), "Use a fresh host directory");
   const before = source(config, run), rows = payloads(config);
+  const repacked = join(config.evidence, "repacked");
+  mkdirSync(repacked);
+  for (const row of rows) {
+    // A manifest SHA identifies an archive but cannot establish its source.
+    // Rebuild through the package's real prepack and compare every shipped byte.
+    run("source-pack", "corepack", ["pnpm", "pack", "--pack-destination", repacked], join(config.repo, "packages/ds-" + row.short));
+    const rebuilt = unpack(config, run, join(repacked, `full-stack-ds-${row.short}-${row.version}.tgz`), join(config.evidence, "source-" + row.short));
+    const selected = unpack(config, run, row.archive, join(config.evidence, "unpacked-" + row.short));
+    assertPackedSource(selected, rebuilt);
+  }
+  assert.deepEqual(source(config, run), before, "Source changed during package reconstruction");
   mkdirSync(dirname(config.host), { recursive: true });
   run("template", "corepack", ["pnpm", "dlx", "--", "@react-native-community/cli@20.2.0", "init", "FsdsPackedConsumer", "--version", "0.85.3", "--directory", config.host, "--skip-install", "--install-pods", "false", "--skip-git-init"], config.repo);
   const manifestFile = join(config.host, "package.json");
@@ -211,20 +254,14 @@ function prepare(config, run) {
   const gradleFile = join(config.host, "android/app/build.gradle"), gradle = readFileSync(gradleFile, "utf8");
   assert.match(gradle, /autolinkLibrariesWithApp\(\)/);
   writeFileSync(gradleFile, gradle + `\nreact {\n  nodeExecutableAndArgs = [${JSON.stringify(process.execPath)}]\n  extraPackagerArgs = ["--max-workers", "2"]\n  hermesFlags = ["-O", "-output-source-map"]\n}\n`);
+  const wrapperFile = join(config.host, "android/gradle/wrapper/gradle-wrapper.properties");
+  const wrapper = readFileSync(wrapperFile, "utf8");
+  assert.match(wrapper, /distributionUrl=https\\:\/\/services\.gradle\.org\/distributions\/gradle-9\.3\.1-bin\.zip/);
+  assert.ok(!wrapper.includes("distributionSha256Sum="));
+  writeFileSync(wrapperFile, wrapper + "\ndistributionSha256Sum=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06\n");
   run("install", "corepack", ["pnpm", "install", "--ignore-workspace", "--node-linker=hoisted", "--ignore-scripts"]);
   for (const row of rows) {
-    const listing = run("archive-list", "tar", ["-tzf", row.archive]).trimEnd().split("\n"), details = run("archive-types", "tar", ["-tvzf", row.archive]).trimEnd().split("\n");
-    assert.equal(listing.length, details.length);
-    assert.equal(new Set(listing).size, listing.length);
-    listing.forEach((entry, index) => {
-      assert.match(entry, /^package\/[A-Za-z0-9_./@-]+$/);
-      assert.ok(!entry.split("/").some(part => part === "." || part === ".."));
-      assert.ok(details[index].startsWith("-") || details[index].startsWith("d"));
-    });
-    const unpacked = join(config.evidence, "unpacked-" + row.short);
-    mkdirSync(unpacked);
-    run("archive-extract", "tar", ["-xzf", row.archive, "-C", unpacked]);
-    assert.deepEqual(files(join(config.host, "node_modules/@full-stack-ds", row.short)), files(join(unpacked, "package")), `Installed ${row.name} differs from its archive`);
+    assert.deepEqual(files(join(config.host, "node_modules/@full-stack-ds", row.short)), files(join(config.evidence, "unpacked-" + row.short, "package")), `Installed ${row.name} differs from its archive`);
   }
   run("host-typecheck", join(config.host, "node_modules/.bin/tsc"), ["--noEmit"]);
   const current = inputs(config, run);

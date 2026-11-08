@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { androidTools, assertBound, assertDevice, assertFileHash, assertSourceIdentity, assertSuccess, digest, files, inspectMap } from "./driver.mjs";
+import { androidTools, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, inspectMap, peerFiles } from "./driver.mjs";
 
 test("command success requires uninterrupted zero exit", () => {
   assert.doesNotThrow(() => assertSuccess({ status: 0, signal: null, error: undefined }, "good"));
@@ -36,6 +36,30 @@ test("artifact hashes inspect bytes and package inventories refuse symlinks", ()
     assert.throws(() => files(root), /Unexpected symlink/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+test("same-version tarball bytes must match the reconstructed source package", () => {
+  const selected = { "package.json": digest('{"version":"1.0.0"}'), "dist/index.js": digest("old implementation") };
+  assert.doesNotThrow(() => assertPackedSource(selected, { ...selected }));
+  assert.throws(() => assertPackedSource(selected, { ...selected, "dist/index.js": digest("current implementation") }), /fresh pack/);
+  assert.throws(() => assertPackedSource(selected, { "package.json": selected["package.json"] }), /fresh pack/);
+});
+test("runtime peer inventories detect same-version changes and preserve authored build directories", () => {
+  const root = mkdtempSync(join(tmpdir(), "fsds-native-peers-"));
+  try {
+    for (const name of ["react", "react-native", "react-native-svg"]) {
+      const directory = join(root, "node_modules", name);
+      mkdirSync(join(directory, "build"), { recursive: true });
+      writeFileSync(join(directory, "package.json"), '{"version":"1.0.0"}');
+      writeFileSync(join(directory, "build/index.js"), "authored");
+    }
+    const before = peerFiles(root), record = { inputs: before, identity: digest(before) };
+    assert.equal(before.react["build/index.js"], digest("authored"));
+    writeFileSync(join(root, "node_modules/react-native/build/index.js"), "changed");
+    assert.throws(() => assertBound(record, peerFiles(root)), /Inputs changed/);
+    mkdirSync(join(root, "node_modules/react-native/ReactAndroid/build"), { recursive: true });
+    writeFileSync(join(root, "node_modules/react-native/ReactAndroid/build/generated"), "generated");
+    assert.ok(!Object.hasOwn(peerFiles(root)["react-native"], "ReactAndroid/build/generated"));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
 test("only requested API36 ARM64 emulator is admitted", () => {
   const device = { sdk: "36", abi: "arm64-v8a", qemu: "1", avd: "FSDS_Release_API36" };
   assert.doesNotThrow(() => assertDevice(device, device.avd));
@@ -52,6 +76,19 @@ test("raw map refuses workspace, mocks and escaped installed modules", () => {
   for (const source of ["/workspace/packages/ds-react-native/src/index.ts", "/workspace/packages/ds-iconography/index.mjs", "node_modules/react-native/__mocks__/index.js", "test-react-native.tsx", "/other/node_modules/@full-stack-ds/react-native/dist/index.js"]) assert.throws(() => inspectMap(map([...required, source]), host));
   assert.throws(() => inspectMap({ version: 3, sources: [] }, host));
   assert.throws(() => inspectMap({ ...map(required), sections: [] }, host));
+});
+test("raw map validates sourceRoot and normalized traversal paths", () => {
+  const absolute = required.map(path => join(host, path));
+  assert.deepEqual(inspectMap({ ...map(required.map(path => path.slice(13))), sourceRoot: "node_modules" }, host), absolute);
+  for (const [sourceRoot, source] of [
+    ["/workspace/packages/ds-react-native", "src/index.ts"],
+    ["/workspace/packages/ds-iconography", "index.mjs"],
+    ["/other/node_modules/@full-stack-ds/react-native", "dist/index.js"],
+    ["https://example.com", "index.js"],
+    ["node_modules/react-native/__mocks__", "index.js"],
+    ["", "node_modules/react-native/src/../../../packages/ds-react-native/src/index.ts"],
+  ]) assert.throws(() => inspectMap({ ...map([...absolute, source]), sourceRoot }, host));
+  assert.throws(() => inspectMap({ ...map(required), sourceRoot: {} }, host));
 });
 test("build refuses missing declared SDK prerequisites before Gradle", () => {
   const root = mkdtempSync(join(tmpdir(), "fsds-native-sdk-"));
