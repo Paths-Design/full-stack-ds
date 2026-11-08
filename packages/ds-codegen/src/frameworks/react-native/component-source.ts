@@ -2483,7 +2483,7 @@ function rnRoleBindingExpr(binding: BindingExpression, ir: ComponentIR, componen
     return native ? JSON.stringify(native) : "undefined";
   };
   if (binding.kind === "literal") return literal(binding.value);
-  if (binding.kind === "conditional") return `(${bindingExpr(binding.condition, ir)} ? ${rnRoleBindingExpr(binding.whenTrue, ir, component, pressed)} : ${rnRoleBindingExpr(binding.whenFalse, ir, component, pressed)})`;
+  if (binding.kind === "conditional") return `((${bindingExpr(binding.condition, ir)}) ? ${rnRoleBindingExpr(binding.whenTrue, ir, component, pressed)} : ${rnRoleBindingExpr(binding.whenFalse, ir, component, pressed)})`;
   // Dynamic role props are checked against the same finite native vocabulary,
   // rather than asserting an arbitrary web string is an AccessibilityRole.
   const roles = [...Object.keys(RN_ROLE_NAMES), "combobox", "gridcell", "option"];
@@ -2643,7 +2643,7 @@ function bindingExpr(binding: BindingExpression, ir: ComponentIR): string {
     );
   }
   if (binding.kind === "conditional") {
-    return `(${bindingExpr(binding.condition, ir)} ? ${bindingExpr(binding.whenTrue, ir)} : ${bindingExpr(binding.whenFalse, ir)})`;
+    return `((${bindingExpr(binding.condition, ir)}) ? ${bindingExpr(binding.whenTrue, ir)} : ${bindingExpr(binding.whenFalse, ir)})`;
   }
   if (binding.kind === "channelCall") {
     // FEAT-BINDING-CALL-WITH-ARG-01: `channelCall` is an event-position form

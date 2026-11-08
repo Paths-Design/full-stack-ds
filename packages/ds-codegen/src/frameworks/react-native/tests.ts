@@ -242,15 +242,22 @@ function activationHandlerProp(ir: ComponentIR): string {
 type InitialBindingValue = { known: true; value: unknown } | { known: false };
 
 /** Decide literal/default-only baseline values without executing authored code. */
-function initialBindingValue(binding: BindingExpression | undefined, ir: ComponentIR): InitialBindingValue {
+function initialBindingValue(binding: BindingExpression | undefined, ir: ComponentIR, defaults = new Map<string, InitialBindingValue>()): InitialBindingValue {
   if (!binding) return { known: true, value: undefined };
   if (binding.kind === "literal") return { known: true, value: binding.value };
   if (binding.kind === "prop") {
-    const expression = ir.styledProps.find(prop => prop.name === binding.prop)?.defaultExpr;
-    let value: unknown;
-    if (expression !== undefined && expression !== "undefined") {
-      try { value = JSON.parse(expression); } catch { return { known: false }; }
+    let initial = defaults.get(binding.prop);
+    if (!initial) {
+      const expression = ir.styledProps.find(prop => prop.name === binding.prop)?.defaultExpr;
+      if (expression !== undefined && expression !== "undefined") {
+        try { initial = { known: true, value: JSON.parse(expression) }; } catch { initial = { known: false }; }
+      } else initial = { known: true, value: undefined };
+      // One default object per prop, matching a component invocation. Equal
+      // contents in two different props do not imply reference equality.
+      defaults.set(binding.prop, initial);
     }
+    if (!initial.known) return initial;
+    let value = initial.value;
     for (const key of binding.path ?? []) {
       if (value == null) return { known: false };
       value = Reflect.get(Object(value), key);
@@ -258,11 +265,11 @@ function initialBindingValue(binding: BindingExpression | undefined, ir: Compone
     return { known: true, value };
   }
   if (binding.kind === "conditional") {
-    const condition = initialBindingValue(binding.condition, ir);
-    return condition.known ? initialBindingValue(condition.value ? binding.whenTrue : binding.whenFalse, ir) : { known: false };
+    const condition = initialBindingValue(binding.condition, ir, defaults);
+    return condition.known ? initialBindingValue(condition.value ? binding.whenTrue : binding.whenFalse, ir, defaults) : { known: false };
   }
   if (binding.kind === "predicate") {
-    const left = initialBindingValue(binding.left, ir), right = initialBindingValue(binding.right, ir);
+    const left = initialBindingValue(binding.left, ir, defaults), right = initialBindingValue(binding.right, ir, defaults);
     if (!left.known || !right.known) return { known: false };
     const value = binding.op === "eq" ? left.value === right.value : binding.op === "contains"
       ? Array.isArray(left.value) && left.value.includes(right.value)
@@ -270,8 +277,14 @@ function initialBindingValue(binding: BindingExpression | undefined, ir: Compone
     return { known: true, value };
   }
   if (binding.kind === "valueMap") {
-    const source = initialBindingValue(binding.source, ir);
-    return source.known ? { known: true, value: binding.values[String(source.value)] ?? binding.fallback } : { known: false };
+    const source = initialBindingValue(binding.source, ir, defaults);
+    if (!source.known) return source;
+    // The IR's exhaustive map uses strict source comparisons and the last
+    // declared output as its terminal case when no fallback was authored.
+    const entries = Object.entries(binding.values);
+    const matched = entries.find(([key]) => key === source.value);
+    const terminal = binding.fallback !== undefined ? binding.fallback : entries[entries.length - 1]?.[1] ?? "";
+    return { known: true, value: matched?.[1] ?? terminal };
   }
   return { known: false };
 }

@@ -5,6 +5,7 @@ import ts from "typescript";
 import type { ComponentContract } from "../../contract.js";
 import { buildComponentIR } from "../../ir.js";
 import { generateReactNativeComponentSource } from "./component-source.js";
+import { generateReactNativeTest } from "./tests.js";
 
 const select = JSON.parse(
   readFileSync(resolve(__dirname, "../../../../ds-contracts/components/Select/Select.contract.json"), "utf8"),
@@ -102,6 +103,50 @@ describe("React Native bound role and optional state semantics", () => {
       expect(state.checked).toBe(pressed);
       expect(state.expanded).toBe(false);
       expect(Object.hasOwn(state, "selected")).toBe(false);
+    }
+  });
+
+  it("keeps default array identity and predicate defaults consistent with emitted roles", () => {
+    const cases = [
+      ["eq", "candidate", "candidate", true],
+      ["eq", "candidate", "other", false],
+      ["eq", "candidateValues", "candidateValues", true],
+      ["eq", "candidateValues", "otherValues", false],
+      ["contains", "candidateValues", "candidate", true],
+      ["contains", "candidateValues", "other", false],
+      ["memberOf", "candidate", "candidateValues", true],
+      ["memberOf", "other", "candidateValues", false],
+      ["memberOf", "candidate", "candidate", true],
+      ["memberOf", "other", "candidate", false],
+    ] as const;
+    for (const [op, left, right, present] of cases) {
+      const authored = contract("Button");
+      authored.props!.designed!.members!.push(
+        { name: "candidate", propType: { kind: "string" }, default: "on" },
+        { name: "other", propType: { kind: "string" }, default: "off" },
+        { name: "candidateValues", propType: { kind: "array", items: { kind: "string" } }, default: ["on"] },
+        { name: "otherValues", propType: { kind: "array", items: { kind: "string" } }, default: ["on"] },
+      );
+      rootNode(authored).bindings!["aria-pressed"] = `conditional:predicate:${op}(prop:${left}, prop:${right})|literal:true|prop:ariaPressed`;
+      const ir = buildComponentIR(authored), generated = generateReactNativeComponentSource(ir).componentFile;
+      const values = { candidate: "on", other: "off", candidateValues: ["on"], otherValues: ["on"], ariaPressed: undefined, ariaExpanded: undefined, disabled: false, loading: false };
+      const role = present ? "togglebutton" : "button";
+      expect(hostProp(generated, "accessibilityRole", values), `${op}(${left}, ${right})`).toBe(role);
+      expect(generateReactNativeTest(ir), `${op}(${left}, ${right}) oracle`).toContain(`expect(subject.props.accessibilityRole).toBe("${role}")`);
+    }
+  });
+
+  it("uses exhaustive value-map terminal output for an omitted optional enum", () => {
+    for (const mode of [undefined, "on", "off"]) {
+      const authored = contract("Button");
+      authored.types = { ...authored.types, ToggleMode: { kind: "union", values: ["on", "off"] } };
+      authored.props!.designed!.members!.push({ name: "mode", propType: { kind: "ref", to: "ToggleMode" }, ...(mode === undefined ? {} : { default: mode }) });
+      rootNode(authored).bindings!["aria-pressed"] = { kind: "map", source: "prop:mode", values: { on: "true", off: "false" } };
+      const ir = buildComponentIR(authored), generated = generateReactNativeComponentSource(ir).componentFile;
+      const values = { mode, ariaExpanded: undefined, disabled: false, loading: false };
+      expect(hostProp(generated, "accessibilityRole", values)).toBe("togglebutton");
+      expect(hostProp(generated, "accessibilityState", values)).toMatchObject({ checked: mode === "on" });
+      expect(generateReactNativeTest(ir)).toContain('expect(subject.props.accessibilityRole).toBe("togglebutton")');
     }
   });
 });

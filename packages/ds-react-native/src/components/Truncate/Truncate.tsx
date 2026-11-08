@@ -77,7 +77,7 @@ export function Truncate({
         accessibilityRole="button"
         accessibilityState={{ ...((expanded) == null ? {} : { expanded: String(expanded) === "true" }) }}
       >
-        <RNText>{(expanded ? collapseText : expandText)}</RNText>
+        <RNText>{((expanded) ? collapseText : expandText)}</RNText>
       </Pressable>
       ) : null}
     </View>

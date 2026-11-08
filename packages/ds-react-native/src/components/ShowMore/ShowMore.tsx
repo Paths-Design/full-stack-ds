@@ -74,7 +74,7 @@ export function ShowMore({
         accessibilityRole="button"
         accessibilityState={{ ...((expanded) == null ? {} : { expanded: String(expanded) === "true" }) }}
       >
-        <RNText style={styles.rootText}>{(expanded ? showLessLabel : showMoreLabel)}</RNText>
+        <RNText style={styles.rootText}>{((expanded) ? showLessLabel : showMoreLabel)}</RNText>
       </Pressable>
     </View>
   );

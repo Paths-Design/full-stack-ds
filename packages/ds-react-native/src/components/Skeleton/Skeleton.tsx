@@ -53,11 +53,11 @@ export function Skeleton({
     <View
       testID={testID}
       style={[styles.root, variantStyleForVariant, variantStyleForAnimate, style]}
-      accessibilityRole={(decorative ? "none" : undefined)}
-      accessible={!(String((decorative ? "true" : "false")) === "true")}
+      accessibilityRole={((decorative) ? "none" : undefined)}
+      accessible={!(String(((decorative) ? "true" : "false")) === "true")}
       accessibilityLabel={accessibilityLabel ?? ariaLabel}
       accessibilityLabelledBy={accessibilityLabelledBy}
-      accessibilityState={{ busy: String((decorative ? "false" : "true")) === "true" }}
+      accessibilityState={{ busy: String(((decorative) ? "false" : "true")) === "true" }}
     >
       {lines ? (
       <View

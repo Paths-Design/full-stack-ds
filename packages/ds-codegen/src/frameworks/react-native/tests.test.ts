@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ComponentContract } from "../../contract.js";
-import { buildComponentIR, parseBindingExpression, type BindingExpression } from "../../ir.js";
+import { buildComponentIR, parseBindingExpression } from "../../ir.js";
 import { corpusIR } from "../corpus-fixtures.js";
 import { generateReactNativeTest } from "./tests.js";
 
@@ -108,38 +108,6 @@ describe("generateReactNativeTest — real corpus contracts", () => {
     expect(pressed).toBeDefined();
     pressed!.defaultExpr = "false";
     expect(generateReactNativeTest(ir)).toContain('expect(subject.props.accessibilityRole).toBe("togglebutton")');
-  });
-
-  it("uses default predicate values to choose the present or omitted pressed branch", () => {
-    const ir = structuredClone(corpusIR("Button"));
-    const arrayProp = structuredClone(corpusIR("Shuttle").styledProps.find(prop => prop.name === "value"));
-    expect(arrayProp).toBeDefined();
-    ir.styledProps.push({ ...arrayProp!, name: "candidateValues", safeName: "candidateValues", defaultExpr: '["on"]' });
-    const on: BindingExpression = { kind: "literal", value: "on" }, off: BindingExpression = { kind: "literal", value: "off" };
-    const values: BindingExpression = { kind: "prop", prop: "candidateValues" };
-    const cases: [BindingExpression, boolean][] = [
-      [{ kind: "predicate", op: "eq", left: on, right: on }, true],
-      [{ kind: "predicate", op: "eq", left: on, right: off }, false],
-      [{ kind: "predicate", op: "contains", left: values, right: on }, true],
-      [{ kind: "predicate", op: "contains", left: values, right: off }, false],
-      [{ kind: "predicate", op: "memberOf", left: on, right: values }, true],
-      [{ kind: "predicate", op: "memberOf", left: off, right: values }, false],
-      [{ kind: "predicate", op: "memberOf", left: on, right: on }, true],
-      [{ kind: "predicate", op: "memberOf", left: off, right: on }, false],
-    ];
-    for (const [condition, present] of cases) {
-      ir.dom!.bindings["aria-pressed"] = { kind: "conditional", condition,
-        whenTrue: { kind: "literal", value: "true" }, whenFalse: { kind: "prop", prop: "ariaPressed" } };
-      expect(generateReactNativeTest(ir)).toContain(`expect(subject.props.accessibilityRole).toBe("${present ? "togglebutton" : "button"}")`);
-    }
-  });
-
-  it("distinguishes a missing value-map entry from an explicit false fallback", () => {
-    const ir = structuredClone(corpusIR("Button"));
-    for (const [value, fallback, role] of [["on", undefined, "togglebutton"], ["off", undefined, "button"], ["off", "false", "togglebutton"]] as const) {
-      ir.dom!.bindings["aria-pressed"] = { kind: "valueMap", source: { kind: "literal", value }, values: { on: "true" }, ...(fallback === undefined ? {} : { fallback }) };
-      expect(generateReactNativeTest(ir)).toContain(`expect(subject.props.accessibilityRole).toBe("${role}")`);
-    }
   });
 
   it("emits the progress plan for Progress", () => {

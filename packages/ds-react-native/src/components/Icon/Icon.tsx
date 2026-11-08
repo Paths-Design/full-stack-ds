@@ -43,8 +43,8 @@ export function Icon({
     <View
       testID={testID}
       style={[styles.root, variantStyleForSize, style]}
-      accessibilityRole={(decorative ? "none" : "image")}
-      accessible={!(String((decorative ? "true" : "false")) === "true")}
+      accessibilityRole={((decorative) ? "none" : "image")}
+      accessible={!(String(((decorative) ? "true" : "false")) === "true")}
       accessibilityLabel={accessibilityLabel ?? ariaLabel}
       accessibilityLabelledBy={accessibilityLabelledBy}
     >
