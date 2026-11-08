@@ -95,7 +95,7 @@ export function Select({
         accessibilityLabel={triggerLabel}
         onPress={() => setOpenValue(!open)}
         accessibilityRole="combobox"
-        accessibilityState={{ disabled: disabled, expanded: String(open) === "true" }}
+        accessibilityState={{ disabled: disabled, ...((open) == null ? {} : { expanded: String(open) === "true" }) }}
       >
         <View
           style={styles.text}

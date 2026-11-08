@@ -1118,7 +1118,7 @@ describe("BINDING-EXPRESSION-V2-CONDITIONAL-01: conditional content lowering", (
 
   it("React Native lowers conditional content to a JSX ternary", () => {
     const src = generateReactNativeComponentSource(ir).componentFile;
-    expect(src).toContain("<RNText>{(expanded ? collapseText : expandText)}</RNText>");
+    expect(src).toContain("<RNText>{((expanded) ? collapseText : expandText)}</RNText>");
     expect(src).toContain("onPress={() => setExpandedValue(!expanded)}");
     expect(src).not.toContain("showMoreLabel");
   });
@@ -1151,7 +1151,7 @@ describe("BINDING-EXPRESSION-V2-CONDITIONAL-01: dynamic root role lowering", () 
       '.role=${((this.decorative ?? true) ? "presentation" : "status")}',
     );
     expect(generateReactNativeComponentSource(ir).componentFile).toContain(
-      'accessibilityRole={(((decorative ? "presentation" : "status") === "presentation" ? "none" : (decorative ? "presentation" : "status")) as AccessibilityRole)}',
+      'accessibilityRole={((decorative) ? "none" : undefined)}',
     );
   });
 });

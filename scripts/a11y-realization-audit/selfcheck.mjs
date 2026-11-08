@@ -801,7 +801,7 @@ check("emitting the opposite of a contract-declared constant is unrealized",
   "unrealized");
 check("react-native emitting the opposite of a declared constant is unrealized",
   classify({ ...selectedState, declaredStatic: true, declaredValue: "true" }, "native-mobile",
-    "accessibilityState={{ selected: false }}", new Set()).verdict,
+    "<Pressable accessibilityState={{ selected: false }} />", new Set()).verdict,
   "unrealized");
 check("a contract suppression is an explicit exclusion",
   classify({ ...selectedState, suppressed: "cursor" }, "web-dom", "", new Set()).verdict,
@@ -816,10 +816,40 @@ check("a state attribute set by an imported primitive is realized",
     new Set()).verdict,
   "realized");
 check("react-native accessibilityState tracking state is realized",
-  classify(selectedState, "native-mobile", "accessibilityState={{ selected: isActive }}", new Set()).verdict,
+  classify(selectedState, "native-mobile", "<Pressable accessibilityState={{ selected: isActive }} />", new Set()).verdict,
   "realized");
 check("react-native constant accessibilityState does not track state",
-  classify(selectedState, "native-mobile", "accessibilityState={{ selected: true }}", new Set()).verdict,
+  classify(selectedState, "native-mobile", "<Pressable accessibilityState={{ selected: true }} />", new Set()).verdict,
+  "unrealized");
+for (const [name, source, expected] of [
+  ["optional state after an empty object", '<Pressable accessibilityState={{ disabled, ...(pressed == null ? {} : { checked: pressed }), ...(expanded == null ? {} : { selected: isActive }) }} />', "realized"],
+  ["whitespace and braces in a string", '<Pressable accessibilityState = {{ hint: "}}", selected: isActive }} />', "realized"],
+  ["computed literal state key", '<Pressable accessibilityState={{ ["selected"]: isActive }} />', "realized"],
+  ["direct ARIA state", '<Pressable aria-selected={isActive} />', "realized"],
+  ["earlier unknown spread is overwritten", '<Pressable accessibilityState={{ ...other, selected: isActive }} />', "realized"],
+  ["nested unrelated property", '<Pressable accessibilityState={{ metadata: { selected: isActive } }} />', "unrealized"],
+  ["state-shaped text", '<Pressable accessibilityState={{ hint: "selected: isActive" }} />', "unrealized"],
+  ["JSX-shaped string", 'const example = "<Pressable accessibilityState={{ selected: isActive }} />";', "unrealized"],
+  ["commented carrier", '// <Pressable accessibilityState={{ selected: isActive }} />', "unrealized"],
+  ["different state key", '<Pressable accessibilityState={{ expanded: isActive }} />', "unrealized"],
+  ["optional constant", '<Pressable accessibilityState={{ ...(enabled ? {} : { selected: true }) }} />', "unrealized"],
+  ["parenthesized constant", '<Pressable accessibilityState={{ selected: (true) }} />', "unrealized"],
+  ["direct constant ARIA state", '<Pressable aria-selected={true} />', "unrealized"],
+  ["later constant overrides binding", '<Pressable accessibilityState={{ selected: isActive, ...{ selected: false } }} />', "unrealized"],
+  ["later unknown spread may override", '<Pressable accessibilityState={{ selected: isActive, ...other }} />', "unrealized"],
+  ["unknown computed key may override", '<Pressable accessibilityState={{ selected: isActive, [key]: false }} />', "unrealized"],
+  ["conditional unknown spread may override", '<Pressable accessibilityState={{ selected: isActive, ...(flag ? {} : other) }} />', "unrealized"],
+  ["later JSX spread replaces the carrier", '<Pressable accessibilityState={{ selected: isActive }} {...{ accessibilityState: { selected: false } }} />', "unrealized"],
+  ["conditional JSX spread may replace the carrier", '<Pressable accessibilityState={{ selected: isActive }} {...(flag ? {} : other)} />', "unrealized"],
+  ["later explicit carrier overrides unknown JSX spread", '<Pressable {...other} accessibilityState={{ selected: isActive }} />', "realized"],
+  ["later explicit constant replaces the carrier", '<Pressable accessibilityState={{ selected: isActive }} accessibilityState={{ selected: false }} />', "unrealized"],
+  ["another independent valid carrier remains", '<><Pressable accessibilityState={{ selected: isActive, ...(flag ? {} : other) }} /><Pressable accessibilityState={{ selected: isActive }} /></>', "realized"],
+]) {
+  check(`react-native ${name}`, classify(selectedState, "native-mobile", source, new Set()).verdict, expected);
+}
+check("react-native conditional spread cannot hide an opposite declared constant",
+  classify({ ...selectedState, declaredStatic: true, declaredValue: "true" }, "native-mobile",
+    '<Pressable accessibilityState={{ ...(enabled ? { selected: true } : { selected: false }) }} />', new Set()).verdict,
   "unrealized");
 check("react-native has no aria-current surface",
   classify({ component: "X", class: "state-attribute", key: "aria-current" }, "native-mobile", "", new Set()).verdict,

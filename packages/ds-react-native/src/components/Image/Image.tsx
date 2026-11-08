@@ -60,6 +60,7 @@ export function Image({
       source={src ? { uri: String(src) } : undefined}
       accessibilityLabel={accessibilityLabel ?? alt}
       accessibilityLabelledBy={accessibilityLabelledBy}
+      accessibilityRole="image"
     />
   );
 }

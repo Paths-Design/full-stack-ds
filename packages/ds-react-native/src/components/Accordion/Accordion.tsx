@@ -59,7 +59,7 @@ export function Accordion({
           <Pressable
             style={styles.trigger}
             accessibilityRole="button"
-            accessibilityState={{ expanded: String(openness) === "true" }}
+            accessibilityState={{ ...((openness) == null ? {} : { expanded: String(openness) === "true" }) }}
           >
             {renderTextChildren(children)}
             <Icon

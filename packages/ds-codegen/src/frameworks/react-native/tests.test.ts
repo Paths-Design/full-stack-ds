@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ComponentContract } from "../../contract.js";
-import { buildComponentIR } from "../../ir.js";
+import { buildComponentIR, parseBindingExpression } from "../../ir.js";
 import { corpusIR } from "../corpus-fixtures.js";
 import { generateReactNativeTest } from "./tests.js";
 
@@ -90,6 +90,24 @@ describe("generateReactNativeTest — real corpus contracts", () => {
     expect(source).toContain(
       `it("renders button semantics and press passthrough"`,
     );
+  });
+
+  it("derives a conditional pressed baseline from the declared default inputs", () => {
+    const ir = structuredClone(corpusIR("Button"));
+    ir.dom!.bindings["aria-pressed"] = parseBindingExpression("conditional:prop:loading|literal:true|prop:ariaPressed");
+    expect(generateReactNativeTest(ir)).toContain('expect(subject.props.accessibilityRole).toBe("button")');
+    const loading = ir.styledProps.find(prop => prop.name === "loading");
+    expect(loading).toBeDefined();
+    loading!.defaultExpr = "true";
+    expect(generateReactNativeTest(ir)).toContain('expect(subject.props.accessibilityRole).toBe("togglebutton")');
+  });
+
+  it("treats a declared false pressed default as a present toggle value", () => {
+    const ir = structuredClone(corpusIR("Button"));
+    const pressed = ir.styledProps.find(prop => prop.name === "ariaPressed");
+    expect(pressed).toBeDefined();
+    pressed!.defaultExpr = "false";
+    expect(generateReactNativeTest(ir)).toContain('expect(subject.props.accessibilityRole).toBe("togglebutton")');
   });
 
   it("emits the progress plan for Progress", () => {

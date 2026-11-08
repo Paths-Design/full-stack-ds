@@ -17,22 +17,45 @@ const host = (r: ReactTestRenderer) =>
   r.root.findAllByProps({ testID: "subject" }).at(-1)!;
 
 describe("Button — behavioral surfaces", () => {
-  it("carries the togglebutton role and press state", () => {
+  it("keeps action semantics when pressed and expanded values are omitted", () => {
     const subject = host(mountButton());
-    expect(subject.props.accessibilityRole).toBe("togglebutton");
-    expect(subject.props.accessibilityState).toBeTruthy();
+    expect(subject.props.accessibilityRole).toBe("button");
+    expect(subject.props.accessibilityState).not.toHaveProperty("checked");
+    expect(subject.props.accessibilityState).not.toHaveProperty("expanded");
+    expect(subject.props.accessibilityState).not.toHaveProperty("selected");
   });
 
-  it("reflects disabled, expanded, selected, and busy states", () => {
+  it("reflects disabled, expanded, checked, and busy states", () => {
     const subject = host(
       mountButton({ disabled: true, ariaExpanded: true, ariaPressed: true, loading: true }),
     );
     expect(subject.props.accessibilityState).toMatchObject({
       disabled: true,
       expanded: true,
-      selected: true,
+      checked: true,
       busy: true,
     });
+  });
+
+  it.each([false, true])("keeps explicit pressed=%s as checked toggle semantics", pressed => {
+    const subject = host(mountButton({ ariaPressed: pressed }));
+    expect(subject.props.accessibilityRole).toBe("togglebutton");
+    expect(subject.props.accessibilityState).toMatchObject({ checked: pressed });
+    expect(subject.props.accessibilityState).not.toHaveProperty("selected");
+    expect(subject.props.accessibilityState).not.toHaveProperty("expanded");
+  });
+
+  it("omits optional state keys from the emitted props after a consumer update", () => {
+    const renderer = mountButton({ ariaPressed: true, ariaExpanded: true });
+    act(() => { renderer.update(<Button testID="subject" />); });
+    const subject = host(renderer);
+    expect(subject.props.accessibilityRole).toBe("button");
+    // This aliased-host unit test establishes JS props. Android's retention of
+    // its separate expanded tag requires a native accessibility observation.
+    expect(subject.props.accessibilityState).not.toHaveProperty("checked");
+    expect(subject.props.accessibilityState).not.toHaveProperty("expanded");
+    expect(subject.props.accessibilityState).not.toHaveProperty("selected");
+    act(() => { renderer.unmount(); });
   });
 
   it("fires onClick through the press handler", () => {

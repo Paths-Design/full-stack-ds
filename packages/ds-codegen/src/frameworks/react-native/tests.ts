@@ -1,4 +1,4 @@
-import type { ComponentIR } from "../../ir.js";
+import type { BindingExpression, ComponentIR } from "../../ir.js";
 import { collectCollapseIntents } from "../../ir.js";
 import {
   compoundSelectionSubcomponentNames,
@@ -239,10 +239,61 @@ function activationHandlerProp(ir: ComponentIR): string {
   return handler?.safeName ?? "onPress";
 }
 
+type InitialBindingValue = { known: true; value: unknown } | { known: false };
+
+/** Decide literal/default-only baseline values without executing authored code. */
+function initialBindingValue(binding: BindingExpression | undefined, ir: ComponentIR, defaults = new Map<string, InitialBindingValue>()): InitialBindingValue {
+  if (!binding) return { known: true, value: undefined };
+  if (binding.kind === "literal") return { known: true, value: binding.value };
+  if (binding.kind === "prop") {
+    let initial = defaults.get(binding.prop);
+    if (!initial) {
+      const expression = ir.styledProps.find(prop => prop.name === binding.prop)?.defaultExpr;
+      if (expression !== undefined && expression !== "undefined") {
+        try { initial = { known: true, value: JSON.parse(expression) }; } catch { initial = { known: false }; }
+      } else initial = { known: true, value: undefined };
+      // One default object per prop, matching a component invocation. Equal
+      // contents in two different props do not imply reference equality.
+      defaults.set(binding.prop, initial);
+    }
+    if (!initial.known) return initial;
+    let value = initial.value;
+    for (const key of binding.path ?? []) {
+      if (value == null) return { known: false };
+      value = Reflect.get(Object(value), key);
+    }
+    return { known: true, value };
+  }
+  if (binding.kind === "conditional") {
+    const condition = initialBindingValue(binding.condition, ir, defaults);
+    return condition.known ? initialBindingValue(condition.value ? binding.whenTrue : binding.whenFalse, ir, defaults) : { known: false };
+  }
+  if (binding.kind === "predicate") {
+    const left = initialBindingValue(binding.left, ir, defaults), right = initialBindingValue(binding.right, ir, defaults);
+    if (!left.known || !right.known) return { known: false };
+    const value = binding.op === "eq" ? left.value === right.value : binding.op === "contains"
+      ? Array.isArray(left.value) && left.value.includes(right.value)
+      : Array.isArray(right.value) ? right.value.includes(left.value) : left.value === right.value;
+    return { known: true, value };
+  }
+  if (binding.kind === "valueMap") {
+    const source = initialBindingValue(binding.source, ir, defaults);
+    if (!source.known) return source;
+    // The IR's exhaustive map uses strict source comparisons and the last
+    // declared output as its terminal case when no fallback was authored.
+    const entries = Object.entries(binding.values);
+    const matched = entries.find(([key]) => key === source.value);
+    const terminal = binding.fallback !== undefined ? binding.fallback : entries[entries.length - 1]?.[1] ?? "";
+    return { known: true, value: matched?.[1] ?? terminal };
+  }
+  return { known: false };
+}
+
 function buttonTest(ir: ComponentIR): string {
   const proof = variantBackgroundProof(ir);
   const imports = renderImports(ir);
-  const expectedRole = ir.dom?.bindings["aria-pressed"] ? "togglebutton" : "button";
+  const pressed = initialBindingValue(ir.dom?.bindings["aria-pressed"], ir);
+  const expectedRole = pressed.known && pressed.value != null ? "togglebutton" : "button";
   const handlerProp = activationHandlerProp(ir);
   if (proof) {
     imports.splice(
@@ -254,10 +305,12 @@ function buttonTest(ir: ComponentIR): string {
   return [
     ...imports,
     `describe("${ir.name} React Native", () => {`,
-    `${INDENT}it("renders button semantics and press passthrough", () => {`,
+    `${INDENT}it(${JSON.stringify(pressed.known ? "renders button semantics and press passthrough" : "renders press passthrough and label")}, () => {`,
     ...rendererHelper(`<${ir.name} ${handlerProp}={() => undefined} testID="subject">Save</${ir.name}>`),
     `${INDENT}${INDENT}const subject = renderer!.root.findAllByProps({ testID: "subject" }).at(-1)!;`,
-    `${INDENT}${INDENT}expect(subject.props.accessibilityRole).toBe(${JSON.stringify(expectedRole)});`,
+    // Non-defaultable binding families get press/label coverage here; their
+    // dedicated capability plan must supply a role oracle instead of a guess.
+    ...(pressed.known ? [`${INDENT}${INDENT}expect(subject.props.accessibilityRole).toBe(${JSON.stringify(expectedRole)});`] : []),
     `${INDENT}${INDENT}expect(subject.props.onPress).toEqual(expect.any(Function));`,
     `${INDENT}${INDENT}expect(renderer!.root.findAll((node) => node.props.children === "Save").length).toBeGreaterThan(0);`,
     `${INDENT}});`,
@@ -280,7 +333,7 @@ function pressedAccessibilityStateTestBody(ir: ComponentIR): string[] {
     ...rendererHelper(`<${ir.name} ${propName}={true} testID="subject">Save</${ir.name}>`),
     `${INDENT}${INDENT}const subject = renderer!.root.findAllByProps({ testID: "subject" }).at(-1)!;`,
     `${INDENT}${INDENT}expect(subject.props.accessibilityRole).toBe("togglebutton");`,
-    `${INDENT}${INDENT}expect(subject.props.accessibilityState).toMatchObject({ selected: true });`,
+    `${INDENT}${INDENT}expect(subject.props.accessibilityState).toMatchObject({ checked: true });`,
     `${INDENT}});`,
   ];
 }
