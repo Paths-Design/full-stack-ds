@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { androidTools, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, inspectMap, peerFiles } from "./driver.mjs";
+import { androidTools, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, inspectMap, peerFiles, unpack } from "./driver.mjs";
 
 test("command success requires uninterrupted zero exit", () => {
   assert.doesNotThrow(() => assertSuccess({ status: 0, signal: null, error: undefined }, "good"));
@@ -41,6 +42,21 @@ test("same-version tarball bytes must match the reconstructed source package", (
   assert.doesNotThrow(() => assertPackedSource(selected, { ...selected }));
   assert.throws(() => assertPackedSource(selected, { ...selected, "dist/index.js": digest("current implementation") }), /fresh pack/);
   assert.throws(() => assertPackedSource(selected, { "package.json": selected["package.json"] }), /fresh pack/);
+});
+test("source archive extraction works before the consumer host exists", () => {
+  const root = mkdtempSync(join(tmpdir(), "fsds-native-unpack-"));
+  try {
+    mkdirSync(join(root, "package"));
+    writeFileSync(join(root, "package/index.js"), "export const value = 1;");
+    const archive = join(root, "source.tgz"), config = { repo: root, host: join(root, "not-created") };
+    assertSuccess(spawnSync("tar", ["-czf", archive, "package/index.js"], { cwd: root }), "fixture archive");
+    const run = (label, command, args, cwd = config.host) => {
+      const result = spawnSync(command, args, { cwd, encoding: "utf8" });
+      assertSuccess(result, label);
+      return result.stdout;
+    };
+    assert.deepEqual(unpack(config, run, archive, join(root, "extracted")), { "index.js": digest("export const value = 1;") });
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 test("runtime peer inventories detect same-version changes and preserve authored build directories", () => {
   const root = mkdtempSync(join(tmpdir(), "fsds-native-peers-"));

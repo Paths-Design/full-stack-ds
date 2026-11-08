@@ -144,7 +144,7 @@ export function peerFiles(host) {
 export function assertPackedSource(selected, rebuilt) {
   assert.deepEqual(selected, rebuilt, "Selected tarball differs from a fresh pack of checked source");
 }
-function unpack(config, run, archive, target) {
+export function unpack(config, run, archive, target) {
   const listing = run("archive-list", "tar", ["-tzf", archive], config.repo).trimEnd().split("\n"), details = run("archive-types", "tar", ["-tvzf", archive], config.repo).trimEnd().split("\n");
   assert.equal(listing.length, details.length);
   assert.equal(new Set(listing).size, listing.length);
