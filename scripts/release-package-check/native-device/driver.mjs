@@ -259,6 +259,11 @@ function prepare(config, run) {
   assert.match(wrapper, /distributionUrl=https\\:\/\/services\.gradle\.org\/distributions\/gradle-9\.3\.1-bin\.zip/);
   assert.ok(!wrapper.includes("distributionSha256Sum="));
   writeFileSync(wrapperFile, wrapper + "\ndistributionSha256Sum=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06\n");
+  // RN0.85.3's included Gradle build requests Foojay0.5, which references
+  // IBM_SEMERU removed in Gradle9. Pin the official compatible resolver using
+  // Gradle's plugin-resolution API; installed native dependency bytes stay intact.
+  // https://github.com/gradle/foojay-toolchains/blob/main/CHANGELOG.md
+  writeFileSync(join(config.host, "android/fsds-toolchain.init.gradle"), `gradle.beforeSettings { settings ->\n  settings.pluginManagement.resolutionStrategy.eachPlugin { details ->\n    if (details.requested.id.id == "org.gradle.toolchains.foojay-resolver-convention") {\n      println("FSDS toolchain: Foojay " + details.requested.version + " -> 1.0.0")\n      details.useVersion("1.0.0")\n    }\n  }\n}\n`);
   run("install", "corepack", ["pnpm", "install", "--ignore-workspace", "--node-linker=hoisted", "--ignore-scripts"]);
   for (const row of rows) {
     assert.deepEqual(files(join(config.host, "node_modules/@full-stack-ds", row.short)), files(join(config.evidence, "unpacked-" + row.short, "package")), `Installed ${row.name} differs from its archive`);
@@ -273,7 +278,7 @@ function build(config, run, prepared) {
   const tools = androidTools(config);
   run("java", join(config.java, "bin/java"), ["-version"]);
   run("gradle-version", "./gradlew", ["--version"], join(config.host, "android"));
-  run("assemble-release", "./gradlew", ["assembleRelease", "--max-workers=2", "-PreactNativeArchitectures=arm64-v8a"], join(config.host, "android"));
+  run("assemble-release", "./gradlew", ["--init-script", "fsds-toolchain.init.gradle", "assembleRelease", "--max-workers=2", "-PreactNativeArchitectures=arm64-v8a"], join(config.host, "android"));
   assertBound(prepared, inputs(config, run));
   const retained = {};
   for (const [name, path] of Object.entries({ apk: "outputs/apk/release/app-release.apk", bundle: "generated/assets/react/release/index.android.bundle", rawMap: "intermediates/sourcemaps/react/release/index.android.bundle.packager.map", hermesMap: "generated/sourcemaps/react/release/index.android.bundle.map" })) {
