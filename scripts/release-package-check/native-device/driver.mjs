@@ -145,7 +145,7 @@ export function assertPackedSource(selected, rebuilt) {
   assert.deepEqual(selected, rebuilt, "Selected tarball differs from a fresh pack of checked source");
 }
 function unpack(config, run, archive, target) {
-  const listing = run("archive-list", "tar", ["-tzf", archive]).trimEnd().split("\n"), details = run("archive-types", "tar", ["-tvzf", archive]).trimEnd().split("\n");
+  const listing = run("archive-list", "tar", ["-tzf", archive], config.repo).trimEnd().split("\n"), details = run("archive-types", "tar", ["-tvzf", archive], config.repo).trimEnd().split("\n");
   assert.equal(listing.length, details.length);
   assert.equal(new Set(listing).size, listing.length);
   listing.forEach((entry, index) => {
@@ -154,7 +154,7 @@ function unpack(config, run, archive, target) {
     assert.ok(details[index].startsWith("-") || details[index].startsWith("d"));
   });
   mkdirSync(target);
-  run("archive-extract", "tar", ["-xzf", archive, "-C", target]);
+  run("archive-extract", "tar", ["-xzf", archive, "-C", target], config.repo);
   return files(join(target, "package"));
 }
 function inputs(config, run) {
