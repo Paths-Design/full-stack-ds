@@ -114,6 +114,7 @@ import {
 } from "node:fs";
 import { resolve, join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../..");
@@ -483,6 +484,67 @@ const RN_STATE_KEYS = {
   "aria-pressed": "checked",
   "aria-current": null,
 };
+
+const MISSING_NATIVE_STATE = Symbol("missing native state");
+const UNKNOWN_NATIVE_STATE = Symbol("unknown native state");
+
+/** Read actual JSX state carriers, including conditional object spreads.
+ * This proves a source binding exists, not that a runtime branch or AT is correct.
+ * Unknown spreads fail closed because they can overwrite an earlier binding. */
+function nativeStateValues(source, stateKey, attribute) {
+  const file = ts.createSourceFile("component.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const unwrap = expression => {
+    while (expression && (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression))) {
+      expression = expression.expression;
+    }
+    return expression;
+  };
+  const propertyName = name => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text
+    : ts.isComputedPropertyName(name) && ts.isStringLiteral(name.expression) ? name.expression.text : undefined;
+  const objectValues = expression => {
+    expression = unwrap(expression);
+    if (!expression) return [UNKNOWN_NATIVE_STATE];
+    if (ts.isConditionalExpression(expression)) return [...objectValues(expression.whenTrue), ...objectValues(expression.whenFalse)];
+    if (!ts.isObjectLiteralExpression(expression)) return [UNKNOWN_NATIVE_STATE];
+    let values = [MISSING_NATIVE_STATE];
+    for (const property of expression.properties) {
+      if (ts.isSpreadAssignment(property)) {
+        const previous = values;
+        values = objectValues(property.expression).flatMap(value => value === MISSING_NATIVE_STATE ? previous : [value]);
+      } else {
+        const name = propertyName(property.name);
+        if (name === stateKey) values = [ts.isPropertyAssignment(property) ? unwrap(property.initializer)
+          : ts.isShorthandPropertyAssignment(property) ? property.name : UNKNOWN_NATIVE_STATE];
+        else if (name === undefined) values = [UNKNOWN_NATIVE_STATE];
+      }
+    }
+    return values;
+  };
+  const values = [];
+  const visit = node => {
+    if (ts.isJsxAttribute(node)) {
+      const initializer = node.initializer;
+      if (node.name.getText(file) === "accessibilityState" && initializer && ts.isJsxExpression(initializer)) {
+        values.push(...objectValues(initializer.expression));
+      } else if (node.name.getText(file) === attribute && initializer) {
+        if (ts.isJsxExpression(initializer) && initializer.expression) values.push(unwrap(initializer.expression));
+        else if (ts.isStringLiteral(initializer)) values.push(initializer);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return values.map(value => {
+    if (value === MISSING_NATIVE_STATE || value === UNKNOWN_NATIVE_STATE) return { kind: "unknown" };
+    if (value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword) {
+      return { kind: "constant", value: value.kind === ts.SyntaxKind.TrueKeyword ? "true" : "false" };
+    }
+    if (ts.isStringLiteral(value) || ts.isNumericLiteral(value) || value.kind === ts.SyntaxKind.NullKeyword) {
+      return { kind: "constant", value: value.text ?? "null" };
+    }
+    return { kind: "dynamic" };
+  });
+}
 
 /** Constant state forms accepted only where the contract itself pins the
  * attribute to a constant (`declaredStatic`). */
@@ -1524,25 +1586,23 @@ function classifyStateAttribute(obligation, kind, srcBundle, contractTags, famil
     if (stateKey === null || stateKey === undefined) {
       return { verdict: "excluded", reason: `no react-native surface for ${attribute}` };
     }
-    const dynamic = [
-      new RegExp(`accessibilityState=\\{\\{[^}]*\\b${stateKey}\\s*:(?!\\s*(?:true|false)\\b)`),
-      new RegExp(`(?<![\\w-])${escapeRegExp(attribute)}=\\{`),
-    ];
+    const values = nativeStateValues(ownSrc, stateKey, attribute);
+    const dynamic = values.some(value => value.kind === "dynamic");
     if (obligation.declaredStatic) {
       // An emitted constant must be the declared one.
-      const constant = new RegExp(`accessibilityState=\\{\\{[^}]*\\b${stateKey}\\s*:\\s*(true|false)\\b`).exec(ownSrc);
-      if (constant && constant[1] !== obligation.declaredValue) {
+      const wrong = values.find(value => value.kind === "constant" && value.value !== obligation.declaredValue);
+      if (wrong) {
         return {
           verdict: "unrealized",
-          reason: `declared ${attribute}="${obligation.declaredValue}" but emitted accessibilityState.${stateKey}: ${constant[1]}`,
+          reason: `declared ${attribute}="${obligation.declaredValue}" but emitted accessibilityState.${stateKey}: ${wrong.value}`,
         };
       }
-      const present = Boolean(constant) || dynamic.some((re) => re.test(ownSrc));
+      const present = values.some(value => value.kind === "constant") || dynamic;
       return present
         ? { verdict: "realized", via: "static as declared" }
         : { verdict: "unrealized", reason: `declared ${attribute} is not emitted as accessibilityState.${stateKey}` };
     }
-    if (dynamic.some((re) => re.test(ownSrc))) return { verdict: "realized", via: "accessibilityState" };
+    if (dynamic) return { verdict: "realized", via: "accessibilityState" };
     if (attribute === "aria-checked" && /<Switch\b[^>]*\bvalue=\{/.test(ownSrc)) {
       return { verdict: "realized", via: "native Switch" };
     }

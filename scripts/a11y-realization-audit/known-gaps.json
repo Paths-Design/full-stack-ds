@@ -571,13 +571,6 @@
       "spec": "TABLE-SELECTION-STATE-01"
     },
     {
-      "component": "Button",
-      "family": "react-native",
-      "class": "state-attribute",
-      "key": "aria-pressed",
-      "spec": "NATIVE-A11Y-SEMANTICS-01"
-    },
-    {
       "component": "Details",
       "family": "react-native",
       "class": "state-attribute",
