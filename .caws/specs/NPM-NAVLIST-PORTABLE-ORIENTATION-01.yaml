@@ -1,0 +1,54 @@
+id: NPM-NAVLIST-PORTABLE-ORIENTATION-01
+title: 'Realize NavList orientation on its rendered list across npm frameworks'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-11-08T14:20:59.085Z'
+updated_at: '2026-11-08T14:20:59.085Z'
+created_by_session: '01a1657d-8f2b-7202-8d26-b1d0cec2342d'
+blast_radius:
+  modules:
+    - 'NavList contract-authored list layout and native named-part variant lowering'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/NavList'
+    - 'packages/ds-codegen/src/frameworks/react-native/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/react-native/part-variant-styles.test.ts'
+    - 'packages/ds-react-native/src'
+    - 'packages/ds-react/src/components/NavList'
+    - 'packages/ds-vue/src/components/NavList'
+    - 'packages/ds-svelte/src/components/NavList'
+    - 'packages/ds-angular/src/components/NavList'
+    - 'packages/ds-lit/src/components/NavList'
+    - 'scripts/release-package-check'
+    - 'e2e/navlist-orientation.spec.ts'
+  out: []
+invariants:
+  - 'Portable orientation is declared by contract styles and normalized IR without component or prop name dispatch'
+  - 'Existing root variant state text and compound-selection style behavior remains governed by its current paths'
+acceptance:
+  - id: A1
+    given: 'a composed NavList consumer with two items'
+    when: 'default vertical and explicit horizontal orientation render and update'
+    then: 'all five web frameworks display column and row on the inner list with browser evidence in a narrow RTL container'
+  - id: A2
+    given: 'the real React Native NavList and renamed authored variant-part fixtures'
+    when: 'the same mounted consumer changes orientation and normalized CSS blocks are unavailable to the producer'
+    then: 'inner list styles switch column to row from source-bearing IR while root styles and unsupported rule families are not falsely realized'
+  - id: A3
+    given: 'a clean checked candidate'
+    when: 'installed package consumption full rail root and framework regressions and independent review run'
+    then: 'public orientation props compile and required checks pass with explicit native-pixel AT compound-style and whole-release limits'
+observability:
+  - 'Retain raw tests browser observations and installed-consumer identities outside disposable worktrees'
+rollback:
+  - 'Revert the authored orientation style rules and bounded native named-part variant lowering together'
+non_functional: {}
+contracts:
+  - name: 'navlist-orientation'
+    type: behavior
+    path: 'packages/ds-contracts/components/NavList/NavList.contract.json'
+  - name: 'native-part-variants'
+    type: contract-test
+    path: 'packages/ds-codegen/src/frameworks/react-native/part-variant-styles.test.ts'
