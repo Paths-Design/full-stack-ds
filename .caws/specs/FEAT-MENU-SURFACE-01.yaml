@@ -1,9 +1,10 @@
 id: FEAT-MENU-SURFACE-01
 title: 'Realize the Menu presence surface and consume it through four nested-menu example surfaces'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: menu-surface
 created_at: '2026-11-10T16:31:55.934Z'
-updated_at: '2026-11-10T16:31:55.934Z'
+updated_at: '2026-11-10T16:32:11.559Z'
 created_by_session: 'session-6ee73d1e-354d-4b3c-be74-47fda33ad5a2'
 blast_radius:
   modules:
