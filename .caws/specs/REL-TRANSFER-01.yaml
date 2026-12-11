@@ -47,3 +47,8 @@ evidence:
     evidence_ref: "pnpm run e2e:analytical exit 0 on f11696eee, 30 Chromium cases, 2 controls rejected. /private/tmp/fsds-transfer/integrated/live-inventory-observations.json and superseded-stock-response.json preserve 9,17,25 and density invariance. Hostile styles refused. Semantic authority.json verifies non-additive sums illegal and source grain admitted."
     recorded_at: "2026-12-11T23:13:54.897Z"
     commit_sha: f11696eeec2d01c2bebf5bbaf15b116152243734
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "python3 scripts/analytical-inventory/godot/transfer_replay.py with --visible exit 0. /private/tmp/fsds-transfer/integrated/receipt.json and visible/observed.json: six bounded views, metric and readback passed, three mutations each exited 1. No general native claim."
+    recorded_at: "2026-12-11T23:13:55.467Z"
+    commit_sha: f11696eeec2d01c2bebf5bbaf15b116152243734
