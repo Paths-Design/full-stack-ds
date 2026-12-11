@@ -52,3 +52,8 @@ evidence:
     evidence_ref: "python3 scripts/analytical-inventory/godot/transfer_replay.py with --visible exit 0. /private/tmp/fsds-transfer/integrated/receipt.json and visible/observed.json: six bounded views, metric and readback passed, three mutations each exited 1. No general native claim."
     recorded_at: "2026-12-11T23:13:55.467Z"
     commit_sha: f11696eeec2d01c2bebf5bbaf15b116152243734
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "tsx scripts/analytical-inventory/transfer.ts /private/tmp/fsds-transfer/integrated exit 0. load.json 20 samples per size, 1024 observations 30.084 ms p95 and 1022593 bytes, below predeclared 250 ms and 8388608 bytes, local workload only."
+    recorded_at: "2026-12-11T23:13:56.163Z"
+    commit_sha: f11696eeec2d01c2bebf5bbaf15b116152243734
