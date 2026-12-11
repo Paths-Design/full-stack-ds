@@ -26,3 +26,11 @@ contracts:
   - name: 'lit-fixture'
     type: behavior
     path: 'packages/ds-codegen/src/frameworks/lit/tests.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Node-default config originally raised HTMLElement is not defined. jsdom test file passed success, rejected render, sentinel, listener and cleanup assertions. /private/tmp/fsds-lit-coverage/after.log and coverage.log 3980 passed with thresholds intact."
+    recorded_at: "2026-12-11T23:43:01.079Z"
+    command: "pnpm run test:coverage:codegen"
+    exit_code: 0
+    commit_sha: c99d43968198bb83d72902848bb2b6c7f90145b2
