@@ -1,3 +1,4 @@
+/** @vitest-environment jsdom */
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
 import type { ComponentContract } from "../../contract.js";
