@@ -41,3 +41,9 @@ contracts:
   - name: 'analytical'
     type: behavior
     path: 'docs/architecture/analytical-capability-contract.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "pnpm run e2e:analytical exit 0 on f11696eee, 30 Chromium cases, 2 controls rejected. /private/tmp/fsds-transfer/integrated/live-inventory-observations.json and superseded-stock-response.json preserve 9,17,25 and density invariance. Hostile styles refused. Semantic authority.json verifies non-additive sums illegal and source grain admitted."
+    recorded_at: "2026-12-11T23:13:54.897Z"
+    commit_sha: f11696eeec2d01c2bebf5bbaf15b116152243734
