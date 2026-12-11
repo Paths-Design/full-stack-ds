@@ -1,0 +1,28 @@
+id: LIT-DOM-COVERAGE-01
+title: 'Run the Lit fixture lifecycle test in its required DOM environment'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-11T23:36:17.539Z'
+updated_at: '2026-12-11T23:36:17.539Z'
+created_by_session: '01a266fe-4ea7-71a3-a012-cb181ca403cd'
+blast_radius:
+  modules:
+    - 'Lit emitter fixture lifecycle test'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/lit/tests.test.ts'
+  out: []
+invariants:
+  - 'Preserve every cleanup and notification assertion, coverage floor and default Node environment.'
+acceptance:
+  - id: A1
+    given: 'codegen Vitest configuration'
+    when: 'the emitted Lit fixture lifecycle test executes'
+    then: 'it checks disconnection and listener cleanup after successful and rejected renders under jsdom'
+non_functional: {}
+contracts:
+  - name: 'lit-fixture'
+    type: behavior
+    path: 'packages/ds-codegen/src/frameworks/lit/tests.test.ts'
