@@ -1,4 +1,4 @@
-import { Button, Stack } from "@full-stack-ds/react";
+import { Button, Details, Stack } from "@full-stack-ds/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { InventoryCase } from "../../../packages/ds-codegen/src/analytical/inventory.js";
@@ -141,19 +141,18 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
   return <section aria-label="Stock inventory" style={{ ...panel, padding: "clamp(1rem, 3vw, 2rem)", marginBlock: "1.5rem", display: "grid", gap: "1rem" }}>
     <div>
       <h2 style={{ marginTop: 0 }}>Stock inventory</h2>
-      <details style={{ marginBlockEnd: "1rem" }}>
-        <summary>Analyze a stock file</summary>
+      <Details summary="Analyze a stock file" style={{ marginBlockEnd: "1rem" }}>
         <form aria-label="Analyze inventory file" onSubmit={analyzeFile}>
           <p>Upload a JSON object with a <code>population</code> array. Each row supplies <code>warehouse</code>, <code>lot</code>, <code>region</code>, and <code>quantity</code>.</p>
           <Stack variant="horizontal" style={{ flexWrap: "wrap", alignItems: "center", gap: ".5rem" }}>
-            <label>Inventory JSON <input ref={fileInput} type="file" accept="application/json,.json" required onChange={() => {
+            <label>Inventory JSON <Stack as="input" layout="native" ref={fileInput} type="file" accept="application/json,.json" required onChange={() => {
               activeRequest.current?.abort();
               setUpload({ kind: "ready" });
             }} /></label>
             <Button type="submit" size="small">Analyze file</Button>
           </Stack>
         </form>
-      </details>
+      </Details>
       <Stack variant="horizontal" role="group" aria-label="Row spacing" style={{ flexWrap: "wrap", gap: ".4rem", marginBlockEnd: "1rem" }}>
         <Button type="button" size="small" variant={density === "comfortable" ? "primary" : "outline"} ariaPressed={density === "comfortable"} onClick={() => setDensity("comfortable")}>Comfortable rows</Button>
         <Button type="button" size="small" variant={density === "compact" ? "primary" : "outline"} ariaPressed={density === "compact"} onClick={() => setDensity("compact")}>Compact rows</Button>
