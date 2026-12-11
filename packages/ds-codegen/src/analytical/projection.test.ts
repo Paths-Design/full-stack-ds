@@ -85,8 +85,8 @@ import {
   decodeQualifiedReadback,
 } from "./projection.js";
 import type { Composite, CompositePart, CompositeVerdict, Enumeration, OperationJudgment, AggregateAssertionDecl, Program, ResultFacts, Row, TargetInventory } from "./projection.js";
-import type { RelationalStructure, UnitDecl } from "./relation-model.js";
-import { COMPOSITION_DIAG, OBLIGATION, QUALIFIED_DIAG } from "./codes.js";
+import type { FieldDecl, RelationalStructure, UnitDecl } from "./relation-model.js";
+import { COMPOSITION_DIAG, DERIVATION_DIAG, DIAG, OBLIGATION, QUALIFIED_DIAG } from "./codes.js";
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const DOCTRINE = path.resolve(HERE, "../../../../docs/architecture/analytical-relation-doctrine.md");
@@ -453,6 +453,58 @@ describe("aggregate group identity", () => {
     const first = { date: "a", on_hand: Number.MAX_VALUE };
     expect(() => evaluateOperation(admitted, [first, { ...first }])).toThrow(/for group "a" is not finite/);
     expect(() => evaluateOperation(admitted, [first, { ...first, date: "b" }])).toThrow(/total sum of on_hand is not finite/);
+  });
+});
+
+describe("source-grain displays and aggregate assertions", () => {
+  const sum = { kind: "aggregate", relation: "sample", field: "amount", op: "sum" } as const;
+  const fields = (amount: FieldDecl): RelationalStructure => ({
+    relations: { sample: { grain: ["day"], fields: { day: { transformation: "nominal" }, amount } } },
+  });
+  const guarded = [
+    ["directional non-additivity", { transformation: "ratio", additivity: { kind: "semi-additive", nonAdditiveAlong: ["day"] } }, DIAG.SUM_SEMIADDITIVE],
+    ["rate averaging", { transformation: "ratio", additivity: { kind: "ratio-measure" } }, DIAG.RATIO_MEASURE_AVERAGED],
+    ["distinct wholes", { transformation: "ratio", proportion: true, whole: { perRow: "day" } }, DIAG.PROPORTION_SUM_ACROSS_WHOLES],
+  ] as const satisfies ReadonlyArray<readonly [string, FieldDecl, string]>;
+
+  it.each(guarded)("preserves an observation with %s and refuses the corresponding sum", (_label, amount, code) => {
+    const source = fields(amount);
+    const observed = bindOperation(source, { ...sum, along: [] });
+    expect(judgeOperation(source, observed)).toMatchObject({ kind: "admitted", facts: { measure: { field: "amount" } } });
+    expect(judge(source, [{ ...sum, along: ["day"] }])).toMatchObject({
+      status: "illegal",
+      diagnostics: [{ code, subject: "sample.amount", assertion: "aggregate:sum(along=day)", engine: "additivity", evidenceClass: "schema" }],
+    });
+  });
+
+  it("reads declared joined observations and still refuses a sum over the fanned-out measure", () => {
+    const joined: RelationalStructure = {
+      relations: {
+        orders: { grain: ["day"], fields: { day: { transformation: "nominal" } } },
+        prices: { grain: ["sku"], fields: { sku: { transformation: "nominal" }, amount: { transformation: "ratio" } } },
+        sample: {
+          grain: ["day"],
+          fields: { day: { transformation: "nominal" }, amount: { transformation: "ratio" } },
+          derivedBy: { kind: "join", from: "orders", with: "prices", cardinality: "many-to-one" },
+        },
+      },
+    };
+    const observed = bindOperation(joined, { ...sum, along: [] });
+    expect(judgeOperation(joined, observed)).toMatchObject({ kind: "admitted" });
+    expect(judge(joined, [sum])).toMatchObject({
+      status: "illegal",
+      diagnostics: [{
+        code: DIAG.GRAIN_FANOUT, subject: "sample.amount", assertion: "aggregate:sum", engine: "additivity", evidenceClass: "schema",
+      }],
+    });
+    delete joined.relations.prices;
+    expect(judgeOperation(joined, observed)).toMatchObject({ kind: "refused", causes: [DERIVATION_DIAG.INPUT_MISSING] });
+  });
+
+  it("retains the comparability premise for source observations with per-row units", () => {
+    const source = fields({ transformation: "ratio", unit: { perRow: true } });
+    const observed = bindOperation(source, { ...sum, along: [] });
+    expect(judgeOperation(source, observed)).toMatchObject({ kind: "unproven", obligation: OBLIGATION.UNIT_COMMENSURABLE });
   });
 });
 
@@ -1116,12 +1168,8 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
     // otherwise would overstate what this control establishes.
     expect(na.e.refused.some((r) => r.cause !== "REL_ADDITIVITY_SUM_SEMIADDITIVE")).toBe(true);
 
-    // A RATIO MEASURE NEVER REACHES PROJECTION. The ENGINE refuses the sum at
-    // ADMISSION, so this is an admission outcome and NOT a projection-narrowing
-    // result — counting it as one would credit the projection layer with a
-    // judgment it never made. The reference's own branch is exercised over an
-    // AUTHORED fact set describing such a result, so the derivation is covered
-    // by more than the path the enumerator happens to take.
+    // Admission refuses the ratio-measure rollup. The authored result facts
+    // also exercise the separate composition rule against summing its parts.
     const ratioStructure = composedStructure({ kind: "ratio-measure" });
     expect(() => composed({ kind: "ratio-measure" })).toThrow(/forbid/);
     const ratioFacts: ResultFacts = { ...additive.facts, measure: { ...additive.facts.measure, additivityKind: "ratio-measure" } };

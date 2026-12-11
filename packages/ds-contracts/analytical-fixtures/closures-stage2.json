@@ -1068,6 +1068,6 @@
     "erasureAuthorityDigest": "b91ecc00dc935ad4df260a18eb7112d7f7d509ea1ea233ae76d042557cf07176",
     "witnessAuthorityDigest": "0e439a4d09eec5d9ec50f7e868b6926fe9684b540ace972f7e232dd194ca4eb7",
     "quotientSchemaVersion": 1,
-    "ruleDigest": "923210982d4eb32cc1b5fe008973c15ca5b416e6f676e2643e98fe4abb73fd80"
+    "ruleDigest": "b89c6fbed89bb1852a5f8a57b0dc3580de2461c5637db5a445d41e8154439b26"
   }
 }

@@ -8,7 +8,7 @@
     "erasureAuthorityDigest": "b91ecc00dc935ad4df260a18eb7112d7f7d509ea1ea233ae76d042557cf07176",
     "witnessAuthorityDigest": "0e439a4d09eec5d9ec50f7e868b6926fe9684b540ace972f7e232dd194ca4eb7",
     "quotientSchemaVersion": 1,
-    "ruleDigest": "923210982d4eb32cc1b5fe008973c15ca5b416e6f676e2643e98fe4abb73fd80"
+    "ruleDigest": "b89c6fbed89bb1852a5f8a57b0dc3580de2461c5637db5a445d41e8154439b26"
   },
   "fixtures": [
     "FX_SURVEY_MEAN_SATISFACTION",
@@ -915,8 +915,8 @@
     {
       "identity": "ruleDigest",
       "from": "cbff8d3b94728775e856930e08f8ea4c280251721cc5a41567aa33c346d65fc2",
-      "to": "923210982d4eb32cc1b5fe008973c15ca5b416e6f676e2643e98fe4abb73fd80",
-      "reason": "REL-TRANSFER-01: the canonical aggregate rule now refuses sum over an unconditionally non-additive measure, while the bound source-grain display preserves existing observations. The Phase-A ledger and all 17 independently re-derived holdouts agree. Freeze check identifies only this authority transition, with all prior coordinate erasure images and verdicts conserved."
+      "to": "b89c6fbed89bb1852a5f8a57b0dc3580de2461c5637db5a445d41e8154439b26",
+      "reason": "REL-TRANSFER-01: canonical sum now refuses an unconditionally non-additive measure. Source-grain displays preserve unique observations and apply the same field and comparability premises, while additivity checks apply when observations are actually combined. Phase-A and all 17 hand-derived holdouts agree. The recorded erasure images and verdicts are conserved across this exact authority transition."
     }
   ]
 }

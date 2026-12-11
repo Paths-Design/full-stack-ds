@@ -49,6 +49,18 @@ describe("task-driven snapshot", () => {
     request.population = request.population.map(row => ({ ...row, hi: 100 }));
     expect(compareSnapshot(request).rows.map(row => row.value)).toEqual([120, 90, 70]);
   });
+  it("displays a semi-additive stock snapshot at its declared warehouse grain", () => {
+    const request = structuredClone(tuesday);
+    const relation = request.structure.relations.stock;
+    relation.grain = ["warehouse"];
+    relation.fields.quantity.additivity = { kind: "semi-additive", nonAdditiveAlong: ["warehouse"] };
+    request.population = request.population!.filter(row => row.lot === "a");
+    const observed = compareSnapshot(request);
+    expect(observed.status).toBe("selected");
+    expect(observed.rows.map(row => [row.key, row.value])).toEqual([["Portland", 90], ["Seattle", 80], ["Boston", 70]]);
+    request.population.push({ ...request.population[0], quantity: 1 });
+    expect(compareSnapshot(request)).toMatchObject({ status: "refused", reason: "Duplicate observation", rows: [] });
+  });
   it("does not depend on names, input order or unrelated fields", () => {
     const renamed = structuredClone(tuesday);
     renamed.name = "Other";

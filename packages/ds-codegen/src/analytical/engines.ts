@@ -256,6 +256,9 @@ export const additivity: Rule = {
         else if (!reading.covered) oblig(out, ctx, E, OBLIGATION.GRAIN_DECLARED, "instance", relationName);
       }
     }
+    // A source-grain display reads one observation per key. The checks below
+    // govern combining observations, and the evaluator enforces unique keys.
+    if (ctx.sourceGrainDisplay) return;
     const op = opOf(a);
     // Fan-out is decidable from the DECLARATION once the join says its
     // cardinality — that is what the cardinality coordinate is for. `min` is
@@ -265,7 +268,7 @@ export const additivity: Rule = {
     if (fan && (op === "count" ? fan.identity.has(ctx.fieldName) : fan.values.has(ctx.fieldName))) {
       diag(out, ctx, E, DIAG.GRAIN_FANOUT, "schema");
     }
-    if (a.kind === "aggregate" && op === "sum" && f.additivity?.kind === "non-additive" && !ctx.sourceGrainDisplay) {
+    if (a.kind === "aggregate" && op === "sum" && f.additivity?.kind === "non-additive") {
       diag(out, ctx, E, DIAG.SUM_SEMIADDITIVE, "schema");
     }
     if (a.kind === "aggregate" && op === "sum" && f.additivity?.kind === "semi-additive") {
