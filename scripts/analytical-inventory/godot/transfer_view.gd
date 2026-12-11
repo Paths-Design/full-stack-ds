@@ -28,6 +28,9 @@ func _message(text: String) -> void:
 	var label := Label.new()
 	label.name = "Disposition"
 	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 900
+	label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	add_child(label)
 
 func _verdict(path: Array) -> Dictionary:

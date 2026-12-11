@@ -59,6 +59,9 @@ func _run() -> void:
 			var expected: String = {"neither":"unsupported", "aboveCeiling":"refused", "missingPopulation":"unproven"}[name]
 			if not record.rows.is_empty() or not record.disposition.begins_with(expected + ": ") or not record.dispositionVisible:
 				failures.append(name + ": terminal disposition or stale population mismatch")
+			var bounds: Array = record.dispositionBounds
+			if bounds.size() != 4 or bounds[0] < 0 or bounds[1] < 0 or bounds[0] + bounds[2] > root.size.x or bounds[1] + bounds[3] > root.size.y:
+				failures.append(name + ": terminal message outside viewport")
 		if DisplayServer.get_name() != "headless":
 			await create_timer(0.5).timeout
 			await RenderingServer.frame_post_draw
@@ -93,7 +96,7 @@ func _observe(view: Control) -> Dictionary:
 		rows.append({"panel":enclosing_panel,"dataset":node.get_meta("dataset"),"view":node.get_meta("view"),"field":node.get_meta("field"),"key":JSON.parse_string(node.get_node("Key").text),"keyLabel":node.get_node("Key").text,"valueLabel":node.get_node("Value").text,"visible":node.get_node("Key").is_visible_in_tree() and node.get_node("Value").is_visible_in_tree(),"positions":positions,"positionNode":strip != null})
 	var disposition: Label = view.get_node_or_null("Disposition")
 	var scale: Label = view.get_node_or_null("Scale")
-	return {"rows":rows,"panels":panels,"scale":"" if scale == null else scale.text,"disposition":"" if disposition == null else disposition.text,"dispositionVisible":false if disposition == null else disposition.is_visible_in_tree()}
+	return {"rows":rows,"panels":panels,"scale":"" if scale == null else scale.text,"disposition":"" if disposition == null else disposition.text,"dispositionVisible":false if disposition == null else disposition.is_visible_in_tree(),"dispositionBounds":[] if disposition == null else [disposition.global_position.x,disposition.global_position.y,disposition.size.x,disposition.size.y]}
 
 func _typed_equal(a: Variant, b: Variant) -> bool:
 	return typeof(a) == typeof(b) and a == b
