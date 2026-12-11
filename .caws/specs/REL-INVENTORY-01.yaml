@@ -46,3 +46,9 @@ contracts:
   - name: 'analytical'
     type: behavior
     path: 'docs/architecture/analytical-capability-contract.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "pnpm test exit 0, projection.test.ts typed and tuple sum/recovery, missing identity rejection. /private/tmp/fsds-inventory/verified.json Typed numeric 1=2 and string 1=3. Compound projection admission excluded."
+    recorded_at: "2026-12-11T22:29:35.389Z"
+    commit_sha: a922f0abf48898d656ac0c614b41288a46965522
