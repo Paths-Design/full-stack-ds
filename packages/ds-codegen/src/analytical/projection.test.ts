@@ -392,6 +392,65 @@ describe("A3 — recovery observed from two PRODUCED representations", () => {
   });
 });
 
+describe("aggregate group identity", () => {
+  it("recovers distinct numeric and textual keys from an admitted sum", () => {
+    expect(admitOperation(structure, admitted).kind).toBe("admitted");
+    const rows = [
+      { date: 1, on_hand: 3 },
+      { date: "1", on_hand: 11 },
+      { date: 1, on_hand: 5 },
+    ];
+    const expected = new Set([{ key: 1, value: 8 }, { key: "1", value: 11 }]);
+    const evaluated = evaluateOperation(admitted, rows);
+    expect(evaluated.total).toBe(19);
+    expect(evaluateOperation(admitted, [...rows].reverse())).toEqual(evaluated);
+    const outputs = produce(evaluated, METRIC_UNITS_PER_VALUE);
+    expect(new Set(recover(outputs.readback))).toEqual(expected);
+    expect(new Set(recover(outputs.metric))).toEqual(expected);
+  });
+
+  it("preserves compound boundaries in both evaluator outputs", () => {
+    const compound = bindOperation(structure, { relation: admitted.relation, field: admitted.field, op: "sum" });
+    // Compound bindings are executable here. Projection admission still requires one result column.
+    expect(() => admitOperation(structure, compound)).toThrow(/single result-grain column/);
+    const evaluated = evaluateOperation(compound, [
+      { date: "a|b", product: "c", on_hand: 3 },
+      { date: "a", product: "b|c", on_hand: 11 },
+      { date: "a|b", product: "c", on_hand: 5 },
+    ]);
+    const expected = new Set([{ key: ["a|b", "c"], value: 8 }, { key: ["a", "b|c"], value: 11 }]);
+    expect(evaluated.grain).toEqual(["date", "product"]);
+    expect(evaluated.total).toBe(19);
+    const outputs = produce(evaluated, METRIC_UNITS_PER_VALUE);
+    const recovered = recover(outputs.readback);
+    expect(new Set(recovered)).toEqual(expected);
+    expect(new Set(recover(outputs.metric))).toEqual(expected);
+
+    // Deliberately mutate each carrier's key to detect shared storage across boundaries.
+    (recovered[0].key as string[])[0] = "changed in recovery";
+    expect(new Set(recover(outputs.readback))).toEqual(expected);
+    (outputs.readback.entries[0].key as string[])[0] = "changed in output";
+    expect(new Set(evaluated.groups)).toEqual(expected);
+    expect(new Set(recover(outputs.metric))).toEqual(expected);
+  });
+
+  it("accepts empty text as a key and rejects missing, inherited or non-finite keys", () => {
+    const empty = { date: "", on_hand: 11 };
+    expect(evaluateOperation(admitted, [empty]).groups).toEqual([{ key: "", value: 11 }]);
+    expect(() => evaluateOperation(admitted, [empty, { on_hand: 3 }])).toThrow(/missing result-grain field date/);
+    const inherited: Row = Object.assign(Object.create({ date: "" }), { on_hand: 3 });
+    expect(() => evaluateOperation(admitted, [empty, inherited])).toThrow(/missing result-grain field date/);
+    expect(() => evaluateOperation(admitted, [empty, { date: NaN, on_hand: 3 }])).toThrow(/result-grain field date needs a string or finite number/);
+  });
+
+  it("rejects non-finite measures and overflow within or across groups", () => {
+    expect(() => evaluateOperation(admitted, [{ date: "a", on_hand: Infinity }])).toThrow(/numeric on_hand with a finite value/);
+    const first = { date: "a", on_hand: Number.MAX_VALUE };
+    expect(() => evaluateOperation(admitted, [first, { ...first }])).toThrow(/for group "a" is not finite/);
+    expect(() => evaluateOperation(admitted, [first, { ...first, date: "b" }])).toThrow(/total sum of on_hand is not finite/);
+  });
+});
+
 describe("A4 — mutations are detected without trusting the explanation", () => {
   const readback = result.preservation.readback as Extract<typeof result.preservation.readback, { representation: string }>;
   const metric = result.preservation.metric as Extract<typeof result.preservation.metric, { representation: string }>;
