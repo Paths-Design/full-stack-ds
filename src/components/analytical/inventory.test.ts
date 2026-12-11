@@ -24,7 +24,11 @@ describe("task-driven snapshot", () => {
     input.structure.relations.stock.fields!.quantity.additivity = { kind: "semi-additive", nonAdditiveAlong: ["lot"] };
     expect(compareSnapshot(input)).toMatchObject({ status: "refused", rows: [] });
     input.structure.relations.stock.fields!.quantity.additivity = { kind: "non-additive" };
-    expect(compareSnapshot(input)).toMatchObject({ status: "unsupported", rows: [] });
+    expect(compareSnapshot(input)).toMatchObject({
+      status: "refused",
+      reason: expect.stringContaining("REL_ADDITIVITY_SUM_SEMIADDITIVE"),
+      rows: [],
+    });
     const [a,b] = tuesday.population!;
     for (const [patch, status] of [
       [{ region: "East" }, "refused"], [{ quantity: NaN }, "unproven"], [{ quantity: -5 }, "refused"],

@@ -238,7 +238,7 @@ describe("A2 — a relevant premise is carried, and an established contradiction
   it("refuses a composition over a measure whose KIND contradicts it", () => {
     const probe = compositionKindProbe();
     expect(probe["non-additive"].retained).toBe(0);
-    expect(probe["non-additive"].refusedAtAdmission).toMatch(/executable sum forbids rollups of non-additive measures/);
+    expect(probe["non-additive"].refusedAtAdmission).toMatch(/REL_ADDITIVITY_SUM_SEMIADDITIVE/);
     expect(probe["ratio-measure"].retained).toBe(0);
     // A sum over a ratio-measure is itself illegal, so the perturbation is
     // refused at ADMISSION and there is no composition left to probe.
@@ -410,13 +410,18 @@ describe("aggregate group identity", () => {
   });
 
   it("preserves compound boundaries in both evaluator outputs", () => {
-    const compound = bindOperation(structure, { relation: admitted.relation, field: admitted.field, op: "sum" });
+    const compoundStructure = withGrain(["date", "product", "lot"]);
+    compoundStructure.relations[admitted.relation] = {
+      ...compoundStructure.relations[admitted.relation],
+      fields: { ...compoundStructure.relations[admitted.relation].fields, lot: { transformation: "nominal" } },
+    };
+    const compound = bindOperation(compoundStructure, { relation: admitted.relation, field: admitted.field, op: "sum", along: ["lot"] });
     // Compound bindings are executable here. Projection admission still requires one result column.
-    expect(() => admitOperation(structure, compound)).toThrow(/single result-grain column/);
+    expect(() => admitOperation(compoundStructure, compound)).toThrow(/single result-grain column/);
     const evaluated = evaluateOperation(compound, [
-      { date: "a|b", product: "c", on_hand: 3 },
-      { date: "a", product: "b|c", on_hand: 11 },
-      { date: "a|b", product: "c", on_hand: 5 },
+      { date: "a|b", product: "c", lot: "first", on_hand: 3 },
+      { date: "a", product: "b|c", lot: "first", on_hand: 11 },
+      { date: "a|b", product: "c", lot: "second", on_hand: 5 },
     ]);
     const expected = new Set([{ key: ["a|b", "c"], value: 8 }, { key: ["a", "b|c"], value: 11 }]);
     expect(evaluated.grain).toEqual(["date", "product"]);
@@ -1067,12 +1072,22 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
     // declaration gives — derived in the reference, not read off the enumerator.
     const blocked = composedStructure({ kind: "non-additive" });
     const assertion = { kind: "aggregate", relation: "m", field: "level", op: "sum", along: ["item"] } as const;
-    const semantic = judge(blocked, [{ ...assertion, along: ["item"] }]);
+    const cause = "REL_ADDITIVITY_SUM_SEMIADDITIVE";
+    const subject = "m.level";
+    const provenance = { code: cause, subject, engine: "additivity", evidenceClass: "schema" };
+    expect(judge(blocked, [{ ...assertion, along: ["item"] }])).toMatchObject({
+      status: "illegal",
+      diagnostics: [{ ...provenance, assertion: "aggregate:sum(along=item)" }],
+      obligations: [],
+    });
+    expect(judge(blocked, [{ kind: "aggregate", relation: "m", field: "level", op: "sum" }])).toMatchObject({
+      status: "illegal",
+      diagnostics: [{ ...provenance, assertion: "aggregate:sum" }],
+      obligations: [],
+    });
+    expect(judge(blocked, [{ ...assertion, op: "min", along: ["item"] }]).status).toBe("admissible");
     const execution = judgeOperation(blocked, bindOperation(blocked, assertion));
-    expect(execution.kind).toBe("refused");
-    if (execution.kind !== "refused") throw new Error("Non-additive rollup reached the display");
-    expect(execution.causes).toEqual(semantic.diagnostics.map(d => d.code));
-    expect(execution.executionUnsupported).toBe(semantic.status === "admissible");
+    expect(execution).toMatchObject({ kind: "refused", causes: [cause] });
     expect(() => composed({ kind: "non-additive" })).toThrow(/forbid/);
     // Isolate the separate partition obligation at source grain. A rollup
     // would already have failed before any channel could be considered.
@@ -1081,6 +1096,11 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
     const op = bindOperation(s, { relation: "m", field: "level", op: "sum", along: [] });
     const admission = admitOperation(s, op);
     if (admission.kind !== "admitted") throw new Error(admission.reason);
+    expect(admission.facts.measure.field).toBe("level");
+    const rows = [{ bucket: 1, level: 5 }, { bucket: "1", level: 9 }];
+    const displayed = produce(evaluateOperation(op, rows), 2);
+    expect(new Set(recover(displayed.readback))).toEqual(new Set([{ key: 1, value: 5 }, { key: "1", value: 9 }]));
+    expect(() => evaluateOperation(op, [...rows, { bucket: 1, level: 7 }])).toThrow(/more than one observation for group 1/);
     const nonAdditive = { s, op, facts: admission.facts };
     expect(partitionAdmitsSummation(nonAdditive.facts, "bucket")).toEqual({
       kind: "refused",

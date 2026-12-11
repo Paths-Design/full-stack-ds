@@ -3,14 +3,14 @@
   "digests": {
     "fixtures.jsonl": "317507a6a81a65dedc8c8b1cb8a97ee795e378c4c95773e407993478e7d8c193",
     "witnesses.json": "db2bffcdffb729188da6e1fe054c879e1bd9db5b4aa89e1fbff6630ae87ca57b",
-    "closures-stage2.json": "2e9c0c57c61e0f74223966df19229f9978e317b315b93a95d7e71765c5d74408"
+    "closures-stage2.json": "63e76bcdea37aaa44b95e4866a4d1e0f5746836e98c4d6cef8b5c8b9e36532e2"
   },
   "authority": {
     "coordinateBasisDigest": "1196a0f0bd79fc2bcbfe4366c133ca1a4d97305f779b667b6dc3106caf7ca163",
     "erasureAuthorityDigest": "b91ecc00dc935ad4df260a18eb7112d7f7d509ea1ea233ae76d042557cf07176",
     "witnessAuthorityDigest": "0e439a4d09eec5d9ec50f7e868b6926fe9684b540ace972f7e232dd194ca4eb7",
     "quotientSchemaVersion": 1,
-    "ruleDigest": "cbff8d3b94728775e856930e08f8ea4c280251721cc5a41567aa33c346d65fc2"
+    "ruleDigest": "923210982d4eb32cc1b5fe008973c15ca5b416e6f676e2643e98fe4abb73fd80"
   },
   "footprintBasisDigest": "f6d8cbe17bf9c70c6fc67a3e8698bfc1cb531903b604f1d772e257008324bf94",
   "quotientSchemaVersion": 1,

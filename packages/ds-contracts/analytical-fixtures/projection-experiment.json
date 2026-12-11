@@ -2135,7 +2135,7 @@
       "retained": 0,
       "refused": 0,
       "causes": [],
-      "refusedAtAdmission": "the admitted operation is refused: The executable sum forbids rollups of non-additive measures"
+      "refusedAtAdmission": "the admitted operation is refused: the analytical rules forbid it: REL_ADDITIVITY_SUM_SEMIADDITIVE"
     },
     "ratio-measure": {
       "retained": 0,
