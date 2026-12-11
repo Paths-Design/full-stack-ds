@@ -152,7 +152,7 @@ func _assert_selected(observations: Dictionary, name: String, expected: Array, m
 		previous_y = row.labelY
 		if metric:
 			var mark: Variant = row.metric
-			if mark == null or not mark.visible or not is_equal_approx(mark.width, fact[2] * 2.0) or mark.x != 16.0 or mark.y <= row.labelY:
+			if mark == null or not mark.visible or mark.height != 12.0 or not is_equal_approx(mark.width * mark.height, fact[2] * 24.0) or mark.x != 16.0 or mark.y <= row.labelY:
 				failures.append("%s[%d]: metric extent, baseline, visibility or association changed: %s" % [name, index, JSON.stringify(row)])
 			else:
 				previous_y = mark.y + mark.height

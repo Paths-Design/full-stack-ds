@@ -13,7 +13,8 @@ const panel = {
 };
 
 function InventoryRows({ result }: { result: InventoryCase }) {
-  const [active, setActive] = useState(0);
+  const [selectedKey, setSelectedKey] = useState(() => rowKey(result.rows[0]));
+  const active = Math.max(0, result.rows.findIndex(row => rowKey(row) === selectedKey));
   return <>
     {result.metric ? <section aria-label="Inventory chart" style={panel}>
       <h3>Stock by location</h3>
@@ -72,7 +73,7 @@ function InventoryRows({ result }: { result: InventoryCase }) {
           key={rowKey(row)}
           tabIndex={index === active ? 0 : -1}
           aria-current={index === active ? "true" : undefined}
-          onFocus={() => setActive(index)}
+          onFocus={() => setSelectedKey(rowKey(row))}
           style={{ padding: ".35rem .65rem", borderRadius: ".35rem", fontWeight: index === active ? 700 : 400 }}
         >{rowLabel(row)}</Button>)}
       </Stack>
@@ -83,7 +84,7 @@ function InventoryRows({ result }: { result: InventoryCase }) {
 
 export function Inventory({ cases }: { cases: InventoryCase[] }) {
   const [index, setIndex] = useState(0);
-  const result = cases[index];
+  const result = cases[index] ?? cases[0];
   if (!result) return null;
 
   return <section aria-label="Stock inventory" style={{ ...panel, padding: "clamp(1rem, 3vw, 2rem)", marginBlock: "1.5rem", display: "grid", gap: "1rem" }}>
@@ -91,7 +92,7 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
       <h2 style={{ marginTop: 0 }}>Stock inventory</h2>
       <Stack variant="horizontal" role="group" aria-label="Scenario" style={{ flexWrap: "wrap", gap: ".4rem" }}>
         {cases.map((example, i) => <Button key={example.name} type="button" variant={index === i ? "primary" : "outline"}
-          size="small" ariaPressed={index === i} onClick={() => setIndex(i)}>{example.name}</Button>)}
+          size="small" ariaPressed={result === example} onClick={() => setIndex(i)}>{example.name}</Button>)}
       </Stack>
       <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: ".35rem 1rem", marginBlockEnd: 0 }}>
         <dt>Task</dt><dd style={{ margin: 0 }}>{result.task}</dd>

@@ -138,6 +138,13 @@ export function testInventory() {
     await info.attach("inventory-observations", { body: JSON.stringify({ records, dispositions, navigationTrees }, null, 2), contentType: "application/json" });
   });
 
+  test("stock inventory detects area distortion with correct widths", async ({ page }) => {
+    const root = page.getByRole("region", { name: "Stock inventory", exact: true });
+    expect((await observeInventory(root, monday)).issues).toEqual([]);
+    await root.locator("[data-inventory-mark]").nth(1).evaluate((mark: HTMLElement) => { mark.style.height = "2rem"; });
+    expect((await observeInventory(root, monday)).issues).toEqual(["metric extent or origin"]);
+  });
+
   test("stock inventory observer rejects a wrong value shared by every output", async ({ page }, info) => {
     const root = page.getByRole("region", { name: "Stock inventory", exact: true });
     await root.getByRole("group", { name: "Scenario" }).getByRole("button", { name: "Monday" }).click();
