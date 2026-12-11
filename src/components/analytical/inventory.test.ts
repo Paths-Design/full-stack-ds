@@ -24,7 +24,11 @@ describe("task-driven snapshot", () => {
     input.structure.relations.stock.fields!.quantity.additivity = { kind: "semi-additive", nonAdditiveAlong: ["lot"] };
     expect(compareSnapshot(input)).toMatchObject({ status: "refused", rows: [] });
     input.structure.relations.stock.fields!.quantity.additivity = { kind: "non-additive" };
-    expect(compareSnapshot(input)).toMatchObject({ status: "unsupported", rows: [] });
+    expect(compareSnapshot(input)).toMatchObject({
+      status: "refused",
+      reason: expect.stringContaining("REL_ADDITIVITY_SUM_SEMIADDITIVE"),
+      rows: [],
+    });
     const [a,b] = tuesday.population!;
     for (const [patch, status] of [
       [{ region: "East" }, "refused"], [{ quantity: NaN }, "unproven"], [{ quantity: -5 }, "refused"],
@@ -44,6 +48,18 @@ describe("task-driven snapshot", () => {
     expect(compareSnapshot(request)).toMatchObject({ status: "refused", reason: "Contradicted bounds", rows: [] });
     request.population = request.population.map(row => ({ ...row, hi: 100 }));
     expect(compareSnapshot(request).rows.map(row => row.value)).toEqual([120, 90, 70]);
+  });
+  it("displays a semi-additive stock snapshot at its declared warehouse grain", () => {
+    const request = structuredClone(tuesday);
+    const relation = request.structure.relations.stock;
+    relation.grain = ["warehouse"];
+    relation.fields.quantity.additivity = { kind: "semi-additive", nonAdditiveAlong: ["warehouse"] };
+    request.population = request.population!.filter(row => row.lot === "a");
+    const observed = compareSnapshot(request);
+    expect(observed.status).toBe("selected");
+    expect(observed.rows.map(row => [row.key, row.value])).toEqual([["Portland", 90], ["Seattle", 80], ["Boston", 70]]);
+    request.population.push({ ...request.population[0], quantity: 1 });
+    expect(compareSnapshot(request)).toMatchObject({ status: "refused", reason: "Duplicate observation", rows: [] });
   });
   it("does not depend on names, input order or unrelated fields", () => {
     const renamed = structuredClone(tuesday);

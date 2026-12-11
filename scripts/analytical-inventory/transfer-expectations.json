@@ -1,0 +1,23 @@
+{
+  "claim": "Two probe readings in each run share one calibrated span per station. A common linear position maps a value v to 40 + 8v. Typed runs remain distinct.",
+  "expected": [
+    ["North", 1, -2, 3, 6, 10],
+    ["North", "1", 0, 5, 7, 12],
+    ["South", 2, 1, 4, 9, 11]
+  ],
+  "columns": ["station", "run", "floor", "alpha", "beta", "ceiling"],
+  "unit": "mm",
+  "controls": {
+    "aboveCeiling": "refused",
+    "missingPopulation": "unproven",
+    "noMetric": "readback with no position nodes",
+    "wrongPosition": "visible position mismatch",
+    "wrongIdentity": "typed identity mismatch"
+  },
+  "localProbeBudget": {
+    "description": "Exploratory preview envelope for one selection and lowering, excluding target rendering. Fail above 250 ms p95 or 8 MiB serialized for at most 1024 observations.",
+    "p95Ms": 250,
+    "maxBytes": 8388608,
+    "maxObservations": 1024
+  }
+}

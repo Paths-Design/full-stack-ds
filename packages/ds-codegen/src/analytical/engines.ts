@@ -61,6 +61,8 @@ export interface RuleContext {
   subject: string;
   rows?: Record<string, Observation>[];
   evidence?: Evidence;
+  /** A display of existing source-grain values combines no rows. */
+  sourceGrainDisplay?: true;
 }
 
 export interface Findings {
@@ -254,6 +256,9 @@ export const additivity: Rule = {
         else if (!reading.covered) oblig(out, ctx, E, OBLIGATION.GRAIN_DECLARED, "instance", relationName);
       }
     }
+    // A source-grain display reads one observation per key. The checks below
+    // govern combining observations, and the evaluator enforces unique keys.
+    if (ctx.sourceGrainDisplay) return;
     const op = opOf(a);
     // Fan-out is decidable from the DECLARATION once the join says its
     // cardinality — that is what the cardinality coordinate is for. `min` is
@@ -262,6 +267,9 @@ export const additivity: Rule = {
     const fan = multiplicitySensitive(a) ? fanOut(ctx.structure, relation) : undefined;
     if (fan && (op === "count" ? fan.identity.has(ctx.fieldName) : fan.values.has(ctx.fieldName))) {
       diag(out, ctx, E, DIAG.GRAIN_FANOUT, "schema");
+    }
+    if (a.kind === "aggregate" && op === "sum" && f.additivity?.kind === "non-additive") {
+      diag(out, ctx, E, DIAG.SUM_SEMIADDITIVE, "schema");
     }
     if (a.kind === "aggregate" && op === "sum" && f.additivity?.kind === "semi-additive") {
       const along = a.along;
@@ -412,6 +420,30 @@ export function judge(
   evidence?: Evidence,
   rules: readonly Rule[] = RULES,
 ): Judgment {
+  return judgeFields(structure, assertions, evidence, rules);
+}
+
+/**
+ * Apply the sum display's field and premise checks to a source-grain read.
+ * The caller binds the full declared grain and the evaluator rejects repeated
+ * keys. This display has no sum across observations to judge for additivity.
+ */
+export function judgeSourceGrainDisplay(
+  structure: RelationalStructure,
+  binding: { relation: string; field: string },
+  evidence?: Evidence,
+): Judgment {
+  const { relation, field } = binding;
+  return judgeFields(structure, [{ kind: "aggregate", relation, field, op: "sum" }], evidence, RULES, true);
+}
+
+function judgeFields(
+  structure: RelationalStructure,
+  assertions: Assertion[],
+  evidence: Evidence | undefined,
+  rules: readonly Rule[],
+  sourceGrainDisplay?: true,
+): Judgment {
   const out: Findings = { diagnostics: [], obligations: [] };
   // The boundary runs FIRST, and its verdict gates what may be asserted. An
   // assertion over a relation whose derivation was not admitted would be a
@@ -442,7 +474,7 @@ export function judge(
     const ctx: RuleContext = {
       structure,
       assertion: a,
-      assertionKey: assertionKey(a),
+      assertionKey: sourceGrainDisplay ? "source-grain-display" : assertionKey(a),
       relationName: a.relation,
       relation,
       fieldName: a.field,
@@ -450,6 +482,7 @@ export function judge(
       subject: `${a.relation}.${a.field}`,
       rows,
       evidence,
+      sourceGrainDisplay,
     };
     for (const r of rules) r.apply(ctx, out);
   }

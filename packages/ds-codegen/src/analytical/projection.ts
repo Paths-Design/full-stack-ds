@@ -34,7 +34,7 @@ import path from "node:path";
 import { RelationalStructure as RelationalStructureSchema } from "./relation-model.js";
 import type { AggregateOp, FieldDecl, RelationDecl, RelationalStructure, TemporalityDecl, Transformation, UnitDecl } from "./relation-model.js";
 import type { GraphResult } from "./graph-projection.js";
-import { judge } from "./engines.js";
+import { judge, judgeSourceGrainDisplay } from "./engines.js";
 import { codesOf, termsOf } from "./judgment.js";
 import { COMPOSITION_DIAG, DIAG, OBLIGATION, QUALIFIED_DIAG } from "./codes.js";
 import { CONTRACTS_DIR, loadOracle } from "./necessity.js";
@@ -151,13 +151,13 @@ export type OperationAdmission =
   | { kind: "admitted"; facts: ResultFacts }
   | { kind: "unproven"; obligation: string; reason: string };
 
-/** The assertion an operation makes, in the analytical grammar's own terms. */
-export const assertionFor = (op: BoundOperation): AggregateAssertionDecl & { kind: "aggregate" } => ({
+/** The sum assertion made by an operation that collapses at least one dimension. */
+const sumAssertionFor = (op: BoundOperation): AggregateAssertionDecl & { kind: "aggregate" } => ({
   kind: "aggregate",
   relation: op.relation,
   field: op.field,
   op: op.op,
-  ...(op.along.length > 0 ? { along: [...op.along] } : {}),
+  along: [...op.along],
 });
 
 /**
@@ -170,7 +170,7 @@ export const assertionFor = (op: BoundOperation): AggregateAssertionDecl & { kin
  */
 export type OperationJudgment =
   | { kind: "admitted"; facts: ResultFacts }
-  | { kind: "refused"; causes: string[]; reason: string; executionUnsupported?: true }
+  | { kind: "refused"; causes: string[]; reason: string }
   | { kind: "unproven"; obligation: string; reason: string };
 
 /**
@@ -207,7 +207,9 @@ export function judgeOperation(structure: RelationalStructure, op: BoundOperatio
   // The judgment, from the same engine that judges the corpus. An ILLEGAL
   // operation is refused with the corpus's own causes; an UNPROVEN one is
   // carried, because a missing premise is not a contradiction.
-  const judgment = judge(structure, [assertionFor(op) as never], evidence as never);
+  const judgment = op.along.length === 0
+    ? judgeSourceGrainDisplay(structure, op, evidence as never)
+    : judge(structure, [sumAssertionFor(op) as never], evidence as never);
   if (judgment.status === "illegal") {
     const causes = codesOf(judgment);
     return illegal(causes, `the analytical rules forbid it: ${causes.join(", ") || "no diagnostic named"}`);
@@ -215,12 +217,6 @@ export function judgeOperation(structure: RelationalStructure, op: BoundOperatio
   if (judgment.status === "unproven") {
     const terms = termsOf(judgment);
     return { kind: "unproven", obligation: terms[0] ?? "unknown", reason: `the analytical rules leave this operation unproven (${terms.join(", ") || "no obligation named"})` };
-  }
-  // Keep execution restrictions separate from diagnostics returned by judge.
-  // A source-grain display needs no rollup. Collapsing any dimension does.
-  if (op.along.length && field.additivity?.kind === "non-additive") {
-    return { kind: "refused", causes: [], executionUnsupported: true,
-      reason: "The executable sum forbids rollups of non-additive measures" };
   }
   return { kind: "admitted", facts: resultFactsOf(op, rel, field, groupField) };
 }
@@ -262,8 +258,8 @@ function resultFactsOf(op: BoundOperation, rel: RelationDecl, field: FieldDecl, 
   };
 }
 
-/** The name the aggregate result carries, since it is not a declared column. */
-export const resultFieldName = (op: BoundOperation): string => `${op.op}(${op.field})`;
+/** The result names a declared column at source grain and an aggregate expression after rollup. */
+export const resultFieldName = (op: BoundOperation): string => op.along.length ? `${op.op}(${op.field})` : op.field;
 
 /** Structural identity of two bindings. A binding is a claim, so it compares by value. */
 export function matchesAdmitted(program: BoundOperation, admitted: BoundOperation): boolean {
@@ -287,6 +283,7 @@ export function evaluateOperation(op: BoundOperation, rows: readonly Row[]): Ope
   // evaluator cannot perform is refused. Reading `op` for grouping while
   // ignoring `op.op` would execute every named aggregate as a sum.
   if (op.op !== "sum") throw new Error(`the bounded evaluator performs sum, and this operation names ${op.op}`);
+  const atSourceGrain = op.along.length === 0;
   const sums = new Map<string, GroupValue>();
   for (const row of rows) {
     const values = op.resultGrain.map((field) => {
@@ -302,7 +299,9 @@ export function evaluateOperation(op: BoundOperation, rows: readonly Row[]): Ope
     const identity = JSON.stringify(key);
     const v = row[op.field];
     if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`a supplied row does not carry a numeric ${op.field} with a finite value`);
-    const group = sums.get(identity) ?? { key, value: 0 };
+    const previous = sums.get(identity);
+    if (atSourceGrain && previous) throw new Error(`a source-grain display has more than one observation for group ${identity}`);
+    const group = previous ?? { key, value: 0 };
     group.value += v;
     if (!Number.isFinite(group.value)) throw new Error(`the sum of ${op.field} for group ${identity} is not finite`);
     sums.set(identity, group);

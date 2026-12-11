@@ -1,6 +1,8 @@
-import { Button, Stack } from "@full-stack-ds/react";
-import { useState } from "react";
+import { Button, Details, Stack } from "@full-stack-ds/react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import type { InventoryCase } from "../../../packages/ds-codegen/src/analytical/inventory.js";
+import type { InventoryDensity, InventoryUpload } from "../../../scripts/analytical-composite-preview.js";
 
 const rowKey = (row: InventoryCase["rows"][number]) => JSON.stringify([row.region, row.key]);
 const rowLabel = (row: InventoryCase["rows"][number]) => `${row.region} / ${JSON.stringify(row.key)}`;
@@ -12,15 +14,27 @@ const panel = {
   minWidth: 0,
 };
 
-function InventoryRows({ result }: { result: InventoryCase }) {
+function InventoryRows({ result, density }: { result: InventoryCase; density: InventoryDensity }) {
   const [selectedKey, setSelectedKey] = useState(() => rowKey(result.rows[0]));
+  const chart = useRef<HTMLOListElement>(null);
+  const [unrealized, setUnrealized] = useState<InventoryCase>();
+  useLayoutEffect(() => {
+    const marks = chart.current?.querySelectorAll("[data-inventory-mark]");
+    if (!marks) return;
+    // CSS can clamp otherwise exact analytical extents to the browser's layout range.
+    const clamped = marks.length !== result.rows.length || [...marks].some((mark, i) => {
+      const width = mark.getBoundingClientRect().width;
+      return !Number.isFinite(width) || Math.abs(width - result.rows[i].extent) > 0.01;
+    });
+    if (clamped) setUnrealized(result);
+  }, [result]);
   const active = Math.max(0, result.rows.findIndex(row => rowKey(row) === selectedKey));
   return <>
-    {result.metric ? <section aria-label="Inventory chart" style={panel}>
+    {result.metric && unrealized !== result ? <section aria-label="Inventory chart" style={panel}>
       <h3>Stock by location</h3>
       <p data-inventory-scale>{result.scale} CSS px per unit · {result.unit}</p>
       <div style={{ overflowX: "auto" }} tabIndex={0} role="region" aria-label="Inventory chart scale and bars">
-        <ol style={{ display: "grid", gap: ".65rem", minWidth: "max-content", listStyle: "none", padding: 0 }}>
+        <ol ref={chart} style={{ display: "grid", gap: density === "compact" ? ".25rem" : ".65rem", minWidth: "max-content", listStyle: "none", padding: 0 }}>
           {result.rows.map(row => <li key={rowKey(row)} style={{ display: "grid", gridTemplateColumns: "9rem auto", alignItems: "center", gap: ".75rem" }}>
             <span data-inventory-mark-label>{rowLabel(row)}</span>
             <Stack as="span" variant="horizontal" style={{ borderInlineStart: "1px solid currentColor", alignItems: "center", gap: ".45rem", fontVariantNumeric: "tabular-nums" }}>
@@ -35,7 +49,7 @@ function InventoryRows({ result }: { result: InventoryCase }) {
           </li>)}
         </ol>
       </div>
-    </section> : <p>Metric output unavailable. The selected inventory remains available below.</p>}
+    </section> : <p>{unrealized === result ? "The browser could not realize the carried bar widths." : "Metric output unavailable."} The selected inventory remains available below.</p>}
 
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 17rem), 1fr))", gap: "1rem" }}>
       <section aria-label="Inventory readback" style={panel}>
@@ -82,24 +96,82 @@ function InventoryRows({ result }: { result: InventoryCase }) {
   </>;
 }
 
+type UploadState = { kind: "example" | "ready" | "loading" } | InventoryUpload;
+
 export function Inventory({ cases }: { cases: InventoryCase[] }) {
   const [index, setIndex] = useState(0);
-  const result = cases[index] ?? cases[0];
-  if (!result) return null;
+  const [upload, setUpload] = useState<UploadState>({ kind: "example" });
+  const [density, setDensity] = useState<InventoryDensity>("comfortable");
+  const fileInput = useRef<HTMLInputElement>(null);
+  const activeRequest = useRef<AbortController>(null);
+  useEffect(() => () => activeRequest.current?.abort(), []);
+  const result = upload.kind === "selection" ? upload.result : upload.kind === "example" ? (cases[index] ?? cases[0]) : undefined;
+  const standing = result ? `${result.status}${result.reason ? ` · ${result.reason}` : ""}`
+    : upload.kind === "refused" ? `refused · ${upload.reason}`
+    : upload.kind === "loading" ? "Analyzing stock file" : "Ready to analyze stock file";
+
+  async function analyzeFile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const file = fileInput.current?.files?.[0];
+    if (!file) return;
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    if (file.size > 128 * 1024) {
+      setUpload({ kind: "refused", reason: "Inventory files must be at most 128 KiB" });
+      return;
+    }
+    setUpload({ kind: "loading" });
+    try {
+      const body = await file.text();
+      if (controller.signal.aborted) return;
+      const response = await fetch(`${import.meta.env.BASE_URL}__fsds/inventory`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body, signal: controller.signal,
+      });
+      const selection: InventoryUpload = await response.json();
+      if (controller.signal.aborted) return;
+      if (response.ok ? selection.kind !== "selection" : selection.kind !== "refused") throw new Error("Unexpected inventory response");
+      setUpload(selection);
+      if (selection.kind === "selection" && selection.density) setDensity(selection.density);
+    } catch {
+      if (!controller.signal.aborted) setUpload({ kind: "refused", reason: "Inventory service unavailable" });
+    }
+  }
 
   return <section aria-label="Stock inventory" style={{ ...panel, padding: "clamp(1rem, 3vw, 2rem)", marginBlock: "1.5rem", display: "grid", gap: "1rem" }}>
     <div>
       <h2 style={{ marginTop: 0 }}>Stock inventory</h2>
+      <Details summary="Analyze a stock file" style={{ marginBlockEnd: "1rem" }}>
+        <form aria-label="Analyze inventory file" onSubmit={analyzeFile}>
+          <p>Upload a JSON object with a <code>population</code> array. Each row supplies <code>warehouse</code>, <code>lot</code>, <code>region</code>, and <code>quantity</code>.</p>
+          <Stack variant="horizontal" style={{ flexWrap: "wrap", alignItems: "center", gap: ".5rem" }}>
+            <label>Inventory JSON <Stack as="input" layout="native" ref={fileInput} type="file" accept="application/json,.json" required onChange={() => {
+              activeRequest.current?.abort();
+              setUpload({ kind: "ready" });
+            }} /></label>
+            <Button type="submit" size="small">Analyze file</Button>
+          </Stack>
+        </form>
+      </Details>
+      <Stack variant="horizontal" role="group" aria-label="Row spacing" style={{ flexWrap: "wrap", gap: ".4rem", marginBlockEnd: "1rem" }}>
+        <Button type="button" size="small" variant={density === "comfortable" ? "primary" : "outline"} ariaPressed={density === "comfortable"} onClick={() => setDensity("comfortable")}>Comfortable rows</Button>
+        <Button type="button" size="small" variant={density === "compact" ? "primary" : "outline"} ariaPressed={density === "compact"} onClick={() => setDensity("compact")}>Compact rows</Button>
+      </Stack>
       <Stack variant="horizontal" role="group" aria-label="Scenario" style={{ flexWrap: "wrap", gap: ".4rem" }}>
-        {cases.map((example, i) => <Button key={example.name} type="button" variant={index === i ? "primary" : "outline"}
-          size="small" ariaPressed={result === example} onClick={() => setIndex(i)}>{example.name}</Button>)}
+        {cases.map((example, i) => <Button key={example.name} type="button" variant={result === example ? "primary" : "outline"}
+          size="small" ariaPressed={result === example} onClick={() => {
+            activeRequest.current?.abort();
+            setUpload({ kind: "example" });
+            setIndex(i);
+          }}>{example.name}</Button>)}
       </Stack>
       <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: ".35rem 1rem", marginBlockEnd: 0 }}>
-        <dt>Task</dt><dd style={{ margin: 0 }}>{result.task}</dd>
-        <dt>Lawful choices</dt><dd style={{ margin: 0 }}>{result.choices.join(", ") || "None"}</dd>
-        <dt>Standing</dt><dd data-inventory-standing aria-live="polite" style={{ margin: 0 }}>{result.status}{result.reason && ` · ${result.reason}`}</dd>
+        <dt>Source</dt><dd style={{ margin: 0 }}>{upload.kind === "example" ? "Example snapshot" : "Uploaded stock file"}</dd>
+        <dt>Task</dt><dd style={{ margin: 0 }}>{result?.task ?? "Pending selection"}</dd>
+        <dt>Lawful choices</dt><dd style={{ margin: 0 }}>{result?.choices.join(", ") || "None"}</dd>
+        <dt>Standing</dt><dd data-inventory-standing aria-live="polite" style={{ margin: 0 }}>{standing}</dd>
       </dl>
     </div>
-    {result.status === "selected" && result.rows.length > 0 && <InventoryRows key={result.name} result={result} />}
+    {result?.status === "selected" && result.rows.length > 0 && <InventoryRows key={result.name} result={result} density={density} />}
   </section>;
 }
