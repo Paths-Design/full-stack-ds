@@ -1,0 +1,43 @@
+id: REL-TRANSFER-01
+title: 'Verify unfamiliar analytical transfer, live population and residue under load'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-11T22:37:59.974Z'
+updated_at: '2026-12-11T22:37:59.974Z'
+created_by_session: '01a266fe-4ea7-71a3-a012-cb181ca403cd'
+blast_radius:
+  modules:
+    - 'analytical projection and consumers'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory'
+    - 'scripts/analytical-composite-preview.ts'
+    - 'e2e/analytical-inventory.ts'
+    - 'e2e/analytical-composite.spec.ts'
+    - 'src/components/analytical'
+    - 'packages/ds-codegen/src/analytical'
+    - 'packages/ds-contracts/analytical-fixtures'
+    - 'docs/current-implementation-snapshot.md'
+  out: []
+invariants:
+  - 'No frozen oracle changes or target-specific interpretation. Reject analytical changes through style.'
+acceptance:
+  - id: A1
+    given: 'replacement populations and density'
+    when: 'consumed in preview'
+    then: 'shared claims survive residue and hostile style is rejected'
+  - id: A2
+    given: 'unfamiliar bounded measurement composition'
+    when: 'executed across capabilities in Godot'
+    then: 'native claims agree with independent expected values and lost support is explicit'
+  - id: A3
+    given: 'increasing workload'
+    when: 'profiled under a declared budget'
+    then: 'measurements and exceeded limits are explicit'
+non_functional: {}
+contracts:
+  - name: 'analytical'
+    type: behavior
+    path: 'docs/architecture/analytical-capability-contract.md'
