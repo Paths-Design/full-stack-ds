@@ -2133,13 +2133,9 @@
   "compositionKindProbe": {
     "non-additive": {
       "retained": 0,
-      "refused": 67,
-      "causes": [
-        "REL_ADDITIVITY_SUM_SEMIADDITIVE",
-        "REL_AREA_INTERVAL_SCALE",
-        "REL_CYCLIC_ANGLE_NONCYCLIC",
-        "REL_HUE_CARRIES_ORDER"
-      ]
+      "refused": 0,
+      "causes": [],
+      "refusedAtAdmission": "the admitted operation is refused: The measure forbids summation along any dimension (REL_ADDITIVITY_SUM_SEMIADDITIVE)"
     },
     "ratio-measure": {
       "retained": 0,

@@ -1,11 +1,13 @@
+import { inventoryCases } from "./analytical-inventory/cases.js";
 import type { Plugin } from "vite";
 import { RelationalStructure } from "../packages/ds-codegen/src/analytical/relation-model.js";
-import { bindOperation, EXPERIMENT_TARGET, qualifyRelation } from "../packages/ds-codegen/src/analytical/projection.js";
+import { bindOperation, enumerate, EXPERIMENT_TARGET, qualifyRelation } from "../packages/ds-codegen/src/analytical/projection.js";
 import type { CompositeInput, LayerComposite } from "../packages/ds-codegen/src/analytical/projection.js";
 import { lowerSelectedComposite, selectCompositeProgram, selectCompositeRealization } from "../packages/ds-codegen/src/analytical/composite-selection.js";
 import type { CompositeReadbackArtifact, CompositeMetricArtifact } from "../packages/ds-codegen/src/analytical/composite-artifacts.js";
 
 export interface CompositeWitness {
+  inventory?: ReturnType<typeof inventoryCases>;
   name: string; status: string; reason?: string;
   metricStatus?: string; metricReason?: string;
   readback?: CompositeReadbackArtifact; metric?: CompositeMetricArtifact;
@@ -20,13 +22,24 @@ function request(names: string[], population: Array<Array<string | number>>): Co
     [b]: { ...quantity, bounds: { lower: lo, upper: hi } }, [label]: { transformation: "nominal" },
   } } } });
   const rows = population.map(values => Object.fromEntries(names.map((field, i) => [field, values[i]])));
-  const q = qualifyRelation(structure, "observations", rows);
-  const host = { coordinate: "cartesian" as const, dimension: "position" as const, measure: "length" as const,
-    baseline: "zero" as const, task: "magnitude-comparison" as const, claims: [],
-    operation: bindOperation(structure, { relation: "observations", field: a, op: "sum", along: [day] }) };
-  return { structure, inventory: EXPERIMENT_TARGET, composite: { combinator: "embed", host, budget: ["position"], cellBaseline: "zero", part: { kind: "composite", composite: {
-    combinator: "facet", partition: site, policy: { position: "shared" }, parts: [{ kind: "composite", composite: {
-      combinator: "layer", sharing: { position: "shared" }, parts: [a, b].map(field => ({ kind: "qualified", result: q, field, channel: "position" })),
+  return boundedComparison(structure, rows, { relation: "observations", by: site, sum: a });
+}
+
+// This preview needs a zero-based length host and shared positional ranges.
+// The request supplies the analytical operation. Only a retained program can host it.
+export function boundedComparison(structure: RelationalStructure, rows: Record<string, number | string>[],
+  task: { relation: string; by: string; sum: string }): CompositeInput {
+  const { relation, by, sum } = task;
+  const q = qualifyRelation(structure, relation, rows);
+  const fields = Object.keys(q.fieldFacts).filter(field => q.fieldFacts[field].bounds);
+  if (!fields.length || !q.grain.includes(by)) throw new Error("Expected bounded fields and a declared partition");
+  const admitted = bindOperation(structure, { relation, field: sum, op: "sum", along: q.grain.filter(key => key !== by) });
+  const candidates = enumerate({ structure, admitted, task: "magnitude-comparison", inventory: EXPERIMENT_TARGET });
+  const host = candidates.retained.find(p => p.coordinate === "cartesian" && p.dimension === "position" && p.measure === "length");
+  if (!host) throw new Error("Shared positional comparison has no supported length host");
+  return { structure, inventory: EXPERIMENT_TARGET, composite: { combinator: "embed", host, budget: ["position"], cellBaseline: host.baseline, part: { kind: "composite", composite: {
+    combinator: "facet", partition: by, policy: { position: "shared" }, parts: [{ kind: "composite", composite: {
+      combinator: "layer", sharing: { position: "shared" }, parts: fields.map(field => ({ kind: "qualified", result: q, field, channel: "position" })),
     } }],
   } } } };
 }
@@ -85,7 +98,7 @@ export function compositeWitnesses(): CompositeWitness[] {
   const names = ["site", "day", "lo", "hi", "a", "b", "label"];
   const rows = [[1, 1, 5, 20, 10, 12, "first"], [1, 2, 6, 21, 11, 14, "second"], ["1", 1, 4, 19, 9, 13, "third"]];
   return [
-    witness("Bounded observations", request(names, rows)),
+    { ...witness("Bounded observations", request(names, rows)), inventory: inventoryCases() },
     witness("Renamed and reordered", request(["zone", "epoch", "floor", "roof", "first_value", "other_value", "caption"], [...rows].reverse())),
     ...expandedCompositeInputs().map(({ name, input }) => witness(name, input)),
     witness("Contradicted bounds", request(names, [[1, 1, 5, 20, 99, 12, "outside"]])),

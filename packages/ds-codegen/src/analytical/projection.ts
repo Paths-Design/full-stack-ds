@@ -204,6 +204,12 @@ export function judgeOperation(structure: RelationalStructure, op: BoundOperatio
   const groupField = rel.fields?.[op.resultGrain[0]];
   if (!groupField) return refuse(`the result grain names ${op.resultGrain[0]}, which ${op.relation} does not declare as a field`);
 
+  // A rollup deletes at least one grain dimension. Non-additive values
+  // can still be displayed at source grain, but cannot form this sum.
+  if (op.along.length && field.additivity?.kind === "non-additive") {
+    return illegal(["REL_ADDITIVITY_SUM_SEMIADDITIVE"], "The measure forbids summation along any dimension (REL_ADDITIVITY_SUM_SEMIADDITIVE)");
+  }
+
   // The judgment, from the same engine that judges the corpus. An ILLEGAL
   // operation is refused with the corpus's own causes; an UNPROVEN one is
   // carried, because a missing premise is not a contradiction.
