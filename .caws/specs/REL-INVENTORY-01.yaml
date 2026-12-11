@@ -62,3 +62,8 @@ evidence:
     evidence_ref: "pnpm run e2e:analytical exit 0 at 04432738c, 27 expected. /private/tmp/fsds-inventory/cross-target.log typed keyboard readout and six wrong-value diagnostics. pnpm test exit 0 includes inventory-navigation.test.tsx. No assistive technology claim."
     recorded_at: "2026-12-11T22:29:40.584Z"
     commit_sha: a922f0abf48898d656ac0c614b41288a46965522
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "tsx scripts/analytical-inventory/measure.ts output SHA256 79b715edb873b4b15e42b0166a7d3ec76610500e0d11fb83106c344550b8c275. Godot 4.7.2 headless verify.gd exit 0. /private/tmp/fsds-inventory/godot-control.log wrong extent, key, capability each exit 1. Readback retains three labels without metrics."
+    recorded_at: "2026-12-11T22:29:42.466Z"
+    commit_sha: a922f0abf48898d656ac0c614b41288a46965522
