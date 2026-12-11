@@ -238,7 +238,7 @@ describe("A2 — a relevant premise is carried, and an established contradiction
   it("refuses a composition over a measure whose KIND contradicts it", () => {
     const probe = compositionKindProbe();
     expect(probe["non-additive"].retained).toBe(0);
-    expect(probe["non-additive"].refusedAtAdmission).toMatch(/REL_ADDITIVITY_SUM_SEMIADDITIVE/);
+    expect(probe["non-additive"].refusedAtAdmission).toMatch(/executable sum forbids rollups of non-additive measures/);
     expect(probe["ratio-measure"].retained).toBe(0);
     // A sum over a ratio-measure is itself illegal, so the perturbation is
     // refused at ADMISSION and there is no composition left to probe.
@@ -1065,7 +1065,15 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
 
     // A DECLARED CONTRADICTION empties the lawful set in BOTH, for the reason the
     // declaration gives — derived in the reference, not read off the enumerator.
-    expect(() => composed({ kind: "non-additive" })).toThrow(/REL_ADDITIVITY_SUM_SEMIADDITIVE/);
+    const blocked = composedStructure({ kind: "non-additive" });
+    const assertion = { kind: "aggregate", relation: "m", field: "level", op: "sum", along: ["item"] } as const;
+    const semantic = judge(blocked, [{ ...assertion, along: ["item"] }]);
+    const execution = judgeOperation(blocked, bindOperation(blocked, assertion));
+    expect(execution.kind).toBe("refused");
+    if (execution.kind !== "refused") throw new Error("Non-additive rollup reached the display");
+    expect(execution.causes).toEqual(semantic.diagnostics.map(d => d.code));
+    expect(execution.executionUnsupported).toBe(semantic.status === "admissible");
+    expect(() => composed({ kind: "non-additive" })).toThrow(/forbid/);
     // Isolate the separate partition obligation at source grain. A rollup
     // would already have failed before any channel could be considered.
     const s = composedStructure({ kind: "non-additive" });

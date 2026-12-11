@@ -170,7 +170,7 @@ export const assertionFor = (op: BoundOperation): AggregateAssertionDecl & { kin
  */
 export type OperationJudgment =
   | { kind: "admitted"; facts: ResultFacts }
-  | { kind: "refused"; causes: string[]; reason: string }
+  | { kind: "refused"; causes: string[]; reason: string; executionUnsupported?: true }
   | { kind: "unproven"; obligation: string; reason: string };
 
 /**
@@ -204,12 +204,6 @@ export function judgeOperation(structure: RelationalStructure, op: BoundOperatio
   const groupField = rel.fields?.[op.resultGrain[0]];
   if (!groupField) return refuse(`the result grain names ${op.resultGrain[0]}, which ${op.relation} does not declare as a field`);
 
-  // A rollup deletes at least one grain dimension. Non-additive values
-  // can still be displayed at source grain, but cannot form this sum.
-  if (op.along.length && field.additivity?.kind === "non-additive") {
-    return illegal(["REL_ADDITIVITY_SUM_SEMIADDITIVE"], "The measure forbids summation along any dimension (REL_ADDITIVITY_SUM_SEMIADDITIVE)");
-  }
-
   // The judgment, from the same engine that judges the corpus. An ILLEGAL
   // operation is refused with the corpus's own causes; an UNPROVEN one is
   // carried, because a missing premise is not a contradiction.
@@ -221,6 +215,12 @@ export function judgeOperation(structure: RelationalStructure, op: BoundOperatio
   if (judgment.status === "unproven") {
     const terms = termsOf(judgment);
     return { kind: "unproven", obligation: terms[0] ?? "unknown", reason: `the analytical rules leave this operation unproven (${terms.join(", ") || "no obligation named"})` };
+  }
+  // Keep execution restrictions separate from diagnostics returned by judge.
+  // A source-grain display needs no rollup. Collapsing any dimension does.
+  if (op.along.length && field.additivity?.kind === "non-additive") {
+    return { kind: "refused", causes: [], executionUnsupported: true,
+      reason: "The executable sum forbids rollups of non-additive measures" };
   }
   return { kind: "admitted", facts: resultFactsOf(op, rel, field, groupField) };
 }

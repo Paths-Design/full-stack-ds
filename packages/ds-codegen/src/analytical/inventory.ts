@@ -52,6 +52,7 @@ export function compareSnapshot(request: ComparisonRequest): InventoryCase {
   }
   const admitted = bindOperation(structure, { relation, field: measure, op: "sum", along: rel.grain.filter(g => g !== by) });
   const judgment = judgeOperation(structure, admitted);
+  if (judgment.kind === "refused" && judgment.executionUnsupported) return empty("unsupported", judgment.reason);
   if (judgment.kind !== "admitted") return empty(judgment.kind, judgment.reason);
   const units = judgment.facts.measure.unit?.units;
   if (!units || units.length !== 1) return empty("unproven", "One declared unit required");
