@@ -1,9 +1,11 @@
+import { INVENTORY_BASIS, compositeOutputDigest, digestOf } from "../../packages/ds-codegen/src/analytical/authority.js";
 import { bindOperation, enumerate, EXPERIMENT_TARGET, judgeComposite } from "../../packages/ds-codegen/src/analytical/projection.js";
 import { expandedCompositeInputs } from "../analytical-composite-preview.js";
 import { inventoryCases, tuesday } from "./cases.js";
 import { writeFileSync } from "node:fs";
 
 if (!process.argv[2]) throw new Error("Supply an output JSON path");
+console.log(JSON.stringify({ inventoryBasis: digestOf(INVENTORY_BASIS), compositeOutputBasis: compositeOutputDigest() }));
 writeFileSync(process.argv[2], JSON.stringify(inventoryCases(), null, 2));
 function measure(label: string, run: () => unknown) {
   const observations = [];
