@@ -57,3 +57,8 @@ evidence:
     evidence_ref: "pnpm test exit 0 inventory.test.ts and composite-preview.test.ts. /private/tmp/fsds-inventory/verified.json Tuesday 120/90/70, West 120/90. Duplicate refused, missing unproven, absent channels unsupported. Non-additive execution blocked independently of semantic verdict."
     recorded_at: "2026-12-11T22:29:38.191Z"
     commit_sha: a922f0abf48898d656ac0c614b41288a46965522
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "pnpm run e2e:analytical exit 0 at 04432738c, 27 expected. /private/tmp/fsds-inventory/cross-target.log typed keyboard readout and six wrong-value diagnostics. pnpm test exit 0 includes inventory-navigation.test.tsx. No assistive technology claim."
+    recorded_at: "2026-12-11T22:29:40.584Z"
+    commit_sha: a922f0abf48898d656ac0c614b41288a46965522
