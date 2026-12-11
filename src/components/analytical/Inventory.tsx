@@ -1,5 +1,5 @@
 import { Button, Stack } from "@full-stack-ds/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { InventoryCase } from "../../../packages/ds-codegen/src/analytical/inventory.js";
 import type { InventoryDensity, InventoryUpload } from "../../../scripts/analytical-composite-preview.js";
@@ -16,13 +16,25 @@ const panel = {
 
 function InventoryRows({ result, density }: { result: InventoryCase; density: InventoryDensity }) {
   const [selectedKey, setSelectedKey] = useState(() => rowKey(result.rows[0]));
+  const chart = useRef<HTMLOListElement>(null);
+  const [unrealized, setUnrealized] = useState<InventoryCase>();
+  useLayoutEffect(() => {
+    const marks = chart.current?.querySelectorAll("[data-inventory-mark]");
+    if (!marks) return;
+    // CSS can clamp otherwise exact analytical extents to the browser's layout range.
+    const clamped = marks.length !== result.rows.length || [...marks].some((mark, i) => {
+      const width = mark.getBoundingClientRect().width;
+      return !Number.isFinite(width) || Math.abs(width - result.rows[i].extent) > 0.01;
+    });
+    if (clamped) setUnrealized(result);
+  }, [result]);
   const active = Math.max(0, result.rows.findIndex(row => rowKey(row) === selectedKey));
   return <>
-    {result.metric ? <section aria-label="Inventory chart" style={panel}>
+    {result.metric && unrealized !== result ? <section aria-label="Inventory chart" style={panel}>
       <h3>Stock by location</h3>
       <p data-inventory-scale>{result.scale} CSS px per unit · {result.unit}</p>
       <div style={{ overflowX: "auto" }} tabIndex={0} role="region" aria-label="Inventory chart scale and bars">
-        <ol style={{ display: "grid", gap: density === "compact" ? ".25rem" : ".65rem", minWidth: "max-content", listStyle: "none", padding: 0 }}>
+        <ol ref={chart} style={{ display: "grid", gap: density === "compact" ? ".25rem" : ".65rem", minWidth: "max-content", listStyle: "none", padding: 0 }}>
           {result.rows.map(row => <li key={rowKey(row)} style={{ display: "grid", gridTemplateColumns: "9rem auto", alignItems: "center", gap: ".75rem" }}>
             <span data-inventory-mark-label>{rowLabel(row)}</span>
             <Stack as="span" variant="horizontal" style={{ borderInlineStart: "1px solid currentColor", alignItems: "center", gap: ".45rem", fontVariantNumeric: "tabular-nums" }}>
@@ -37,7 +49,7 @@ function InventoryRows({ result, density }: { result: InventoryCase; density: In
           </li>)}
         </ol>
       </div>
-    </section> : <p>Metric output unavailable. The selected inventory remains available below.</p>}
+    </section> : <p>{unrealized === result ? "The browser could not realize the carried bar widths." : "Metric output unavailable."} The selected inventory remains available below.</p>}
 
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 17rem), 1fr))", gap: "1rem" }}>
       <section aria-label="Inventory readback" style={panel}>

@@ -228,6 +228,22 @@ export function testInventory() {
     }, null, 2) });
   });
 
+  test("stock inventory keeps readback when the browser clamps a carried extent", async ({ page }, info) => {
+    const root = page.getByRole("region", { name: "Stock inventory", exact: true });
+    await root.getByText("Analyze a stock file", { exact: true }).click();
+    const upload = await uploadInventory(page, root, { population: [{ warehouse: "Port", lot: "a", region: "Bay", quantity: 25_000_000 }] });
+    expect(upload.status).toBe(200);
+    await expect(root.getByText("The browser could not realize the carried bar widths.", { exact: false })).toBeVisible();
+    expect(upload.response).toMatchObject({ kind: "selection", result: { metric: true, rows: [{ key: "Port", value: 25_000_000, extent: 50_000_000 }] } });
+    const readback = await observeInventory(root, [["Bay", "Port", 25_000_000]], false);
+    expect(readback.issues).toEqual([]);
+    const normal = await uploadInventory(page, root, changedUpload);
+    expect(normal.status).toBe(200);
+    await expect(root.getByRole("region", { name: "Inventory chart", exact: true })).toBeVisible();
+    expect((await observeInventory(root, changedStocks)).issues).toEqual([]);
+    await info.attach("clamped-stock-readback", { contentType: "application/json", body: JSON.stringify({ upload, readback, normal }, null, 2) });
+  });
+
   test("stock inventory preserves typed values, task updates and navigable order", async ({ page }, info) => {
     const root = page.getByRole("region", { name: "Stock inventory", exact: true });
     const picker = root.getByRole("group", { name: "Scenario" });
