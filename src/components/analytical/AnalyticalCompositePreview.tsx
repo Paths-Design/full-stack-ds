@@ -3,6 +3,7 @@ import { Button, CodeBlock, Details, Stack } from "@full-stack-ds/react";
 import witnesses from "virtual:fsds/analytical-composite";
 import { carriedParts, decodeCompositeReadback } from "../../../packages/ds-codegen/src/analytical/composite-artifacts.js";
 import type { CarriedComposite, CarriedView, CompositeMetricArtifact } from "../../../packages/ds-codegen/src/analytical/composite-artifacts.js";
+import { Inventory } from "./Inventory.js";
 
 type Key = CompositeMetricArtifact["carrier"]["datasets"][number]["result"]["observations"][number]["key"];
 const sameKey = (a: Key, b: Key) => a.length === b.length && a.every(x => b.some(y => x.field === y.field && x.value === y.value));
@@ -53,7 +54,7 @@ export function AnalyticalCompositePreview() {
   const [index, setIndex] = useState(0);
   const witness = witnesses[index];
   const carrier = witness.readback && decodeCompositeReadback(witness.readback);
-  return <section data-composite-preview aria-label="Selected composite output" style={{ margin: "24px 0", padding: 24, border: "1px solid #777" }}>
+  return <><section data-composite-preview aria-label="Selected composite output" style={{ margin: "24px 0", padding: 24, border: "1px solid #777" }}>
     <h2>Selected composite output</h2>
     <p>Bounded consumer witnesses, separate from the corpus below. Bounds and members share a position scale. Host standing is carried; its frame is not drawn. Row order implies no trend.</p>
     <Stack variant="horizontal" role="group" aria-label="Witness" className="stack-gap-04" style={{ flexWrap: "wrap" }}>{witnesses.map((w, i) => <Button size="small" variant="ghost" ariaPressed={index === i} onClick={() => setIndex(i)} key={w.name}>{w.name}</Button>)}</Stack>
@@ -77,5 +78,5 @@ export function AnalyticalCompositePreview() {
       </div>)}
       <Details summary="Carried declarations and composition"><CodeBlock language="json" code={JSON.stringify({ authority: carrier.authority, composition: carrier.composition, fields: carrier.datasets.map(d => d.result.fields), judgment: carrier.judgment }, null, 2)} /></Details>
     </>}
-  </section>;
+  </section>{witnesses[0].inventory && <Inventory cases={witnesses[0].inventory} />}</>;
 }

@@ -36,7 +36,7 @@ const CONTRACTS = path.resolve(HERE, "../../../ds-contracts");
 
 const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-export type AuthorityName = "coordinateBasis" | "erasureAuthority" | "witnessAuthority" | "graphViewBasis" | "compositeOutputBasis" | "peerTextBasis";
+export type AuthorityName = "coordinateBasis" | "erasureAuthority" | "witnessAuthority" | "graphViewBasis" | "compositeOutputBasis" | "peerTextBasis" | "inventoryBasis";
 
 export interface AuthorityIdentity {
   name: AuthorityName;
@@ -210,7 +210,16 @@ export const PEER_TEXT_BASIS: AuthorityIdentity = {
   artifacts: [],
 };
 
-export const IDENTITIES: readonly AuthorityIdentity[] = [COORDINATE_BASIS, ERASURE_AUTHORITY, WITNESS_AUTHORITY, GRAPH_VIEW_BASIS, COMPOSITE_OUTPUT_BASIS, PEER_TEXT_BASIS];
+export const INVENTORY_BASIS: AuthorityIdentity = {
+  name: "inventoryBasis",
+  invalidates: "attribution of snapshot selection, order, grouping context and supported inventory output",
+  entryPoints: ["inventory.ts"],
+  owns: ["inventory.ts"],
+  excluded: {},
+  artifacts: [],
+};
+
+export const IDENTITIES: readonly AuthorityIdentity[] = [COORDINATE_BASIS, ERASURE_AUTHORITY, WITNESS_AUTHORITY, GRAPH_VIEW_BASIS, COMPOSITE_OUTPUT_BASIS, PEER_TEXT_BASIS, INVENTORY_BASIS];
 
 /**
  * Production modules that belong to NO identity, each with the reason.
