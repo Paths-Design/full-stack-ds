@@ -1,9 +1,10 @@
 id: REL-GRAPH-TRANSFER-01
 title: 'Separate graph conservation from constructor evidence and test unfamiliar projection transfer'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: rel-graph-transfer
 created_at: '2026-12-12T00:20:36.376Z'
-updated_at: '2026-12-12T00:20:36.376Z'
+updated_at: '2026-12-12T00:21:20.540Z'
 created_by_session: '01a266fe-4ea7-71a3-a012-cb181ca403cd'
 blast_radius:
   modules:
