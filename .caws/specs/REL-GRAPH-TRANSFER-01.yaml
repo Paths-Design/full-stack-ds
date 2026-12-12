@@ -1,0 +1,32 @@
+id: REL-GRAPH-TRANSFER-01
+title: 'Separate graph conservation from constructor evidence and test unfamiliar projection transfer'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-12T00:20:36.376Z'
+updated_at: '2026-12-12T00:20:36.376Z'
+created_by_session: '01a266fe-4ea7-71a3-a012-cb181ca403cd'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical'
+    - 'packages/ds-contracts/analytical-fixtures'
+  out: []
+invariants:
+  - 'Preserve frozen oracle and refuse primitive standing based on engine output or compound erasure'
+acceptance:
+  - id: A1
+    given: 'graph receipt pairs'
+    when: 'replayed through canonical erasure'
+    then: 'isolate surviving coordinates, retain hostile contrasts and test minimal lawful controls for all four pairs'
+  - id: A2
+    given: 'an unfamiliar derived composition'
+    when: 'tested beside illegal neighbours'
+    then: 'independently predicted lawful observations survive and illegal premises cannot earn equivalent output'
+non_functional: {}
+contracts:
+  - name: 'analytical'
+    type: behavior
