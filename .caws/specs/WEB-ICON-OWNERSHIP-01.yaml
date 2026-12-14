@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: web-icons-owned
 created_at: '2026-12-14T15:04:01.603Z'
-updated_at: '2026-12-14T17:43:56.699Z'
+updated_at: '2026-12-14T17:50:44.685Z'
 created_by_session: '01a27512-e7de-77b0-b20d-e14c18681a44'
 blast_radius:
   modules:
@@ -39,6 +39,13 @@ scope:
     - packages/ds-react-native/README.md
     - docs/current-implementation-snapshot.md
     - docs/research-program.md
+    - docs/architecture/design/box-model-primitive.md
+    - docs/architecture/design/component-design-bindings.md
+    - docs/architecture/localization.md
+    - docs/architecture/unity-target.md
+    - docs/specifications/admission-rail.md
+    - docs/specifications/governed-ci.md
+    - docs/specifications/manifest-schema.md
   out: []
 invariants:
   - 'Only admitted repository-owned glyph geometry enters generated catalogs; provenance metadata cannot self-admit unknown geometry'
