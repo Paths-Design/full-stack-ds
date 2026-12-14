@@ -10,7 +10,7 @@ function registry(overrides = {}) {
   const adapter = {
     view: async name => name === "@fsds/iconography" ? { version: "1.0.0", integrity: "sha512-icons" } : remote,
     channel: async () => channel,
-    publish: async row => { calls.push("publish"); remote = { version: row.version, integrity: row.integrity }; channel = row.version; },
+    publish: async row => { calls.push("publish"); remote = { version: row.version, integrity: row.integrity }; },
     promote: async row => { calls.push("promote"); channel = row.version; },
     wait: async () => calls.push("wait"),
     githubRelease: async () => github,
@@ -22,9 +22,9 @@ function registry(overrides = {}) {
 test("publishes once and retry reconciles identical registry and GitHub state", async () => {
   const { adapter, calls } = registry();
   const result = await releasePackage(selected, adapter);
-  assert.deepEqual(result.map(row => row.state), ["verified", "publish_attempted", "registry_verified", "complete"]);
+  assert.deepEqual(result.map(row => row.state), ["verified", "publish_attempted", "registry_verified", "channel_promoted", "complete"]);
   await releasePackage(selected, adapter);
-  assert.deepEqual(calls, ["publish", "github"]);
+  assert.deepEqual(calls, ["publish", "promote", "github"]);
 });
 test("unavailable required dependency prevents upload", async () => {
   const { adapter, calls } = registry({ view: async () => null });
@@ -73,12 +73,12 @@ test("GitHub failure repairs on retry without a second npm upload", async () => 
   adapter.createRelease = async () => { throw new Error("GitHub unavailable"); };
   await assert.rejects(releasePackage(selected, adapter), error => {
     assert.match(error.message, /GitHub unavailable/);
-    assert.equal(error.states.at(-1).state, "registry_verified");
+    assert.equal(error.states.at(-1).state, "channel_promoted");
     return true;
   });
   adapter.createRelease = create;
   await releasePackage(selected, adapter);
-  assert.deepEqual(calls, ["publish", "github"]);
+  assert.deepEqual(calls, ["publish", "promote", "github"]);
 });
 test("conflicting GitHub release is refused", async () => {
   const { adapter } = registry({ githubRelease: async () => ({ commit: "wrong", notes: selected.notes }) });
@@ -87,11 +87,20 @@ test("conflicting GitHub release is refused", async () => {
 test("channel cannot regress or overwrite a concurrent newer version", async () => {
   let reads = 0;
   const { adapter, calls } = registry({ channel: async () => ++reads === 1 ? "0.9.0" : "2.0.0" });
-  await assert.rejects(releasePackage(selected, adapter), /RELEASE_CHANNEL/);
+  assert.equal((await releasePackage(selected, adapter)).some(state => state.state === "newer_channel_preserved"), true);
   assert.equal(calls.includes("promote"), false);
   const other = registry({ channel: async () => "2.0.0" });
   await assert.rejects(releasePackage(selected, other.adapter), /RELEASE_CHANNEL/);
   assert.deepEqual(other.calls, []);
+});
+test("an older identical archive can repair GitHub metadata without moving a newer channel", async () => {
+  const { adapter, calls } = registry({
+    channel: async () => "2.0.0",
+    view: async name => name === "@fsds/iconography" ? { version: "1.0.0", integrity: "sha512-icons" } : { version: selected.version, integrity: selected.integrity },
+  });
+  const states = await releasePackage(selected, adapter);
+  assert.equal(states.some(state => state.state === "newer_channel_preserved"), true);
+  assert.deepEqual(calls, ["github"]);
 });
 test("channel ordering handles stable and numeric prerelease identifiers", () => {
   for (const [a, b] of [["1.0.0-rc.2", "1.0.0-rc.10"], ["1.0.0-rc.10", "1.0.0"], ["1.0.0", "1.1.0"], ["1.0.0-1", "1.0.0-rc"]]) assert.equal(compareVersions(a, b), -1);

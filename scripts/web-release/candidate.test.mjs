@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { packages, integrity, parseTag, validateCandidate, selectRelease, authorizePublication, supportsOidc, publicationEnvironment } from "./candidate.mjs";
+import { packages, integrity, parseTag, validateCandidate, selectRelease, authorizePublication, supportsReleaseNpm, publicationEnvironment } from "./candidate.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "fsds-tag-candidate-"));
@@ -98,9 +98,9 @@ test("publication requires the protected approval for the exact candidate digest
   for (const patch of [{ GITHUB_ACTIONS: "false" }, { GITHUB_REF_PROTECTED: "false" }, { GITHUB_SHA: "b".repeat(40) }, { GITHUB_REPOSITORY: "another/repo" }, { GITHUB_REF_TYPE: "branch" }, { GITHUB_REF_NAME: "fsds-react-v1.0.1" }, { FSDS_WEB_RELEASE_ENABLED: "false" }, { FSDS_WEB_CANDIDATE_SHA256: "d".repeat(64) }]) assert.throws(() => authorizePublication(selected, digest, { ...env, ...patch }), /RELEASE_AUTHORIZATION/);
   assert.throws(() => authorizePublication(undefined, digest, env), /RELEASE_AUTHORIZATION/);
 });
-test("OIDC npm boundary requires 11.5.1 or later", () => {
-  for (const version of ["10.9.0", "11.4.9", "11.5.0", "11.5.1-rc.0", "invalid"]) assert.equal(supportsOidc(version), false, version);
-  for (const version of ["11.5.1", "11.21.3", "12.0.0"]) assert.equal(supportsOidc(version), true, version);
+test("OIDC release requires npm distribution tag support", () => {
+  for (const version of ["10.9.0", "11.5.1", "11.20.9", "12.0.0", "12.1.9", "11.21.0-rc.0", "invalid"]) assert.equal(supportsReleaseNpm(version), false, version);
+  for (const version of ["11.21.0", "11.21.3", "12.2.0", "13.0.0"]) assert.equal(supportsReleaseNpm(version), true, version);
 });
 test("OIDC publication discards ambient tokens and all npm configuration", () => {
   const env = publicationEnvironment({ NPM_TOKEN: "a", NODE_AUTH_TOKEN: "b", npm_config_userconfig: "injected", npm_config_registry: "https://example.invalid", "npm_config_//registry.npmjs.org/:_authToken": "c", ACTIONS_ID_TOKEN_REQUEST_URL: "oidc", PATH: "bin" });
@@ -133,11 +133,12 @@ test("CLI publishes the reviewed archive through controlled commands without reb
   writeFileSync(join(bin, "npm"), header + `
 if(args[0]==='--version'){console.log('11.21.3');process.exit(0)}
 if(args[0]==='view'){
- if(args[2]==='dist-tags'){console.log(JSON.stringify(state.published?{latest:'1.0.0'}:{error:{code:'E404'}}));process.exit(state.published?0:1)}
+ if(args[2]==='dist-tags'){console.log(JSON.stringify(state.published?state.tags:{error:{code:'E404'}}));process.exit(state.published?0:1)}
  if(args[1].startsWith('@fsds/iconography@')){console.log(JSON.stringify({version:'1.0.0','dist.integrity':${JSON.stringify(candidate.packages[0].integrity)}}));process.exit(0)}
  console.log(JSON.stringify(state.published?{version:'1.0.0','dist.integrity':state.integrity}:{error:{code:'E404'}}));process.exit(state.published?0:1)
 }
-if(args[0]==='publish'){state.published=true;state.args=args;state.cwd=process.cwd();state.tokenPresent=!!process.env.NODE_AUTH_TOKEN;state.integrity='sha512-'+crypto.createHash('sha512').update(fs.readFileSync(args[1])).digest('base64');fs.writeFileSync(path,JSON.stringify(state));process.exit(0)}
+if(args[0]==='publish'){state.published=true;state.args=args;state.tags={[args[args.indexOf('--tag')+1]]:'1.0.0'};state.cwd=process.cwd();state.tokenPresent=!!process.env.NODE_AUTH_TOKEN;state.integrity='sha512-'+crypto.createHash('sha512').update(fs.readFileSync(args[1])).digest('base64');fs.writeFileSync(path,JSON.stringify(state));process.exit(0)}
+if(args[0]==='dist-tag'&&args[1]==='add'){state.tags[args[3]]='1.0.0';state.promotion=args;fs.writeFileSync(path,JSON.stringify(state));process.exit(0)}
 throw new Error('unexpected npm command '+args.join(' '));`, { mode: 0o755 });
   writeFileSync(join(bin, "gh"), header + `
 if(args[0]==='api'&&args[1].includes('/git/ref/tags/')){console.log(JSON.stringify({object:{type:'commit',sha:${JSON.stringify(commit)}}}));process.exit(0)}
@@ -151,6 +152,9 @@ throw new Error('unexpected GitHub command');`, { mode: 0o755 });
   assert.equal(state.args[1], realpathSync(join(root, candidate.packages[2].archive)));
   assert.equal(state.args.includes("--ignore-scripts"), true);
   assert.equal(state.args.includes("--provenance"), true);
+  assert.equal(state.args[state.args.indexOf("--tag") + 1], "fsds-candidate");
+  assert.equal(state.tags.latest, "1.0.0");
+  assert.deepEqual(state.promotion.slice(0, 4), ["dist-tag", "add", "@fsds/react@1.0.0", "latest"]);
   assert.equal(state.tokenPresent, false);
   assert.notEqual(state.cwd, root);
   assert.equal(state.integrity, candidate.packages[2].integrity);

@@ -12,7 +12,7 @@ export async function rehearseCandidate(candidate, root) {
       const observed = integrity(readFileSync(checkedFile(root, selected.archive)));
       requireThat(observed === selected.integrity, "REHEARSAL_INTEGRITY", "archive changed during rehearsal");
       registry.set(`${selected.name}@${selected.version}`, { version: selected.version, integrity: observed });
-      channels.set(`${selected.name}/${selected.channel}`, selected.version);
+      channels.set(`${selected.name}/fsds-candidate`, selected.version);
     },
     promote: async selected => channels.set(`${selected.name}/${selected.channel}`, selected.version),
     wait: async () => {},
@@ -29,5 +29,5 @@ export async function rehearseCandidate(candidate, root) {
     requireThat(retry.some(item => item.state === "existing_archive_verified") && !retry.some(item => item.state === "publish_attempted"), "REHEARSAL_RETRY", "identical retry attempted another upload");
     releases.push({ tag, name: row.name, archive: row.archive, integrity: row.integrity, states, retry });
   }
-  return { mode: "local-rehearsal", publicPublication: false, commit: candidate.commit, releases };
+  return { mode: "local-rehearsal", publicPublication: false, commit: candidate.commit, releases, registryChannels: Object.fromEntries(channels) };
 }

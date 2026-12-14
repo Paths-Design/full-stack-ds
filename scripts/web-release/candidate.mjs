@@ -11,10 +11,10 @@ const identifier = `(?:${numeric}|[0-9]*[A-Za-z-][0-9A-Za-z-]*)`;
 const versionPattern = new RegExp(`^${numeric}\\.${numeric}\\.${numeric}(?:-${identifier}(?:\\.${identifier})*)?$`);
 export const requireThat = (value, code, message) => assert.ok(value, `${code}: ${message}`);
 export const integrity = bytes => `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
-export function supportsOidc(version) {
+export function supportsReleaseNpm(version) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) return false;
-  const [major, minor, patch] = version.split(".").map(Number);
-  return major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
+  const [major, minor] = version.split(".").map(Number);
+  return major > 12 || (major === 12 && minor >= 2) || (major === 11 && minor >= 21);
 }
 export function publicationEnvironment(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) => !/^(NPM_TOKEN|NODE_AUTH_TOKEN)$/i.test(key) && !/^npm_config_/i.test(key)));

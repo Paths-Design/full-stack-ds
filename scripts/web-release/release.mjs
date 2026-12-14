@@ -13,7 +13,7 @@ export async function releasePackage(selected, adapter) {
   let remote = await adapter.view(selected.name, selected.version);
   requireThat(!remote || remote.integrity === selected.integrity, "RELEASE_CONFLICT", "published bytes differ from candidate");
   const channel = await adapter.channel(selected.name, selected.channel);
-  requireThat(!channel || channel === selected.version || compareVersions(channel, selected.version) < 0, "RELEASE_CHANNEL", "refusing a channel downgrade");
+  requireThat(remote || !channel || channel === selected.version || compareVersions(channel, selected.version) < 0, "RELEASE_CHANNEL", "refusing a channel downgrade");
   if (!remote) {
     record("publish_attempted");
     let uploadError;
@@ -32,9 +32,14 @@ export async function releasePackage(selected, adapter) {
   } else record("existing_archive_verified");
   record("registry_verified");
   const current = await adapter.channel(selected.name, selected.channel);
-  requireThat(!current || current === selected.version || compareVersions(current, selected.version) < 0, "RELEASE_CHANNEL", "channel advanced during publication");
-  if (current !== selected.version) await adapter.promote(selected);
-  requireThat(await adapter.channel(selected.name, selected.channel) === selected.version, "RELEASE_CHANNEL", "channel did not converge");
+  if (current && compareVersions(current, selected.version) > 0) record("newer_channel_preserved");
+  else {
+    if (current !== selected.version) {
+      await adapter.promote(selected);
+      record("channel_promoted");
+    }
+    requireThat(await adapter.channel(selected.name, selected.channel) === selected.version, "RELEASE_CHANNEL", "channel did not converge");
+  }
   const existingRelease = await adapter.githubRelease(selected.tag);
   if (existingRelease) {
     requireThat(existingRelease.commit === selected.commit && existingRelease.notes === selected.notes, "RELEASE_GITHUB_CONFLICT", "existing GitHub Release differs");

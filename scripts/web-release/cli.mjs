@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { checkedFile, integrity, readCandidate, requireThat, selectRelease, parseTag, authorizePublication, supportsOidc, publicationEnvironment } from "./candidate.mjs";
+import { checkedFile, integrity, readCandidate, requireThat, selectRelease, parseTag, authorizePublication, supportsReleaseNpm, publicationEnvironment } from "./candidate.mjs";
 import { releasePackage } from "./release.mjs";
 import { rehearseCandidate } from "./rehearsal.mjs";
 
@@ -58,7 +58,7 @@ try {
     let remoteTag = JSON.parse(command("gh", ["api", `repos/Paths-Design/full-stack-ds/git/ref/tags/${tag}`])).object;
     for (let depth = 0; remoteTag?.type === "tag" && depth < 4; depth++) remoteTag = JSON.parse(command("gh", ["api", `repos/Paths-Design/full-stack-ds/git/tags/${remoteTag.sha}`])).object;
     requireThat(remoteTag?.type === "commit" && remoteTag.sha === selected.commit, "RELEASE_MOVED_TAG", "live tag no longer identifies the approved candidate");
-    requireThat(supportsOidc(command("npm", ["--version"])), "RELEASE_NPM", "OIDC requires npm >=11.5.1");
+    requireThat(supportsReleaseNpm(command("npm", ["--version"])), "RELEASE_NPM", "OIDC distribution tags require npm >=11.21.0 on v11 or >=12.2.0 on v12");
     requireThat(process.env.ACTIONS_ID_TOKEN_REQUEST_URL && process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, "RELEASE_OIDC", "trusted publisher context absent");
     const env = publicationEnvironment(process.env);
     publishDirectory = mkdtempSync(join(tmpdir(), "fsds-publish-"));
@@ -81,7 +81,7 @@ try {
       publish: async row => {
         const archive = checkedFile(root, row.archive);
         requireThat(integrity(readFileSync(archive)) === row.integrity, "RELEASE_INTEGRITY", "archive changed after verification");
-        command("npm", ["publish", archive, "--ignore-scripts", "--access", "public", "--provenance", "--tag", row.channel, "--registry=https://registry.npmjs.org"], { env, cwd: publishDirectory });
+        command("npm", ["publish", archive, "--ignore-scripts", "--access", "public", "--provenance", "--tag", "fsds-candidate", "--registry=https://registry.npmjs.org"], { env, cwd: publishDirectory });
       },
       promote: async row => command("npm", ["dist-tag", "add", `${row.name}@${row.version}`, row.channel, "--registry=https://registry.npmjs.org"], { env, cwd: publishDirectory }),
       wait: async attempt => new Promise(resolveWait => setTimeout(resolveWait, 1000 * (attempt + 1))),
