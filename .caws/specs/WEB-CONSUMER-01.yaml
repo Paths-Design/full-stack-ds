@@ -1,0 +1,40 @@
+id: WEB-CONSUMER-01
+title: 'Qualify web distribution from immutable packed archives in isolated consumers'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-14T15:03:19.224Z'
+updated_at: '2026-12-14T15:03:19.224Z'
+created_by_session: '01a272ac-73b6-7da2-ab71-f496094e4915'
+blast_radius:
+  modules:
+    - 'Release archive policy and consumer qualification'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/release-package-check'
+  out: []
+invariants:
+  - 'Never stage or publish externally and preserve existing runtime checks'
+acceptance:
+  - id: A1
+    given: 'packed web archives'
+    when: 'unexpected files or runtime dependencies are introduced'
+    then: 'validation refuses both and retains approved exports'
+  - id: A2
+    given: 'isolated registry consumers'
+    when: 'frameworks install their published dependencies'
+    then: 'missing iconography fails and real installations build and render with intended peers'
+  - id: A3
+    given: 'accepted archives'
+    when: 'qualification completes'
+    then: 'retain versioned digests for the exact web candidate and exclude native artifacts'
+observability:
+  - 'Capture archive digests, install and browser logs'
+rollback:
+  - 'Revert release tooling changes via reviewed commit'
+non_functional: {}
+contracts:
+  - name: 'web-consumer'
+    type: contract-test
+    path: 'scripts/release-package-check/verify.mjs'
