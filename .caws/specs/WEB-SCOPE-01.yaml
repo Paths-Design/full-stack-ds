@@ -57,3 +57,12 @@ contracts:
   - name: 'package-identity'
     type: api
     path: 'package.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: Source51e666e27 merged as d6997d4d3. Pinned pnpm10.14 frozen offline install exit0 and isolated Svelte/Vitest resolution exit0. Raw artifacts /private/tmp/fsds-web-01a272ac/scope/install-migrated.log and isolation-check.log. Lockfile renames preserve resolutions.
+    recorded_at: "2026-12-14T17:27:41.125Z"
+    command: pnpm install --frozen-lockfile --offline
+    exit_code: 0
+    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/install-migrated.log"
+    commit_sha: "51e666e27"
