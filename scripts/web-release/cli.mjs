@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { checkedFile, integrity, readCandidate, requireThat, selectRelease, parseTag, authorizePublication, supportsOidc, publicationEnvironment } from "./candidate.mjs";
 import { releasePackage } from "./release.mjs";
+import { rehearseCandidate } from "./rehearsal.mjs";
 
 function command(program, args, options = {}) {
   const result = spawnSync(program, args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024, ...options });
@@ -29,11 +30,15 @@ function notesFor(id, version) {
 let publishDirectory;
 try {
   const [action, manifestFile, tag] = process.argv.slice(2);
-  requireThat(["verify", "publish"].includes(action) && manifestFile, "RELEASE_USAGE", "cli.mjs verify|publish candidate.json [tag]");
+  requireThat(["verify", "rehearse", "publish"].includes(action) && manifestFile, "RELEASE_USAGE", "cli.mjs verify|rehearse|publish candidate.json [tag]");
   const manifestPath = resolve(manifestFile), root = dirname(manifestPath);
   const digest = createHash("sha256").update(readFileSync(manifestPath)).digest("hex");
   const candidate = readCandidate(manifestPath);
   const result = { commit: candidate.commit, candidateSha256: digest, packages: candidate.packages.map(row => ({ name: row.name, version: row.version, integrity: row.integrity })) };
+  if (action === "rehearse") {
+    requireThat(!tag, "RELEASE_USAGE", "local rehearsal takes a candidate manifest without a Git tag argument");
+    result.rehearsal = await rehearseCandidate(candidate, root);
+  }
   let selected;
   if (tag) {
     const id = parseTag(tag).id;

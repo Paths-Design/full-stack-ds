@@ -31,6 +31,22 @@ test("all seven real tar archives and bound evidence verify", t => {
   const { root, candidate } = fixture(t);
   assert.equal(validateCandidate(candidate, root), candidate);
 });
+test("CLI rehearses all seven real archives without tags, approval or network commands", t => {
+  const { root, candidate } = fixture(t);
+  const path = join(root, "candidate.json");
+  writeFileSync(path, JSON.stringify(candidate));
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL("./cli.mjs", import.meta.url)), "rehearse", path], { cwd: root, env: { PATH: "/usr/bin:/bin" }, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout).rehearsal;
+  assert.equal(output.publicPublication, false);
+  assert.equal(output.releases.length, 7);
+  assert.equal(output.releases[0].name, "@fsds/iconography");
+  for (const row of output.releases) {
+    assert.equal(row.states.at(-1).state, "complete");
+    assert.equal(row.retry.some(state => state.state === "publish_attempted"), false);
+    assert.equal(row.integrity, candidate.packages.find(item => item.name === row.name).integrity);
+  }
+});
 for (const [name, mutate, pattern] of [
   ["private target", c => { c.packages[2].name = "@fsds/react-native"; }, /CANDIDATE_PACKAGES/],
   ["duplicate target", c => { c.packages[2] = c.packages[3]; }, /CANDIDATE_PACKAGES/],
