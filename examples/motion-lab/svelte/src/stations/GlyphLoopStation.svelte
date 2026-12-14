@@ -93,11 +93,11 @@
   <code class="token-readout">{readout}</code>
   <div class="stage glyph-stage">
     <figure class="glyph-figure">
-      <Icon name="arrow-up-down" size="lg" />
+      <Icon name="arrow-up" size="lg" />
       <figcaption>whole-glyph loop</figcaption>
     </figure>
     <figure class="glyph-figure">
-      <Icon name="circle-dot" size="lg" />
+      <Icon name="circle" size="lg" />
       <figcaption>per-path staggered reveal</figcaption>
     </figure>
   </div>

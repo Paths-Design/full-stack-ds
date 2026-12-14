@@ -6,7 +6,7 @@
       "description": "Counter pressure shrinks the opponent's decision window by 80%.",
       "rarity": "rare",
       "size": 1,
-      "icon": "CircleDot",
+      "icon": "Circle",
       "stats": { "heat": 12, "cooldown": "8s", "draw": "2.5 AGI" },
       "detail": "Threading is a timing tool, not a damage tool. It buys the quarter second that turns a losing exchange into a clean exit."
     },
@@ -26,7 +26,7 @@
       "description": "Wraps the chassis in a heat envelope rated for storm crossing.",
       "rarity": "uncommon",
       "size": 2,
-      "icon": "Baseline",
+      "icon": "Minimize",
       "stats": { "heat": 8, "cooldown": "30s", "draw": "3.0 PWR" },
       "detail": "Standard issue for survey crews. The shield does not make the crawler fast; it makes the storm survivable."
     },
@@ -36,7 +36,7 @@
       "description": "Cuts an extraction shaft through the ice shelf.",
       "rarity": "common",
       "size": 1,
-      "icon": "Calculator",
+      "icon": "ArrowDown",
       "stats": { "heat": 16, "cooldown": "12s", "draw": "1.5 PWR" },
       "detail": "Ion drills are slow and cheap and every crew owns one. The guild buys ice by the tonne."
     },
@@ -56,7 +56,7 @@
       "description": "Scrambles hostile tracking for four seconds.",
       "rarity": "uncommon",
       "size": 1,
-      "icon": "Alarm",
+      "icon": "TriangleAlert",
       "stats": { "heat": 20, "cooldown": "14s", "draw": "2.0 PWR" },
       "detail": "Jamming is a blunt instrument. It also breaks the crawler's own nav feed for the same four seconds."
     },
@@ -86,7 +86,7 @@
       "description": "Vents the rear diffuser for a short hop over broken ground.",
       "rarity": "rare",
       "size": 1,
-      "icon": "ArrowUpDown",
+      "icon": "ArrowUp",
       "stats": { "heat": 32, "cooldown": "16s", "draw": "3.5 PWR" },
       "detail": "A bloom is not flight. It clears the washboard and lands hard, and the suspension fee is real."
     },

@@ -84,8 +84,8 @@ evidence runs. Completing the package's `.meta` coverage or embedding the packag
   states). Copied **verbatim** to `Assets/PauseMenu/Resources/Fixtures/parity-layout.json` and
   parsed by the lane adapter; no layout constant is re-typed in UI code.
 - `parity-layout.json` `iconArt` — the pinned portable icon language: 16×16 icon-row tiles with
-  an explicit fixture-icon → code table (`Info`→IN, `Placeholder`→PL, `Home`→HO, `Baseline`→BL,
-  `Alarm`→AL, `CircleDot`→CD, `ChevronRight`→CR, `User`→US) and 40×40 ability-card tiles whose
+  an explicit fixture-icon → code table (`Info`→IN, `Placeholder`→PL, `Home`→HO, `Minimize`→BL,
+  `TriangleAlert`→AL, `Circle`→CD, `ChevronRight`→CR, `User`→US) and 40×40 ability-card tiles whose
   codes are the first two alphanumeric characters of the ability name, uppercased (TH, OV, IO, …).
 - [`parity-check.mjs`](../parity-check.mjs) — the cross-engine probe tool. The lane's
   captures satisfy all 26 of its fixed colour probes (delta 0 at every probe point) when sampled
@@ -191,11 +191,11 @@ collapses space runs by default.
 - Native slider/dropdown internals keep Unity theme behaviour; only their visual chrome is pinned.
 - Icon surfaces render the pinned portable code tiles instead of the admitted `Icon` catalog glyphs.
   This is an app-authority decision (`iconArt`): the row codes come from the explicit table (so
-  `Baseline` renders BL, not the naive first two letters) and ability codes are the first two
+  `Minimize` renders BL, not the naive first two letters) and ability codes are the first two
   alphanumeric characters of the ability name.
 - Icon surfaces render the pinned portable code tiles instead of the admitted `Icon` catalog glyphs.
   This is an app-authority decision (`iconArt`): the row codes come from the explicit table (so
-  `Baseline` renders BL, not the naive first two letters) and ability codes are the first two
+  `Minimize` renders BL, not the naive first two letters) and ability codes are the first two
   alphanumeric characters of the ability name. The generated `Icon` component remains admitted and
   is used wherever a surface is not pinned to the code language; this menu uses it nowhere else.
 
@@ -227,7 +227,7 @@ Additional tests: install-removal, pinned header/footer copy, four generated tab
 12 fixture/parity seam tests (malformed fixtures fail loudly with file + JSON path), and parity
 geometry tests (absolute rects applied, switch track 64×32 radius 16 / thumb 24 radius 12,
 on/off colours from the layout, 8 capture states declared, and the pinned icon-art tiles: 16×16
-row codes from the explicit table including `Baseline`→BL, 40×40 ability codes, with the
+row codes from the explicit table including `Minimize`→BL, 40×40 ability codes, with the
 selected-card outline staying signal).
 
 ## Evidence

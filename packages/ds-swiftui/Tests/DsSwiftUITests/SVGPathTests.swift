@@ -3,15 +3,14 @@ import SwiftUI
 @testable import DsSwiftUI
 
 final class GlyphTests: XCTestCase {
-    // Real path data from packages/ds-iconography/icons/Alarm (24px variant).
-    let alarm24: [(String, CGFloat)] = [
-        ("M12 5A8 8 0 1 1 12 21A8 8 0 1 1 12 5", 1.5),
-        ("M12 9V13L14 15", 1.5),
-        ("M5 3L2 6M19 3L22 6M6.38 18.7L4 21M17.64 18.67L20 21", 1.5),
+    // Synthetic paths exercise arc, horizontal and vertical command parsing.
+    let parserPaths: [(String, CGFloat)] = [
+        ("M10 4A6 6 0 1 1 10 16A6 6 0 1 1 10 4", 1.5),
+        ("M4 6H18V20L4 6", 1.5),
     ]
 
-    func testAlarmGlyphParsesWithCorrectBounds() {
-        for (d, _) in alarm24 {
+    func testSyntheticPathsParseWithCorrectBounds() {
+        for (d, _) in parserPaths {
             let path = SVGPath.parse(d)
             let bounds = path.boundingRect
             XCTAssertFalse(bounds.isEmpty, "path for \(d) should not be empty")
@@ -23,14 +22,13 @@ final class GlyphTests: XCTestCase {
     }
 
     func testCircleArcClosesBackOnStart() {
-        // The clock face is two half arcs starting/ending at (12,5) — the
-        // converted Béziers should return the pen to the start point.
-        let path = SVGPath.parse("M12 5A8 8 0 1 1 12 21A8 8 0 1 1 12 5")
+        // Two half arcs return the pen to the synthetic start point (10,4).
+        let path = SVGPath.parse("M10 4A6 6 0 1 1 10 16A6 6 0 1 1 10 4")
         let bounds = path.boundingRect
-        XCTAssertEqual(bounds.width, 16, accuracy: 0.35, "8pt radius circle ⇒ ~16 wide")
-        XCTAssertEqual(bounds.height, 16, accuracy: 0.35, "8pt radius circle ⇒ ~16 tall")
-        XCTAssertEqual(bounds.midX, 12, accuracy: 0.2)
-        XCTAssertEqual(bounds.midY, 13, accuracy: 0.2)
+        XCTAssertEqual(bounds.width, 12, accuracy: 0.35, "6pt radius circle ⇒ ~12 wide")
+        XCTAssertEqual(bounds.height, 12, accuracy: 0.35, "6pt radius circle ⇒ ~12 tall")
+        XCTAssertEqual(bounds.midX, 10, accuracy: 0.2)
+        XCTAssertEqual(bounds.midY, 10, accuracy: 0.2)
     }
 
     func testRelativeAndHorizontalVerticalForms() {
@@ -42,18 +40,18 @@ final class GlyphTests: XCTestCase {
 }
 
 final class GlyphCatalogTests: XCTestCase {
-    func testCatalogContainsAlarmWithBothGrids() {
-        let grids = GlyphCatalog.variants["alarm"]?.keys.sorted()
+    func testCatalogContainsCheckWithBothGrids() {
+        let grids = GlyphCatalog.variants["check"]?.keys.sorted()
         XCTAssertEqual(grids, [16, 24])
-        let variant = GlyphCatalog.variants["alarm"]?[24]
+        let variant = GlyphCatalog.variants["check"]?[24]
         XCTAssertEqual(variant?.viewBox, 24)
-        XCTAssertEqual(variant?.paths.count, 3)
+        XCTAssertEqual(variant?.paths.count, 1)
     }
 
     func testDecorativeDefaultsCarryCatalogSemantics() {
         // decorativeDefault: true is the corpus convention — spot-check a
         // known glyph and the flag's existence as a set.
-        XCTAssertTrue(GlyphCatalog.decorativeDefaults.contains("alarm"))
+        XCTAssertTrue(GlyphCatalog.decorativeDefaults.contains("check"))
         XCTAssertFalse(GlyphCatalog.decorativeDefaults.isEmpty)
     }
 }

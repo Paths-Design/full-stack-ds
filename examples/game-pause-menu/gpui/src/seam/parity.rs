@@ -875,7 +875,7 @@ pub struct ParityLayout {
 
 /// The portable icon code for a catalog name (`parity.md` → "Icon art").
 ///
-/// The authority pins outputs such as `Info → IN`, `CircleDot → CD` and
+/// The authority pins outputs such as `Info → IN`, `Circle → CD` and
 /// `ChevronRight → CR`: the first character plus the first following uppercase
 /// character (CamelCase initials), falling back to the second character and
 /// finally to the single character. Both characters are uppercased.
@@ -904,7 +904,7 @@ pub fn code_two_letters(source: &str) -> String {
 /// The pinned code for one of the fixture's icon-catalog names.
 ///
 /// `parity.md` → "Icon art" pins these exact outputs for the shared corpus
-/// (`Baseline → BL` is not derivable from the first two characters, so the
+/// (`Minimize → BL` is not derivable from the first two characters, so the
 /// fixture vocabulary is pinned explicitly); unknown catalog names fall back to
 /// [`code_two_letters`] so the language is still deterministic.
 pub fn icon_code(catalog_name: &str) -> String {
@@ -912,9 +912,9 @@ pub fn icon_code(catalog_name: &str) -> String {
         "Info" => "IN".to_string(),
         "Placeholder" => "PL".to_string(),
         "Home" => "HO".to_string(),
-        "Baseline" => "BL".to_string(),
-        "Alarm" => "AL".to_string(),
-        "CircleDot" => "CD".to_string(),
+        "Minimize" => "BL".to_string(),
+        "TriangleAlert" => "AL".to_string(),
+        "Circle" => "CD".to_string(),
         "ChevronRight" => "CR".to_string(),
         "User" => "US".to_string(),
         other => code_two_letters(other),
