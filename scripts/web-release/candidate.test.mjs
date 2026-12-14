@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { packages, integrity, parseTag, validateCandidate, selectRelease, authorizePublication } from "./candidate.mjs";
+import { packages, integrity, parseTag, validateCandidate, selectRelease, authorizePublication, supportsOidc } from "./candidate.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "fsds-tag-candidate-"));
@@ -81,6 +81,10 @@ test("publication requires the protected approval for the exact candidate digest
   authorizePublication(selected, digest, env);
   for (const patch of [{ GITHUB_ACTIONS: "false" }, { GITHUB_REF_PROTECTED: "false" }, { GITHUB_SHA: "b".repeat(40) }, { GITHUB_REPOSITORY: "another/repo" }, { GITHUB_REF_TYPE: "branch" }, { GITHUB_REF_NAME: "fsds-react-v1.0.1" }, { FSDS_WEB_RELEASE_ENABLED: "false" }, { FSDS_WEB_CANDIDATE_SHA256: "d".repeat(64) }]) assert.throws(() => authorizePublication(selected, digest, { ...env, ...patch }), /RELEASE_AUTHORIZATION/);
   assert.throws(() => authorizePublication(undefined, digest, env), /RELEASE_AUTHORIZATION/);
+});
+test("OIDC npm boundary requires 11.5.1 or later", () => {
+  for (const version of ["10.9.0", "11.4.9", "11.5.0", "11.5.1-rc.0", "invalid"]) assert.equal(supportsOidc(version), false, version);
+  for (const version of ["11.5.1", "11.21.3", "12.0.0"]) assert.equal(supportsOidc(version), true, version);
 });
 test("CLI publishes the reviewed archive through controlled commands without rebuilding", t => {
   const { root, candidate } = fixture(t);

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { checkedFile, integrity, readCandidate, requireThat, selectRelease, parseTag, authorizePublication } from "./candidate.mjs";
+import { checkedFile, integrity, readCandidate, requireThat, selectRelease, parseTag, authorizePublication, supportsOidc } from "./candidate.mjs";
 import { releasePackage } from "./release.mjs";
 
 function command(program, args, options = {}) {
@@ -53,8 +53,7 @@ try {
     let remoteTag = JSON.parse(command("gh", ["api", `repos/Paths-Design/full-stack-ds/git/ref/tags/${tag}`])).object;
     for (let depth = 0; remoteTag?.type === "tag" && depth < 4; depth++) remoteTag = JSON.parse(command("gh", ["api", `repos/Paths-Design/full-stack-ds/git/tags/${remoteTag.sha}`])).object;
     requireThat(remoteTag?.type === "commit" && remoteTag.sha === selected.commit, "RELEASE_MOVED_TAG", "live tag no longer identifies the approved candidate");
-    const npmVersion = command("npm", ["--version"]).split(".").map(Number);
-    requireThat(npmVersion[0] > 11 || (npmVersion[0] === 11 && npmVersion[1] >= 5), "RELEASE_NPM", "OIDC requires npm >=11.5.1");
+    requireThat(supportsOidc(command("npm", ["--version"])), "RELEASE_NPM", "OIDC requires npm >=11.5.1");
     requireThat(process.env.ACTIONS_ID_TOKEN_REQUEST_URL && process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, "RELEASE_OIDC", "trusted publisher context absent");
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(NPM_TOKEN|NODE_AUTH_TOKEN)$/i.test(key) && !(/^npm_config_/i.test(key) && /auth/i.test(key))));
     publishDirectory = mkdtempSync(join(tmpdir(), "fsds-publish-"));

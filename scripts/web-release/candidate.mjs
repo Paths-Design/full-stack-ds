@@ -11,6 +11,11 @@ const identifier = `(?:${numeric}|[0-9]*[A-Za-z-][0-9A-Za-z-]*)`;
 const versionPattern = new RegExp(`^${numeric}\\.${numeric}\\.${numeric}(?:-${identifier}(?:\\.${identifier})*)?$`);
 export const requireThat = (value, code, message) => assert.ok(value, `${code}: ${message}`);
 export const integrity = bytes => `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
+export function supportsOidc(version) {
+  if (!/^\d+\.\d+\.\d+$/.test(version)) return false;
+  const [major, minor, patch] = version.split(".").map(Number);
+  return major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
+}
 export const safePath = path => typeof path === "string" && /^[A-Za-z0-9_./-]+$/.test(path) && !path.startsWith("/") && path.split("/").every(part => part && part !== "." && part !== "..");
 export function authorizePublication(selected, digest, env) {
   requireThat(selected && env.GITHUB_ACTIONS === "true" && env.GITHUB_REF_TYPE === "tag" && env.GITHUB_REF_PROTECTED === "true" && env.GITHUB_REF_NAME === selected.tag && env.GITHUB_SHA === selected.commit && env.GITHUB_REPOSITORY === "Paths-Design/full-stack-ds", "RELEASE_AUTHORIZATION", "publication requires the exact repository and protected GitHub tag event");
