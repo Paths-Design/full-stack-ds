@@ -1,4 +1,4 @@
-# @full-stack-ds/iconography
+# @fsds/iconography
 
 Node 22.19 or later is required for Node tooling and Node package consumption. Browser and native application runtime requirements follow their framework peers.
 
@@ -7,14 +7,14 @@ Governed icon contracts and projection emitters for Full Stack DS.
 ## Package consumption
 
 ```ts
-import { resolveIcon } from '@full-stack-ds/iconography';
+import { resolveIcon } from '@fsds/iconography';
 
-const glyph = resolveIcon('alarm', 24);
+const glyph = resolveIcon('check', 24);
 // glyph?.viewBox and glyph?.paths describe the selected authored size.
 ```
 
 The package exports runtime lookup and glyph types at its root, the schema at
-`@full-stack-ds/iconography/schema`, authored contracts under `icons/*`, and
+`@fsds/iconography/schema`, authored contracts under `icons/*`, and
 target assets under `generated/*`. Framework component packages consume this
 runtime directly; applications can use their `Icon` component. Generated React,
 Svelte, and React Native assets are source files for the consuming framework's
@@ -22,8 +22,7 @@ compiler. Native target assets need their corresponding platform toolchain.
 
 ## License
 
-MIT, copyright DesignPaths, LLC. Adapted Lucide and Feather icon geometry keeps
-its upstream notices in THIRD_PARTY_NOTICES.
+MIT, copyright DesignPaths, LLC. The catalog admits repository ownership declarations through `ownership.json`.
 
 This package is the source surface for symbolic icon leaves such as
 `fsds.icon.placeholder`. Component contracts and usage-style composition trees
@@ -31,6 +30,12 @@ should reference those leaves by stable name and size. Target emitters decide
 how the icon becomes a framework-native import, SVG symbol, Android vector,
 React Native component, Swift resource, or Kotlin resource. Figma currently
 carries component descriptor metadata without vector geometry.
+
+## Ownership admission
+
+`ownership.json` binds each admitted name, source path, source declaration, license, aliases and complete size-specific geometry fingerprint. `build/ownership.mjs` rejects missing records, incomplete provenance, changed geometry and name or alias collisions before emission. The emission ledger fingerprints the inventory and validator. Changes to geometry or aliases require an explicit inventory update and review.
+
+The inventory records repository authorship declarations. A matching fingerprint proves that a declaration still describes the admitted geometry. It does not independently establish original authorship. Supporting design sources and authorship evidence remain necessary when a declaration is disputed.
 
 ## Authority Model
 
@@ -62,7 +67,7 @@ The live route is:
    glyph catalogs from the same icon corpus.
 
 The standalone iconography build also emits React Native components. The
-`@full-stack-ds/react-native` Icon component uses its glyph primitive to resolve
+`@fsds/react-native` Icon component uses its glyph primitive to resolve
 this package's paths and render them through `react-native-svg`. The Figma
 component descriptor carries Icon props and metadata without vector geometry.
 
@@ -74,8 +79,8 @@ for the repository-wide authority and residue map.
 ## Commands
 
 ```bash
-pnpm --filter @full-stack-ds/iconography run validate
-pnpm --filter @full-stack-ds/iconography run build
+pnpm --filter @fsds/iconography run validate
+pnpm --filter @fsds/iconography run build
 ```
 
 The build emits:
