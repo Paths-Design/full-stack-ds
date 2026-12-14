@@ -49,7 +49,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' && github.ref_type == 'tag' && vars.FSDS_WEB_RELEASE_ENABLED == 'true'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && vars.FSDS_WEB_RELEASE_ENABLED == 'true' && github.ref_protected == true
     runs-on: ubuntu-latest
     environment: Release
     # Independent packages retain independent pending jobs.

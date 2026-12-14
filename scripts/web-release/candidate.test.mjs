@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { packages, integrity, parseTag, validateCandidate, selectRelease, authorizePublication, supportsOidc } from "./candidate.mjs";
+import { packages, integrity, parseTag, validateCandidate, selectRelease, authorizePublication, supportsOidc, publicationEnvironment } from "./candidate.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "fsds-tag-candidate-"));
@@ -86,6 +86,10 @@ test("OIDC npm boundary requires 11.5.1 or later", () => {
   for (const version of ["10.9.0", "11.4.9", "11.5.0", "11.5.1-rc.0", "invalid"]) assert.equal(supportsOidc(version), false, version);
   for (const version of ["11.5.1", "11.21.3", "12.0.0"]) assert.equal(supportsOidc(version), true, version);
 });
+test("OIDC publication discards ambient tokens and all npm configuration", () => {
+  const env = publicationEnvironment({ NPM_TOKEN: "a", NODE_AUTH_TOKEN: "b", npm_config_userconfig: "injected", npm_config_registry: "https://example.invalid", "npm_config_//registry.npmjs.org/:_authToken": "c", ACTIONS_ID_TOKEN_REQUEST_URL: "oidc", PATH: "bin" });
+  assert.deepEqual(env, { ACTIONS_ID_TOKEN_REQUEST_URL: "oidc", PATH: "bin" });
+});
 test("CLI publishes the reviewed archive through controlled commands without rebuilding", t => {
   const { root, candidate } = fixture(t);
   const git = args => {
@@ -114,7 +118,7 @@ test("CLI publishes the reviewed archive through controlled commands without reb
 if(args[0]==='--version'){console.log('11.21.3');process.exit(0)}
 if(args[0]==='view'){
  if(args[2]==='dist-tags'){console.log(JSON.stringify(state.published?{latest:'1.0.0'}:{error:{code:'E404'}}));process.exit(state.published?0:1)}
- if(args[1].startsWith('@fsds/iconography@')){console.log(JSON.stringify({version:'1.0.0'}));process.exit(0)}
+ if(args[1].startsWith('@fsds/iconography@')){console.log(JSON.stringify({version:'1.0.0','dist.integrity':${JSON.stringify(candidate.packages[0].integrity)}}));process.exit(0)}
  console.log(JSON.stringify(state.published?{version:'1.0.0','dist.integrity':state.integrity}:{error:{code:'E404'}}));process.exit(state.published?0:1)
 }
 if(args[0]==='publish'){state.published=true;state.args=args;state.cwd=process.cwd();state.tokenPresent=!!process.env.NODE_AUTH_TOKEN;state.integrity='sha512-'+crypto.createHash('sha512').update(fs.readFileSync(args[1])).digest('base64');fs.writeFileSync(path,JSON.stringify(state));process.exit(0)}
@@ -136,4 +140,8 @@ throw new Error('unexpected GitHub command');`, { mode: 0o755 });
   assert.equal(state.integrity, candidate.packages[2].integrity);
   assert.equal(state.github[2], "fsds-react-v1.0.0");
   assert.equal(JSON.parse(result.stdout).states.at(-1).state, "complete");
+  if (process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR) {
+    mkdirSync(process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR, { recursive: true });
+    writeFileSync(join(process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR, "cli-observation.json"), JSON.stringify({ candidateCommit: candidate.commit, npm: state, cli: JSON.parse(result.stdout) }, null, 2));
+  }
 });

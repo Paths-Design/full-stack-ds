@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { checkedFile, integrity, readCandidate, requireThat, selectRelease, parseTag, authorizePublication, supportsOidc } from "./candidate.mjs";
+import { checkedFile, integrity, readCandidate, requireThat, selectRelease, parseTag, authorizePublication, supportsOidc, publicationEnvironment } from "./candidate.mjs";
 import { releasePackage } from "./release.mjs";
 
 function command(program, args, options = {}) {
@@ -11,8 +11,8 @@ function command(program, args, options = {}) {
   if (result.status !== 0) throw new Error(`${program} failed (${result.status}): ${result.stderr || result.stdout}`);
   return result.stdout.trim();
 }
-function registryView(name, version) {
-  const result = spawnSync("npm", ["view", `${name}@${version}`, "version", "dist.integrity", "--json", "--registry=https://registry.npmjs.org"], { encoding: "utf8" });
+function registryView(name, version, options) {
+  const result = spawnSync("npm", ["view", `${name}@${version}`, "version", "dist.integrity", "--json", "--registry=https://registry.npmjs.org"], { encoding: "utf8", ...options });
   let value;
   try { value = JSON.parse(result.stdout); } catch { throw new Error("RELEASE_REGISTRY: npm returned an unreadable response"); }
   if (result.status !== 0) {
@@ -55,7 +55,7 @@ try {
     requireThat(remoteTag?.type === "commit" && remoteTag.sha === selected.commit, "RELEASE_MOVED_TAG", "live tag no longer identifies the approved candidate");
     requireThat(supportsOidc(command("npm", ["--version"])), "RELEASE_NPM", "OIDC requires npm >=11.5.1");
     requireThat(process.env.ACTIONS_ID_TOKEN_REQUEST_URL && process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, "RELEASE_OIDC", "trusted publisher context absent");
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(NPM_TOKEN|NODE_AUTH_TOKEN)$/i.test(key) && !(/^npm_config_/i.test(key) && /auth/i.test(key))));
+    const env = publicationEnvironment(process.env);
     publishDirectory = mkdtempSync(join(tmpdir(), "fsds-publish-"));
     const npmrc = join(publishDirectory, "release.npmrc"), globalNpmrc = join(publishDirectory, "release-global.npmrc");
     writeFileSync(npmrc, "registry=https://registry.npmjs.org/\n", { mode: 0o600 });
@@ -63,7 +63,7 @@ try {
     env.NPM_CONFIG_USERCONFIG = npmrc;
     env.NPM_CONFIG_GLOBALCONFIG = globalNpmrc;
     const states = await releasePackage(selected, {
-      view: registryView,
+      view: (name, version) => registryView(name, version, { env, cwd: publishDirectory }),
       channel: async (name, channel) => {
         const response = spawnSync("npm", ["view", name, "dist-tags", "--json", "--registry=https://registry.npmjs.org"], { encoding: "utf8", env, cwd: publishDirectory });
         const value = JSON.parse(response.stdout);

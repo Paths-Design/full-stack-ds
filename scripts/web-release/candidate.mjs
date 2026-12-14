@@ -16,6 +16,9 @@ export function supportsOidc(version) {
   const [major, minor, patch] = version.split(".").map(Number);
   return major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
 }
+export function publicationEnvironment(env) {
+  return Object.fromEntries(Object.entries(env).filter(([key]) => !/^(NPM_TOKEN|NODE_AUTH_TOKEN)$/i.test(key) && !/^npm_config_/i.test(key)));
+}
 export const safePath = path => typeof path === "string" && /^[A-Za-z0-9_./-]+$/.test(path) && !path.startsWith("/") && path.split("/").every(part => part && part !== "." && part !== "..");
 export function authorizePublication(selected, digest, env) {
   requireThat(selected && env.GITHUB_ACTIONS === "true" && env.GITHUB_REF_TYPE === "tag" && env.GITHUB_REF_PROTECTED === "true" && env.GITHUB_REF_NAME === selected.tag && env.GITHUB_SHA === selected.commit && env.GITHUB_REPOSITORY === "Paths-Design/full-stack-ds", "RELEASE_AUTHORIZATION", "publication requires the exact repository and protected GitHub tag event");
@@ -93,5 +96,6 @@ export function selectRelease(candidate, tag, context) {
   const row = candidate.packages.find(item => item.name === selected.name);
   requireThat(row?.version === selected.version && context.sourceManifest.name === row.name && context.sourceManifest.version === row.version, "RELEASE_VERSION", "tag, source manifest and candidate must match");
   requireThat(typeof context.notes === "string" && context.notes.trim().length > 0, "RELEASE_CHANGELOG", "versioned release notes missing");
-  return { ...row, ...selected, tag, commit: candidate.commit, notes: context.notes };
+  const dependencyIntegrities = Object.fromEntries(Object.keys(row.dependencies).map(name => [name, candidate.packages.find(item => item.name === name).integrity]));
+  return { ...row, ...selected, tag, commit: candidate.commit, notes: context.notes, dependencyIntegrities };
 }

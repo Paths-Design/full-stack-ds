@@ -4,9 +4,11 @@ import { requireThat } from "./candidate.mjs";
 export async function releasePackage(selected, adapter) {
   const states = [];
   const record = state => states.push({ state, name: selected.name, version: selected.version, integrity: selected.integrity });
+  try {
   record("verified");
   for (const [name, version] of Object.entries(selected.dependencies)) {
-    requireThat((await adapter.view(name, version))?.version === version, "RELEASE_DEPENDENCY", `missing published ${name}@${version}`);
+    const remote = await adapter.view(name, version);
+    requireThat(remote?.version === version && selected.dependencyIntegrities?.[name] && remote.integrity === selected.dependencyIntegrities[name], "RELEASE_DEPENDENCY", `missing or different published ${name}@${version}`);
   }
   let remote = await adapter.view(selected.name, selected.version);
   requireThat(!remote || remote.integrity === selected.integrity, "RELEASE_CONFLICT", "published bytes differ from candidate");
@@ -39,6 +41,10 @@ export async function releasePackage(selected, adapter) {
   } else await adapter.createRelease(selected);
   record("complete");
   return states;
+  } catch (error) {
+    error.states ??= states;
+    throw error;
+  }
 }
 
 export function compareVersions(a, b) {

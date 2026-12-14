@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { releasePackage, compareVersions } from "./release.mjs";
 
-const selected = { name: "@fsds/react", version: "1.0.0", integrity: "sha512-reviewed", dependencies: { "@fsds/iconography": "1.0.0" }, tag: "fsds-react-v1.0.0", channel: "latest", commit: "a".repeat(40), notes: "Qualified consumers." };
+const selected = { name: "@fsds/react", version: "1.0.0", integrity: "sha512-reviewed", dependencies: { "@fsds/iconography": "1.0.0" }, dependencyIntegrities: { "@fsds/iconography": "sha512-icons" }, tag: "fsds-react-v1.0.0", channel: "latest", commit: "a".repeat(40), notes: "Qualified consumers." };
 function registry(overrides = {}) {
   const calls = [];
   let remote = null, channel = null, github = null;
   const adapter = {
-    view: async name => name === "@fsds/iconography" ? { version: "1.0.0" } : remote,
+    view: async name => name === "@fsds/iconography" ? { version: "1.0.0", integrity: "sha512-icons" } : remote,
     channel: async () => channel,
     publish: async row => { calls.push("publish"); remote = { version: row.version, integrity: row.integrity }; channel = row.version; },
     promote: async row => { calls.push("promote"); channel = row.version; },
@@ -31,8 +31,13 @@ test("unavailable required dependency prevents upload", async () => {
   await assert.rejects(releasePackage(selected, adapter), /RELEASE_DEPENDENCY/);
   assert.deepEqual(calls, []);
 });
+test("same dependency version with different archive integrity prevents upload", async () => {
+  const { adapter, calls } = registry({ view: async name => name === "@fsds/iconography" ? { version: "1.0.0", integrity: "unapproved-icon-archive" } : null });
+  await assert.rejects(releasePackage(selected, adapter), /RELEASE_DEPENDENCY/);
+  assert.deepEqual(calls, []);
+});
 test("different existing bytes prevent publication and metadata repair", async () => {
-  const { adapter, calls } = registry({ view: async name => name === "@fsds/iconography" ? { version: "1.0.0" } : { version: "1.0.0", integrity: "other" } });
+  const { adapter, calls } = registry({ view: async name => name === "@fsds/iconography" ? { version: "1.0.0", integrity: "sha512-icons" } : { version: "1.0.0", integrity: "other" } });
   await assert.rejects(releasePackage(selected, adapter), /RELEASE_CONFLICT/);
   assert.deepEqual(calls, []);
 });
@@ -53,7 +58,7 @@ test("delayed visibility is polled without retrying upload", async () => {
   assert.equal(calls.filter(c => c === "wait").length, 2);
 });
 test("uncertain upload preserves tag and retains attempted state", async () => {
-  const { adapter, calls } = registry({ view: async name => name === "@fsds/iconography" ? { version: "1.0.0" } : null });
+  const { adapter, calls } = registry({ view: async name => name === "@fsds/iconography" ? { version: "1.0.0", integrity: "sha512-icons" } : null });
   await assert.rejects(releasePackage(selected, adapter), error => {
     assert.match(error.message, /RELEASE_UNCERTAIN: preserve fsds-react-v1.0.0/);
     assert.equal(error.states.at(-1).state, "publish_attempted");
@@ -66,7 +71,11 @@ test("GitHub failure repairs on retry without a second npm upload", async () => 
   const { adapter, calls } = registry();
   const create = adapter.createRelease;
   adapter.createRelease = async () => { throw new Error("GitHub unavailable"); };
-  await assert.rejects(releasePackage(selected, adapter), /GitHub unavailable/);
+  await assert.rejects(releasePackage(selected, adapter), error => {
+    assert.match(error.message, /GitHub unavailable/);
+    assert.equal(error.states.at(-1).state, "registry_verified");
+    return true;
+  });
   adapter.createRelease = create;
   await releasePackage(selected, adapter);
   assert.deepEqual(calls, ["publish", "github"]);
@@ -92,6 +101,7 @@ test("workflow keeps publication explicit and consumes approved archive artifact
   const text = readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8");
   assert.match(text, /github\.event_name == 'push' && github\.ref_type == 'tag' && vars\.FSDS_WEB_RELEASE_ENABLED == 'true'/);
   assert.match(text, /environment: Release/);
+  assert.match(text, /github\.ref_protected == true/);
   assert.match(text, /gh run download "\$FSDS_WEB_CANDIDATE_RUN_ID"/);
   const release = text.split("  release:")[1];
   assert.doesNotMatch(release, /pnpm (?:build|pack)|verify\.mjs --web/);
