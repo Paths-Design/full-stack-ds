@@ -66,3 +66,9 @@ evidence:
     exit_code: 0
     artifact_path: "/private/tmp/fsds-web-01a272ac/scope/install-migrated.log"
     commit_sha: "51e666e27"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Source51e666e27. Root/codegen/all framework typechecks exit0, generate semantic check55/55 exit0, full rail exit0 before Angular repair and post-repair Angular required rail exit0. Live old-scope scan excludes historical CAWS and root-owned release suite. Raw logs /private/tmp/fsds-web-01a272ac/scope/. Initial aggregate tests failed on sandbox IPC/ps, two refreshed Godot hashes and Vue/Svelte deadlines; unchanged focused replays passed. No single all-green aggregate run claimed."
+    recorded_at: "2026-12-14T17:27:45.491Z"
+    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/angular-rail.log"
+    commit_sha: "51e666e27"
