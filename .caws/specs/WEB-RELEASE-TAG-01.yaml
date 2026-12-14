@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: web-release-tags
 created_at: '2026-12-14T15:04:36.395Z'
-updated_at: '2026-12-14T15:04:41.781Z'
+updated_at: '2026-12-14T15:14:15.031Z'
 created_by_session: '01a27513-375a-7912-b1f5-05cf06315fee'
 blast_radius:
   modules:
@@ -16,6 +16,13 @@ scope:
     - 'scripts/web-release/'
     - '.github/workflows/release.yml'
     - 'docs/release-procedure.md'
+    - packages/ds-react/CHANGELOG.md
+    - packages/ds-vue/CHANGELOG.md
+    - packages/ds-svelte/CHANGELOG.md
+    - packages/ds-angular/CHANGELOG.md
+    - packages/ds-lit/CHANGELOG.md
+    - packages/ds-tokens/CHANGELOG.md
+    - packages/ds-iconography/CHANGELOG.md
   out: []
 invariants:
   - 'Public publication remains disabled unless an explicit protected tag release is enabled'
