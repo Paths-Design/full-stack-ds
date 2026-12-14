@@ -1,0 +1,168 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, realpathSync, symlinkSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { packages, integrity, parseTag, validateCandidate, selectRelease, authorizePublication, supportsReleaseNpm, publicationEnvironment } from "./candidate.mjs";
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), "fsds-tag-candidate-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "source/package"), { recursive: true });
+  const commit = "a".repeat(40);
+  writeFileSync(join(root, "evidence.json"), JSON.stringify({ passed: true, commit }));
+  const evidence = [{ path: "evidence.json", integrity: integrity(readFileSync(join(root, "evidence.json"))) }];
+  const rows = packages.map((id, i) => {
+    const dependencies = i > 1 ? { "@fsds/iconography": "1.0.0" } : {};
+    const manifest = { name: `@fsds/${id}`, version: "1.0.0", dependencies };
+    writeFileSync(join(root, "source/package/package.json"), JSON.stringify(manifest));
+    const archive = `fsds-${id}-1.0.0.tgz`;
+    const result = spawnSync("tar", ["-czf", join(root, archive), "package/package.json"], { cwd: join(root, "source") });
+    assert.equal(result.status, 0);
+    const hash = integrity(readFileSync(join(root, archive)));
+    return { ...manifest, archive, integrity: hash, qualification: { passed: true, commit, integrity: hash, evidence } };
+  });
+  return { root, candidate: { schemaVersion: 1, commit, toolchain: { node: "22.19.0", pnpm: "10.14.0" }, packages: rows } };
+}
+test("all seven real tar archives and bound evidence verify", t => {
+  const { root, candidate } = fixture(t);
+  assert.equal(validateCandidate(candidate, root), candidate);
+});
+test("CLI rehearses all seven real archives without tags, approval or network commands", t => {
+  const { root, candidate } = fixture(t);
+  const path = join(root, "candidate.json");
+  writeFileSync(path, JSON.stringify(candidate));
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL("./cli.mjs", import.meta.url)), "rehearse", path], { cwd: root, env: { PATH: "/usr/bin:/bin" }, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout).rehearsal;
+  assert.equal(output.publicPublication, false);
+  assert.equal(output.releases.length, 7);
+  assert.equal(output.releases[0].name, "@fsds/iconography");
+  for (const row of output.releases) {
+    assert.equal(row.states.at(-1).state, "complete");
+    assert.equal(row.retry.some(state => state.state === "publish_attempted"), false);
+    assert.equal(row.integrity, candidate.packages.find(item => item.name === row.name).integrity);
+  }
+});
+for (const [name, mutate, pattern] of [
+  ["private target", c => { c.packages[2].name = "@fsds/react-native"; }, /CANDIDATE_PACKAGES/],
+  ["duplicate target", c => { c.packages[2] = c.packages[3]; }, /CANDIDATE_PACKAGES/],
+  ["unreviewed toolchain", c => { c.toolchain.pnpm = "12.4.2"; }, /CANDIDATE_TOOLCHAIN/],
+  ["unsupported Node", c => { c.toolchain.node = "22.18.0"; }, /CANDIDATE_TOOLCHAIN/],
+  ["archive traversal", c => { c.packages[2].archive = "../react.tgz"; }, /CANDIDATE_PACKAGE/],
+  ["wrong digest", c => { c.packages[2].integrity = "sha512-wrong"; }, /CANDIDATE_INTEGRITY/],
+  ["wrong archive identity", c => { c.packages[2].version = "1.0.1"; }, /CANDIDATE_IDENTITY/],
+  ["unapproved dependency", c => { c.packages[2].dependencies["@fsds/contracts"] = "1.0.0"; }, /CANDIDATE_DEPENDENCIES/],
+  ["qualification failure", c => { c.packages[2].qualification.passed = false; }, /CANDIDATE_QUALIFICATION/],
+  ["qualification on different bytes", c => { c.packages[2].qualification.integrity = "sha512-wrong"; }, /CANDIDATE_QUALIFICATION/],
+  ["qualification on different commit", c => { c.packages[2].qualification.commit = "b".repeat(40); }, /CANDIDATE_QUALIFICATION/],
+  ["changed evidence", c => { c.packages[2].qualification.evidence = [{ path: "evidence.json", integrity: "sha512-wrong" }]; }, /CANDIDATE_EVIDENCE/],
+]) test(`rejects ${name}`, t => {
+  const { root, candidate } = fixture(t);
+  mutate(candidate);
+  assert.throws(() => validateCandidate(candidate, root), pattern);
+});
+test("rejects symlinked artifacts", t => {
+  const { root, candidate } = fixture(t);
+  symlinkSync(candidate.packages[2].archive, join(root, "link.tgz"));
+  candidate.packages[2].archive = "link.tgz";
+  assert.throws(() => validateCandidate(candidate, root), /CANDIDATE_LINK/);
+});
+test("rejects archive links even with a valid digest", t => {
+  const { root, candidate } = fixture(t);
+  symlinkSync("package.json", join(root, "source/package/extra"));
+  const row = candidate.packages[2];
+  assert.equal(spawnSync("tar", ["-czf", join(root, row.archive), "package/package.json", "package/extra"], { cwd: join(root, "source") }).status, 0);
+  row.integrity = integrity(readFileSync(join(root, row.archive)));
+  row.qualification.integrity = row.integrity;
+  assert.throws(() => validateCandidate(candidate, root), /CANDIDATE_ARCHIVE/);
+});
+test("tag parser allows independent stable and prerelease versions only", () => {
+  assert.equal(parseTag("fsds-react-v1.2.3").channel, "latest");
+  assert.equal(parseTag("fsds-react-v1.2.3-rc.2").channel, "next");
+  for (const tag of ["v1.0.0", "fsds-react-native-v1.0.0", "fsds-codegen-v1.0.0", "fsds-react-v01.0.0", "fsds-react-v1.0.0-01", "fsds-react-v1.0.0+copy", "fsds-react-v1.0.0 --tag latest"]) assert.throws(() => parseTag(tag), /RELEASE_TAG/);
+});
+test("selection binds exact tag, source manifest, commit, ancestry and changelog", t => {
+  const { candidate } = fixture(t);
+  const context = { refType: "tag", commit: candidate.commit, tagCommit: candidate.commit, onMain: true, sourceManifest: { name: "@fsds/react", version: "1.0.0" }, notes: "Qualified production consumers." };
+  assert.equal(selectRelease(candidate, "fsds-react-v1.0.0", context).name, "@fsds/react");
+  for (const patch of [{ refType: "branch" }, { commit: "b".repeat(40) }, { tagCommit: "b".repeat(40) }, { onMain: false }, { sourceManifest: { name: "@fsds/react", version: "2.0.0" } }, { notes: "" }]) assert.throws(() => selectRelease(candidate, "fsds-react-v1.0.0", { ...context, ...patch }), /RELEASE_/);
+});
+test("publication requires the protected approval for the exact candidate digest", () => {
+  const selected = { tag: "fsds-react-v1.0.0", commit: "a".repeat(40) }, digest = "c".repeat(64);
+  const env = { GITHUB_ACTIONS: "true", GITHUB_REF_PROTECTED: "true", GITHUB_SHA: selected.commit, GITHUB_REPOSITORY: "Paths-Design/full-stack-ds", GITHUB_REF_TYPE: "tag", GITHUB_REF_NAME: selected.tag, FSDS_WEB_RELEASE_ENABLED: "true", FSDS_WEB_CANDIDATE_SHA256: digest };
+  authorizePublication(selected, digest, env);
+  for (const patch of [{ GITHUB_ACTIONS: "false" }, { GITHUB_REF_PROTECTED: "false" }, { GITHUB_SHA: "b".repeat(40) }, { GITHUB_REPOSITORY: "another/repo" }, { GITHUB_REF_TYPE: "branch" }, { GITHUB_REF_NAME: "fsds-react-v1.0.1" }, { FSDS_WEB_RELEASE_ENABLED: "false" }, { FSDS_WEB_CANDIDATE_SHA256: "d".repeat(64) }]) assert.throws(() => authorizePublication(selected, digest, { ...env, ...patch }), /RELEASE_AUTHORIZATION/);
+  assert.throws(() => authorizePublication(undefined, digest, env), /RELEASE_AUTHORIZATION/);
+});
+test("OIDC release requires npm distribution tag support", () => {
+  for (const version of ["10.9.0", "11.5.1", "11.20.9", "12.0.0", "12.1.9", "11.21.0-rc.0", "invalid"]) assert.equal(supportsReleaseNpm(version), false, version);
+  for (const version of ["11.21.0", "11.21.3", "12.2.0", "13.0.0"]) assert.equal(supportsReleaseNpm(version), true, version);
+});
+test("OIDC publication discards ambient tokens and all npm configuration", () => {
+  const env = publicationEnvironment({ NPM_TOKEN: "a", NODE_AUTH_TOKEN: "b", npm_config_userconfig: "injected", npm_config_registry: "https://example.invalid", "npm_config_//registry.npmjs.org/:_authToken": "c", ACTIONS_ID_TOKEN_REQUEST_URL: "oidc", PATH: "bin" });
+  assert.deepEqual(env, { ACTIONS_ID_TOKEN_REQUEST_URL: "oidc", PATH: "bin" });
+});
+test("CLI publishes the reviewed archive through controlled commands without rebuilding", t => {
+  const { root, candidate } = fixture(t);
+  const git = args => {
+    const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  mkdirSync(join(root, "packages/ds-react"), { recursive: true });
+  writeFileSync(join(root, "packages/ds-react/package.json"), JSON.stringify({ name: "@fsds/react", version: "1.0.0" }));
+  writeFileSync(join(root, "packages/ds-react/CHANGELOG.md"), "# React\n\n## [1.0.0]\n\nQualified package.\n");
+  git(["init", "--quiet"]);
+  git(["add", "packages"]);
+  git(["-c", "user.name=Release Test", "-c", "user.email=release@example.invalid", "commit", "--quiet", "-m", "test candidate"]);
+  const commit = git(["rev-parse", "HEAD"]);
+  git(["tag", "fsds-react-v1.0.0"]);
+  git(["update-ref", "refs/remotes/origin/main", commit]);
+  candidate.commit = commit;
+  for (const row of candidate.packages) row.qualification.commit = commit;
+  const manifest = join(root, "candidate.json");
+  writeFileSync(manifest, JSON.stringify(candidate));
+  const digest = createHash("sha256").update(readFileSync(manifest)).digest("hex");
+  const bin = join(root, "bin"), stateFile = join(root, "commands.json");
+  mkdirSync(bin);
+  const header = `#!${process.execPath}\nconst fs=require('node:fs'),crypto=require('node:crypto');const path=${JSON.stringify(stateFile)};const state=fs.existsSync(path)?JSON.parse(fs.readFileSync(path)):{};const args=process.argv.slice(2);`;
+  writeFileSync(join(bin, "npm"), header + `
+if(args[0]==='--version'){console.log('11.21.3');process.exit(0)}
+if(args[0]==='view'){
+ if(args[2]==='dist-tags'){console.log(JSON.stringify(state.published?state.tags:{error:{code:'E404'}}));process.exit(state.published?0:1)}
+ if(args[1].startsWith('@fsds/iconography@')){console.log(JSON.stringify({version:'1.0.0','dist.integrity':${JSON.stringify(candidate.packages[0].integrity)}}));process.exit(0)}
+ console.log(JSON.stringify(state.published?{version:'1.0.0','dist.integrity':state.integrity}:{error:{code:'E404'}}));process.exit(state.published?0:1)
+}
+if(args[0]==='publish'){state.published=true;state.args=args;state.tags={[args[args.indexOf('--tag')+1]]:'1.0.0'};state.cwd=process.cwd();state.tokenPresent=!!process.env.NODE_AUTH_TOKEN;state.integrity='sha512-'+crypto.createHash('sha512').update(fs.readFileSync(args[1])).digest('base64');fs.writeFileSync(path,JSON.stringify(state));process.exit(0)}
+if(args[0]==='dist-tag'&&args[1]==='add'){state.tags[args[3]]='1.0.0';state.promotion=args;fs.writeFileSync(path,JSON.stringify(state));process.exit(0)}
+throw new Error('unexpected npm command '+args.join(' '));`, { mode: 0o755 });
+  writeFileSync(join(bin, "gh"), header + `
+if(args[0]==='api'&&args[1].includes('/git/ref/tags/')){console.log(JSON.stringify({object:{type:'commit',sha:${JSON.stringify(commit)}}}));process.exit(0)}
+if(args[0]==='api'){console.error('HTTP 404');process.exit(1)}
+if(args[0]==='release'&&args[1]==='create'){state.github=args;fs.writeFileSync(path,JSON.stringify(state));process.exit(0)}
+throw new Error('unexpected GitHub command');`, { mode: 0o755 });
+  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_ACTIONS: "true", GITHUB_REF_PROTECTED: "true", GITHUB_SHA: commit, GITHUB_REF_TYPE: "tag", GITHUB_REF_NAME: "fsds-react-v1.0.0", GITHUB_REPOSITORY: "Paths-Design/full-stack-ds", ACTIONS_ID_TOKEN_REQUEST_URL: "https://example.invalid/oidc", ACTIONS_ID_TOKEN_REQUEST_TOKEN: "test", FSDS_WEB_RELEASE_ENABLED: "true", FSDS_WEB_CANDIDATE_SHA256: digest, NODE_AUTH_TOKEN: "must-be-filtered" };
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL("./cli.mjs", import.meta.url)), "publish", manifest, "fsds-react-v1.0.0"], { cwd: root, env, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const state = JSON.parse(readFileSync(stateFile));
+  assert.equal(state.args[1], realpathSync(join(root, candidate.packages[2].archive)));
+  assert.equal(state.args.includes("--ignore-scripts"), true);
+  assert.equal(state.args.includes("--provenance"), true);
+  assert.equal(state.args[state.args.indexOf("--tag") + 1], "fsds-candidate");
+  assert.equal(state.tags.latest, "1.0.0");
+  assert.deepEqual(state.promotion.slice(0, 4), ["dist-tag", "add", "@fsds/react@1.0.0", "latest"]);
+  assert.equal(state.tokenPresent, false);
+  assert.notEqual(state.cwd, root);
+  assert.equal(state.integrity, candidate.packages[2].integrity);
+  assert.equal(state.github[2], "fsds-react-v1.0.0");
+  assert.equal(JSON.parse(result.stdout).states.at(-1).state, "complete");
+  if (process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR) {
+    mkdirSync(process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR, { recursive: true });
+    const sourceRevision = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
+    writeFileSync(join(process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR, "cli-observation.json"), JSON.stringify({ mode: "controlled-cli-test", publicPublication: false, runtimeNode: process.versions.node, sourceRevision, candidateCommit: candidate.commit, npm: state, cli: JSON.parse(result.stdout) }, null, 2));
+  }
+});
