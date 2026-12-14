@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * @full-stack-ds/tokens — top-level build entry.
+ * @fsds/tokens — top-level build entry.
  *
  * Two modes:
  *   --validate-only  Walks `src/**\/*.tokens.json`, validates each against the
@@ -14,8 +14,8 @@
  * would have to thread through every emitter and isn't worth the surface area.
  *
  * Invocation:
- *   pnpm -F @full-stack-ds/tokens build
- *   pnpm -F @full-stack-ds/tokens validate
+ *   pnpm -F @fsds/tokens build
+ *   pnpm -F @fsds/tokens validate
  */
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -88,7 +88,7 @@ function reportResult(file: string, result: ValidationResult): void {
 }
 
 async function runValidate(): Promise<void> {
-  console.log(`@full-stack-ds/tokens — validate`);
+  console.log(`@fsds/tokens — validate`);
   setDefaultSchema(loadStrictSchema());
 
   const files = findTokenFiles(SRC_DIR);

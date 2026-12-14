@@ -950,7 +950,7 @@
       "emitted": true,
       "operation": "glyph",
       "diagnostic": null,
-      "contractSha256": "76e04bbbcbeea8a1d7effa911db9089f60718e85af123ae43b4c4868530b67e3",
+      "contractSha256": "3aeae2392bafa3d4b699203eee2a04e3aaf23b40b183a31247e68a709eb9577c",
       "sidecarSha256": {
         "tokens": "04e5c53fb06d7fca6b6af14e191567cd855453c6c4b81cf3153cf38f4d17d70d",
         "styles": "cdd8d1e3c3a388d265709170a8738f574cf9823d181e3b0916f78d14ba415e6c"
@@ -1245,7 +1245,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "fcf3c6893a0a6f7182a0701cf3e9d3584e2d3b4c321eb7328498ee4ebbd8288c",
+      "contractSha256": "e404b37646cf859906e5473e4d7af487467a0af5ac3f7f2fecc17387578955ed",
       "sidecarSha256": {
         "tokens": "27c324f09194c7f08d1886676adef3a86d3a9325e2891d22789b4e1aaa395fc8",
         "styles": "1b31e29d23fe54e9532d4fcd92b70fec0938fc49c8adf2ece544a9b1bfaea926"

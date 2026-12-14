@@ -1,6 +1,6 @@
 import { stateDimensionsOf } from "../types/data";
 import type { ComponentBundle } from "../types/data";
-import { Breadcrumbs, Stack } from "@full-stack-ds/react";
+import { Breadcrumbs, Stack } from "@fsds/react";
 import { Anatomy } from "./sections/Anatomy";
 import { PropsTable } from "./sections/PropsTable";
 import { VariantsMatrix } from "./sections/VariantsMatrix";
@@ -51,7 +51,7 @@ export function DesignView({
           <Stack as="header" variant="horizontal" className="section-header stack-gap-06">
             <h2 className="section-title">Examples</h2>
             <span className="section-meta">
-              {component.name}.usage.jsonl · rendered with @full-stack-ds/react
+              {component.name}.usage.jsonl · rendered with @fsds/react
             </span>
           </Stack>
           <UsageExamples

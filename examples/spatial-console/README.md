@@ -4,9 +4,9 @@ Generated DS components as **diegetic controls inside a 3D scene**. The page is 
 
 | Panel | Framework | DS components | Drives |
 |---|---|---|---|
-| Lighting | React (`@full-stack-ds/react`) | Card, Switch, RadioGroup, Button | lamp on/off, lamp colour, light pulse |
-| Motion | Vue (`@full-stack-ds/vue`) | Card, ToggleSwitch, RadioGroup ×2, Button | auto-rotate, object shape, speed, reset |
-| Telemetry | Lit (`@full-stack-ds/lit`) | Card, Status, Progress, Stat, Button | readout of scene state; clear selection |
+| Lighting | React (`@fsds/react`) | Card, Switch, RadioGroup, Button | lamp on/off, lamp colour, light pulse |
+| Motion | Vue (`@fsds/vue`) | Card, ToggleSwitch, RadioGroup ×2, Button | auto-rotate, object shape, speed, reset |
+| Telemetry | Lit (`@fsds/lit`) | Card, Status, Progress, Stat, Button | readout of scene state; clear selection |
 
 The panels are not an overlay. They are real DOM elements under the canvas: the browser lays them out, the scene uploads their paint snapshot as a texture on a panel mesh, and the scene assigns each element the projected geometry of that mesh. A pointer event at a spot on a lectern's screen reaches the DS control drawn there through the browser's own hit testing. Input flows both ways. Picking the object or the lamp bulb in 3D (raycast) updates the store, and the React and Lit panels re-render and re-upload.
 
@@ -25,10 +25,10 @@ HTML-in-Canvas is behind a flag. Chrome 153 stable implements it when launched w
 (or `chrome://flags/#canvas-draw-element` + `#enable-experimental-web-platform-features`). Without it the page shows a notice naming the missing APIs instead of a blank canvas.
 
 ```bash
-pnpm -F @full-stack-ds/react build && pnpm -F @full-stack-ds/vue build && pnpm -F @full-stack-ds/lit build
-pnpm -F @full-stack-ds/example-spatial-console-web dev             # http://localhost:5188/
-pnpm -F @full-stack-ds/example-spatial-console-web test            # projection math vs three.js
-pnpm -F @full-stack-ds/example-spatial-console-web verify:runtime  # real Chrome, trusted clicks
+pnpm -F @fsds/react build && pnpm -F @fsds/vue build && pnpm -F @fsds/lit build
+pnpm -F @fsds/example-spatial-console-web dev             # http://localhost:5188/
+pnpm -F @fsds/example-spatial-console-web test            # projection math vs three.js
+pnpm -F @fsds/example-spatial-console-web verify:runtime  # real Chrome, trusted clicks
 ```
 
 Drag empty canvas to orbit; wheel to zoom; click the object or the lamp bulb to pick it.
@@ -74,7 +74,7 @@ web/e2e/verify-runtime.mjs   runtime verifier (see Evidence)
 
 ## Typing cat (`web/cat.html`)
 
-A second page on the same shim: the typing-cat meme seen over the cat's shoulder. A laptop, tablet and phone on a desk each show one live React site built from public `@full-stack-ds/react` exports. The cat is a puppet for **your** input and never types on its own.
+A second page on the same shim: the typing-cat meme seen over the cat's shoulder. A laptop, tablet and phone on a desk each show one live React site built from public `@fsds/react` exports. The cat is a puppet for **your** input and never types on its own.
 
 - **Three devices, one site.** Each screen is a same-origin `<iframe>` drawable at the device's CSS width (1152, 768, 390; the laptop's 1152×720 is a slightly zoomed desktop, still above the 1023px breakpoint), so the site's media queries see a real viewport: the laptop gets the desktop layout, the tablet the tablet layout, the phone the mobile layout. The DS ships no responsive layout, so the three layouts are app-layer CSS in `src/cat/site/site.css`. The frames share one store (`src/cat/site-store.ts`, published on the parent window before the frames load), so what you type shows on all three screens.
 - **Each paw slaps its half of the keyboard.** The split is by `KeyboardEvent.code` (`src/cat/keyboard-layout.ts`, unit-tested): the first five character keys of each row (1–5, Q–T, A–G, Z–B) and the modifiers to their left go to the left paw. Everything else goes to the right paw, and Space takes both. `code` keeps the split on the physical key under any keyboard layout.
@@ -87,7 +87,7 @@ A second page on the same shim: the typing-cat meme seen over the cat's shoulder
 - **Actions toast everywhere** (DS `Toast`). Sending to the editor, ordering a treat, deleting the draft and signing out each publish an event through the shared store (`store.emit`). Every device shows it as a toast, keyed by event id so a repeat is a fresh toast. Toasts don't use `Toast`'s `action` prop, because it is dropped (finding 9).
 - **The mouse wheel scrolls the device under the pointer.** Wheel events over a drawn screen reach that frame through the browser's own hit testing and scroll it natively, and the new scroll position is re-uploaded. The paw mimes it: a stroke up the laptop's trackpad, a swipe up the tablet's or phone's screen.
 
-`e2e/verify-cat.mjs` (`pnpm -F @full-stack-ds/example-spatial-console-web verify:cat`, needs the dev server running) uses trusted input only. It checks:
+`e2e/verify-cat.mjs` (`pnpm -F @fsds/example-spatial-console-web verify:cat`, needs the dev server running) uses trusted input only. It checks:
 
 - **Layouts:** each frame's computed style matches the layout expected for its device.
 - **Paw split:** both sides of the split in every row (1/5/6/0, Q/T/Y/P, A/G/H/L, Z/B/N/M) are slapped by the expected paw, and that paw lands on the key.

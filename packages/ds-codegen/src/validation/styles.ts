@@ -189,7 +189,7 @@ function collectStyleBlockIssues(
           pointer,
           message:
             `cannot validate global token "${resolvesTo}" — token graph not built. ` +
-            `Run \`pnpm -F @full-stack-ds/tokens build\` to emit ` +
+            `Run \`pnpm -F @fsds/tokens build\` to emit ` +
             `packages/ds-tokens/generated/composed.tokens.json.`,
         });
         continue;

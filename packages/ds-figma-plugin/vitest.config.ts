@@ -12,7 +12,7 @@ const floors = JSON.parse(
 // Scoped runner for the ds-figma-plugin package. Its tests also run under
 // the root vitest config (jsdom + root test setup); this config gives the
 // coverage-scoped command its own thresholds
-// (`pnpm --filter @full-stack-ds/figma-plugin exec vitest run --coverage`).
+// (`pnpm --filter @fsds/figma-plugin exec vitest run --coverage`).
 // The svelte plugin compiles the FigmaPluginApp.svelte UI surface, which is
 // part of the package's own source corpus.
 export default defineConfig({

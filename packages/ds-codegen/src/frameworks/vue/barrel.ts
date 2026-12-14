@@ -1,11 +1,11 @@
 /**
- * Barrel file generator for the `@full-stack-ds/vue` package.
+ * Barrel file generator for the `@fsds/vue` package.
  *
  * Vue SFCs are imported with explicit `.vue` suffixes (Vite convention).
  * Compound parts (e.g. `ModalHeader.vue`, `ModalBody.vue`) live alongside
  * their parent SFC; this generator scans each component directory for any
  * additional `.vue` files and emits explicit named exports for them so
- * `import { Modal, ModalHeader } from "@full-stack-ds/vue"` resolves.
+ * `import { Modal, ModalHeader } from "@fsds/vue"` resolves.
  */
 import fs from "node:fs";
 import path from "node:path";

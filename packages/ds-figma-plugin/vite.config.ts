@@ -98,7 +98,7 @@ const uiConfig: UserConfig = {
   plugins: [svelte(), inlineUiAssets()],
   resolve: {
     alias: {
-      "@full-stack-ds/svelte": path.resolve(
+      "@fsds/svelte": path.resolve(
         __dirname,
         "../ds-svelte/src/index.ts",
       ),
@@ -121,7 +121,7 @@ const uiConfig: UserConfig = {
   },
 };
 
-// `pnpm --filter @full-stack-ds/figma-plugin run build` runs both modes in
+// `pnpm --filter @fsds/figma-plugin run build` runs both modes in
 // sequence (`vite build --mode ui && vite build --mode plugin`, see
 // package.json). The `ui` build must run first: `pluginConfig`'s `define`
 // reads `dist/ui.html` synchronously at config-eval time, so the plugin

@@ -1,6 +1,6 @@
 /**
  * Render a usage-JSONL tree as live React. Walks the structured composition
- * and instantiates real components from `@full-stack-ds/react`.
+ * and instantiates real components from `@fsds/react`.
  *
  * Trust assumption: the codegen's `--check-usage` validator has already
  * verified that every `fsds.<Name>` ref resolves, every prop key matches the

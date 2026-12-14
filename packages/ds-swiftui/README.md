@@ -1,4 +1,4 @@
-# @full-stack-ds/swiftui
+# @fsds/swiftui
 
 Generated SwiftUI realization of the FSDS component contracts. This is a
 SwiftPM package (not a pnpm workspace member): `Package.swift` and this README

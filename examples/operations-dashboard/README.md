@@ -9,7 +9,7 @@ consumer lanes** (**Swift**, **Compose**, **GPUI**).
 > in a browser (the seam is isomorphic); three native consumer lanes (`swift/`,
 > `compose/`, `gpui/`) compile with green seam-test suites; Vue/Svelte/Angular/
 > Lit lanes not yet implemented.** The `react/` folder is a real Vite + React app composing the
-> dashboard through public `@full-stack-ds/react` exports and the app-local API
+> dashboard through public `@fsds/react` exports and the app-local API
 > barrel. The data/API seam loads fixtures as bundler modules, so it runs
 > unchanged under Node (Vitest) and in the browser (Vite) — the lane renders with
 > the queue/summary/detail regions populated from the API (see Findings → finding
@@ -91,7 +91,7 @@ import { createOperationsApi, type Incident } from "../api";
 They must **not** import the adapter (`src/data/`) or the raw `fixtures/`
 directly. Fixture-shape knowledge lives in the adapter; the API is the contract
 the UI codes against. Reaching past the API into the adapter or fixtures is a
-boundary violation, the same class as reaching past the `@full-stack-ds/<fw>`
+boundary violation, the same class as reaching past the `@fsds/<fw>`
 public package exports (see [`spec.md`](./spec.md) → "Public package boundary").
 
 ## Tests
@@ -112,7 +112,7 @@ CI is a separate future slice.
 ## React lane (`react/`)
 
 A real Vite + React 19 app that assembles the dashboard from public
-`@full-stack-ds/react` exports and consumes the data/API seam through the
+`@fsds/react` exports and consumes the data/API seam through the
 app-local API barrel (`../../src/api`) — never the adapter or fixtures. State
 lives in `src/useDashboard.ts` (the only module that calls the API); `src/App.tsx`
 renders the regions; `src/format.ts` maps domain values to component props;
@@ -120,9 +120,9 @@ renders the regions; `src/format.ts` maps domain values to component props;
 
 ```bash
 # From the repo root (commands run against the workspace package):
-pnpm --filter @full-stack-ds/example-operations-dashboard-react run dev
-pnpm --filter @full-stack-ds/example-operations-dashboard-react run build
-pnpm --filter @full-stack-ds/example-operations-dashboard-react run typecheck
+pnpm --filter @fsds/example-operations-dashboard-react run dev
+pnpm --filter @fsds/example-operations-dashboard-react run build
+pnpm --filter @fsds/example-operations-dashboard-react run typecheck
 ```
 
 The lane implements the spec's required regions (header summary band, filter

@@ -10,8 +10,8 @@ Lanes (priority order per the requesting task): `svelte/` (GSAP), `lit/` (GSAP),
 
 ## Token authority
 
-- **Web lanes** read every duration, easing, stagger, and dwell at runtime from the `--fsds-core-motion-*` custom properties that `@full-stack-ds/tokens/tokens.css` lowers onto `:root`. A missing or malformed token throws (`MotionTokenError`), naming the custom property — no silent defaults. The shared adapter lives at `../src/motion/` (`tokens.ts`, `bezier.ts`) and is unit-tested in the committed examples vitest lane.
-- **Native lanes** consume `FsdsMotionTokens` constants generated from the committed `resolved.tokens.json` (a public export of `@full-stack-ds/tokens`) by `tools/gen-native-motion-tokens.mjs`. The generated files carry pure data (milliseconds, bezier control points); mapping onto `Animation.timingCurve` (SwiftUI) / `CubicBezierEasing` (Compose) lives in lane code.
+- **Web lanes** read every duration, easing, stagger, and dwell at runtime from the `--fsds-core-motion-*` custom properties that `@fsds/tokens/tokens.css` lowers onto `:root`. A missing or malformed token throws (`MotionTokenError`), naming the custom property — no silent defaults. The shared adapter lives at `../src/motion/` (`tokens.ts`, `bezier.ts`) and is unit-tested in the committed examples vitest lane.
+- **Native lanes** consume `FsdsMotionTokens` constants generated from the committed `resolved.tokens.json` (a public export of `@fsds/tokens`) by `tools/gen-native-motion-tokens.mjs`. The generated files carry pure data (milliseconds, bezier control points); mapping onto `Animation.timingCurve` (SwiftUI) / `CubicBezierEasing` (Compose) lives in lane code.
 - **No timing literals in effect code.** Animated durations, easings, staggers, and even replay reset delays derive from tokens in every lane. Page-layout spacing is not motion and is exempt.
 
 ## Stations
@@ -38,7 +38,7 @@ None. This app has no data seam; its fixtures are the stations themselves.
 - Web lanes render in a real browser with every station live and token readouts resolved; browser-evaluated assertions and screenshots recorded under `tmp/motion-lab/` at verification time.
 - Native lanes compile against the generated native packages' public API only.
 - `pnpm run test:examples:data-api` passes including the shared adapter suite.
-- A Svelte consumer can import `@full-stack-ds/svelte/styles.css` (packaging gap found by this app, promoted — see findings).
+- A Svelte consumer can import `@fsds/svelte/styles.css` (packaging gap found by this app, promoted — see findings).
 
 ## Findings
 

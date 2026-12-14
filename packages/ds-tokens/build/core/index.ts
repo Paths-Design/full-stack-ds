@@ -55,7 +55,7 @@ export interface ValidationResult {
 //
 // __dirname here is `<repo>/packages/ds-tokens/build/core`. The repo root is
 // 4 levels up. Anchoring on the file location rather than process.cwd() means
-// `pnpm -F @full-stack-ds/tokens build` works the same whether invoked from
+// `pnpm -F @fsds/tokens build` works the same whether invoked from
 // the workspace root or from inside the package.
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

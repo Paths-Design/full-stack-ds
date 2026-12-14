@@ -7,7 +7,7 @@
 // require server-side compilation (see docs trail under
 // docs/codegen-authority.md and the spike trail this module replaces).
 //
-// Lives inside @full-stack-ds/angular because @angular/compiler-cli is only
+// Lives inside @fsds/angular because @angular/compiler-cli is only
 // resolvable from this workspace, and keeping the Angular toolchain confined
 // here preserves the "codegen is framework-agnostic" architectural rule.
 

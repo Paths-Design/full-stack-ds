@@ -1,6 +1,6 @@
 // FsdsTheme — hand-maintained token runtime for the generated
 // ds-jetpack-compose components (the Compose analog of
-// @full-stack-ds/react-native's tokens/index.tsx and ds-swiftui's
+// @fsds/react-native's tokens/index.tsx and ds-swiftui's
 // FsdsTheme.swift). Generated components ship their token scopes as DATA
 // (`ComponentTokenScopes`) and resolve them at composition time through
 // whatever theme the composition carries — so a consumer can override any

@@ -1,5 +1,5 @@
 import type { ComponentBundle } from "../../types/data";
-import { Badge, Card, Stack   } from "@full-stack-ds/react";
+import { Badge, Card, Stack   } from "@fsds/react";
 import { bundle } from "../../types/bundle";
 import { FrameworkPreview } from "../../runtime/FrameworkPreview";
 import { buildReactDemo } from "../../runtime/demos";

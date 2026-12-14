@@ -2,7 +2,7 @@ import { build, defineConfig } from "tsup";
 import { emitCommonjsFacades } from "../../scripts/emit-commonjs-facades.mjs";
 
 /**
- * tsup config for @full-stack-ds/lit. Mirrors ds-react: shared ESM + CJS facades + DTS,
+ * tsup config for @fsds/lit. Mirrors ds-react: shared ESM + CJS facades + DTS,
  * sourcemaps, lit kept external as a peer dependency.
  *
  * Lit components are pure TypeScript classes (no SFC compilation needed),

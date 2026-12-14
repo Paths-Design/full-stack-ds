@@ -1,12 +1,11 @@
 /**
- * Barrel file generator for the `@full-stack-ds/angular` package.
+ * Barrel file generator for the `@fsds/angular` package.
  *
  * Angular standalone components are exported by class name with a
  * `Component` suffix (e.g. `ButtonComponent`), matching Angular conventions.
- * Compound parts (e.g. `ModalHeaderComponent`, `ModalBodyComponent`) are
- * co-emitted into the parent's `.component.ts` file; the barrel scans
- * that file for any additional `export class XxxComponent` declarations
- * and re-exports them as named exports.
+ * Compound parts can share the parent module or occupy sibling
+ * `.component.ts` modules. Export their component classes and public types
+ * from each generated module in the admitted component directory.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -39,6 +38,20 @@ export function generateAngularBarrel(
       `export { ${exports.join(", ")} } from "./${n}/${n}.component.js";`,
     );
     lines.push(`export type * from "./${n}/${n}.component.js";`);
+
+    const directory = componentsRoot && path.join(componentsRoot, n);
+    if (directory && fs.existsSync(directory)) {
+      const siblings = fs.readdirSync(directory)
+        .filter(file => file.endsWith(".component.ts") && file !== `${n}.component.ts`)
+        .sort();
+      for (const sibling of siblings) {
+        const contents = fs.readFileSync(path.join(directory, sibling), "utf8");
+        const classes = [...new Set([...contents.matchAll(COMPOUND_EXPORT_RE)].map(match => match[1]))].sort();
+        const modulePath = `./${n}/${sibling.replace(/\.ts$/, ".js")}`;
+        if (classes.length > 0) lines.push(`export { ${classes.join(", ")} } from "${modulePath}";`);
+        lines.push(`export type * from "${modulePath}";`);
+      }
+    }
   }
   return lines.join("\n") + "\n";
 }

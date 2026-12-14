@@ -16,7 +16,7 @@
  *      a reference from a sibling resolves to `../<Ref>/<Ref>` with the
  *      framework's module convention. This mirrors how components already
  *      import the Stack primitive by relative path — there are no self-package
- *      (`@full-stack-ds/<fw>`) imports in generated component source.
+ *      (`@fsds/<fw>`) imports in generated component source.
  *
  * Kebab-case selector / custom-element derivation is deliberately NOT here:
  * each emitter owns that via the shared `toKebab` (contract.ts) at its tag

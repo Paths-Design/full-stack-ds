@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/figma-plugin",
+  "name": "@fsds/figma-plugin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@full-stack-ds/svelte": "workspace:*",
-    "@full-stack-ds/tokens": "workspace:*",
+    "@fsds/svelte": "workspace:*",
+    "@fsds/tokens": "workspace:*",
     "svelte": "^5.0.0"
   },
   "devDependencies": {

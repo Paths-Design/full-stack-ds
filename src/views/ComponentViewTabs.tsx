@@ -1,4 +1,4 @@
-import { Links, Stack } from "@full-stack-ds/react";
+import { Links, Stack } from "@fsds/react";
 import { buildHref, type ComponentTab } from "../router";
 
 interface ComponentViewTabsProps {

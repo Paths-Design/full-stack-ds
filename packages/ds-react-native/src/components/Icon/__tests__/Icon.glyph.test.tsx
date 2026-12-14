@@ -1,6 +1,6 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, describe, expect, it } from "vitest";
-import { resolveIcon } from "@full-stack-ds/iconography";
+import { resolveIcon } from "@fsds/iconography";
 import { Icon } from "../Icon";
 import { NavTree } from "../../NavTree/NavTree";
 import { NativeGlyph } from "../../../primitives/glyph";

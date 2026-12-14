@@ -5,7 +5,7 @@ import { dismissalGateProps } from "../../dismissal-gates.js";
  *
  * Reads the normalized behavior fields on `ComponentIR` and produces a
  * `use<Name>.ts` file that composes the primitive hooks shipped from
- * `@full-stack-ds/react/primitives/hooks`. The generator is purely
+ * `@fsds/react/primitives/hooks`. The generator is purely
  * declarative — it dispatches on contract data:
  *
  *   - `behavior.normalizedChannels`            → useControllableState per channel

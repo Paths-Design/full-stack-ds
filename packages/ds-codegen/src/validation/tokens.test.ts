@@ -150,6 +150,6 @@ describe("validateContractTokens — token graph not built", () => {
     const issues = validateContractTokens(contract);
     expect(issues).toHaveLength(1);
     expect(issues[0].pointer).toBe("/tokens");
-    expect(issues[0].message).toContain("pnpm -F @full-stack-ds/tokens build");
+    expect(issues[0].message).toContain("pnpm -F @fsds/tokens build");
   });
 });

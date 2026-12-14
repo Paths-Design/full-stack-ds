@@ -1,6 +1,6 @@
 # Social feed — spec
 
-A mocked social/media front end: a scrolling feed of posts with author identity, media, reactions, and threaded comments, alongside a composer for new posts, a profile/sidebar surface, and the notification, moderation, and report/hide flows a real feed needs. Framework-agnostic. Every implementation under `examples/social-feed/<framework>/` must satisfy this spec using only the public API of its corresponding `@full-stack-ds/<framework>` package.
+A mocked social/media front end: a scrolling feed of posts with author identity, media, reactions, and threaded comments, alongside a composer for new posts, a profile/sidebar surface, and the notification, moderation, and report/hide flows a real feed needs. Framework-agnostic. Every implementation under `examples/social-feed/<framework>/` must satisfy this spec using only the public API of its corresponding `@fsds/<framework>` package.
 
 This is not a static card list. It is a dense, interactive surface: an authoring composer, optimistic reactions and comments that show pending and error states, per-item overflow menus that open report/hide flows, and a notification/moderation region — the places where avatar/media/display components, nested interactive actions, disclosure, and menu behavior all collide.
 
@@ -16,7 +16,7 @@ This is not a static card list. It is a dense, interactive surface: an authoring
 
 ## Primary claim
 
-Once the framework lanes exist, this app shape proves a bounded claim: **a dense social-feed assembly — a scrolling feed of nested-action items, a validating composer, optimistic reactions and comments with pending/error reconciliation, per-item overflow menus driving report/hide flows, a profile/sidebar surface, and a notification/moderation region — can be composed from the public exports of each `@full-stack-ds/<framework>` package, with identical consumer-facing semantics across React, Vue, Svelte, Angular, and Lit, without renderer-internal imports or local CSS substituting for package behavior.**
+Once the framework lanes exist, this app shape proves a bounded claim: **a dense social-feed assembly — a scrolling feed of nested-action items, a validating composer, optimistic reactions and comments with pending/error reconciliation, per-item overflow menus driving report/hide flows, a profile/sidebar surface, and a notification/moderation region — can be composed from the public exports of each `@fsds/<framework>` package, with identical consumer-facing semantics across React, Vue, Svelte, Angular, and Lit, without renderer-internal imports or local CSS substituting for package behavior.**
 
 The claim is bounded: it asserts *consumer-app composability and cross-framework semantic parity for this assembly*, not that the feed is production-grade, real-time, virtualized at scale, accessible to a published standard, or visually polished.
 
@@ -117,7 +117,7 @@ App-local state only; no backend. Posts, comments, authors, notifications, and t
 
 ## Public package boundary
 
-Framework implementations may import **only** from public `@full-stack-ds/<framework>` package exports and that package's public CSS/style export (e.g. `import "@full-stack-ds/<framework>/styles.css"`). No reaching into `dist/` internals, generated internals, source files, non-exported package paths, or copying package code into the lane. Behavior primitives (focus trap, menu navigation, dismissal) are consumed only insofar as a public component re-exports them; a lane must not import a renderer-internal hook directly. The fixtures, adapter, functional API, moderation rules, optimistic reconciliation, and timestamp formatting are **lane-local app-layer code** — they live in the lane, not in any package, and are not part of the package boundary; component behavior, reaction/menu/disclosure state, and styling come from the package.
+Framework implementations may import **only** from public `@fsds/<framework>` package exports and that package's public CSS/style export (e.g. `import "@fsds/<framework>/styles.css"`). No reaching into `dist/` internals, generated internals, source files, non-exported package paths, or copying package code into the lane. Behavior primitives (focus trap, menu navigation, dismissal) are consumed only insofar as a public component re-exports them; a lane must not import a renderer-internal hook directly. The fixtures, adapter, functional API, moderation rules, optimistic reconciliation, and timestamp formatting are **lane-local app-layer code** — they live in the lane, not in any package, and are not part of the package boundary; component behavior, reaction/menu/disclosure state, and styling come from the package.
 
 ## Acceptance
 

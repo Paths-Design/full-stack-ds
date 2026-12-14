@@ -1,5 +1,5 @@
 import type { Bundle } from "../types/data";
-import { Blockquote, Divider, Stack } from "@full-stack-ds/react";
+import { Blockquote, Divider, Stack } from "@fsds/react";
 
 interface ArchitectureViewProps {
   bundle: Bundle;

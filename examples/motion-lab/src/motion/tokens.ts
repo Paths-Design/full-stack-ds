@@ -3,7 +3,7 @@
  *
  * Everything a lane animates reads its timing from the token graph at
  * consumption time. The web lanes read the `--fsds-core-motion-*` custom
- * properties that `@full-stack-ds/tokens/tokens.css` lowers onto `:root`
+ * properties that `@fsds/tokens/tokens.css` lowers onto `:root`
  * (so a brand or override that retimes the graph retimes these effects
  * with zero lane changes); the native lanes consume constants generated
  * from the committed `resolved.tokens.json` by
@@ -62,7 +62,7 @@ export type StaggerKey = "xs" | "sm" | "slow" | "md" | "lg";
 export type DwellKey = "short" | "medium" | "long";
 export type DelayKey = "none" | "short" | "medium" | "long";
 
-/** Custom-property names exactly as `@full-stack-ds/tokens/tokens.css` lowers them. */
+/** Custom-property names exactly as `@fsds/tokens/tokens.css` lowers them. */
 export const motionProperty = {
   duration: (key: DurationKey) => `--fsds-core-motion-duration-${key}`,
   easing: (key: EasingKey) => `--fsds-core-motion-easing-${key}`,
@@ -138,7 +138,7 @@ export function readMotionTokens(style?: StyleLike | null): MotionTokenSet {
     const value = source.getPropertyValue(name);
     if (!value.trim()) {
       throw new MotionTokenError(
-        `FSDS motion token ${name} is not set — import "@full-stack-ds/tokens/tokens.css" before reading motion tokens.`,
+        `FSDS motion token ${name} is not set — import "@fsds/tokens/tokens.css" before reading motion tokens.`,
       );
     }
     return value.trim();

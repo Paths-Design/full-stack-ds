@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Card, Chip, Input, RadioGroup, Stack, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow  } from "@full-stack-ds/react";
+import { Card, Chip, Input, RadioGroup, Stack, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow  } from "@fsds/react";
 import type { Bundle, FoundationToken } from "../types/data";
 
 interface TokensViewProps {

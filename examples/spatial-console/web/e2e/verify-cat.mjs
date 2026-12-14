@@ -1,8 +1,8 @@
 // Runtime verifier for the typing cat (cat.html). Real Chrome with the
 // HTML-in-Canvas flag, trusted keyboard and mouse input only.
 //
-//   pnpm -F @full-stack-ds/example-spatial-console-web dev
-//   pnpm -F @full-stack-ds/example-spatial-console-web verify:cat
+//   pnpm -F @fsds/example-spatial-console-web dev
+//   pnpm -F @fsds/example-spatial-console-web verify:cat
 //
 // Env: CAT_URL (default http://localhost:5188/cat.html), CHROME_PATH, HEADED=1.
 // Screenshots and report.json land in test-results/typing-cat/.

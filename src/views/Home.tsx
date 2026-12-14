@@ -1,4 +1,4 @@
-import { Card, Carousel, Chip, CodeSnippet, Details, Stack, Stat, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@full-stack-ds/react";
+import { Card, Carousel, Chip, CodeSnippet, Details, Stack, Stat, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@fsds/react";
 import type { Bundle, TargetCensus } from "../types/data";
 import { buildHref } from "../router";
 

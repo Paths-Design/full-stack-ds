@@ -11,7 +11,7 @@ import {
   ShowMore,
   Stack,
   Switch,
-} from "@full-stack-ds/react-native";
+} from "@fsds/react-native";
 
 export function App() {
   const [displayName, setDisplayName] = useState("Ada Lovelace");

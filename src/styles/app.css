@@ -2,7 +2,7 @@
  * Showcase-app styles for the docs/preview surface.
  *
  * Color, type, spacing, radius, and elevation come from the published token
- * package `@full-stack-ds/tokens` (imported in main.tsx). The locals defined
+ * package `@fsds/tokens` (imported in main.tsx). The locals defined
  * below hold app-shell dimensions and an alias to semantic interaction timing.
  */
 
@@ -309,7 +309,7 @@ a {
  *
  * The sidebar is two stacked regions inside a flex column .app-sidebar:
  *   .sidebar-search (fixed height, the search input wrapper)
- *   .sidebar-navlist (the <NavList> from @full-stack-ds/react — owns the scroll)
+ *   .sidebar-navlist (the <NavList> from @fsds/react — owns the scroll)
  *
  * .app-sidebar uses overflow:hidden so the search stays pinned and only the
  * nav scrolls. The NavList needs flex:1 + min-height:0 + overflow-y:auto to
@@ -333,7 +333,7 @@ a {
 }
 
 /*
- * Grouped sections render as NavTree branches from @full-stack-ds/react —
+ * Grouped sections render as NavTree branches from @fsds/react —
  * their heading, indentation and connector lines are DS-owned CSS. Only the
  * Badge content sizing needs an app rule (see the .sidebar-item > .badge note
  * below), applied to tree rows as well.

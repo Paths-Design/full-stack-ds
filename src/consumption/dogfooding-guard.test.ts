@@ -93,7 +93,7 @@ function namedDsImports(file: ts.SourceFile): string[] {
     if (
       !ts.isImportDeclaration(statement) ||
       !ts.isStringLiteral(statement.moduleSpecifier) ||
-      statement.moduleSpecifier.text !== "@full-stack-ds/react"
+      statement.moduleSpecifier.text !== "@fsds/react"
     ) {
       continue;
     }

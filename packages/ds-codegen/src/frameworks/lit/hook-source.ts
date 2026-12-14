@@ -3,7 +3,7 @@ import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
  * Lit behavior class emitter — the framework-equivalent of
  * `frameworks/vue/hook-source.ts`. Produces a `${Name}Behavior.ts` file
- * that composes ReactiveControllers from `@full-stack-ds/lit/primitives`.
+ * that composes ReactiveControllers from `@fsds/lit/primitives`.
  *
  * Dispatches on the same `ir.behavior.normalized*` fields as React and
  * Vue, proving the IR is framework-neutral. The output shape uses Lit's

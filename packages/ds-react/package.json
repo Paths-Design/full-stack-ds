@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/react",
+  "name": "@fsds/react",
   "version": "1.0.0",
   "type": "module",
   "engines": { "node": ">=22.19.0" },
@@ -34,7 +34,7 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@full-stack-ds/iconography": "workspace:*"
+    "@fsds/iconography": "workspace:*"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

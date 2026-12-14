@@ -58,6 +58,18 @@ export function normalizePackageDeclarations(packageDirectory) {
       if (normalized !== specifier) edits.push({ start: literal.getStart(parsed), end: literal.getEnd(), text: JSON.stringify(normalized) });
     }
     function visit(node) {
+      if (manifest.name === "@fsds/vue" && ts.isImportTypeNode(node)
+        && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)
+        && node.argument.literal.text === "vue" && node.qualifier?.getText(parsed) === "DefineComponent"
+        && node.typeArguments?.length > 19) {
+        // Vue 3.5.0 has 19 parameters. Later Vue declarations add TypeEl
+        // with default `any`. Omitting that explicit default preserves its
+        // meaning on both versions while keeping every earlier argument.
+        if (node.typeArguments.length !== 20 || node.typeArguments[19].kind !== ts.SyntaxKind.AnyKeyword) {
+          throw new Error(`Vue DefineComponent has unsupported nondefault trailing arguments in ${relative(root, file)}`);
+        }
+        edits.push({ start: node.typeArguments[18].getEnd(), end: node.typeArguments[19].getEnd(), text: "" });
+      }
       if (ts.isImportDeclaration(node) && !node.importClause && ts.isStringLiteral(node.moduleSpecifier) && extname(node.moduleSpecifier.text) === ".css") {
         edits.push({ start: node.getStart(parsed), end: node.getEnd(), text: "" });
         return;

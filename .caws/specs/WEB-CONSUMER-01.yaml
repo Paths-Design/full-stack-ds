@@ -1,9 +1,10 @@
 id: WEB-CONSUMER-01
 title: 'Qualify web distribution from immutable packed archives in isolated consumers'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: web-release
 created_at: '2026-12-14T15:03:19.224Z'
-updated_at: '2026-12-14T15:03:19.224Z'
+updated_at: '2026-12-14T15:05:00.155Z'
 created_by_session: '01a272ac-73b6-7da2-ab71-f496094e4915'
 blast_radius:
   modules:
