@@ -9,6 +9,7 @@ created_by_session: '01a27513-96fa-72e1-92d4-2c6f6d72a305'
 blast_radius:
   modules:
     - 'Workspace package identity and generated consumers'
+    - 'Public web declaration compatibility'
   data_migration: false
 operational_rollback_slo: 5m
 scope:
@@ -42,6 +43,12 @@ acceptance:
     given: 'migrated framework consumers'
     when: 'build generation and targeted checks run'
     then: 'no live old-scope package reference remains outside historical evidence and delegated release suite'
+  - id: A3
+    given: 'Angular compound modules and a Vue3.5.0 external consumer'
+    when: 'The libraries are regenerated packed and imported through public entry points'
+    then: >-
+      Angular compound classes are exported and Vue declarations retain valid props
+      and refs without unsupported generic arguments
 observability:
   - 'Logs under tmp/web-scope document commands exit statuses and residual scans'
 rollback:
