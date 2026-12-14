@@ -65,9 +65,8 @@ evidence:
     commit_sha: "51e666e27"
   - criterion_id: A2
     status: pass
-    evidence_ref: "Source51e666e27. Root/codegen/all framework typechecks exit0, generate semantic check55/55 exit0, full rail exit0 before Angular repair and post-repair Angular required rail exit0. Live old-scope scan excludes historical CAWS and root-owned release suite. Raw logs /private/tmp/fsds-web-01a272ac/scope/. Initial aggregate tests failed on sandbox IPC/ps, two refreshed Godot hashes and Vue/Svelte deadlines; unchanged focused replays passed. No single all-green aggregate run claimed."
-    recorded_at: "2026-12-14T17:27:45.491Z"
-    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/angular-rail.log"
+    evidence_ref: "Structured commit citation establishes source identity only. Manually executed all typechecks, semantic55/55, docs checks and full rail exit0 before Angular repair, followed by regeneration and Angular required admission exit0. Raw logs /private/tmp/fsds-web-01a272ac/scope/. Initial root and framework failures were preserved and targeted replays passed after sandbox access, two Godot hash refreshes and unchanged deadline retries. No single all-green aggregate run claimed. Old scope absent outside historical CAWS and delegated release suite."
+    recorded_at: "2026-12-14T17:45:26.626Z"
     commit_sha: "51e666e27"
   - criterion_id: A3
     status: pass
