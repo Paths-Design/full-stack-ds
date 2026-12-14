@@ -1,4 +1,5 @@
 import { exerciseControls } from "./controls.mjs";
+import { rejectExcludedGeometry } from "./geometry.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
@@ -952,6 +953,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
   if (needsAngular) assert.ok(linkedModules > 0, "Angular partial declarations must pass through the linker");
   const moduleIDs = new Set();
   for (const output of Array.isArray(outputs) ? outputs : [outputs]) for (const chunk of output.output) {
+    rejectExcludedGeometry(chunk.fileName, chunk.type === "chunk" ? chunk.code : Buffer.from(chunk.source));
     if (chunk.type !== "chunk") continue;
     assert.ok(!chunk.code.includes("ɵɵngDeclare"), "Unlinked partial declaration in browser bundle");
     for (const id of Object.keys(chunk.modules)) {

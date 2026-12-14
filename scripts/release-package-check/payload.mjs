@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { rejectExcludedGeometry } from "./geometry.mjs";
 import assert from "node:assert/strict";
 
 const PACKAGES = new Set(["react", "vue", "svelte", "angular", "lit", "react-native", "tokens", "iconography"].map(name => `@fsds/${name}`));
@@ -38,6 +39,7 @@ export function assertReleasePayload({ manifest, files, expected }) {
   for (const [name, value] of entries) {
     requireThat(safePath(name), "PAYLOAD_PATH", `unsafe archive file ${name}`);
     requireThat(typeof value === "string" || Buffer.isBuffer(value), "PAYLOAD_BYTES", `missing file bytes for ${name}`);
+    rejectExcludedGeometry(name, value);
     requireThat(!leaked.test(name), "PAYLOAD_LEAK", `test, mock, fixture, or scratch file packed: ${name}`);
   }
   requireThat(entries.has("package.json"), "PACKAGE_MANIFEST", "packed manifest bytes missing");
