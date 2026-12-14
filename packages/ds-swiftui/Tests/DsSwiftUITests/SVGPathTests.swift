@@ -3,10 +3,11 @@ import SwiftUI
 @testable import DsSwiftUI
 
 final class GlyphTests: XCTestCase {
-    // Synthetic paths exercise arc, horizontal and vertical command parsing.
+    // Synthetic paths exercise arcs, horizontal/vertical commands and multiple subpaths.
     let parserPaths: [(String, CGFloat)] = [
         ("M10 4A6 6 0 1 1 10 16A6 6 0 1 1 10 4", 1.5),
         ("M4 6H18V20L4 6", 1.5),
+        ("M1 2L4 6M8 3L11 7M14 4L17 8", 1.5),
     ]
 
     func testSyntheticPathsParseWithCorrectBounds() {
