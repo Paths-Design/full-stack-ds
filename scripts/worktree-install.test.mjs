@@ -150,7 +150,7 @@ test("install unlinks shared node_modules and then spawns the frozen install in 
 
 test("canonical check flags a dependency link repointed into a worktree, and passes a local one", () => {
   const { canonical, worktree } = sharedFixture();
-  const scope = join(canonical, "examples", "spatial-console", "web", "node_modules", "@full-stack-ds");
+  const scope = join(canonical, "examples", "spatial-console", "web", "node_modules", "@fsds");
   mkdirSync(scope, { recursive: true });
   symlinkSync(join(canonical, "packages", "ds-lit"), join(scope, "react"));
   assert.deepEqual(isolationViolations(canonical), []);

@@ -177,7 +177,7 @@ function spawnCaptured(
  * Capture meaningful lines from the combined stdout+stderr. We
  * keep the heuristics minimal and capped — the goal is evidence,
  * not perfect parsing. Lines that look like pnpm/build framing
- * (the `> @full-stack-ds/...@version typecheck` headers) are
+ * (the `> @fsds/...@version typecheck` headers) are
  * dropped because they don't carry diagnostic information.
  */
 function extractDiagnosticLines(stdout: string, stderr: string): string[] {
@@ -192,7 +192,7 @@ function extractDiagnosticLines(stdout: string, stderr: string): string[] {
 
 function isPnpmFraming(line: string): boolean {
   return (
-    /^> @full-stack-ds\//.test(line) ||
+    /^> @fsds\//.test(line) ||
     /^> .* run typecheck/.test(line) ||
     line.startsWith(" ELIFECYCLE") ||
     line.startsWith(" ERR_PNPM_") ||

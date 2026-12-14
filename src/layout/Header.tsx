@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Icon, Popover, RadioGroup, Stack, Switch, Walkthrough } from "@full-stack-ds/react";
+import { Button, Icon, Popover, RadioGroup, Stack, Switch, Walkthrough } from "@fsds/react";
 import { AboutDialog } from "../components/AboutDialog";
 
 const BRAND_LABEL_OVERRIDES: Record<string, string> = {

@@ -6,10 +6,10 @@ import { dirname, join } from "node:path";
 import ts from "typescript";
 import { normalizePackageDeclarations } from "./normalize-package-declarations.mjs";
 
-function fixture(t, files) {
+function fixture(t, files, manifestOverrides = {}) {
   const root = mkdtempSync(join(tmpdir(), "fsds-declaration-test-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "declaration-fixture", type: "module", types: "./dist/index.d.ts", exports: { ".": { types: "./dist/index.d.ts", default: "./dist/index.js" } } }));
+  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "declaration-fixture", type: "module", types: "./dist/index.d.ts", exports: { ".": { types: "./dist/index.d.ts", default: "./dist/index.js" } }, ...manifestOverrides }));
   for (const [name, contents] of Object.entries(files)) {
     const file = join(root, name);
     mkdirSync(dirname(file), { recursive: true });
@@ -56,5 +56,43 @@ test("declaration references cannot acquire source files outside emitted output"
   const original = 'export type { Secret } from "../source/private";\n';
   const root = fixture(t, { "dist/index.d.ts": original, "source/private.d.ts": 'export type Secret = string;\n' });
   assert.throws(() => normalizePackageDeclarations(root), /escapes emitted output/);
+  assert.equal(readFileSync(join(root, "dist/index.d.ts"), "utf8"), original);
+});
+
+test("Vue declarations omit only the redundant TypeEl default and preserve minimum-peer public types", t => {
+  const parameters = Array.from({ length: 19 }, (_, index) => `T${index} = {}`).join(", ");
+  const arguments19 = ['{ variant?: "primary" | "secondary" }', ...Array(17).fill("{}"), '{ input: "owned" }'];
+  const original = `declare const Button: import("vue").DefineComponent<${[...arguments19, "any"].join(", ")}>;\nexport default Button;\n`;
+  const root = fixture(t, {
+    "dist/index.d.ts": original,
+    "node_modules/vue/package.json": JSON.stringify({ name: "vue", version: "3.5.0", types: "index.d.ts" }),
+    "node_modules/vue/index.d.ts": `export type DefineComponent<${parameters}> = { new(): { $props: T0; $refs: T18 } };\n`,
+  }, { name: "@fsds/vue" });
+  const valid = 'import Button from "./dist/index.js";\nconst props: InstanceType<typeof Button>["$props"] = { variant: "primary" };\nconst refs: InstanceType<typeof Button>["$refs"] = { input: "owned" };\n';
+  assert.ok(diagnostics(root, valid).some(d => d.code === 2707), "twentieth argument must fail against the minimum peer");
+  normalizePackageDeclarations(root);
+  assert.equal(readFileSync(join(root, "dist/index.d.ts"), "utf8"), original.replace(", any>", ">"));
+  assert.deepEqual(diagnostics(root, valid), []);
+  for (const invalid of [valid.replace('variant: "primary"', 'variant: "invalid"'), valid.replace('input: "owned"', 'input: "invalid"')]) {
+    const errors = diagnostics(root, invalid);
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].code, 2322);
+  }
+  assert.equal(normalizePackageDeclarations(root).changed, 0);
+});
+
+test("Vue normalization refuses nondefault or unknown trailing arguments before any write", t => {
+  for (const trailing of ["HTMLButtonElement", "any, any"]) {
+    const original = `declare const Button: import("vue").DefineComponent<${[...Array(19).fill("{}"), trailing].join(", ")}>;\nexport default Button;\n`;
+    const root = fixture(t, { "dist/index.d.ts": original }, { name: "@fsds/vue" });
+    assert.throws(() => normalizePackageDeclarations(root), /unsupported nondefault trailing arguments/);
+    assert.equal(readFileSync(join(root, "dist/index.d.ts"), "utf8"), original);
+  }
+});
+
+test("Vue generic normalization leaves another package's declarations unchanged", t => {
+  const original = `declare const Button: import("vue").DefineComponent<${[...Array(19).fill("{}"), "any"].join(", ")}>;\nexport default Button;\n`;
+  const root = fixture(t, { "dist/index.d.ts": original });
+  assert.equal(normalizePackageDeclarations(root).changed, 0);
   assert.equal(readFileSync(join(root, "dist/index.d.ts"), "utf8"), original);
 });

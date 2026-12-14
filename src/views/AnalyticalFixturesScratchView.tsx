@@ -28,7 +28,7 @@ import {
   TableHead,
   TableHeaderCell,
   TableRow,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 import { FIXTURES } from "../data/analytical-fixtures/fixtures";
 import type {
   AnalyticalFixture,

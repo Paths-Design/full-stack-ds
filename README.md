@@ -60,11 +60,11 @@ The executable Web DOM packages are workspace packages today:
 
 | Package | Corpus source |
 |---|---|
-| `@full-stack-ds/react` | generated from discovered contracts |
-| `@full-stack-ds/vue` | generated from discovered contracts |
-| `@full-stack-ds/svelte` | generated from discovered contracts |
-| `@full-stack-ds/lit` | generated from discovered contracts |
-| `@full-stack-ds/angular` | generated from discovered contracts |
+| `@fsds/react` | generated from discovered contracts |
+| `@fsds/vue` | generated from discovered contracts |
+| `@fsds/svelte` | generated from discovered contracts |
+| `@fsds/lit` | generated from discovered contracts |
+| `@fsds/angular` | generated from discovered contracts |
 
 The layout primitive is defined separately as a primitive contract: [`packages/ds-contracts/primitives/Stack.primitive.json`](packages/ds-contracts/primitives/Stack.primitive.json). Per-target import paths live under `implementation.targets.<framework>.relativeFromComponents` so each framework's generated components import the canonical primitive correctly.
 
@@ -235,7 +235,7 @@ This is human-in-the-loop review at authorship time: a person can reject visible
 
 ## Generator
 
-Codegen is **`@full-stack-ds/codegen`** ([`packages/ds-codegen`](packages/ds-codegen)). The IR (`ir.ts`) is framework-neutral at the project boundary; each emitter translates IR into idiomatic target output.
+Codegen is **`@fsds/codegen`** ([`packages/ds-codegen`](packages/ds-codegen)). The IR (`ir.ts`) is framework-neutral at the project boundary; each emitter translates IR into idiomatic target output.
 
 Default target is React. Pass `--target=<framework>` or `--target=all` to emit other targets.
 
@@ -483,7 +483,7 @@ For an in-repo built-in target, add the emitter under `packages/ds-codegen/src/f
 
 ## Consuming the packages
 
-The monorepo consumes `@full-stack-ds/*` through `workspace:*`. The six framework libraries, tokens, and iconography also provide build-backed npm tarballs with explicit public exports. Run `pnpm run test:package:release` to pack and exercise installed consumers; each package README documents its imports and styles. Publication is a separate release action.
+The monorepo consumes `@fsds/*` through `workspace:*`. The six framework libraries, tokens, and iconography also provide build-backed npm tarballs with explicit public exports. Run `pnpm run test:package:release` to pack and exercise installed consumers; each package README documents its imports and styles. Publication is a separate release action.
 
 ## Downstream consumers
 

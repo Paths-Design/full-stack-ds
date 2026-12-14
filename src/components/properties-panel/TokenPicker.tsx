@@ -11,7 +11,7 @@
 // edit), so this stays a preview-only re-skin.
 
 import { useMemo, useState } from "react";
-import { Button, Input } from "@full-stack-ds/react";
+import { Button, Input } from "@fsds/react";
 import type { FoundationToken } from "../../types/data";
 
 export interface TokenPick {

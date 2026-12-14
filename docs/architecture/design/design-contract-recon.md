@@ -37,7 +37,7 @@ Hypothesis 1 was not observed in the measured corpus. Hypothesis 2 has concrete 
 From an installed repository checkout on macOS with Swift and Playwright Chromium available:
 
 ```sh
-pnpm --filter @full-stack-ds/codegen build
+pnpm --filter @fsds/codegen build
 pnpm run tokens:build
 node --test scripts/design-contract-recon.test.mjs
 node scripts/design-contract-recon.mjs

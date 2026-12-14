@@ -5,7 +5,7 @@
 import type {
   BadgeIntent,
   StatusIntent,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 import type { ServiceStatus, Severity } from "../../src/api";
 
 /** Map incident severity to a Badge intent (color semantics owned by Badge). */

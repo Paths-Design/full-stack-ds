@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/example-motion-lab-lit",
+  "name": "@fsds/example-motion-lab-lit",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@full-stack-ds/lit": "workspace:*",
-    "@full-stack-ds/tokens": "workspace:*",
+    "@fsds/lit": "workspace:*",
+    "@fsds/tokens": "workspace:*",
     "gsap": "^3.13.0",
     "lit": "^3.2.0"
   },

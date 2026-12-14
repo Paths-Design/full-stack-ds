@@ -24,7 +24,7 @@ function run(label, command, args, cwd) {
   console.log(label + ": exit 0");
 }
 const names = ["react", "vue", "svelte", "angular", "lit", "react-native"];
-for (const name of names.filter((value) => value !== "react-native")) run("build-" + name, "pnpm", ["--filter", "@full-stack-ds/" + name, "run", "build"], repo);
+for (const name of names.filter((value) => value !== "react-native")) run("build-" + name, "pnpm", ["--filter", "@fsds/" + name, "run", "build"], repo);
 const tarballs = [];
 for (const name of [...names, "iconography"]) {
   const directory = join(repo, "packages", "ds-" + name);
@@ -37,7 +37,7 @@ for (const name of [...names, "iconography"]) {
 writeFileSync(join(consumer, "package.json"), JSON.stringify({ name: "public-types-consumer", private: true, version: "1.0.0", type: "module" }));
 run("install", "npm", ["install", "--ignore-scripts", "--legacy-peer-deps", "--offline", "--package-lock=false", "--no-audit", "--no-fund", "--cache", join(evidence, "npm-cache"), ...tarballs], consumer);
 for (const name of [...names, "iconography"]) {
-  const installed = join(consumer, "node_modules/@full-stack-ds", name);
+  const installed = join(consumer, "node_modules/@fsds", name);
   assert.equal(realpathSync(installed), installed, name + " must be installed from tarball, not linked");
 }
 const resolvers = Object.fromEntries(names.map((name) => [name, createRequire(join(repo, "packages", "ds-" + name, "package.json"))]));

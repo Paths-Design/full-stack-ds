@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Badge, Stack } from "@full-stack-ds/react";
+import { Badge, Stack } from "@fsds/react";
 import type { AnatomyDetailed, ComponentContract, DomNode, PartDetails } from "../../types/data";
 
 interface AnatomyProps {

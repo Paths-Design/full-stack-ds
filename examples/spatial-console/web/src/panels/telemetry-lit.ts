@@ -1,5 +1,5 @@
 import { html, render } from "lit";
-import "@full-stack-ds/lit";
+import "@fsds/lit";
 import type { SceneState, Store } from "../store";
 
 const TAU = Math.PI * 2;

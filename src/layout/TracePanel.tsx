@@ -12,7 +12,7 @@ import {
   TabsTab,
   Tooltip,
   Truncate,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 import type { ComponentBundle, FoundationToken } from "../types/data";
 import type { TraceSelection } from "../trace/types";
 import { JsonTreeViewer } from "../components/JsonTreeViewer";

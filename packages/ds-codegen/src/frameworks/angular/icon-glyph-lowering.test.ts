@@ -31,7 +31,7 @@ describe("Angular emitter: iconGlyph lowering (Icon contract)", () => {
 
   it("imports resolveIcon from the committed iconography package-root module", () => {
     expect(source).toContain(
-      'import { resolveIcon } from "@full-stack-ds/iconography";',
+      'import { resolveIcon } from "@fsds/iconography";',
     );
   });
 

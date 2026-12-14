@@ -1,4 +1,4 @@
-import { TextField } from "@full-stack-ds/react";
+import { TextField } from "@fsds/react";
 import { useEffect, useMemo, useState } from "react";
 
 import { renderMarkdownToHtml } from "../docs/markdown";

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "@full-stack-ds/codegen/frameworks/figma",
+  "source": "@fsds/codegen/frameworks/figma",
   "component": {
     "name": "Icon",
     "cssPrefix": "icon",
@@ -23,7 +23,7 @@
       "safeName": "name",
       "type": "string",
       "required": true,
-      "description": "Canonical icon name resolved against the @full-stack-ds/iconography catalog (e.g. \"check\", \"circle\"). An unknown name renders no glyph.",
+      "description": "Canonical icon name resolved against the @fsds/iconography catalog (e.g. \"check\", \"circle\"). An unknown name renders no glyph.",
       "defaultExpr": null,
       "nodeKind": null
     },

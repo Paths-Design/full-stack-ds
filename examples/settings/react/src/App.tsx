@@ -15,7 +15,7 @@ import {
   DialogBody,
   DialogFooter,
   Tooltip,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 
 export function App() {
   const [displayName, setDisplayName] = useState("Ada Lovelace");

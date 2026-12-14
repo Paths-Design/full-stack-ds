@@ -6,7 +6,7 @@ import { Card,
   TableHead,
   TableHeaderCell,
   TableRow,
- } from "@full-stack-ds/react";
+ } from "@fsds/react";
 import { propDefault } from "../../lib/prop-default";
 import type { ComponentContract, PropMember } from "../../types/data";
 

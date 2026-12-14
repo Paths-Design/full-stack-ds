@@ -33,7 +33,7 @@ function loadContract(name: string): ComponentContract {
 //   iconGlyph: { nameFrom: "prop:name", sizeFrom: "prop:size",
 //                sizeHints: { sm: 16, md: 20, lg: 24, xl: 32 } }
 // The Svelte emitter must lower this to a `resolveIcon` catalog lookup
-// (imported from the committed @full-stack-ds/iconography root module),
+// (imported from the committed @fsds/iconography root module),
 // a $derived-reactive resolved glyph, an {#if} null-guard for an unknown
 // icon name, and an {#each} loop rendering one <path> per glyph path
 // record using kebab-case SVG attribute names.
@@ -45,7 +45,7 @@ describe("Svelte iconGlyph lowering (Icon contract)", () => {
 
   it("imports resolveIcon from the committed iconography package root", () => {
     expect(source).toContain(
-      'import { resolveIcon } from "@full-stack-ds/iconography";',
+      'import { resolveIcon } from "@fsds/iconography";',
     );
   });
 

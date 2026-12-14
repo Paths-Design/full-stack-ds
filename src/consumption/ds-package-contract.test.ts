@@ -1,8 +1,8 @@
 /**
- * @full-stack-ds/react PUBLISHED consumption contract.
+ * @fsds/react PUBLISHED consumption contract.
  *
  * Why this exists (SHOWCASE-CONSUMPTION-01):
- * The showcase app aliases `@full-stack-ds/react` -> `packages/ds-react/src/index.ts`
+ * The showcase app aliases `@fsds/react` -> `packages/ds-react/src/index.ts`
  * at dev time (see vite.config.ts / vitest.config.ts). That alias is a DX
  * convenience, but it means nothing in the app ever exercises the path a real
  * downstream consumer takes: the *built* package — its `exports` map, its
@@ -130,13 +130,13 @@ function collectExportTargets(node: unknown, out: string[] = []): string[] {
   return out;
 }
 
-describe("@full-stack-ds/react published consumption contract", () => {
+describe("@fsds/react published consumption contract", () => {
   beforeAll(async () => {
     // Build the package exactly as it is published. The test asserts against the
     // resulting dist, so the build is part of what is being proven. `dist/` is
     // gitignored and CI does not build ds-react before `pnpm test`, so this must
     // be self-contained. Await the build without blocking worker reporting.
-    await runOwnedCommand("pnpm", ["-F", "@full-stack-ds/react", "build"], {
+    await runOwnedCommand("pnpm", ["-F", "@fsds/react", "build"], {
       cwd: REPO_ROOT,
     });
   }, 120_000);
@@ -168,7 +168,7 @@ describe("@full-stack-ds/react published consumption contract", () => {
 
   it("A2: the built dist entrypoint exports the documented component surface", async () => {
     // Import by RESOLVED PATH, not the package name — the vitest alias points
-    // `@full-stack-ds/react` at src/, which would defeat the purpose.
+    // `@fsds/react` at src/, which would defeat the purpose.
     const distEntry = resolve(PKG_DIR, "dist", "index.js");
     const mod = (await import(/* @vite-ignore */ distEntry)) as Record<
       string,

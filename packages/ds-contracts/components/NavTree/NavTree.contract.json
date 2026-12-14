@@ -140,7 +140,7 @@
           "propType": {
             "kind": "string"
           },
-          "description": "Canonical icon name resolved against the @full-stack-ds/iconography catalog (e.g. \"home\"). An unknown name renders no glyph."
+          "description": "Canonical icon name resolved against the @fsds/iconography catalog (e.g. \"home\"). An unknown name renders no glyph."
         },
         {
           "name": "iconSize",

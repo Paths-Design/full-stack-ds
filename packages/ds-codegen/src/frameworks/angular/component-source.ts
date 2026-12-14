@@ -12,7 +12,7 @@ import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, 
  *   // @generated:start imports
  *   import { Component, Input, computed, ChangeDetectionStrategy } from '@angular/core';
  *   import { NgClass } from '@angular/common';
- *   import { StackComponent } from '@full-stack-ds/angular/primitives';
+ *   import { StackComponent } from '@fsds/angular/primitives';
  *   // @generated:end
  *   // @custom:start imports
  *   // @custom:end
@@ -1652,7 +1652,7 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
     );
   }
   // iconGlyph: import the catalog resolver from the committed package-root
-  // module of @full-stack-ds/iconography (ICON-CATALOG-RUNTIME-DELIVERY-01).
+  // module of @fsds/iconography (ICON-CATALOG-RUNTIME-DELIVERY-01).
   // Structural — driven by IR `iconGlyph` facts, never per-component lore.
   if (ir.dom && collectIconGlyphNodes(ir.dom).length > 0) {
     lines.push(`import { resolveIcon } from "${ICONOGRAPHY_MODULE}";`);

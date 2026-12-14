@@ -30,7 +30,7 @@ const TSLIB = `${ANGULAR_VENDOR_URL}/tslib/tslib.es6.mjs`;
 // compiler preserves verbatim (today: NavTree/Icon import resolveIcon).
 // The iframe has no bundler, so the importmap must map them through the
 // same vendor proxy — index.mjs is self-contained generated ESM.
-const FSDS_ICONOGRAPHY = `${ANGULAR_VENDOR_URL}/@full-stack-ds/iconography/index.mjs`;
+const FSDS_ICONOGRAPHY = `${ANGULAR_VENDOR_URL}/@fsds/iconography/index.mjs`;
 
 /**
  * Builds the in-iframe Angular bootstrap HTML.
@@ -77,7 +77,7 @@ ${css ? `<style data-fsds="component-css">${css.replace(/<\/style>/g, "<\\/style
     "rxjs": "${RXJS}",
     "rxjs/operators": "${RXJS_OPERATORS}",
     "tslib": "${TSLIB}",
-    "@full-stack-ds/iconography": "${FSDS_ICONOGRAPHY}"
+    "@fsds/iconography": "${FSDS_ICONOGRAPHY}"
   }
 }
 </script>

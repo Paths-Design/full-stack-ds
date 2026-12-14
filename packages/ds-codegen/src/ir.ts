@@ -536,7 +536,7 @@ export interface IterationIR {
  * contract's `anatomy.dom[].iconGlyph` block.
  *
  * Emitters lower this to: import `resolveIcon` from
- * `@full-stack-ds/iconography` (a real package specifier, not a relative
+ * `@fsds/iconography` (a real package specifier, not a relative
  * path), resolve the glyph from the bound name/size props, stamp
  * `data-fsds-icon="<name>"` + the resolved `viewBox`/`width`/`height` on the
  * svg, and render one `<path>` element per glyph path record. When the
@@ -1068,7 +1068,7 @@ export interface DomNodeIR {
   /**
    * Icon-catalog glyph directive. When set (only legal on `tag: "svg"`),
    * the framework emitter renders this node's viewBox and `<path>` children
-   * from the `@full-stack-ds/iconography` catalog, looked up at runtime by
+   * from the `@fsds/iconography` catalog, looked up at runtime by
    * the bound name/size props. `undefined` for every non-icon node.
    */
   iconGlyph: IconGlyphIR | undefined;

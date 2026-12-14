@@ -5,7 +5,7 @@ import {
   TableBody,
   TableCell,
   TableRow,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 import type { A11y } from "../../types/data";
 
 interface A11yPanelProps {

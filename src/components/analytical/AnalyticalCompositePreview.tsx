@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, CodeBlock, Details, Stack } from "@full-stack-ds/react";
+import { Button, CodeBlock, Details, Stack } from "@fsds/react";
 import witnesses from "virtual:fsds/analytical-composite";
 import { carriedParts, decodeCompositeReadback } from "../../../packages/ds-codegen/src/analytical/composite-artifacts.js";
 import type { CarriedComposite, CarriedView, CompositeMetricArtifact } from "../../../packages/ds-codegen/src/analytical/composite-artifacts.js";

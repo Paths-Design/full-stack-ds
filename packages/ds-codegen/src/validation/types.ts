@@ -294,7 +294,7 @@ export type ArtifactAdmissionCoverage =
   | "covered_by_workspace_check"
   /**
    * The check ran at the package level (e.g.
-   * `pnpm --filter @full-stack-ds/<pkg> run typecheck`). The
+   * `pnpm --filter @fsds/<pkg> run typecheck`). The
    * artifact is in the package's tsconfig include / glob and is
    * exercised whenever the package check runs. This is the default
    * coverage for the per-framework `typecheck` command.

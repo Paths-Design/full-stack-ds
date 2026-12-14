@@ -2,12 +2,12 @@ import { mount } from "svelte";
 import FigmaPluginApp from "./FigmaPluginApp.svelte";
 import "./ui.css";
 
-// `@full-stack-ds/svelte`'s package.json `exports` map only resolves to
+// `@fsds/svelte`'s package.json `exports` map only resolves to
 // `dist/*` (built via `svelte-package`), and that `dist/` is not committed
 // (gitignored build output, out of this port's scope to build). Importing
 // the package form here would break the figma-plugin build until someone
-// runs `pnpm -F @full-stack-ds/svelte build` first. `vite.config.ts`'s `ui`
-// mode aliases `@full-stack-ds/svelte` to `../ds-svelte/src/index.ts` for
+// runs `pnpm -F @fsds/svelte build` first. `vite.config.ts`'s `ui`
+// mode aliases `@fsds/svelte` to `../ds-svelte/src/index.ts` for
 // this reason; the relative paths below resolve the same source files
 // without depending on that alias for CSS (Vite doesn't apply resolve
 // aliases inside plain `.css` `@import`/asset URLs the same way it does for

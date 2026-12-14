@@ -34,7 +34,7 @@ export const litValidationPlan: FrameworkValidationPlan = {
   commands: [
     {
       check: "typecheck",
-      command: ["pnpm", "--filter", "@full-stack-ds/lit", "run", "typecheck"],
+      command: ["pnpm", "--filter", "@fsds/lit", "run", "typecheck"],
       scope: {
         packageRoot: "packages/ds-lit/",
         extensions: [".ts"],
@@ -46,7 +46,7 @@ export const litValidationPlan: FrameworkValidationPlan = {
       command: [
         "pnpm",
         "--filter",
-        "@full-stack-ds/lit",
+        "@fsds/lit",
         "run",
         "typecheck:templates",
       ],

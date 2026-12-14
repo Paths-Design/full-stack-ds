@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Icon, Skeleton, Spinner, Stack } from "@full-stack-ds/react";
+import { Alert, Icon, Skeleton, Spinner, Stack } from "@fsds/react";
 import type { Framework, SourceFile } from "../types/data";
 import { buildAngularShell } from "./shells/angular";
 import { REACT_PREVIEW_URL_PREFIX } from "./react-preview/constants";

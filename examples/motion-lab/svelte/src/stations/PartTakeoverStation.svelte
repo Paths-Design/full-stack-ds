@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { gsap } from "gsap";
-  import { Skeleton } from "@full-stack-ds/svelte";
+  import { Skeleton } from "@fsds/svelte";
   import { motionProperty, readMotionTokens, seconds } from "@motion/tokens.js";
 
   let section: HTMLElement;

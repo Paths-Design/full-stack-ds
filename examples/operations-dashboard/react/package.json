@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/example-operations-dashboard-react",
+  "name": "@fsds/example-operations-dashboard-react",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@full-stack-ds/react": "workspace:*",
+    "@fsds/react": "workspace:*",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },

@@ -1,5 +1,5 @@
 import type { PrimitiveBundle } from "../types/data";
-import { Stack } from "@full-stack-ds/react";
+import { Stack } from "@fsds/react";
 import { CodeViewer } from "../components/CodeViewer";
 
 interface PrimitiveViewProps {

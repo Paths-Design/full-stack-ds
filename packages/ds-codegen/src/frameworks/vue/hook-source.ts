@@ -3,7 +3,7 @@ import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
  * Vue 3 composable emitter — the framework-equivalent of
  * `frameworks/react/hook-source.ts`. Produces a `useX.ts` file that
- * composes Vue-side primitives shipped from `@full-stack-ds/vue`.
+ * composes Vue-side primitives shipped from `@fsds/vue`.
  *
  * Dispatches on the same `ir.behavior.normalized*` fields as React,
  * proving the IR is framework-neutral. The output shape uses Vue's

@@ -1,5 +1,5 @@
 /**
- * Barrel file generator for the `@full-stack-ds/lit` package.
+ * Barrel file generator for the `@fsds/lit` package.
  *
  * Lit custom elements are imported from `.js` paths (ESM convention).
  * Each export re-exports the `${Name}Element` class. Compound parts

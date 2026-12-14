@@ -1,7 +1,7 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { NgClass, NgIf, NgFor } from "@angular/common";
-import { resolveIcon } from "@full-stack-ds/iconography";
+import { resolveIcon } from "@fsds/iconography";
 // @generated:end
 
 // @custom:start imports
