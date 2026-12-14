@@ -162,6 +162,7 @@ throw new Error('unexpected GitHub command');`, { mode: 0o755 });
   assert.equal(JSON.parse(result.stdout).states.at(-1).state, "complete");
   if (process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR) {
     mkdirSync(process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR, { recursive: true });
-    writeFileSync(join(process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR, "cli-observation.json"), JSON.stringify({ candidateCommit: candidate.commit, npm: state, cli: JSON.parse(result.stdout) }, null, 2));
+    const sourceRevision = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
+    writeFileSync(join(process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR, "cli-observation.json"), JSON.stringify({ mode: "controlled-cli-test", publicPublication: false, runtimeNode: process.versions.node, sourceRevision, candidateCommit: candidate.commit, npm: state, cli: JSON.parse(result.stdout) }, null, 2));
   }
 });
