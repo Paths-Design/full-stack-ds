@@ -4,8 +4,8 @@ authority: spec
 status: implemented
 title: Emission manifest schema
 owner: "@darianrosebrook"
-updated: 2026-08-17
-verified_at_commit: b1d510f9
+updated: 2026-12-14
+verified_at_commit: a4fd3425c50d98610e282883f4b488159124b2d5
 governs:
   - packages/ds-codegen/src/validation/types.ts
   - packages/ds-codegen/.emission-manifest.json
