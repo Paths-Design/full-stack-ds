@@ -7,7 +7,7 @@ describe("figmaValidationPlan", () => {
     expect(figmaValidationPlan.commands).toEqual([
       {
         check: "typecheck",
-        command: ["pnpm", "--filter", "@full-stack-ds/figma-plugin", "run", "typecheck"],
+        command: ["pnpm", "--filter", "@fsds/figma-plugin", "run", "typecheck"],
         scope: {
           packageRoot: "packages/ds-figma-plugin/",
           extensions: [".ts", ".json"],

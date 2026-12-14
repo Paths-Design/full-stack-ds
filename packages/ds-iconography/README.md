@@ -13,12 +13,11 @@ const glyph = resolveIcon('check', 24);
 // glyph?.viewBox and glyph?.paths describe the selected authored size.
 ```
 
-The package exports runtime lookup and glyph types at its root, the schema at
-`@fsds/iconography/schema`, authored contracts under `icons/*`, and
-target assets under `generated/*`. Framework component packages consume this
-runtime directly; applications can use their `Icon` component. Generated React,
-Svelte, and React Native assets are source files for the consuming framework's
-compiler. Native target assets need their corresponding platform toolchain.
+The published package exports runtime lookup and glyph types at its root.
+Framework component packages consume this runtime directly. Applications can use
+their framework's `Icon` component. Authored contracts, the contract schema and
+generated platform assets are repository build inputs and outputs outside the
+public package exports and archive.
 
 ## License
 

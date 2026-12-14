@@ -30,8 +30,8 @@ const packageDir = dirname(scriptDir);
 const distFile = join(packageDir, "dist", "plugin.js");
 const srcDir = join(packageDir, "src");
 
-const REBUILD = "pnpm --filter @full-stack-ds/figma-plugin build";
-const WATCH = "pnpm --filter @full-stack-ds/figma-plugin dev";
+const REBUILD = "pnpm --filter @fsds/figma-plugin build";
+const WATCH = "pnpm --filter @fsds/figma-plugin dev";
 
 /** Files that feed the Vite bundle. Test files do not affect dist output. */
 function isBuildInput(name) {

@@ -93,8 +93,8 @@ The target-pack test surface covers built-in manifest validation, closed vocabul
 The intended targeted validation is:
 
 ```sh
-pnpm --filter @full-stack-ds/codegen test -- target-packs registry
-pnpm --filter @full-stack-ds/codegen typecheck
+pnpm --filter @fsds/codegen test -- target-packs registry
+pnpm --filter @fsds/codegen typecheck
 ```
 
 ## Non-claims

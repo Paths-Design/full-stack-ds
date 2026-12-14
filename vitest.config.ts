@@ -38,7 +38,7 @@ export default defineConfig({
     // lifecycle_function_unavailable.
     conditions: ["browser"],
     alias: {
-      "@full-stack-ds/react": path.resolve(
+      "@fsds/react": path.resolve(
         __dirname,
         "packages/ds-react/src/index.ts",
       ),

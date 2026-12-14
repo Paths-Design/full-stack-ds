@@ -1,5 +1,5 @@
 import type { TokenDefinition } from "../../types/data";
-import { Stack } from "@full-stack-ds/react";
+import { Stack } from "@fsds/react";
 
 interface TokensTableProps {
   tokens: Record<string, TokenDefinition>;

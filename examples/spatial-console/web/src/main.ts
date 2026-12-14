@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import "@full-stack-ds/tokens/tokens.css";
+import "@fsds/tokens/tokens.css";
 import "./panels.css";
 import { detectSupport } from "./html-in-canvas";
 import { createStore } from "./store";

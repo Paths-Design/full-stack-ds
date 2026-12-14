@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/example-settings-react",
+  "name": "@fsds/example-settings-react",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@full-stack-ds/react": "workspace:*",
+    "@fsds/react": "workspace:*",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },

@@ -20,7 +20,7 @@ const floors = JSON.parse(
 // e.g. the swift emitter's loadResolvedGraph falls back to process.cwd()
 // to find packages/ds-tokens/generated/resolved.tokens.json. The explicit
 // `root` makes test matching cwd-independent, so both the package-scoped
-// `pnpm --filter @full-stack-ds/codegen run test` and the repo-root
+// `pnpm --filter @fsds/codegen run test` and the repo-root
 // coverage command run the same file set:
 //   pnpm exec vitest run -c packages/ds-codegen/vitest.config.ts [--coverage]
 // (The package-scoped invocation still runs with process.cwd() inside the

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "@full-stack-ds/codegen/frameworks/figma",
+  "source": "@fsds/codegen/frameworks/figma",
   "component": {
     "name": "NavTree",
     "cssPrefix": "nav-tree",
@@ -89,7 +89,7 @@
       "safeName": "icon",
       "type": "string",
       "required": false,
-      "description": "Canonical icon name resolved against the @full-stack-ds/iconography catalog (e.g. \"home\"). An unknown name renders no glyph.",
+      "description": "Canonical icon name resolved against the @fsds/iconography catalog (e.g. \"home\"). An unknown name renders no glyph.",
       "defaultExpr": null,
       "nodeKind": null
     },

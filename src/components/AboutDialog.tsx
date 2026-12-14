@@ -10,7 +10,7 @@ import {
   TabsList,
   TabsPanel,
   TabsTab,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 
 const ABOUT_MD = `## The components are the demo; the claim is the project
 

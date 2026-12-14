@@ -5,7 +5,7 @@
  * etc.).
  *
  * The runtime registration lives in src/test-setup.ts (root); this
- * declaration file ensures the @full-stack-ds/react workspace tsc
+ * declaration file ensures the @fsds/react workspace tsc
  * (packages/ds-react/tsconfig.json with `include: ["src/**\/*"]`)
  * picks up the augmentation. Without this, tests pass at runtime
  * but type-check red against `Assertion<HTMLElement>`.

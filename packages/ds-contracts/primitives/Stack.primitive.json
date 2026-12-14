@@ -63,32 +63,32 @@
   "implementation": {
     "targets": {
       "react": {
-        "module": "@full-stack-ds/react/primitives",
+        "module": "@fsds/react/primitives",
         "export": "Stack",
         "relativeFromComponents": "../../primitives"
       },
       "vue": {
-        "module": "@full-stack-ds/vue/primitives",
+        "module": "@fsds/vue/primitives",
         "export": "Stack",
         "relativeFromComponents": "../../primitives"
       },
       "angular": {
-        "module": "@full-stack-ds/angular/primitives",
+        "module": "@fsds/angular/primitives",
         "export": "StackComponent",
         "relativeFromComponents": "../../primitives"
       },
       "lit": {
-        "module": "@full-stack-ds/lit/primitives",
+        "module": "@fsds/lit/primitives",
         "export": "StackElement",
         "relativeFromComponents": "../../primitives"
       },
       "svelte": {
-        "module": "@full-stack-ds/svelte/primitives",
+        "module": "@fsds/svelte/primitives",
         "export": "Stack",
         "relativeFromComponents": "../../primitives"
       },
       "react-native": {
-        "module": "@full-stack-ds/react-native/primitives",
+        "module": "@fsds/react-native/primitives",
         "export": "Stack",
         "relativeFromComponents": "../../primitives"
       },

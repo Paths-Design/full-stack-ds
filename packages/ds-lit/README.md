@@ -1,14 +1,14 @@
-# @full-stack-ds/lit
+# @fsds/lit
 
 Node 22.19 or later is required for Node tooling and package consumption. Browser runtime requirements follow the framework peers. ESM imports and synchronous CommonJS requires share one ESM implementation, including registered elements and controllers.
 
 Full Stack DS components for lit.
 
-Install the framework peer dependencies declared in package.json and @full-stack-ds/tokens. Component props and public data types are exported from the package root.
+Install the framework peer dependencies declared in package.json and @fsds/tokens. Component props and public data types are exported from the package root.
 
 ```ts
-import '@full-stack-ds/lit';
-import '@full-stack-ds/tokens/tokens.css';
+import '@fsds/lit';
+import '@fsds/tokens/tokens.css';
 
 document.querySelector('#app')!.innerHTML = '<fsds-button>Continue</fsds-button>';
 ```
@@ -24,7 +24,7 @@ Native table sections cannot enter a shadow table through slots. Assign a
 preserve table semantics and attach the component's part styles.
 
 ```ts
-import { TableElement, tableCaption, tableHead, tableBody, tableRow, tableHeaderCell, tableCell } from '@full-stack-ds/lit';
+import { TableElement, tableCaption, tableHead, tableBody, tableRow, tableHeaderCell, tableCell } from '@fsds/lit';
 
 const table = new TableElement();
 table.ariaLabel = 'Orders';
@@ -57,4 +57,4 @@ to `false` to allow visible overflow and remove that viewport tab stop.
 
 ## License
 
-MIT, copyright DesignPaths, LLC. The bundled THIRD_PARTY_NOTICES preserves the Lucide and Feather notices applicable to adapted icon geometry.
+MIT, copyright DesignPaths, LLC. The bundled THIRD_PARTY_NOTICES preserves upstream Lucide and Feather attribution and license texts. The distributed icon catalog excludes the adapted glyphs identified there.

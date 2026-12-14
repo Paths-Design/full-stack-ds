@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, CodeBlock, Input, RadioGroup, Select } from '@full-stack-ds/react';
+import { Button, CodeBlock, Input, RadioGroup, Select } from '@fsds/react';
 import { CodeViewer } from './CodeViewer';
 
 const choices = [{ value: 'red', label: 'Red' }, { value: 'blue', label: 'Blue' }, { value: 'grey', label: 'Unavailable', disabled: true }];

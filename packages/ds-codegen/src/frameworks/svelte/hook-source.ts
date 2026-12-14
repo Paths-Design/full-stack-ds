@@ -3,7 +3,7 @@ import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
  * Svelte 5 behavior file emitter — the framework-equivalent of
  * `frameworks/vue/hook-source.ts`. Produces a `use<Name>.svelte.ts` file
- * that composes Svelte-side primitives from `@full-stack-ds/svelte`.
+ * that composes Svelte-side primitives from `@fsds/svelte`.
  *
  * The `.svelte.ts` extension tells the Svelte compiler that this non-component
  * file uses Svelte 5 runes ($state, $derived, $effect). Output uses plain

@@ -140,7 +140,7 @@ export function validateContractTokens(
       {
         pointer: "/tokens",
         message:
-          "token graph not built — run `pnpm -F @full-stack-ds/tokens build` " +
+          "token graph not built — run `pnpm -F @fsds/tokens build` " +
           "to emit packages/ds-tokens/generated/composed.tokens.json before " +
           "running --check-semantics.",
       },

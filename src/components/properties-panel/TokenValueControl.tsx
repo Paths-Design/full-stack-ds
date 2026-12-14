@@ -13,7 +13,7 @@
 // a resolvesTo binding, hollow when it's a raw literal override.
 
 import { useState } from "react";
-import { Button, Input, Popover } from "@full-stack-ds/react";
+import { Button, Input, Popover } from "@fsds/react";
 import type { FoundationToken } from "../../types/data";
 import type { TokenProvenance } from "./control-derivation";
 import { TokenPicker, type TokenPick } from "./TokenPicker";

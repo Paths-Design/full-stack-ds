@@ -1,5 +1,5 @@
 import { createApp } from "vue";
-import "@full-stack-ds/vue/styles.css";
+import "@fsds/vue/styles.css";
 import MotionPanel from "./MotionPanel.vue";
 import type { Store } from "../store";
 

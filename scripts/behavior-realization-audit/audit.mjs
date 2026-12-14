@@ -68,7 +68,7 @@
  * getInteractiveItemPart / getRegionPart / portalsRootToBody) and the IR are
  * IMPORTED from the compiled codegen dist — the SINGLE SOURCE OF TRUTH. This
  * script never re-implements detection; build codegen first
- * (`pnpm exec turbo run build --filter=@full-stack-ds/codegen`).
+ * (`pnpm exec turbo run build --filter=@fsds/codegen`).
  *
  * NON-CLAIMS: this is a STATIC SOURCE-LEVEL check. A realized handler token
  * proves the wire exists in the emitted markup — it does NOT prove the handler
@@ -100,7 +100,7 @@ try {
   console.error(
     "\nBEHAVIOR-REALIZATION-AUDIT: could not import compiled codegen predicates from\n" +
       `  ${DIST}\n` +
-      "Build codegen first:  pnpm exec turbo run build --filter=@full-stack-ds/codegen\n" +
+      "Build codegen first:  pnpm exec turbo run build --filter=@fsds/codegen\n" +
       `(underlying error: ${err.message})\n`,
   );
   process.exit(2);

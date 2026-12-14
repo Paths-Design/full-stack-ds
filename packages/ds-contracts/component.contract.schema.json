@@ -1036,7 +1036,7 @@
           "required": [
             "nameFrom"
           ],
-          "description": "Renders this `svg` node's viewBox and `<path>` children from the design-system icon catalog (`@full-stack-ds/iconography`), looked up at runtime by the bound name prop. The emitter stamps `data-fsds-icon=\"<resolved name>\"` on the svg and renders one `<path>` per glyph path record. Only valid on a `tag: \"svg\"` node; mutually exclusive with `children`, `content`, and `iterate`. When the lookup misses (unknown name), the svg is not rendered. Icon-name reference integrity for literal usages is enforced by generate:check against the built catalog.",
+          "description": "Renders this `svg` node's viewBox and `<path>` children from the design-system icon catalog (`@fsds/iconography`), looked up at runtime by the bound name prop. The emitter stamps `data-fsds-icon=\"<resolved name>\"` on the svg and renders one `<path>` per glyph path record. Only valid on a `tag: \"svg\"` node; mutually exclusive with `children`, `content`, and `iterate`. When the lookup misses (unknown name), the svg is not rendered. Icon-name reference integrity for literal usages is enforced by generate:check against the built catalog.",
           "properties": {
             "nameFrom": {
               "type": "string",

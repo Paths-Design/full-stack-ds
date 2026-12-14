@@ -353,7 +353,7 @@ export function runAudit() {
     throw new Error(
       `No --fsds-* declarations found in ${GLOBAL_TOKENS}.\n` +
         "The token graph is not built; every reference would report as unresolvable.\n" +
-        "Run `pnpm -F @full-stack-ds/tokens build` first.",
+        "Run `pnpm -F @fsds/tokens build` first.",
     );
   }
   const primitiveDeclared = new Set();

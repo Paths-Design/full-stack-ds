@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/iconography",
+  "name": "@fsds/iconography",
   "version": "1.0.0",
   "type": "module",
   "engines": { "node": ">=22.19.0" },
@@ -8,17 +8,11 @@
     ".": {
       "types": "./index.d.ts",
       "default": "./index.mjs"
-    },
-    "./schema": "./icon.contract.schema.json",
-    "./icons/*": "./icons/*",
-    "./generated/*": "./generated/*"
+    }
   },
   "files": [
     "index.mjs",
     "index.d.ts",
-    "icon.contract.schema.json",
-    "icons",
-    "generated",
     "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES"

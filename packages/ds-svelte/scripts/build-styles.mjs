@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Build dist/svelte.css — the concatenated consumer stylesheet for
- * @full-stack-ds/svelte, exposed as the package's "./styles.css" export.
+ * @fsds/svelte, exposed as the package's "./styles.css" export.
  *
  * Why this exists: every generated Svelte component ships its styles as a
  * sibling .css file (BEM part classes, no Svelte style scoping), but the
@@ -86,9 +86,9 @@ if (chunks.length === 0) throw new Error("build-styles: no component styles foun
 
 mkdirSync(distDir, { recursive: true });
 const banner = [
-  "/* @full-stack-ds/svelte styles",
+  "/* @fsds/svelte styles",
   " * Concatenated from generated component styles by scripts/build-styles.mjs.",
-  " * Do not edit dist output — regenerate with `pnpm --filter @full-stack-ds/svelte build`.",
+  " * Do not edit dist output — regenerate with `pnpm --filter @fsds/svelte build`.",
   " */",
 ].join("\n");
 writeFileSync(join(distDir, "svelte.css"), `${banner}\n${chunks.join("\n\n")}\n`);

@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/tokens",
+  "name": "@fsds/tokens",
   "version": "1.0.0",
   "type": "module",
   "engines": { "node": ">=22.19.0" },

@@ -20,7 +20,7 @@ export default defineConfig({
   plugins: [react(), fsdsData(), analyticalCompositePreview()],
   resolve: {
     alias: {
-      "@full-stack-ds/react": path.resolve(
+      "@fsds/react": path.resolve(
         __dirname,
         "packages/ds-react/src/index.ts",
       ),

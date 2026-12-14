@@ -1,4 +1,4 @@
-import { Button, Details, Stack } from "@full-stack-ds/react";
+import { Button, Details, Stack } from "@fsds/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { InventoryCase } from "../../../packages/ds-codegen/src/analytical/inventory.js";

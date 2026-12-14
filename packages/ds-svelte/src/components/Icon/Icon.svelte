@@ -1,6 +1,6 @@
 <script lang="ts">
 // @generated:start imports
-import { resolveIcon } from "@full-stack-ds/iconography";
+import { resolveIcon } from "@fsds/iconography";
 // @generated:end
 
 // @custom:start imports

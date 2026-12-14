@@ -69,7 +69,7 @@ pnpm run test:coverage:<pkg>                   # One suite — react/codegen/vue
 # Single-test invocation
 pnpm exec vitest run path/to/file.test.ts
 pnpm exec vitest run -t "test name pattern"
-pnpm --filter @full-stack-ds/vue exec vitest run path/to/file.test.ts
+pnpm --filter @fsds/vue exec vitest run path/to/file.test.ts
 
 # Shared-host root tests (same cases and assertions, one thread)
 VITEST_MAX_THREADS=1 VITEST_MIN_THREADS=1 pnpm test
@@ -317,7 +317,7 @@ Read `docs/specifications/admission-rail.md`, `docs/specifications/governed-ci.m
 
 Component-scoped token declarations require a real property or behavior consumer. `generate:check` rejects unconsumed declarations and cycles; `audit:dead-slots` checks emitted CSS without a known-dead allowance. Emit only the target's used declaration closure. Unset design overrides and unused semantic vocabulary remain valid. Do not restore compatibility aliases or a debt ledger. See [component token consumption](docs/architecture/design/component-token-consumption.md).
 
-`composed.tokens.json` is gitignored regenerable scratch; `resolved.tokens.json` and `tokens.css` are COMMITTED outputs, drift-gated by `tokens:build:check` (the contrast validators — curated and component-derived — read `resolved.tokens.json`). Every CI/pre-push run still starts with `pnpm -F @full-stack-ds/tokens build` before running `generate:check`, because the semantic check loads the composed graph to verify contract `resolvesTo` paths. Without that build, every contract reports `token graph not built` DRIFT.
+`composed.tokens.json` is gitignored regenerable scratch; `resolved.tokens.json` and `tokens.css` are COMMITTED outputs, drift-gated by `tokens:build:check` (the contrast validators — curated and component-derived — read `resolved.tokens.json`). Every CI/pre-push run still starts with `pnpm -F @fsds/tokens build` before running `generate:check`, because the semantic check loads the composed graph to verify contract `resolvesTo` paths. Without that build, every contract reports `token graph not built` DRIFT.
 
 Brand override files do **not** participate in the main token build's ref validation (they layer separately). `tokens:check-brand-refs` is the gate that catches unresolved `{ref}`s in brand overrides — without it, a typo like `{color.palette.cobalt.500}` silently no-ops at runtime.
 
@@ -369,7 +369,7 @@ When reasoning or writing docs/comments, do not over-claim:
 - The runtime fact rail (Playwright, `e2e/runtime-rail.spec.ts`) proves narrow facts — default and non-default CSS-var fallbacks, and iteration DOM shape — for Progress/Truncate/ShowMore/OTP/Calendar/Shuttle/Walkthrough/Select across **all five** web frameworks including Angular. The one Angular exclusion is the Select callback-capture interaction test, which is skipped because `angular-preview` uses a synthesized-host pipeline rather than the shared `config-entry.ts` callback bus — not because Angular preview is unproven. It does not prove cross-framework behavioral parity beyond DOM shape, or visual quality. Screenshot baselines are darwin-only and skip under `CI=true` — CI runs OS-agnostic fact assertions.
 - React Native is a **rail-admitted default target**: it is in `admission-descriptor.ts`, `--target=all` and `governed:rail` emit and verify it, and CI's generated-tree diff covers `packages/ds-react-native/src`. It is not recon. SwiftUI and Jetpack Compose *are* explicit-only builtin targets outside rail verification — their generated roots are still covered by CI's committed-byte drift diff, and drift coverage is not admission — SwiftUI emits its allowlisted <!-- target-component-count:swiftui -->55 of the <!-- component-count -->55 corpus contracts and Compose emits its allowlisted <!-- target-component-count:jetpack-compose -->52, both compiled by dedicated CI native lanes over hand-authored example consumers, which proves compilation, not component correctness.
 - Web DOM is the only family proven end-to-end (emit → rail → runtime). It is **not** the only admitted executable family.
-- `@full-stack-ds/*` packages are **workspace-only**; not published to npm.
+- `@fsds/*` packages are **workspace-only**; not published to npm.
 - Local target packs are metadata-only (`LOCAL_TARGET_PACK_EXECUTION_STATUS` in `target-packs/local.ts`) until an executable local-loader slice lands. Note `fsds.targets.json` currently declares **no** local packs — all <!-- registered-target-count -->12 registered targets are `kind: "builtin"`.
 - The two native compile lanes (Kotlin/`kotlinc`, Swift/`swiftc`) compile hand-authored example consumers, not the generated component trees. They prove the rail can drive a non-pnpm toolchain; they do not drift-gate emitted native bytes.
 - Figma descriptor emission ≠ live Figma library publication.

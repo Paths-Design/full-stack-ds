@@ -1,16 +1,16 @@
-# @full-stack-ds/angular
+# @fsds/angular
 
 Node 22.19 or later is required for Node tooling and package consumption. Browser runtime requirements follow the framework peers.
 
 Full Stack DS components for angular.
 
-Install the framework peer dependencies declared in package.json and @full-stack-ds/tokens. Component props and public data types are exported from the package root.
+Install the framework peer dependencies declared in package.json and @fsds/tokens. Component props and public data types are exported from the package root.
 
 ```ts
 import { Component } from '@angular/core';
-import { ButtonComponent } from '@full-stack-ds/angular';
-import '@full-stack-ds/tokens/tokens.css';
-import '@full-stack-ds/angular/styles.css';
+import { ButtonComponent } from '@fsds/angular';
+import '@fsds/tokens/tokens.css';
+import '@fsds/angular/styles.css';
 
 @Component({
   selector: 'app-example',
@@ -38,4 +38,4 @@ Component-specific semantics, composition examples, and supported behavior are d
 
 ## License
 
-MIT, copyright DesignPaths, LLC. The bundled THIRD_PARTY_NOTICES preserves the Lucide and Feather notices applicable to adapted icon geometry.
+MIT, copyright DesignPaths, LLC. The bundled THIRD_PARTY_NOTICES preserves upstream Lucide and Feather attribution and license texts. The distributed icon catalog excludes the adapted glyphs identified there.

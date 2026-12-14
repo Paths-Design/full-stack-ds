@@ -1,9 +1,10 @@
 id: WEB-ICON-OWNERSHIP-01
 title: 'Admit only declared first-party icon geometry and migrate affected consumers'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: web-icons-owned
 created_at: '2026-12-14T15:04:01.603Z'
-updated_at: '2026-12-14T15:04:01.603Z'
+updated_at: '2026-12-14T16:37:20.930Z'
 created_by_session: '01a27512-e7de-77b0-b20d-e14c18681a44'
 blast_radius:
   modules:
@@ -23,6 +24,13 @@ scope:
     - 'examples/game-pause-menu'
     - 'examples/token-theming/spotify.tsx'
     - 'scripts/attribution-guard.test.mjs'
+    - THIRD_PARTY_NOTICES
+    - packages/ds-react/THIRD_PARTY_NOTICES
+    - packages/ds-vue/THIRD_PARTY_NOTICES
+    - packages/ds-svelte/THIRD_PARTY_NOTICES
+    - packages/ds-angular/THIRD_PARTY_NOTICES
+    - packages/ds-lit/THIRD_PARTY_NOTICES
+    - packages/ds-react-native/THIRD_PARTY_NOTICES
   out: []
 invariants:
   - 'Only admitted repository-owned glyph geometry enters generated catalogs; provenance metadata cannot self-admit unknown geometry'
@@ -49,3 +57,16 @@ contracts:
   - name: 'owned-icon-catalog'
     type: behavior
     path: 'packages/ds-iconography/build/ownership.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Candidate 76f6656a6. node --test packages/ds-iconography/build/ownership.test.mjs exited 0, 11 semantic and hostile-path cases; /private/tmp/fsds-web-icons/ownership-final.log. Declared repository provenance is bound to 23 reviewed-source inventory rows; independent original authorship is not established by these checks."
+    recorded_at: "2026-12-14T15:41:05.274Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Candidate 76f6656a6. Runtime tests resolve every admitted variant and reject six excluded names. node build/ledger-icons.mjs --check exited 0, 212 fresh/committed edges; /private/tmp/fsds-web-icons/ledger-check-final.log. Exact excluded names absent in six runtime/native catalogs per /private/tmp/fsds-web-icons/catalog-exclusion.json. This does not prove unknown renamed third-party provenance."
+    recorded_at: "2026-12-14T15:41:08.106Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Candidate 0f65b56e6, unchanged codegen/native inputs at 76f6656a6. Focused Vitest 6 files passed 43 cases; fixture parity 19 cases passed; Swift glyph suite 5 cases passed. Logs /private/tmp/fsds-web-icons/codegen-tests-rerun.log, game-parity-tests.log, swift-tests-rerun.log. Runtime inherited-name regression reproduced and fixed per unknown-name-regression.log. No engine window or native release qualification claimed."
+    recorded_at: "2026-12-14T15:41:10.910Z"

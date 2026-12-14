@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/contracts",
+  "name": "@fsds/contracts",
   "version": "1.0.0",
   "private": true,
   "description": "Component and primitive JSON contracts (source of truth for codegen)",

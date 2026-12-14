@@ -27,7 +27,7 @@ The workstream that produced this surface (`TOKENS-WORKSTREAM-STEP-02` through `
 
 The design-token graph in `packages/ds-tokens` provides:
 
-1. **A DTCG-1.0-valid source.** Every leaf token is a W3C Design Tokens Community Group spec object (`$type`, `$value`, optional `$description` / `$extensions`). The strict schema in `build/w3c/w3c-schema-strict.json` is the gate; `pnpm -F @full-stack-ds/tokens validate` fails loud on any non-spec input.
+1. **A DTCG-1.0-valid source.** Every leaf token is a W3C Design Tokens Community Group spec object (`$type`, `$value`, optional `$description` / `$extensions`). The strict schema in `build/w3c/w3c-schema-strict.json` is the gate; `pnpm -F @fsds/tokens validate` fails loud on any non-spec input.
 2. **A single CSS surface for consumers** at `packages/ds-tokens/generated/tokens.css`. One file. Cascade-layered: `@layer core, semantic, components, theme, brand, density;`. Read by `vite-plugin-fsds-data.ts` and shipped to framework preview iframes.
 3. **A namespace-prefixed CSS variable surface.** Every emitted custom property is prefixed `--fsds-` (e.g. `--fsds-core-color-palette-neutral-500`). Project-namespaced so two design systems can coexist in the same DOM without collision.
 4. **A brand cascade.** Brand identity overrides land at `@layer brand` keyed by `[data-brand="<id>"]` attribute selectors. Adding a brand is one file (`src/brands/<id>.tokens.json`) and a re-build.
@@ -234,8 +234,8 @@ The graph may add, alias, or rename tokens freely. Contracts may reference any p
 
 The invariant is enforced by:
 
-- `pnpm -F @full-stack-ds/tokens validate` → DTCG strict W3C schema validation on every shard (all <!-- token-shard-count -->162 must pass)
-- `pnpm -F @full-stack-ds/tokens build` → composer normalizes; emitter flattens composites; emission is regenerable
+- `pnpm -F @fsds/tokens validate` → DTCG strict W3C schema validation on every shard (all <!-- token-shard-count -->162 must pass)
+- `pnpm -F @fsds/tokens build` → composer normalizes; emitter flattens composites; emission is regenerable
 - `pnpm run generate:check` → `validateContractTokens` per contract, fail-loud per missing path
 
 The diagnostic-code shape mirrors the admission rail: every issue is a JSON-pointer to the failing field and a sentence describing what's wrong. No silent passes, no warnings-that-are-errors-elsewhere.
@@ -270,7 +270,7 @@ The four non-React frameworks each have their own emitter under `packages/ds-cod
 
 **Why:** tokens are framework-neutral. A `--fsds-core-color-palette-neutral-500` custom property resolves the same in every consumer (React, Vue, Svelte, Angular, Lit). Per-framework emission would invent five places where the same value could drift; the property-2 / property-5 doctrine in `docs/normal-form.md` exists exactly to prevent that.
 
-**Consequence:** if a framework ever needs framework-specific token wiring (e.g. styled-components theme, CSS-in-JS), it imports `@full-stack-ds/tokens` and projects the CSS surface into its own substrate. The token graph itself is never per-framework.
+**Consequence:** if a framework ever needs framework-specific token wiring (e.g. styled-components theme, CSS-in-JS), it imports `@fsds/tokens` and projects the CSS surface into its own substrate. The token graph itself is never per-framework.
 
 ### Decision 2: `--fsds-` namespace prefix
 
@@ -312,7 +312,7 @@ The intermediate `packages/ds-tokens/generated/composed.tokens.json` is a 164-KB
 
 **Why:** it's a build artifact. Every shard change re-emits it; tracking it would churn on every PR. The CSS surface (`tokens.css`) IS committed because consumers need it on fresh clone without running the build first.
 
-**Consequence:** `validateContractTokens` (the gate) needs the composed JSON to run. If it's missing — fresh clone, deleted by accident — the validator returns one instructional issue per contract pointing at `pnpm -F @full-stack-ds/tokens build`. CI must run the token build before the codegen validate step. The top-level `pnpm run generate:check` does NOT yet auto-invoke the token build; that's a separate ordering concern that lands when CI sees the validator's "missing" path.
+**Consequence:** `validateContractTokens` (the gate) needs the composed JSON to run. If it's missing — fresh clone, deleted by accident — the validator returns one instructional issue per contract pointing at `pnpm -F @fsds/tokens build`. CI must run the token build before the codegen validate step. The top-level `pnpm run generate:check` does NOT yet auto-invoke the token build; that's a separate ordering concern that lands when CI sees the validator's "missing" path.
 
 ### Decision 7: Reconcile via aliases in the graph, not contract rewrites
 
@@ -425,7 +425,7 @@ Ramps are frozen, hand-maintained DTCG values in `src/color/core/palette.tokens.
 After changing anchor colors or the ratio set, edit the ramp values in `palette.tokens.json` directly, then rebuild and re-run the contrast gate:
 
 ```bash
-pnpm -F @full-stack-ds/tokens build         # recompose + re-emit tokens.css
+pnpm -F @fsds/tokens build         # recompose + re-emit tokens.css
 pnpm run tokens:check-contrast              # curated AA/AAA pair gate
 ```
 
@@ -441,15 +441,15 @@ so disabled foreground keeps AA_LARGE 3:1) rather than loosening the gate.
 2. Pick the category — `color`, `dimension`, `shape`, `motion`, `spacing`, `typography`, etc. (mirrors `src/` subdirs).
 3. Pick the subtree — the file under `src/<category>/<tier>/<subtree>.tokens.json`. Create a new file if no subtree fits; the composer will pick it up.
 4. Author the leaf in strict DTCG 1.0 shape — `$type` MUST be one of the spec types; `$value` MUST conform; dimensions MUST use `px` or `rem`.
-5. Run `pnpm -F @full-stack-ds/tokens validate` to confirm DTCG-strict pass.
-6. Run `pnpm -F @full-stack-ds/tokens build` to regenerate `tokens.css`.
+5. Run `pnpm -F @fsds/tokens validate` to confirm DTCG-strict pass.
+6. Run `pnpm -F @fsds/tokens build` to regenerate `tokens.css`.
 7. If a contract should reference the new token, add `resolvesTo: "<tier>.<category>.<...>"` to the relevant `tokens.<part>.<key>` entry. `pnpm run generate:check` will fail at validate-time if you misspell the path — that's the gate working.
 
 ## How to add a new brand
 
 1. Author `packages/ds-tokens/src/brands/<id>.tokens.json` with a `$brand` metadata block and a set of token overrides under semantic paths.
 2. Use `$extensions.fsds.{light,dark}` for theme variants if needed.
-3. Run `pnpm -F @full-stack-ds/tokens build`. `loadBrandTokens` auto-detects new brand files.
+3. Run `pnpm -F @fsds/tokens build`. `loadBrandTokens` auto-detects new brand files.
 4. Consumer wires `<html data-brand="<id>">` to activate.
 
 ### Component-scoped brand overrides
@@ -457,7 +457,7 @@ so disabled foreground keeps AA_LARGE 3:1) rather than loosening the gate.
 A brand file can also override a single component's own local token, without touching the shared semantic default every other component consumes. This is a separate capability from the top-level `color`/`typography`/`spacing`/`shape`/`motion` blocks above, keyed by component name instead of semantic path:
 
 1. Add a `components.<Name>.<path>` block to the brand file, where `<Name>` is the PascalCase contract name and `<path>` omits the component prefix. Both consumed local tokens (`components.Card.size.padding.inset`) and design slots (`components.CodeBlock.design.root.shape.radius`) are valid destinations. Run `generate:check` to validate those destinations and `tokens:check-brand-refs` to validate referenced values.
-2. Run `pnpm -F @full-stack-ds/tokens build`. `processComponentBrandTokens` / `walkComponentBrandSubtree` (`packages/ds-tokens/build/generators/global.ts`) compile these to `--fsds-<cssPrefix>-<path>` variables in `@layer brand`. Values are emitted at the brand scope for detached parts and on component roots to supersede local defaults. Default applies both with and without an explicit root `data-brand` attribute. Unscoped Default selectors use zero specificity so a named brand wins independently of brand-file order. Portals outside a nested brand scope still need their intended brand at the portal destination.
+2. Run `pnpm -F @fsds/tokens build`. `processComponentBrandTokens` / `walkComponentBrandSubtree` (`packages/ds-tokens/build/generators/global.ts`) compile these to `--fsds-<cssPrefix>-<path>` variables in `@layer brand`. Values are emitted at the brand scope for detached parts and on component roots to supersede local defaults. Default applies both with and without an explicit root `data-brand` attribute. Unscoped Default selectors use zero specificity so a named brand wins independently of brand-file order. Portals outside a nested brand scope still need their intended brand at the portal destination.
 3. This only wins the cascade because the component's own CSS is wrapped in `@layer components`, declared earlier than `@layer brand` (see Decision 3 above and the layer table). Without that wrapping, the component's unlayered CSS would beat the layered brand override regardless of layer order.
 4. Schema reference: `packages/ds-tokens/src/brands/_schema.json`'s `components` property description. Use this only for values specific to one component in one brand — for values every component sharing that semantic path should also pick up, use the top-level blocks instead.
 

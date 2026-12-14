@@ -592,7 +592,7 @@ export function validateComponentContrast(
         pointer: "/styles",
         message:
           "cannot validate component contrast — resolved.tokens.json not built. " +
-          "Run `pnpm -F @full-stack-ds/tokens build` to emit " +
+          "Run `pnpm -F @fsds/tokens build` to emit " +
           "packages/ds-tokens/generated/resolved.tokens.json.",
       },
     ];

@@ -32,7 +32,7 @@ function run(command, args, cwd, allowFailure = false) {
   return result;
 }
 
-run("pnpm", ["--filter", "@full-stack-ds/angular", "run", "build"], repo);
+run("pnpm", ["--filter", "@fsds/angular", "run", "build"], repo);
 function pack(directory) {
   const result = run("pnpm", ["pack", "--pack-destination", artifacts], directory);
   console.log(result.stdout.trim());
@@ -46,8 +46,8 @@ const iconTarball = pack(join(repo, "packages/ds-iconography"));
 writeFileSync(join(consumer, "package.json"), JSON.stringify({ name: "angular-packed-consumer", version: "1.0.0", private: true, type: "module" }));
 const installed = run("npm", ["install", "--ignore-scripts", "--legacy-peer-deps", "--offline", "--package-lock=false", "--no-audit", "--no-fund", "--cache", join(scratch, "npm-cache"), angularTarball, iconTarball], consumer);
 console.log(installed.stdout.trim());
-const installedAngular = join(consumer, "node_modules/@full-stack-ds/angular");
-assert.equal(realpathSync(installedAngular), realpathSync(consumer) + "/node_modules/@full-stack-ds/angular", "Angular must be installed, not linked to workspace source");
+const installedAngular = join(consumer, "node_modules/@fsds/angular");
+assert.equal(realpathSync(installedAngular), realpathSync(consumer) + "/node_modules/@fsds/angular", "Angular must be installed, not linked to workspace source");
 assert.ok(!existsSync(join(installedAngular, "src")), "Tarball must exclude workspace sources");
 const manifest = JSON.parse(readFileSync(join(installedAngular, "package.json"), "utf8"));
 function checkExport(value) {

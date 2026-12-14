@@ -1,6 +1,6 @@
 import { useMemo, useRef, useEffect, useState } from "react";
-import { Card, CardHeader, CardContent, Button, CodeBlock, CodeBlockLine, CodeBlockToken, Stack, Toast, Tooltip } from "@full-stack-ds/react";
-import type { CodeBlockLanguage } from "@full-stack-ds/react";
+import { Card, CardHeader, CardContent, Button, CodeBlock, CodeBlockLine, CodeBlockToken, Stack, Toast, Tooltip } from "@fsds/react";
+import type { CodeBlockLanguage } from "@fsds/react";
 import {
   prepareHighlightSource,
   type HighlightToken,

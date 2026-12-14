@@ -5,7 +5,7 @@ import { INTERACTION_RUNTIME_SOURCE } from "../../interaction-runtime.js";
  *
  * Produces Angular 17+ standalone components (`.component.ts`) driven by
  * `ComponentIR`. Output composes the `StackComponent` primitive from
- * `@full-stack-ds/angular/primitives` and uses Angular signals for
+ * `@fsds/angular/primitives` and uses Angular signals for
  * reactive class-name computation.
  *
  * Scope:

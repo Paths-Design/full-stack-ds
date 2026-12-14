@@ -1,4 +1,4 @@
-import { Calendar, PageNavigator, Pagination, Postcard, Stack } from "@full-stack-ds/react";
+import { Calendar, PageNavigator, Pagination, Postcard, Stack } from "@fsds/react";
 import { useState } from "react";
 import type { Bundle } from "../types/data";
 

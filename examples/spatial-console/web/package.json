@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/example-spatial-console-web",
+  "name": "@fsds/example-spatial-console-web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,10 +13,10 @@
     "verify:cat:resize": "node e2e/verify-cat-resize.mjs"
   },
   "dependencies": {
-    "@full-stack-ds/lit": "workspace:*",
-    "@full-stack-ds/react": "workspace:*",
-    "@full-stack-ds/tokens": "workspace:*",
-    "@full-stack-ds/vue": "workspace:*",
+    "@fsds/lit": "workspace:*",
+    "@fsds/react": "workspace:*",
+    "@fsds/tokens": "workspace:*",
+    "@fsds/vue": "workspace:*",
     "lit": "^3.2.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",

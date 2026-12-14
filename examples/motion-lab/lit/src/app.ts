@@ -41,7 +41,7 @@ export class MotionLabAppElement extends LitElement {
           A consumer-side proof: every effect on this page is driven by GSAP against FSDS public
           exports, and every duration, easing curve, and stagger interval is read at runtime from
           the <code>--fsds-core-motion-*</code> custom properties that
-          <code>@full-stack-ds/tokens/tokens.css</code> lowers onto the root — nothing is
+          <code>@fsds/tokens/tokens.css</code> lowers onto the root — nothing is
           hardcoded in this lane. Each station names the tokens it resolved. Components are
           addressed only through their public DOM surface (host elements,
           <code>data-fsds-component</code> markers, and open shadow roots).

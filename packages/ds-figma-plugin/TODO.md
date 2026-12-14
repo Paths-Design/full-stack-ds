@@ -18,7 +18,7 @@ This package established its boundary from the `figma` codegen target under `pac
 
 ## Codegen / governance
 
-- Dev Mode codegen previews (`src/codegen-preview.ts`) are template-rendered from descriptor + variant values, not routed through the real `@full-stack-ds/codegen` emitters — verify whether that's the intended fidelity or should call the actual emitter pipeline.
+- Dev Mode codegen previews (`src/codegen-preview.ts`) are template-rendered from descriptor + variant values, not routed through the real `@fsds/codegen` emitters — verify whether that's the intended fidelity or should call the actual emitter pipeline.
 - Add a Figma admission plan to the generated artifact rail (this package is intentionally excluded from the rail; see repo docs on rail-excluded targets).
 - Add fixture tests for representative descriptors: primitive, compound, surface, form control, and table-like native composition.
 - Decide whether generated descriptor JSON belongs in source control or should remain a generated local artifact.

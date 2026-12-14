@@ -56,7 +56,7 @@ const rel = (f: string) => f.replace(SRC + "/", "");
 const stackImporters = allSources.filter((f) => {
   const src = stripCodeSamples(readFileSync(f, "utf8"));
   return (
-    /import\s*\{[^}]*\bStack\b[^}]*\}\s*from\s*["']@full-stack-ds\/react["']/.test(src) ||
+    /import\s*\{[^}]*\bStack\b[^}]*\}\s*from\s*["']@fsds\/react["']/.test(src) ||
     /<\w+\.Stack[\s>/]/.test(src)
   );
 });
@@ -80,7 +80,7 @@ const layoutFiles = allSources.filter((f) =>
 );
 
 describe("Stack layout consumption guard (SHOWCASE-STACK-LAYOUT-01)", () => {
-  it("A1: Stack is statically imported from @full-stack-ds/react across a broad surface", () => {
+  it("A1: Stack is statically imported from @fsds/react across a broad surface", () => {
     expect(stackImporters.length).toBeGreaterThanOrEqual(8);
     const have = new Set(stackImporters.map(rel));
     const missing = REQUIRED_STACK_SURFACES.filter((s) => !have.has(s));

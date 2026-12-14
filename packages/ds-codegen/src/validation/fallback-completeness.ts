@@ -574,7 +574,7 @@ export function validateContractFallbackStale(
         pointer: "/tokens",
         message:
           `[FALLBACK_STALE] cannot verify fallback literals — token graph not ` +
-          `built. Run \`pnpm -F @full-stack-ds/tokens build\` to emit ` +
+          `built. Run \`pnpm -F @fsds/tokens build\` to emit ` +
           `packages/ds-tokens/generated/resolved.tokens.json before validating.`,
       },
     ];

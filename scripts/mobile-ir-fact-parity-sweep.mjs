@@ -16,7 +16,7 @@
  * undefined -> role fact lost.
  *
  * Output: JSON to stdout (one record per contract + summary), consumed by the
- * report generator. Build dist first: `pnpm exec turbo run build --filter=@full-stack-ds/codegen`.
+ * report generator. Build dist first: `pnpm exec turbo run build --filter=@fsds/codegen`.
  */
 
 import { readFileSync, existsSync, readdirSync, statSync, writeFileSync } from "node:fs";

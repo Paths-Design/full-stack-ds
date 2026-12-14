@@ -96,7 +96,7 @@ import { createCheckoutApi, type Quote } from "../api";
 
 Future lanes import the barrel only — never `src/data/` and never `fixtures/`.
 Reaching past the barrel, or recomputing totals in the UI, is a finding (the
-same class as reaching past the `@full-stack-ds/<fw>` public package exports;
+same class as reaching past the `@fsds/<fw>` public package exports;
 see [`spec.md`](./spec.md) → "Public package boundary").
 
 ## Tests

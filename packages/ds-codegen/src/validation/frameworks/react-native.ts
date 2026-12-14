@@ -6,7 +6,7 @@ export const reactNativeValidationPlan: FrameworkValidationPlan = {
   commands: [
     {
       check: "typecheck",
-      command: ["pnpm", "--filter", "@full-stack-ds/react-native", "run", "typecheck"],
+      command: ["pnpm", "--filter", "@fsds/react-native", "run", "typecheck"],
       scope: {
         packageRoot: "packages/ds-react-native/",
         extensions: [".ts", ".tsx", ".json"],
@@ -15,7 +15,7 @@ export const reactNativeValidationPlan: FrameworkValidationPlan = {
     },
     {
       check: "runtime",
-      command: ["pnpm", "--filter", "@full-stack-ds/react-native", "run", "test"],
+      command: ["pnpm", "--filter", "@fsds/react-native", "run", "test"],
       scope: {
         packageRoot: "packages/ds-react-native/",
         extensions: [".ts", ".tsx"],

@@ -1,4 +1,4 @@
-import { Card, Stack, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TabsList, TabsTab  } from "@full-stack-ds/react";
+import { Card, Stack, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TabsList, TabsTab  } from "@fsds/react";
 import { buildHref, type ComplexityTab } from "../router";
 import { CodeViewer } from "../components/CodeViewer";
 

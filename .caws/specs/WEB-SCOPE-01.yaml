@@ -2,13 +2,13 @@ id: WEB-SCOPE-01
 title: 'Migrate workspace package identities to fsds'
 mode: refactor
 lifecycle_state: active
-worktree: web-scope
 created_at: '2026-12-14T15:04:26.809Z'
-updated_at: '2026-12-14T15:05:20.220Z'
+updated_at: '2026-12-14T15:09:43.246Z'
 created_by_session: '01a27513-96fa-72e1-92d4-2c6f6d72a305'
 blast_radius:
   modules:
     - 'Workspace package identity and generated consumers'
+    - 'Public web declaration compatibility'
   data_migration: false
 operational_rollback_slo: 5m
 scope:
@@ -25,6 +25,11 @@ scope:
     - 'vitest.showcase.config.ts'
     - 'vite-plugin-fsds-data.ts'
     - 'README.md'
+    - .github/workflows/contract-oracle-mutations.yml
+    - AGENTS.md
+    - tsconfig.json
+    - turbo.json
+    - .github/workflows/ci.yml
   out: []
 invariants:
   - 'Package semantics and private publication boundaries remain unchanged'
@@ -37,6 +42,12 @@ acceptance:
     given: 'migrated framework consumers'
     when: 'build generation and targeted checks run'
     then: 'no live old-scope package reference remains outside historical evidence and delegated release suite'
+  - id: A3
+    given: 'Angular compound modules and a Vue3.5.0 external consumer'
+    when: 'The libraries are regenerated packed and imported through public entry points'
+    then: >-
+      Angular compound classes are exported and Vue declarations retain valid props
+      and refs without unsupported generic arguments
 observability:
   - 'Logs under tmp/web-scope document commands exit statuses and residual scans'
 rollback:
@@ -46,3 +57,25 @@ contracts:
   - name: 'package-identity'
     type: api
     path: 'package.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: Source51e666e27 merged as d6997d4d3. Pinned pnpm10.14 frozen offline install exit0 and isolated Svelte/Vitest resolution exit0. Raw artifacts /private/tmp/fsds-web-01a272ac/scope/install-migrated.log and isolation-check.log. Lockfile renames preserve resolutions.
+    recorded_at: "2026-12-14T17:27:41.125Z"
+    command: pnpm install --frozen-lockfile --offline
+    exit_code: 0
+    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/install-migrated.log"
+    commit_sha: "51e666e27"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Source51e666e27. Root/codegen/all framework typechecks exit0, generate semantic check55/55 exit0, full rail exit0 before Angular repair and post-repair Angular required rail exit0. Live old-scope scan excludes historical CAWS and root-owned release suite. Raw logs /private/tmp/fsds-web-01a272ac/scope/. Initial aggregate tests failed on sandbox IPC/ps, two refreshed Godot hashes and Vue/Svelte deadlines; unchanged focused replays passed. No single all-green aggregate run claimed."
+    recorded_at: "2026-12-14T17:27:45.491Z"
+    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/angular-rail.log"
+    commit_sha: "51e666e27"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Angular actual-emitter barrel/factory tests5/5 and strict ngc exit0, required Angular rail exit0. Vue declaration tests6/6; repacked archive offline installed in scratch /private/tmp/fsds-vue-minimum-F2XSqu with Vue3.5.0 retained. Root checkPeerTypes exit0 in Bundler and NodeNext, each only intended separator number-to-string TS2322. Archive SRI sha512-vFsJ0NJ3uQAVwblU6QZ2aX7AUDOmjVN7NYILn4TEmMiVEz8oZDEcrDMl8ZZRLi8diMfmRul7LuwxuHbTOXhcGQ==. Raw /private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json."
+    recorded_at: "2026-12-14T17:27:49.645Z"
+    exit_code: 0
+    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json"
+    commit_sha: "51e666e27"
