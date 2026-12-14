@@ -2,7 +2,6 @@ id: WEB-SCOPE-01
 title: 'Migrate workspace package identities to fsds'
 mode: refactor
 lifecycle_state: active
-worktree: web-scope
 created_at: '2026-12-14T15:04:26.809Z'
 updated_at: '2026-12-14T15:09:43.246Z'
 created_by_session: '01a27513-96fa-72e1-92d4-2c6f6d72a305'
