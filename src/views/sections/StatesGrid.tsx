@@ -1,4 +1,4 @@
-import { Card, Badge, Stack } from "@full-stack-ds/react";
+import { Card, Badge, Stack } from "@fsds/react";
 import { stateDimensionsOf } from "../../types/data";
 import type { ComponentContract, StateDimension } from "../../types/data";
 

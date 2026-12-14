@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/example-motion-lab-svelte",
+  "name": "@fsds/example-motion-lab-svelte",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@full-stack-ds/svelte": "workspace:*",
-    "@full-stack-ds/tokens": "workspace:*",
+    "@fsds/svelte": "workspace:*",
+    "@fsds/tokens": "workspace:*",
     "gsap": "^3.13.0",
     "svelte": "^5.0.0"
   },

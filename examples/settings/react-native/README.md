@@ -1,6 +1,6 @@
 # React Native Settings Example
 
-This example is a React Native consumer fixture for `@full-stack-ds/react-native`.
+This example is a React Native consumer fixture for `@fsds/react-native`.
 It verifies that a real RN-shaped application can import the generated package,
 compose the settings screen in `src/App.tsx`, and typecheck against React Native
 types.
@@ -45,7 +45,7 @@ For the package-level checks only:
 
 ```bash
 pnpm run typecheck:react-native
-pnpm --filter @full-stack-ds/react-native run test
+pnpm --filter @fsds/react-native run test
 ```
 
 ## Start A Runtime App
@@ -53,7 +53,7 @@ pnpm --filter @full-stack-ds/react-native run test
 There is no runtime startup command in this fixture yet. To exercise the screen
 in a real app today, mount `src/App.tsx` from a React Native or Expo host app in
 this workspace and keep that host app pointed at the workspace package
-`@full-stack-ds/react-native`.
+`@fsds/react-native`.
 
 When this fixture grows into a standalone app, add the Metro or Expo scripts to
 `package.json` and update this section with the exact commands.

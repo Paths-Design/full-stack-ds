@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed } from "vue";
-import { resolveIcon } from "@full-stack-ds/iconography";
+import { resolveIcon } from "@fsds/iconography";
 // @generated:end
 
 // @custom:start imports

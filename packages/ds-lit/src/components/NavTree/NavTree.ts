@@ -1,7 +1,7 @@
 // @generated:start imports
 import { LitElement, html, css, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { resolveIcon } from "@full-stack-ds/iconography";
+import { resolveIcon } from "@fsds/iconography";
 import { ifDefined } from 'lit/directives/if-defined.js';
 // @generated:end
 

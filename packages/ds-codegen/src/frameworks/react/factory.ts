@@ -3,7 +3,7 @@ import { INTERACTION_RUNTIME_SOURCE } from "../../interaction-runtime.js";
 /**
  * React FrameworkEmitter implementation.
  *
- * Translates `ComponentIR` into the file shape the `@full-stack-ds/react`
+ * Translates `ComponentIR` into the file shape the `@fsds/react`
  * package expects. Every emitted file carries `@generated`/`@custom`
  * preservation markers (see `preserve.ts`); the CLI merges new output
  * with existing content section-by-section so hand-authored regions

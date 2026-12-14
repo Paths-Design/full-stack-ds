@@ -1,7 +1,7 @@
 import { Component, enableProdMode, provideZonelessChangeDetection, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
-import { ButtonComponent } from "@full-stack-ds/angular";
-import "@full-stack-ds/angular/styles.css";
+import { ButtonComponent } from "@fsds/angular";
+import "@fsds/angular/styles.css";
 
 @Component({
   selector: "packed-consumer", standalone: true, imports: [ButtonComponent],

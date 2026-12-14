@@ -8,7 +8,7 @@
 // a design surface, not a shipped feature, until the panel is approved.
 
 import { useMemo, useState } from "react";
-import { Label, Select } from "@full-stack-ds/react";
+import { Label, Select } from "@fsds/react";
 import { bundle } from "../types/bundle";
 import { FrameworkPreview } from "../runtime/FrameworkPreview";
 import { PropertiesPanel } from "../components/properties-panel/PropertiesPanel";

@@ -12,7 +12,7 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
 
 function runTsx(script: string, args: string[] = []): string {
   return execSync(
-    `pnpm --filter @full-stack-ds/tokens exec tsx build/${script} ${args.join(" ")}`,
+    `pnpm --filter @fsds/tokens exec tsx build/${script} ${args.join(" ")}`,
     {
       cwd: REPO_ROOT,
       encoding: "utf8",

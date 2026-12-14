@@ -2,7 +2,7 @@
 /**
  * Generate the motion-lab native token constants from the committed token
  * graph (packages/ds-tokens/generated/resolved.tokens.json — a public export
- * of @full-stack-ds/tokens).
+ * of @fsds/tokens).
  *
  * The native lanes must not hardcode timing any more than the web lanes do:
  * this script lowers the same `core.motion.*` facts the web reads as CSS

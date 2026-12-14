@@ -1,5 +1,5 @@
 /**
- * Barrel file generator for the `@full-stack-ds/angular` package.
+ * Barrel file generator for the `@fsds/angular` package.
  *
  * Angular standalone components are exported by class name with a
  * `Component` suffix (e.g. `ButtonComponent`), matching Angular conventions.

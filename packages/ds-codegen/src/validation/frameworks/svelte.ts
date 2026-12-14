@@ -6,7 +6,7 @@ export const svelteValidationPlan: FrameworkValidationPlan = {
   commands: [
     {
       check: "typecheck",
-      command: ["pnpm", "--filter", "@full-stack-ds/svelte", "run", "typecheck"],
+      command: ["pnpm", "--filter", "@fsds/svelte", "run", "typecheck"],
       // svelte-check covers .svelte SFCs and .ts files in the
       // package. Coverage is `covered_by_package_check` — the
       // command runs at the package level via the package tsconfig

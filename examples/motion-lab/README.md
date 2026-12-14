@@ -6,7 +6,7 @@ The authority surface is [`spec.md`](./spec.md). Four lanes realize it: `svelte/
 
 ## The one idea
 
-Taste lives in tokens. Each lane animates against public package exports, and every duration / easing / stagger / dwell is read from the token graph at consumption time — CSS custom properties on the web (`--fsds-core-motion-*` from `@full-stack-ds/tokens/tokens.css`), committed generated constants on native (`FsdsMotionTokens`, from the same graph). A missing token throws; nothing silently defaults. Retime the token graph and every lane retimes with zero code changes.
+Taste lives in tokens. Each lane animates against public package exports, and every duration / easing / stagger / dwell is read from the token graph at consumption time — CSS custom properties on the web (`--fsds-core-motion-*` from `@fsds/tokens/tokens.css`), committed generated constants on native (`FsdsMotionTokens`, from the same graph). A missing token throws; nothing silently defaults. Retime the token graph and every lane retimes with zero code changes.
 
 ```
 token graph ──► tokens.css (--fsds-core-motion-*)  ──► shared adapter (src/motion) ──► GSAP
@@ -19,12 +19,12 @@ All commands from the repo root (workspace install assumed).
 
 ```bash
 # Web lanes (GSAP) — build/typecheck/serve
-pnpm --filter @full-stack-ds/example-motion-lab-svelte build
-pnpm --filter @full-stack-ds/example-motion-lab-svelte check    # svelte-check
-pnpm --filter @full-stack-ds/example-motion-lab-svelte dev      # serve + open
+pnpm --filter @fsds/example-motion-lab-svelte build
+pnpm --filter @fsds/example-motion-lab-svelte check    # svelte-check
+pnpm --filter @fsds/example-motion-lab-svelte dev      # serve + open
 
-pnpm --filter @full-stack-ds/example-motion-lab-lit build       # tsc --noEmit + vite build
-pnpm --filter @full-stack-ds/example-motion-lab-lit dev
+pnpm --filter @fsds/example-motion-lab-lit build       # tsc --noEmit + vite build
+pnpm --filter @fsds/example-motion-lab-lit dev
 
 # Shared adapter suite (parsing, bezier solver, fail-loud probes)
 pnpm run test:examples:data-api

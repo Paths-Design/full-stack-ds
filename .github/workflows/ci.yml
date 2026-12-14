@@ -115,7 +115,7 @@ jobs:
       # contract reports `token graph not built` DRIFT and the gate
       # fails before any real validation runs.
       - name: Build design tokens
-        run: pnpm -F @full-stack-ds/tokens build
+        run: pnpm -F @fsds/tokens build
 
       # Contract validation — `generate:check` runs the JSON-Schema shape
       # validator AND the cross-graph semantic checks (every contract
@@ -418,7 +418,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build design tokens
-        run: pnpm -F @full-stack-ds/tokens build
+        run: pnpm -F @fsds/tokens build
 
       - name: Coverage gate (all ten suites)
         run: pnpm run test:coverage
@@ -460,7 +460,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build design tokens
-        run: pnpm -F @full-stack-ds/tokens build
+        run: pnpm -F @fsds/tokens build
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
@@ -665,5 +665,5 @@ jobs:
       - name: swift-react emission parity fixture (react vs swiftui)
         run: |
           pnpm install --frozen-lockfile
-          pnpm -F @full-stack-ds/codegen run build
+          pnpm -F @fsds/codegen run build
           node scripts/swift-parity-diff.mjs

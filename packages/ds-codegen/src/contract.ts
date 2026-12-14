@@ -372,7 +372,7 @@ export interface ContractDomNode {
   projectedCollection?: { itemPart: string; separatorPart: string; separator: string };
   /**
    * Icon-catalog glyph rendering directive — renders this `svg` node's
-   * viewBox and `<path>` children from `@full-stack-ds/iconography`, looked
+   * viewBox and `<path>` children from `@fsds/iconography`, looked
    * up at runtime by the bound name prop. Only valid on `tag: "svg"`;
    * mutually exclusive with `children`, `content`, and `iterate`. See
    * `IconGlyphIR` in `ir.ts` for the resolved form.

@@ -20,7 +20,7 @@
  *    CANONICAL checkout's dependencies at the worktree. Witnessed 2026-09-22:
  *    the importer list here was hardcoded to `packages/*`, the five
  *    `examples/*\/*` importers stayed symlinked, and canonical
- *    `examples/spatial-console/web` resolved `@full-stack-ds/lit` into a
+ *    `examples/spatial-console/web` resolved `@fsds/lit` into a
  *    worktree whose `ds-lit` had no `dist/`.
  *
  * The importer set is therefore derived from `pnpm-workspace.yaml` — the same

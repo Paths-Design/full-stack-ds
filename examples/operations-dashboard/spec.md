@@ -1,6 +1,6 @@
 # Operations dashboard — spec
 
-An internal operations command center: a single-tenant tool an on-call engineer or operations lead keeps open all day to watch a fleet of services, triage incidents, filter and scan a dense work queue, and drill into a selected item without losing the queue. Framework-agnostic. Every implementation under `examples/operations-dashboard/<framework>/` must satisfy this spec using only the public API of its corresponding `@full-stack-ds/<framework>` package.
+An internal operations command center: a single-tenant tool an on-call engineer or operations lead keeps open all day to watch a fleet of services, triage incidents, filter and scan a dense work queue, and drill into a selected item without losing the queue. Framework-agnostic. Every implementation under `examples/operations-dashboard/<framework>/` must satisfy this spec using only the public API of its corresponding `@fsds/<framework>` package.
 
 This is not a marketing dashboard with four hero charts. It is a working surface: a filter rail, a status-summary band, a dense incident/work queue, a selected-item detail panel, and the overlays (toasts, a confirm dialog, a side sheet) that a real triage tool needs to acknowledge, escalate, and resolve work.
 
@@ -16,7 +16,7 @@ This is not a marketing dashboard with four hero charts. It is a working surface
 
 ## Primary claim
 
-Once the framework lanes exist, this app shape proves a bounded claim: **a dense internal operations surface — multi-axis filtering, a high-density queue, a selection-driven detail panel, status summaries, and at least one overlay workflow (confirm dialog and a side sheet) — can be composed from the public exports of each `@full-stack-ds/<framework>` package, with identical consumer-facing semantics across React, Vue, Svelte, Angular, and Lit, without renderer-internal imports or local CSS substituting for package behavior.**
+Once the framework lanes exist, this app shape proves a bounded claim: **a dense internal operations surface — multi-axis filtering, a high-density queue, a selection-driven detail panel, status summaries, and at least one overlay workflow (confirm dialog and a side sheet) — can be composed from the public exports of each `@fsds/<framework>` package, with identical consumer-facing semantics across React, Vue, Svelte, Angular, and Lit, without renderer-internal imports or local CSS substituting for package behavior.**
 
 The claim is bounded: it asserts *consumer-app composability and cross-framework semantic parity for this app shape*, not that the dashboard is production-grade, performant at scale, accessible to a published standard, or visually polished.
 
@@ -128,7 +128,7 @@ App-local state only; no backend. Domain data is served by the lane's functional
 
 ## Public package boundary
 
-Framework implementations may import **only** from public `@full-stack-ds/<framework>` package exports and that package's public CSS/style export (e.g. `import "@full-stack-ds/<framework>/styles.css"`). No reaching into `dist/` internals, generated internals, source files, non-exported package paths, or copying package code into the lane. Behavior primitives (focus trap, dismissal, etc.) are consumed only insofar as a public component re-exports them; a lane must not import a renderer-internal hook directly. The fixtures, adapter, functional API, and page-frame glue are **lane-local app-layer code** — they live in the lane, not in any package, and are not part of the package boundary; component behavior, state indication, and styling come from the package.
+Framework implementations may import **only** from public `@fsds/<framework>` package exports and that package's public CSS/style export (e.g. `import "@fsds/<framework>/styles.css"`). No reaching into `dist/` internals, generated internals, source files, non-exported package paths, or copying package code into the lane. Behavior primitives (focus trap, dismissal, etc.) are consumed only insofar as a public component re-exports them; a lane must not import a renderer-internal hook directly. The fixtures, adapter, functional API, and page-frame glue are **lane-local app-layer code** — they live in the lane, not in any package, and are not part of the package boundary; component behavior, state indication, and styling come from the package.
 
 ## Acceptance
 

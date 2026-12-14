@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { NavList, NavListItem, NavTree, NavTreeItem, Input, Badge } from "@full-stack-ds/react";
+import { NavList, NavListItem, NavTree, NavTreeItem, Input, Badge } from "@fsds/react";
 import type { Bundle, ComponentBundle } from "../types/data";
 import { buildHref, type Route } from "../router";
 

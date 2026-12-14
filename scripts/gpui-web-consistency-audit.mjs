@@ -60,7 +60,7 @@ try {
   console.error(
     'FATAL: could not import the compiled codegen IR from',
     DIST,
-    '\nBuild codegen first: pnpm exec turbo run build --filter=@full-stack-ds/codegen',
+    '\nBuild codegen first: pnpm exec turbo run build --filter=@fsds/codegen',
   );
   console.error(String(error));
   process.exit(2);

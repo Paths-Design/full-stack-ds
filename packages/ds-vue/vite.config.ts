@@ -3,7 +3,7 @@ import vue from "@vitejs/plugin-vue";
 import { resolve } from "node:path";
 
 /**
- * Library-mode build for @full-stack-ds/vue.
+ * Library-mode build for @fsds/vue.
  *
  * vite + @vitejs/plugin-vue compile the SFCs into a single ESM bundle
  * (with a CJS facade for Node 22.19+ consumers). vue is kept external so

@@ -184,7 +184,7 @@ Consumer composition follows the contract's compound parts rather than runtime-i
 `UNITY-CAPABILITY-PLAYER-01` introduces reproducible source accounting:
 
 ```sh
-pnpm --filter @full-stack-ds/codegen build
+pnpm --filter @fsds/codegen build
 node packages/ds-codegen/dist/frameworks/unity/capabilities.js > tmp/unity-capabilities.json
 node scripts/unity-player.mjs
 ```

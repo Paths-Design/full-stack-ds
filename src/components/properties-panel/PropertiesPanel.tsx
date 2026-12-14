@@ -35,7 +35,7 @@ import { TokenPicker, type TokenPick } from "./TokenPicker";
 import { TokenValueControl } from "./TokenValueControl";
 import { BoxModelEditor } from "./BoxModelEditor";
 import { PropertySection } from "./PropertySection";
-import { Button, Input, Select, Switch } from "@full-stack-ds/react";
+import { Button, Input, Select, Switch } from "@fsds/react";
 import "./properties-panel.css";
 
 export interface PropertiesPanelProps {

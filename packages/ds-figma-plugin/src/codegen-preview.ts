@@ -69,7 +69,7 @@ function generateTargetCodePreview(
         title: "React",
         language: "TYPESCRIPT",
         code: [
-          `import { ${descriptor.component.name} } from "@full-stack-ds/react";`,
+          `import { ${descriptor.component.name} } from "@fsds/react";`,
           "",
           renderJsxComponent(descriptor.component.name, variantValues),
         ].join("\n"),
@@ -80,7 +80,7 @@ function generateTargetCodePreview(
         language: "TYPESCRIPT",
         code: [
           `<script lang="ts">`,
-          `  import { ${descriptor.component.name} } from "@full-stack-ds/svelte";`,
+          `  import { ${descriptor.component.name} } from "@fsds/svelte";`,
           `</script>`,
           "",
           renderJsxComponent(descriptor.component.name, variantValues),
@@ -92,7 +92,7 @@ function generateTargetCodePreview(
         language: "HTML",
         code: [
           `<script setup lang="ts">`,
-          `import { ${descriptor.component.name} } from "@full-stack-ds/vue";`,
+          `import { ${descriptor.component.name} } from "@fsds/vue";`,
           `</script>`,
           "",
           `<template>`,
@@ -116,7 +116,7 @@ function generateTargetCodePreview(
         language: "TYPESCRIPT",
         code: [
           `import { html } from "lit";`,
-          `import "@full-stack-ds/lit";`,
+          `import "@fsds/lit";`,
           "",
           "const template = html`",
           indent(

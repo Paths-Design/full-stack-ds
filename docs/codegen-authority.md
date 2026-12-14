@@ -22,7 +22,7 @@ governs:
 
 # Codegen semantic authority
 
-This document defines where generation semantics may live in `@full-stack-ds/codegen` and the per-framework packages.
+This document defines where generation semantics may live in `@fsds/codegen` and the per-framework packages.
 
 The project's central claim is not "we can generate a design system." It is:
 

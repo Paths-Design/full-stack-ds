@@ -1,6 +1,6 @@
 <script lang="ts">
 // See ui.ts for why these are relative imports rather than
-// `@full-stack-ds/svelte` package-form imports (dist is not built; the
+// `@fsds/svelte` package-form imports (dist is not built; the
 // package's export map is dist-only).
 import Badge from "../../ds-svelte/src/components/Badge/Badge.svelte";
 import Card from "../../ds-svelte/src/components/Card/Card.svelte";

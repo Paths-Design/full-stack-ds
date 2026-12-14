@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/angular",
+  "name": "@fsds/angular",
   "version": "0.1.0",
   "type": "module",
   "engines": { "node": ">=22.19.0" },
@@ -52,7 +52,7 @@
     "zone.js": "^0.15.0"
   },
   "dependencies": {
-    "@full-stack-ds/iconography": "workspace:*"
+    "@fsds/iconography": "workspace:*"
   },
   "license": "MIT",
   "author": "DesignPaths, LLC",

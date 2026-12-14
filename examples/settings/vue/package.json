@@ -1,5 +1,5 @@
 {
-  "name": "@full-stack-ds/example-settings-vue",
+  "name": "@fsds/example-settings-vue",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@full-stack-ds/vue": "workspace:*",
+    "@fsds/vue": "workspace:*",
     "vue": "^3.4.0"
   },
   "devDependencies": {

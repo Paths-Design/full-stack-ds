@@ -50,7 +50,7 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
     nodeModulesPaths: [path.join(__dirname, 'node_modules')],
     disableHierarchicalLookup: true,
     resolveRequest(context, name, platform) {
-      if (name === '@full-stack-ds/iconography') return {type: 'sourceFile', filePath: path.join(iconography, 'index.mjs')};
+      if (name === '@fsds/iconography') return {type: 'sourceFile', filePath: path.join(iconography, 'index.mjs')};
       if (name === 'fsds-icon-under-test') return {type: 'sourceFile', filePath: path.join(runtime, 'components/Icon/Icon.tsx')};
       if (name === 'fsds-carousel-under-test') return {type: 'sourceFile', filePath: path.join(runtime, 'components/Carousel/Carousel.tsx')};
       if (name === 'fsds-sequence-under-test') return {type: 'sourceFile', filePath: path.join(runtime, 'primitives/useSequence.tsx')};

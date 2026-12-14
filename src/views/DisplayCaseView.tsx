@@ -6,7 +6,7 @@ import {
   type ErrorInfo,
   type ReactNode,
 } from "react";
-import * as DS from "@full-stack-ds/react";
+import * as DS from "@fsds/react";
 import { defaultPropsFromContract, childLabel } from "../runtime/demos";
 import { resolveRootComponent } from "../lib/usage-registry";
 import placeholderUrl from "../assets/placeholder.svg";

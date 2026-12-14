@@ -1,4 +1,4 @@
-import { Card, Links, NavList, NavListItem, Stack, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow  } from "@full-stack-ds/react";
+import { Card, Links, NavList, NavListItem, Stack, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow  } from "@fsds/react";
 import { buildHref, type TokensTab } from "../router";
 import { CodeViewer } from "../components/CodeViewer";
 

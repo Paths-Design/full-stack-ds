@@ -11,7 +11,7 @@ import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, 
  *
  *   <script lang="ts">
  *   // @generated:start imports
- *   import { Stack } from "@full-stack-ds/svelte/primitives";
+ *   import { Stack } from "@fsds/svelte/primitives";
  *   // @generated:end
  *   ...
  *   </script>
@@ -1437,7 +1437,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     );
   }
   // iconGlyph: import the catalog resolver from the committed package-root
-  // module of @full-stack-ds/iconography (ICON-CATALOG-RUNTIME-DELIVERY-01).
+  // module of @fsds/iconography (ICON-CATALOG-RUNTIME-DELIVERY-01).
   // Structural — driven by IR `iconGlyph` facts, never per-component lore.
   const iconGlyphNodes = collectIconGlyphNodes(ir.dom);
   if (iconGlyphNodes.length > 0) {

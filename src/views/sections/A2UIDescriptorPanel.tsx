@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { AlertNotice, Icon, Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@full-stack-ds/react";
+import { AlertNotice, Icon, Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@fsds/react";
 import {
   deriveA2UIDescriptor,
   type A2UIDescriptor,

@@ -12,12 +12,12 @@ const floors = JSON.parse(
 // Scoped runner for the ds-react package. The root vitest.config.ts also
 // runs these tests (React-focused jsdom setup), so this config mirrors the
 // root environment for the coverage-scoped command
-// (`pnpm --filter @full-stack-ds/react exec vitest run --coverage`).
+// (`pnpm --filter @fsds/react exec vitest run --coverage`).
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@full-stack-ds/react": path.resolve(__dirname, "src/index.ts"),
+      "@fsds/react": path.resolve(__dirname, "src/index.ts"),
     },
   },
   test: {

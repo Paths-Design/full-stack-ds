@@ -351,7 +351,7 @@ export async function buildBundle(rootDir: string) {
   const schemaText = await safeRead(path.join(contractsDir, "component.contract.schema.json"));
   const schema = schemaText ? JSON.parse(schemaText) : null;
 
-  // Token surface comes from @full-stack-ds/tokens now — single generated CSS
+  // Token surface comes from @fsds/tokens now — single generated CSS
   // file with @layer core/semantic/theme/brand/density. vars.css stays under
   // ds-contracts/tokens/ because it carries scroll-driven animation primitives
   // (--cursor-*, --mouse-*) and Next.js font CSS-var bridges, not design tokens.

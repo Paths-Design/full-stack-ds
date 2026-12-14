@@ -213,7 +213,7 @@ export const BUILTIN_TARGET_PACKS: Readonly<Record<BuiltinTargetId, TargetPackMa
       commands: [
         {
           check: "typecheck",
-          command: ["pnpm", "--filter", "@full-stack-ds/figma-plugin", "run", "typecheck"],
+          command: ["pnpm", "--filter", "@fsds/figma-plugin", "run", "typecheck"],
           scope: {
             packageRoot: "packages/ds-figma-plugin/",
             extensions: [".ts", ".json"],
@@ -261,7 +261,7 @@ export const BUILTIN_TARGET_PACKS: Readonly<Record<BuiltinTargetId, TargetPackMa
       commands: [
         {
           check: "typecheck",
-          command: ["pnpm", "--filter", "@full-stack-ds/react-native", "run", "typecheck"],
+          command: ["pnpm", "--filter", "@fsds/react-native", "run", "typecheck"],
           scope: {
             packageRoot: "packages/ds-react-native/",
             extensions: [".ts", ".tsx", ".json"],
@@ -270,7 +270,7 @@ export const BUILTIN_TARGET_PACKS: Readonly<Record<BuiltinTargetId, TargetPackMa
         },
         {
           check: "runtime",
-          command: ["pnpm", "--filter", "@full-stack-ds/react-native", "run", "test"],
+          command: ["pnpm", "--filter", "@fsds/react-native", "run", "test"],
           scope: {
             packageRoot: "packages/ds-react-native/",
             extensions: [".ts", ".tsx"],

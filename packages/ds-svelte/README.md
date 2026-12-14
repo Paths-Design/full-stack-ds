@@ -1,16 +1,16 @@
-# @full-stack-ds/svelte
+# @fsds/svelte
 
 Node 22.19 or later is required for Node tooling and package consumption. Browser runtime requirements follow the framework peers.
 
 Full Stack DS components for svelte.
 
-Install the framework peer dependencies declared in package.json and @full-stack-ds/tokens. Component props and public data types are exported from the package root.
+Install the framework peer dependencies declared in package.json and @fsds/tokens. Component props and public data types are exported from the package root.
 
 ```svelte
 <script lang="ts">
-  import { Button } from '@full-stack-ds/svelte';
-  import '@full-stack-ds/tokens/tokens.css';
-  import '@full-stack-ds/svelte/styles.css';
+  import { Button } from '@fsds/svelte';
+  import '@fsds/tokens/tokens.css';
+  import '@fsds/svelte/styles.css';
 </script>
 
 <Button>Continue</Button>

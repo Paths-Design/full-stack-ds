@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button, Dialog, Input, Stack } from "@full-stack-ds/react";
+import { Button, Dialog, Input, Stack } from "@fsds/react";
 import type { Bundle } from "../types/data";
 import { buildHref } from "../router";
 

@@ -18,7 +18,7 @@ import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "@full-stack-ds/vue";
+} from "@fsds/vue";
 
 const displayName = ref("Ada Lovelace");
 const email = ref("ada@example.com");

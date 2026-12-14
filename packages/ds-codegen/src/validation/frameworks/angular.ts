@@ -38,7 +38,7 @@ export const angularValidationPlan: FrameworkValidationPlan = {
       command: [
         "pnpm",
         "--filter",
-        "@full-stack-ds/angular",
+        "@fsds/angular",
         "run",
         "typecheck",
       ],
@@ -53,7 +53,7 @@ export const angularValidationPlan: FrameworkValidationPlan = {
       command: [
         "pnpm",
         "--filter",
-        "@full-stack-ds/angular",
+        "@fsds/angular",
         "run",
         "typecheck:ngc",
       ],

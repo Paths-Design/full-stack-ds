@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type JSX } from "react";
 
-import { Details } from "@full-stack-ds/react";
+import { Details } from "@fsds/react";
 
 interface JsonTreeViewerProps {
   value: unknown;

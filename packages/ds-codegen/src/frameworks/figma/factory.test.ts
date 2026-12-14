@@ -61,7 +61,7 @@ describe("Figma descriptor schema", () => {
     assertFigmaComponentDescriptorV1(descriptor);
     expect(descriptor).toMatchObject({
       schemaVersion: 1,
-      source: "@full-stack-ds/codegen/frameworks/figma",
+      source: "@fsds/codegen/frameworks/figma",
       component: {
         name: "Button",
         cssPrefix: "button",
@@ -184,7 +184,7 @@ describe("buildFigmaStackPrimitiveDescriptor", () => {
     assertFigmaStackPrimitiveDescriptorV1(descriptor);
     expect(descriptor).toMatchObject({
       schemaVersion: 1,
-      source: "@full-stack-ds/codegen/frameworks/figma",
+      source: "@fsds/codegen/frameworks/figma",
       primitive: { kind: "stack", name: "Stack" },
       variants: { variant: ["vertical", "horizontal"] },
       figma: {

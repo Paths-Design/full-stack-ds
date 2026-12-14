@@ -67,7 +67,7 @@ const chromeSources = collectChromeSources(SRC)
 
 function staticallyImports(family: string): string[] {
   const re = new RegExp(
-    `import\\s*\\{[^}]*\\b${family}\\b[^}]*\\}\\s*from\\s*["@']@full-stack-ds/react["']`,
+    `import\\s*\\{[^}]*\\b${family}\\b[^}]*\\}\\s*from\\s*["@']@fsds/react["']`,
   );
   return chromeSources.filter((f) => re.test(f.src)).map((f) => f.file);
 }
@@ -105,7 +105,7 @@ describe("chrome coverage ratchet (SHOWCASE-CHROME-T1-01/T2-01)", () => {
     expect(staticallyImports("NoSuchFamily")).toEqual([]);
     // A family rendered only through an exhibit namespace import is NOT a
     // static adoption — the detector only counts named imports.
-    const exhibitOnly = 'import * as DS from "@full-stack-ds/react"; <DS.Accordion />';
+    const exhibitOnly = 'import * as DS from "@fsds/react"; <DS.Accordion />';
     expect(exhibitOnly).not.toMatch(
       new RegExp(`import\\s*\\{[^}]*\\bAccordion\\b[^}]*\\}`),
     );

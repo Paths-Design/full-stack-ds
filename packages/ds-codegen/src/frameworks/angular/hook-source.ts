@@ -3,7 +3,7 @@ import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
  * Angular behavior hook emitter — the framework-equivalent of
  * `frameworks/vue/hook-source.ts`. Produces a `useX.ts` file that
- * composes Angular-side primitives shipped from `@full-stack-ds/angular`.
+ * composes Angular-side primitives shipped from `@fsds/angular`.
  *
  * Dispatches on the same `ir.behavior.normalized*` fields as React and Vue,
  * proving the IR is framework-neutral. Output shape uses Angular 17+ signals:

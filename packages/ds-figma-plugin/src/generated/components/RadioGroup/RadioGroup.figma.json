@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "@full-stack-ds/codegen/frameworks/figma",
+  "source": "@fsds/codegen/frameworks/figma",
   "component": {
     "name": "RadioGroup",
     "cssPrefix": "radio-group",

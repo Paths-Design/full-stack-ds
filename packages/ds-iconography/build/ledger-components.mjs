@@ -97,7 +97,7 @@ function regenIntoSandbox(target) {
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(sb, f));
   }
   // Build codegen once in the real checkout, run its compiled CLI with sb as cwd.
-  execFileSync("pnpm", ["exec", "turbo", "run", "build", "--filter=@full-stack-ds/codegen"],
+  execFileSync("pnpm", ["exec", "turbo", "run", "build", "--filter=@fsds/codegen"],
     { cwd: repoRoot, stdio: "pipe" });
   execFileSync("node", [abs("packages/ds-codegen/dist/cli.js"), `--target=${target}`],
     { cwd: sb, stdio: "pipe" });

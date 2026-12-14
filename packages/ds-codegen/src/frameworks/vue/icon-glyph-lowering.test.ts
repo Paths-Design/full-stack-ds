@@ -65,7 +65,7 @@ const source = generateVueComponentSource(ir);
 describe("Vue iconGlyph lowering", () => {
   it("imports resolveIcon from the committed iconography package root", () => {
     expect(source).toContain(
-      'import { resolveIcon } from "@full-stack-ds/iconography";',
+      'import { resolveIcon } from "@fsds/iconography";',
     );
   });
 

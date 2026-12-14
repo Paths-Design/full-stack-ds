@@ -463,7 +463,7 @@ describe("validateContractFallbackStale — fallback must equal the graph value"
     const issues = validateContractFallbackStale(contract);
     expect(issues).toHaveLength(1);
     expect(issues[0]!.message).toContain("token graph not built");
-    expect(issues[0]!.message).toContain("@full-stack-ds/tokens build");
+    expect(issues[0]!.message).toContain("@fsds/tokens build");
   });
 
   it("does not consult the graph at all when there are no fallback readings", () => {

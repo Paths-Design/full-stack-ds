@@ -6,7 +6,7 @@ import { INTERACTION_RUNTIME_SOURCE } from "../../interaction-runtime.js";
  * This emitter exists to validate that `ComponentIR` carries enough
  * framework-neutral information to produce a non-React target. Output
  * shape is a Single File Component (`.vue`) that composes the Vue
- * `Stack` primitive declared in `@full-stack-ds/vue/primitives`.
+ * `Stack` primitive declared in `@fsds/vue/primitives`.
  *
  * Scope of this stub:
  *   - Component template + scoped style block.

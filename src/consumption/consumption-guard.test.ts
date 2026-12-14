@@ -86,9 +86,9 @@ describe("DS consumption guard (A7) — Pass 1 fixes must not silently regress",
     const src = read("views/TokensView.tsx");
     const dsImport =
       src.match(
-        /import\s*\{([^}]*)\}\s*from\s*["']@full-stack-ds\/react["']/,
+        /import\s*\{([^}]*)\}\s*from\s*["']@fsds\/react["']/,
       )?.[1] ?? "";
-    expect(dsImport, "TokensView must import a DS component from @full-stack-ds/react").not.toBe(
+    expect(dsImport, "TokensView must import a DS component from @fsds/react").not.toBe(
       "",
     );
     expect(dsImport, "TokensView must import DS Input").toMatch(/\bInput\b/);
@@ -103,7 +103,7 @@ describe("DS consumption guard (A7) — Pass 1 fixes must not silently regress",
     const src = read("views/AnalyticalFixturesScratchView.tsx");
     const dsImport =
       src.match(
-        /import\s*\{([^}]*)\}\s*from\s*["']@full-stack-ds\/react["']/,
+        /import\s*\{([^}]*)\}\s*from\s*["']@fsds\/react["']/,
       )?.[1] ?? "";
     for (const name of ["Input", "Select", "Button", "Badge", "List"]) {
       expect(

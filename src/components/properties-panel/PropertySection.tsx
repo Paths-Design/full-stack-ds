@@ -1,6 +1,6 @@
 // Inspector section composed from the generated disclosure contract.
 import type { ReactNode } from "react";
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@full-stack-ds/react";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@fsds/react";
 
 interface PropertySectionProps {
   title: string;

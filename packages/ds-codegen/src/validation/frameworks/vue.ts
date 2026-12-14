@@ -6,7 +6,7 @@ export const vueValidationPlan: FrameworkValidationPlan = {
   commands: [
     {
       check: "typecheck",
-      command: ["pnpm", "--filter", "@full-stack-ds/vue", "run", "typecheck"],
+      command: ["pnpm", "--filter", "@fsds/vue", "run", "typecheck"],
       // vue-tsc parses .vue SFCs in addition to .ts/.tsx, so the
       // scope's extension filter covers all three. Coverage stays
       // `covered_by_package_check` — vue-tsc runs at the package
