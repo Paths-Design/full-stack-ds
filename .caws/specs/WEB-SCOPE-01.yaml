@@ -70,8 +70,6 @@ evidence:
     commit_sha: "51e666e27"
   - criterion_id: A3
     status: pass
-    evidence_ref: "Vue packed archive peer check passed in scratch /private/tmp/fsds-vue-minimum-F2XSqu with Vue3.5.0, only intended TS2322 in Bundler and NodeNext; unit6/6. Angular source unchanged from460603a4a except unrelated Vue-only normalizer branch. Inspected external installed Angular21.2.13 strict AOT log exit0 at /private/var/folders/2y/lzlll42d12g1gz6l_chkd9500000gn/T/fsds-release-packages-XExlYZ/angular-21.2.13/browser-angular-aot.log and browser-angular.json passed=true failures=[] controls include tabs. Public fixture imports all three Tabs parts from @fsds/angular. focus2.log records angular-21.2.13=0 and integration-web.log Registry consumer passed angular-21.2.13. Post-merge combined cohort replay remains root obligation."
-    recorded_at: "2026-12-14T17:32:55.630Z"
-    exit_code: 0
-    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json"
+    evidence_ref: "Structured commit citation establishes source identity only. Manually verified Vue declaration6/6, packed minimum-peer scratch /private/tmp/fsds-vue-minimum-F2XSqu install exit0 and both strict modes only intended TS2322. Raw JSON /private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json. Inspected installed Angular21.2.13 strict AOT exit0 and browser passed=true failures=[] controls tabs at fsds-release-packages-XExlYZ/angular-21.2.13; same Angular source460603a4a, subsequent helper branch applies only to Vue. Root retains post-merge combined cohort replay."
+    recorded_at: "2026-12-14T17:45:32.125Z"
     commit_sha: "51e666e27"
