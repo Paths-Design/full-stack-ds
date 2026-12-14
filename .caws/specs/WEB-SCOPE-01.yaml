@@ -60,11 +60,8 @@ contracts:
 evidence:
   - criterion_id: A1
     status: pass
-    evidence_ref: Source51e666e27 merged as d6997d4d3. Pinned pnpm10.14 frozen offline install exit0 and isolated Svelte/Vitest resolution exit0. Raw artifacts /private/tmp/fsds-web-01a272ac/scope/install-migrated.log and isolation-check.log. Lockfile renames preserve resolutions.
-    recorded_at: "2026-12-14T17:27:41.125Z"
-    command: pnpm install --frozen-lockfile --offline
-    exit_code: 0
-    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/install-migrated.log"
+    evidence_ref: "Structured commit citation establishes source identity only. Manually executed pinned pnpm10.14 frozen offline install exit0 and isolation check exit0. Inspected untracked raw logs /private/tmp/fsds-web-01a272ac/scope/install-migrated.log and isolation-check.log; preserved copies tmp/web-scope-evidence/. Lockfile changes are namespace substitutions with unchanged resolution records."
+    recorded_at: "2026-12-14T17:45:20.945Z"
     commit_sha: "51e666e27"
   - criterion_id: A2
     status: pass
