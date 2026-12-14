@@ -16,6 +16,13 @@ export async function verifyPackageWatch({ repo, evidence }) {
     for (const file of ["package.json", "tsconfig.json", "tsup.config.ts"]) cpSync(join(source, file), join(directory, file));
     cpSync(join(repo, "scripts/emit-commonjs-facades.mjs"), join(root, "scripts/emit-commonjs-facades.mjs"));
     symlinkSync(realpathSync(join(source, "node_modules")), join(directory, "node_modules"), "dir");
+    // pnpm launchers can route through the virtual store relative to the
+    // workspace root. Mirror just that path, without exposing extra peers.
+    const store = join(repo, "node_modules/.pnpm");
+    if (existsSync(store)) {
+      mkdirSync(join(root, "node_modules"));
+      symlinkSync(realpathSync(store), join(root, "node_modules/.pnpm"), "dir");
+    }
     const entry = join(directory, "src/primitives/index.ts");
     const types = join(directory, "src/primitives/fsds-watch-probe.ts");
     const original = readFileSync(entry, "utf8");

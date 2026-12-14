@@ -928,6 +928,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
   const installedRequire = createRequire(join(consumer, "package.json"));
   const { resolveIcon } = await import(pathToFileURL(installedRequire.resolve("@fsds/iconography")).href);
   const expectedIcon = resolveIcon("check", 24);
+  assert.ok(expectedIcon, "Missing required Check icon");
   assert.equal(expectedIcon.viewBox, "0 0 24 24");
   assert.deepEqual(expectedIcon.paths.map(path => path.d), ["M5 12.5L9.5 17L19 6.5"]);
   const tokenCSS = readFileSync(installedRequire.resolve("@fsds/tokens/tokens.css"), "utf8");

@@ -18,6 +18,8 @@ export async function registryChecks({ repo, evidence, tarballs }) {
     ["angular", { "@angular/core": "21.2.13", "@angular/common": "21.2.13", "@angular/platform-browser": "21.2.13", rxjs: "7.8.2" }],
     ["lit", { lit: "3.0.0" }],
   ];
+  const currentVue = JSON.parse(readFileSync(join(repo, "packages/ds-vue/node_modules/vue/package.json"))).version;
+  if (currentVue !== "3.5.0") cases.push(["vue", { vue: currentVue }]);
   const currentSvelte = JSON.parse(readFileSync(join(repo, "packages/ds-svelte/node_modules/svelte/package.json"))).version;
   if (currentSvelte !== "5.20.0") cases.push(["svelte", { svelte: currentSvelte, "@sveltejs/vite-plugin-svelte": "7.1.2", vite: "8.0.13" }]);
   const outputs = [];
