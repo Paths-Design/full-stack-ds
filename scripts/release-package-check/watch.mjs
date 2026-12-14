@@ -70,8 +70,26 @@ export async function verifyPackageWatch({ repo, evidence }) {
       await waitFor("startup declaration error with live watcher and withheld facades", () => output.includes("MissingWatchType") &&
         output.includes("Watching for changes") && !existsSync(join(directory, "dist/index.cjs")) &&
         !existsSync(join(directory, "dist/primitives/index.cjs")));
-      // tsup logs before its asynchronous glob scan and native watcher setup.
-      await setTimeout(1000);
+      // tsup announces startup before its async glob scan. Require proof the
+      // watcher received a change while the fixture is still invalid. The
+      // subsequent repair and every measured edit are single writes.
+      let ping = 0;
+      let nextPing = 0;
+      const initialOutput = output.length;
+      await waitFor("watcher observes invalid probe after startup", () => {
+        const events = output.slice(initialOutput);
+        if (/Change detected:.*fsds-watch-probe/.test(events)) return true;
+        if (Date.now() >= nextPing) {
+          nextPing = Date.now() + 1000;
+          writeFileSync(types, "export interface FsdsWatchTypeProbe { value: MissingWatchType; } // " + ++ping + "\n");
+        }
+        return false;
+      });
+      await waitFor("probe remains invalid and facades withheld", () =>
+        output.slice(initialOutput).includes("MissingWatchType") &&
+        output.slice(initialOutput).includes("Declaration build failed") &&
+        !existsSync(join(directory, "dist/index.cjs")) &&
+        !existsSync(join(directory, "dist/primitives/index.cjs")));
       writeFileSync(types, type("type-initial"));
       await waitFor("initial runtime and both declaration formats", () => emitted("runtime-initial", "type-initial"));
       checkRuntime("runtime-initial");

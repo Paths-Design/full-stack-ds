@@ -28,7 +28,7 @@ const excluded = new Set([
   "43438b6398412c235eb70de73ed077ff4622ba39433ef7a3d6adeff1079062fc",
 ]);
 
-export function rejectExcludedGeometry(file, bytes) {
+export function rejectExcludedGeometry(file, bytes, fingerprints = excluded) {
   const text = bytes.toString("utf8");
   const sources = [text];
   if (file.endsWith(".map")) {
@@ -38,7 +38,7 @@ export function rejectExcludedGeometry(file, bytes) {
   for (const source of sources) {
     for (const [path] of source.matchAll(/M[-0-9.][0-9aAcChHlLmMqQsStTvVzZeE.,+\s-]{6,}/g)) {
       const digest = createHash("sha256").update(path.trimEnd()).digest("hex");
-      if (excluded.has(digest)) throw new Error("EXCLUDED_GEOMETRY: " + file + " contains " + digest);
+      if (fingerprints.has(digest)) throw new Error("EXCLUDED_GEOMETRY: " + file + " contains " + digest);
     }
   }
 }

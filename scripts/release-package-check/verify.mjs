@@ -46,6 +46,8 @@ run("module-build-unit", process.execPath, ["--test", join(repo, "scripts/emit-c
 const web = process.argv.includes("--web");
 const destination = process.argv.indexOf("--candidate-dir");
 if (destination !== -1) assert.ok(web && process.argv[destination + 1], "candidate requires --web and a directory");
+const initialCommit = destination === -1 ? null : run("revision", "git", ["rev-parse", "HEAD"], repo).trim();
+if (initialCommit) assert.equal(run("tree", "git", ["status", "--porcelain"], repo), "", "dirty candidate before qualification");
 const names = ["iconography", "tokens", "react", "vue", "svelte", "angular", "lit"];
 if (!web) names.push("react-native");
 const sources = Object.fromEntries(names.map(name => [name, JSON.parse(readFileSync(join(repo, `packages/ds-${name}/package.json`), "utf8"))]));
@@ -158,6 +160,10 @@ for (const [name, framework] of peers) {
 
 const api = publicSurface(consumer, names.filter(name => name !== "react-native" && name !== "tokens"));
 writeFileSync(join(evidence, "api.json"), JSON.stringify(api, null, 2));
+// Public declaration names grouped by entry. Compare api.json before changing
+// the baseline. The type fixtures separately check representative signatures.
+assert.equal(createHash("sha256").update(JSON.stringify(api)).digest("hex"),
+  "8ac7e4a374ccad3bd328665118aac4c7a236e0ac79169a1a99944e35f2c9b3e6", "Public API drift. Inspect " + join(evidence, "api.json"));
 for (const id of ["react", "vue", "svelte", "angular", "lit"]) {
   const suffix = id === "angular" ? "Component" : id === "lit" ? "Element" : "";
   for (const component of ["Button", "Dialog", "Switch", "Tabs", "TabsList", "TabsTab", "TabsPanel", "TextField", "Icon", "NavTree"]) {
@@ -236,7 +242,7 @@ await verifyBrowsers({ repo, consumer, evidence });
 if (web) {
   const result = await registryChecks({ repo, evidence, tarballs });
   for (const [i, archive] of result.archives.entries()) assert.equal(integrity(archive.bytes), payloads[i].integrity, "Archive changed after qualification");
-  if (destination !== -1) writeCandidate({ ...result, repo, target: resolve(process.argv[destination + 1]), evidence });
+  if (destination !== -1) writeCandidate({ ...result, initialCommit, repo, target: resolve(process.argv[destination + 1]), evidence });
 } else {
   await verifyNativeBundles({ repo, consumer, evidence });
   await verifyPackageWatch({ repo, evidence });

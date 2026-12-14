@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { rejectExcludedGeometry } from "./geometry.mjs";
+import { createHash } from "node:crypto";
 import { assertReleasePayload } from "./payload.mjs";
 
 // Integration supplies the complete authoritative license and notices.
@@ -114,4 +116,14 @@ test("line-ending normalization preserves complete required license text", () =>
   const payload = fixture();
   payload.files.set("LICENSE", licenseText.replace(/\n/g, "\r\n"));
   assert.equal(check(payload).name, payload.manifest.name);
+});
+
+test("rejects renamed paths in runtime files and decoded maps independently of metadata", () => {
+  const path = "M4 1L2 2L9 5";
+  const blocked = new Set([createHash("sha256").update(path).digest("hex")]);
+  const code = JSON.stringify({ name: "renamed", d: path });
+  assert.throws(() => rejectExcludedGeometry("asset.js", code, blocked), /EXCLUDED_GEOMETRY/);
+  const encoded = JSON.stringify({ sourcesContent: [code] }).replace("M4", "\\u004d4");
+  assert.throws(() => rejectExcludedGeometry("asset.js.map", encoded, blocked), /EXCLUDED_GEOMETRY/);
+  assert.doesNotThrow(() => rejectExcludedGeometry("asset.js", code.replace("L9", "L8"), blocked));
 });
