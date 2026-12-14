@@ -2,7 +2,6 @@ id: WEB-RELEASE-TAG-01
 title: 'Explicit web release tags and immutable candidate verification'
 mode: feature
 lifecycle_state: active
-worktree: web-release-tags
 created_at: '2026-12-14T15:04:36.395Z'
 updated_at: '2026-12-14T15:14:15.031Z'
 created_by_session: '01a27513-375a-7912-b1f5-05cf06315fee'
