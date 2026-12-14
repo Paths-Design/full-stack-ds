@@ -9,8 +9,10 @@ export async function registryChecks({ repo, evidence, tarballs }) {
   const archives = tarballs.map(path => ({ path, bytes: readFileSync(path),
     manifest: JSON.parse(execFileSync("tar", ["-xOf", path, "package/package.json"], { encoding: "utf8" })) }));
   const cases = [
-    ["react", { react: "19.2.6", "react-dom": "19.2.6" }],
-    ["react", { react: "18.3.1", "react-dom": "18.3.1" }],
+    ["react", { react: "19.2.6", "react-dom": "19.2.6", "@types/react": "19.2.14", "@types/react-dom": "19.2.3" }],
+    ["react", { react: "18.3.1", "react-dom": "18.3.1", "@types/react": "18.3.28", "@types/react-dom": "18.3.7" }],
+    ["react", { react: "18.0.0", "react-dom": "18.0.0", "@types/react": "18.3.28", "@types/react-dom": "18.3.7" }],
+    ["react", { react: "19.0.0", "react-dom": "19.0.0", "@types/react": "19.0.0", "@types/react-dom": "19.0.0" }],
     ["vue", { vue: "3.5.0" }],
     ["svelte", { svelte: "5.20.0", "@sveltejs/vite-plugin-svelte": "5.0.3", vite: "6.4.1" }],
     ["angular", { "@angular/core": "21.2.13", "@angular/common": "21.2.13", "@angular/platform-browser": "21.2.13", rxjs: "7.8.2" }],
@@ -22,7 +24,6 @@ export async function registryChecks({ repo, evidence, tarballs }) {
   const failures = [];
   await installFromRegistry({ archives, consumer: join(evidence, "missing-iconography"), framework: "react", peers: cases[0][1], missing: true });
   for (const [framework, peers] of cases) {
-
     const id = framework + "-" + Object.values(peers)[0];
     const consumer = join(evidence, id);
     try {
@@ -40,10 +41,11 @@ export async function registryChecks({ repo, evidence, tarballs }) {
   return { outputs, archives };
 }
 
-export function writeCandidate({ repo, target, outputs, archives, evidence }) {
+export function writeCandidate({ initialCommit, repo, target, outputs, archives, evidence }) {
   const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
   assert.equal(git("status", "--porcelain"), "", "candidate requires a clean tree");
   const commit = git("rev-parse", "HEAD");
+  assert.equal(commit, initialCommit, "candidate commit changed during qualification");
   const toolchain = { node: process.versions.node, pnpm: execFileSync("pnpm", ["--version"], { encoding: "utf8" }).trim() };
   assert.equal(toolchain.pnpm, "10.14.0");
   mkdirSync(target);
@@ -55,7 +57,7 @@ export function writeCandidate({ repo, target, outputs, archives, evidence }) {
   const records = ["payloads.json", "api.json"].map(file => capture(join(evidence, file), file));
   records.push(capture(join(evidence, "missing-iconography/install.log"), "missing-iconography.log"));
   for (const { id, consumer, framework } of outputs) {
-    for (const file of [...(framework === "react" ? ["ssr.html"] : []), "install.log", "package-lock.json", "browser-" + framework + ".json", "browser-" + framework + ".png"]) {
+    for (const file of [...(framework === "react" ? ["ssr.html"] : []), "install.log", "peer-types.json", "package-lock.json", "browser-" + framework + ".json", "browser-" + framework + ".png"]) {
       records.push(capture(join(consumer, file), id + "-" + file));
     }
   }

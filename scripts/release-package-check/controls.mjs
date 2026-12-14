@@ -29,6 +29,13 @@ export async function exerciseControls(page, expect) {
     for (; active; active = active.parentNode || active.host) if (active === node) return true;
     return false;
   })).toBe(true);
+  const inside = page.getByRole("button", { name: "Inside", exact: true });
+  await inside.focus();
+  const close = page.getByRole("button", { name: "Close dialog", exact: true });
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(inside).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
