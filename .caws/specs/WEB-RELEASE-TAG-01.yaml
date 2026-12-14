@@ -1,9 +1,11 @@
 id: WEB-RELEASE-TAG-01
 title: 'Explicit web release tags and immutable candidate verification'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified local archive and tag tooling with 35 Node22 checks and passing required generation gates while public release stays disabled and integrated cohort qualification remains assigned to the coordinator.'
 created_at: '2026-12-14T15:04:36.395Z'
-updated_at: '2026-12-14T15:14:15.031Z'
+updated_at: '2026-12-14T18:07:40.688Z'
 created_by_session: '01a27513-375a-7912-b1f5-05cf06315fee'
 blast_radius:
   modules:
