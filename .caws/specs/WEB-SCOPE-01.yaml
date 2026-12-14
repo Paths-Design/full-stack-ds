@@ -72,3 +72,10 @@ evidence:
     recorded_at: "2026-12-14T17:27:45.491Z"
     artifact_path: "/private/tmp/fsds-web-01a272ac/scope/angular-rail.log"
     commit_sha: "51e666e27"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Angular actual-emitter barrel/factory tests5/5 and strict ngc exit0, required Angular rail exit0. Vue declaration tests6/6; repacked archive offline installed in scratch /private/tmp/fsds-vue-minimum-F2XSqu with Vue3.5.0 retained. Root checkPeerTypes exit0 in Bundler and NodeNext, each only intended separator number-to-string TS2322. Archive SRI sha512-vFsJ0NJ3uQAVwblU6QZ2aX7AUDOmjVN7NYILn4TEmMiVEz8oZDEcrDMl8ZZRLi8diMfmRul7LuwxuHbTOXhcGQ==. Raw /private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json."
+    recorded_at: "2026-12-14T17:27:49.645Z"
+    exit_code: 0
+    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json"
+    commit_sha: "51e666e27"
