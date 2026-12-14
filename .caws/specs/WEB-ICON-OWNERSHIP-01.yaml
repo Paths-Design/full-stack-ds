@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: web-icons-owned
 created_at: '2026-12-14T15:04:01.603Z'
-updated_at: '2026-12-14T15:05:57.323Z'
+updated_at: '2026-12-14T16:37:20.930Z'
 created_by_session: '01a27512-e7de-77b0-b20d-e14c18681a44'
 blast_radius:
   modules:
@@ -24,6 +24,13 @@ scope:
     - 'examples/game-pause-menu'
     - 'examples/token-theming/spotify.tsx'
     - 'scripts/attribution-guard.test.mjs'
+    - THIRD_PARTY_NOTICES
+    - packages/ds-react/THIRD_PARTY_NOTICES
+    - packages/ds-vue/THIRD_PARTY_NOTICES
+    - packages/ds-svelte/THIRD_PARTY_NOTICES
+    - packages/ds-angular/THIRD_PARTY_NOTICES
+    - packages/ds-lit/THIRD_PARTY_NOTICES
+    - packages/ds-react-native/THIRD_PARTY_NOTICES
   out: []
 invariants:
   - 'Only admitted repository-owned glyph geometry enters generated catalogs; provenance metadata cannot self-admit unknown geometry'
