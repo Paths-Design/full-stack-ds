@@ -5,8 +5,8 @@ export function runtimeFixture(format) {
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const load = ${format === "esm" ? "specifier => import(specifier)" : "async specifier => require(specifier)"};
-const react = await load('@full-stack-ds/react');
-const primitives = await load('@full-stack-ds/react/primitives');
+const react = await load('@fsds/react');
+const primitives = await load('@fsds/react/primitives');
 for (const name of ['Stack', 'FsdsMessagesProvider', 'useFsdsMessages', 'PortalTargetProvider']) {
   assert.equal(react[name], primitives[name], name + ' must preserve identity between public entries');
 }
@@ -20,17 +20,17 @@ function Consumer() {
 assert.equal(renderToStaticMarkup(React.createElement(primitives.FsdsMessagesProvider, {
   messages: { ReleaseProbe: { label: 'Prêt à publier' } },
 }, React.createElement(Consumer))), '<span>Prêt à publier</span>');
-const vue = await load('@full-stack-ds/vue');
+const vue = await load('@fsds/vue');
 assert.equal(typeof vue.Button.setup, 'function');
-const lit = await load('@full-stack-ds/lit');
-const litPrimitives = await load('@full-stack-ds/lit/primitives');
+const lit = await load('@fsds/lit');
+const litPrimitives = await load('@fsds/lit/primitives');
 assert.equal(lit.StackElement, litPrimitives.StackElement);
 assert.equal(customElements.get('fsds-stack'), lit.StackElement);
 assert.equal(customElements.get('fsds-button'), lit.ButtonElement);
-const { resolveIcon } = await import('@full-stack-ds/iconography');
-assert.equal(resolveIcon('alarm', 24).name, 'alarm');
+const { resolveIcon } = await import('@fsds/iconography');
+assert.equal(resolveIcon('check', 24).name, 'check');
 assert.equal(resolveIcon('missing-icon', 24), undefined);
-const { default: tokens } = await import('@full-stack-ds/tokens/generated/resolved.tokens.json', { with: { type: 'json' } });
+const { default: tokens } = await import('@fsds/tokens/generated/resolved.tokens.json', { with: { type: 'json' } });
 assert.equal(tokens.core.color.datavis.viridis['1'].$value, '#440154');
 console.log('${format}: public entry identities, translated context, registrations, icon lookup and JSON verified');
 `;
@@ -47,7 +47,7 @@ const modules = {};
 for (const format of formats) {
   modules[format] = {};
   for (const name of ['react', 'react/primitives', 'vue', 'lit', 'lit/primitives']) {
-    modules[format][name] = await load(format, '@full-stack-ds/' + name);
+    modules[format][name] = await load(format, '@fsds/' + name);
   }
 }
 for (const name of Object.keys(modules.esm)) {
