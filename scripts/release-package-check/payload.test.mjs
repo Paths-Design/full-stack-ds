@@ -7,7 +7,7 @@ const licenseText = "MIT License\nCopyright (c) 2026 DesignPaths, LLC\nFixture p
 const noticeText = "Lucide ISC attribution and permission.\nFeather MIT attribution and permission.\n";
 function fixture() {
   const manifest = {
-    name: "@full-stack-ds/vue", version: "0.1.0", type: "module",
+    name: "@fsds/vue", version: "0.1.0", type: "module",
     license: "MIT", author: "DesignPaths, LLC", description: "Vue component library",
     engines: { node: ">=22.19.0" },
     publishConfig: { access: "public" },
@@ -21,7 +21,7 @@ function fixture() {
       "./assets/*": "./dist/assets/*",
     },
     main: "./dist/index.cjs", module: "./dist/index.js", types: "./dist/index.d.ts",
-    dependencies: { "@full-stack-ds/iconography": "1.0.0" },
+    dependencies: { "@fsds/iconography": "1.0.0" },
   };
   const files = new Map([
     ["LICENSE", licenseText], ["THIRD_PARTY_NOTICES", noticeText], ["README.md", "# Vue\nConsumer instructions.\n"],
@@ -32,7 +32,8 @@ function fixture() {
   ]);
   return { manifest, files, expected: {
     name: manifest.name, version: "0.1.0", directory: "packages/ds-vue", licenseText, noticeText,
-    dependencies: { "@full-stack-ds/iconography": "1.0.0" },
+    dependencies: { "@fsds/iconography": "1.0.0" },
+    inventory: [...files.keys(), "package.json"],
     requiredExports: [".", "./styles.css", "./assets/*"],
     requiredFiles: ["dist/assets/first.svg", "dist/assets/nested/second.svg"],
     wildcardWitnesses: { "./assets/*": ["first.svg", "nested/second.svg"] },
@@ -58,7 +59,13 @@ test("source-derived version policy preserves mixed package versions", () => {
   assert.equal(check(payload).version, "1.0.0");
 });
 const mutations = [
-  ["unknown package", "PACKAGE_NAME", p => { p.manifest.name = "@full-stack-ds/unowned"; }],
+  ["stale module", "PAYLOAD_INVENTORY", p => p.files.set("dist/legacy-glyph.js", "export const glyph = 'stale'")],
+  ["unlisted wildcard", "PAYLOAD_INVENTORY", p => p.files.set("dist/assets/surprise.svg", "<svg/>")],
+  ["private extra dependency", "DEPENDENCY_SET", p => { p.manifest.dependencies["@fsds/contracts"] = "1.0.0"; }],
+  ["extra optional dependency", "DEPENDENCY_SET", p => { p.manifest.optionalDependencies = { external: "1.0.0" }; }],
+  ["extra peer", "DEPENDENCY_SET", p => { p.manifest.peerDependencies = { external: "1.0.0" }; }],
+  ["extra export", "EXPORT_SET", p => { p.manifest.exports["./internal"] = "./dist/index.js"; }],
+  ["unknown package", "PACKAGE_NAME", p => { p.manifest.name = "@fsds/unowned"; }],
   ["private package", "PACKAGE_PRIVATE", p => { p.manifest.private = true; }],
   ["wrong SPDX", "PACKAGE_LICENSE", p => { p.manifest.license = "UNLICENSED"; }],
   ["missing Node baseline", "PACKAGE_NODE", p => { delete p.manifest.engines; }],
@@ -85,9 +92,9 @@ const mutations = [
   ["compiled test leak", "PAYLOAD_LEAK", p => { p.files.set("dist/primitives/messages.test.js", "test();"); }],
   ["RN mock leak", "PAYLOAD_LEAK", p => { p.files.set("src/test-react-native-svg.tsx", "export {};"); }],
   ["token composition scratch", "PAYLOAD_LEAK", p => { p.files.set("generated/composed.tokens.json", "{}"); }],
-  ["workspace dependency", "LOCAL_DEPENDENCY", p => { p.manifest.dependencies["@full-stack-ds/iconography"] = "workspace:*"; }],
+  ["workspace dependency", "LOCAL_DEPENDENCY", p => { p.manifest.dependencies["@fsds/iconography"] = "workspace:*"; }],
   ["local optional dependency", "LOCAL_DEPENDENCY", p => { p.manifest.optionalDependencies = { external: "file:../external" }; }],
-  ["incorrect rewritten workspace version", "DEPENDENCY_VERSION", p => { p.manifest.dependencies["@full-stack-ds/iconography"] = "0.1.0"; }],
+  ["incorrect rewritten workspace version", "DEPENDENCY_VERSION", p => { p.manifest.dependencies["@fsds/iconography"] = "0.1.0"; }],
   ["unsafe archive traversal", "PAYLOAD_PATH", p => { p.files.set("../escape.js", ""); }],
   ["unsafe export traversal", "EXPORT_PATH", p => { p.manifest.exports["."] = "./dist/../index.js"; }],
   ["unsupported wildcard target", "EXPORT_PATTERN", p => { p.manifest.exports["./assets/*"] = "./dist/*/*"; }],
