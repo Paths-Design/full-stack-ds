@@ -57,3 +57,8 @@ evidence:
     evidence_ref: "Node 22.19.0 node --test scripts/web-release/*.test.mjs exited 0 with 35 passing cases on candidate 355e71b03. Archive identity, digest, dependency, path and bound-evidence hostile cases passed. Raw log /private/tmp/fsds-tag-release/node22-final-tests.log. Candidate files equal merge cd501e37f by git diff --exit-code exit 0."
     recorded_at: "2026-12-14T18:05:23.004Z"
     commit_sha: "355e71b03df621001539df60df038a96a1765168"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Node 22.19.0 node --test scripts/web-release/*.test.mjs exited 0 with 35 passing cases. Controlled CLI and registry adapters verified exact archive publication to holding tag, dependency integrity rejection, ambiguous upload reconciliation, delayed visibility, unchanged retry and newer-channel GitHub repair. Raw log /private/tmp/fsds-tag-release/node22-final-tests.log and controlled receipt /private/tmp/fsds-tag-release/cli-observation.json. No live publication exercised."
+    recorded_at: "2026-12-14T18:05:29.047Z"
+    commit_sha: "355e71b03df621001539df60df038a96a1765168"
