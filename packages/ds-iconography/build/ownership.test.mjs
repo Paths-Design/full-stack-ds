@@ -75,7 +75,7 @@ test("the emitted runtime contains exactly admitted variants and preserves missi
       });
     }
   }
-  for (const name of ["alarm", "arrow-up-down", "at-sign", "baseline", "calculator", "circle-dot", "missing-icon"]) {
+  for (const name of ["alarm", "arrow-up-down", "at-sign", "baseline", "calculator", "circle-dot", "missing-icon", "__proto__", "constructor", "toString"]) {
     assert.equal(resolveIcon(name, 24), undefined, name);
     assert.equal(Object.hasOwn(icons, name), false, name);
   }

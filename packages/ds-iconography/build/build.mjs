@@ -238,8 +238,8 @@ function writeIndexModule(contracts) {
   moduleLines.push(
     ...[
       "export function resolveIcon(name, sizePx) {",
+      "  if (!Object.hasOwn(icons, name)) return undefined;",
       "  const glyph = icons[name];",
-      "  if (!glyph) return undefined;",
       "  const authored = Object.keys(glyph.sizes)",
       "    .map(Number)",
       "    .sort((a, b) => a - b);",

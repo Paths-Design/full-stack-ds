@@ -7,7 +7,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "__corpus__",
       "target": "iconography",
-      "observation_ref": "sha256:23f611d9ef05faca478123002be6e63943875f5dfb03e12c3ce46086481964c7",
+      "observation_ref": "sha256:bd7dbbda63d86c99952abe41842c2dad05b7977ec2c39261f75664891178676b",
       "observation_members": [
         {
           "role": "contract",
@@ -127,7 +127,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -168,7 +168,7 @@
         "sha256:2735172ba0bf1714f40fbad1ea93c49526c760874b9e2dec2f928e39d1833ede",
         "sha256:827c9ab289e98b6a1aec4074ebb2dd65a5c6138958a488558061dfca9c4807b4",
         "sha256:8f07e2911080b6d7c6ff2a197a1fbc193f4d5be654bd2cbc1c386dc94dafe3a9",
-        "sha256:5397cd5823ebdbcdf1a4c9e9c9a602d6f1ad525d814672a140b029c683a4b941"
+        "sha256:7b50edd609bc04f5a5eeee781cc52cd74aa5ebff77b81f2c8b0d3412daeeda56"
       ],
       "attachments": [
         {
@@ -208,8 +208,8 @@
         },
         {
           "relPath": "packages/ds-iconography/index.mjs",
-          "ref": "sha256:5397cd5823ebdbcdf1a4c9e9c9a602d6f1ad525d814672a140b029c683a4b941",
-          "bytes": 23286
+          "ref": "sha256:7b50edd609bc04f5a5eeee781cc52cd74aa5ebff77b81f2c8b0d3412daeeda56",
+          "bytes": 23307
         }
       ],
       "admission_state": "emitted"
@@ -218,7 +218,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "arrow-down",
       "target": "iconography",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
       "observation_members": [
         {
           "role": "contract",
@@ -228,7 +228,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -325,7 +325,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "arrow-left",
       "target": "iconography",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
       "observation_members": [
         {
           "role": "contract",
@@ -335,7 +335,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -432,7 +432,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "arrow-right",
       "target": "iconography",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "observation_members": [
         {
           "role": "contract",
@@ -442,7 +442,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -539,7 +539,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "arrow-up",
       "target": "iconography",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
       "observation_members": [
         {
           "role": "contract",
@@ -549,7 +549,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -646,7 +646,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "check",
       "target": "iconography",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
       "observation_members": [
         {
           "role": "contract",
@@ -656,7 +656,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -753,7 +753,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "chevron-down",
       "target": "iconography",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
       "observation_members": [
         {
           "role": "contract",
@@ -763,7 +763,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -860,7 +860,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "chevron-right",
       "target": "iconography",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
       "observation_members": [
         {
           "role": "contract",
@@ -870,7 +870,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -967,7 +967,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "circle",
       "target": "iconography",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
       "observation_members": [
         {
           "role": "contract",
@@ -977,7 +977,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1074,7 +1074,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "external-link",
       "target": "iconography",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
       "observation_members": [
         {
           "role": "contract",
@@ -1084,7 +1084,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1181,7 +1181,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "home",
       "target": "iconography",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
       "observation_members": [
         {
           "role": "contract",
@@ -1191,7 +1191,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1288,7 +1288,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "info",
       "target": "iconography",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
       "observation_members": [
         {
           "role": "contract",
@@ -1298,7 +1298,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1395,7 +1395,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "maximize",
       "target": "iconography",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
       "observation_members": [
         {
           "role": "contract",
@@ -1405,7 +1405,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1502,7 +1502,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "menu",
       "target": "iconography",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "observation_members": [
         {
           "role": "contract",
@@ -1512,7 +1512,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1609,7 +1609,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "minimize",
       "target": "iconography",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "observation_members": [
         {
           "role": "contract",
@@ -1619,7 +1619,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1716,7 +1716,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "more-horizontal",
       "target": "iconography",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
       "observation_members": [
         {
           "role": "contract",
@@ -1726,7 +1726,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1823,7 +1823,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "more-vertical",
       "target": "iconography",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
       "observation_members": [
         {
           "role": "contract",
@@ -1833,7 +1833,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -1930,7 +1930,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "panel-left",
       "target": "iconography",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
       "observation_members": [
         {
           "role": "contract",
@@ -1940,7 +1940,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -2037,7 +2037,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "panel-right",
       "target": "iconography",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
       "observation_members": [
         {
           "role": "contract",
@@ -2047,7 +2047,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -2144,7 +2144,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "placeholder",
       "target": "iconography",
-      "observation_ref": "sha256:7684cba015838bd82c761d285a52eb0e596304cf65c20f12bd0a6d69ad532ef6",
+      "observation_ref": "sha256:beb71b6ceaf216198e9638183b5d5c3653218453690e01447876bcaabbbac466",
       "observation_members": [
         {
           "role": "contract",
@@ -2154,7 +2154,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -2239,7 +2239,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "search",
       "target": "iconography",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
       "observation_members": [
         {
           "role": "contract",
@@ -2249,7 +2249,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -2346,7 +2346,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "triangle-alert",
       "target": "iconography",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "observation_members": [
         {
           "role": "contract",
@@ -2356,7 +2356,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -2453,7 +2453,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "user",
       "target": "iconography",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "observation_members": [
         {
           "role": "contract",
@@ -2463,7 +2463,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -2560,7 +2560,7 @@
       "schema_version": "emission_evidence_row.v1",
       "unit_id": "x",
       "target": "iconography",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
       "observation_members": [
         {
           "role": "contract",
@@ -2570,7 +2570,7 @@
         {
           "role": "generator",
           "relPath": "packages/ds-iconography/build/build.mjs",
-          "hash": "sha256:c94123530f79cda1450bf2e3cefb704ee6638cb3b7bea3afd35042ddd902864e"
+          "hash": "sha256:7abdcf5c9e6387cf94acdaf356d5c9bc67d470b91339378c1dfb9f60a44439e9"
         },
         {
           "role": "generator",
@@ -2667,1275 +2667,1275 @@
   "joins": [
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:026327048b7df1c83c353a2fb120b3025519f4e5abba29e2f168a8994464e06f",
       "rel_path": "packages/ds-iconography/generated/react-native/UserIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:26e68c5e2a1c71b6ceca1d162e8a1e675480c9e8cb1a9b2e61891f1bac5e6bdb",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-user-16.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:361b111183cfb2b72e05ef0cd12529732d60b5fe5272e4de1398ea1d8a67ff90",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_user_16dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:46c269fa2b9c164646d03d5f309da70ff186395d444c204acba2032e192603c1",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_user_24dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:489ce57b327c2e2ca347dc79f48863dfe11ced79cb7bda878eb26171c9535f4c",
       "rel_path": "packages/ds-iconography/generated/kotlin/UserIcon.kt"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:dbcbbd5ba079a026249956ea7140703a71710825643595a2c26fd660686d3c91",
       "rel_path": "packages/ds-iconography/generated/react/UserIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:dfe8ad36c6fb748196a6067bcbcdc9826f57bd579790f167a63d21a85c08d371",
       "rel_path": "packages/ds-iconography/generated/swift/UserIcon.swift"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:e466d7e8d303a067e4589d52fd85714a4006e664c92e9e26b2baf1bb0016e777",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-user-24.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:04f760c6d8bedabd60fb78cf54f5a5817333d25c508750315a089fbb843556b0",
+      "observation_ref": "sha256:050d67d1cd4b25e39c8243773359183369ce2b06e53525e5adfd968532fef026",
       "attachment_ref": "sha256:f1653c051e3dc92e32ec715c71b7418f23893cdfb757aad6654227d07a3d80ba",
       "rel_path": "packages/ds-iconography/generated/svelte/UserIcon.svelte"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:055ba9c98a08ecaa4d177cb3c138008dad2d86e3b2062deea5ee50c9645ba54f",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_down_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:2ec65a9c4c07ed502188b4fcb2e764cd8efc44857c32e6be0b797e5a6c38cd63",
-      "rel_path": "packages/ds-iconography/generated/svelte/ArrowDownIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:31c04a8d66e2b27471dc66e73173edf3edbd97b849601a1f4d995974c7b9923e",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-down-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:38b28f412bf3d16f676e0543e88cab2921094974fbd05d188a7ae2f5dfa7ef95",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_down_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:47c61c08671051547a20e6f19b8b7934d39ad6d7aa77f84188c8eee789354bbc",
-      "rel_path": "packages/ds-iconography/generated/kotlin/ArrowDownIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:570dc9c3433dc98118d72fb158520520c5619c595aed676a89d004201b18a5af",
-      "rel_path": "packages/ds-iconography/generated/react/ArrowDownIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:8f0fd587633b7833f53f43a4872aac7ce771c76fdfd3a6b42ac748eeacd7c035",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-down-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:96f9c79a7397f59e6a21e26da46a512b2de5d221d73807fc22266bdaf0e6d715",
-      "rel_path": "packages/ds-iconography/generated/react-native/ArrowDownIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:0c54db81ec3abb016810336f697468bc13361b2431bcbfd32d9af52585b4db34",
-      "attachment_ref": "sha256:fd113c4361aae2779ac53397ccb7e0ec10b2973ef7766f5c2bf5e14af4016949",
-      "rel_path": "packages/ds-iconography/generated/swift/ArrowDownIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:23f611d9ef05faca478123002be6e63943875f5dfb03e12c3ce46086481964c7",
-      "attachment_ref": "sha256:2735172ba0bf1714f40fbad1ea93c49526c760874b9e2dec2f928e39d1833ede",
-      "rel_path": "packages/ds-iconography/generated/svelte/index.ts"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:23f611d9ef05faca478123002be6e63943875f5dfb03e12c3ce46086481964c7",
-      "attachment_ref": "sha256:5397cd5823ebdbcdf1a4c9e9c9a602d6f1ad525d814672a140b029c683a4b941",
-      "rel_path": "packages/ds-iconography/index.mjs"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:23f611d9ef05faca478123002be6e63943875f5dfb03e12c3ce46086481964c7",
-      "attachment_ref": "sha256:827c9ab289e98b6a1aec4074ebb2dd65a5c6138958a488558061dfca9c4807b4",
-      "rel_path": "packages/ds-iconography/generated/web/sprite.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:23f611d9ef05faca478123002be6e63943875f5dfb03e12c3ce46086481964c7",
-      "attachment_ref": "sha256:8f07e2911080b6d7c6ff2a197a1fbc193f4d5be654bd2cbc1c386dc94dafe3a9",
-      "rel_path": "packages/ds-iconography/index.d.ts"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:23f611d9ef05faca478123002be6e63943875f5dfb03e12c3ce46086481964c7",
-      "attachment_ref": "sha256:95d44962c13176ae537da563f306874811efd9e0ffbbf4619a9ca99b0319bce1",
-      "rel_path": "packages/ds-iconography/generated/react-native/index.ts"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:23f611d9ef05faca478123002be6e63943875f5dfb03e12c3ce46086481964c7",
-      "attachment_ref": "sha256:d773608102b6497416fb920f9932c7c63ac9bdef97bd7313b2115e646fa9fb00",
-      "rel_path": "packages/ds-iconography/generated/catalog.json"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:23f611d9ef05faca478123002be6e63943875f5dfb03e12c3ce46086481964c7",
-      "attachment_ref": "sha256:d9c95d2549f76db6a0644444cd0c4d3055e8e153bde90165e4fa304d3bae38b1",
-      "rel_path": "packages/ds-iconography/generated/android/residuals.json"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:1713b7e372ab42509c6a81c3e744b45fbe7e0a52fa460494c7fb1b74ae6eaf40",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-chevron-right-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:2a89c8d36af9775ed1a2e1fc862940ce3499c881e9c5c1ae06e6d7f85ac090c1",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_chevron_right_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:30709150669e453f427115a663eb67327ca0ff6077711e1e175fae4062987ec2",
-      "rel_path": "packages/ds-iconography/generated/react/ChevronRightIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:739b8cc9eb19099dff8304dade7d4fd57bc822fabf7d621d20bc72a34a8ff53d",
-      "rel_path": "packages/ds-iconography/generated/svelte/ChevronRightIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:93ced437c196f8fe604b1aa483568ab928b8c367233d4e89e5f0ac436158c0f1",
-      "rel_path": "packages/ds-iconography/generated/kotlin/ChevronRightIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:b071297363c51d882ef5d58d7570dcdc2e62c6d6c2abb7b9c3539101b22330b5",
-      "rel_path": "packages/ds-iconography/generated/swift/ChevronRightIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:c6dca3353ee55a8bcdb5a2d44358471fe2b933d2b758fbcfcfc265b85a1f9e8b",
-      "rel_path": "packages/ds-iconography/generated/react-native/ChevronRightIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:ef3988fb9aaf9c7e081fd0268ae63df0dfaf7e6ea56d472a61b4858c471e06e0",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-chevron-right-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:2f6aa613655fcd178ec0498bd239e1f20d51665df065de3db52f3e89264bb530",
-      "attachment_ref": "sha256:f7549cb93cfb6895c88ec3cc20ced2639d785f35f4e242acde43fc374888e412",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_chevron_right_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:108fe8f2e2a1da96805dd79bb8aa6f04650f611ef71290a964814928ded8305d",
-      "rel_path": "packages/ds-iconography/generated/kotlin/ExternalLinkIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:28fc83ed6b103d1adadfe4b924f710191872389a93899ea33036c5edf0a32f23",
-      "rel_path": "packages/ds-iconography/generated/react/ExternalLinkIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:33961d12d68f1aaaea5ad0a98a5732f02c7e9743aad74b9406e26cdf6ba8dae6",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_external_link_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:3e535bb8aa13793d3c8315568702a7fdf8868c8eba731c4d1b419a50b569c00b",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_external_link_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:634fafc71c6c5533f58f255ed8a5a86ac58758c62baaf9410fc6ac1300b16dc0",
-      "rel_path": "packages/ds-iconography/generated/svelte/ExternalLinkIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:962b992ee51d9b536657b96807a2799fd4695268f801014901b9e70aaccaafce",
-      "rel_path": "packages/ds-iconography/generated/react-native/ExternalLinkIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:9ed733acec2f5bfc58d36aa601f2f96b9c0add7561d99e9b9bf2a014915b41c7",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-external-link-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:b2aecbc721209e26c58879dadd285e4d160f38655237f73fc3c69f294f8e6dc9",
-      "rel_path": "packages/ds-iconography/generated/swift/ExternalLinkIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:324a07c1d930f95629def96cf7dc7ebbbcc7f152fad321174023029c3642391f",
-      "attachment_ref": "sha256:fb6b9d6571ebf7f0996b4e180f592478481a01673cb85530012065ae5c90c3fd",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-external-link-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:1438c8a475029ea6d5e356a75149630ab14def58b0f245524bd2347874161dcd",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-more-vertical-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:54a8e49451c12df3b29020b9706efe49f6fa2690209cf839a50e8f880a2b8451",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_more_vertical_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:7e5275733fcf598837e057b3eed42b400326ac741f034fc23d146e0939a84fef",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_more_vertical_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:86de8aa144b0ecd85fea3b97274e8bbce884be84d42928f197a64c19b3fe3c01",
-      "rel_path": "packages/ds-iconography/generated/react/MoreVerticalIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:ccb6d3be7001d6f44fcce4f1917a3d7073929bd65ae82fc0d88670da53ae56b4",
-      "rel_path": "packages/ds-iconography/generated/react-native/MoreVerticalIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:dd9dff7c2f62c335306ac1908ac557a87eb77ac98493a690263abc1feffe7b69",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-more-vertical-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:de5b06c2cff9aca57b6b7b810f01b2bf5dc035452aa8233cf220c9b751c3869b",
-      "rel_path": "packages/ds-iconography/generated/swift/MoreVerticalIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:f16f1b7b92a12843945228c8afb78dda6794418c21d9d0c902ba23b178dba8e9",
-      "rel_path": "packages/ds-iconography/generated/svelte/MoreVerticalIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:39685530c5f104b5d8a58341c26bcef2b9c8168935179d252842b50eef0adbec",
-      "attachment_ref": "sha256:f5f654b2a8fef343bc15cf8d173d6f1ba6d036345e7a8bfefe61238c48be6e7e",
-      "rel_path": "packages/ds-iconography/generated/kotlin/MoreVerticalIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:3f232a112d6b8b391830edd8bb521d31a5f3a6ab3a36b4f70c8c21d8068d4a4d",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_panel_right_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:4e025774dc685977f09c78744a745693033f0253eabea8acdb714d104fc17a75",
-      "rel_path": "packages/ds-iconography/generated/kotlin/PanelRightIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:52f537948fa4bca96ad68281e820e10d97e9746cd4f0b883c6a9f593905c3375",
-      "rel_path": "packages/ds-iconography/generated/react/PanelRightIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:803e3595ab3aadd97abd44adbc9f6b6a11696ced2930ff2948d1e8a3cd3ce1c9",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_panel_right_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:bee0055ab4f6791e8351a1e6b5e6b5c7f11c7f22b0e58911fb5a4612883a33ef",
-      "rel_path": "packages/ds-iconography/generated/react-native/PanelRightIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:d24f6e73037f152a95df8d7e2f7eb24c37500e94ccb29696cae78ade3487afc7",
-      "rel_path": "packages/ds-iconography/generated/swift/PanelRightIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:d922427d6616501316849b02e9d490b557517e351458b177946ea97a1bb9f391",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-panel-right-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:e1eb0c46c257d1f355d87133c077356cb8c5473f6162854939986ae070c5a3df",
-      "rel_path": "packages/ds-iconography/generated/svelte/PanelRightIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:3f43471848198d586d440b72eb718714d0a9fbac180a257333678b0fbc0a7520",
-      "attachment_ref": "sha256:ff1a3eaef4874c891c6fc3510caa6c10f2894dfb5f21d715ae6e8b483bcbb34f",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-panel-right-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:3749b5640844a6e06b1f0b3391a977f31166ee5cfe62a647383182ab953454a2",
-      "rel_path": "packages/ds-iconography/generated/svelte/MaximizeIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:43821afc02503bdfecfc1389d2a558a829c585c321a296b550c3609d7a2a7e94",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_maximize_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:5b046ad9e5bb6669c8186825e7a3b96bb302165365d06f1304f5df5b43ac6de0",
-      "rel_path": "packages/ds-iconography/generated/react/MaximizeIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:76bb1f36f28115b1e900678df065e4f88a50b4e118e6d6bf8d13487fb0d503ef",
-      "rel_path": "packages/ds-iconography/generated/swift/MaximizeIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:88527ad1f3a8f1e068ae9a5f0d8ee08618fdd1cf963b4f51e2f2d5c1189b124f",
-      "rel_path": "packages/ds-iconography/generated/kotlin/MaximizeIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:a8319d043b95d24a7162949a843084659cbb636541b3c9900f0636b4d8215843",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-maximize-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:d603824d688e3eac2a714e5e166540cb3b0baabdd863aa9502bb8538330142da",
-      "rel_path": "packages/ds-iconography/generated/react-native/MaximizeIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:ded184145edfe849be8580daf4560233c585a631e2842d291e28a693c5bd1606",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-maximize-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:57f498a1394a9227a0afd47cb743db2f2b00b518a1afddac96adcef071bce6e6",
-      "attachment_ref": "sha256:fd505e62c5be31345e4f9813813021be103c3cd5e3e976278dcf0c103d965119",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_maximize_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:0b1ced665f3a3fe9a1b65cc637c253de35108e6439357c8b77c215bbca35363c",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-info-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:2920029f80ff9c65b8d39bd6361a8a33119044482d2efa90095576b04bd89faa",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-info-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:2e81e32d6607ae413cde9ecee3e4ed4b42cc7b2fe7cb7254f31f9fb6d72ef2df",
-      "rel_path": "packages/ds-iconography/generated/swift/InfoIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:5efd4e366c1b2ac1eb5e9fbad12fc4e176322e085840f3feb9161d28b8c039a7",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_info_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:88ee889528db2f4a9f014147b66ab3e9b40cea6ae4efa066cba3a19edd8bf726",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_info_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:93248cdb2cea527c1a9fb51384c01e90e3f8681f4f54a0ad1786f9c0fdbdd4dc",
-      "rel_path": "packages/ds-iconography/generated/react/InfoIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:a8d733fd9886201069b4c17e8d4cd8a89026dbe233d0e5fa149059d8a8ba6582",
-      "rel_path": "packages/ds-iconography/generated/react-native/InfoIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:f4bb42c0a9df68bdee4ff2da3924d9a90ddc61863bc0b653475f46bba4591a1d",
-      "rel_path": "packages/ds-iconography/generated/svelte/InfoIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:6ebdf9fdab369b749252d1359c10c80ed920f187f37b9799dd8d91b9d084e668",
-      "attachment_ref": "sha256:f50576b0935992cdd4c12dfeeaacdb5c007cd13ca7b29794048334c4bc7afb03",
-      "rel_path": "packages/ds-iconography/generated/kotlin/InfoIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7684cba015838bd82c761d285a52eb0e596304cf65c20f12bd0a6d69ad532ef6",
-      "attachment_ref": "sha256:2d92525c83a287feda767397f865a4e94ef25ebc4daf77813cfa4ff5138927ca",
-      "rel_path": "packages/ds-iconography/generated/swift/PlaceholderIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7684cba015838bd82c761d285a52eb0e596304cf65c20f12bd0a6d69ad532ef6",
-      "attachment_ref": "sha256:477fde2fd5afc319597215b51a3fac37acc8f8cdc9aef976b110fed5c979ea7e",
-      "rel_path": "packages/ds-iconography/generated/react-native/PlaceholderIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7684cba015838bd82c761d285a52eb0e596304cf65c20f12bd0a6d69ad532ef6",
-      "attachment_ref": "sha256:89acd4bf0ab6e2992b4381c26d16f1f8207b90437b1924f606e7c459031305fb",
-      "rel_path": "packages/ds-iconography/generated/react/PlaceholderIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7684cba015838bd82c761d285a52eb0e596304cf65c20f12bd0a6d69ad532ef6",
-      "attachment_ref": "sha256:8a5f386fc03226824b3bfb7f9e628d028befeeb773233a774d8bfe17ff13fe01",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_placeholder_17dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7684cba015838bd82c761d285a52eb0e596304cf65c20f12bd0a6d69ad532ef6",
-      "attachment_ref": "sha256:a0e76f2158d6e7f3cdc1bf160fb5fd7fce5386acccf60d08d46fcc80d8877c60",
-      "rel_path": "packages/ds-iconography/generated/svelte/PlaceholderIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7684cba015838bd82c761d285a52eb0e596304cf65c20f12bd0a6d69ad532ef6",
-      "attachment_ref": "sha256:bf526361e2c7bc192baaa084b0995eeca6350ee6c66255df5157a37728e64bdb",
-      "rel_path": "packages/ds-iconography/generated/kotlin/PlaceholderIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7684cba015838bd82c761d285a52eb0e596304cf65c20f12bd0a6d69ad532ef6",
-      "attachment_ref": "sha256:edcce1589f85f90b2017574fbc13406afb099352e455c93ceb84c5faa0600f9f",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-placeholder-17.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:2896885aff825a58fd2f550f38c46f85af57eee315b3b7df324392cc1291472c",
-      "rel_path": "packages/ds-iconography/generated/kotlin/ChevronDownIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:7d96e7ac8ae7d7d6d5835d95a72ad13e34920ba2adee8dff0325f97f5ee27cf2",
-      "rel_path": "packages/ds-iconography/generated/react-native/ChevronDownIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:8361dc87d622790e0e98092275945e454e8345ffd0c690c9d5e4dbe91916a4c7",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-chevron-down-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:88a788139b39b81ac44ea50a5b20d96da862e1cf2aac55c38c25195329eca48d",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_chevron_down_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:9b7df6e6a79856f0812f1b7dc9e6fbe214c6fcb2908284523bd36ff392e22f83",
-      "rel_path": "packages/ds-iconography/generated/swift/ChevronDownIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:b6d4cf90adf5d53d9e83d582415b8da86cabca366f1a42c7cd440e1a59cbf05a",
-      "rel_path": "packages/ds-iconography/generated/svelte/ChevronDownIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:b9df8a1a5682d91d02e7a2b266cdb37d95c0b0afd1a439b7f2b4f236dbac2086",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_chevron_down_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:c84f2e5240ae5817ff91365b5e31133b08b79b03fbff8eeb4b0bee5f55a7738b",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-chevron-down-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7c023b77710f053df096aac9543237d87a191e190eebb86bcd721d880e666adf",
-      "attachment_ref": "sha256:e48d730b2b40bd9f04df72d3ce1ed9bfe198590687ed04c2143c370e5e514d49",
-      "rel_path": "packages/ds-iconography/generated/react/ChevronDownIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:00dc86985ac286b2890fc2740773d8a945c0cedcd768f5b340f99d7c326039c3",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_circle_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:1bcc463ba136314c446fc9cce8ef28992bb86f4162a4ddd07a88e220eac88620",
-      "rel_path": "packages/ds-iconography/generated/swift/CircleIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:1be5cf33f6965c3e29c3d72218b4aa514fe6270db712cef25163ec336f3d4f61",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_circle_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:3fe465d455a4c062036b75e982e57e734e2816d9a02bae801820d1aae0edb25d",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-circle-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:930d7cb7e42a177c8e065b7a4a955b4a0c8f218f09bcad00915b36a2771c1bdc",
-      "rel_path": "packages/ds-iconography/generated/react/CircleIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:9e6cd03b2df97154552b559d3c426441a7ee12bcc7f5982e02f413b6d4306e38",
-      "rel_path": "packages/ds-iconography/generated/kotlin/CircleIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:a7a12e47c75f11bd678ef7f272f4279659488ef6914386530424ac4be0166b43",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-circle-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:b85533de18999434017b895f5765863bb8058382b28ca5f3ce10813fff4af088",
-      "rel_path": "packages/ds-iconography/generated/react-native/CircleIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:7dfac283d73982631ebbd06f7d56e801afeb8e7ca30dfafcfb27d1ba10cdb39a",
-      "attachment_ref": "sha256:cb381c63b80fb345213d1655b5b9292d5941d6591c6da702ba4c0c48b3d200f7",
-      "rel_path": "packages/ds-iconography/generated/svelte/CircleIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:13d69923e07d495be33f925a25d24c73244ec764227fe16e960993146a87f081",
-      "rel_path": "packages/ds-iconography/generated/react-native/PanelLeftIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:370655818dc32702422d5384274f8b59821a04569ba667675443fd4ca5e3a15e",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-panel-left-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:5a4349a262b89b65c94fe91b2248df64c8922e88753fdcd61d92566c1001c66c",
-      "rel_path": "packages/ds-iconography/generated/kotlin/PanelLeftIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:7c1e62ef5f100b92e9245a0054adab048939759e01926beb45578c0acd3a2f29",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_panel_left_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:8096f3adfddd580a89a30f219cd255e0be56535379d90ef7a636525099473b44",
-      "rel_path": "packages/ds-iconography/generated/swift/PanelLeftIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:8332f81794206fc9ca15233a9ec038e97c3ddf9da99eb7a7c1ee4a2b3dbfda5c",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_panel_left_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:9021741f16045efeea50bdd2c226dae55081ea40744273a9fe8c72283a6e873c",
-      "rel_path": "packages/ds-iconography/generated/svelte/PanelLeftIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:97e0d77671a4cfdcc3c6f1f16f1304b2ee7cbc6cadc81f2bb66a95db4bfb3b83",
-      "rel_path": "packages/ds-iconography/generated/react/PanelLeftIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:931d6989dd019fe8091d9644eb491bb0696bf09595f6181c095aa94d1e8b82e5",
-      "attachment_ref": "sha256:ba54a4450b9f0254eefc14a567e959f6bc04a755ccc87df76c5ad5c36ca19e66",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-panel-left-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:0345f1c47f419c6eb307a81bc0f9ba719c78c9d14c23027da24dfcc61718b019",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_left_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:1565717b7008b33b7d938ac85e75616ff04e90676b3eea061ada32bccabe279a",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-left-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:209a6a5fa87d219179064f3cc984eea74b8cfe89856d7a5d7a38940d6bc2b8c9",
-      "rel_path": "packages/ds-iconography/generated/react/ArrowLeftIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:4680e38f4b06dfa7e6fd891f38db9f998aed05315414158f329701917676bf0d",
-      "rel_path": "packages/ds-iconography/generated/kotlin/ArrowLeftIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:70088f7af62eb44ad2c8e0f0f7bf53d6d347c48d1caa05976d5758ffb525beb9",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_left_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:9bd0be2c603d98c89669441abaeae87b4fbbec3a25e34e60bd83cbaa218c99f4",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-left-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:ae33162590d60168a34b6b892abe087edfccafa0004e5b3d29684976433fc990",
-      "rel_path": "packages/ds-iconography/generated/svelte/ArrowLeftIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:ce8160217d497f4e964457d6114372583649b0684c8744fbcc3a90736488329c",
-      "rel_path": "packages/ds-iconography/generated/react-native/ArrowLeftIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:96c324e8c15ef21d8e563688d0048312068f03e5bfa156be5727c7f0590da511",
-      "attachment_ref": "sha256:ee811724226717066500c818799b02b07fceaee16a149a1600e7dc88ab46c858",
-      "rel_path": "packages/ds-iconography/generated/swift/ArrowLeftIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:37e1056ed31b49047ef1d10393aa03cea00096356612e684ebac4d190df405bf",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-search-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:4562f4471d65e8a0060d99455eb2a930afe655f2ec47688f60e3b599cfaf3e1e",
-      "rel_path": "packages/ds-iconography/generated/kotlin/SearchIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:46616c05e78a62109916e802635c48c9cf140206299a096ff529f748bf4963d0",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_search_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:6077c558799b2d1229c4a130900711174129fd9522b9f86823161269be31af9f",
-      "rel_path": "packages/ds-iconography/generated/react/SearchIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:654b7195e22214573d94d470341036f22e121300af32be6c21d9bba41f4a532d",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-search-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:91ded79f317cce535b268816f0be73064d0afd3ccaf241122615ab5bc716178f",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_search_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:b4b86133420e08b53d00e319239c57ca3674db9247dbd0963c3569b025650c71",
-      "rel_path": "packages/ds-iconography/generated/svelte/SearchIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:dd61efcaadd2b8c8f739edeb42eae3f32975ea8e5e10a2cd70a09fdba0c06eb7",
-      "rel_path": "packages/ds-iconography/generated/react-native/SearchIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:b8b53db375ca945f96108840627141b6a2ad7214ca2b9a8d8432f006ee93ddcb",
-      "attachment_ref": "sha256:e0fcfeba75acb3a4348e24971bbf0fa09d6270459c879b035125edaaff52d102",
-      "rel_path": "packages/ds-iconography/generated/swift/SearchIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:0dab351811e9c0ffd3916e4d2532504c06015a2524e290d7cd4ee892a2f62148",
-      "rel_path": "packages/ds-iconography/generated/svelte/ArrowUpIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:150b6f591d241498edf942f0bb5f60786af0ece5a178704e996650e9b205ded1",
-      "rel_path": "packages/ds-iconography/generated/react/ArrowUpIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:18b131afeeebe2534477ecc95283063cc33b1145265a98cc734cb89cd858409b",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-up-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:3e733085028a36d468418a3054e7c8d600c8acd6b897c2b7cf90ec45d666cb6c",
-      "rel_path": "packages/ds-iconography/generated/react-native/ArrowUpIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:7b15cb9ef8684d66f81a9b775b3c4ab86ccc31b54657b584a1cc1be43054a3f4",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_up_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:8c6e75dfac05cdc64293227c5988c71d164b36f49b6e13c5bc4c9abce705684a",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_up_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:bc770d2f64a8cba6e41cbce0b82f336934befa6a889a32fb6fe07ecda2fe7c8b",
-      "rel_path": "packages/ds-iconography/generated/swift/ArrowUpIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:c7e155921817a2338ccfc158e5e46478e1fa7fda06d0a6ce5881167e13fff83f",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-up-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:bbb4c609fcc79993adb559d51adfd1bd41a682622bc229e97f31bf4ed52c91de",
-      "attachment_ref": "sha256:fb4bdd311327e96f7e7c56c818570aeb0ddd5f1997a5835e6e2a44a742eff1fb",
-      "rel_path": "packages/ds-iconography/generated/kotlin/ArrowUpIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:0a94ed86c210f0a4235979042de4026de80c2e7ca3967e8fdceaafa413f6edde",
-      "rel_path": "packages/ds-iconography/generated/svelte/XIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:16f62be00c5af6c9efb452dba84969bcfd3d6d162a976ac02cc42a076a9efbcc",
-      "rel_path": "packages/ds-iconography/generated/kotlin/XIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:2e7e5d236931550b21bf136713c4551136e672bca8d417fff86251363ec05b8d",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-x-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:435a2b213d0309b82fa3931a473b046793c001888dfde55399467ce96a096266",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_x_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:6322593e17e50580f351e1cf486710073b35fce796218cbea2868902e64f52a2",
-      "rel_path": "packages/ds-iconography/generated/react-native/XIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:a1e1c80c592300474b5e81c4fa6f08e225b6bc34a21b769825d1983fb8a6f6b2",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-x-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:a500397e89cbec4ceb8c7650979ddff9c55e4cd52fd38e1b012da8030417472b",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_x_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:abdc23545e8353d64abdfa7b0d132e9bd1e99577245fb9d986e0b464c0bae55f",
-      "rel_path": "packages/ds-iconography/generated/swift/XIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c04d5b6064c643a37f91096b5bed0967f471a3173d2c7366a03597fe6f89e244",
-      "attachment_ref": "sha256:d0cfd5ba1185c3fa68535632b4d718c7b8a9274a5f3fbc131339c584853c9c50",
-      "rel_path": "packages/ds-iconography/generated/react/XIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:08b523e2a3dd9030e3053e0d011198856c96af5419908b6e2d4a5998dad616e1",
-      "rel_path": "packages/ds-iconography/generated/react-native/HomeIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:47169697ad5a35036eab1af7993b15f6f19bec14b6bb18baec8b519535480a5a",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-home-16.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:523de551eec22be4bb0e1e7b181448c1dfe9e4a46f89ba40ee852195266168b5",
-      "rel_path": "packages/ds-iconography/generated/svelte/HomeIcon.svelte"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:934fbd37b735cf686d9745542dfe40fad76f51d0718c757dc5253fba34435daf",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-home-24.svg"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:95f226a3d824669fcec2891d8444ed5eb9c58725186578294b509f7e8419b3b8",
-      "rel_path": "packages/ds-iconography/generated/kotlin/HomeIcon.kt"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:9d577552088b97fc99405729314aa0be6952274bee6209fdcfe79013adf7d202",
-      "rel_path": "packages/ds-iconography/generated/swift/HomeIcon.swift"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:cd45ecf9634ba1af36e4337baa0c096edb70070ae055a58e692b8eb734eb1fea",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_home_24dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:d628979418281aae1c1d248f8c9faafe450604ad876c4a9a2c485c65f7fa7d37",
-      "rel_path": "packages/ds-iconography/generated/react/HomeIcon.tsx"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c272ea0fd86c05e5f942c9b3b630aae4c6d36d6af486f3b98ab711829fa8d077",
-      "attachment_ref": "sha256:ec92bacdc9dba70ede56d80f69d754939c0a51310ed3ce2ad564d48db63a9b33",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_home_16dp.xml"
-    },
-    {
-      "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:01c8be638c9868789b4340b85051fde0ef9382a3ade8c123bb66cd78129aee16",
       "rel_path": "packages/ds-iconography/generated/kotlin/MinimizeIcon.kt"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:0f992bbffc1947b8378420959646fcec5779fb931fdae4248563c1b03a64910b",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-minimize-24.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:1818cc83ab7351067f760b4ce6ae17b56ec28076f1e6d5fc501547ef7b6db494",
       "rel_path": "packages/ds-iconography/generated/svelte/MinimizeIcon.svelte"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:358f5383177852cdf86f589c017e89568642ff8aa780e7fd919ad4b79c615983",
       "rel_path": "packages/ds-iconography/generated/swift/MinimizeIcon.swift"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:3d99040d309143aa62a9b5fbee36bfa799239a90c0eef3fc01ce728dd0a1dbc8",
       "rel_path": "packages/ds-iconography/generated/react/MinimizeIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:42b82432eba445db576533f70cdbdde22e8fbcbd04a5881ce418a6c645f60080",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_minimize_24dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:6a0bc48fe58da5da7934d57f1f3170aba437b499751f546b663cb42ee9bf4705",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_minimize_16dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:9ed4691e4e71ec5d67d1747cf7d0fd5c8c866f45daefbcd81aa1ab85e9326cb3",
       "rel_path": "packages/ds-iconography/generated/react-native/MinimizeIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:c9bb5b94a132b629f4877e448fbf7a29ca76e7e53d74e4cd62b1bc56aa13f4fd",
+      "observation_ref": "sha256:051918858355a331f35a81cbe927c745f13b3da638240e6a0f0684ff21a64d22",
       "attachment_ref": "sha256:c0829aad082ba7ef06f2623f13f8e9a511bf69b82c89669f69b2a62e61c2e25d",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-minimize-16.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:1fb1f0a47a8248064711347ba670ef34183c2d64332ba95009af952fc3ac6194",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_more_horizontal_16dp.xml"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:37e1056ed31b49047ef1d10393aa03cea00096356612e684ebac4d190df405bf",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-search-16.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:30882f53bc9043f1de6986a0f79db83bee9fd2057f88db047a17028f551ad44c",
-      "rel_path": "packages/ds-iconography/generated/svelte/MoreHorizontalIcon.svelte"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:4562f4471d65e8a0060d99455eb2a930afe655f2ec47688f60e3b599cfaf3e1e",
+      "rel_path": "packages/ds-iconography/generated/kotlin/SearchIcon.kt"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:45d54ee79ed6daa2b8d9280103066b5cef7da9c00d2f9938b0176f6618b7c780",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_more_horizontal_24dp.xml"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:46616c05e78a62109916e802635c48c9cf140206299a096ff529f748bf4963d0",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_search_16dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:5c815a4e78284f1187a7ac963fc2db76e829b24580c1ebb390012cf5ace9c0e1",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-more-horizontal-16.svg"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:6077c558799b2d1229c4a130900711174129fd9522b9f86823161269be31af9f",
+      "rel_path": "packages/ds-iconography/generated/react/SearchIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:6e8291f5cc72f76a0830a9d59cca8d0266931d2e52bea7831fadc3f936a90dd0",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-more-horizontal-24.svg"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:654b7195e22214573d94d470341036f22e121300af32be6c21d9bba41f4a532d",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-search-24.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:d6e53dc37c70f47f518f054d35be026460d3cb5224a03daa33dcffb93e34d744",
-      "rel_path": "packages/ds-iconography/generated/react/MoreHorizontalIcon.tsx"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:91ded79f317cce535b268816f0be73064d0afd3ccaf241122615ab5bc716178f",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_search_24dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:db8b5dc358d8b3d90d3f677a7d7380dd4db3725eaa2893eae474148d0cc5fd02",
-      "rel_path": "packages/ds-iconography/generated/kotlin/MoreHorizontalIcon.kt"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:b4b86133420e08b53d00e319239c57ca3674db9247dbd0963c3569b025650c71",
+      "rel_path": "packages/ds-iconography/generated/svelte/SearchIcon.svelte"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:e4f0aea41681cdda206012c3fdb1d4a2446c817cce315ee49ae78a547426786d",
-      "rel_path": "packages/ds-iconography/generated/react-native/MoreHorizontalIcon.tsx"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:dd61efcaadd2b8c8f739edeb42eae3f32975ea8e5e10a2cd70a09fdba0c06eb7",
+      "rel_path": "packages/ds-iconography/generated/react-native/SearchIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:dd9d3ae34b8cfb238da8626e4c3d98fbe0346581763b674e02f89fd66c93da6b",
-      "attachment_ref": "sha256:f63638fadd80ddc9608ffc01f9c93787961dde4064b1c35fef01f461bd2b4795",
-      "rel_path": "packages/ds-iconography/generated/swift/MoreHorizontalIcon.swift"
+      "observation_ref": "sha256:0ea5e4b9dfa4d60ebc6d7996eb7aa95fb9fd11b2410f99f8b299d8cbda36d643",
+      "attachment_ref": "sha256:e0fcfeba75acb3a4348e24971bbf0fa09d6270459c879b035125edaaff52d102",
+      "rel_path": "packages/ds-iconography/generated/swift/SearchIcon.swift"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:19b050312185681d571519b6e31fee8e3e0cb88f1160f7d3939a2747e8306963",
       "rel_path": "packages/ds-iconography/generated/svelte/ArrowRightIcon.svelte"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:3c48db6514f55c87439e47c3765da44699fcce3e5b76af4a60f3de846015f67a",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_right_16dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:5b3cca772054a302e904a13d012ac779532db0ca822a74888c90b585d02b4a55",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-right-24.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:96c1d90dfc7330e373c9ef92fa788c260d18eca383b29d3f51089cf8e5991e0d",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-right-16.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:a1b8492dc50f2aaf6d85746597abe21fb230df60ca0c338212f1e62520d2108c",
       "rel_path": "packages/ds-iconography/generated/react/ArrowRightIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:a7d067821b22b5715b1c30e92e61986aa8289788bbe5cf62253b44c68c16a41f",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_right_24dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:b30bde0d377fc9d8dea15e72da71329a9cb417064cf0f91b39addbc0f5b83cff",
       "rel_path": "packages/ds-iconography/generated/swift/ArrowRightIcon.swift"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:cd7dc5f8d69c020dbed9c24fb633ceb81f823a2f3fd8f03745e4bcd813187e8e",
       "rel_path": "packages/ds-iconography/generated/kotlin/ArrowRightIcon.kt"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e49278bb81579257733eb904bad478dbed72c9a98d3d677923b5289eca3ec337",
+      "observation_ref": "sha256:36eab3fc88dede6b72cc3deccb3518dce58399c9ac1e8ae6b48078868bb38041",
       "attachment_ref": "sha256:d20247d8ba7fd9698b7cb81aa7dbefa0e5a0696aa48188d8a864654b7fdf4921",
       "rel_path": "packages/ds-iconography/generated/react-native/ArrowRightIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:0c7fcd02ad94649fc41cd56c1cc99b5e13796e51a74d3409cb368d70b711b1ef",
-      "rel_path": "packages/ds-iconography/generated/react/CheckIcon.tsx"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:3f232a112d6b8b391830edd8bb521d31a5f3a6ab3a36b4f70c8c21d8068d4a4d",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_panel_right_24dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:4b9415bab21b96b3ee83d20461dee2e08561f1254c6e30f76b3739721cae2113",
-      "rel_path": "packages/ds-iconography/generated/swift/CheckIcon.swift"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:4e025774dc685977f09c78744a745693033f0253eabea8acdb714d104fc17a75",
+      "rel_path": "packages/ds-iconography/generated/kotlin/PanelRightIcon.kt"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:4f601af7c40c83dc99adbc66c4e2aad98f5c60c10ce710b27b3d33394de1efde",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_check_16dp.xml"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:52f537948fa4bca96ad68281e820e10d97e9746cd4f0b883c6a9f593905c3375",
+      "rel_path": "packages/ds-iconography/generated/react/PanelRightIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:6aee285a4ffe1137662d2c9bdc04154b60adc3cba90f7add1a5dcb4d9e6e8010",
-      "rel_path": "packages/ds-iconography/generated/svelte/CheckIcon.svelte"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:803e3595ab3aadd97abd44adbc9f6b6a11696ced2930ff2948d1e8a3cd3ce1c9",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_panel_right_16dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:9d5d62f8c1d7242fa62274752be66a5aff2810fd597a5b972bf288fe0f70d9ee",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-check-16.svg"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:bee0055ab4f6791e8351a1e6b5e6b5c7f11c7f22b0e58911fb5a4612883a33ef",
+      "rel_path": "packages/ds-iconography/generated/react-native/PanelRightIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:aa3603b6653c463b9c906a76165f80be932edb4ac17b62421d1d63cfd49dc6a5",
-      "rel_path": "packages/ds-iconography/generated/react-native/CheckIcon.tsx"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:d24f6e73037f152a95df8d7e2f7eb24c37500e94ccb29696cae78ade3487afc7",
+      "rel_path": "packages/ds-iconography/generated/swift/PanelRightIcon.swift"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:ab04fd1b47f24bf4c2574bcc2500edcf2694d0db0a152314ac740131155c421e",
-      "rel_path": "packages/ds-iconography/generated/kotlin/CheckIcon.kt"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:d922427d6616501316849b02e9d490b557517e351458b177946ea97a1bb9f391",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-panel-right-24.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:c4e2b7f46ef20ec595af133ac52b9c202aa55559e52f960ee99a9620fef98846",
-      "rel_path": "packages/ds-iconography/generated/web/icons/icon-check-24.svg"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:e1eb0c46c257d1f355d87133c077356cb8c5473f6162854939986ae070c5a3df",
+      "rel_path": "packages/ds-iconography/generated/svelte/PanelRightIcon.svelte"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e7346e33c3d75c02c7065c6f2af5c8fe1c20d34e10491c8c7d482e2de9d99eb0",
-      "attachment_ref": "sha256:fbb3f672569ba82fc377d52a95a389d70d394e83cef780c179097114f1d4c27c",
-      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_check_24dp.xml"
+      "observation_ref": "sha256:3ed116b04aeef3d295748d441bb64dac1adee71b6b43c54ae60b9b6a451bd45e",
+      "attachment_ref": "sha256:ff1a3eaef4874c891c6fc3510caa6c10f2894dfb5f21d715ae6e8b483bcbb34f",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-panel-right-16.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:00dc86985ac286b2890fc2740773d8a945c0cedcd768f5b340f99d7c326039c3",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_circle_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:1bcc463ba136314c446fc9cce8ef28992bb86f4162a4ddd07a88e220eac88620",
+      "rel_path": "packages/ds-iconography/generated/swift/CircleIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:1be5cf33f6965c3e29c3d72218b4aa514fe6270db712cef25163ec336f3d4f61",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_circle_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:3fe465d455a4c062036b75e982e57e734e2816d9a02bae801820d1aae0edb25d",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-circle-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:930d7cb7e42a177c8e065b7a4a955b4a0c8f218f09bcad00915b36a2771c1bdc",
+      "rel_path": "packages/ds-iconography/generated/react/CircleIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:9e6cd03b2df97154552b559d3c426441a7ee12bcc7f5982e02f413b6d4306e38",
+      "rel_path": "packages/ds-iconography/generated/kotlin/CircleIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:a7a12e47c75f11bd678ef7f272f4279659488ef6914386530424ac4be0166b43",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-circle-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:b85533de18999434017b895f5765863bb8058382b28ca5f3ce10813fff4af088",
+      "rel_path": "packages/ds-iconography/generated/react-native/CircleIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:4bc12bcb008df1d0e2954dea1271e884051016d029d2ec66dbbcd4ef022fcdd2",
+      "attachment_ref": "sha256:cb381c63b80fb345213d1655b5b9292d5941d6591c6da702ba4c0c48b3d200f7",
+      "rel_path": "packages/ds-iconography/generated/svelte/CircleIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:0f796d044c50f4566b276803b0a2b72b5078806d2480e9e4c442029fa89f06a3",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_menu_24dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:4a657bd2e47a4cf33f7b530eab6acd641d1e0a5627ede81f7ad56c8e27043b6b",
       "rel_path": "packages/ds-iconography/generated/swift/MenuIcon.swift"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:536ac2a7a9e635a86e8fd39269065da9655feb35ff0745c54e9b2d8cc39c9dff",
       "rel_path": "packages/ds-iconography/generated/svelte/MenuIcon.svelte"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:6aa76bdcf487b2c7cdf83207e2d6de1fda45fb38e101d929868f8d421709a77b",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-menu-16.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:8dd6324a5e8db36075af0e77cc7a55dc8b00d57d5b86cfe1e00af2c623ffd633",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-menu-24.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:91932bc195da6012951820c623ee64e4d37da044a7d9364fd05672f1139c8f9c",
       "rel_path": "packages/ds-iconography/generated/kotlin/MenuIcon.kt"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:b51c3c1fb1525215376fd4d9281de18a9ecc855b2905cc3c0d01eab01069738e",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_menu_16dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:cab196c2846733e51bd662229b0dc8fa30462dec52220101f8b5c3d334565cd4",
       "rel_path": "packages/ds-iconography/generated/react/MenuIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:e9ef016a6b073d21dfb8fb547b712307c39aeb1a9eab071fef8f775867314a65",
+      "observation_ref": "sha256:52d01c47a5e082c3e6bf6560522ff26a128c69c4b50213c2a4fed4b014d47674",
       "attachment_ref": "sha256:d692c600982e72b244c4340f28081a24b25cc425a93e16c0d8f56e4402fb7a09",
       "rel_path": "packages/ds-iconography/generated/react-native/MenuIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:0c7fcd02ad94649fc41cd56c1cc99b5e13796e51a74d3409cb368d70b711b1ef",
+      "rel_path": "packages/ds-iconography/generated/react/CheckIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:4b9415bab21b96b3ee83d20461dee2e08561f1254c6e30f76b3739721cae2113",
+      "rel_path": "packages/ds-iconography/generated/swift/CheckIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:4f601af7c40c83dc99adbc66c4e2aad98f5c60c10ce710b27b3d33394de1efde",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_check_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:6aee285a4ffe1137662d2c9bdc04154b60adc3cba90f7add1a5dcb4d9e6e8010",
+      "rel_path": "packages/ds-iconography/generated/svelte/CheckIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:9d5d62f8c1d7242fa62274752be66a5aff2810fd597a5b972bf288fe0f70d9ee",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-check-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:aa3603b6653c463b9c906a76165f80be932edb4ac17b62421d1d63cfd49dc6a5",
+      "rel_path": "packages/ds-iconography/generated/react-native/CheckIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:ab04fd1b47f24bf4c2574bcc2500edcf2694d0db0a152314ac740131155c421e",
+      "rel_path": "packages/ds-iconography/generated/kotlin/CheckIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:c4e2b7f46ef20ec595af133ac52b9c202aa55559e52f960ee99a9620fef98846",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-check-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:5b2c408b3bc16463b381b95425ed08cc20e87cb674d8b571ce1f43f8d5212769",
+      "attachment_ref": "sha256:fbb3f672569ba82fc377d52a95a389d70d394e83cef780c179097114f1d4c27c",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_check_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:1438c8a475029ea6d5e356a75149630ab14def58b0f245524bd2347874161dcd",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-more-vertical-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:54a8e49451c12df3b29020b9706efe49f6fa2690209cf839a50e8f880a2b8451",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_more_vertical_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:7e5275733fcf598837e057b3eed42b400326ac741f034fc23d146e0939a84fef",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_more_vertical_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:86de8aa144b0ecd85fea3b97274e8bbce884be84d42928f197a64c19b3fe3c01",
+      "rel_path": "packages/ds-iconography/generated/react/MoreVerticalIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:ccb6d3be7001d6f44fcce4f1917a3d7073929bd65ae82fc0d88670da53ae56b4",
+      "rel_path": "packages/ds-iconography/generated/react-native/MoreVerticalIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:dd9dff7c2f62c335306ac1908ac557a87eb77ac98493a690263abc1feffe7b69",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-more-vertical-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:de5b06c2cff9aca57b6b7b810f01b2bf5dc035452aa8233cf220c9b751c3869b",
+      "rel_path": "packages/ds-iconography/generated/swift/MoreVerticalIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:f16f1b7b92a12843945228c8afb78dda6794418c21d9d0c902ba23b178dba8e9",
+      "rel_path": "packages/ds-iconography/generated/svelte/MoreVerticalIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:699464123859e362dcdb892442ebb87aed839262da5888eefa393a773f389795",
+      "attachment_ref": "sha256:f5f654b2a8fef343bc15cf8d173d6f1ba6d036345e7a8bfefe61238c48be6e7e",
+      "rel_path": "packages/ds-iconography/generated/kotlin/MoreVerticalIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:0345f1c47f419c6eb307a81bc0f9ba719c78c9d14c23027da24dfcc61718b019",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_left_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:1565717b7008b33b7d938ac85e75616ff04e90676b3eea061ada32bccabe279a",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-left-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:209a6a5fa87d219179064f3cc984eea74b8cfe89856d7a5d7a38940d6bc2b8c9",
+      "rel_path": "packages/ds-iconography/generated/react/ArrowLeftIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:4680e38f4b06dfa7e6fd891f38db9f998aed05315414158f329701917676bf0d",
+      "rel_path": "packages/ds-iconography/generated/kotlin/ArrowLeftIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:70088f7af62eb44ad2c8e0f0f7bf53d6d347c48d1caa05976d5758ffb525beb9",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_left_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:9bd0be2c603d98c89669441abaeae87b4fbbec3a25e34e60bd83cbaa218c99f4",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-left-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:ae33162590d60168a34b6b892abe087edfccafa0004e5b3d29684976433fc990",
+      "rel_path": "packages/ds-iconography/generated/svelte/ArrowLeftIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:ce8160217d497f4e964457d6114372583649b0684c8744fbcc3a90736488329c",
+      "rel_path": "packages/ds-iconography/generated/react-native/ArrowLeftIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:7ad29596cce842a8654fa18318acc00fde48f06c82f6eb4cad20f3d03e5e5398",
+      "attachment_ref": "sha256:ee811724226717066500c818799b02b07fceaee16a149a1600e7dc88ab46c858",
+      "rel_path": "packages/ds-iconography/generated/swift/ArrowLeftIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:08b523e2a3dd9030e3053e0d011198856c96af5419908b6e2d4a5998dad616e1",
+      "rel_path": "packages/ds-iconography/generated/react-native/HomeIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:47169697ad5a35036eab1af7993b15f6f19bec14b6bb18baec8b519535480a5a",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-home-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:523de551eec22be4bb0e1e7b181448c1dfe9e4a46f89ba40ee852195266168b5",
+      "rel_path": "packages/ds-iconography/generated/svelte/HomeIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:934fbd37b735cf686d9745542dfe40fad76f51d0718c757dc5253fba34435daf",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-home-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:95f226a3d824669fcec2891d8444ed5eb9c58725186578294b509f7e8419b3b8",
+      "rel_path": "packages/ds-iconography/generated/kotlin/HomeIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:9d577552088b97fc99405729314aa0be6952274bee6209fdcfe79013adf7d202",
+      "rel_path": "packages/ds-iconography/generated/swift/HomeIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:cd45ecf9634ba1af36e4337baa0c096edb70070ae055a58e692b8eb734eb1fea",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_home_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:d628979418281aae1c1d248f8c9faafe450604ad876c4a9a2c485c65f7fa7d37",
+      "rel_path": "packages/ds-iconography/generated/react/HomeIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:827c38043ca09a814c3c31f18ed5f992f58ce09e7e95e301f0705d17cd4c70bf",
+      "attachment_ref": "sha256:ec92bacdc9dba70ede56d80f69d754939c0a51310ed3ce2ad564d48db63a9b33",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_home_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:0dab351811e9c0ffd3916e4d2532504c06015a2524e290d7cd4ee892a2f62148",
+      "rel_path": "packages/ds-iconography/generated/svelte/ArrowUpIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:150b6f591d241498edf942f0bb5f60786af0ece5a178704e996650e9b205ded1",
+      "rel_path": "packages/ds-iconography/generated/react/ArrowUpIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:18b131afeeebe2534477ecc95283063cc33b1145265a98cc734cb89cd858409b",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-up-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:3e733085028a36d468418a3054e7c8d600c8acd6b897c2b7cf90ec45d666cb6c",
+      "rel_path": "packages/ds-iconography/generated/react-native/ArrowUpIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:7b15cb9ef8684d66f81a9b775b3c4ab86ccc31b54657b584a1cc1be43054a3f4",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_up_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:8c6e75dfac05cdc64293227c5988c71d164b36f49b6e13c5bc4c9abce705684a",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_up_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:bc770d2f64a8cba6e41cbce0b82f336934befa6a889a32fb6fe07ecda2fe7c8b",
+      "rel_path": "packages/ds-iconography/generated/swift/ArrowUpIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:c7e155921817a2338ccfc158e5e46478e1fa7fda06d0a6ce5881167e13fff83f",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-up-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:ac2022fa2f7c8b2cabb0352340ef89e06c1fccbeac311717ca5e7d2a114ee34e",
+      "attachment_ref": "sha256:fb4bdd311327e96f7e7c56c818570aeb0ddd5f1997a5835e6e2a44a742eff1fb",
+      "rel_path": "packages/ds-iconography/generated/kotlin/ArrowUpIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:3749b5640844a6e06b1f0b3391a977f31166ee5cfe62a647383182ab953454a2",
+      "rel_path": "packages/ds-iconography/generated/svelte/MaximizeIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:43821afc02503bdfecfc1389d2a558a829c585c321a296b550c3609d7a2a7e94",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_maximize_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:5b046ad9e5bb6669c8186825e7a3b96bb302165365d06f1304f5df5b43ac6de0",
+      "rel_path": "packages/ds-iconography/generated/react/MaximizeIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:76bb1f36f28115b1e900678df065e4f88a50b4e118e6d6bf8d13487fb0d503ef",
+      "rel_path": "packages/ds-iconography/generated/swift/MaximizeIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:88527ad1f3a8f1e068ae9a5f0d8ee08618fdd1cf963b4f51e2f2d5c1189b124f",
+      "rel_path": "packages/ds-iconography/generated/kotlin/MaximizeIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:a8319d043b95d24a7162949a843084659cbb636541b3c9900f0636b4d8215843",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-maximize-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:d603824d688e3eac2a714e5e166540cb3b0baabdd863aa9502bb8538330142da",
+      "rel_path": "packages/ds-iconography/generated/react-native/MaximizeIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:ded184145edfe849be8580daf4560233c585a631e2842d291e28a693c5bd1606",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-maximize-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:b0b1c161a27dd1d3519ed312ff4cdfd9eb8de010e3375dfe451cfb4373ceb474",
+      "attachment_ref": "sha256:fd505e62c5be31345e4f9813813021be103c3cd5e3e976278dcf0c103d965119",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_maximize_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bd7dbbda63d86c99952abe41842c2dad05b7977ec2c39261f75664891178676b",
+      "attachment_ref": "sha256:2735172ba0bf1714f40fbad1ea93c49526c760874b9e2dec2f928e39d1833ede",
+      "rel_path": "packages/ds-iconography/generated/svelte/index.ts"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bd7dbbda63d86c99952abe41842c2dad05b7977ec2c39261f75664891178676b",
+      "attachment_ref": "sha256:7b50edd609bc04f5a5eeee781cc52cd74aa5ebff77b81f2c8b0d3412daeeda56",
+      "rel_path": "packages/ds-iconography/index.mjs"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bd7dbbda63d86c99952abe41842c2dad05b7977ec2c39261f75664891178676b",
+      "attachment_ref": "sha256:827c9ab289e98b6a1aec4074ebb2dd65a5c6138958a488558061dfca9c4807b4",
+      "rel_path": "packages/ds-iconography/generated/web/sprite.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bd7dbbda63d86c99952abe41842c2dad05b7977ec2c39261f75664891178676b",
+      "attachment_ref": "sha256:8f07e2911080b6d7c6ff2a197a1fbc193f4d5be654bd2cbc1c386dc94dafe3a9",
+      "rel_path": "packages/ds-iconography/index.d.ts"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bd7dbbda63d86c99952abe41842c2dad05b7977ec2c39261f75664891178676b",
+      "attachment_ref": "sha256:95d44962c13176ae537da563f306874811efd9e0ffbbf4619a9ca99b0319bce1",
+      "rel_path": "packages/ds-iconography/generated/react-native/index.ts"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bd7dbbda63d86c99952abe41842c2dad05b7977ec2c39261f75664891178676b",
+      "attachment_ref": "sha256:d773608102b6497416fb920f9932c7c63ac9bdef97bd7313b2115e646fa9fb00",
+      "rel_path": "packages/ds-iconography/generated/catalog.json"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bd7dbbda63d86c99952abe41842c2dad05b7977ec2c39261f75664891178676b",
+      "attachment_ref": "sha256:d9c95d2549f76db6a0644444cd0c4d3055e8e153bde90165e4fa304d3bae38b1",
+      "rel_path": "packages/ds-iconography/generated/android/residuals.json"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:108fe8f2e2a1da96805dd79bb8aa6f04650f611ef71290a964814928ded8305d",
+      "rel_path": "packages/ds-iconography/generated/kotlin/ExternalLinkIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:28fc83ed6b103d1adadfe4b924f710191872389a93899ea33036c5edf0a32f23",
+      "rel_path": "packages/ds-iconography/generated/react/ExternalLinkIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:33961d12d68f1aaaea5ad0a98a5732f02c7e9743aad74b9406e26cdf6ba8dae6",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_external_link_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:3e535bb8aa13793d3c8315568702a7fdf8868c8eba731c4d1b419a50b569c00b",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_external_link_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:634fafc71c6c5533f58f255ed8a5a86ac58758c62baaf9410fc6ac1300b16dc0",
+      "rel_path": "packages/ds-iconography/generated/svelte/ExternalLinkIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:962b992ee51d9b536657b96807a2799fd4695268f801014901b9e70aaccaafce",
+      "rel_path": "packages/ds-iconography/generated/react-native/ExternalLinkIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:9ed733acec2f5bfc58d36aa601f2f96b9c0add7561d99e9b9bf2a014915b41c7",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-external-link-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:b2aecbc721209e26c58879dadd285e4d160f38655237f73fc3c69f294f8e6dc9",
+      "rel_path": "packages/ds-iconography/generated/swift/ExternalLinkIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:bdd8a5efcbbfcc7184a33d65e15a33f54cbeeffdf7bd73bf1cb3449883e4906c",
+      "attachment_ref": "sha256:fb6b9d6571ebf7f0996b4e180f592478481a01673cb85530012065ae5c90c3fd",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-external-link-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:beb71b6ceaf216198e9638183b5d5c3653218453690e01447876bcaabbbac466",
+      "attachment_ref": "sha256:2d92525c83a287feda767397f865a4e94ef25ebc4daf77813cfa4ff5138927ca",
+      "rel_path": "packages/ds-iconography/generated/swift/PlaceholderIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:beb71b6ceaf216198e9638183b5d5c3653218453690e01447876bcaabbbac466",
+      "attachment_ref": "sha256:477fde2fd5afc319597215b51a3fac37acc8f8cdc9aef976b110fed5c979ea7e",
+      "rel_path": "packages/ds-iconography/generated/react-native/PlaceholderIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:beb71b6ceaf216198e9638183b5d5c3653218453690e01447876bcaabbbac466",
+      "attachment_ref": "sha256:89acd4bf0ab6e2992b4381c26d16f1f8207b90437b1924f606e7c459031305fb",
+      "rel_path": "packages/ds-iconography/generated/react/PlaceholderIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:beb71b6ceaf216198e9638183b5d5c3653218453690e01447876bcaabbbac466",
+      "attachment_ref": "sha256:8a5f386fc03226824b3bfb7f9e628d028befeeb773233a774d8bfe17ff13fe01",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_placeholder_17dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:beb71b6ceaf216198e9638183b5d5c3653218453690e01447876bcaabbbac466",
+      "attachment_ref": "sha256:a0e76f2158d6e7f3cdc1bf160fb5fd7fce5386acccf60d08d46fcc80d8877c60",
+      "rel_path": "packages/ds-iconography/generated/svelte/PlaceholderIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:beb71b6ceaf216198e9638183b5d5c3653218453690e01447876bcaabbbac466",
+      "attachment_ref": "sha256:bf526361e2c7bc192baaa084b0995eeca6350ee6c66255df5157a37728e64bdb",
+      "rel_path": "packages/ds-iconography/generated/kotlin/PlaceholderIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:beb71b6ceaf216198e9638183b5d5c3653218453690e01447876bcaabbbac466",
+      "attachment_ref": "sha256:edcce1589f85f90b2017574fbc13406afb099352e455c93ceb84c5faa0600f9f",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-placeholder-17.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:13d69923e07d495be33f925a25d24c73244ec764227fe16e960993146a87f081",
+      "rel_path": "packages/ds-iconography/generated/react-native/PanelLeftIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:370655818dc32702422d5384274f8b59821a04569ba667675443fd4ca5e3a15e",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-panel-left-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:5a4349a262b89b65c94fe91b2248df64c8922e88753fdcd61d92566c1001c66c",
+      "rel_path": "packages/ds-iconography/generated/kotlin/PanelLeftIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:7c1e62ef5f100b92e9245a0054adab048939759e01926beb45578c0acd3a2f29",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_panel_left_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:8096f3adfddd580a89a30f219cd255e0be56535379d90ef7a636525099473b44",
+      "rel_path": "packages/ds-iconography/generated/swift/PanelLeftIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:8332f81794206fc9ca15233a9ec038e97c3ddf9da99eb7a7c1ee4a2b3dbfda5c",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_panel_left_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:9021741f16045efeea50bdd2c226dae55081ea40744273a9fe8c72283a6e873c",
+      "rel_path": "packages/ds-iconography/generated/svelte/PanelLeftIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:97e0d77671a4cfdcc3c6f1f16f1304b2ee7cbc6cadc81f2bb66a95db4bfb3b83",
+      "rel_path": "packages/ds-iconography/generated/react/PanelLeftIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c0d3b738d424692d478c807966dc338ebca1723678045f919128c74e41c725c8",
+      "attachment_ref": "sha256:ba54a4450b9f0254eefc14a567e959f6bc04a755ccc87df76c5ad5c36ca19e66",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-panel-left-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:2896885aff825a58fd2f550f38c46f85af57eee315b3b7df324392cc1291472c",
+      "rel_path": "packages/ds-iconography/generated/kotlin/ChevronDownIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:7d96e7ac8ae7d7d6d5835d95a72ad13e34920ba2adee8dff0325f97f5ee27cf2",
+      "rel_path": "packages/ds-iconography/generated/react-native/ChevronDownIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:8361dc87d622790e0e98092275945e454e8345ffd0c690c9d5e4dbe91916a4c7",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-chevron-down-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:88a788139b39b81ac44ea50a5b20d96da862e1cf2aac55c38c25195329eca48d",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_chevron_down_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:9b7df6e6a79856f0812f1b7dc9e6fbe214c6fcb2908284523bd36ff392e22f83",
+      "rel_path": "packages/ds-iconography/generated/swift/ChevronDownIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:b6d4cf90adf5d53d9e83d582415b8da86cabca366f1a42c7cd440e1a59cbf05a",
+      "rel_path": "packages/ds-iconography/generated/svelte/ChevronDownIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:b9df8a1a5682d91d02e7a2b266cdb37d95c0b0afd1a439b7f2b4f236dbac2086",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_chevron_down_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:c84f2e5240ae5817ff91365b5e31133b08b79b03fbff8eeb4b0bee5f55a7738b",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-chevron-down-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:c4734614bf333fa149072da3d0ce80ac7e8e427948683a2d9e287ea482afffdb",
+      "attachment_ref": "sha256:e48d730b2b40bd9f04df72d3ce1ed9bfe198590687ed04c2143c370e5e514d49",
+      "rel_path": "packages/ds-iconography/generated/react/ChevronDownIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:1fb1f0a47a8248064711347ba670ef34183c2d64332ba95009af952fc3ac6194",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_more_horizontal_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:30882f53bc9043f1de6986a0f79db83bee9fd2057f88db047a17028f551ad44c",
+      "rel_path": "packages/ds-iconography/generated/svelte/MoreHorizontalIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:45d54ee79ed6daa2b8d9280103066b5cef7da9c00d2f9938b0176f6618b7c780",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_more_horizontal_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:5c815a4e78284f1187a7ac963fc2db76e829b24580c1ebb390012cf5ace9c0e1",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-more-horizontal-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:6e8291f5cc72f76a0830a9d59cca8d0266931d2e52bea7831fadc3f936a90dd0",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-more-horizontal-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:d6e53dc37c70f47f518f054d35be026460d3cb5224a03daa33dcffb93e34d744",
+      "rel_path": "packages/ds-iconography/generated/react/MoreHorizontalIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:db8b5dc358d8b3d90d3f677a7d7380dd4db3725eaa2893eae474148d0cc5fd02",
+      "rel_path": "packages/ds-iconography/generated/kotlin/MoreHorizontalIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:e4f0aea41681cdda206012c3fdb1d4a2446c817cce315ee49ae78a547426786d",
+      "rel_path": "packages/ds-iconography/generated/react-native/MoreHorizontalIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:d018ca1b0df6e465bedf455e94bc77be303582403bc3f9cae2637fa60ce286bf",
+      "attachment_ref": "sha256:f63638fadd80ddc9608ffc01f9c93787961dde4064b1c35fef01f461bd2b4795",
+      "rel_path": "packages/ds-iconography/generated/swift/MoreHorizontalIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:055ba9c98a08ecaa4d177cb3c138008dad2d86e3b2062deea5ee50c9645ba54f",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_down_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:2ec65a9c4c07ed502188b4fcb2e764cd8efc44857c32e6be0b797e5a6c38cd63",
+      "rel_path": "packages/ds-iconography/generated/svelte/ArrowDownIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:31c04a8d66e2b27471dc66e73173edf3edbd97b849601a1f4d995974c7b9923e",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-down-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:38b28f412bf3d16f676e0543e88cab2921094974fbd05d188a7ae2f5dfa7ef95",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_arrow_down_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:47c61c08671051547a20e6f19b8b7934d39ad6d7aa77f84188c8eee789354bbc",
+      "rel_path": "packages/ds-iconography/generated/kotlin/ArrowDownIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:570dc9c3433dc98118d72fb158520520c5619c595aed676a89d004201b18a5af",
+      "rel_path": "packages/ds-iconography/generated/react/ArrowDownIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:8f0fd587633b7833f53f43a4872aac7ce771c76fdfd3a6b42ac748eeacd7c035",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-arrow-down-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:96f9c79a7397f59e6a21e26da46a512b2de5d221d73807fc22266bdaf0e6d715",
+      "rel_path": "packages/ds-iconography/generated/react-native/ArrowDownIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:dd6fb91b2e521ef9a82d03d86d32290eba948d5762772d035209acd915ccee6c",
+      "attachment_ref": "sha256:fd113c4361aae2779ac53397ccb7e0ec10b2973ef7766f5c2bf5e14af4016949",
+      "rel_path": "packages/ds-iconography/generated/swift/ArrowDownIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:060c3574656f4a6d8b87cd30f98f738b2fcc2169a5ee2540a5e766139ed242a9",
       "rel_path": "packages/ds-iconography/generated/react/TriangleAlertIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:3509a45e49adb7089e51a637fd4becef0f042b3dc02d41bc3ca095f4172cffd5",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_triangle_alert_24dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:41a7be30f6691e86a84f4a69066b067f0ea1a5e23334402798757db393986518",
       "rel_path": "packages/ds-iconography/generated/svelte/TriangleAlertIcon.svelte"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:4541947471c4cf039143df58468a09900e3af29edfa390a8028966667b76b48a",
       "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_triangle_alert_16dp.xml"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:630b0d009b8c728108dd073cfbb69f4398f47fce000bbbea2b766811db1bc886",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-triangle-alert-24.svg"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:818ee66b3c08734e11a21fd8273ce830f5f324bcc1b006b5bb71cd1a79106ce9",
       "rel_path": "packages/ds-iconography/generated/react-native/TriangleAlertIcon.tsx"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:ca6b7d57d7eb80eccb34a1dd38142e6d7e56a58ce08b09331063bc0c85983f3d",
       "rel_path": "packages/ds-iconography/generated/swift/TriangleAlertIcon.swift"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:e222b06a29b442d3028efb17e93a2ee9ed91582730e4a8f82d656f3f55d171c4",
       "rel_path": "packages/ds-iconography/generated/kotlin/TriangleAlertIcon.kt"
     },
     {
       "schema_version": "emission_evidence_join.v1",
-      "observation_ref": "sha256:f7ee5ca4ec6b6b6b2999a232d3a26aed905e0f8c0bf0971bf365ddb32c60d519",
+      "observation_ref": "sha256:e5cdd7506c34c04b87363156040908515c5d04c7498964bfd6c7058ae6fd69a4",
       "attachment_ref": "sha256:ef68aca88b242576f864743ed4aa5445f73a4be84c292ffb5efad10bdd126142",
       "rel_path": "packages/ds-iconography/generated/web/icons/icon-triangle-alert-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:0b1ced665f3a3fe9a1b65cc637c253de35108e6439357c8b77c215bbca35363c",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-info-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:2920029f80ff9c65b8d39bd6361a8a33119044482d2efa90095576b04bd89faa",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-info-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:2e81e32d6607ae413cde9ecee3e4ed4b42cc7b2fe7cb7254f31f9fb6d72ef2df",
+      "rel_path": "packages/ds-iconography/generated/swift/InfoIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:5efd4e366c1b2ac1eb5e9fbad12fc4e176322e085840f3feb9161d28b8c039a7",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_info_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:88ee889528db2f4a9f014147b66ab3e9b40cea6ae4efa066cba3a19edd8bf726",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_info_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:93248cdb2cea527c1a9fb51384c01e90e3f8681f4f54a0ad1786f9c0fdbdd4dc",
+      "rel_path": "packages/ds-iconography/generated/react/InfoIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:a8d733fd9886201069b4c17e8d4cd8a89026dbe233d0e5fa149059d8a8ba6582",
+      "rel_path": "packages/ds-iconography/generated/react-native/InfoIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:f4bb42c0a9df68bdee4ff2da3924d9a90ddc61863bc0b653475f46bba4591a1d",
+      "rel_path": "packages/ds-iconography/generated/svelte/InfoIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9615449b48ae3e061548f0c0a11c0dd97b9884959921ecf020e0a6dc47fdc1e",
+      "attachment_ref": "sha256:f50576b0935992cdd4c12dfeeaacdb5c007cd13ca7b29794048334c4bc7afb03",
+      "rel_path": "packages/ds-iconography/generated/kotlin/InfoIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:1713b7e372ab42509c6a81c3e744b45fbe7e0a52fa460494c7fb1b74ae6eaf40",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-chevron-right-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:2a89c8d36af9775ed1a2e1fc862940ce3499c881e9c5c1ae06e6d7f85ac090c1",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_chevron_right_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:30709150669e453f427115a663eb67327ca0ff6077711e1e175fae4062987ec2",
+      "rel_path": "packages/ds-iconography/generated/react/ChevronRightIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:739b8cc9eb19099dff8304dade7d4fd57bc822fabf7d621d20bc72a34a8ff53d",
+      "rel_path": "packages/ds-iconography/generated/svelte/ChevronRightIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:93ced437c196f8fe604b1aa483568ab928b8c367233d4e89e5f0ac436158c0f1",
+      "rel_path": "packages/ds-iconography/generated/kotlin/ChevronRightIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:b071297363c51d882ef5d58d7570dcdc2e62c6d6c2abb7b9c3539101b22330b5",
+      "rel_path": "packages/ds-iconography/generated/swift/ChevronRightIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:c6dca3353ee55a8bcdb5a2d44358471fe2b933d2b758fbcfcfc265b85a1f9e8b",
+      "rel_path": "packages/ds-iconography/generated/react-native/ChevronRightIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:ef3988fb9aaf9c7e081fd0268ae63df0dfaf7e6ea56d472a61b4858c471e06e0",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-chevron-right-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:e9e2168f21e53425b3352f0777acafd99f8a3480e52906c46be4c6233c7234c6",
+      "attachment_ref": "sha256:f7549cb93cfb6895c88ec3cc20ced2639d785f35f4e242acde43fc374888e412",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_chevron_right_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:0a94ed86c210f0a4235979042de4026de80c2e7ca3967e8fdceaafa413f6edde",
+      "rel_path": "packages/ds-iconography/generated/svelte/XIcon.svelte"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:16f62be00c5af6c9efb452dba84969bcfd3d6d162a976ac02cc42a076a9efbcc",
+      "rel_path": "packages/ds-iconography/generated/kotlin/XIcon.kt"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:2e7e5d236931550b21bf136713c4551136e672bca8d417fff86251363ec05b8d",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-x-16.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:435a2b213d0309b82fa3931a473b046793c001888dfde55399467ce96a096266",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_x_24dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:6322593e17e50580f351e1cf486710073b35fce796218cbea2868902e64f52a2",
+      "rel_path": "packages/ds-iconography/generated/react-native/XIcon.tsx"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:a1e1c80c592300474b5e81c4fa6f08e225b6bc34a21b769825d1983fb8a6f6b2",
+      "rel_path": "packages/ds-iconography/generated/web/icons/icon-x-24.svg"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:a500397e89cbec4ceb8c7650979ddff9c55e4cd52fd38e1b012da8030417472b",
+      "rel_path": "packages/ds-iconography/generated/android/drawable/ui_ic_x_16dp.xml"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:abdc23545e8353d64abdfa7b0d132e9bd1e99577245fb9d986e0b464c0bae55f",
+      "rel_path": "packages/ds-iconography/generated/swift/XIcon.swift"
+    },
+    {
+      "schema_version": "emission_evidence_join.v1",
+      "observation_ref": "sha256:febde4919eaf963b6e091ea05d3313cc35258f4e087bdbc7da7de1ab1a4f3313",
+      "attachment_ref": "sha256:d0cfd5ba1185c3fa68535632b4d718c7b8a9274a5f3fbc131339c584853c9c50",
+      "rel_path": "packages/ds-iconography/generated/react/XIcon.tsx"
     }
   ]
 }
