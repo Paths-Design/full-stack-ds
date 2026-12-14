@@ -1,0 +1,46 @@
+id: WEB-RELEASE-TAG-01
+title: 'Explicit web release tags and immutable candidate verification'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-14T15:04:36.395Z'
+updated_at: '2026-12-14T15:04:36.395Z'
+created_by_session: '01a27513-375a-7912-b1f5-05cf06315fee'
+blast_radius:
+  modules:
+    - 'Web release automation'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/web-release/'
+    - '.github/workflows/release.yml'
+    - 'docs/release-procedure.md'
+  out: []
+invariants:
+  - 'Public publication remains disabled unless an explicit protected tag release is enabled'
+  - 'Only qualified immutable archives for the seven web packages may be published'
+acceptance:
+  - id: A1
+    given: 'valid and hostile candidate archives'
+    when: 'verification runs'
+    then: 'exact package identities digests dependencies and qualification are enforced'
+  - id: A2
+    given: 'controlled registry and GitHub adapters'
+    when: 'explicit release and failure paths run'
+    then: 'partial publication preserves tags and identical artifacts reconcile without republishing'
+  - id: A3
+    given: 'tag and branch workflow events'
+    when: 'the workflow is inspected and tested'
+    then: 'only approved seven-package tags can reach a disabled-by-default protected publication job'
+observability:
+  - 'Node test output and rehearsal JSON retain package artifact identity and state transitions'
+rollback:
+  - 'Revert release tooling commit without altering any registry package or tag'
+non_functional: {}
+contracts:
+  - name: 'web-release-candidate'
+    type: schema
+    path: 'scripts/web-release/candidate.mjs'
+  - name: 'release-state-machine'
+    type: contract-test
+    path: 'scripts/web-release/release.test.mjs'
