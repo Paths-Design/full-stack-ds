@@ -62,3 +62,8 @@ evidence:
     evidence_ref: "Node 22.19.0 node --test scripts/web-release/*.test.mjs exited 0 with 35 passing cases. Controlled CLI and registry adapters verified exact archive publication to holding tag, dependency integrity rejection, ambiguous upload reconciliation, delayed visibility, unchanged retry and newer-channel GitHub repair. Raw log /private/tmp/fsds-tag-release/node22-final-tests.log and controlled receipt /private/tmp/fsds-tag-release/cli-observation.json. No live publication exercised."
     recorded_at: "2026-12-14T18:05:29.047Z"
     commit_sha: "355e71b03df621001539df60df038a96a1765168"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Node 22.19.0 node --test scripts/web-release/*.test.mjs exited 0 with 35 passing cases. Workflow source and controlled authorization checks reject branch events, foreign repository, unprotected or moved tags, wrong SHA, disabled publication and unapproved manifest digest. Local all-seven archive rehearsal passed without Git tags or network commands. Raw log /private/tmp/fsds-tag-release/node22-final-tests.log. Live GitHub/npm configuration and integrated cohort qualification remain separately owned."
+    recorded_at: "2026-12-14T18:05:35.348Z"
+    commit_sha: "355e71b03df621001539df60df038a96a1765168"
