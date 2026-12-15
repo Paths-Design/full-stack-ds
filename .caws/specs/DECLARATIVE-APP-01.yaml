@@ -38,3 +38,8 @@ evidence:
     evidence_ref: "3ba78ee57 bash build.sh and codesign verification passed. Single offline HTML and linked SwiftUI app share app.json SHA256 c83dcffbdbf575e758d8d424161945ffd5db71a1902c0bcf8de3933478075e2d. Title-only probe changed both to daf0b6f2 and restored both. No generated page source. Merged path diff empty."
     recorded_at: "2026-12-15T19:33:58.390Z"
     commit_sha: "33ea70a32b54a36cba749da54b3a7012fe767352"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "node --test validation.mjs rejects invalid navigation, bindings, callbacks and shapes. node browser.mjs passed offline. Live macOS window carried Heather Lake, 08:30, Water and snacks on to review and Snow Lake edit back. spec.md explains goto and session keys. Rail, root and framework suites passed. Separate doc metadata and freshness gates remain red on main."
+    recorded_at: "2026-12-15T19:33:59.627Z"
+    commit_sha: "33ea70a32b54a36cba749da54b3a7012fe767352"
