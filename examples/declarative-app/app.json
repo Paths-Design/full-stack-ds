@@ -1,4 +1,31 @@
 {
+  "collection": {
+    "filter": {
+      "field": "level",
+      "all": "All"
+    },
+    "sort": [
+      {
+        "label": "Guide order",
+        "field": "source"
+      },
+      {
+        "label": "A–Z",
+        "field": "name"
+      },
+      {
+        "label": "Shortest",
+        "field": "distance"
+      }
+    ],
+    "derived": {
+      "shown": "count",
+      "total": "total",
+      "areas": {
+        "distinct": "area"
+      }
+    }
+  },
   "title": "Trailbook",
   "start": "home",
   "layout": {
@@ -53,6 +80,15 @@
           {
             "fsds.Text": {
               "props": { "variant": "body", "size": "xl", "weight": "semibold", "children": "△  Trailbook" }
+            }
+          },
+          {
+            "fsds.Button": {
+              "props": {
+                "children": "Open JSON",
+                "variant": "secondary"
+              },
+              "action": "open"
             }
           },
           {
@@ -218,12 +254,49 @@
                       },
                       {
                         "fsds.Text": {
-                          "props": { "variant": "body", "size": "md", "weight": "normal", "children": "Compare distance, climbing and time on trail." }
+                          "props": { "variant": "body", "size": "md", "weight": "normal", "children": "{{shown}} of {{total}} hikes  ·  Areas: {{areas}}" }
                         }
                       }
                     ]
                   },
                   "frame": "group"
+                }
+              },
+              {
+                "fsds.Stack": {
+                  "props": {
+                    "variant": "horizontal",
+                    "children": [
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "children": "{{facet}}: {{filter}}",
+                            "variant": "secondary"
+                          },
+                          "action": "filter"
+                        }
+                      },
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "children": "Sort: {{sort}}",
+                            "variant": "secondary"
+                          },
+                          "action": "sort"
+                        }
+                      },
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "children": "Reset",
+                            "variant": "secondary"
+                          },
+                          "action": "reset"
+                        }
+                      }
+                    ]
+                  },
+                  "frame": "actions"
                 }
               },
               {

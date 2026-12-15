@@ -1,3 +1,5 @@
+import { project } from "./collection.mjs";
+import { createRuntime } from "./runtime.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -73,3 +75,54 @@ reject("unknown binding in dormant template", ({ app }) => {
 reject("untrusted palette value", ({ app }) => { app.themes.day.sky = "url(x)"; }, /invalid color/);
 reject("invalid geometry", ({ app }) => { app.layout.gap = -1; }, /invalid dimension/);
 reject("unknown assignment", ({ button }) => { button.set = { ghost: "test" }; }, /unknown text field/);
+
+
+test("sort mixed distances numerically, preserving ties and placing unknown units last", () => {
+  const items = ["unknown", "10 mi", "2 mi", "3 km", "2 mi"].map((distance, i) => ({
+    ...source.items[0], id: String(i), distance,
+  }));
+  const { rows } = project(source.collection, items, { sort: "distance" });
+  assert.deepEqual(rows.map(row => row.id), ["3", "2", "4", "1", "0"]);
+  assert.equal(items[0].distance, "unknown");
+});
+
+test("a filter changes the list, its detail routes and aggregate scope together", () => {
+  const dispatch = createRuntime(JSON.stringify(source));
+  const filtered = dispatch("filter");
+  assert.deepEqual(filtered.pages.filter(p => p.name.startsWith("trail-")).map(p => p.name), ["trail-fern"]);
+  assert.match(JSON.stringify(filtered.pages[0]), /1 of 3 hikes  ·  Areas: 1/);
+  assert.equal(dispatch("sort").selection.sort, "name");
+  const changed = dispatch("replace", JSON.stringify([source.items[1]]));
+  assert.equal(changed.selection.filter, null);
+  assert.equal(changed.selection.sort, "name");
+  assert.equal(dispatch("reset").pages.length, source.pages.length + source.items.length);
+});
+
+test("invalid replacements are atomic even when bad data would be filtered out", () => {
+  const dispatch = createRuntime(JSON.stringify(source));
+  const original = dispatch("filter");
+  const bad = structuredClone(source);
+  bad.items[1].description = "";
+  for (const input of ["{", JSON.stringify(bad), JSON.stringify([source.items[0], source.items[0]])]) {
+    assert.throws(() => dispatch("replace", input));
+    assert.equal(dispatch("read"), original);
+  }
+  assert.equal(dispatch("filter").selection.filter, "Moderate");
+});
+
+test("rule replacement reprojects the source and clears obsolete selections", () => {
+  const dispatch = createRuntime(JSON.stringify(source));
+  dispatch("filter");
+  const collection = structuredClone(source.collection);
+  collection.filter.field = "area";
+  collection.sort = [{ field: "area", label: "Region" }];
+  collection.derived.areas = { distinct: "level" };
+  const changed = dispatch("replace", JSON.stringify({ items: source.items, collection }));
+  assert.deepEqual(changed.selection, { filter: null, field: "area", sort: "area" });
+  assert.equal(dispatch("filter").selection.filter, source.items[0].area);
+});
+
+reject("no source expressions in derived state", ({ app }) => { app.collection.derived.total = "eval()"; }, /collection rule/);
+reject("no property paths", ({ app }) => { app.collection.filter.field = "item.constructor"; }, /Invalid filter/);
+reject("no duplicate sort fields", ({ app }) => { app.collection.sort.push(app.collection.sort[0]); }, /Invalid sort/);
+reject("no missing summary binding", ({ app }) => { delete app.collection.derived.shown; }, /unknown binding/);

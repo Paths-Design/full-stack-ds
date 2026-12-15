@@ -3,23 +3,25 @@ import CryptoKit
 import DsSwiftUI
 import Foundation
 import MachO
+import JavaScriptCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 typealias Object = [String: Any]
 
 // The build validates the closed node vocabulary before linking this section.
-func embeddedDocument() -> Data {
+func section(_ name: String) -> Data {
     let header = UnsafeRawPointer(_dyld_get_image_header(0)!).assumingMemoryBound(to: mach_header_64.self)
     var size: UInt = 0
-    let bytes = getsectiondata(header, "__TEXT", "__app_json", &size)!
-    return try! (NSData(bytes: bytes, length: Int(size))).decompressed(using: .zlib) as Data
+    let bytes = getsectiondata(header, "__TEXT", name, &size)!
+    return Data(bytes: bytes, count: Int(size))
 }
 
 @MainActor final class Session: ObservableObject {
-    let layout: [String: CGFloat]
+    var layout: [String: CGFloat] = [:]
     func size(_ key: String) -> CGFloat { layout[key]! }
-    let palettes: [String: [String: String]]
-    let scenes: [String: NSImage]
+    var palettes: [String: [String: String]] = [:]
+    var scenes: [String: NSImage] = [:]
     @Published var night = false
     var mode: String { night ? "night" : "day" }
     var colors: [String: String] { palettes[mode]! }
@@ -38,29 +40,91 @@ func embeddedDocument() -> Data {
     }
 
     func activate(_ body: Object) {
-        if body["action"] as? String == "theme" { night.toggle(); return }
+        if let action = body["action"] as? String {
+            switch action {
+            case "theme": night.toggle()
+            case "open":
+                let picker = NSOpenPanel()
+                picker.allowedContentTypes = [.json]
+                if picker.runModal() == .OK, let url = picker.url { watch(url) }
+            default:
+                if action == "reset" { watcher?.cancel(); status = "" }
+                apply(action)
+            }
+            return
+        }
         for (key, value) in body["set"] as? [String: String] ?? [:] { strings[key] = value }
         navigate(body["goto"] as! String)
     }
 
-    let title: String
-    let pages: [String: Object]
-    @Published var page: String
+    private let dispatch: JSValue
+    private var watcher: Task<Void, Never>?
+    private var lastData: Data?
+    @Published var status = ""
+    @Published var title = ""
+    @Published var pages: [String: Object] = [:]
+    @Published var page = ""
     @Published private var strings: [String: String] = [:]
     @Published private var flags: [String: Bool] = [:]
 
     init(_ data: Data) {
-        let app = try! JSONSerialization.jsonObject(with: data) as! Object
-        layout = (app["layout"] as! [String: Int]).mapValues { CGFloat($0) }
+        let context = JSContext()!
+        context.evaluateScript(String(decoding: section("__trail_js"), as: UTF8.self))
+        let create = context.objectForKeyedSubscript("TrailRuntime")!.objectForKeyedSubscript("createRuntime")!
+        dispatch = create.call(withArguments: [String(decoding: data, as: UTF8.self)])!
+        precondition(apply("read"))
+    }
+
+    @discardableResult
+    func apply(_ action: String, _ json: String = "") -> Bool {
+        dispatch.context.exception = nil
+        guard let result = dispatch.call(withArguments: [action, json]),
+              dispatch.context.exception == nil, let app = result.toDictionary() as? Object else { return false }
+        layout = (app["layout"] as! [String: NSNumber]).mapValues { CGFloat($0.doubleValue) }
         palettes = app["themes"] as! [String: [String: String]]
         scenes = (app["artwork"] as! [String: String]).mapValues {
-            NSImage(data: Data(base64Encoded: $0)!)!
+            NSImage(data: Data($0.utf8))!
         }
         title = app["title"] as! String
-        page = app["start"] as! String
         pages = Dictionary(uniqueKeysWithValues: (app["pages"] as! [Object]).map {
             ($0["name"] as! String, $0["tree"] as! Object)
         })
+        if pages[page] == nil { page = app["start"] as! String }
+        return true
+    }
+
+    func refresh(_ url: URL) {
+        let error = "Cannot load JSON. Keeping the previous view."
+        guard let file = try? FileHandle(forReadingFrom: url) else {
+            lastData = nil
+            status = error
+            return
+        }
+        defer { try? file.close() }
+        guard let data = try? file.read(upToCount: 2097153), data.count <= 2097152 else {
+            lastData = nil
+            status = error
+            return
+        }
+        if data == lastData { return }
+        lastData = data
+        guard let raw = String(data: data, encoding: .utf8), apply("replace", raw) else {
+            status = error
+            return
+        }
+        status = "Watching " + url.lastPathComponent
+    }
+
+    func watch(_ url: URL) {
+        watcher?.cancel()
+        lastData = nil
+        refresh(url)
+        watcher = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(800)) } catch { return }
+                self?.refresh(url)
+            }
+        }
     }
 
     func navigate(_ name: String) {
@@ -161,7 +225,12 @@ struct Tree: View {
 struct PageView: View {
     @ObservedObject var session: Session
     var body: some View {
-        Tree(node: session.pages[session.page]!, session: session)
+        VStack(alignment: .leading, spacing: 10) {
+            if !session.status.isEmpty {
+                SwiftUI.Text(verbatim: session.status).font(.system(size: 14)).foregroundStyle(session.color("muted"))
+            }
+            Tree(node: session.pages[session.page]!, session: session)
+        }
             .padding(session.size("inset")).frame(maxWidth: session.size("width")).frame(maxWidth: .infinity)
             .background(session.color("paper"))
             .foregroundStyle(session.color("ink"))
@@ -175,7 +244,7 @@ struct PageView: View {
     @StateObject private var session: Session
 
     init() {
-        let data = embeddedDocument()
+        let data = try! (section("__app_json") as NSData).decompressed(using: .zlib) as Data
         let model = Session(data)
         if CommandLine.arguments.contains("--smoke") {
             let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -191,6 +260,7 @@ struct PageView: View {
                 case "fsds.Field":
                     visit((body["slots"] as! Object)["control"] as! Object)
                 case "fsds.Button":
+                    if let action = body["action"] as? String, action != "theme" { return }
                     let mode = model.night
                     model.activate(body)
                     if body["action"] != nil {
@@ -216,27 +286,39 @@ struct PageView: View {
                 default: break
                 }
             }
+            func capture(_ name: String) {
+                let host = NSHostingView(rootView: PageView(session: model).frame(width: 640))
+                host.frame.size = host.fittingSize
+                host.layoutSubtreeIfNeeded()
+                precondition(host.bounds.height > 0)
+                print(name, host.bounds.size)
+                if let path = ProcessInfo.processInfo.environment["TRAILBOOK_CAPTURE"] {
+                    let file = URL(fileURLWithPath: path).appendingPathComponent(model.mode + "-" + name + ".png")
+                    let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
+                    host.cacheDisplay(in: host.bounds, to: bitmap)
+                    try! bitmap.representation(using: .png, properties: [:])!.write(to: file)
+                }
+            }
             for dark in [false, true] {
                 model.night = dark
                 for name in model.pages.keys.sorted() {
                     model.navigate(name)
                     let tree = model.pages[name]!
-                    let host = NSHostingView(rootView: PageView(session: model).frame(width: 640))
-                    host.frame.size = host.fittingSize
-                    host.layoutSubtreeIfNeeded()
-                    precondition(host.bounds.height > 0)
-                    print(name, host.bounds.size)
-                    if let path = ProcessInfo.processInfo.environment["TRAILBOOK_CAPTURE"] {
-                        let file = URL(fileURLWithPath: path).appendingPathComponent(model.mode + "-" + name + ".png")
-                        let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
-                        host.cacheDisplay(in: host.bounds, to: bitmap)
-                        try! bitmap.representation(using: .png, properties: [:])!.write(to: file)
-                    }
+                    capture(name)
                     visit(tree)
                 }
+                model.navigate(start)
+                precondition(model.apply("sort"))
+                capture("sorted")
+                precondition(model.apply("filter"))
+                capture("filtered")
+                precondition(model.apply("reset"))
             }
             print(model.title, digest)
             exit(0)
+        }
+        if let index = CommandLine.arguments.firstIndex(of: "--watch"), index + 1 < CommandLine.arguments.count {
+            model.watch(URL(fileURLWithPath: CommandLine.arguments[index + 1]))
         }
         _session = StateObject(wrappedValue: model)
     }

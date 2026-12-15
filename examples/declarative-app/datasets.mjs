@@ -25,6 +25,7 @@ function exercise(data) {
   }
   const options = { stdio: "inherit", env };
   execFileSync("node", ["build.mjs"], { ...options, cwd: "vue" });
+  execFileSync("node", ["build.mjs"], { ...options, cwd: "svelte" });
   execFileSync("bash", ["swift/build.sh"], options);
   execFileSync("node", ["browser.mjs"], options);
 }

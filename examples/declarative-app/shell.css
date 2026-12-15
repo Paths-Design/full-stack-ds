@@ -46,3 +46,6 @@ p.text--caption { --fsds-semantic-color-foreground-primary: var(--muted); }
   .trail-panel, .trail-sheet { padding: 14px; }
   .stack--horizontal { flex-wrap: wrap; }
 }
+.trail-bar > :first-child { margin-right: auto; }
+[role="status"] { margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+.FSDS-stack--horizontal { flex-wrap: wrap; }
