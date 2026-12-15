@@ -1,0 +1,36 @@
+id: TRAIL-SYNC-01
+title: 'Account scoped shared records across compiled clients'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-15T22:07:31.707Z'
+updated_at: '2026-12-15T22:07:31.707Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Trailbook'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/declarative-app'
+  out: []
+invariants:
+  - 'Only registered JSON resources and fields drive shared navigation and mutations'
+acceptance:
+  - id: A1
+    given: 'an authenticated fixture account'
+    when: 'navigating and saving nested trip records'
+    then: 'enforce ownership, parent, field and revision checks'
+  - id: A2
+    given: 'running web and native clients'
+    when: 'a peer saves'
+    then: 'observe the updated authorized record without rebuilding and protect unsaved edits'
+  - id: A3
+    given: 'declarative templates'
+    when: 'substituting resource names'
+    then: 'verify generic operations and preserve offline and server checks'
+non_functional: {}
+contracts:
+  - name: 'sync'
+    type: behavior
+    path: 'examples/declarative-app/spec.md'
