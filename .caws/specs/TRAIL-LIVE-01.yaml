@@ -1,9 +1,10 @@
 id: TRAIL-LIVE-01
 title: 'Runtime collection rules and live data across Vue, SwiftUI and Svelte'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: trail-live
 created_at: '2026-12-15T20:03:58.590Z'
-updated_at: '2026-12-15T20:03:58.590Z'
+updated_at: '2026-12-15T20:04:02.173Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
