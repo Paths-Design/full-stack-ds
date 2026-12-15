@@ -1,0 +1,36 @@
+id: TRAIL-STORE-01
+title: 'Persist JSON-related owner records in Supabase'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-15T22:32:00.274Z'
+updated_at: '2026-12-15T22:32:00.274Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Trailbook'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/declarative-app'
+  out: []
+invariants:
+  - 'No database credentials in the application or client artifacts'
+acceptance:
+  - id: A1
+    given: 'Paths.Design Supabase'
+    when: 'installing storage'
+    then: 'isolate the experiment and keep credentials local'
+  - id: A2
+    given: 'nested owner resources'
+    when: 'accessing or saving'
+    then: 'enforce JSON relationships and permissions with generic operations'
+  - id: A3
+    given: 'three connected clients'
+    when: 'restarting the server'
+    then: 'preserve data and observe further edits'
+non_functional: {}
+contracts:
+  - name: 'store'
+    type: behavior
+    path: 'examples/declarative-app/spec.md'
