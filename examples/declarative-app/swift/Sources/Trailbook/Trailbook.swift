@@ -12,10 +12,37 @@ func embeddedDocument() -> Data {
     let header = UnsafeRawPointer(_dyld_get_image_header(0)!).assumingMemoryBound(to: mach_header_64.self)
     var size: UInt = 0
     let bytes = getsectiondata(header, "__TEXT", "__app_json", &size)!
-    return Data(bytes: bytes, count: Int(size))
+    return try! (NSData(bytes: bytes, length: Int(size))).decompressed(using: .zlib) as Data
 }
 
 @MainActor final class Session: ObservableObject {
+    let layout: [String: CGFloat]
+    func size(_ key: String) -> CGFloat { layout[key]! }
+    let palettes: [String: [String: String]]
+    let scenes: [String: NSImage]
+    @Published var night = false
+    var mode: String { night ? "night" : "day" }
+    var colors: [String: String] { palettes[mode]! }
+    func color(_ key: String) -> Color { FsdsTokenValue.string(colors[key]!).color! }
+    var theme: FsdsTheme {
+        let mapping = [
+            "semantic.color.action.background.primary.default": "accent",
+            "semantic.color.action.background.secondary.default": "surface",
+            "semantic.color.foreground.primary": "ink",
+            "semantic.color.foreground.inverse": "contrast",
+            "semantic.color.border.default": "line"
+        ]
+        var theme = FsdsTheme(tokens: mapping.mapValues { .string(colors[$0]!) })
+        theme.tokens["button.size.radius"] = .string(String(Int(size("controlRadius"))) + "px")
+        return theme
+    }
+
+    func activate(_ body: Object) {
+        if body["action"] as? String == "theme" { night.toggle(); return }
+        for (key, value) in body["set"] as? [String: String] ?? [:] { strings[key] = value }
+        navigate(body["goto"] as! String)
+    }
+
     let title: String
     let pages: [String: Object]
     @Published var page: String
@@ -24,6 +51,11 @@ func embeddedDocument() -> Data {
 
     init(_ data: Data) {
         let app = try! JSONSerialization.jsonObject(with: data) as! Object
+        layout = (app["layout"] as! [String: Int]).mapValues { CGFloat($0) }
+        palettes = app["themes"] as! [String: [String: String]]
+        scenes = (app["artwork"] as! [String: String]).mapValues {
+            NSImage(data: Data(base64Encoded: $0)!)!
+        }
         title = app["title"] as! String
         page = app["start"] as! String
         pages = Dictionary(uniqueKeysWithValues: (app["pages"] as! [Object]).map {
@@ -57,27 +89,60 @@ struct Tree: View {
         switch ref {
         case "fsds.Stack":
             let children = props["children"] as! [Object]
-            return AnyView(Stack(variant: props["variant"] as! String == "horizontal" ? .horizontal : .vertical, spacing: 18) {
+            let horizontal = (props["variant"] as! String) == "horizontal"
+            let frame = body["frame"] as? String
+            let surface = frame == "panel" || frame == "sheet"
+            let gap: CGFloat = session.size(frame == "group" ? "tight" : horizontal ? "inline" : "gap")
+            return AnyView(Stack(variant: horizontal ? .horizontal : .vertical, spacing: gap) {
                 ForEach(children.indices, id: \.self) { i in
-                    Tree(node: children[i], session: session)
+                    let child = Tree(node: children[i], session: session)
+                    if horizontal {
+                        if i == 0 && (frame == "panel" || frame == "bar") {
+                            child.frame(maxWidth: .infinity, alignment: .leading)
+                        } else {
+                            child.fixedSize(horizontal: true, vertical: false)
+                        }
+                    } else {
+                        child.frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
-            })
+            }
+            .padding(surface ? session.size("padding") : 0)
+            .background(surface ? session.color("surface") : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: surface ? session.size("radius") : 0)))
+        case "app.Panorama":
+            return AnyView(Image(nsImage: session.scenes[session.mode]!)
+                .resizable().scaledToFill().frame(height: session.size("banner"))
+                .frame(maxWidth: .infinity).clipped().clipShape(RoundedRectangle(cornerRadius: session.size("radius")))
+                .accessibilityHidden(true))
         case "fsds.Text":
+            let variant = props["variant"] as! String
+            let size: CGFloat = variant == "headline" ? session.size("headline") : ["sm": 14, "md": 16, "xl": 20][props["size"] as! String]!
             return AnyView(DsSwiftUI.Text(
                 variant: TextVariant(rawValue: props["variant"] as! String)!,
                 size: TextSize(rawValue: props["size"] as! String)!,
                 weight: TextWeight(rawValue: props["weight"] as! String)!
-            ) { SwiftUI.Text(verbatim: props["children"] as! String) })
+            ) {
+                SwiftUI.Text(verbatim: props["children"] as! String)
+                    .font(.system(size: size, weight: props["weight"] as! String == "semibold" ? .semibold : .regular))
+                    .foregroundStyle(session.color(variant == "caption" ? "muted" : "ink"))
+                    .fixedSize(horizontal: false, vertical: true)
+            })
         case "fsds.Button":
             return AnyView(FsdsButton(
                 variant: ButtonVariant(rawValue: props["variant"] as! String)!,
-                onTap: { session.navigate(body["goto"] as! String) }
+                onTap: { session.activate(body) }
             ) { SwiftUI.Text(verbatim: props["children"] as! String) })
         case "fsds.Field":
             let slots = body["slots"] as! Object
             let title = slots["label"] as! String
-            return AnyView(FsdsField { SwiftUI.Text(verbatim: title) } control: {
+            return AnyView(FsdsField {
+                SwiftUI.Text(verbatim: title).font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(session.color("muted"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } control: {
                 Tree(node: slots["control"] as! Object, session: session, label: title)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             })
         case "fsds.Input":
             return AnyView(Input(value: session.input(props["name"] as! String),
@@ -90,6 +155,19 @@ struct Tree: View {
         default:
             preconditionFailure("Unsupported node \(ref)")
         }
+    }
+}
+
+struct PageView: View {
+    @ObservedObject var session: Session
+    var body: some View {
+        Tree(node: session.pages[session.page]!, session: session)
+            .padding(session.size("inset")).frame(maxWidth: session.size("width")).frame(maxWidth: .infinity)
+            .background(session.color("paper"))
+            .foregroundStyle(session.color("ink"))
+            .environment(\.fsdsTheme, session.theme)
+            .environment(\.colorScheme, session.night ? .dark : .light)
+            .tint(session.color("accent"))
     }
 }
 
@@ -113,9 +191,17 @@ struct Tree: View {
                 case "fsds.Field":
                     visit((body["slots"] as! Object)["control"] as! Object)
                 case "fsds.Button":
-                    let target = body["goto"] as! String
-                    model.navigate(target)
-                    precondition(model.page == target)
+                    let mode = model.night
+                    model.activate(body)
+                    if body["action"] != nil {
+                        precondition(model.night != mode)
+                        model.activate(body)
+                    } else {
+                        precondition(model.page == body["goto"] as! String)
+                        for (key, value) in body["set"] as? [String: String] ?? [:] {
+                            precondition(model.input(key).wrappedValue == value)
+                        }
+                    }
                 case "fsds.Input":
                     let name = props["name"] as! String
                     model.input(name).wrappedValue = name
@@ -130,22 +216,24 @@ struct Tree: View {
                 default: break
                 }
             }
-            for name in model.pages.keys.sorted() {
-                model.navigate(name)
-                let tree = model.pages[name]!
-                let host = NSHostingView(rootView: Tree(node: tree, session: model)
-                    .padding(36).frame(width: 600).background(Color.white).environment(\.colorScheme, .light))
-                host.frame.size = host.fittingSize
-                host.layoutSubtreeIfNeeded()
-                precondition(host.bounds.height > 0)
-                print(name, host.bounds.size)
-                if let path = ProcessInfo.processInfo.environment["TRAILBOOK_CAPTURE"] {
-                    let file = URL(fileURLWithPath: path).appendingPathComponent(name + ".png")
-                    let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
-                    host.cacheDisplay(in: host.bounds, to: bitmap)
-                    try! bitmap.representation(using: .png, properties: [:])!.write(to: file)
+            for dark in [false, true] {
+                model.night = dark
+                for name in model.pages.keys.sorted() {
+                    model.navigate(name)
+                    let tree = model.pages[name]!
+                    let host = NSHostingView(rootView: PageView(session: model).frame(width: 640))
+                    host.frame.size = host.fittingSize
+                    host.layoutSubtreeIfNeeded()
+                    precondition(host.bounds.height > 0)
+                    print(name, host.bounds.size)
+                    if let path = ProcessInfo.processInfo.environment["TRAILBOOK_CAPTURE"] {
+                        let file = URL(fileURLWithPath: path).appendingPathComponent(model.mode + "-" + name + ".png")
+                        let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
+                        host.cacheDisplay(in: host.bounds, to: bitmap)
+                        try! bitmap.representation(using: .png, properties: [:])!.write(to: file)
+                    }
+                    visit(tree)
                 }
-                visit(tree)
             }
             print(model.title, digest)
             exit(0)
@@ -156,9 +244,10 @@ struct Tree: View {
     var body: some Scene {
         Window(session.title, id: "application") {
             ScrollView {
-                Tree(node: session.pages[session.page]!, session: session)
-                    .padding(36).frame(maxWidth: 640).frame(maxWidth: .infinity)
+                PageView(session: session)
             }.id(session.page).frame(minWidth: 480, minHeight: 500)
-        }.defaultSize(width: 640, height: 760)
+                .background(session.color("paper"))
+                .preferredColorScheme(session.night ? .dark : .light)
+        }.defaultSize(width: 640, height: 830)
     }
 }

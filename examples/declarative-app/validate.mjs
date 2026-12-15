@@ -1,3 +1,4 @@
+import { panorama } from "./panorama.mjs";
 import assert from "node:assert/strict";
 
 function shape(object, keys, path) {
@@ -14,7 +15,7 @@ function choice(value, choices, path) {
 }
 
 // The admitted subset is deliberately the intersection of the two adapters.
-export function validate(app) {
+function validatePages(app) {
   shape(app, "title start pages", "app");
   text(app.title, "title");
   assert(Array.isArray(app.pages), "pages");
@@ -28,6 +29,7 @@ export function validate(app) {
   }
   assert(routes.has(app.start), "unknown start");
 
+  const writes = new Set();
   for (const page of app.pages) {
     shape(page, "name description tree", page.name);
     text(page.description, page.name + ".description");
@@ -48,7 +50,10 @@ export function validate(app) {
       }
       switch (ref) {
         case "fsds.Stack":
-          shape(body, "props", here);
+          if (Object.hasOwn(body, "frame")) {
+            shape(body, "props frame", here);
+            choice(body.frame, props.variant === "horizontal" ? ["bar", "panel", "actions"] : ["page", "sheet", "group"], here);
+          } else shape(body, "props", here);
           shape(props, "variant children", here);
           choice(props.variant, ["horizontal", "vertical"], here);
           assert(Array.isArray(props.children) && props.children.length, here);
@@ -63,10 +68,21 @@ export function validate(app) {
           text(props.children, here);
           break;
         case "fsds.Button":
-          shape(body, "props goto", here);
+          if (Object.hasOwn(body, "action")) {
+            shape(body, "props action", here);
+            assert.equal(body.action, "theme", here);
+          } else if (Object.hasOwn(body, "set")) {
+            shape(body, "props goto set", here);
+            assert(body.set && typeof body.set === "object" && !Array.isArray(body.set) && Object.keys(body.set).length, here);
+            for (const [key, value] of Object.entries(body.set)) {
+              text(value, here);
+              writes.add(key);
+            }
+          } else shape(body, "props goto", here);
           shape(props, "variant children", here);
           choice(props.variant, ["primary", "secondary"], here);
           text(props.children, here);
+          if (body.action) break;
           assert(routes.has(body.goto), here + " unknown destination");
           routes.get(page.name).add(body.goto);
           break;
@@ -92,6 +108,7 @@ export function validate(app) {
           shape(props, "name defaultChecked", here);
           assert.equal(typeof props.defaultChecked, "boolean", here);
           break;
+        case "app.Panorama":
         case "fsds.Divider":
           shape(body, "", here);
           break;
@@ -101,9 +118,79 @@ export function validate(app) {
     }
     visit(page.tree, page.name);
   }
+  for (const key of writes) assert.equal(fields.get(key)?.[0], "fsds.Input", "unknown text field " + key);
   const reachable = new Set([app.start]);
   for (const name of reachable) {
     for (const target of routes.get(name)) reachable.add(target);
   }
   assert.equal(reachable.size, routes.size, "unreachable page");
+}
+
+
+const columns = "id name level distance gain duration area description";
+const colors = "paper surface ink muted accent contrast line sky sun far mid near pine";
+
+// Bind strings once. Values are never re-parsed as markup or template expressions.
+function bind(template, item) {
+  if (Array.isArray(template)) return template.map(child => bind(child, item));
+  if (typeof template === "string") {
+    const pattern = /\{\{([a-z]+)\}\}/g;
+    assert(!/[{}]/.test(template.replace(pattern, "")), "invalid interpolation");
+    return template.replace(pattern, (_, key) => {
+      assert(Object.hasOwn(item, key), "unknown binding " + key);
+      return item[key];
+    });
+  }
+  if (!template || typeof template !== "object") return template;
+  return Object.fromEntries(Object.entries(template).map(([key, value]) => [key, bind(value, item)]));
+}
+
+function expand({ pages, detail, header }, items) {
+  function walk(value) {
+    if (Array.isArray(value)) return value.flatMap(child => {
+      if (!Object.hasOwn(child, "$each")) return [walk(child)];
+      shape(child, "$each empty", "collection");
+      return items.length ? items.map(item => bind(child.$each, item)) : [child.empty];
+    });
+    if (!value || typeof value !== "object") return value;
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, walk(child)]));
+  }
+  return [...walk(pages), ...items.map(item => bind(detail, item))].map(page => ({
+    ...page,
+    tree: { "fsds.Stack": { frame: "page", props: { variant: "vertical", children: [header, page.tree] } } },
+  }));
+}
+
+export function compile(source) {
+  shape(source, "title start layout themes items header detail pages", "app");
+  const { title, start, items, themes } = source;
+  const { layout } = source;
+  shape(layout, "width inset radius controlRadius padding gap tight inline banner headline", "layout");
+  for (const size of Object.values(layout)) {
+    assert(Number.isSafeInteger(size) && size > 0 && size <= 2048, "invalid dimension");
+  }
+  shape(themes, "day night", "themes");
+  for (const palette of Object.values(themes)) {
+    shape(palette, colors, "palette");
+    for (const value of Object.values(palette)) {
+      assert(typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value), "invalid color");
+    }
+  }
+  assert(Array.isArray(items), "expected an array of records");
+  const ids = new Set();
+  for (const item of items) {
+    shape(item, columns, "record");
+    for (const value of Object.values(item)) text(value, "record value");
+    assert(/^[a-z0-9][a-z0-9-]*$/.test(item.id), "invalid record id");
+    assert(!ids.has(item.id), "duplicate record id");
+    ids.add(item.id);
+  }
+  const pages = expand(source, items);
+  validatePages({ title, start, pages });
+  // Validate both branches even if the supplied collection is empty.
+  const probe = Object.fromEntries(columns.split(" ").map(key => [key, "sample"]));
+  validatePages({ title, start, pages: expand(source, items.length ? [] : [probe]) });
+  const artwork = Object.fromEntries(Object.entries(themes).map(([key, palette]) =>
+    [key, Buffer.from(panorama(palette, key === "night")).toString("base64")]));
+  return { title, start, layout, themes, artwork, pages };
 }

@@ -1,12 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-node ../check.mjs
-digest=$(shasum -a 256 ../app.json | cut -d' ' -f1)
+digest=$(node ../check.mjs)
 mkdir -p .build/documents
 # Changing the linker argument forces SwiftPM to relink on JSON-only edits.
-source="$PWD/.build/documents/$digest.json"
-cp ../app.json "$source"
+source="$PWD/.build/documents/$digest.bin"
+node ../check.mjs --binary > "$source"
 swift build -c release -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __app_json -Xlinker "$source"
 bundle=../dist/Trailbook.app/Contents
 mkdir -p "$bundle/MacOS"

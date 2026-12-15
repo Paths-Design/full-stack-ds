@@ -1,54 +1,280 @@
 {
   "title": "Trailbook",
   "start": "home",
+  "layout": {
+    "width": 640,
+    "inset": 24,
+    "radius": 16,
+    "controlRadius": 12,
+    "padding": 18,
+    "gap": 14,
+    "tight": 4,
+    "inline": 12,
+    "banner": 138,
+    "headline": 30
+  },
+  "themes": {
+    "day": {
+      "paper": "#F3F2EA",
+      "surface": "#FFFEF9",
+      "ink": "#163D35",
+      "muted": "#49675C",
+      "accent": "#145948",
+      "contrast": "#FFFFFF",
+      "line": "#CAD4C9",
+      "sky": "#F5CC95",
+      "sun": "#FFF4C7",
+      "far": "#BD9076",
+      "mid": "#63877C",
+      "near": "#266055",
+      "pine": "#113933"
+    },
+    "night": {
+      "paper": "#101F20",
+      "surface": "#1B3131",
+      "ink": "#EDF4DF",
+      "muted": "#B2C7BC",
+      "accent": "#B5DFAE",
+      "contrast": "#112E25",
+      "line": "#47625B",
+      "sky": "#233958",
+      "sun": "#FFF2CA",
+      "far": "#586D88",
+      "mid": "#365870",
+      "near": "#203F50",
+      "pine": "#102B38"
+    }
+  },
+  "header": {
+    "fsds.Stack": {
+      "props": {
+        "variant": "horizontal",
+        "children": [
+          {
+            "fsds.Text": {
+              "props": { "variant": "body", "size": "xl", "weight": "semibold", "children": "△  Trailbook" }
+            }
+          },
+          {
+            "fsds.Button": {
+              "props": {
+                "children": "Day / Night",
+                "variant": "secondary"
+              },
+              "action": "theme"
+            }
+          }
+        ]
+      },
+      "frame": "bar"
+    }
+  },
+  "items": [
+    {
+      "id": "fern",
+      "name": "Fern Hollow",
+      "level": "Easy",
+      "distance": "2.4 mi",
+      "gain": "310 ft",
+      "duration": "1 h 15",
+      "area": "Cedar Valley",
+      "description": "Creekside paths wind beneath tall cedars to a small footbridge. Follow the loop back through a grove of bigleaf maples."
+    },
+    {
+      "id": "mirror",
+      "name": "Mirror Tarn",
+      "level": "Moderate",
+      "distance": "5.8 mi",
+      "gain": "1,280 ft",
+      "duration": "3 h 30",
+      "area": "Silver Basin",
+      "description": "Follow a forested ridge to a still lake surrounded by granite. The first mile is gentle, with most of the climb on the switchbacks above the creek."
+    },
+    {
+      "id": "copper",
+      "name": "Copper Peak",
+      "level": "Hard",
+      "distance": "8.2 mi",
+      "gain": "2,670 ft",
+      "duration": "5 h 45",
+      "area": "Redstone Range",
+      "description": "Open switchbacks lead to a broad summit and a long view over the valley. The last stretch crosses an exposed ridge above the tree line."
+    }
+  ],
+  "detail": {
+    "name": "trail-{{id}}",
+    "description": "Route overview",
+    "tree": {
+      "fsds.Stack": {
+        "props": {
+          "variant": "vertical",
+          "children": [
+            {
+              "app.Panorama": {}
+            },
+            {
+              "fsds.Stack": {
+                "props": {
+                  "variant": "vertical",
+                  "children": [
+                    {
+                      "fsds.Text": {
+                        "props": { "variant": "caption", "size": "sm", "weight": "semibold", "children": "{{area}}   /   {{level}}" }
+                      }
+                    },
+                    {
+                      "fsds.Text": {
+                        "props": { "variant": "headline", "size": "xl", "weight": "semibold", "children": "{{name}}" }
+                      }
+                    },
+                    {
+                      "fsds.Text": {
+                        "props": { "variant": "body", "size": "md", "weight": "normal", "children": "{{distance}}  ·  ↑ {{gain}}  ·  {{duration}}" }
+                      }
+                    }
+                  ]
+                },
+                "frame": "group"
+              }
+            },
+            {
+              "fsds.Stack": {
+                "props": {
+                  "variant": "vertical",
+                  "children": [
+                    {
+                      "fsds.Text": {
+                        "props": { "variant": "caption", "size": "sm", "weight": "semibold", "children": "ON THE TRAIL" }
+                      }
+                    },
+                    {
+                      "fsds.Text": {
+                        "props": { "variant": "body", "size": "md", "weight": "normal", "children": "{{description}}" }
+                      }
+                    }
+                  ]
+                },
+                "frame": "sheet"
+              }
+            },
+            {
+              "fsds.Stack": {
+                "props": {
+                  "variant": "horizontal",
+                  "children": [
+                    {
+                      "fsds.Button": {
+                        "props": {
+                          "variant": "secondary",
+                          "children": "← All hikes"
+                        },
+                        "goto": "home"
+                      }
+                    },
+                    {
+                      "fsds.Button": {
+                        "props": {
+                          "variant": "primary",
+                          "children": "Plan this hike"
+                        },
+                        "goto": "route",
+                        "set": {
+                          "route": "{{name}}"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "frame": "actions"
+              }
+            }
+          ]
+        },
+        "frame": "page"
+      }
+    }
+  },
   "pages": [
     {
       "name": "home",
-      "description": "Make a plan, pack your bag and walk through the details before you head out.",
+      "description": "Compare the effort and time for each day hike.",
       "tree": {
         "fsds.Stack": {
           "props": {
             "variant": "vertical",
             "children": [
               {
-                "fsds.Text": {
-                  "props": { "variant": "caption", "size": "sm", "weight": "normal", "children": "TRAILBOOK   /   DAY HIKES" }
+                "app.Panorama": {}
+              },
+              {
+                "fsds.Stack": {
+                  "props": {
+                    "variant": "vertical",
+                    "children": [
+                      {
+                        "fsds.Text": {
+                          "props": { "variant": "headline", "size": "xl", "weight": "semibold", "children": "Find a day hike" }
+                        }
+                      },
+                      {
+                        "fsds.Text": {
+                          "props": { "variant": "body", "size": "md", "weight": "normal", "children": "Compare distance, climbing and time on trail." }
+                        }
+                      }
+                    ]
+                  },
+                  "frame": "group"
                 }
               },
               {
-                "fsds.Text": {
-                  "props": { "variant": "headline", "size": "xl", "weight": "semibold", "children": "Plan a day outside" }
-                }
-              },
-              {
-                "fsds.Text": {
-                  "props": { "variant": "body", "size": "md", "weight": "normal", "children": "Make a plan, pack your bag and walk through the details before you head out." }
-                }
-              },
-              {
-                "fsds.Divider": {}
-              },
-              {
-                "fsds.Text": {
-                  "props": { "variant": "body", "size": "md", "weight": "semibold", "children": "01   Choose a trail" }
-                }
-              },
-              {
-                "fsds.Text": {
-                  "props": { "variant": "body", "size": "md", "weight": "semibold", "children": "02   Check your pack" }
-                }
-              },
-              {
-                "fsds.Text": {
-                  "props": { "variant": "body", "size": "md", "weight": "semibold", "children": "03   Review the trip" }
-                }
-              },
-              {
-                "fsds.Divider": {}
-              },
-              {
-                "fsds.Text": {
-                  "props": { "variant": "caption", "size": "sm", "weight": "normal", "children": "Your notes stay here until you close or reload the app." }
+                "$each": {
+                  "fsds.Stack": {
+                    "props": {
+                      "variant": "horizontal",
+                      "children": [
+                        {
+                          "fsds.Stack": {
+                            "props": {
+                              "variant": "vertical",
+                              "children": [
+                                {
+                                  "fsds.Text": {
+                                    "props": { "variant": "caption", "size": "sm", "weight": "semibold", "children": "{{level}}" }
+                                  }
+                                },
+                                {
+                                  "fsds.Text": {
+                                    "props": { "variant": "body", "size": "xl", "weight": "semibold", "children": "{{name}}" }
+                                  }
+                                },
+                                {
+                                  "fsds.Text": {
+                                    "props": { "variant": "body", "size": "sm", "weight": "normal", "children": "{{distance}}  ·  ↑ {{gain}}  ·  {{duration}}" }
+                                  }
+                                }
+                              ]
+                            },
+                            "frame": "group"
+                          }
+                        },
+                        {
+                          "fsds.Button": {
+                            "props": {
+                              "variant": "primary",
+                              "children": "Details →"
+                            },
+                            "goto": "trail-{{id}}"
+                          }
+                        }
+                      ]
+                    },
+                    "frame": "panel"
+                  }
+                },
+                "empty": {
+                  "fsds.Text": {
+                    "props": { "variant": "body", "size": "md", "weight": "normal", "children": "No hikes yet. Plan your own route below." }
+                  }
                 }
               },
               {
@@ -59,7 +285,7 @@
                       {
                         "fsds.Button": {
                           "props": {
-                            "variant": "primary",
+                            "variant": "secondary",
                             "children": "Plan a hike"
                           },
                           "goto": "route"
@@ -75,11 +301,13 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "frame": "actions"
                 }
               }
             ]
-          }
+          },
+          "frame": "page"
         }
       }
     },
@@ -176,7 +404,8 @@
                 }
               }
             ]
-          }
+          },
+          "frame": "sheet"
         }
       }
     },
@@ -291,7 +520,8 @@
                 }
               }
             ]
-          }
+          },
+          "frame": "sheet"
         }
       }
     },
@@ -445,7 +675,8 @@
                 }
               }
             ]
-          }
+          },
+          "frame": "sheet"
         }
       }
     }
