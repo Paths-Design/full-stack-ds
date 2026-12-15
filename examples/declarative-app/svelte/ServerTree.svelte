@@ -17,7 +17,11 @@
   {:else if type === "fsds.Text"}
     <Text {...props} as={props.variant === "headline" ? "h1" : "p"}>{children}</Text>
   {:else if type === "fsds.Button"}
+    {#if body.action === "save"}
+      <button type="button" data-save class="button button--medium button--primary">{children}</button>
+    {:else}
     <a class={"button button--medium button--" + props.variant} href={body.href}>{children}</a>
+    {/if}
   {:else if type === "fsds.Field"}
     <Field {...props}>
       {#snippet label()}{body.slots.label}{/snippet}

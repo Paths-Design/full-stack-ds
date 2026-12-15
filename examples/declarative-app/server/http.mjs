@@ -1,3 +1,4 @@
+import { sessionPage, sessionUser, body } from "./session.mjs";
 import { createHmac, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
@@ -8,7 +9,7 @@ import { discover } from "../routes.mjs";
 const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const dist = name => new URL("../dist/" + name, import.meta.url);
 
-async function html(app, target, render, draftKey) {
+async function html(app, target, render, draftKey, live) {
   const { layout, themes, mode, artwork, pages, version, title } = app;
   const tokens = Object.entries(themes[mode]).map(([k,v]) => "--" + k + ":" + v);
   for (const [key,value] of Object.entries(layout)) tokens.push("--trail-" + key + ":" + value + "px");
@@ -37,15 +38,16 @@ async function html(app, target, render, draftKey) {
     blocks.push(interactive ? '<div data-island="' + prefix + '">' + markup + "</div>" : markup);
   }
   if (sheet) blocks.splice(1, children.length, '<div class="regions trail-sheet">' + blocks.slice(1).join("") + '</div>');
+  if (live) blocks.push('<div role="status" aria-live="polite">Up to date</div><a href="/session">Account</a>');
   const state = JSON.stringify(islands).replaceAll("<", "\\u003c");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="publication" content="${version}"><title>${escape(title)}</title>
     <link rel="stylesheet" href="/assets/${target}.css">
     <style>.regions{display:flex;flex-direction:column;gap:var(--trail-gap)}a.button{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}</style>
-    </head><body><main data-theme="${mode}" style="${tokens.join(";")}">
+    </head><body><main data-sync="${live ? version : ""}" data-theme="${mode}" style="${tokens.join(";")}">
     <section class="regions" data-draft="${draftKey}">${blocks.join("")}</section></main>
-    ${islands.length ? '<script type="application/json" id="islands">' + state + '</script><script type="module" src="/assets/' + target + '.js"></script>' : ""}
+    ${live || islands.length ? '<script type="application/json" id="islands">' + state + '</script><script type="module" src="/assets/' + target + '.js"></script>' : ""}
     </body></html>`;
 }
 
@@ -77,21 +79,42 @@ export async function serve({ target = "vue", port = 0, input = discover(), iden
       res.end(bytes);
     };
     try {
-      if (req.method !== "GET") return send(405, "text/plain", "GET only");
+      const { space } = options;
+      const origin = "http://127.0.0.1:" + server.address().port;
+      if (req.headers.host !== origin.slice(7)) return send(403, "text/plain", "Invalid host");
+      if (req.method !== "GET" && (!space || req.method !== "POST")) return send(405, "text/plain", "Method not allowed");
+      if (req.method === "POST" && (req.headers.origin !== origin && !(req.headers.authorization && !req.headers.origin))) {
+        return send(403, "text/plain", "Wrong origin");
+      }
       const [path, search] = req.url.split("?", 2);
+      const user = space && sessionUser(req, space);
+      if (space && path === "/session") return await sessionPage(req, res, space, user, snapshot.home, send);
+      if (req.method === "POST") {
+        if (req.headers["content-type"] !== "application/json") return send(415, "text/plain", "Expected JSON");
+        const raw = await body(req);
+        let input;
+        try { input = JSON.parse(raw); } catch { return send(400,"text/plain","Malformed JSON"); }
+        const result = await snapshot.save(path, user, input, () => snapshot === current);
+        return send(200, "application/json", JSON.stringify(result));
+      }
       if (assets.has(path)) return send(200, ...assets.get(path));
       const json = req.headers.accept === "application/json";
       if (json && req.headers["x-trail-schema"] !== "1") return send(406, "text/plain", "Unsupported page schema");
-      const principal = await identify(req);
+      const principal = user?.id ?? await identify(req);
       if (typeof principal !== "string") return send(403, "text/plain", "Access denied");
-      const app = await snapshot.resolve(path, new URLSearchParams(search), principal);
+      const app = await snapshot.resolve(path, new URLSearchParams(search), principal, user);
       res.setHeader("X-Trail-Version", app.version);
+      if (snapshot.privatePath(path)) res.setHeader("X-Trail-Live","1");
+      if (snapshot.privatePath(path) && req.headers["if-none-match"] === '"' + app.version + '"') {
+        res.writeHead(304);
+        return res.end();
+      }
       if (json) return send(200, "application/json", JSON.stringify(app));
       const selected = new URLSearchParams(search).get("selected");
       const draftKey = createHmac("sha256", secret).update(JSON.stringify([principal, selected, app.version])).digest("hex");
-      return send(200, "text/html", await html(app, target, render, draftKey));
+      return send(200, "text/html", await html(app, target, render, draftKey, snapshot.privatePath(path)));
     } catch (error) {
-      const status = [400,404,502,504].includes(error.status) ? error.status : 500;
+      const status = [400,401,403,404,405,409,413,415,422,502,504].includes(error.status) ? error.status : 500;
       send(status, "text/plain", status === 404 ? "Page unavailable" : "Cannot load page");
     } finally {
       const count = active.get(snapshot) - 1;

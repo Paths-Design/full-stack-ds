@@ -21,47 +21,72 @@ export function discover(directory = root) {
     }
   }
   visit(join(directory, "pages"), "");
-  return { app, files };
+  return { app, files, records: read(join(directory, "resources.json")) };
 }
 
-export function publish({ app, files }) {
+export function publish({ app, files, records }) {
   if ("pages" in app || "detail" in app) throw Error("Pages belong in pages/");
   const routes = [];
   const pages = [];
   let detail;
   for (const file of Object.keys(files).sort()) {
-    const parts = file.split("/");
-    const leaf = parts.pop();
-    if (!leaf.endsWith(".json") || !parts.every(part => slug.test(part))) throw Error("Invalid route " + file);
-    const stem = leaf.slice(0, -5);
-    const param = /^\[([a-z][a-z0-9]*)\]$/.exec(stem)?.[1];
-    if (!param && !slug.test(stem)) throw Error("Invalid route " + file);
-    if (!param && stem !== "index") parts.push(stem);
-    const base = parts.length ? "/" + parts.join("/") : "";
-    const path = param ? base + "/:" + param : base || "/";
-    if (routes.some(r => r.path === path)) throw Error("Duplicate route " + path);
+    if (!file.endsWith(".json")) throw Error("Invalid route " + file);
+    const parts = file.slice(0, -5).split("/");
+    if (parts.at(-1) === "index") parts.pop();
+    const params = [];
+    const segments = parts.map(part => {
+      if (slug.test(part)) return part;
+      const key = /^\[([a-z][a-z0-9]*)\]$/.exec(part)?.[1];
+      if (!key || params.includes(key)) throw Error("Invalid route " + file);
+      params.push(key);
+      return ":" + key;
+    });
+    const path = "/" + segments.join("/");
+    const pattern = path.replace(/:[a-z0-9]+/g, ":");
+    if (routes.some(r => r.pattern === pattern)) throw Error("Duplicate route " + path);
     const { operation, ...page } = files[file];
+    const family = operation?.split(".")[0];
+    const route = { path, pattern, segments, params, operation, page };
+    if (family && Object.hasOwn(records.resources, family)) {
+      const list = operation === family + ".list";
+      if (!(list || operation === family + ".get") ||
+          params.join() !== (list ? "" : "parent,id")) throw Error("Invalid account operation");
+      routes.push({ ...route, family, list });
+      continue;
+    }
+    if (params.length > 1 || (params.length && !segments.at(-1).startsWith(":"))) throw Error("Invalid primary route");
+    const [param] = params;
+    const base = param ? path.slice(0, path.lastIndexOf("/")) : path;
     if (param) {
       if (detail) throw Error("Ambiguous or additional dynamic route " + file);
-      if (operation !== "hikes.get" || !/^([a-z][a-z0-9-]*)\{\{id\}\}$/.test(page.name)) throw Error("Invalid detail " + file);
+      if (operation !== app.collection.resource + ".get" || !/^([a-z][a-z0-9-]*)\{\{id\}\}$/.test(page.name)) throw Error("Invalid detail " + file);
       detail = page;
     } else {
-      if (operation !== undefined && operation !== "hikes.list") throw Error("Unknown operation " + file);
+      if (operation !== undefined && operation !== app.collection.resource + ".list") throw Error("Unknown operation " + file);
       pages.push(page);
     }
-    routes.push({ path, base, param, operation, page });
+    routes.push({ ...route, base, param });
   }
   if (!detail) throw Error("Missing dynamic page");
   const source = { ...app, pages, detail };
   // Publication checks both branches with a representative record. Only
   // offline packaging expands every detail. Each delivered page is validated.
-  validateItems(source.items);
+  validateItems(source.items, app.collection);
   compile({ ...source, items: source.items.slice(0, 1) });
   const prefix = detail.name.slice(0, -6);
+  if (new Set(routes.map(r => r.page.name)).size !== routes.length) throw Error("Duplicate page name");
+  routes.sort((a,b) => {
+    for (let i = 0; i < Math.min(a.segments.length, b.segments.length); i++) {
+      const diff = Number(a.segments[i].startsWith(":")) - Number(b.segments[i].startsWith(":"));
+      if (diff) return diff;
+    }
+    return 0;
+  });
   for (const route of routes) {
+    if (route.family) continue;
     if (!route.param && route.page.name.startsWith(prefix)) throw Error("Reserved name " + route.page.name);
     if (!route.param && match(routes, route.path)?.route !== route) throw Error("Route mismatch");
-    if (route.operation === "hikes.list" && route.page.tree["fsds.Stack"]?.frame !== "page") throw Error("List requires a page stack");
+    if (route.operation === app.collection.resource + ".list" && route.page.tree["fsds.Stack"]?.frame !== "page") throw Error("List requires a page stack");
     let assignments = 0;
     function check(node) {
       if (!node || typeof node !== "object") return;
@@ -69,31 +94,43 @@ export function publish({ app, files }) {
         throw Error("Server navigation supports a single assignment button on the detail template");
       }
       if ((Object.hasOwn(node, "$each") || ["sort","filter"].includes(node["fsds.Button"]?.action))
-        && route.operation !== "hikes.list") throw Error("Collection without list operation");
+        && route.operation !== app.collection.resource + ".list") throw Error("Collection without list operation");
       for (const child of Object.values(node)) check(child);
     }
     check(route.page.tree);
   }
   const dynamic = routes.find(route => route.param);
-  const reserved = new Set(routes.filter(route => !route.param).map(route => route.path));
+  const reserved = new Set(routes.filter(route => !route.params.length).map(route => route.path));
   for (const item of source.items) {
     if (reserved.has(dynamic.base + "/" + item.id)) throw Error("Shadowed record " + item.id);
   }
-  return { routes, source };
+  return { routes, source, records };
 }
 
 export function match(routes, path) {
   if (path !== "/" && (!path.startsWith("/") || !path.slice(1).split("/").every(part => slug.test(part)))) return;
-  const exact = routes.find(r => !r.param && r.path === path);
-  if (exact) return { route: exact, params: {} };
-  const cut = path.lastIndexOf("/");
-  const route = routes.find(r => r.param && r.base === path.slice(0, cut));
-  if (route && path !== "/") return { route, params: { [route.param]: path.slice(cut + 1) } };
+  const parts = path === "/" ? [] : path.slice(1).split("/");
+  for (const route of routes) {
+    if (route.segments.length !== parts.length) continue;
+    const params = {};
+    if (route.segments.every((part,i) => {
+      if (!part.startsWith(":")) return part === parts[i];
+      params[part.slice(1)] = parts[i];
+      return true;
+    })) return { route, params };
+  }
 }
 
-export function locationFor(routes, name) {
-  const exact = routes.find(r => !r.param && r.page.name === name);
-  if (exact) return exact.path;
+export function locationFor(routes, name, params = {}) {
+  const exact = routes.find(r => r.page.name === name);
+  if (exact) {
+    const path = exact.path.replace(/:([a-z0-9]+)/g, (_, key) => {
+      if (!Object.hasOwn(params, key) || !slug.test(params[key])) throw Error("Missing parameter " + key);
+      return params[key];
+    });
+    if (match(routes, path)?.route !== exact) throw Error("Shadowed destination " + name);
+    return path;
+  }
   const detail = routes.find(r => r.param);
   const prefix = detail.page.name.slice(0, -6);
   const id = name.slice(prefix.length);

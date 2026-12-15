@@ -1,0 +1,92 @@
+import { chromium, expect } from "@playwright/test";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { renameSync } from "node:fs";
+import { workspace } from "./account.mjs";
+import { serve } from "./http.mjs";
+import { discover } from "../routes.mjs";
+
+const space = workspace();
+const token = space.issue(discover().records.account.name);
+const capture = process.env.TRAILBOOK_CAPTURE;
+const browser = await chromium.launch();
+const servers = [];
+const errors = [];
+const meeting = page => page.locator('input[name="meeting"]');
+const save = async page => {
+  await page.getByText("Save trip",{exact:true}).click();
+  await expect(page.getByRole("status")).toHaveText("Saved");
+};
+try {
+  const pages = [];
+  for (const target of ["vue","svelte"]) {
+    const service = await serve({target,space});
+    servers.push(service);
+    const page = await browser.newPage({viewport:{width:640,height:880}});
+    page.setDefaultTimeout(6000);
+    page.on("pageerror", e => errors.push(e.message));
+    pages.push(page);
+    await page.goto(service.url + "/session");
+    await page.getByLabel("Local access code").fill(token);
+    await page.getByRole("button",{name:"Sign in"}).click();
+    await expect(page.getByText("My trips",{exact:true}).first()).toBeVisible();
+    await expect(page.getByText(/No trips yet/)).toBeVisible();
+  }
+  const [one,two] = pages;
+  await two.evaluate(() => window.marker = 1);
+  await one.goto(servers[0].url + "/hikes/fern");
+  await one.getByText("Schedule a trip",{exact:true}).click();
+  await one.locator('input[name="date"]').fill("2027-06-08");
+  await meeting(one).fill("West entrance");
+  await save(one);
+  expect(one.url()).toMatch(/\/hikes\/fern\/trips\/[a-f0-9-]{36}/);
+  await expect(two.getByText("West entrance")).toBeVisible();
+  expect(await two.evaluate(() => window.marker)).toBe(1);
+  console.log("Vue created",one.url(),"Svelte list updated in place");
+  if (capture) await two.screenshot({path:capture+"/list.png",fullPage:true});
+  await two.getByText("Edit trip").click();
+  await expect(meeting(two)).toHaveValue("West entrance");
+  await meeting(two).fill("Lake gate");
+  await two.locator('input[name="packed"]').press("Space");
+  await save(two);
+  await expect(meeting(one)).toHaveValue("Lake gate");
+  await expect(one.locator('input[name="packed"]')).toBeChecked();
+  console.log("Svelte text and switch reached Vue");
+  await meeting(one).fill("Local draft");
+  await meeting(two).fill("Peer change");
+  await save(two);
+  await expect(one.getByRole("status")).toContainText("Updated elsewhere");
+  const stale = one.waitForResponse(r => r.request().method() === "POST");
+  await one.getByText("Save trip",{exact:true}).click();
+  expect((await stale).status()).toBe(409);
+  await expect(meeting(one)).toHaveValue("Local draft");
+  console.log("409 retained draft");
+  if (capture) await one.screenshot({path:capture+"/conflict.png",fullPage:true});
+  await one.reload();
+  await expect(meeting(one)).toHaveValue("Peer change");
+
+  const child = spawn("dist/Trailbook.app/Contents/MacOS/Trailbook",["--server-smoke",one.url()],{
+    timeout:30000,env:{...process.env,TRAILBOOK_SESSION:token,TRAILBOOK_PROBE_FIELD:"meeting"}
+  });
+  const done = once(child,"exit");
+  let output = "";
+  child.stdout.on("data", data => output += data);
+  child.stderr.on("data", data => console.error(String(data).slice(0,300)));
+  await expect.poll(()=>output,{timeout:12000}).toContain("watching");
+  await meeting(one).fill("Creek gate");
+  await save(one);
+  const [exit] = await done;
+  console.log("SwiftUI",exit,output.slice(0,100));
+  expect(exit).toBe(0);
+  for (const [index,page] of pages.entries()) {
+    await expect(meeting(page)).toHaveValue("Creek gate via native");
+    if (capture) await page.screenshot({path:capture+"/"+["vue","svelte"][index]+".png",fullPage:true});
+  }
+  if (capture) renameSync(capture+"/native-server.png",capture+"/native-sync.png");
+  expect(space.rows.size).toBe(1);
+  expect(errors).toEqual([]);
+  console.log("Both pages received native save, one record, no page errors");
+} finally {
+  await browser.close();
+  for (const service of servers) await service.close();
+}

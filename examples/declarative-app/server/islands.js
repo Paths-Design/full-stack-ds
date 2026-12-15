@@ -1,9 +1,17 @@
+import { follow } from "./sync.js";
 export function activate(mount) {
-  const islands = JSON.parse(document.getElementById("islands").textContent);
+  const main = document.querySelector("main");
+  const live = !!main.dataset.sync;
+  const fields = (root, islands) => mountFields(root, islands, mount, live);
+  fields(main, JSON.parse(document.getElementById("islands").textContent));
+  if (live) follow(fields);
+}
+
+function mountFields(main, islands, mount, live) {
   // Scope tab-local drafts to the server session, caller, selected record and
   // publication. Native controls still work when storage is unavailable.
   const scope = document.querySelector("[data-draft]").dataset.draft;
-  for (const input of document.querySelectorAll("[data-island] input")) {
+  if (!live) for (const input of main.querySelectorAll("[data-island] input")) {
     const key = [scope, input.type, input.name].join("/");
     const property = input.type === "checkbox" ? "checked" : "value";
     try {
@@ -26,5 +34,11 @@ export function activate(mount) {
     mount(root, island.tree, island.prefix, values);
     root.dataset.hydrated = "true";
   }
-  for (const type of ["pointerdown", "focusin", "keydown"]) document.addEventListener(type, hydrate, true);
+  // A populated editor must be ready before selection or first input.
+  // Only the field islands mount. Read-only page content stays server-rendered.
+  if (live) {
+    for (const target of main.querySelectorAll("[data-island]")) hydrate({ target });
+    return;
+  }
+  for (const type of ["pointerdown", "focusin", "keydown"]) main.addEventListener(type, hydrate, true);
 }
