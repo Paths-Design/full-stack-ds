@@ -48,3 +48,8 @@ evidence:
     evidence_ref: "node server/browser.mjs and node parity.mjs --server, Vue/Svelte no-JS pages, original controls retained, one change, two activated fields. SwiftUI --server-smoke rendered Mirror Tarn both modes with matching sampled bands. node server/dialog-probe.mjs clean SSR and Escape."
     recorded_at: "2026-12-15T21:56:45.443Z"
     commit_sha: d1f39bc2d891db9902e9b361c5d2eef60f2b4612
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "server/routes.test.mjs retained in-flight version through multiple releases, rejected invalid publication, exact rollback HTML. browser.mjs server replay changed template and data. node datasets.mjs, live-browser.mjs and parity.mjs covered duplicate empty default and offline reload. Isolated packaged JSON edit and rollback verified."
+    recorded_at: "2026-12-15T21:56:46.070Z"
+    commit_sha: d1f39bc2d891db9902e9b361c5d2eef60f2b4612
