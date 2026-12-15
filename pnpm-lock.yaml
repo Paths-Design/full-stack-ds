@@ -133,6 +133,22 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0(vitest@3.2.4(@types/node@25.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(terser@5.48.0)(tsx@4.22.3)(yaml@2.9.0))
 
+  examples/declarative-app/vue:
+    dependencies:
+      '@fsds/tokens':
+        specifier: workspace:*
+        version: link:../../../packages/ds-tokens
+      '@fsds/vue':
+        specifier: workspace:*
+        version: link:../../../packages/ds-vue
+      vue:
+        specifier: ^3.4.0
+        version: 3.5.34(typescript@6.0.3)
+    devDependencies:
+      vite:
+        specifier: ^8.0.8
+        version: 8.0.13(@types/node@25.7.0)(esbuild@0.28.0)(terser@5.48.0)(tsx@4.22.3)(yaml@2.9.0)
+
   examples/motion-lab/lit:
     dependencies:
       '@fsds/lit':

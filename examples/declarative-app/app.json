@@ -1,0 +1,453 @@
+{
+  "title": "Trailbook",
+  "start": "home",
+  "pages": [
+    {
+      "name": "home",
+      "description": "Make a plan, pack your bag and walk through the details before you head out.",
+      "tree": {
+        "fsds.Stack": {
+          "props": {
+            "variant": "vertical",
+            "children": [
+              {
+                "fsds.Text": {
+                  "props": { "variant": "caption", "size": "sm", "weight": "normal", "children": "TRAILBOOK   /   DAY HIKES" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "headline", "size": "xl", "weight": "semibold", "children": "Plan a day outside" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "body", "size": "md", "weight": "normal", "children": "Make a plan, pack your bag and walk through the details before you head out." }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "body", "size": "md", "weight": "semibold", "children": "01   Choose a trail" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "body", "size": "md", "weight": "semibold", "children": "02   Check your pack" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "body", "size": "md", "weight": "semibold", "children": "03   Review the trip" }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "caption", "size": "sm", "weight": "normal", "children": "Your notes stay here until you close or reload the app." }
+                }
+              },
+              {
+                "fsds.Stack": {
+                  "props": {
+                    "variant": "horizontal",
+                    "children": [
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "variant": "primary",
+                            "children": "Plan a hike"
+                          },
+                          "goto": "route"
+                        }
+                      },
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "variant": "secondary",
+                            "children": "Open checklist"
+                          },
+                          "goto": "pack"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "route",
+      "description": "Pick a destination and a meeting point for your group.",
+      "tree": {
+        "fsds.Stack": {
+          "props": {
+            "variant": "vertical",
+            "children": [
+              {
+                "fsds.Text": {
+                  "props": { "variant": "caption", "size": "sm", "weight": "normal", "children": "TRAILBOOK   /   01 OF 03" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "headline", "size": "xl", "weight": "semibold", "children": "Where are you headed?" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "body", "size": "md", "weight": "normal", "children": "Pick a destination and a meeting point for your group." }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "route"
+                  },
+                  "slots": {
+                    "label": "Trail or destination",
+                    "control": {
+                      "fsds.Input": {
+                        "props": {
+                          "name": "route",
+                          "placeholder": "e.g. Heather Lake"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "time"
+                  },
+                  "slots": {
+                    "label": "Meet at",
+                    "control": {
+                      "fsds.Input": {
+                        "props": {
+                          "name": "time",
+                          "placeholder": "e.g. South trailhead at 8 am"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Stack": {
+                  "props": {
+                    "variant": "horizontal",
+                    "children": [
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "variant": "secondary",
+                            "children": "Back"
+                          },
+                          "goto": "home"
+                        }
+                      },
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "variant": "primary",
+                            "children": "Check your pack"
+                          },
+                          "goto": "pack"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "pack",
+      "description": "Mark each item as you pack. You can update this list again on the review page.",
+      "tree": {
+        "fsds.Stack": {
+          "props": {
+            "variant": "vertical",
+            "children": [
+              {
+                "fsds.Text": {
+                  "props": { "variant": "caption", "size": "sm", "weight": "normal", "children": "TRAILBOOK   /   02 OF 03" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "headline", "size": "xl", "weight": "semibold", "children": "Pack checklist" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "body", "size": "md", "weight": "normal", "children": "Mark each item as you pack. You can update this list again on the review page." }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "water"
+                  },
+                  "slots": {
+                    "label": "Water and snacks",
+                    "control": {
+                      "fsds.Switch": {
+                        "props": {
+                          "name": "water",
+                          "defaultChecked": false
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "layer"
+                  },
+                  "slots": {
+                    "label": "Extra layer",
+                    "control": {
+                      "fsds.Switch": {
+                        "props": {
+                          "name": "layer",
+                          "defaultChecked": false
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "map"
+                  },
+                  "slots": {
+                    "label": "Offline map",
+                    "control": {
+                      "fsds.Switch": {
+                        "props": {
+                          "name": "map",
+                          "defaultChecked": false
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Stack": {
+                  "props": {
+                    "variant": "horizontal",
+                    "children": [
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "variant": "secondary",
+                            "children": "Back"
+                          },
+                          "goto": "route"
+                        }
+                      },
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "variant": "primary",
+                            "children": "Review trip"
+                          },
+                          "goto": "review"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "review",
+      "description": "Check your meeting point and make any last changes here.",
+      "tree": {
+        "fsds.Stack": {
+          "props": {
+            "variant": "vertical",
+            "children": [
+              {
+                "fsds.Text": {
+                  "props": { "variant": "caption", "size": "sm", "weight": "normal", "children": "TRAILBOOK   /   03 OF 03" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "headline", "size": "xl", "weight": "semibold", "children": "Your day hike" }
+                }
+              },
+              {
+                "fsds.Text": {
+                  "props": { "variant": "body", "size": "md", "weight": "normal", "children": "Check your meeting point and make any last changes here." }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "route"
+                  },
+                  "slots": {
+                    "label": "Trail or destination",
+                    "control": {
+                      "fsds.Input": {
+                        "props": {
+                          "name": "route",
+                          "placeholder": "e.g. Heather Lake"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "time"
+                  },
+                  "slots": {
+                    "label": "Meet at",
+                    "control": {
+                      "fsds.Input": {
+                        "props": {
+                          "name": "time",
+                          "placeholder": "e.g. South trailhead at 8 am"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "water"
+                  },
+                  "slots": {
+                    "label": "Water and snacks",
+                    "control": {
+                      "fsds.Switch": {
+                        "props": {
+                          "name": "water",
+                          "defaultChecked": false
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "layer"
+                  },
+                  "slots": {
+                    "label": "Extra layer",
+                    "control": {
+                      "fsds.Switch": {
+                        "props": {
+                          "name": "layer",
+                          "defaultChecked": false
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Field": {
+                  "props": {
+                    "name": "map"
+                  },
+                  "slots": {
+                    "label": "Offline map",
+                    "control": {
+                      "fsds.Switch": {
+                        "props": {
+                          "name": "map",
+                          "defaultChecked": false
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "fsds.Divider": {}
+              },
+              {
+                "fsds.Stack": {
+                  "props": {
+                    "variant": "horizontal",
+                    "children": [
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "variant": "secondary",
+                            "children": "Back"
+                          },
+                          "goto": "pack"
+                        }
+                      },
+                      {
+                        "fsds.Button": {
+                          "props": {
+                            "variant": "primary",
+                            "children": "Return home"
+                          },
+                          "goto": "home"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

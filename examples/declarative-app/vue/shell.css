@@ -1,0 +1,23 @@
+body {
+  margin: 0;
+  background: #e9efe9;
+  color: #18392f;
+  font-family: system-ui, sans-serif;
+}
+main {
+  --fsds-semantic-spacing-gap-stack: 1rem;
+  max-width: 34rem;
+  margin: clamp(1rem, 8vh, 6rem) auto;
+  padding: 0 1rem;
+  outline: none;
+}
+section {
+  background: white;
+  border-top: 5px solid #336a55;
+  border-radius: 1rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  box-shadow: 0 12px 36px #24483512;
+}
+@layer reset {
+  p, h1, hr { margin: 0; }
+}
