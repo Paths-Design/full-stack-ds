@@ -13,7 +13,7 @@ function label(value) {
 }
 
 
-function distance(value) {
+function kilometres(value) {
   const match = /^(\d+(?:\.\d+)?)\s*(mi|km)$/i.exec(value.trim());
   return match ? Number(match[1]) * (match[2].toLowerCase() === "mi" ? 1.609344 : 1) : Infinity;
 }
@@ -44,7 +44,7 @@ export function project(rules, items, query = {}) {
   const selected = options[index];
   const key = sort[order].field;
   const rows = items.filter(item => selected === null || item[filter.field] === selected);
-  if (rules.columns[key] === "length") rows.sort((a, b) => distance(a.distance) - distance(b.distance));
+  if (rules.columns[key] === "length") rows.sort((a, b) => kilometres(a[key]) - kilometres(b[key]));
   else if (key !== "source") rows.sort((a, b) => a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0);
 
   const bindings = { facet: rules.facets[filter.field], filter: selected ?? filter.all, sort: orders.get(key) };

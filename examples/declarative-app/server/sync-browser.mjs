@@ -65,24 +65,38 @@ try {
   await one.reload();
   await expect(meeting(one)).toHaveValue("Peer change");
 
-  const child = spawn("dist/Trailbook.app/Contents/MacOS/Trailbook",["--server-smoke",one.url()],{
-    timeout:30000,env:{...process.env,TRAILBOOK_SESSION:token,TRAILBOOK_PROBE_FIELD:"meeting"}
-  });
-  const done = once(child,"exit");
-  let output = "";
-  child.stdout.on("data", data => output += data);
-  child.stderr.on("data", data => console.error(String(data).slice(0,300)));
-  await expect.poll(()=>output,{timeout:12000}).toContain("watching");
+  function native(probe) {
+    const child = spawn("dist/Trailbook.app/Contents/MacOS/Trailbook",["--server-smoke",one.url()],{
+      timeout:30000,env:{...process.env,TRAILBOOK_SESSION:token,[probe]:"meeting"}
+    });
+    const done = once(child,"exit");
+    let output = "";
+    child.stdout.on("data", data => output += data);
+    child.stderr.on("data", data => console.error(String(data).slice(0,300)));
+    return { done, output: () => output };
+  }
+  const editor = native("TRAILBOOK_PROBE_FIELD");
+  await expect.poll(editor.output,{timeout:12000}).toContain("watching");
   await meeting(one).fill("Creek gate");
   await save(one);
-  const [exit] = await done;
-  console.log("SwiftUI",exit,output.slice(0,100));
+  const [exit] = await editor.done;
+  console.log("SwiftUI",exit,editor.output().slice(0,100));
   expect(exit).toBe(0);
   for (const [index,page] of pages.entries()) {
     await expect(meeting(page)).toHaveValue("Creek gate via native");
     if (capture) await page.screenshot({path:capture+"/"+["vue","svelte"][index]+".png",fullPage:true});
   }
   if (capture) renameSync(capture+"/native-server.png",capture+"/native-sync.png");
+  const draft = native("TRAILBOOK_PROBE_DRAFT");
+  await expect.poll(draft.output,{timeout:12000}).toContain("draft ready");
+  await meeting(two).fill("Other entrance");
+  await save(two);
+  expect((await draft.done)[0]).toBe(0);
+  expect(draft.output()).toContain("retained native draft");
+  await expect(meeting(one)).toHaveValue("Other entrance");
+  expect([...space.rows.values()][0].values.meeting).toBe("Other entrance");
+  console.log("SwiftUI retained native draft and stale save did not overwrite peer");
+  if (capture) renameSync(capture+"/native-server.png",capture+"/native-conflict.png");
   expect(space.rows.size).toBe(1);
   expect(errors).toEqual([]);
   console.log("Both pages received native save, one record, no page errors");

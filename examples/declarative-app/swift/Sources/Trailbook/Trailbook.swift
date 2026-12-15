@@ -501,7 +501,20 @@ struct PageView: View {
                         return
                     }
                     if option == "--server-smoke" {
-                        if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_FIELD"] {
+                        if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_DRAFT"] {
+                            model.input(key).wrappedValue = "Native draft"
+                            print("draft ready")
+                            fflush(stdout)
+                            for _ in 0..<100 where !model.status.hasPrefix("Updated elsewhere") {
+                                try? await Task.sleep(for: .milliseconds(150))
+                            }
+                            guard model.status.hasPrefix("Updated elsewhere"),
+                                  model.editableValues()[key] as? String == "Native draft" else { exit(4) }
+                            await model.save()
+                            guard model.status.hasPrefix("Updated elsewhere"),
+                                  model.editableValues()[key] as? String == "Native draft" else { exit(5) }
+                            print("retained native draft")
+                        } else if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_FIELD"] {
                             let before = model.version
                             print("watching", before)
                             fflush(stdout)

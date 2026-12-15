@@ -90,7 +90,7 @@ export function accountPages({ records, routes, space, resource, version }) {
     if (id !== "new" && (!row || row.family !== route.family || row.owner !== user.id || row.parent !== key)) failure(404);
     const revision = row?.revision ?? [...space.rows.values()].filter(item =>
       item.owner === user.id && item.family === route.family && item.parent === key).length;
-    return { def, row, label, key, version: digest(version, user.id, route.family, key, id, revision) };
+    return { def, row, label, key, version: digest(version, user.id, route.family, key, id, label, revision) };
   }
   async function page(found, user) {
     if (!user || !space) failure(401);
@@ -108,7 +108,7 @@ export function accountPages({ records, routes, space, resource, version }) {
         }
         if (labels.get(row.parent) === null) continue;
         rows.push({ ...row.values, parent: row.parent, id: row.id, parentlabel: labels.get(row.parent) });
-        revisions.push([row.id,row.revision]);
+        revisions.push([row.id, row.revision, labels.get(row.parent)]);
       }
       const [view] = bindList([route.page], rows, { account: user.name });
       return { view, version: digest(version, user.id, revisions) };
@@ -130,7 +130,7 @@ export function accountPages({ records, routes, space, resource, version }) {
     validateFields(def.fields, input.values);
     // The final comparison and commit have no suspension point.
     if (!isCurrent() || state.version !== input.version || (row && space.rows.get(row.id) !== row)) failure(409);
-    if (!row && state.version !== digest(version, user.id, route.family, key, "new",
+    if (!row && state.version !== digest(version, user.id, route.family, key, "new", state.label,
       [...space.rows.values()].filter(item => item.owner === user.id && item.family === route.family && item.parent === key).length)) failure(409);
     const id = row?.id ?? randomUUID();
     const location = locationFor(routes, def.edit, { parent: key, id });

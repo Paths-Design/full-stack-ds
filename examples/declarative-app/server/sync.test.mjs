@@ -48,11 +48,19 @@ test("ownership, parent, stale writes, allowed fields and denied origins", async
 
 test("rename both resource families, path segments and field names with JSON alone", async t => {
   const source = discover();
-  const input = JSON.parse(JSON.stringify(source).replaceAll("hikes","venues").replaceAll("trips","visits").replaceAll("meeting","arrival"));
+  const input = JSON.parse(JSON.stringify(source).replaceAll("hikes","venues").replaceAll("trips","visits").replaceAll("meeting","arrival").replaceAll("distance","span"));
+  input.app.items.reverse();
   const space = workspace();
   const token = space.issue("A");
   const service = await serve({ space, input });
   t.after(service.close);
+  const sorted = await fetch(service.url + "/?sort=span", {headers:headers(token)});
+  assert.equal(sorted.status, 200);
+  const content = await sorted.text();
+  const names = input.app.items.map(row => row.name);
+  assert(names.every(name => content.includes(name)));
+  assert.deepEqual(names.sort((a,b) => content.indexOf(a)-content.indexOf(b)),
+    [...input.app.items].sort((a,b) => parseFloat(a.span)-parseFloat(b.span)).map(row => row.name));
   const url = service.url + "/venues/fern/visits/new";
   const view = await (await fetch(url,{headers:headers(token)})).json();
   const response = await post(url,token,{version:view.version,values:{arrival:"West",date:values.date,packed:false}});
@@ -63,4 +71,33 @@ test("rename both resource families, path segments and field names with JSON alo
   for (const file of ["../routes.mjs","../validate.mjs","../collection.mjs","./http.mjs","./account.mjs","./resolve.mjs","./resources.mjs","./sync.js"]) {
     assert.doesNotMatch(readFileSync(new URL(file,import.meta.url),"utf8"),/\b(?:hikes?|trips?)\b/i);
   }
+});
+
+test("conditional reads and writes reflect changed API parent labels", async t => {
+  const space = workspace();
+  const token = space.issue("A");
+  let name = "First label";
+  const service = await serve({ space, resource: async (_, { id }) => ({ id, name }) });
+  t.after(service.close);
+  const get = (url, version) => fetch(service.url + url, { headers: {
+    ...headers(token), ...(version ? { "if-none-match": '"' + version + '"' } : {})
+  }});
+  const { version } = await (await get(path)).json();
+  const saved = await post(service.url + path, token, {version, values});
+  assert.equal(saved.status, 200);
+  const { location } = await saved.json();
+  const versions = new Map();
+  for (const url of [location, "/trips"]) {
+    const initial = await (await get(url)).json();
+    assert.match(JSON.stringify(initial), /First label/);
+    versions.set(url, initial.version);
+    assert.equal((await get(url, initial.version)).status, 304);
+  }
+  name = "Second label";
+  for (const [url, old] of versions) {
+    const updated = await get(url, old);
+    assert.equal(updated.status, 200);
+    assert.match(await updated.text(), /Second label/);
+  }
+  assert.equal((await post(service.url + location, token, {version:versions.get(location), values})).status, 409);
 });
