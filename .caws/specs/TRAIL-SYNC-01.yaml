@@ -45,3 +45,8 @@ evidence:
     evidence_ref: "node server/sync-browser.mjs exit 0. Chromium Vue creates, Svelte edits, SwiftUI observes and saves back. 409 preserves web draft and native conflict preserves server value. /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/sync/replay.log"
     recorded_at: "2026-12-15T22:26:08.398Z"
     commit_sha: f485f7e7cbf57886e6d57a59340c03965abf1d41
+  - criterion_id: A3
+    status: pass
+    evidence_ref: node --test server/sync.test.mjs exit 0 renamed venues visits arrival span reversed sort and save. datasets.mjs live-browser.mjs parity.mjs server/browser.mjs parity.mjs --server all exit 0. /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/sync/replay.log
+    recorded_at: "2026-12-15T22:26:08.994Z"
+    commit_sha: f485f7e7cbf57886e6d57a59340c03965abf1d41
