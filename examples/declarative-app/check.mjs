@@ -1,3 +1,4 @@
+import { readSource } from "./routes.mjs";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -5,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { compile } from "./validate.mjs";
 
 export function buildDocument() {
-  const source = JSON.parse(readFileSync(new URL("./app.json", import.meta.url)));
+  const source = readSource();
   if (process.env.TRAILBOOK_DATA) {
     source.items = JSON.parse(readFileSync(process.env.TRAILBOOK_DATA));
   }

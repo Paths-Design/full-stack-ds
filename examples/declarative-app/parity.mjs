@@ -10,9 +10,11 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   for (const [mode, palette] of Object.entries(source.themes)) {
-    for (const route of ["home", "sorted", "filtered", ...source.items.map(item => "trail-" + item.id)]) {
-      const name = mode + "-" + route;
-      const images = ["", "vue-", "svelte-"].map(prefix =>
+    const server = process.argv.includes("--server");
+    const routes = server ? ["detail"] : ["home", "sorted", "filtered", ...source.items.map(item => "trail-" + item.id)];
+    for (const route of routes) {
+      const name = server ? (mode === "day" ? "detail" : "night") : mode + "-" + route;
+      const images = [server ? "native-" : "", "vue-", "svelte-"].map(prefix =>
         readFileSync(join(directory, prefix + name + ".png")).toString("base64"));
       const results = await page.evaluate(async ({ images, palette }) => {
         const frames = await Promise.all(images.map(async data => {

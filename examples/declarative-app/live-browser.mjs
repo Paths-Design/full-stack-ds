@@ -1,7 +1,8 @@
+import { readSource } from "./routes.mjs";
 import { chromium, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-const source = JSON.parse(readFileSync(new URL("./app.json", import.meta.url)));
+const source = readSource();
 const [fern, mirror] = source.items;
 const records = [
   { ...mirror, id: "z", name: "Zebra Bluff", level: "Easy", distance: "2 mi" },

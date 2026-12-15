@@ -17,6 +17,15 @@ func section(_ name: String) -> Data {
     return Data(bytes: bytes, count: Int(size))
 }
 
+final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
 @MainActor final class Session: ObservableObject {
     var layout: [String: CGFloat] = [:]
     func size(_ key: String) -> CGFloat { layout[key]! }
@@ -40,6 +49,14 @@ func section(_ name: String) -> Data {
     }
 
     func activate(_ body: Object) {
+        if let href = body["href"] as? String, let base = serverURL {
+            guard href.hasPrefix("/"), !href.hasPrefix("//"),
+                  let next = URL(string: href, relativeTo: base)?.absoluteURL,
+                  next.host == base.host, next.port == base.port, next.scheme == base.scheme else { return }
+            remoteTask?.cancel()
+            remoteTask = Task { await load(next) }
+            return
+        }
         if let action = body["action"] as? String {
             switch action {
             case "theme": night.toggle()
@@ -58,6 +75,64 @@ func section(_ name: String) -> Data {
     }
 
     private let dispatch: JSValue
+    private var remoteTask: Task<Void, Never>?
+    private var generation = 0
+    private var draftRecord: String?
+    private(set) var serverURL: URL?
+    private(set) var version = ""
+    private let http = URLSession(configuration: .ephemeral, delegate: NoRedirect(), delegateQueue: nil)
+
+    @discardableResult
+    func load(_ url: URL) async -> Bool {
+        guard url.scheme == "http", url.host == "127.0.0.1", url.user == nil,
+              url.password == nil, url.fragment == nil else {
+            status = "Cannot load page. Use a local Trailbook server."
+            return false
+        }
+        generation += 1
+        let requestID = generation
+        status = "Loading page"
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("1", forHTTPHeaderField: "X-Trail-Schema")
+        do {
+            let (bytes, response) = try await http.bytes(for: request)
+            guard response.expectedContentLength <= 2097152 else { throw URLError(.dataLengthExceedsMaximum) }
+            var data = Data()
+            for try await byte in bytes {
+                guard data.count < 2097152 else { throw URLError(.dataLengthExceedsMaximum) }
+                data.append(byte)
+            }
+            guard !Task.isCancelled, requestID == generation else { return false }
+            guard let response = response as? HTTPURLResponse, response.statusCode == 200,
+                  response.mimeType == "application/json", data.count <= 2097152,
+                  let raw = String(data: data, encoding: .utf8) else { throw URLError(.badServerResponse) }
+            let context = dispatch.context!
+            context.exception = nil
+            let validate = context.objectForKeyedSubscript("TrailRuntime")?.objectForKeyedSubscript("validateResolved")
+            guard let value = validate?.call(withArguments: [raw]),
+                  context.exception == nil, let app = value.toDictionary() as? Object,
+                  install(app) else { throw URLError(.cannotParseResponse) }
+            let nextVersion = app["version"] as! String
+            let selected = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "selected" }?.value
+            if version != nextVersion || selected != draftRecord {
+                strings.removeAll()
+                flags.removeAll()
+                draftRecord = selected
+            }
+            serverURL = url
+            page = app["start"] as! String
+            night = app["mode"] as? String == "night"
+            version = nextVersion
+            status = ""
+            return true
+        } catch {
+            guard !Task.isCancelled, requestID == generation else { return false }
+            status = "Cannot load page. Keeping the previous view."
+            return false
+        }
+    }
+
     private var watcher: Task<Void, Never>?
     private var lastData: Data?
     @Published var status = ""
@@ -80,16 +155,29 @@ func section(_ name: String) -> Data {
         dispatch.context.exception = nil
         guard let result = dispatch.call(withArguments: [action, json]),
               dispatch.context.exception == nil, let app = result.toDictionary() as? Object else { return false }
-        layout = (app["layout"] as! [String: NSNumber]).mapValues { CGFloat($0.doubleValue) }
-        palettes = app["themes"] as! [String: [String: String]]
-        scenes = (app["artwork"] as! [String: String]).mapValues {
-            NSImage(data: Data($0.utf8))!
+        return install(app)
+    }
+
+    private func install(_ app: Object) -> Bool {
+        guard let palette = app["themes"] as? [String: [String: String]],
+              let geometry = app["layout"] as? [String: NSNumber],
+              let artwork = app["artwork"] as? [String: String],
+              let title = app["title"] as? String,
+              let entries = app["pages"] as? [Object],
+              let start = app["start"] as? String else { return false }
+        var images: [String: NSImage] = [:]
+        for (mode, svg) in artwork {
+            guard let image = NSImage(data: Data(svg.utf8)) else { return false }
+            images[mode] = image
         }
-        title = app["title"] as! String
-        pages = Dictionary(uniqueKeysWithValues: (app["pages"] as! [Object]).map {
+        layout = geometry.mapValues { CGFloat($0.doubleValue) }
+        palettes = palette
+        scenes = images
+        self.title = title
+        pages = Dictionary(uniqueKeysWithValues: entries.map {
             ($0["name"] as! String, $0["tree"] as! Object)
         })
-        if pages[page] == nil { page = app["start"] as! String }
+        if pages[page] == nil { page = start }
         return true
     }
 
@@ -132,8 +220,8 @@ func section(_ name: String) -> Data {
         page = name
     }
 
-    func input(_ name: String) -> Binding<String> {
-        Binding(get: { self.strings[name] ?? "" }, set: { self.strings[name] = $0 })
+    func input(_ name: String, _ initial: String = "") -> Binding<String> {
+        Binding(get: { self.strings[name] ?? initial }, set: { self.strings[name] = $0 })
     }
 
     func toggle(_ name: String, _ initial: Bool) -> Binding<Bool> {
@@ -145,6 +233,7 @@ struct Tree: View {
     let node: Object
     @ObservedObject var session: Session
     var label: String = ""
+    var initial: Any? = nil
 
     var body: AnyView {
         let (ref, value) = node.first!
@@ -205,14 +294,14 @@ struct Tree: View {
                     .foregroundStyle(session.color("muted"))
                     .frame(maxWidth: .infinity, alignment: .leading)
             } control: {
-                Tree(node: slots["control"] as! Object, session: session, label: title)
+                Tree(node: slots["control"] as! Object, session: session, label: title, initial: body["initial"])
                     .frame(maxWidth: .infinity, alignment: .leading)
             })
         case "fsds.Input":
-            return AnyView(Input(value: session.input(props["name"] as! String),
+            return AnyView(Input(value: session.input(props["name"] as! String, initial as? String ?? ""),
                                  placeholder: props["placeholder"] as? String).accessibilityLabel(label))
         case "fsds.Switch":
-            return AnyView(Switch(checked: session.toggle(props["name"] as! String, props["defaultChecked"] as! Bool),
+            return AnyView(Switch(checked: session.toggle(props["name"] as! String, initial as? Bool ?? props["defaultChecked"] as! Bool),
                                   name: props["name"] as? String, accessibilityLabel: label))
         case "fsds.Divider":
             return AnyView(DsSwiftUI.FsdsDivider())
@@ -316,6 +405,33 @@ struct PageView: View {
             }
             print(model.title, digest)
             exit(0)
+        }
+        for option in ["--server", "--server-smoke"] {
+            if let index = CommandLine.arguments.firstIndex(of: option), index + 1 < CommandLine.arguments.count {
+                let target = CommandLine.arguments[index + 1]
+                Task { @MainActor in
+                    guard let url = URL(string: target), await model.load(url) else {
+                        print("server rejected", model.status)
+                        if option == "--server-smoke" { exit(1) }
+                        return
+                    }
+                    if option == "--server-smoke" {
+                        let host = NSHostingView(rootView: PageView(session: model).frame(width: 640))
+                        host.frame.size = host.fittingSize
+                        host.layoutSubtreeIfNeeded()
+                        precondition(host.bounds.height > 0)
+                        let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)!
+                        host.cacheDisplay(in: host.bounds, to: bitmap)
+                        if let path = ProcessInfo.processInfo.environment["TRAILBOOK_CAPTURE"] {
+                            let file = URL(fileURLWithPath: path).appendingPathComponent("native-server.png")
+                            try! bitmap.representation(using: .png, properties: [:])!.write(to: file)
+                        }
+                        print("server", model.title, model.page, model.version, model.mode, host.bounds.size)
+                        print(String(data: try! JSONSerialization.data(withJSONObject: model.pages[model.page]!, options: [.sortedKeys]), encoding: .utf8)!)
+                        exit(0)
+                    }
+                }
+            }
         }
         if let index = CommandLine.arguments.firstIndex(of: "--watch"), index + 1 < CommandLine.arguments.count {
             model.watch(URL(fileURLWithPath: CommandLine.arguments[index + 1]))

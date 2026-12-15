@@ -1,0 +1,113 @@
+{
+  "name": "route",
+  "description": "Pick a destination and a meeting point for your group.",
+  "tree": {
+    "fsds.Stack": {
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "caption",
+                "size": "sm",
+                "weight": "normal",
+                "children": "TRAILBOOK   /   01 OF 03"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "headline",
+                "size": "xl",
+                "weight": "semibold",
+                "children": "Where are you headed?"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "body",
+                "size": "md",
+                "weight": "normal",
+                "children": "Pick a destination and a meeting point for your group."
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "route"
+              },
+              "slots": {
+                "label": "Trail or destination",
+                "control": {
+                  "fsds.Input": {
+                    "props": {
+                      "name": "route",
+                      "placeholder": "e.g. Heather Lake"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "time"
+              },
+              "slots": {
+                "label": "Meet at",
+                "control": {
+                  "fsds.Input": {
+                    "props": {
+                      "name": "time",
+                      "placeholder": "e.g. South trailhead at 8 am"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "secondary",
+                        "children": "Back"
+                      },
+                      "goto": "home"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "primary",
+                        "children": "Check your pack"
+                      },
+                      "goto": "pack"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "frame": "sheet"
+    }
+  }
+}
