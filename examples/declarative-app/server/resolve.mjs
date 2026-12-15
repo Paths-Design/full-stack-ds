@@ -74,7 +74,7 @@ export async function release(input = discover(), options = {}) {
       const button = node["fsds.Button"];
       if (!button) return node;
       const { props, action, goto } = button;
-      if (action === "save") return node;
+      if (action === "save") return scopedPage?.writable ? node : null;
       if (action === "open") {
         if (!options.space) return null;
         return { "fsds.Button": {
@@ -92,12 +92,21 @@ export async function release(input = discover(), options = {}) {
     }
     const resolved = wrap(view, structuredClone(header));
     resolved.tree = transform(resolved.tree);
-    if (user && id) {
-      for (const def of Object.values(records.resources)) {
+    if (user) {
+      const append = (label, name, bindings) => {
         resolved.tree["fsds.Stack"].props.children[1]["fsds.Stack"].props.children.push({
-          "fsds.Button": { props: { children: def.createLabel, variant: "primary" },
-            href: link(locationFor(routes, def.edit, { parent: id, id: "new" }), { theme: mode }) },
+          "fsds.Button": { props: { children: label, variant: "primary" },
+            href: link(locationFor(routes,name,bindings), { theme:mode }) }
         });
+      };
+      for (const [family,def] of Object.entries(records.resources)) {
+        if (route.family === def.parent && !route.list && params.id !== "new") {
+          append(def.listLabel,def.list,{...params,[def.parentParam]:params.id});
+        }
+        if (def.permissions.create !== "owner") continue;
+        if (id && def.parent === collection.resource) append(def.createLabel,def.edit,{[def.parentParam]:id,id:"new"});
+        if (route.family === family && route.list && def.parent !== collection.resource)
+          append(def.createLabel,def.edit,{...params,id:"new"});
       }
     }
     if (result) {
