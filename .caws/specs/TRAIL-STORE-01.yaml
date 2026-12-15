@@ -40,3 +40,8 @@ evidence:
     evidence_ref: "CLI db query installation and grants checked in install-db.log. Local profile mode 0600. package.log 81 files scanned, restore-package.log 4 records and both ports 200 authenticated and 401 signed out. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/store"
     recorded_at: "2026-12-15T22:45:36.031Z"
     commit_sha: "40cfb9b557c06d27684d628f6a8eb12abfd6d4c8"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "node --test validation.mjs server/*.test.mjs exit 0, 49 passed in permissions2.log including denied create and update, cross-owner and ancestor mismatches, renamed supplies, field and route parameter. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/store"
+    recorded_at: "2026-12-15T22:45:36.602Z"
+    commit_sha: "40cfb9b557c06d27684d628f6a8eb12abfd6d4c8"
