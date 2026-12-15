@@ -30,3 +30,9 @@ contracts:
   - name: 'trail'
     type: behavior
     path: 'examples/declarative-app/spec.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "node --test validation.mjs and node datasets.mjs passed. Both compiled artifacts matched digest prefixes 2e7e8c6b (two Raven’s Bluff records with distinct trails and literal script data), f019ebe1 (empty), 888adc84 (default). Offline browser replay and native layout, action and binding smoke passed. Shared templates compiled directly into bundled data."
+    recorded_at: "2026-12-15T19:58:03.678Z"
+    commit_sha: e3472e07ef35614cb023ba2c334abfaa66fe7011
