@@ -68,7 +68,7 @@ test("rename both resource families, path segments and field names with JSON alo
   const result = await response.json();
   assert.match(result.location,/^\/venues\/fern\/visits\/[a-f0-9-]+$/);
   assert((await (await fetch(service.url+"/visits",{headers:headers(token)})).text()).includes("West"));
-  for (const file of ["../routes.mjs","../validate.mjs","../collection.mjs","./http.mjs","./account.mjs","./resolve.mjs","./resources.mjs","./sync.js"]) {
+  for (const file of ["../routes.mjs","../validate.mjs","../collection.mjs","./http.mjs","./account.mjs","./resolve.mjs","./resources.mjs","./sync.js","./auth.mjs","./policies.mjs"]) {
     assert.doesNotMatch(readFileSync(new URL(file,import.meta.url),"utf8"),/\b(?:hikes?|trips?)\b/i);
   }
 });

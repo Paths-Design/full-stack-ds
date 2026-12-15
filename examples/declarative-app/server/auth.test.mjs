@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {discover} from "../routes.mjs";
 import {compilePolicies} from "./policies.mjs";
-import {sessions,publicClient} from "./auth.mjs";
+import {accountHome,sessions,publicClient} from "./auth.mjs";
 import {serve} from "./http.mjs";
 
 test("compiler derives allowed families independently and rejects unrecognized rules", () => {
@@ -65,4 +65,12 @@ test("session survives one server restart, fails closed on identity or schema dr
   expires_at = 1;
   assert.equal(await store.identify(await store.login("test","password")),undefined);
   assert.deepEqual(readdirSync(path),[]);
+});
+
+test("native launch resolves the authored home after moving the list file", () => {
+  const input = discover();
+  input.files["itinerary/index.json"] = input.files["trips/index.json"];
+  delete input.files["trips/index.json"];
+  assert.equal(accountHome(input),"/itinerary");
+  assert.equal(accountHome(),"/trips");
 });

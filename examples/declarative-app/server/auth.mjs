@@ -5,6 +5,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failure } from "./account.mjs";
 import { serve } from "./http.mjs";
+import { discover, publish, locationFor } from "../routes.mjs";
+
+export function accountHome(input = discover()) {
+  const {routes, records} = publish(input);
+  return locationFor(routes,records.account.home);
+}
 
 export function publicClient(project, key) {
   if (!/^[a-z0-9]{20}$/.test(project) || !key) throw Error("Missing Supabase client configuration");
@@ -100,7 +106,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const handle = await space.login(lines[0],lines[1]);
     const {spawn} = await import("node:child_process");
     const { HOME, PATH, TMPDIR } = process.env;
-    const child = spawn("dist/Trailbook.app/Contents/MacOS/Trailbook",["--server","http://127.0.0.1:"+port+"/trips"],
+    const child = spawn("dist/Trailbook.app/Contents/MacOS/Trailbook",["--server","http://127.0.0.1:"+port+accountHome()],
       {env:{HOME,PATH,TMPDIR,TRAILBOOK_SESSION:handle},stdio:"inherit"});
     child.on("exit",code => { space.logout(handle); process.exitCode = code ?? 1; });
   } else {
