@@ -49,6 +49,12 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     }
 
     func activate(_ body: Object) {
+        if body["action"] as? String == "save" {
+            guard !saving else { return }
+            remoteTask?.cancel()
+            remoteTask = Task { await save() }
+            return
+        }
         if let href = body["href"] as? String, let base = serverURL {
             guard href.hasPrefix("/"), !href.hasPrefix("//"),
                   let next = URL(string: href, relativeTo: base)?.absoluteURL,
@@ -83,7 +89,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private let http = URLSession(configuration: .ephemeral, delegate: NoRedirect(), delegateQueue: nil)
 
     @discardableResult
-    func load(_ url: URL) async -> Bool {
+    func load(_ url: URL, polling: Bool = false) async -> Bool {
         guard url.scheme == "http", url.host == "127.0.0.1", url.user == nil,
               url.password == nil, url.fragment == nil else {
             status = "Cannot load page. Use a local Trailbook server."
@@ -91,8 +97,13 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         }
         generation += 1
         let requestID = generation
-        status = "Loading page"
+        if !polling {
+            observer?.cancel()
+            status = "Loading page"
+        }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        authorize(&request)
+        if polling { request.setValue("\"" + version + "\"", forHTTPHeaderField: "If-None-Match") }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("1", forHTTPHeaderField: "X-Trail-Schema")
         do {
@@ -104,9 +115,14 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
                 data.append(byte)
             }
             guard !Task.isCancelled, requestID == generation else { return false }
+            if polling, (response as? HTTPURLResponse)?.statusCode == 304 { return true }
             guard let response = response as? HTTPURLResponse, response.statusCode == 200,
                   response.mimeType == "application/json", data.count <= 2097152,
                   let raw = String(data: data, encoding: .utf8) else { throw URLError(.badServerResponse) }
+            if polling && dirty {
+                status = "Updated elsewhere. Reopen to use the saved version."
+                return false
+            }
             let context = dispatch.context!
             context.exception = nil
             let validate = context.objectForKeyedSubscript("TrailRuntime")?.objectForKeyedSubscript("validateResolved")
@@ -115,7 +131,8 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
                   install(app) else { throw URLError(.cannotParseResponse) }
             let nextVersion = app["version"] as! String
             let selected = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "selected" }?.value
-            if version != nextVersion || selected != draftRecord {
+            if version != nextVersion || selected != draftRecord || live {
+                dirty = false
                 strings.removeAll()
                 flags.removeAll()
                 draftRecord = selected
@@ -124,13 +141,81 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             page = app["start"] as! String
             night = app["mode"] as? String == "night"
             version = nextVersion
-            status = ""
+            live = response.value(forHTTPHeaderField: "X-Trail-Live") == "1"
+            if live && !polling { observe(url) }
+            status = polling ? "Updated" : ""
             return true
         } catch {
             guard !Task.isCancelled, requestID == generation else { return false }
             status = "Cannot load page. Keeping the previous view."
             return false
         }
+    }
+
+    private var observer: Task<Void, Never>?
+    private var live = false
+    private var dirty = false
+    @Published var saving = false
+
+    private func authorize(_ request: inout URLRequest) {
+        if let token = ProcessInfo.processInfo.environment["TRAILBOOK_SESSION"] {
+            request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        }
+    }
+
+    private func observe(_ url: URL) {
+        observer?.cancel()
+        observer = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(1)) } catch { return }
+                guard let self, self.serverURL == url, self.live else { return }
+                if !self.saving { await self.load(url, polling: true) }
+            }
+        }
+    }
+
+    func editableValues() -> Object {
+        var values = Object()
+        func visit(_ node: Object) {
+            if let field = node["fsds.Field"] as? Object, let props = field["props"] as? Object,
+               let name = props["name"] as? String {
+                if let value = field["initial"] as? Bool { values[name] = flags[name] ?? value }
+                if let value = field["initial"] as? String { values[name] = strings[name] ?? value }
+            }
+            if let stack = node["fsds.Stack"] as? Object, let props = stack["props"] as? Object,
+               let children = props["children"] as? [Object] { children.forEach(visit) }
+        }
+        if let tree = pages[page] { visit(tree) }
+        return values
+    }
+
+    func save() async {
+        guard let url = serverURL, live, !saving else { return }
+        generation += 1
+        saving = true
+        defer { saving = false }
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        authorize(&request)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        do {
+            request.httpBody = try JSONSerialization.data(withJSONObject: ["version": version, "values": editableValues()])
+            let (bytes, response) = try await http.bytes(for: request)
+            guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            if response.statusCode == 409 { status = "Updated elsewhere. Reopen to use the saved version."; return }
+            if response.statusCode == 422 { status = "Check all fields and use YYYY-MM-DD for dates."; return }
+            guard response.statusCode == 200 else { throw URLError(.badServerResponse) }
+            var data = Data()
+            for try await byte in bytes {
+                guard data.count < 4096 else { throw URLError(.dataLengthExceedsMaximum) }
+                data.append(byte)
+            }
+            let result = try JSONDecoder().decode([String:String].self, from: data)
+            guard let path = result["location"], path.hasPrefix("/"), !path.hasPrefix("//"),
+                  let next = URL(string: path, relativeTo: url)?.absoluteURL, next.host == url.host,
+                  next.port == url.port, next.scheme == url.scheme else { throw URLError(.badURL) }
+            if await load(next) { status = "Saved" }
+        } catch { status = "Save failed. Your edits are still here." }
     }
 
     private var watcher: Task<Void, Never>?
@@ -221,11 +306,11 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     }
 
     func input(_ name: String, _ initial: String = "") -> Binding<String> {
-        Binding(get: { self.strings[name] ?? initial }, set: { self.strings[name] = $0 })
+        Binding(get: { self.strings[name] ?? initial }, set: { self.strings[name] = $0; self.dirty = self.live })
     }
 
     func toggle(_ name: String, _ initial: Bool) -> Binding<Bool> {
-        Binding(get: { self.flags[name] ?? initial }, set: { self.flags[name] = $0 })
+        Binding(get: { self.flags[name] ?? initial }, set: { self.flags[name] = $0; self.dirty = self.live })
     }
 }
 
@@ -318,7 +403,7 @@ struct PageView: View {
             if !session.status.isEmpty {
                 SwiftUI.Text(verbatim: session.status).font(.system(size: 14)).foregroundStyle(session.color("muted"))
             }
-            Tree(node: session.pages[session.page]!, session: session)
+            Tree(node: session.pages[session.page]!, session: session).disabled(session.saving)
         }
             .padding(session.size("inset")).frame(maxWidth: session.size("width")).frame(maxWidth: .infinity)
             .background(session.color("paper"))
@@ -416,6 +501,30 @@ struct PageView: View {
                         return
                     }
                     if option == "--server-smoke" {
+                        if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_DRAFT"] {
+                            model.input(key).wrappedValue = "Native draft"
+                            print("draft ready")
+                            fflush(stdout)
+                            for _ in 0..<100 where !model.status.hasPrefix("Updated elsewhere") {
+                                try? await Task.sleep(for: .milliseconds(150))
+                            }
+                            guard model.status.hasPrefix("Updated elsewhere"),
+                                  model.editableValues()[key] as? String == "Native draft" else { exit(4) }
+                            await model.save()
+                            guard model.status.hasPrefix("Updated elsewhere"),
+                                  model.editableValues()[key] as? String == "Native draft" else { exit(5) }
+                            print("retained native draft")
+                        } else if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_FIELD"] {
+                            let before = model.version
+                            print("watching", before)
+                            fflush(stdout)
+                            for _ in 0..<100 where before == model.version { try? await Task.sleep(for: .milliseconds(150)) }
+                            guard model.version != before, let received = model.editableValues()[key] as? String else { exit(2) }
+                            print("observed", received)
+                            model.input(key).wrappedValue = received + " via native"
+                            await model.save()
+                            guard model.status == "Saved" else { print(model.status); exit(3) }
+                        }
                         let host = NSHostingView(rootView: PageView(session: model).frame(width: 640))
                         host.frame.size = host.fittingSize
                         host.layoutSubtreeIfNeeded()

@@ -23,11 +23,32 @@ Open `dist/Trailbook.html` (Vue) or `dist/Trailbook-Svelte.html` directly, or la
 |---|---|---|
 | `pages/index.json` | `/` | `hikes.list` |
 | `pages/hikes/[id].json` | `/hikes/fern` | `hikes.get` |
+| `pages/trips/index.json` | `/trips` | `trips.list` for the signed-in user |
+| `pages/hikes/[parent]/trips/[id].json` | `/hikes/fern/trips/new` or a saved ID | `trips.get` and owner save |
 | `pages/route.json` | `/route` | Selected record if supplied |
 | `pages/pack.json` | `/pack` | Selected record if supplied |
 | `pages/review.json` | `/review` | Selected record if supplied |
 
-To author a page, add a JSON file under a lowercase slug directory, give it a unique name and connect it with a Button `goto`. Keep the offline navigation graph reachable from `start`. A directory's `index.json` occupies its directory path. A final bracketed filename such as `[route].json` binds a record ID. The experiment supports one dynamic detail family, one path segment per parameter, static precedence and no catch-all. Duplicate paths, linked files and collisions with seed record IDs fail publication. The router never opens a file named by an HTTP request.
+To author a page, add a JSON file under a lowercase slug directory, give it a unique name and connect it with a Button `goto`. Keep the offline navigation graph reachable from `start`. A directory's `index.json` occupies its directory path. A final bracketed filename such as `[route].json` binds a record ID. The experiment supports one primary detail family and nested owner records with [parent] and [id], one path segment per parameter, static precedence and no catch-all. Duplicate paths, linked files and collisions with seed record IDs fail publication. The router never opens a file named by an HTTP request.
+
+## Share an account across clients
+
+After building the apps, run these commands in this directory.
+
+```sh
+node server/build.mjs
+node server/demo.mjs
+```
+
+Open the printed /session URLs in separate browser profiles. Enter the terminal code in each. Choose Explore hikes, open a hike and select Schedule a trip. Enter an ISO date and a meeting point, then save. The other profile's My trips page updates in place. For SwiftUI, use a second terminal in this directory.
+
+```sh
+TRAILBOOK_SESSION='<printed code>' dist/Trailbook.app/Contents/MacOS/Trailbook --server http://127.0.0.1:4173/trips
+```
+
+[resources.json](resources.json) declares the account label and home, parent relationship, edit destination, owner rule, field types, defaults and text limits. The list repeats a tree with named route parameters. The editor uses Field names and a Button with `action: "save"`. The server derives owner and parent, validates a complete field set, compares the page version and returns the saved location. Private pages poll roughly once a second. Reload or reopen to discard a conflicting draft. Offline builds exclude private routes.
+
+This is a trusted local demo. Both ports share an in-memory store. Restarting discards records and invalidates the code. The code grants access to the whole account. The browser cookie is shared across ports on the loopback host. Signing out clears that browser's cookie. Use only trusted local services. The example does not provide durable sessions, database transactions, or synchronization across server processes.
 
 ## Run the loopback server
 
@@ -43,9 +64,9 @@ Open `http://127.0.0.1:4173/hikes/mirror?filter=Easy` or launch the native clien
 
 The [resolver](server/resolve.mjs) binds a page against registered operations. The [fixture API](server/resources.mjs) filters permitted records before computing aggregates and slicing a page. It scans the in-memory fixture. Production identity, a persistent database and a publication service are outside this loopback example. The CLI uses public fictional data. Embedders supply trusted `identify` and `authorize` functions. The client cannot choose an upstream URL.
 
-A single Button in the dynamic template may assign text fields with `set`. Following it carries the selected ID. The resolver fetches the authorized record again and derives initial values from those assignments. Other assignment locations fail publication. The experiment handles read operations and tab-local planning. It has no server-side form submission or database writes.
+A single Button in the dynamic template may assign text fields with `set`. Following it carries the selected ID. The resolver fetches the authorized record again and derives initial values from those assignments. Other assignment locations fail publication. The offline planner stays tab-local. Server accounts use separate forms and operations.
 
-HTML uses links for server actions and includes activation state only for Field regions. The server renders page and sheet children separately. A Field keeps its label and control together. Pointer, focus or key interaction hydrates the region. Scripts are downloaded on planner pages. Enabled tab storage carries drafts between planner pages for the same caller, selected ID and publication. Browsing and list controls work with scripts disabled. [The Dialog probe](server/dialog-probe.mjs) exercises generated framework components separately from the portable node vocabulary.
+HTML uses links for server actions and includes activation state only for Field regions. The server renders page and sheet children separately. A Field keeps its label and control together. Private editors activate their fields on load. On local planner forms, pointer, focus or key interaction hydrates the region. Enabled tab storage carries drafts between planner pages for the same caller, selected ID and publication. Browsing and list controls work with scripts disabled. [The Dialog probe](server/dialog-probe.mjs) exercises generated framework components separately from the portable node vocabulary.
 
 Native requests use `Accept: application/json` and `X-Trail-Schema: 1`. The response contains one resolved page, links, appearance and publication digest. [Validation](validate.mjs) checks the schema, markup vocabulary, local links and regenerated artwork before native installation. Use a trusted loopback server. The digest identifies the published definition and fixture, not external API response freshness.
 
@@ -54,6 +75,7 @@ export TRAILBOOK_CAPTURE="$(mktemp -d)"
 node --test validation.mjs server/*.test.mjs
 node server/dialog-probe.mjs
 node server/browser.mjs
+node server/sync-browser.mjs
 node parity.mjs --server
 ```
 

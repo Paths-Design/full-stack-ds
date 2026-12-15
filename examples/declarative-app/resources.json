@@ -1,0 +1,31 @@
+{
+  "account": {
+    "name": "Avery Chen",
+    "home": "my-plans",
+    "label": "My trips"
+  },
+  "resources": {
+    "trips": {
+      "parent": "hikes",
+      "parentLabel": "name",
+      "access": "owner",
+      "edit": "edit-plan",
+      "createLabel": "Schedule a trip",
+      "fields": {
+        "date": {
+          "type": "date",
+          "default": ""
+        },
+        "meeting": {
+          "type": "text",
+          "max": 100,
+          "default": ""
+        },
+        "packed": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

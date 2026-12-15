@@ -12,14 +12,18 @@ function label(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-const facets = ["area", "level"];
-function distance(value) {
+
+function kilometres(value) {
   const match = /^(\d+(?:\.\d+)?)\s*(mi|km)$/i.exec(value.trim());
   return match ? Number(match[1]) * (match[2].toLowerCase() === "mi" ? 1.609344 : 1) : Infinity;
 }
 
 export function project(rules, items, query = {}) {
-  fields(rules, "derived filter sort");
+  fields(rules, "columns derived facets filter resource sort");
+  const facets = Object.keys(rules.facets);
+  requireRule(/^[a-z]+$/.test(rules.resource) && Object.hasOwn(rules.columns, "id")
+    && Object.entries(rules.columns).every(([k,v]) => /^[a-z]+$/.test(k) && ["length","text"].includes(v))
+    && facets.every(k => Object.hasOwn(rules.columns, k) && label(rules.facets[k])), "Invalid schema");
   const { filter, sort, derived } = rules;
   fields(filter, "all field");
   requireRule(facets.includes(filter.field) && label(filter.all), "Invalid filter");
@@ -27,7 +31,7 @@ export function project(rules, items, query = {}) {
   const orders = new Map();
   for (const option of sort) {
     fields(option, "field label");
-    requireRule(["source", "distance", "name", "area"].includes(option.field) && label(option.label)
+    requireRule((option.field === "source" || Object.hasOwn(rules.columns, option.field)) && label(option.label)
       && !orders.has(option.field), "Invalid sort");
     orders.set(option.field, option.label);
   }
@@ -40,10 +44,10 @@ export function project(rules, items, query = {}) {
   const selected = options[index];
   const key = sort[order].field;
   const rows = items.filter(item => selected === null || item[filter.field] === selected);
-  if (key === "distance") rows.sort((a, b) => distance(a.distance) - distance(b.distance));
+  if (rules.columns[key] === "length") rows.sort((a, b) => kilometres(a[key]) - kilometres(b[key]));
   else if (key !== "source") rows.sort((a, b) => a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0);
 
-  const bindings = { facet: filter.field === "level" ? "Level" : "Area", filter: selected ?? filter.all, sort: orders.get(key) };
+  const bindings = { facet: rules.facets[filter.field], filter: selected ?? filter.all, sort: orders.get(key) };
   requireRule(derived && typeof derived === "object" && !Array.isArray(derived), "Invalid derived state");
   for (const [name, operation] of Object.entries(derived)) {
     requireRule(/^[a-z]+$/.test(name) && !(name in bindings), "Invalid derived name");

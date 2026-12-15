@@ -24,6 +24,21 @@
       "areas": {
         "distinct": "area"
       }
+    },
+    "resource": "hikes",
+    "columns": {
+      "id": "text",
+      "name": "text",
+      "level": "text",
+      "distance": "length",
+      "gain": "text",
+      "duration": "text",
+      "area": "text",
+      "description": "text"
+    },
+    "facets": {
+      "area": "Area",
+      "level": "Level"
     }
   },
   "title": "Trailbook",

@@ -75,7 +75,9 @@ function validatePages(app, resolved = false) {
           text(props.children, here);
           break;
         case "fsds.Button":
-          if (resolved) {
+          if (resolved && body.action === "save") {
+            shape(body, "props action", here);
+          } else if (resolved) {
             shape(body, "props href", here);
             assert(typeof body.href === "string" && /^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?(?:\?[a-zA-Z0-9%+&_.=*-]+)?$/.test(body.href), here);
           } else if (Object.hasOwn(body, "action")) {
@@ -140,7 +142,7 @@ function validatePages(app, resolved = false) {
 }
 
 
-const columns = "id name level distance gain duration area description";
+
 const colors = "paper surface ink muted accent contrast line sky sun far mid near pine";
 
 // Bind strings once. Values are never re-parsed as markup or template expressions.
@@ -198,7 +200,8 @@ function validateAppearance(layout, themes) {
   }
 }
 
-export function validateItems(items) {
+export function validateItems(items, collection) {
+  const columns = Object.keys(collection.columns).join(" ");
   assert(Array.isArray(items), "expected an array of records");
   const ids = new Set();
   for (const item of items) {
@@ -230,11 +233,11 @@ export function compile(source, query = {}) {
   shape(source, "collection title start layout themes items header detail pages", "app");
   const { title, start, items, themes, layout } = source;
   validateAppearance(layout, themes);
-  validateItems(items);
+  validateItems(items, source.collection);
   const { pages, selection } = expand(source, items, query);
   validatePages({ title, start, pages });
   // Validate both branches even if the supplied collection is empty.
-  const probe = Object.fromEntries(columns.split(" ").map(key => [key, "sample"]));
+  const probe = Object.fromEntries(Object.keys(source.collection.columns).map(key => [key, "sample"]));
   validatePages({ title, start, pages: expand(source, items.length ? [] : [probe], {}).pages });
   const artwork = Object.fromEntries(Object.entries(themes).map(([key, palette]) =>
     [key, panorama(palette, key === "night")]));

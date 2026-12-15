@@ -6,31 +6,31 @@ import { validateItems } from "../validate.mjs";
 const limit = 2097152;
 function fail(status, message) { return Object.assign(new Error(message), { status }); }
 function object(value) { return value && typeof value === "object" && !Array.isArray(value); }
-function paramsFor(operation, params) {
+function paramsFor(operation, params, collection) {
   if (!object(params)) throw fail(400, "Invalid operation parameters");
-  const keys = operation === "hikes.list" ? ["field", "filter", "sort", "page", "size"]
-    : operation === "hikes.get" ? ["id"] : [];
+  const keys = operation === collection.resource + ".list" ? ["field", "filter", "sort", "page", "size"]
+    : operation === collection.resource + ".get" ? ["id"] : [];
   if (!keys.length || Object.keys(params).some(key => !keys.includes(key))) throw fail(400, "Unknown operation or parameter");
-  if (operation === "hikes.get") {
+  if (operation === collection.resource + ".get") {
     if (typeof params.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(params.id)) throw fail(400, "Invalid record identifier");
     return { id: params.id };
   }
   const { field, filter = null, sort, page = 1, size = 25 } = params;
-  if ((field !== undefined && !["area", "level"].includes(field)) ||
+  if ((field !== undefined && !Object.hasOwn(collection.facets, field)) ||
     (filter !== null && (typeof filter !== "string" || filter.length > 1024)) ||
-    (sort !== undefined && !["source", "distance", "name", "area"].includes(sort)) ||
+    (sort !== undefined && !collection.sort.some(option => option.field === sort)) ||
     !Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(size) || size < 1 || size > 100 ||
     !Number.isSafeInteger((page - 1) * size)) throw fail(400, "Invalid collection parameters");
   return { field, filter, sort, page, size };
 }
 
 function validateResult(operation, result, collection, params) {
-  if (operation === "hikes.get") { validateItems([result]); return result; }
+  if (operation === collection.resource + ".get") { validateItems([result], collection); return result; }
   if (!object(result) || !Array.isArray(result.rows) || result.rows.length > params.size ||
     !object(result.bindings) || !object(result.selection) || typeof result.hasNext !== "boolean" ||
     !(result.nextFilter === null || typeof result.nextFilter === "string") ||
     !collection.sort.some(option => option.field === result.nextSort)) throw fail(502, "Invalid resource response");
-  validateItems(result.rows);
+  validateItems(result.rows, collection);
   const { selection, bindings } = result;
   if (selection.field !== collection.filter.field ||
     !(selection.filter === null || typeof selection.filter === "string") ||
@@ -51,7 +51,7 @@ export function createResource(url, collection, timeoutMs = 2000) {
   }
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw fail(400, "Invalid resource timeout");
   return async (operation, input = {}, principal = "") => {
-    const params = paramsFor(operation, input);
+    const params = paramsFor(operation, input, collection);
     if (typeof principal !== "string" || principal.length > 1024) throw fail(400, "Invalid principal");
     const endpoint = new URL(base);
     endpoint.pathname = base.pathname.replace(/\/$/, "") + "/" + operation;
@@ -80,7 +80,7 @@ export function createResource(url, collection, timeoutMs = 2000) {
 }
 
 export async function startAPI(items, collection, { authorize = () => true } = {}) {
-  validateItems(items);
+  validateItems(items, collection);
   const records = structuredClone(items);
   const rules = structuredClone(collection);
   project(rules, records);
@@ -97,13 +97,13 @@ export async function startAPI(items, collection, { authorize = () => true } = {
       const raw = Object.fromEntries(target.searchParams);
       if ([...target.searchParams.keys()].length !== Object.keys(raw).length) throw fail(400, "Duplicate parameter");
       for (const key of ["page", "size"]) if (raw[key] !== undefined) raw[key] = /^\d+$/.test(raw[key]) ? Number(raw[key]) : NaN;
-      const params = paramsFor(operation, raw);
+      const params = paramsFor(operation, raw, rules);
       const principal = decodeURIComponent(request.headers["x-trail-principal"] ?? "");
       if (principal.length > 1024) throw fail(400, "Invalid principal");
       const allowed = [];
       for (const item of records) if (await authorize(principal, structuredClone(item))) allowed.push(item);
       let result;
-      if (operation === "hikes.get") {
+      if (operation === collection.resource + ".get") {
         result = allowed.find(item => item.id === params.id);
         if (!result) throw fail(404, "Not found");
       } else {
