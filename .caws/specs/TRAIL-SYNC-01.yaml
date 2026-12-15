@@ -34,3 +34,9 @@ contracts:
   - name: 'sync'
     type: behavior
     path: 'examples/declarative-app/spec.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "node --test validation.mjs server/*.test.mjs exit 0, 47 passed. Owner, parent, field, origin, stale save, concurrent creation, API parent projection tested. /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/sync/replay.log"
+    recorded_at: "2026-12-15T22:26:07.815Z"
+    commit_sha: f485f7e7cbf57886e6d57a59340c03965abf1d41
