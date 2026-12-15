@@ -1,9 +1,11 @@
 id: TRAIL-STORE-01
 title: 'Persist JSON-related owner records in Supabase'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified private Supabase storage, JSON ancestor permissions and three-client persistence across a process restart'
 created_at: '2026-12-15T22:32:00.274Z'
-updated_at: '2026-12-15T22:32:01.855Z'
+updated_at: '2026-12-15T22:45:56.795Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
