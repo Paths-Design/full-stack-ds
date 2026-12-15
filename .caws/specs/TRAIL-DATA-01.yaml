@@ -2,7 +2,6 @@ id: TRAIL-DATA-01
 title: 'Shared collection and themed detail layouts for Trailbook'
 mode: feature
 lifecycle_state: active
-worktree: trail-data
 created_at: '2026-12-15T19:37:17.556Z'
 updated_at: '2026-12-15T19:37:20.352Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
