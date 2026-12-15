@@ -45,3 +45,8 @@ evidence:
     evidence_ref: "final-live.log two confirmed Auth users direct filtered reads and rejected foreign writes and parent relationships, both servers returned 404 for foreign URLs. final-cleanup.log zero temporary users or records. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/auth"
     recorded_at: "2026-12-15T23:39:31.377Z"
     commit_sha: d662d6c557413b16025d4fe3c11d001d54cdb804
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "final-live.log node server/auth-fixtures.mjs exit 0, Vue 95054 restarted 98758, Svelte 95055 wrote during outage, SwiftUI reconnected and saved back, stale draft 409 and concurrent writes one winner. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/auth"
+    recorded_at: "2026-12-15T23:39:32.478Z"
+    commit_sha: d662d6c557413b16025d4fe3c11d001d54cdb804
