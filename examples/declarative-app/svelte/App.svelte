@@ -30,7 +30,7 @@
   {:else if type === "fsds.Input"}
     <Input {...props} value={state.values.get(props.name) ?? ""} onChange={update} />
   {:else if type === "fsds.Switch"}
-    <Switch name={props.name} checked={state.values.get(props.name) ?? props.defaultChecked} onChange={update} />
+    <Switch name={props.name} checked={state.flags.get(props.name) ?? props.defaultChecked} onChange={update} />
   {:else if type === "fsds.Divider"}
     <Divider />
   {/if}

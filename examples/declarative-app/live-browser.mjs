@@ -71,6 +71,27 @@ try {
     await click("Area: All");
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText("Fern Hollow");
+    await click("Plan a hike");
+    const time = page.locator('input[name="time"]');
+    await time.fill("08:30");
+    const changed = structuredClone(revised);
+    for (const page of changed.pages) {
+      for (const child of page.tree["fsds.Stack"].props.children) {
+        const field = child["fsds.Field"];
+        if (field?.props.name === "time") {
+          field.slots.control = { "fsds.Switch": { props: { name: "time", defaultChecked: false } } };
+        }
+      }
+    }
+    await save(changed);
+    const toggle = page.getByRole("switch");
+    await expect(toggle).toHaveCount(1);
+    await expect(toggle).not.toBeChecked();
+    await toggle.press("Space");
+    await expect(toggle).toBeChecked();
+    await save(revised);
+    await expect(time).toHaveValue("08:30");
+    await click("Back");
     await click("Reset");
     await expect(rows).toHaveCount(3);
     await expect(page.getByRole("status")).toHaveCount(0);

@@ -10,7 +10,9 @@ export function webSession(notify) {
   let status = "";
   let generation = 0;
   let timer;
+  // Keep text and switch state separate across full-document reloads, as in SwiftUI.
   const values = new Map();
+  const flags = new Map();
 
   function publish() {
     const palette = app.themes[mode];
@@ -19,7 +21,7 @@ export function webSession(notify) {
     const page = app.pages.find(page => page.name === current) ?? app.pages.find(page => page.name === app.start);
     current = page.name;
     document.title = app.title;
-    notify({ current, mode, status, style, tree: page.tree, values,
+    notify({ current, mode, status, style, tree: page.tree, values, flags,
       scene: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(app.artwork[mode]) });
   }
 
@@ -79,7 +81,8 @@ export function webSession(notify) {
   }
 
   function update(name, value) {
-    values.set(name, value);
+    const store = typeof value === "boolean" ? flags : values;
+    store.set(name, value);
     publish();
   }
 

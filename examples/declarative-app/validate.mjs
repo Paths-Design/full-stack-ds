@@ -21,7 +21,7 @@ function choice(value, choices, path) {
   assert(choices.includes(value), path);
 }
 
-// The admitted subset is deliberately the intersection of the two adapters.
+// The admitted subset is deliberately the intersection of the adapters.
 function validatePages(app) {
   shape(app, "title start pages", "app");
   text(app.title, "title");

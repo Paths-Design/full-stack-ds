@@ -30,7 +30,7 @@ function render(node) {
       return h(Input, { ...props, value: state.value.values.get(props.name) ?? "", onChange: update });
     case "fsds.Switch":
       return h(Switch, {
-        name: props.name, checked: state.value.values.get(props.name) ?? props.defaultChecked, onChange: update,
+        name: props.name, checked: state.value.flags.get(props.name) ?? props.defaultChecked, onChange: update,
       });
     case "fsds.Divider":
       return h(Divider);
