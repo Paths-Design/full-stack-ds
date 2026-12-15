@@ -37,3 +37,9 @@ contracts:
   - name: 'routes'
     type: behavior
     path: 'examples/declarative-app/spec.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "node --test validation.mjs server/*.test.mjs in examples/declarative-app, 44 passed including static precedence, [route] move, direct filtered detail, no cross-principal data, one page of 25 rows from 100000, 56243 bytes"
+    recorded_at: "2026-12-15T21:56:44.804Z"
+    commit_sha: d1f39bc2d891db9902e9b361c5d2eef60f2b4612
