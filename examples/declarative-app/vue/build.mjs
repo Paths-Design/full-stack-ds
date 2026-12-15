@@ -1,15 +1,11 @@
-import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { build } from "vite";
-import { validate } from "../validate.mjs";
+import { buildDocument } from "../check.mjs";
 
-const source = readFileSync(new URL("../app.json", import.meta.url));
-const app = JSON.parse(source);
-validate(app);
-const digest = createHash("sha256").update(source).digest("hex");
+const { bytes, digest } = buildDocument();
 const [bundle] = await build({
   configFile: false,
-  define: { __APP_DOCUMENT__: JSON.stringify(app), "process.env.NODE_ENV": '"production"' },
+  define: { __APP_DOCUMENT__: JSON.stringify(bytes.toString("base64")), "process.env.NODE_ENV": '"production"' },
   build: {
     write: false,
     lib: { entry: "main.js", formats: ["iife"], name: "Application" },
@@ -24,7 +20,7 @@ const html = `<!doctype html>
 <meta name="source-sha256" content="${digest}">
 <style>${css.source}</style></head>
 <body><main id="app" tabindex="-1"></main>
-<script>${script.code.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
+<script>${script.code.replace(/<\/script/gi, match => "<\\/" + match.slice(2))}</script></body></html>`;
 mkdirSync("../dist", { recursive: true });
 writeFileSync("../dist/Trailbook.html", html);
 console.log("Trailbook.html", digest);
