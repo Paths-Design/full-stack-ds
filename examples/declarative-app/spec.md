@@ -25,11 +25,13 @@ Open `dist/Trailbook.html` (Vue) or `dist/Trailbook-Svelte.html` directly, or la
 | `pages/hikes/[id].json` | `/hikes/fern` | `hikes.get` |
 | `pages/trips/index.json` | `/trips` | `trips.list` for the signed-in user |
 | `pages/hikes/[parent]/trips/[id].json` | `/hikes/fern/trips/new` or a saved ID | `trips.get` and owner save |
+| `pages/hikes/[parent]/trips/[plan]/items/index.json` | `/hikes/fern/trips/<plan>/items` | `items.list` under one owned record |
+| `pages/hikes/[parent]/trips/[plan]/items/[id].json` | `/hikes/fern/trips/<plan>/items/new` or a saved ID | `items.get` and owner save |
 | `pages/route.json` | `/route` | Selected record if supplied |
 | `pages/pack.json` | `/pack` | Selected record if supplied |
 | `pages/review.json` | `/review` | Selected record if supplied |
 
-To author a page, add a JSON file under a lowercase slug directory, give it a unique name and connect it with a Button `goto`. Keep the offline navigation graph reachable from `start`. A directory's `index.json` occupies its directory path. A final bracketed filename such as `[route].json` binds a record ID. The experiment supports one primary detail family and nested owner records with [parent] and [id], one path segment per parameter, static precedence and no catch-all. Duplicate paths, linked files and collisions with seed record IDs fail publication. The router never opens a file named by an HTTP request.
+To author a page, add a JSON file under a lowercase slug directory, give it a unique name and connect it with a Button `goto`. Keep the offline navigation graph reachable from `start`. A directory's `index.json` occupies its directory path. A final bracketed filename such as `[route].json` binds a record ID. The experiment supports one primary detail family and nested owner records with named ancestor parameters and a final [id], one path segment per parameter, static precedence and no catch-all. Duplicate paths, linked files and collisions with seed record IDs fail publication. The router never opens a file named by an HTTP request.
 
 ## Share an account across clients
 
@@ -48,7 +50,33 @@ TRAILBOOK_SESSION='<printed code>' dist/Trailbook.app/Contents/MacOS/Trailbook -
 
 [resources.json](resources.json) declares the account label and home, parent relationship, edit destination, owner rule, field types, defaults and text limits. The list repeats a tree with named route parameters. The editor uses Field names and a Button with `action: "save"`. The server derives owner and parent, validates a complete field set, compares the page version and returns the saved location. Private pages poll roughly once a second. Reload or reopen to discard a conflicting draft. Offline builds exclude private routes.
 
-This is a trusted local demo. Both ports share an in-memory store. Restarting discards records and invalidates the code. The code grants access to the whole account. The browser cookie is shared across ports on the loopback host. Signing out clears that browser's cookie. Use only trusted local services. The example does not provide durable sessions, database transactions, or synchronization across server processes.
+Open a saved trip and choose Packing list. Add an item, change its switch, save and open it in another client. The resource's `parentParam` names the segment containing its immediate parent. The router checks the chain against registered resources. Each list scopes its query to the URL's ancestors. The server fetches the primary record through the authorized API and checks owner, family and parent at every stored level. Reads require `owner`. Set `permissions.create` or `permissions.update` to `deny` to disallow that operation. A field's optional boolean `labels` describe its list presentation.
+
+## Persist a local account in Supabase
+
+Use a trusted local machine and a Supabase CLI login with database access. The CLI must support `db query --linked --project-ref` and JSON output. Set `SUPABASE_CLI` to the executable's absolute path if it is outside PATH. Keep project selection and credentials outside the repository. The default demo without `TRAILBOOK_PROJECT` uses volatile storage.
+
+```sh
+export TRAILBOOK_PROJECT='<project ref>'
+# Only for an empty installation. Run from a private scratch directory.
+supabase db query --linked --project-ref "$TRAILBOOK_PROJECT" --file /absolute/path/to/server/store.sql
+```
+
+[store.sql](server/store.sql) installs a private schema and fails if that schema already exists. Start an installed instance from this example's directory.
+
+```sh
+node server/demo.mjs
+```
+
+Read the code in the private profile path printed by the server. The code grants access to this local account. Keep the profile to retain identity across restarts. Signing out clears the browser cookie, which is shared across ports on the loopback host. Use only trusted local services. For SwiftUI, set the same project ref in another terminal and run the following from the example directory.
+
+```sh
+TRAILBOOK_SESSION="$(node --input-type=module -e 'import { profile } from "./server/store.mjs"; process.stdout.write(profile(process.env.TRAILBOOK_PROJECT).code)')" dist/Trailbook.app/Contents/MacOS/Trailbook --server http://127.0.0.1:4173/trips
+```
+
+The server loads one account at startup. Both web targets and the native client use that process. A save compares the account generation and writes one record in the same SQL statement. Conflicting processes refresh on a rejected save. Idle processes do not subscribe to external writes. The database ties nested records to a parent with the same owner. The service enforces JSON permissions. The CLI runs with operator privileges and must remain server-side. This setup is for local development with fictional data.
+
+With the compiled targets and an installed database, `node server/restart.mjs` creates a sample trip and packing item in the selected profile. It restarts the process on the same ports, checks the two browser sessions and SwiftUI, attempts a stale write and reads the database after shutdown.
 
 ## Run the loopback server
 

@@ -8,7 +8,6 @@
     "trips": {
       "parent": "hikes",
       "parentLabel": "name",
-      "access": "owner",
       "edit": "edit-plan",
       "createLabel": "Schedule a trip",
       "fields": {
@@ -22,6 +21,39 @@
           "default": ""
         },
         "packed": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "parentParam": "parent",
+      "list": "my-plans",
+      "permissions": {
+        "read": "owner",
+        "create": "owner",
+        "update": "owner"
+      }
+    },
+    "items": {
+      "parent": "trips",
+      "parentParam": "plan",
+      "parentLabel": "meeting",
+      "permissions": {
+        "read": "owner",
+        "create": "owner",
+        "update": "owner"
+      },
+      "edit": "edit-item",
+      "list": "packing",
+      "listLabel": "Packing list",
+      "createLabel": "Add item",
+      "fields": {
+        "item": {
+          "type": "text",
+          "default": "",
+          "max": 80
+        },
+        "ready": {
+          "labels": { "true": "PACKED", "false": "TO PACK" },
           "type": "boolean",
           "default": false
         }

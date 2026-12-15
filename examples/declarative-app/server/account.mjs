@@ -11,9 +11,9 @@ export function workspace() {
   const rows = new Map();
   return {
     rows,
-    issue(name) {
-      const token = randomBytes(24).toString("hex");
-      accounts.set(token, { id: randomUUID(), name });
+    commit(row) { rows.set(row.id, row); },
+    issue(name, token = randomBytes(24).toString("hex"), id = randomUUID()) {
+      accounts.set(token, { id, name });
       return token;
     },
     identify(token) { return accounts.get(token); },
@@ -42,11 +42,32 @@ export function checkDefinitions({ records, source, routes }) {
   const { resources, account } = records;
   if (!routes.some(r => r.list && r.page.name === account.home)) throw Error("Missing account home");
   for (const [family, def] of Object.entries(resources)) {
-    if (!/^[a-z]+$/.test(family) || family === source.collection.resource || def.access !== "owner"
-      || def.parent !== source.collection.resource || !Object.hasOwn(source.collection.columns,def.parentLabel))
+    const primary = source.collection.resource;
+    const nested = def.parent !== primary;
+    const parent = Object.hasOwn(resources,def.parent) && resources[def.parent];
+    const keys = [];
+    const seen = new Set();
+    let current = family;
+    while (current !== primary) {
+      if (seen.has(current) || !Object.hasOwn(resources,current)) throw Error("Invalid parent chain");
+      seen.add(current);
+      const { parentParam, parent } = resources[current];
+      if (!/^[a-z]+$/.test(parentParam) || keys.includes(parentParam) ||
+        ["id","account","parentlabel","constructor"].includes(parentParam)) throw Error("Invalid parent parameter");
+      keys.unshift(parentParam);
+      current = parent;
+    }
+    const permissions = def.permissions;
+    if (!/^[a-z]+$/.test(family) || family === primary ||
+      Object.keys(permissions).sort().join() !== "create,read,update" ||
+      permissions.read !== "owner" || ![permissions.create,permissions.update].every(p => ["owner","deny"].includes(p)) ||
+      (nested ? parent.fields[def.parentLabel]?.type !== "text" : !Object.hasOwn(source.collection.columns,def.parentLabel)))
       throw Error("Invalid resource definition");
-    const edit = routes.find(r => r.family === family && !r.list && r.page.name === def.edit);
-    if (!edit) throw Error("Missing editor");
+    const members = routes.filter(r => r.family === family);
+    const edit = members.find(r => !r.list && r.page.name === def.edit);
+    const list = members.find(r => r.list && r.page.name === def.list);
+    if (members.length !== 2 || !edit || !list || edit.params.join() !== [...keys,"id"].join()
+      || list.params.join() !== (nested ? keys.join() : "")) throw Error("Invalid resource routes");
     const names = new Set();
     let saves = 0;
     function visit(node) {
@@ -54,8 +75,11 @@ export function checkDefinitions({ records, source, routes }) {
       if (field) {
         const name = field.props.name;
         if (!/^[a-z]+$/.test(name) || ["account","id","parent","parentlabel","owner","revision","constructor"].includes(name)
-          || names.has(name) || !Object.hasOwn(def.fields, name)) throw Error("Invalid field");
+          || keys.includes(name) || names.has(name) || !Object.hasOwn(def.fields, name)) throw Error("Invalid field");
         const rule = def.fields[name];
+        if (rule.labels !== undefined && (rule.type !== "boolean" ||
+          Object.keys(rule.labels).sort().join() !== "false,true" ||
+          !Object.values(rule.labels).every(v => typeof v === "string" && v.trim()))) throw Error("Invalid labels");
         const toggle = !!field.slots.control["fsds.Switch"];
         if (!["date","text","boolean"].includes(rule.type) || toggle !== (rule.type === "boolean")
           || typeof rule.default !== (toggle ? "boolean" : "string") ||
@@ -66,6 +90,9 @@ export function checkDefinitions({ records, source, routes }) {
       node["fsds.Stack"]?.props.children.forEach(visit);
     }
     visit(edit.page.tree);
+    const bindings = Object.fromEntries([...keys,"account","parentlabel"].map(key => [key,"sample"]));
+    bind(edit.page,bindings);
+    bindList([list.page],[{...bindings,id:"sample",...Object.fromEntries([...names].map(key => [key,"sample"]))}],bindings);
     if (saves !== 1 || names.size !== Object.keys(def.fields).length || !names.size) throw Error("Incomplete editor");
   }
 }
@@ -77,46 +104,67 @@ function digest(...parts) {
 // The caller resolves the parent through the same authorized read as a direct
 // request. Neither owner nor parent can be assigned through form fields.
 export function accountPages({ records, routes, space, resource, version }) {
-  async function parent(def, id, principal) {
+  // Reconstruct the complete ancestry from stored records and compare every
+  // supplied path parameter. Never accept a parent supplied by the form.
+  async function ancestry(def, id, user, params) {
+    const key = def.parentParam;
+    if (Object.hasOwn(params,key) && params[key] !== id) failure(404);
+    if (Object.hasOwn(records.resources,def.parent)) {
+      const row = space.rows.get(id);
+      if (!row || row.owner !== user.id || row.family !== def.parent) failure(404);
+      const ancestor = await ancestry(records.resources[row.family], row.parent, user, params);
+      return { label: row.values[def.parentLabel], params:{...ancestor.params,[key]:id},
+        stamp:digest(ancestor.stamp,row.id,row.revision), chain:[...ancestor.chain,row] };
+    }
+    const principal = user.id;
     const row = await resource(def.parent + ".get", { id }, principal);
     if (row.id !== id) failure(502);
-    return row[def.parentLabel];
+    return { label:row[def.parentLabel], params:{[key]:id}, stamp:row[def.parentLabel], chain:[] };
   }
   async function editor(found, user) {
-    const { route, params: { parent: key, id } } = found;
+    const {route, params} = found;
+    const {id} = params;
     const def = records.resources[route.family];
-    const label = await parent(def, key, user.id);
+    const key = params[def.parentParam];
+    const context = await ancestry(def,key,user,params);
+    if (id === "new" && def.permissions.create !== "owner") failure(403);
     const row = id === "new" ? null : space.rows.get(id);
     if (id !== "new" && (!row || row.family !== route.family || row.owner !== user.id || row.parent !== key)) failure(404);
     const revision = row?.revision ?? [...space.rows.values()].filter(item =>
       item.owner === user.id && item.family === route.family && item.parent === key).length;
-    return { def, row, label, key, version: digest(version, user.id, route.family, key, id, label, revision) };
+    return { def, row, ...context, key, version: digest(version, user.id, route.family, key, id, context.stamp, revision) };
   }
   async function page(found, user) {
     if (!user || !space) failure(401);
     const { route } = found;
     const def = records.resources[route.family];
     if (route.list) {
+      const key = found.params[def.parentParam];
+      const context = key && await ancestry(def,key,user,found.params);
       const rows = [];
       const revisions = [];
       const labels = new Map();
+      if (context) labels.set(key,context);
       for (const row of space.rows.values()) {
-        if (row.owner !== user.id || row.family !== route.family) continue;
+        if (row.owner !== user.id || row.family !== route.family || (key && row.parent !== key)) continue;
         if (!labels.has(row.parent)) {
-          try { labels.set(row.parent, await parent(def, row.parent, user.id)); }
+          try { labels.set(row.parent, await ancestry(def,row.parent,user,found.params)); }
           catch (error) { if (error.status !== 404) throw error; labels.set(row.parent, null); }
         }
-        if (labels.get(row.parent) === null) continue;
-        rows.push({ ...row.values, parent: row.parent, id: row.id, parentlabel: labels.get(row.parent) });
-        revisions.push([row.id, row.revision, labels.get(row.parent)]);
+        const entry = labels.get(row.parent);
+        if (!entry) continue;
+        const values = Object.fromEntries(Object.entries(def.fields).map(([name,rule]) =>
+          [name, rule.labels?.[row.values[name]] ?? row.values[name]]));
+        rows.push({ ...values, ...entry.params, id:row.id, parentlabel:entry.label });
+        revisions.push([row.id,row.revision,entry.stamp]);
       }
-      const [view] = bindList([route.page], rows, { account: user.name });
-      return { view, version: digest(version, user.id, revisions) };
+      const [view] = bindList([route.page], rows, { ...found.params, account:user.name, parentlabel:context?.label });
+      return { view, version:digest(version,user.id,route.family,context?.stamp,revisions) };
     }
     const state = await editor(found,user);
-    const view = bind(route.page,{account:user.name, parentlabel:state.label});
+    const view = bind(route.page,{...state.params,account:user.name, parentlabel:state.label});
     const initial = new Map(Object.entries(def.fields).map(([key,rule]) => [key,state.row?.values[key] ?? rule.default]));
-    return { view, initial, version: state.version };
+    return { view, initial, version:state.version, writable:!state.row || def.permissions.update === "owner" };
   }
 
   async function save(path, user, input, isCurrent) {
@@ -127,15 +175,17 @@ export function accountPages({ records, routes, space, resource, version }) {
     const { route } = found;
     const state = await editor(found,user);
     const { row, def, key } = state;
+    if (row && def.permissions.update !== "owner") failure(403);
+    if (state.chain.some(item => space.rows.get(item.id) !== item)) failure(409);
     validateFields(def.fields, input.values);
-    // The final comparison and commit have no suspension point.
+    // Check the snapshot before dispatch. Persistent stores also compare the database generation.
     if (!isCurrent() || state.version !== input.version || (row && space.rows.get(row.id) !== row)) failure(409);
-    if (!row && state.version !== digest(version, user.id, route.family, key, "new", state.label,
+    if (!row && state.version !== digest(version, user.id, route.family, key, "new", state.stamp,
       [...space.rows.values()].filter(item => item.owner === user.id && item.family === route.family && item.parent === key).length)) failure(409);
     const id = row?.id ?? randomUUID();
-    const location = locationFor(routes, def.edit, { parent: key, id });
-    space.rows.set(id, { id, family:route.family, parent:key, owner:user.id, revision:(row?.revision ?? 0)+1,
-      values:structuredClone(input.values) });
+    const location = locationFor(routes, def.edit, { ...state.params, id });
+    await space.commit({ id, family:route.family, parent:key, owner:user.id, revision:(row?.revision ?? 0)+1,
+      values:structuredClone(input.values) }, state.chain.length > 0);
     return { location };
   }
   return { page, save };

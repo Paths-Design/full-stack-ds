@@ -101,3 +101,84 @@ test("conditional reads and writes reflect changed API parent labels", async t =
   }
   assert.equal((await post(service.url + location, token, {version:versions.get(location), values})).status, 409);
 });
+
+test("nested ownership follows every ancestor and authored operation permissions", async t => {
+  const space = workspace();
+  const owner = space.issue("A");
+  const other = space.issue("B");
+  const input = discover();
+  const service = await serve({space,input});
+  t.after(service.close);
+  const view = (url,token=owner) => fetch(url,{headers:headers(token)});
+  async function create(url, values) {
+    const {version} = await (await view(url)).json();
+    const response = await post(url,owner,{version,values});
+    assert.equal(response.status,200);
+    return service.url + (await response.json()).location;
+  }
+  const trip = await create(service.url + path, values);
+  const second = await create(service.url + path, {...values,meeting:"Other"});
+  const data = {item:"Water", ready:false};
+  const list = trip + "/items";
+  const editor = await create(list + "/new",data);
+  const original = await (await view(editor)).json();
+  const payload = {version:original.version, values:{...data,item:"Hat"}};
+  for (const [url,token] of [[editor,other],[editor.replace("fern","mirror"),owner],[editor.replace(trip,second),owner]]) {
+    assert.equal((await view(url,token)).status,404);
+    assert.equal((await post(url,token,payload)).status,404);
+  }
+  assert.equal((await view(list,other)).status,404);
+  assert.equal((await view(list+"/new",other)).status,404);
+  assert.doesNotMatch(await (await view(second+"/items")).text(),/Water/);
+  assert.equal((await post(editor,owner,{...payload,values:{...data,parent:second}})).status,422);
+  const parent = await (await view(trip)).json();
+  assert.equal((await post(trip,owner,{version:parent.version,values:{...values,meeting:"New place"}})).status,200);
+  assert.equal((await post(editor,owner,payload)).status,409);
+  const rule = input.records.resources.items;
+  rule.permissions.create = "deny";
+  rule.permissions.update = "deny";
+  await service.publish(input);
+  assert.equal((await view(list+"/new")).status,403);
+  assert.equal((await post(list+"/new",owner,payload)).status,403);
+  const denied = await (await view(editor)).json();
+  assert.doesNotMatch(JSON.stringify(denied),/Save item/);
+  assert.equal((await post(editor,owner,{...payload,version:denied.version})).status,403);
+  assert.doesNotMatch(await (await view(list)).text(),/Add item/);
+  assert.equal(space.rows.size,3);
+  const broken = JSON.parse(JSON.stringify(input).replaceAll("{{item}}","{{missing}}"));
+  await assert.rejects(service.publish(broken), /unknown binding/);
+  rule.permissions.update = "allow";
+  await assert.rejects(service.publish(input), /Invalid resource/);
+  rule.permissions.update = "owner";
+  rule.parent = "items";
+  await assert.rejects(service.publish(input), /Invalid parent chain/);
+  assert.equal((await post(editor,owner,payload)).status,403);
+});
+
+test("renamed grandchild, relationship parameters and fields work from JSON", async t => {
+  const input = JSON.parse(JSON.stringify(discover()).replaceAll("items.","supplies.")
+    .replaceAll("/items/","/supplies/").replaceAll('"item"','"supply"')
+    .replaceAll("{{item}}","{{supply}}")
+    .replaceAll("[plan]","[journey]").replaceAll('"plan"','"journey"').replaceAll("{{plan}}","{{journey}}"));
+  const resources = input.records.resources;
+  resources.supplies = resources.items;
+  delete resources.items;
+  const space = workspace();
+  const owner = space.issue("A");
+  const service = await serve({space,input});
+  t.after(service.close);
+  async function create(url, values) {
+    const {version} = await (await fetch(url,{headers:headers(owner)})).json();
+    const result = await post(url,owner,{version,values});
+    assert.equal(result.status,200);
+    return service.url + (await result.json()).location;
+  }
+  const trip = await create(service.url + path,values);
+  const url = await create(trip+"/supplies/new",{supply:"Flask",ready:true});
+  const list = await fetch(trip+"/supplies",{headers:headers(owner)});
+  assert.equal(list.status,200);
+  const body = await list.text();
+  assert(body.includes("PACKED"));
+  assert(body.includes("Flask"));
+  assert(body.includes(new URL(url).pathname));
+});

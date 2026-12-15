@@ -50,7 +50,7 @@ export function publish({ app, files, records }) {
     if (family && Object.hasOwn(records.resources, family)) {
       const list = operation === family + ".list";
       if (!(list || operation === family + ".get") ||
-          params.join() !== (list ? "" : "parent,id")) throw Error("Invalid account operation");
+          (!list && params.at(-1) !== "id")) throw Error("Invalid account operation");
       routes.push({ ...route, family, list });
       continue;
     }
