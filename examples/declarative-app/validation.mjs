@@ -1,11 +1,11 @@
 import { project } from "./collection.mjs";
 import { createRuntime } from "./runtime.mjs";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readSource } from "./routes.mjs";
 import { test } from "node:test";
 import { compile } from "./validate.mjs";
 
-const source = JSON.parse(readFileSync(new URL("./app.json", import.meta.url)));
+const source = readSource();
 test("accept the app and arbitrary page order", () => {
   compile(source);
   compile({ ...source, pages: [...source.pages].reverse() });
@@ -126,3 +126,14 @@ reject("no source expressions in derived state", ({ app }) => { app.collection.d
 reject("no property paths", ({ app }) => { app.collection.filter.field = "item.constructor"; }, /Invalid filter/);
 reject("no duplicate sort fields", ({ app }) => { app.collection.sort.push(app.collection.sort[0]); }, /Invalid sort/);
 reject("no missing summary binding", ({ app }) => { delete app.collection.derived.shown; }, /unknown binding/);
+
+test("offline shell reload retains the currently installed file templates", () => {
+  const dispatch = createRuntime(JSON.stringify(source));
+  const { pages, detail, ...shell } = structuredClone(source);
+  shell.items[0].name = "New trail";
+  const updated = dispatch("replace", JSON.stringify(shell));
+  assert.match(JSON.stringify(updated.pages[0]), /New trail/);
+  assert.match(JSON.stringify(updated.pages.find(page => page.name === "trail-fern")), /New trail/);
+  assert.throws(() => dispatch("replace", JSON.stringify({ ...shell, detail })));
+  assert.equal(dispatch("read"), updated);
+});

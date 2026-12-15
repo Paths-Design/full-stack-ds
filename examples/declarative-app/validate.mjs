@@ -22,7 +22,7 @@ function choice(value, choices, path) {
 }
 
 // The admitted subset is deliberately the intersection of the adapters.
-function validatePages(app) {
+function validatePages(app, resolved = false) {
   shape(app, "title start pages", "app");
   text(app.title, "title");
   assert(Array.isArray(app.pages), "pages");
@@ -52,7 +52,7 @@ function validatePages(app) {
         choice(ref, ["fsds.Input", "fsds.Switch"], here);
         assert.equal(props.name, controlName, here);
         const signature = [ref, props.defaultChecked];
-        if (fields.has(controlName)) assert.deepEqual(fields.get(controlName), signature, here);
+        if (fields.has(controlName)) assert.deepEqual(fields.get(controlName), signature, here + " conflicts with " + fields.get(controlName)[0]);
         fields.set(controlName, signature);
       }
       switch (ref) {
@@ -75,7 +75,10 @@ function validatePages(app) {
           text(props.children, here);
           break;
         case "fsds.Button":
-          if (Object.hasOwn(body, "action")) {
+          if (resolved) {
+            shape(body, "props href", here);
+            assert(typeof body.href === "string" && /^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?(?:\?[a-zA-Z0-9%+&_.=*-]+)?$/.test(body.href), here);
+          } else if (Object.hasOwn(body, "action")) {
             shape(body, "props action", here);
             choice(body.action, ["theme", "open", "filter", "sort", "reset"], here);
           } else if (Object.hasOwn(body, "set")) {
@@ -89,12 +92,15 @@ function validatePages(app) {
           shape(props, "variant children", here);
           choice(props.variant, ["primary", "secondary"], here);
           text(props.children, here);
-          if (body.action) break;
+          if (resolved || body.action) break;
           assert(routes.has(body.goto), here + " unknown destination");
           routes.get(page.name).add(body.goto);
           break;
         case "fsds.Field":
-          shape(body, "props slots", here);
+          if (resolved && Object.hasOwn(body, "initial")) {
+            shape(body, "props slots initial", here);
+            assert(typeof body.initial === (body.slots.control["fsds.Switch"] ? "boolean" : "string"), here);
+          } else shape(body, "props slots", here);
           shape(props, "name", here);
           text(props.name, here);
           assert(!seen.has(props.name), here + " duplicate field");
@@ -138,7 +144,7 @@ const columns = "id name level distance gain duration area description";
 const colors = "paper surface ink muted accent contrast line sky sun far mid near pine";
 
 // Bind strings once. Values are never re-parsed as markup or template expressions.
-function bind(template, item) {
+export function bind(template, item) {
   if (Array.isArray(template)) return template.map(child => bind(child, item));
   if (typeof template === "string") {
     const pattern = /\{\{([a-z]+)\}\}/g;
@@ -155,6 +161,16 @@ function bind(template, item) {
 function expand(source, items, query) {
   const { pages, detail, header } = source;
   const { rows, bindings, selection } = project(source.collection, items, query);
+  const list = bindList(pages, rows, bindings);
+  const result = [...list, ...rows.map(item => bind(detail, item))].map(page => wrap(page, header));
+  return { pages: result, selection };
+}
+
+export function wrap(page, header) {
+  return { ...page, tree: { "fsds.Stack": { frame: "page", props: { variant: "vertical", children: [header, page.tree] } } } };
+}
+
+export function bindList(pages, rows, bindings) {
   function walk(value) {
     if (Array.isArray(value)) return value.flatMap(child => {
       if (!Object.hasOwn(child, "$each")) return [walk(child)];
@@ -165,17 +181,10 @@ function expand(source, items, query) {
     if (!value || typeof value !== "object") return value;
     return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, walk(child)]));
   }
-  const result = [...walk(pages), ...rows.map(item => bind(detail, item))].map(page => ({
-    ...page,
-    tree: { "fsds.Stack": { frame: "page", props: { variant: "vertical", children: [header, page.tree] } } },
-  }));
-  return { pages: result, selection };
+  return walk(pages);
 }
 
-export function compile(source, query = {}) {
-  shape(source, "collection title start layout themes items header detail pages", "app");
-  const { title, start, items, themes } = source;
-  const { layout } = source;
+function validateAppearance(layout, themes) {
   shape(layout, "width inset radius controlRadius padding gap tight inline banner headline", "layout");
   for (const size of Object.values(layout)) {
     assert(Number.isSafeInteger(size) && size > 0 && size <= 2048, "invalid dimension");
@@ -187,6 +196,9 @@ export function compile(source, query = {}) {
       assert(typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value), "invalid color");
     }
   }
+}
+
+export function validateItems(items) {
   assert(Array.isArray(items), "expected an array of records");
   const ids = new Set();
   for (const item of items) {
@@ -196,6 +208,29 @@ export function compile(source, query = {}) {
     assert(!ids.has(item.id), "duplicate record id");
     ids.add(item.id);
   }
+}
+
+export function validateResolved(raw) {
+  const app = JSON.parse(raw);
+  shape(app, "schema version title start layout themes artwork pages mode", "response");
+  assert(app.schema === 1 && typeof app.version === "string" && /^[a-f0-9]{64}$/.test(app.version), "version");
+  choice(app.mode, ["day", "night"], "mode");
+  validateAppearance(app.layout, app.themes);
+  shape(app.artwork, "day night", "artwork");
+  for (const mode of ["day", "night"]) {
+    assert.equal(app.artwork[mode], panorama(app.themes[mode], mode === "night"), "artwork");
+  }
+  const { title, start, pages } = app;
+  assert(Array.isArray(pages) && pages.length === 1, "single page");
+  validatePages({ title, start, pages }, true);
+  return app;
+}
+
+export function compile(source, query = {}) {
+  shape(source, "collection title start layout themes items header detail pages", "app");
+  const { title, start, items, themes, layout } = source;
+  validateAppearance(layout, themes);
+  validateItems(items);
   const { pages, selection } = expand(source, items, query);
   validatePages({ title, start, pages });
   // Validate both branches even if the supplied collection is empty.

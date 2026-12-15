@@ -12,6 +12,8 @@ export function createRuntime(initial) {
       if (Array.isArray(input)) next = { ...source, items: input };
       else if (input && Object.keys(input).length === 2 && Object.hasOwn(input, "items") && Object.hasOwn(input, "collection")) {
         next = { ...source, items: input.items, collection: input.collection };
+      } else if (input && Object.hasOwn(input, "header") && !Object.hasOwn(input, "pages") && !Object.hasOwn(input, "detail")) {
+        next = { ...input, pages: source.pages, detail: source.detail };
       } else next = input;
       // A retained filter must not hide invalid records or a broken destination.
       compile(next);
@@ -24,3 +26,4 @@ export function createRuntime(initial) {
     return view;
   };
 }
+export { validateResolved } from "./validate.mjs";

@@ -1,0 +1,170 @@
+{
+  "name": "review",
+  "description": "Check your meeting point and make any last changes here.",
+  "tree": {
+    "fsds.Stack": {
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "caption",
+                "size": "sm",
+                "weight": "normal",
+                "children": "TRAILBOOK   /   03 OF 03"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "headline",
+                "size": "xl",
+                "weight": "semibold",
+                "children": "Your day hike"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "body",
+                "size": "md",
+                "weight": "normal",
+                "children": "Check your meeting point and make any last changes here."
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "route"
+              },
+              "slots": {
+                "label": "Trail or destination",
+                "control": {
+                  "fsds.Input": {
+                    "props": {
+                      "name": "route",
+                      "placeholder": "e.g. Heather Lake"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "time"
+              },
+              "slots": {
+                "label": "Meet at",
+                "control": {
+                  "fsds.Input": {
+                    "props": {
+                      "name": "time",
+                      "placeholder": "e.g. South trailhead at 8 am"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "water"
+              },
+              "slots": {
+                "label": "Water and snacks",
+                "control": {
+                  "fsds.Switch": {
+                    "props": {
+                      "name": "water",
+                      "defaultChecked": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "layer"
+              },
+              "slots": {
+                "label": "Extra layer",
+                "control": {
+                  "fsds.Switch": {
+                    "props": {
+                      "name": "layer",
+                      "defaultChecked": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "map"
+              },
+              "slots": {
+                "label": "Offline map",
+                "control": {
+                  "fsds.Switch": {
+                    "props": {
+                      "name": "map",
+                      "defaultChecked": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "secondary",
+                        "children": "Back"
+                      },
+                      "goto": "pack"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "primary",
+                        "children": "Return home"
+                      },
+                      "goto": "home"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "frame": "sheet"
+    }
+  }
+}

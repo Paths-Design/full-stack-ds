@@ -15,9 +15,51 @@ node live-browser.mjs
 
 Open `dist/Trailbook.html` (Vue) or `dist/Trailbook-Svelte.html` directly, or launch `dist/Trailbook.app`. The native build signs locally. For Vue alone build `@fsds/vue` then `@fsds/declarative-vue` with pnpm. For native alone run `bash swift/build.sh`.
 
-## Replace the data
+## File routes
 
-Choose **Open JSON** in any build. Select a UTF-8 file up to 2 MiB containing a record array, an object with `items` and `collection`, or a complete [app.json](app.json). An array keeps the active rules. For example, open the same local app.json in each build and change the first hike’s name, then save it. Change the filter field to `area` and save again. The filter button follows the field.
+[app.json](app.json) contains the shared shell, tokens, collection rules and offline seed records. [routes.mjs](routes.mjs) walks `pages/` at publication or packaging. Each file contains the familiar `name`, `description` and `tree`. The stable name connects offline navigation and server links. Move a file without changing its name to change its URL.
+
+| File | URL | Resource |
+|---|---|---|
+| `pages/index.json` | `/` | `hikes.list` |
+| `pages/hikes/[id].json` | `/hikes/fern` | `hikes.get` |
+| `pages/route.json` | `/route` | Selected record if supplied |
+| `pages/pack.json` | `/pack` | Selected record if supplied |
+| `pages/review.json` | `/review` | Selected record if supplied |
+
+To author a page, add a JSON file under a lowercase slug directory, give it a unique name and connect it with a Button `goto`. Keep the offline navigation graph reachable from `start`. A directory's `index.json` occupies its directory path. A final bracketed filename such as `[route].json` binds a record ID. The experiment supports one dynamic detail family, one path segment per parameter, static precedence and no catch-all. Duplicate paths, linked files and collisions with seed record IDs fail publication. The router never opens a file named by an HTTP request.
+
+## Run the loopback server
+
+After the build above, use separate terminals for the servers.
+
+```sh
+node server/build.mjs
+node server/http.mjs vue 4173
+node server/http.mjs svelte 4174
+```
+
+Open `http://127.0.0.1:4173/hikes/mirror?filter=Easy` or launch the native client with `open -n dist/Trailbook.app --args --server http://127.0.0.1:4173/hikes/mirror`. The detail is independent of list membership. Send SIGHUP to the server process to publish edited files. SIGUSR2 switches between the active and previous in-memory versions. Each process owns its release history. Active pages refresh on navigation or reload.
+
+The [resolver](server/resolve.mjs) binds a page against registered operations. The [fixture API](server/resources.mjs) filters permitted records before computing aggregates and slicing a page. It scans the in-memory fixture. Production identity, a persistent database and a publication service are outside this loopback example. The CLI uses public fictional data. Embedders supply trusted `identify` and `authorize` functions. The client cannot choose an upstream URL.
+
+A single Button in the dynamic template may assign text fields with `set`. Following it carries the selected ID. The resolver fetches the authorized record again and derives initial values from those assignments. Other assignment locations fail publication. The experiment handles read operations and tab-local planning. It has no server-side form submission or database writes.
+
+HTML uses links for server actions and includes activation state only for Field regions. The server renders page and sheet children separately. A Field keeps its label and control together. Pointer, focus or key interaction hydrates the region. Scripts are downloaded on planner pages. Enabled tab storage carries drafts between planner pages for the same caller, selected ID and publication. Browsing and list controls work with scripts disabled. [The Dialog probe](server/dialog-probe.mjs) exercises generated framework components separately from the portable node vocabulary.
+
+Native requests use `Accept: application/json` and `X-Trail-Schema: 1`. The response contains one resolved page, links, appearance and publication digest. [Validation](validate.mjs) checks the schema, markup vocabulary, local links and regenerated artwork before native installation. Use a trusted loopback server. The digest identifies the published definition and fixture, not external API response freshness.
+
+```sh
+export TRAILBOOK_CAPTURE="$(mktemp -d)"
+node --test validation.mjs server/*.test.mjs
+node server/dialog-probe.mjs
+node server/browser.mjs
+node parity.mjs --server
+```
+
+## Replace the offline data
+
+Choose **Open JSON** in any build. Select a UTF-8 file up to 2 MiB containing a record array, an object with `items` and `collection`, the shared [app.json](app.json) shell, or an assembled document containing pages and detail. An array keeps the active rules. For example, open the same local app.json in each build and change the first hike’s name, then save it. Change the filter field to `area` and save again. The filter button follows the field.
 
 **Watching** means the app checks the selected file roughly every 800 ms. SwiftUI can also start with `open -n dist/Trailbook.app --args --watch /absolute/path/app.json`. Browsers without a usable file handle display **Loaded** and require reopening the file after edits. Invalid saves keep the previous view until a valid save arrives. The app retains the active route by ID when available, compatible selections, theme and planner entries. **Reset** stops watching and restores the embedded document and its initial query. Rebuild for changes to adapter code or the grammar. Use trusted local documents sized for an in-memory guide.
 

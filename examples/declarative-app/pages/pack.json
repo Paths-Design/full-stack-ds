@@ -1,0 +1,131 @@
+{
+  "name": "pack",
+  "description": "Mark each item as you pack. You can update this list again on the review page.",
+  "tree": {
+    "fsds.Stack": {
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "caption",
+                "size": "sm",
+                "weight": "normal",
+                "children": "TRAILBOOK   /   02 OF 03"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "headline",
+                "size": "xl",
+                "weight": "semibold",
+                "children": "Pack checklist"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "body",
+                "size": "md",
+                "weight": "normal",
+                "children": "Mark each item as you pack. You can update this list again on the review page."
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "water"
+              },
+              "slots": {
+                "label": "Water and snacks",
+                "control": {
+                  "fsds.Switch": {
+                    "props": {
+                      "name": "water",
+                      "defaultChecked": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "layer"
+              },
+              "slots": {
+                "label": "Extra layer",
+                "control": {
+                  "fsds.Switch": {
+                    "props": {
+                      "name": "layer",
+                      "defaultChecked": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "map"
+              },
+              "slots": {
+                "label": "Offline map",
+                "control": {
+                  "fsds.Switch": {
+                    "props": {
+                      "name": "map",
+                      "defaultChecked": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "secondary",
+                        "children": "Back"
+                      },
+                      "goto": "route"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "primary",
+                        "children": "Review trip"
+                      },
+                      "goto": "review"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "frame": "sheet"
+    }
+  }
+}
