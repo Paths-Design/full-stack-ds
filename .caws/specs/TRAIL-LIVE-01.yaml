@@ -1,0 +1,33 @@
+id: TRAIL-LIVE-01
+title: 'Runtime collection rules and live data across Vue, SwiftUI and Svelte'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-15T20:03:58.590Z'
+updated_at: '2026-12-15T20:03:58.590Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Trailbook'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/declarative-app'
+    - 'pnpm-lock.yaml'
+  out: []
+invariants:
+  - 'One authored collection and runtime for all targets without generated pages or code loaded from JSON'
+acceptance:
+  - id: A1
+    given: 'three compiled apps'
+    when: 'replacing and hot reloading data and collection rules'
+    then: 'update without rebuilding, reject invalid updates and preserve coherent state'
+  - id: A2
+    given: 'authored filter sort and derived values'
+    when: 'exercising all targets'
+    then: 'verify matching query results, detail navigation and sampled layout parity in both themes'
+non_functional: {}
+contracts:
+  - name: 'live'
+    type: behavior
+    path: 'examples/declarative-app/spec.md'
