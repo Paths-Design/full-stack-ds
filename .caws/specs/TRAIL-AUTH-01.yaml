@@ -40,3 +40,8 @@ evidence:
     evidence_ref: policies.log grants.log verified Auth owner RLS and security invoker RPCs. final-live.log rolled back JSON deny restricted child creation and updates and allowed parent updates. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/auth
     recorded_at: "2026-12-15T23:39:30.388Z"
     commit_sha: d662d6c557413b16025d4fe3c11d001d54cdb804
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "final-live.log two confirmed Auth users direct filtered reads and rejected foreign writes and parent relationships, both servers returned 404 for foreign URLs. final-cleanup.log zero temporary users or records. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/auth"
+    recorded_at: "2026-12-15T23:39:31.377Z"
+    commit_sha: d662d6c557413b16025d4fe3c11d001d54cdb804
