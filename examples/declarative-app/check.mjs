@@ -10,7 +10,7 @@ export function buildDocument() {
     source.items = JSON.parse(readFileSync(process.env.TRAILBOOK_DATA));
   }
   const app = compile(source);
-  const bytes = Buffer.from(JSON.stringify(app));
+  const bytes = Buffer.from(JSON.stringify(source));
   return { app, bytes, digest: createHash("sha256").update(bytes).digest("hex") };
 }
 

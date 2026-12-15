@@ -1,5 +1,12 @@
 import { panorama } from "./panorama.mjs";
-import assert from "node:assert/strict";
+import { project } from "./collection.mjs";
+
+// Portable across Node, browsers and the embedded JavaScriptCore context.
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+assert.equal = (a, b, path) => assert(a === b, path);
+assert.deepEqual = (a, b, path) => assert(a.length === b.length && a.every((value, i) => value === b[i]), path);
 
 function shape(object, keys, path) {
   assert(object && typeof object === "object" && !Array.isArray(object), path);
@@ -70,7 +77,7 @@ function validatePages(app) {
         case "fsds.Button":
           if (Object.hasOwn(body, "action")) {
             shape(body, "props action", here);
-            assert.equal(body.action, "theme", here);
+            choice(body.action, ["theme", "open", "filter", "sort", "reset"], here);
           } else if (Object.hasOwn(body, "set")) {
             shape(body, "props goto set", here);
             assert(body.set && typeof body.set === "object" && !Array.isArray(body.set) && Object.keys(body.set).length, here);
@@ -145,24 +152,28 @@ function bind(template, item) {
   return Object.fromEntries(Object.entries(template).map(([key, value]) => [key, bind(value, item)]));
 }
 
-function expand({ pages, detail, header }, items) {
+function expand(source, items, query) {
+  const { pages, detail, header } = source;
+  const { rows, bindings, selection } = project(source.collection, items, query);
   function walk(value) {
     if (Array.isArray(value)) return value.flatMap(child => {
       if (!Object.hasOwn(child, "$each")) return [walk(child)];
       shape(child, "$each empty", "collection");
-      return items.length ? items.map(item => bind(child.$each, item)) : [child.empty];
+      return rows.length ? rows.map(item => bind(child.$each, item)) : [child.empty];
     });
+    if (typeof value === "string") return bind(value, bindings);
     if (!value || typeof value !== "object") return value;
     return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, walk(child)]));
   }
-  return [...walk(pages), ...items.map(item => bind(detail, item))].map(page => ({
+  const result = [...walk(pages), ...rows.map(item => bind(detail, item))].map(page => ({
     ...page,
     tree: { "fsds.Stack": { frame: "page", props: { variant: "vertical", children: [header, page.tree] } } },
   }));
+  return { pages: result, selection };
 }
 
-export function compile(source) {
-  shape(source, "title start layout themes items header detail pages", "app");
+export function compile(source, query = {}) {
+  shape(source, "collection title start layout themes items header detail pages", "app");
   const { title, start, items, themes } = source;
   const { layout } = source;
   shape(layout, "width inset radius controlRadius padding gap tight inline banner headline", "layout");
@@ -185,12 +196,12 @@ export function compile(source) {
     assert(!ids.has(item.id), "duplicate record id");
     ids.add(item.id);
   }
-  const pages = expand(source, items);
+  const { pages, selection } = expand(source, items, query);
   validatePages({ title, start, pages });
   // Validate both branches even if the supplied collection is empty.
   const probe = Object.fromEntries(columns.split(" ").map(key => [key, "sample"]));
-  validatePages({ title, start, pages: expand(source, items.length ? [] : [probe]) });
+  validatePages({ title, start, pages: expand(source, items.length ? [] : [probe], {}).pages });
   const artwork = Object.fromEntries(Object.entries(themes).map(([key, palette]) =>
-    [key, Buffer.from(panorama(palette, key === "night")).toString("base64")]));
-  return { title, start, layout, themes, artwork, pages };
+    [key, panorama(palette, key === "night")]));
+  return { title, start, layout, themes, artwork, pages, selection };
 }

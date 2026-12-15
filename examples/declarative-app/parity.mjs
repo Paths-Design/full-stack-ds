@@ -10,9 +10,9 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   for (const [mode, palette] of Object.entries(source.themes)) {
-    for (const route of ["home", ...source.items.map(item => "trail-" + item.id)]) {
+    for (const route of ["home", "sorted", "filtered", ...source.items.map(item => "trail-" + item.id)]) {
       const name = mode + "-" + route;
-      const images = ["", "vue-"].map(prefix =>
+      const images = ["", "vue-", "svelte-"].map(prefix =>
         readFileSync(join(directory, prefix + name + ".png")).toString("base64"));
       const results = await page.evaluate(async ({ images, palette }) => {
         const frames = await Promise.all(images.map(async data => {
@@ -46,7 +46,7 @@ try {
           [key, frames.map(frame => bands(frame, palette[key]))]));
       }, { images, palette });
       console.log(name, JSON.stringify(results));
-      for (const [token, [native, web]] of Object.entries(results)) {
+      for (const [token, [native, ...targets]] of Object.entries(results)) for (const web of targets) {
         assert(native.length && native.length === web.length, name + " " + token + " bands");
         native.flat().forEach((edge, i) => {
           assert(Math.abs(edge - web.flat()[i]) <= 8, name + " " + token + " edge " + i);

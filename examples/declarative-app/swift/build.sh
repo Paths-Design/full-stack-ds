@@ -6,7 +6,9 @@ mkdir -p .build/documents
 # Changing the linker argument forces SwiftPM to relink on JSON-only edits.
 source="$PWD/.build/documents/$digest.bin"
 node ../check.mjs --binary > "$source"
-swift build -c release -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __app_json -Xlinker "$source"
+engine="$PWD/$(node engine.mjs)"
+swift build -c release -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __trail_js -Xlinker "$engine" \
+     -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __app_json -Xlinker "$source"
 bundle=../dist/Trailbook.app/Contents
 mkdir -p "$bundle/MacOS"
 cp .build/release/Trailbook "$bundle/MacOS/"

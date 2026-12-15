@@ -6,12 +6,13 @@ const { app, digest } = buildDocument();
 const items = process.env.TRAILBOOK_DATA ? JSON.parse(readFileSync(process.env.TRAILBOOK_DATA))
   : JSON.parse(readFileSync(new URL("./app.json", import.meta.url))).items;
 const browser = await chromium.launch();
-try {
+async function exercise(target, filename) {
+  console.log(target);
   const page = await browser.newPage({ offline: true, viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); console.error(error); });
   page.setDefaultTimeout(4000);
-  await page.goto(new URL("./dist/Trailbook.html", import.meta.url).href);
+  await page.goto(new URL("./dist/" + filename, import.meta.url).href);
   await expect(page).toHaveTitle(app.title);
   await expect(page.locator("meta[name=source-sha256]")).toHaveAttribute("content",
     digest);
@@ -28,15 +29,22 @@ try {
     if (!process.env.TRAILBOOK_CAPTURE) return;
     await page.setViewportSize({ width: 640, height: 830 });
     await page.mouse.move(1, 1);
-    await page.screenshot({ path: process.env.TRAILBOOK_CAPTURE + "/vue-" + name + ".png", animations: "disabled", fullPage: true });
+    await page.screenshot({ path: process.env.TRAILBOOK_CAPTURE + "/" + target + "-" + name + ".png", animations: "disabled", fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
   };
   const details = page.getByRole("button", { name: "Details →" });
   await expect(details).toHaveCount(items.length);
-  await capture("day-home");
-  await theme.click();
-  await capture("night-home");
-  await theme.click();
+  for (const mode of ["day", "night"]) {
+    await capture(mode + "-home");
+    await page.getByRole("button", { name: /^Sort: / }).click();
+    await expect(details).toHaveCount(items.length);
+    await capture(mode + "-sorted");
+    await page.getByRole("button", { name: /^Level: / }).click();
+    await expect(details).toHaveCount(items.filter(item => item.level === items[0].level).length);
+    await capture(mode + "-filtered");
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await theme.click();
+  }
   if (!items.length) await expect(page.getByText(/No hikes yet/)).toBeVisible();
   for (const [i, item] of items.entries()) {
     await details.nth(i).click();
@@ -84,6 +92,11 @@ try {
   await go("Open checklist", "Pack checklist");
   await expect(water).not.toBeChecked();
   expect(errors).toEqual([]);
+  await page.close();
+}
+try {
+  await exercise("vue", "Trailbook.html");
+  await exercise("svelte", "Trailbook-Svelte.html");
 } finally {
   await browser.close();
 }

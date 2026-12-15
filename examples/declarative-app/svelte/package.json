@@ -1,0 +1,15 @@
+{
+  "name": "@fsds/declarative-svelte",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@fsds/tokens": "workspace:*",
+    "@fsds/svelte": "workspace:*",
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "vite": "^8.0.8"
+  }
+}
