@@ -1,9 +1,11 @@
 id: TRAIL-SYNC-01
 title: 'Account scoped shared records across compiled clients'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified owner saves, peer updates, draft conflicts and JSON resource renaming across the compiled demo'
 created_at: '2026-12-15T22:07:31.707Z'
-updated_at: '2026-12-15T22:07:33.279Z'
+updated_at: '2026-12-15T22:26:31.471Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
