@@ -36,3 +36,8 @@ evidence:
     evidence_ref: "node --test validation.mjs and node datasets.mjs passed. Both compiled artifacts matched digest prefixes 2e7e8c6b (two Raven’s Bluff records with distinct trails and literal script data), f019ebe1 (empty), 888adc84 (default). Offline browser replay and native layout, action and binding smoke passed. Shared templates compiled directly into bundled data."
     recorded_at: "2026-12-15T19:58:03.678Z"
     commit_sha: e3472e07ef35614cb023ba2c334abfaa66fe7011
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "node parity.mjs passed on fresh 640-wide captures of list and all three default details in day and night. Sky, surface and accent vertical bands differed by at most two logical pixels. Browser checked selection, state and theme. Live SwiftUI window opened Mirror Tarn, switched to night, and Plan this hike prefilled the route with meeting text retained. Native forms and glyphs differ."
+    recorded_at: "2026-12-15T19:58:05.519Z"
+    commit_sha: e3472e07ef35614cb023ba2c334abfaa66fe7011
