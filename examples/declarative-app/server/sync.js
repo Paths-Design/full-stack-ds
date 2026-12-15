@@ -8,7 +8,8 @@ export function follow(mountFields) {
   let generation = 0;
   const tell = message => { main.querySelector('[role="status"]').textContent = message; };
   async function refresh(force = false) {
-    if (busy) return;
+    // The post-save refresh owns the view until its new revision is installed.
+    if (busy && !force) return;
     const ticket = ++generation;
     try {
       const response = await fetch(location.href, { headers: force ? {} : { "If-None-Match": '"' + version + '"' } });
@@ -49,7 +50,6 @@ export function follow(mountFields) {
       if (!response.ok) throw Error();
       const result = await response.json();
       history.replaceState(null, "", result.location + location.search);
-      busy = false;
       dirty = false;
       await refresh(true);
     } catch { tell("Save failed. Your edits are still here."); }

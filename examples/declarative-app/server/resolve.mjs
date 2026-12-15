@@ -1,4 +1,5 @@
 import { accountPages, checkDefinitions } from "./account.mjs";
+import { contract } from "./policies.mjs";
 import { createHash } from "node:crypto";
 import { discover, match, locationFor, publish } from "../routes.mjs";
 import { bind, bindList, wrap, validateResolved } from "../validate.mjs";
@@ -20,7 +21,11 @@ export async function release(input = discover(), options = {}) {
   const api = options.resource ? { resource: options.resource, close: async () => {} }
     : await startAPI(source.items, collection, options);
 
-  const scoped = accountPages({ ...definition, space: options.space, resource: api.resource, version });
+  const fingerprint = contract(definition);
+  function scope(user) {
+    if (options.space?.login && user && user.space?.contract !== fingerprint) fail(409);
+    return accountPages({ ...definition, space: user?.space ?? options.space, resource: api.resource, version });
+  }
   async function resolve(path, query = new URLSearchParams(), principal = "", user) {
     const found = match(routes, path);
     if (!found) fail(404);
@@ -43,7 +48,7 @@ export async function release(input = discover(), options = {}) {
     }
     let record, result;
     let view = structuredClone(route.page);
-    const scopedPage = route.family ? await scoped.page(found, user) : null;
+    const scopedPage = route.family ? await scope(user).page(found, user) : null;
     if (scopedPage) view = scopedPage.view;
     else if (route.operation === collection.resource + ".list") {
       result = await api.resource(route.operation, { field: collection.filter.field, filter, sort, page, size: options.size ?? 25 }, principal);
@@ -120,5 +125,5 @@ export async function release(input = discover(), options = {}) {
     if (Buffer.byteLength(data) > 2097152) fail(502);
     return validateResolved(data);
   }
-  return { version, home: locationFor(routes, records.account.home), privatePath: path => !!match(routes,path)?.route.family, resolve, save: scoped.save, close: api.close };
+  return { version, home: locationFor(routes, records.account.home), privatePath: path => !!match(routes,path)?.route.family, resolve, save: (path,user,...args) => scope(user).save(path,user,...args), close: api.close };
 }
