@@ -37,3 +37,8 @@ evidence:
     evidence_ref: "examples/declarative-app live-browser.mjs verified Vue and Svelte with substituted picker and writable browser file, bad save recovery, removed route, rule and field type changes. SwiftUI --watch live window retained Alder Run on invalid input, refreshed to Alder Falls on valid same ID and changed rules. validation.mjs checked atomic invalid swaps."
     recorded_at: "2026-12-15T20:56:14.693Z"
     commit_sha: "694a7ed24dd90c2b88fa1548ab336524ba828e23"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "bash build.sh, node browser.mjs, node live-browser.mjs and node parity.mjs in examples/declarative-app. Sorted and filtered home and details across Vue, Svelte and SwiftUI, 640 logical width day/night vertical token bands. Native window Easy 2 of 3 and mixed distance order then Regions and distinct level count. No glyph parity claim."
+    recorded_at: "2026-12-15T20:56:15.373Z"
+    commit_sha: "694a7ed24dd90c2b88fa1548ab336524ba828e23"
