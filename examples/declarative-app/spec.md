@@ -52,6 +52,45 @@ TRAILBOOK_SESSION='<printed code>' dist/Trailbook.app/Contents/MacOS/Trailbook -
 
 Open a saved trip and choose Packing list. Add an item, change its switch, save and open it in another client. The resource's `parentParam` names the segment containing its immediate parent. The router checks the chain against registered resources. Each list scopes its query to the URL's ancestors. The server fetches the primary record through the authorized API and checks owner, family and parent at every stored level. Reads require `owner`. Set `permissions.create` or `permissions.update` to `deny` to disallow that operation. A field's optional boolean `labels` describe its list presentation.
 
+## Supabase Auth with independent servers
+
+Use the compiled clients, a trusted loopback host and a Supabase project with email/password sign-in enabled. Set `TRAILBOOK_PROJECT` in each terminal. Provide the project's public key through `TRAILBOOK_PUBLIC_KEY` or a local `~/.config/trailbook/<project-ref>.public` file. The Auth runtime has no need for a database password or admin key.
+
+[The policy compiler](server/policies.mjs) consumes the same resources and primary fixture IDs as the server. Operators can install or update its output through the Supabase CLI. Review the generated SQL and select the project before applying. Use a scratch directory for CLI link metadata.
+
+```sh
+export TRAILBOOK_PROJECT='<project ref>'
+scratch="$(mktemp -d)"
+node server/policies.mjs > "$scratch/policies.sql"
+(cd "$scratch" && supabase db query --linked --project-ref "$TRAILBOOK_PROJECT" --file policies.sql)
+```
+
+The installation owns `trailbook_auth.records`, the authored policies and constraints, and two public security-invoker functions, `trailbook_snapshot` and `trailbook_save`. The owner comes from `auth.uid()`. RLS filters reads and writes by owner and allowed resource family. Column grants protect identity and parent links. A composite foreign key ties each child to its parent's family and owner. JSON field constraints and the primary ID allowlist apply in Postgres. Policy changes require redeployment. A contract digest mismatch fails closed. Apply data migrations separately when changing existing record shapes. The isolated local demo schema and identities remain separate.
+
+Start these commands in separate terminals, then open each printed session URL and sign in with the same Supabase account.
+
+```sh
+node server/auth.mjs vue 4173
+node server/auth.mjs svelte 4174
+```
+
+To launch the compiled macOS client in zsh, use a third terminal with the same project configuration. The prompt hides the password.
+
+```sh
+read "email?Email: "
+read -rs "password?Password: "
+printf '%s\n' "$email" "$password" | node server/auth.mjs native 4173
+unset password
+```
+
+Each server keeps its own port-specific directory of private session files. Browsers and SwiftUI use random local handles. The access token stays on the server. Sign out to remove a local session. Access tokens expire and require a fresh login. No refresh token is stored. Use only trusted services on the loopback host since browser cookies are shared across ports. The native launcher uses the same local configuration as the target server.
+
+Each authenticated request obtains a fresh RLS-filtered account snapshot. Private pages poll while open. A write takes an account-scoped transaction lock and compares the snapshot stamp and row revision. This is a small-data experiment. Reads fetch all records visible to the account. Server-side template resolution still verifies the complete URL ancestry and the service's primary API authorization.
+
+### Live verification
+
+`node server/auth-fixtures.mjs` requires a dedicated operator environment with `TRAILBOOK_ADMIN_ENV` pointing to a local environment file containing `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. It creates two temporary confirmed users, passes only their disposable login details to the scenario over stdin, and deletes the marked users and their test records on completion. Use ports 24830 and 24831. Set `TRAILBOOK_PROBE_POLICIES=1` with a logged-in CLI to test a restrictive policy change inside a rolled-back transaction. The CLI executable can be selected with `SUPABASE_CLI`. Keep the operator file and generated captures out of the checkout.
+
 ## Persist a local account in Supabase
 
 Use a trusted local machine and a Supabase CLI login with database access. The CLI must support `db query --linked --project-ref` and JSON output. Set `SUPABASE_CLI` to the executable's absolute path if it is outside PATH. Keep project selection and credentials outside the repository. The default demo without `TRAILBOOK_PROJECT` uses volatile storage.

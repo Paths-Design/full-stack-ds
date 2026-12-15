@@ -87,7 +87,8 @@ export async function serve({ target = "vue", port = 0, input = discover(), iden
         return send(403, "text/plain", "Wrong origin");
       }
       const [path, search] = req.url.split("?", 2);
-      const user = space && sessionUser(req, space);
+      if (req.method === "GET" && assets.has(path)) return send(200, ...assets.get(path));
+      const user = space && await sessionUser(req, space);
       if (space && path === "/session") return await sessionPage(req, res, space, user, snapshot.home, send);
       if (req.method === "POST") {
         if (req.headers["content-type"] !== "application/json") return send(415, "text/plain", "Expected JSON");
@@ -97,7 +98,6 @@ export async function serve({ target = "vue", port = 0, input = discover(), iden
         const result = await snapshot.save(path, user, input, () => snapshot === current);
         return send(200, "application/json", JSON.stringify(result));
       }
-      if (assets.has(path)) return send(200, ...assets.get(path));
       const json = req.headers.accept === "application/json";
       if (json && req.headers["x-trail-schema"] !== "1") return send(406, "text/plain", "Unsupported page schema");
       const principal = user?.id ?? await identify(req);
