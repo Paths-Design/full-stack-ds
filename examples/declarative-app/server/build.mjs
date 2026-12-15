@@ -15,7 +15,7 @@ for (const name of ["vue", "svelte"]) {
   const [client] = await build({
     ...config(),
     define: { "process.env.NODE_ENV": '"production"' },
-    build: { write: false, lib: { entry: root + "hydrate.js", formats: ["es"] } },
+    build: { write: false, lib: { entry: root + "hydrate.js", formats: ["iife"], name: "ActivateFields" } },
   });
   if (client.output.length !== 2) throw Error("Expected one script and one stylesheet");
   for (const item of client.output) {

@@ -14,6 +14,12 @@ async function html(app, target, render, draftKey) {
   for (const [key,value] of Object.entries(layout)) tokens.push("--trail-" + key + ":" + value + "px");
   const islands = [];
   const blocks = [];
+  const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(artwork[mode]);
+  function prepare(node) {
+    if (node["app.Panorama"]) node["app.Panorama"].src = src;
+    node["fsds.Stack"]?.props.children.forEach(prepare);
+  }
+  prepare(pages[0].tree);
   const [header, body] = pages[0].tree["fsds.Stack"].props.children;
   // Keep the label, control and their association provider in one SSR root.
   // Only split a vertical page stack. Nested composite regions stay intact.
@@ -26,8 +32,7 @@ async function html(app, target, render, draftKey) {
   for (const [i, tree] of [header, ...children].entries()) {
     const prefix = "region-" + i;
     const interactive = hasField(tree);
-    const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(artwork[mode]);
-    const markup = await render(tree["app.Panorama"] ? { "app.Panorama": { src } } : tree, prefix);
+    const markup = await render(tree, prefix);
     if (interactive) islands.push({ prefix, tree });
     blocks.push(interactive ? '<div data-island="' + prefix + '">' + markup + "</div>" : markup);
   }

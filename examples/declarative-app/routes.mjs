@@ -62,8 +62,12 @@ export function publish({ app, files }) {
     if (!route.param && route.page.name.startsWith(prefix)) throw Error("Reserved name " + route.page.name);
     if (!route.param && match(routes, route.path)?.route !== route) throw Error("Route mismatch");
     if (route.operation === "hikes.list" && route.page.tree["fsds.Stack"]?.frame !== "page") throw Error("List requires a page stack");
+    let assignments = 0;
     function check(node) {
       if (!node || typeof node !== "object") return;
+      if (node["fsds.Button"]?.set && (!route.param || ++assignments > 1)) {
+        throw Error("Server navigation supports a single assignment button on the detail template");
+      }
       if ((Object.hasOwn(node, "$each") || ["sort","filter"].includes(node["fsds.Button"]?.action))
         && route.operation !== "hikes.list") throw Error("Collection without list operation");
       for (const child of Object.values(node)) check(child);

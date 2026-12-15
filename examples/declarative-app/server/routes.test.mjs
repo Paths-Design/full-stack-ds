@@ -140,3 +140,19 @@ test("bounded page projections for growing collections and independently scoped 
     } finally { await service.close(); }
   }
 });
+
+test("nested panoramas reach both web adapters and unsupported assignments fail publication", async t => {
+  const input = discover();
+  const children = input.files["hikes/[id].json"].tree["fsds.Stack"].props.children;
+  const scene = children.shift();
+  children[0]["fsds.Stack"].props.children.unshift(scene);
+  for (const target of ["vue", "svelte"]) {
+    const service = await serve({target, input});
+    t.after(service.close);
+    const response = await fetch(service.url + "/hikes/mirror");
+    assert.match(await response.text(), /<img [^>]*src="data:image\/svg\+xml/);
+  }
+  const actions = input.files["route.json"].tree["fsds.Stack"].props.children.at(-1);
+  actions["fsds.Stack"].props.children[1]["fsds.Button"].set = { time: "09:45" };
+  assert.throws(() => publish(input), /assignment button/);
+});

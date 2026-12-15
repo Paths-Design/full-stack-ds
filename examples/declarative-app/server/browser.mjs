@@ -54,6 +54,7 @@ async function exercise(target, service) {
   const errors = [];
   live.on("pageerror", e => { console.error(e.stack); errors.push(e.message); });
   live.on("console", m => { if (["error","warning"].includes(m.type())) { console.error(m.text()); errors.push(m.text()); } });
+  await live.coverage.startJSCoverage();
   await live.goto(url + "/review?selected=mirror");
   const full = readFileSync(target === "vue" ? "dist/Trailbook.html" : "dist/Trailbook-Svelte.html", "utf8");
   const bytes = Buffer.byteLength(full.slice(full.indexOf("<script>") + 8, full.lastIndexOf("</script>")));
@@ -80,7 +81,11 @@ async function exercise(target, service) {
   update.files["hikes/[id].json"].tree["fsds.Stack"].props.children[1]["fsds.Stack"].props.children[0]["fsds.Text"].props.children = "Published · {{area}}";
   update.app.items[1].name = "Lake Alder";
   const version = await service.publish(update);
-  await field.focus();
+  const activationMs = await field.evaluate(input => {
+    const start = performance.now();
+    input.focus();
+    return performance.now() - start;
+  });
   await expect(hydrated).toHaveCount(1);
   await expect(field).toHaveValue("Draft");
   await live.getByText("Water and snacks", { exact: true }).click();
@@ -89,6 +94,43 @@ async function exercise(target, service) {
   expect(await live.evaluate(() => window.changes)).toBe(1);
   expect(await live.evaluate(() => window.before.every(node => node.isConnected))).toBe(true);
   expect(errors).toEqual([]);
+  // V8 returns nested block ranges. The innermost range determines
+  // execution for each source span, including holes in a called function.
+  const executed = entries => entries.reduce((total, entry) => {
+    const spans = entry.functions.flatMap(fn => fn.ranges)
+      .sort((a,b) => a.startOffset - b.startOffset || b.endOffset - a.endOffset);
+    const active = [];
+    let cursor = 0;
+    function add(end) {
+      if (active.at(-1)?.count) total += end - cursor;
+      cursor = end;
+    }
+    for (const span of spans) {
+      while (active.length && active.at(-1).endOffset <= span.startOffset) {
+        add(active.at(-1).endOffset);
+        active.pop();
+      }
+      add(span.startOffset);
+      active.push(span);
+    }
+    while (active.length) { add(active.at(-1).endOffset); active.pop(); }
+    return total;
+  }, 0);
+  const partial = executed(await live.coverage.stopJSCoverage());
+  const offline = await browser.newPage({ viewport });
+  await offline.coverage.startJSCoverage();
+  const file = target === "vue" ? "Trailbook.html" : "Trailbook-Svelte.html";
+  await offline.goto(new URL("../dist/" + file, import.meta.url).href);
+  for (const name of ["Plan a hike", "Check your pack", "Review trip"]) {
+    await offline.getByRole("button", { name, exact: true }).click();
+  }
+  await offline.locator('input[name="route"]').focus();
+  await offline.getByText("Water and snacks", { exact: true }).click();
+  const fullExecution = executed(await offline.coverage.stopJSCoverage());
+  await offline.close();
+  console.log(target, "observed JS coverage in UTF-16 code units", { partial, fullExecution, activationMs });
+  expect(partial).toBeGreaterThan(0);
+  expect(fullExecution).toBeGreaterThan(0);
   await live.screenshot({ path: out + "/" + target + "-hydrated.png" });
   console.log(target, "two active fields, unique ids", ids, "one change; draft retained");
   const revised = await (await fetch(detail)).text();

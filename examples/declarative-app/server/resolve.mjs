@@ -74,7 +74,7 @@ export async function release(input = discover(), options = {}) {
       else if (action === "reset") href = link(path, { theme: mode });
       else if (action === "filter") href = link(path, { ...current, filter: result.nextFilter, page: 1 });
       else if (action === "sort") href = link(path, { ...current, sort: result.nextSort, page: 1 });
-      else href = link(locationFor(routes, goto), { theme: mode, selected: goto === source.start ? null : selected });
+      else href = link(locationFor(routes, goto), { theme: mode, selected: goto === source.start || (id && !button.set) ? null : selected });
       return { "fsds.Button": { props, href } };
     }
     const resolved = wrap(view, structuredClone(header));
