@@ -32,3 +32,9 @@ contracts:
   - name: 'app'
     type: behavior
     path: 'examples/declarative-app/spec.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "3ba78ee57 bash build.sh and codesign verification passed. Single offline HTML and linked SwiftUI app share app.json SHA256 c83dcffbdbf575e758d8d424161945ffd5db71a1902c0bcf8de3933478075e2d. Title-only probe changed both to daf0b6f2 and restored both. No generated page source. Merged path diff empty."
+    recorded_at: "2026-12-15T19:33:58.390Z"
+    commit_sha: "33ea70a32b54a36cba749da54b3a7012fe767352"
