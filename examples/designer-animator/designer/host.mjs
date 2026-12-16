@@ -48,14 +48,16 @@ export function initialize(dir) {
 // Two renames are not a filesystem transaction. Serialize cooperating publishers,
 // stage both files before replacing either, restore a failed second write only
 // when the first is still ours. An interrupted publish leaves a recovery lock.
-function publish(dir, base, next, guard) {
+function publish(dir, base, next, guard, checkpoint = () => {}) {
   const path = join(dir, '.designer-pending');
   const names = files.map((f) => join(dir, f));
   const tmp = names.map((f) => f + '.' + randomUUID());
   let cleanup = true;
   writeFileSync(path, json({ previous: base, next }), { flag: 'wx', flush: true, mode: 0o600 });
+  checkpoint('prepared');
   try {
     next.forEach((s, i) => writeFileSync(tmp[i], s, { flag: 'wx', flush: true }));
+    checkpoint('staged');
     guard();
     check(
       signature(read(dir)) === signature(base),
@@ -63,6 +65,7 @@ function publish(dir, base, next, guard) {
     );
     renameSync(tmp[0], names[0]);
     cleanup = false;
+    checkpoint('source');
     try {
       check(read(dir)[1] === base[1], 'Code changed during publication');
       renameSync(tmp[1], names[1]);
@@ -73,7 +76,9 @@ function publish(dir, base, next, guard) {
       cleanup = true;
       throw error;
     }
+    checkpoint('code');
     check(signature(read(dir)) === signature(next), 'Conflict after publication');
+    checkpoint('verified');
     cleanup = true;
   } finally {
     if (cleanup) {
@@ -82,7 +87,7 @@ function publish(dir, base, next, guard) {
     }
   }
 }
-export function session(folder, guard = () => {}) {
+export function session(folder, guard = () => {}, options = {}) {
   const dir = realpathSync(folder);
   const verify = () => {
     check(realpathSync(folder) === dir, 'Workspace changed');
@@ -126,12 +131,26 @@ export function session(folder, guard = () => {}) {
       );
       const next = bytes(source);
       review = { id: randomUUID(), next };
-      return { ...state(), review: { id: review.id, before: base[1], after: next[1], json: next[0] } };
+      return {
+        ...state(),
+        review: { id: review.id, before: base[1], after: next[1], json: next[0], impact: impact(base, next) },
+      };
     }
     if (op.kind === 'apply') {
       check(review && review.id === op.review, 'Review the current changes first');
-      publish(dir, base, review.next, verify);
+      publish(dir, base, review.next, verify, options.checkpoint);
       base = review.next;
+    } else if (op.kind === 'discard') {
+      verify();
+      check(
+        signature(read(dir)) === signature(base),
+        'Project conflict. Preserve pending edits before reconciling.',
+      );
+      source = JSON.parse(base[0]);
+      const restored = project(source);
+      selected = restored.layers.some((l) => l.id === selected) ? selected : undefined;
+      past.length = 0;
+      future.length = 0;
     } else {
       if (op.kind === 'undo' || op.kind === 'redo') {
         const [from, to] = op.kind === 'undo' ? [past, future] : [future, past];
@@ -158,4 +177,105 @@ export function session(folder, guard = () => {}) {
     serial++;
     return state();
   };
+}
+
+function impact(base, next) {
+  const before = JSON.parse(base[0]),
+    after = JSON.parse(next[0]);
+  const original = new Map(before.document.nodes.map((n) => [n.id, n]));
+  const updated = new Map(after.document.nodes.map((n) => [n.id, n]));
+  const nodeIds = [...new Set([...original.keys(), ...updated.keys()])].filter(
+    (id) =>
+      json(original.get(id)) !== json(updated.get(id)) ||
+      ['instances', 'html', 'locked'].some((key) =>
+        key === 'locked'
+          ? before.locked.includes(id) !== after.locked.includes(id)
+          : json(before[key]?.[id]) !== json(after[key]?.[id]),
+      ),
+  );
+  const tokenPaths = [...new Set([...Object.keys(before.tokens), ...Object.keys(after.tokens)])].filter(
+    (path) => json(before.tokens[path]) !== json(after.tokens[path]),
+  );
+  return {
+    owner: 'composition',
+    files: files.filter((_, i) => base[i] !== next[i]),
+    nodeIds,
+    instanceIds: nodeIds.filter((id) =>
+      [original.get(id), updated.get(id)].some((n) => n?.kind === 'component-instance'),
+    ),
+    tokenPaths,
+  };
+}
+
+function pending(dir) {
+  const path = join(dir, '.designer-pending');
+  const stat = lstatSync(path);
+  check(
+    stat.isFile() && stat.nlink === 1 && stat.size < 4 * 1024 * 1024,
+    'Expected a small regular recovery marker',
+  );
+  const marker = JSON.parse(readFileSync(path, 'utf8'));
+  for (const pair of [marker.previous, marker.next]) {
+    check(
+      Array.isArray(pair) && pair.length === 2 && pair.every((s) => typeof s === 'string'),
+      'Invalid recovery pair',
+    );
+    const source = JSON.parse(pair[0]);
+    check(
+      json(source) === pair[0] && signature(bytes(source)) === signature(pair),
+      'Invalid recovery source or generated code',
+    );
+  }
+  const current = read(dir);
+  check(
+    current.every((s, i) => s === marker.previous[i] || s === marker.next[i]),
+    'Recovery conflict. Files include external changes; preserve and reconcile them first.',
+  );
+  return { ...marker, current };
+}
+
+// Recovery is an explicit local operation. Reopening never chooses which revision
+// to keep. A marker remains through interruption and is removed only after both
+// files match the selected, independently validated source and generated pair.
+export function inspectRecovery(folder, guard = () => {}) {
+  const dir = realpathSync(folder);
+  guard();
+  const marker = pending(dir);
+  return {
+    previousRevision: JSON.parse(marker.previous[0]).document.revision,
+    nextRevision: JSON.parse(marker.next[0]).document.revision,
+    files: files.map((file, i) => ({
+      file,
+      revision: marker.current[i] === marker.next[i] ? 'next' : 'previous',
+    })),
+  };
+}
+export function recover(folder, choice, guard = () => {}, checkpoint = () => {}) {
+  const dir = realpathSync(folder);
+  const verify = () => {
+    check(realpathSync(folder) === dir, 'Workspace changed');
+    guard();
+  };
+  verify();
+  check(choice === 'previous' || choice === 'next', 'Choose previous or next recovery revision');
+  const marker = pending(dir),
+    selected = marker[choice];
+  const expected = [...marker.current];
+  const temporary = files.map((f) => join(dir, f + '.recovery.' + randomUUID()));
+  try {
+    selected.forEach((s, i) => writeFileSync(temporary[i], s, { flag: 'wx', flush: true }));
+    for (let i = 0; i < files.length; i++) {
+      verify();
+      check(signature(read(dir)) === signature(expected), 'Recovery conflict before replacement');
+      renameSync(temporary[i], join(dir, files[i]));
+      expected[i] = selected[i];
+      checkpoint(files[i]);
+    }
+    verify();
+    check(signature(read(dir)) === signature(selected), 'Recovery conflict after replacement');
+    unlinkSync(join(dir, '.designer-pending'));
+    return { choice, revision: JSON.parse(selected[0]).document.revision, files: [...files] };
+  } finally {
+    for (const path of temporary) if (existsSync(path)) unlinkSync(path);
+  }
 }
