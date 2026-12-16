@@ -49,3 +49,10 @@ evidence:
     command: node examples/designer-animator/designer/recovery.mjs /private/tmp/designer-semantics
     exit_code: 0
     commit_sha: ef6488cb895e6754677ab35aa9a51ee719e83b5f
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/designer-semantics/merged-browser.log mounted button, checkbox, divider, input, select; /private/tmp/designer-semantics/ide-dXeo5V/semantics.png, screen/Design.vue, runtime.json and /private/tmp/designer-semantics/merged-ide.log record the VS Code heading edit, compiled consumer action and unsaved-buffer refusal. Native exceptions in examples/designer-animator/README.md."
+    recorded_at: "2026-12-16T22:18:43.931Z"
+    command: node examples/designer-animator/designer/ide.mjs /private/tmp/designer-semantics /private/tmp/designer-semantics/screen-SZeQc5/project
+    exit_code: 0
+    commit_sha: ef6488cb895e6754677ab35aa9a51ee719e83b5f
