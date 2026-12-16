@@ -210,3 +210,25 @@ test('a correctly cited undo with a different label still fails', () => {
     /Visual inverse/,
   );
 });
+
+test('an insertion with an unsupported slot never falls back to ordinary children', () => {
+  const input = loadVisualFixture();
+  input.records[3].action.operations[0].destination.slotId = 'slot.nonexistent';
+  const before = structuredClone(input);
+  assert.throws(() => replayVisual(input), /Unsupported insertion destination/);
+  assert.deepEqual(input, before);
+});
+
+test('clipping survives visual extraction on both the root and the nested placement', () => {
+  for (const clipContent of [true, false]) {
+    const input = loadVisualFixture();
+    for (const i of [1, 4]) input.records[i].action.operations[0].root.clipContent = clipContent;
+    for (const change of input.changes)
+      for (const source of change.sourceChanges)
+        for (const op of source.operations)
+          if (op.kind === 'create-definition') op.definition.body.nodes[0].clipContent = clipContent;
+    const result = banner(input);
+    assert.equal(result.root.clipContent, clipContent);
+    assert.equal(result.root.children[1].clipContent, clipContent);
+  }
+});

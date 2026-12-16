@@ -3,28 +3,34 @@ import Button from '../../packages/ds-vue/src/components/Button/Button.vue';
 import '../../packages/ds-tokens/generated/tokens.css';
 import 'designer-button.css';
 import './prototype.css';
-import { selectScene, evaluate } from './motion.mjs';
+import { selectScene, evaluate, transport } from './motion.mjs';
 
-const model = __PROTOTYPE__;
+const model = import.meta.env.DESIGNER_PROTOTYPE;
 const ticks = ref(0);
+const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = ref(preference.matches);
+preference.addEventListener('change', (event) => {
+  reduced.value = event.matches;
+});
 const end = model.scenes?.at(-1).end;
 let playback;
 function seek(t) {
   cancelAnimationFrame(playback);
   ticks.value = t;
 }
-function play() {
-  seek(0);
+function play(reverse = false) {
+  const origin = reverse ? ticks.value : 0;
+  seek(origin);
   const start = performance.now();
   function update(time) {
-    ticks.value = Math.max(0, Math.min(end - 1, Math.floor(((time - start) * model.ticksPerSecond) / 1000)));
-    if (ticks.value < end - 1) playback = requestAnimationFrame(update);
+    ticks.value = transport(origin, time - start, model.ticksPerSecond, end, reverse);
+    if (reverse ? ticks.value > 0 : ticks.value < end - 1) playback = requestAnimationFrame(update);
   }
   playback = requestAnimationFrame(update);
 }
 
 function render(node, time) {
-  const v = evaluate(node, time);
+  const v = evaluate(node, time, reduced.value);
   const children = node.children.map((n) => render(n, time));
   const style = {
     transform:
@@ -38,6 +44,7 @@ function render(node, time) {
     width: v['sizing.width'] ? v['sizing.width'] + 'px' : undefined,
     height: v['sizing.height'] ? v['sizing.height'] + 'px' : undefined,
   };
+  if (node.clipContent) style.overflow = 'hidden';
   const attrs = { 'data-node': node.id, style };
   if (node.flow)
     Object.assign(style, {
@@ -84,7 +91,10 @@ createApp({
       h('header', [h('strong', 'Designer / Animator'), h('span', 'Revision ' + model.revision)]),
       h('section', { 'aria-label': 'Prototype' }, [render(scene.root, local)]),
       h('footer', [
-        h('button', { onClick: play }, 'Play'),
+        h('button', { onClick: () => play() }, 'Play'),
+        model.interruption === 'reverse-from-current'
+          ? h('button', { onClick: () => play(true) }, 'Reverse')
+          : null,
         h('input', {
           type: 'range',
           'aria-label': 'Sequence time',

@@ -27,7 +27,10 @@ async function bundleModel(model, styleFile, brandCss = '') {
       },
     },
     logLevel: 'error',
-    define: { __PROTOTYPE__: JSON.stringify(model), 'process.env.NODE_ENV': '"production"' },
+    define: {
+      'import.meta.env.DESIGNER_PROTOTYPE': JSON.stringify(model),
+      'process.env.NODE_ENV': '"production"',
+    },
     build: {
       write: false,
       lib: { entry: resolve(import.meta.dirname, 'prototype.mjs'), name: 'Prototype', formats: ['iife'] },

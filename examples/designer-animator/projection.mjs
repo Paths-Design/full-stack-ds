@@ -58,7 +58,10 @@ export function projectSequence(
         tracks: Object.fromEntries(
           tracks
             .filter((t) => t.target.nodeId === id)
-            .map((t) => [t.target.property, timeline(t, context, scene)]),
+            .map((t) => [
+              t.target.property,
+              { frames: timeline(t, context, scene), reducedMotion: t.reducedMotion },
+            ]),
         ),
       };
       if (definition) {
@@ -110,6 +113,7 @@ export function projectSequence(
     pageId: plan.pageId,
     revision: document.revision,
     sequenceId: sequence.id,
+    interruption: adapter.interruption,
     ticksPerSecond: context.project.timebase.ticksPerSecond,
     scenes: selection,
   };

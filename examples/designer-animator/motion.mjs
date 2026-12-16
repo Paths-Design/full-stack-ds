@@ -21,9 +21,21 @@ export function selectScene(scenes, ticks) {
   return { scene, local };
 }
 
-export function evaluate(node, local) {
+export function evaluate(node, local, reduced = false) {
   const result = { ...node.base };
-  for (const [key, frames] of Object.entries(node.tracks))
-    result[key] = sample(result[key], frames, local, key === 'appearance.visible');
+  for (const [key, { frames, reducedMotion }] of Object.entries(node.tracks)) {
+    if (reduced && reducedMotion === 'base') continue;
+    result[key] = sample(
+      result[key],
+      frames,
+      reduced ? frames.at(-1).ticks : local,
+      key === 'appearance.visible',
+    );
+  }
   return result;
+}
+
+export function transport(origin, elapsedMs, rate, end, reverse = false) {
+  const elapsed = Math.floor((Math.max(elapsedMs, 0) * rate) / 1000);
+  return Math.max(0, Math.min(end - 1, origin + (reverse ? -elapsed : elapsed)));
 }

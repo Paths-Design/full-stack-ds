@@ -55,6 +55,12 @@
         "type": "string",
         "pattern": "^[0-9a-f]{64}$"
       }
+    },
+    "interruption": {
+      "enum": [
+        "reverse-from-current",
+        "disabled"
+      ]
     }
   },
   "required": [
@@ -69,6 +75,7 @@
     "variant",
     "leading",
     "capabilities",
-    "sources"
+    "sources",
+    "interruption"
   ]
 }

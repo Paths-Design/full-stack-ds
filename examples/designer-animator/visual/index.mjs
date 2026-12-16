@@ -39,6 +39,7 @@ function resolveDefinition(state, ref) {
   return def;
 }
 function bind(state, node, address, binding) {
+  assert(!address.partId, 'Unsupported part address');
   if (binding.kind === 'token') {
     const token = state.tokens.tokens[binding.path];
     assert(
@@ -237,6 +238,10 @@ function pageOperation(state, op, change, history) {
   assert(composition.nodeIds.includes(id), 'Foreign node owner');
   const node = find(doc.nodes, id);
   if (op.kind === 'insert-node' || op.kind === 'insert-instance') {
+    assert(
+      node.kind === 'frame' && !Object.hasOwn(op.destination, 'slotId'),
+      'Unsupported insertion destination',
+    );
     assert(!doc.nodes.some((n) => n.id === op.node.id), 'Node identity collision');
     assert(
       Number.isInteger(op.destination.index) &&

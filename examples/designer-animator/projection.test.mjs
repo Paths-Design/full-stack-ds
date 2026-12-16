@@ -4,7 +4,7 @@ import { read } from './schema.mjs';
 import { study, sourceBytes, materialize, root } from './project.mjs';
 import { projectSequence } from './projection.mjs';
 import { edit, replay } from './document.mjs';
-import { evaluate, selectScene } from './motion.mjs';
+import { evaluate, selectScene, transport } from './motion.mjs';
 
 const project = study();
 const adapter = read(new URL('adapter.json', import.meta.url));
@@ -96,4 +96,27 @@ test('duplicate with motion uses separate instance, track and key identities', (
   const bad = structuredClone(records);
   bad.at(-1).action.operations[1].track.keyframes[0].id = 'key.arrival';
   assert.throws(() => replay(bad, project.context), /duplicate keyframe/);
+});
+
+test('reduced motion uses each track policy independently and leaves base values untouched', () => {
+  const records = structuredClone(project.records);
+  records[1].action.document.tracks[1].reducedMotion = 'base';
+  const node = projectSequence(study(project.plan, records)).scenes[0].root.children[0];
+  assert.equal(evaluate(node, 0, true)['transform.translation.x'], 20);
+  assert.equal(evaluate(node.children[0], 99, true)['appearance.visible'], false);
+  assert.equal(evaluate(node, 0, false)['transform.translation.x'], 0);
+  assert.equal(evaluate(node.children[0], 99, false)['appearance.visible'], true);
+});
+
+test('same-speed reversal reads the current playhead and preserves the base', () => {
+  const before = structuredClone(project.document);
+  const selected = projectSequence(project);
+  assert.equal(selected.interruption, 'reverse-from-current');
+  const target = selected.scenes[0].root.children[0];
+  const samples = [0, 5, 10, 20].map(
+    (elapsed) => evaluate(target, transport(10, elapsed, 1000, 100, true))['transform.translation.x'],
+  );
+  assert.deepEqual(samples, [10, 5, 0, 0]);
+  assert.deepEqual(project.document, before);
+  assert.throws(() => projectSequence(project, { ...adapter, interruption: 'unknown' }), /schema/);
 });

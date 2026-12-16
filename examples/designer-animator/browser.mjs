@@ -4,9 +4,11 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { chromium } from '@playwright/test';
+import { loadVisualFixture } from './visual/index.mjs';
 import { study } from './project.mjs';
 import { compile, compileBanner } from './compile.mjs';
-import { digest } from './store.mjs';
+import { edit } from './document.mjs';
+import { digest, openPage, savePage, serialize } from './store.mjs';
 import { emitRadius, editBrand } from './upstream/radius.mjs';
 
 const folder = mkdtempSync(join(process.argv[2] ?? tmpdir(), 'designer-'));
@@ -65,6 +67,16 @@ try {
     report.samples.push({ ticks, observed, visibility });
   }
   await page.screenshot({ path: join(folder, 'arrival.png') });
+  await control.fill('0');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(
+    () =>
+      new DOMMatrix(getComputedStyle(document.querySelector('[data-node="node.buttonA"]')).transform).m41 ===
+      20,
+  );
+  report.reduced = await x();
+  assert.equal(report.reduced, 20);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await control.fill('100');
   assert.equal(await button.getAttribute('data-instance'), 'node.buttonB');
   assert.equal(await button.innerText(), 'Continue');
@@ -79,9 +91,45 @@ try {
       .evaluate((n) => new DOMMatrix(getComputedStyle(n).transform).m41),
     9,
   );
+  // Persist a local parameter edit and compile from a fresh read, without any runtime overlay.
+  const savedPath = join(folder, 'page.jsonl');
+  const first = project.records.slice(0, 2);
+  writeFileSync(savedPath, serialize(first), { flag: 'wx' });
+  const tx = edit(
+    first,
+    project.context,
+    'tx.save',
+    ['label', 'disabled'].map((parameterId, i) => ({
+      id: 'op.' + parameterId,
+      owner: { kind: 'composition', compositionId: 'composition.A' },
+      kind: 'set-binding',
+      address: { kind: 'parameter', nodeId: 'node.buttonA', parameterId },
+      binding: i
+        ? { kind: 'literal', valueType: 'boolean', value: true }
+        : { kind: 'literal', valueType: 'string', value: 'Saved' },
+    })),
+  );
+  savePage(savedPath, project.context, openPage(savedPath, project.context).hash, tx);
+  const saved = await open(
+    'saved',
+    await compile(
+      study({ ...project.plan, documentRevision: 2 }, openPage(savedPath, project.context).records),
+    ),
+  );
+  const instance = saved.getByRole('button', { name: 'Saved', exact: true });
+  assert.equal(await instance.isDisabled(), true);
+  await saved.getByRole('slider').fill('100');
+  const sibling = saved.getByRole('button', { name: 'Continue', exact: true });
+  assert.equal(await sibling.isEnabled(), true);
+  await sibling.evaluate((n) =>
+    n.addEventListener('click', () => (n.dataset.clicked = 'yes'), { once: true }),
+  );
+  await sibling.press('Enter');
+  assert.equal(await sibling.getAttribute('data-clicked'), 'yes');
+  report.saved = { first: 'Saved', disabled: true, sibling: 'Continue', keyboardClick: true };
   const generated = await open('regenerated', regenerated);
   const observe = async (n) => {
-    getComputedStyle(n).borderRadius;
+    getComputedStyle(n).getPropertyValue('border-radius');
     await Promise.all(n.getAnimations().map((a) => a.finished));
     return getComputedStyle(n).borderRadius;
   };
@@ -130,6 +178,46 @@ try {
   });
   assert.equal(await banner.locator('.frame > span').innerText(), 'Banner Title');
   await banner.screenshot({ path: join(folder, 'banner.png') });
+  const clipped = loadVisualFixture();
+  for (const i of [1, 4]) clipped.records[i].action.operations[0].root.clipContent = true;
+  for (const change of clipped.changes)
+    for (const source of change.sourceChanges)
+      for (const op of source.operations)
+        if (op.kind === 'create-definition') op.definition.body.nodes[0].clipContent = true;
+  const clipPage = await open('clipped', await compileBanner(clipped), 'button[data-instance]');
+  const overflow = (n) => getComputedStyle(n).overflow;
+  report.clipping = [
+    await banner.locator('.frame').evaluate(overflow),
+    await clipPage.locator('.frame').evaluate(overflow),
+    await clipPage.locator('[data-node="node.banner/body.bannerButton"]').evaluate(overflow),
+  ];
+  assert.deepEqual(report.clipping, ['visible', 'hidden', 'hidden']);
+  // A separate authored 1 s linear clip. Preserve the original 20-tick token fixture.
+  const oneSecond = structuredClone(project.records.slice(0, 2));
+  const doc = oneSecond[1].action.document;
+  doc.scenes[0].durationTicks = 1000;
+  doc.sequences[0].occurrences[0].sourceOutTicks = 1000;
+  doc.sequences[0].occurrences[1].atTicks = 1000;
+  const key = doc.tracks[0].keyframes[0];
+  key.at = { kind: 'ticks', ticks: 1000 };
+  key.value = { kind: 'literal', valueType: 'dimension', value: { value: 100, unit: 'px' } };
+  const reversal = await open('reverse', await compile(study(project.plan, oneSecond)));
+  await reversal.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await reversal.clock.pauseAt(new Date('2026-01-01T00:00:02Z'));
+  await reversal.getByRole('slider').fill('400');
+  const offset = () =>
+    reversal
+      .locator('[data-node="node.buttonA"]')
+      .evaluate((n) => new DOMMatrix(getComputedStyle(n).transform).m41);
+  report.reverse = [await offset()];
+  await reversal.getByRole('button', { name: 'Reverse' }).evaluate((n) => n.click());
+  for (const elapsed of [200, 200]) {
+    await reversal.clock.fastForward(elapsed);
+    report.reverse.push(await offset());
+  }
+  assert.deepEqual(report.reverse, [40, 20, 0]);
+  await reversal.reload();
+  assert.equal(await offset(), 0);
   writeFileSync(join(folder, 'report.json'), JSON.stringify(report, null, 2));
   console.log(report);
 } finally {

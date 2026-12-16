@@ -123,7 +123,7 @@ function apply(document, operation, state, history) {
 
 // Compensation restores authored ordering, including timeline rows.
 function snapshot(document) {
-  const { revision, ...authored } = document;
+  const { revision: _revision, ...authored } = document;
   return structuredClone(authored);
 }
 

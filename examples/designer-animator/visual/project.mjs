@@ -137,6 +137,7 @@ export function banner(
       id,
       kind: 'component-instance',
       base: button.base,
+      clipContent: button.root.clipContent,
       tracks: {},
       children: [],
       label: label.content,
@@ -155,6 +156,7 @@ export function banner(
     root: {
       id: placement.id,
       kind: 'frame',
+      clipContent: root.clipContent,
       base,
       children: nodes,
       tracks: {},
