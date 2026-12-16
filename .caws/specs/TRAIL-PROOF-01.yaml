@@ -43,3 +43,11 @@ evidence:
     exit_code: 0
     artifact_path: "/Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/proof/overlap-after.log"
     commit_sha: "32ca55fd9ccfd6b05c3192cfe3ff497053f872c8"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Two native delayed reload failures with concurrent Save, resumed polling and retained draft. Web keyboard, axe and real macOS AX button actions confirmed dismiss and reload. Focused input only. VoiceOver speech untested and SwiftUI emitted an AttributeGraph warning."
+    recorded_at: "2026-12-16T00:39:56.998Z"
+    command: node server/sync-browser.mjs
+    exit_code: 0
+    artifact_path: "/Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/proof/overlap-after.log"
+    commit_sha: "32ca55fd9ccfd6b05c3192cfe3ff497053f872c8"
