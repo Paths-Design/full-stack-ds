@@ -660,6 +660,7 @@ dialog.review {
 }
 .selection[data-recover] small {
   cursor: move;
+  pointer-events: auto;
 }
 .studio .button__loadingText {
   min-width: 0;

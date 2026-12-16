@@ -12,7 +12,7 @@ const out = mkdtempSync(join(process.argv[2] || tmpdir(), 'recovery-'));
 console.log(out);
 initialize(out);
 const send = session(out);
-send({ kind: 'insert', serial: 0, type: 'frame', x: 0, y: 0 });
+send({ kind: 'insert', serial: 0, type: 'frame', x: 0, y: 0, width: 666, height: 445 });
 const id = send({ kind: 'insert', serial: 1, type: 'text', x: -274, y: 163 }).selected;
 send({ kind: 'apply', serial: 2, review: send({ kind: 'review', serial: 2 }).review.id });
 const read = () => JSON.parse(readFileSync(join(out, 'design.json'), 'utf8'));
@@ -20,7 +20,7 @@ const initial = read();
 assert.equal(initial.html, undefined);
 const host = await serve(out);
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1850, height: 960 } });
+const page = await browser.newPage({ viewport: { width: 1647, height: 2033 } });
 page.setDefaultTimeout(4000);
 const text = page.locator('[data-node="' + id + '"]');
 const select = () => page.locator('[data-layer="' + id + '"] .layer').click();
@@ -37,10 +37,9 @@ const inspect = async (x, y) => {
   assert.equal(await coord('x').inputValue(), String(x));
   assert.equal(await coord('y').inputValue(), String(y));
 };
-const drag = async (dx, dy) => {
+const drag = async (dx, dy, point) => {
   const b = await page.locator('.selection').boundingBox();
-  const a = b.x + b.width / 2,
-    c = b.y + b.height / 2;
+  const [a, c] = point ?? [b.x + b.width / 2, b.y + b.height / 2];
   await page.mouse.move(a, c);
   await page.mouse.down();
   await page.mouse.move(a + dx, c + dy, { steps: 15 });
@@ -97,6 +96,19 @@ try {
   await inspect(40, 163);
   await button('Undo').click();
   await inspect(-274, 163);
+  // The reported pointer was over the dimension badge, below the outline.
+  const badge = [261, 1012];
+  assert(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y).matches('.selection[data-recover] small'),
+      badge,
+    ),
+  );
+  await drag(314, 0, badge);
+  await inspect(40, 163);
+  const badgeX = Number(await coord('x').inputValue());
+  await button('Undo').click();
+  await inspect(-274, 163);
   await button('Zoom out').click();
   await drag(240, 8);
   await inspect(26, 173);
@@ -117,6 +129,8 @@ try {
   assert.equal(reopened.html, undefined);
   const result = {
     id,
+    badge,
+    badgeX,
     from: [-274, 163],
     drag: [314, 0],
     to: [40, 163],
