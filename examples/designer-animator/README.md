@@ -17,7 +17,7 @@ code --new-window --extensionDevelopmentPath="$PWD/$D/extension" "$PWD/tmp/desig
 
 In a trusted local project window, run **FSDS: Open Designer** from the command palette. The extension runs from this checkout and uses its dependencies. The same editor runs in a browser with `node "$D/serve.mjs" tmp/designer-screen`. Open the printed loopback address. Save open work before switching versions. Restart the host as well as rebuilding the editor when updating it. Run init only for a new folder.
 
-1. Add the starting frame or press F and drag. Pick T for text or B for an FSDS Button and click inside the frame. Library also inserts at a default position.
+1. Add the starting frame or press F and drag. Pick T for text or B for an FSDS Button and click inside the frame. F draws another frame inside the frame under the pointer. Library inserts into the selected frame or the selected layer's parent.
 2. Select with V, drag, nudge with arrows or edit values in Properties. Drag the frame's lower-right handle to resize. H pans, 1 fits the screen. Use Undo, Redo and Preview in the top bar. Escape exits Preview.
 3. In **Properties → HTML element**, choose an element for the selected frame or text. For example, a card can use `article`, a title `h1` and a description `p`. Use the level that fits the surrounding page. Changing a font size or renaming a layer does not choose its meaning.
 4. If a layer disappears past the frame, select it in Layers, press V and drag the blue rectangle or its size label. **Bring into frame** also recovers layers outside the viewport by moving each overflowing axis to the nearest edge. Oversized content can still clip. Unlock the layer and frame first.
@@ -31,15 +31,41 @@ pnpm exec vite build tmp/designer-screen --config "$D/vite.config.mjs"
 pnpm exec vite preview tmp/designer-screen --config "$D/vite.config.mjs"
 ```
 
+### Layout and reading order
+
+Expand each frame in **Layers**. In Properties, **Free** uses parent-local pixels. **Col** and **Row** use the [Vue Stack](../../packages/ds-vue/src/primitives/Stack.vue) with the chosen semantic tag as its root. Set gap, uniform inset (padding) and distribution. Fixed frames and intrinsic items keep their size. Overflow clips. Choosing Free on a visible Stack records the displayed local positions of its visible children rounded to pixels. Hidden children retain their stored coordinates. Undo recovers the original flow settings.
+
+Drag a layer onto a frame on the canvas. A highlighted frame receives the layer and the insertion line shows its new position in a Stack. A canvas drop into a free frame converts the dragged top-left into that frame's coordinates. In Layers, drop in the middle of a frame to append, or near the top or bottom of a row to insert before or after. **Reading order** also offers a parent selector and Earlier / Later controls. Moving via the list or parent selector into another free frame starts at (16, 16) px. Arrow keys reorder Stack items or nudge free layers. A frame must be empty before deletion.
+
+The ordered child references in [the document](../../packages/ds-contracts/document-model/visual-node.schema.json) determine the layer list, [canvas](designer/Layer.vue) and [generated Vue](designer/emit.mjs). [Flow](../../packages/ds-contracts/document-model/appearance.schema.json) carries axis, distribution, gap and padding. The adapter checks canonical preorder, single ownership and identity on every edit. It does not infer order from positions. A free layout can still disagree visually with the reading order.
+
+[Search](designer/search.mjs) ranks names with spelling tolerance and literal matches on tags and category. For layers, tags include element, copy, Button variant and layout direction. Category is the layer kind. Results show ancestry, include collapsed descendants and leave saved order and disclosure state alone. Clear the query to drag rows again. Library has a separate search. Tokenization uses ASCII letters and digits.
+
 ### HTML and the design system
 
 The [web adapter](designer/elements.mjs) defines the available tags by layer kind. The project stores non-default choices under `html`, keyed by the same node IDs as the shared document. This keeps web metadata outside the animation graph. Untagged frames and text retain their `section` and `span` defaults. FSDS Buttons retain native button semantics and application-owned actions. The generator accepts no arbitrary tags or HTML strings. Static text stays escaped. The adapter preserves visual styles and child order. It cannot infer a correct heading hierarchy or reading order from coordinates.
 
 The [Designer interface](designer/Editor.vue) uses generated Vue Buttons for actions, Select for HTML and fill, Input for search and buffered text, Checkbox for the disabled state and Divider for toolbar separators. The [draft field](designer/DraftInput.vue) commits on blur. The workspace uses native number and color inputs and a native review dialog. The layer list, pointer interactions, icon paths and panel layout are example code. [Workspace styles](designer/editor.css) adapt control spacing and colors to the editor.
 
+Button size and variant options come from [the Button contract](../../packages/ds-contracts/components/Button/Button.contract.json). Non-default choices live in the project's `instances` map by node ID. The example's shared Button definition has a different tone vocabulary. This Vue adapter keeps that distinction explicit. Primary uses the authored fill. Other variants use their FSDS colors and retain the primary paint for switching back.
+
+Open **States** to try a selected Button's label, size and variant or a default sample. The [state sheet](designer/StateSheet.vue) has live pointer and keyboard feedback, a disabled comparison, a read-only input and editable example values. The labels and validation messages are fixtures. Editing them does not mutate the project or connect events to application data.
+
+### Original editor handoff and gaps
+
+Source coordinates below refer to `paths-design-suite/apps/designer-animator-rewrite-handoff/` in the adjacent project. The handoff describes goals. Its screenshots do not establish implementation. The state examples also include the requested demonstration cases.
+
+| Source and surface | Demonstrated here | Next observable check |
+| --- | --- | --- |
+| `interface.md` · Designer workspace and canvas | Shared selection, collapsed frame rows, inherited lock and visibility cues, filtered paths, grid toggle, pan, zoom and preview | Add keyboard panel navigation, a scale tool and saved panel positions. Check the selected object stays reachable at the minimum supported width. |
+| `interface.md` · Contextual inspector | Single selection, pixel units, linked radius, Stack placement, overflow notice, palette and custom paint | Add mixed selection, per-side values, constraints, stroke, rotation, richer typography, reset and missing-binding repair. Verify a mixed field never overwrites untouched values. |
+| `interface.md` · Interaction states and `project-runtime.md` | Dirty preview, one-writer checks, unsaved buffer and stale file refusal | Distinguish loading, incompatible selection, read-only runtime, dependency failures and saved versus rendered revision. Force a failed rebuild after a successful save and show the last good preview. |
+| `README.md` · Components and `acceptance.md` §§2, 5 | Nested Stack, Button instance properties, live interaction samples and illustrative input states | Exercise a project-installed Notice at 480 and 320 px, mixed overrides, slots, resizing constraints and token provenance. Verify world-preserving reparenting with a motion track before claiming the handoff scenario. |
+| `acceptance.md` §1 and `interface.md` · Animator | Editable single-line text, frames and Button instances | Add vector and image editing, multiline text, grouping with multiselection and shared selection with Animator. Check redo restores target identities. |
+
 ### Ownership
 
-[The editor](designer/Editor.vue) sends intents over [a transport](designer/transport.mjs) to [the host](designer/host.mjs). The workspace directory comes from the local command or [extension](designer/extension/extension.cjs). Only `design.json` and `Design.vue` are publication targets. The first contains the canonical source snapshot with palette tokens and lock metadata. The second is a generated component that emits an action carrying the selected instance ID. The [application entry](designer/project/main.mjs) owns the response. [Vite aliases](designer/vite.config.mjs) map the generated imports to this checkout's Vue Button and CSS. This is an opt-in project arrangement. It cannot infer ownership of arbitrary existing application code or round-trip edits made directly to the generated component.
+[The editor](designer/Editor.vue) sends intents over [a transport](designer/transport.mjs) to [the host](designer/host.mjs). The workspace directory comes from the local command or [extension](designer/extension/extension.cjs). Only `design.json` and `Design.vue` are publication targets. The first contains the canonical source snapshot with palette tokens and lock metadata. The second is a generated component that emits an action carrying the selected instance ID. The [application entry](designer/project/main.mjs) owns the response. [Vite aliases](designer/vite.config.mjs) map the generated imports to this checkout's Vue Stack, Button and CSS. This is an opt-in project arrangement. It cannot infer ownership of arbitrary existing application code or round-trip edits made directly to the generated component.
 
 [The adapter](designer/model.mjs) requires an exact round trip through its supported view and validates the shared schema, dependency references, palette and graph. [The emitter](designer/emit.mjs) maps the root position to document pixels and child positions to frame pixels. The viewport fits the frame independently. A frame moved away from origin may be outside the application's viewport. Single-line text and Buttons size to content. Overflow clips to the frame.
 
@@ -50,6 +76,7 @@ Use a single local writer. Opening requires canonical JSON and matching generate
 ```sh
 node --test "$D/editor.test.mjs"
 node "$D/recovery.mjs"
+node "$D/layout.mjs"
 node "$D/scenario.mjs"
 # Use the project directory printed in the browser scenario's runtime.json
 node "$D/ide.mjs" /tmp /path/to/screen-run/project
@@ -87,8 +114,9 @@ This is the running list for the example. Each row names a check and its boundar
 
 | Outcome | Executed check and observation | Remaining gap and smallest next check |
 | --- | --- | --- |
+| Nested layout, variants and search | [Layout replay](designer/layout.mjs) builds a screen in the editor, drags between cards, reorders, switches layout, searches collapsed rows, exercises state examples and compares saved edges, runtime geometry, frame images and keyboard order with offline output. [Host tests](designer/editor.test.mjs) exercise cycle, lock and invalid-order refusal. | Test screen reader navigation, touch, extreme text lengths and deep trees. App-data interaction wiring is outside this demo. |
 | HTML and editor components | [Browser replay](designer/scenario.mjs) inspects the mounted controls, the saved mapping, live tags, accessibility roles, geometry and standalone render. [IDE replay](designer/ide.mjs) changes the heading level and checks the offline role. | Check an embedded host page's landmarks, reading order and heading structure with assistive technology. |
-| Clipped selections | [Recovery replay](designer/recovery.mjs) drags the clipped outline from x −274 to 40, checks lock refusal, preview clipping, undo, redo and scaled dragging, then reopens a layer recovered from x −2000. | Exercise touch and pen input and nested frames before extending the hit testing model. |
+| Clipped selections | [Recovery replay](designer/recovery.mjs) drags the clipped outline from x −274 to 40, checks lock refusal, preview clipping, undo, redo and scaled dragging, then reopens a layer recovered from x −2000. | Exercise touch and pen input and clipping across multiple ancestors. |
 | Designer editing | [Browser scenario](designer/scenario.mjs) places text and Button instances, duplicates one, edits a bound color, locks, drags, undoes, redoes, pans, zooms and resizes. Clicking another layer commits the focused draft to its original owner. Five delayed nudges move the description from x 35 to x 40 in the saved source. The 600 × 360 preview and compiled frame must have identical PNG bytes in the test Chromium environment. | Repeat with another engine, DPI and typeface. Test small split editors, keyboard-only placement and screen reader interaction. |
 | Local project | [IDE scenario](designer/ide.mjs) with the browser sample changes the heading to “Along the Pacific” and verifies the original action ID in the rebuilt offline app. An unsaved VS Code buffer introduced between review and apply blocks publication and leaves both disk files intact. [Host tests](designer/editor.test.mjs) exercise stale reviews, dirty-buffer guard injection, locks, aliasing, malformed input and history. | Test aliases and independent editor windows and kill the process between renames. Verify a packaged extension and an independent repository's build, typecheck and lint before claiming general project admission. |
 | Schema admission | [schema.mjs](schema.mjs) compiles 2020-12 references to the shared schemas. [adapter.json](adapter.json) names the external interface, parameter mapping, capabilities and source hashes. [banner.json](banner.json) binds a visual definition and its label and paints explicitly. [Projection tests](projection.test.mjs) reject a stale version, changed dependency bytes, unknown capabilities and the unsupported quiet variant. | The mappings target one Vue component. Add a second, structurally different mapping and test both against their actual component contracts before abstracting. |

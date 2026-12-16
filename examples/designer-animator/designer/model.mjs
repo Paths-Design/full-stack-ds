@@ -4,6 +4,8 @@ import { inspectGraph, check, value, index } from '../graph.mjs';
 import { read, validate, examples } from '../schema.mjs';
 import { resolveTokens } from '../tokens/index.mjs';
 
+import { ancestors, children, locked, preorder, flows } from './tree.mjs';
+import { checkButton } from './variants.mjs';
 import { elementFor } from './elements.mjs';
 
 const profiles = validate('default-profile', read(new URL('defaults.json', examples)));
@@ -51,9 +53,26 @@ const xKey = 'transform.translation.x',
   sizeKey = 'typography.fontSize';
 const newId = () => 'node.' + randomUUID();
 const defaults = {
-  frame: { label: 'Frame', width: 560, height: 360, radius: 16, fill: 'paper' },
+  frame: {
+    label: 'Frame',
+    width: 560,
+    height: 360,
+    radius: 16,
+    fill: 'paper',
+    direction: 'freeform',
+    gap: 12,
+    padding: 16,
+    distribution: 'start',
+  },
   text: { label: 'Text', content: 'New text', size: 28, fill: 'ink' },
-  button: { label: 'Button', content: 'Continue', disabled: false, fill: 'accent' },
+  button: {
+    label: 'Button',
+    content: 'Continue',
+    disabled: false,
+    fill: 'accent',
+    variant: 'primary',
+    size: 'medium',
+  },
 };
 export function blank() {
   return encode({ title: 'Untitled', revision: 0, colors: palette, layers: [] });
@@ -66,10 +85,16 @@ function encode({ title, revision, colors, layers }) {
   const tokens = Object.fromEntries(
     Object.keys(palette).map((k) => [k, { $type: 'color', $value: color(colors[k]) }]),
   );
-  const html = {};
+  const html = {},
+    instances = {};
+  check(same(layers, preorder(layers)), 'Unsupported layer order');
+  const byId = index(layers);
   const nodes = layers.map((l, i) => {
     check(/^node\.[0-9a-f-]{36}$/.test(l.id), 'Unexpected layer ID');
-    check(i === 0 ? l.type === 'frame' : ['text', 'button'].includes(l.type), 'Expected one root frame');
+    check(
+      i === 0 ? l.type === 'frame' && l.parentId === undefined : byId.get(l.parentId)?.type === 'frame',
+      'Expected one root frame',
+    );
     const tag = elementFor(l.type, l.element);
     if (tag !== elementFor(l.type)) html[l.id] = tag;
     const kind = l.type === 'button' ? 'component-instance' : l.type;
@@ -91,17 +116,34 @@ function encode({ title, revision, colors, layers }) {
       children: [],
       fills: [{ id: 'paint.' + l.id, enabled: true, kind: 'solid', color: paint }],
     };
+    if (flows(byId.get(l.parentId))) {
+      const mode = l.type === 'frame' ? 'fixed' : 'intrinsic';
+      n.layoutItem = { widthMode: mode, heightMode: mode, shrink: 0 };
+    }
     if (l.type === 'frame') {
       properties['sizing.width'] = dimension(numeric(l.width, 80, 4096));
       properties['sizing.height'] = dimension(numeric(l.height, 80, 4096));
       n.corners = { linked: true, radius: dimension(numeric(l.radius, 0, 512)) };
-      n.layout = { kind: 'freeform' };
+      n.layout =
+        l.direction === 'freeform'
+          ? { kind: 'freeform' }
+          : {
+              kind: 'flow',
+              axis: l.direction,
+              gap: dimension(numeric(l.gap, 0, 4096)),
+              padding: dimension(numeric(l.padding, 0, 2048)),
+              mainAxisAlignment: l.distribution,
+              crossAxisAlignment: 'start',
+            };
       n.clipContent = true;
-      n.children = layers.slice(1).map((c) => ({ nodeId: c.id }));
+      n.children = children(layers, l.id).map((c) => ({ nodeId: c.id }));
     } else if (l.type === 'text') {
       properties[sizeKey] = dimension(numeric(l.size, 8, 240));
       n.content = name(l.content, 500);
     } else {
+      checkButton(l);
+      if (l.variant !== 'primary' || l.size !== 'medium')
+        instances[l.id] = { variant: l.variant, size: l.size };
       n.definitionRef = { sourceId: 'project.components', definitionId: button.id, version: button.version };
       n.parameterBindings = {
         label: literal('string', name(l.content, 120)),
@@ -141,6 +183,7 @@ function encode({ title, revision, colors, layers }) {
     tokens,
     locked: layers.filter((l) => bool(l.locked)).map((l) => l.id),
     ...(Object.keys(html).length ? { html } : {}),
+    ...(Object.keys(instances).length ? { instances } : {}),
   };
 }
 
@@ -155,12 +198,19 @@ export function project(source) {
   const colors = Object.fromEntries(
     Object.keys(palette).map((k) => [k, hex(context.tokens.get('project.palette').get(k).value)]),
   );
+  const owners = new Map();
+  for (const node of doc.nodes)
+    for (const { nodeId } of node.children) {
+      check(!owners.has(nodeId), 'Unsupported duplicate child');
+      owners.set(nodeId, node.id);
+    }
   const layers = doc.nodes.map((n) => {
     const p = n.properties,
       paint = n.fills[0].color;
     const type = n.kind === 'component-instance' ? 'button' : n.kind;
     const l = {
       id: n.id,
+      parentId: owners.get(n.id),
       label: n.label,
       type,
       element: elementFor(type, source.html?.[n.id]),
@@ -175,12 +225,22 @@ export function project(source) {
     if (l.type === 'frame')
       return {
         ...l,
+        direction: n.layout.kind === 'flow' ? n.layout.axis : 'freeform',
+        padding: n.layout.padding?.value?.value ?? defaults.frame.padding,
+        gap: n.layout.gap?.value?.value ?? defaults.frame.gap,
+        distribution: n.layout.mainAxisAlignment ?? 'start',
         width: p['sizing.width'].value.value,
         height: p['sizing.height'].value.value,
         radius: n.corners.radius.value.value,
       };
     if (l.type === 'text') return { ...l, content: n.content, size: p[sizeKey].value.value };
-    return { ...l, content: n.parameterBindings.label.value, disabled: n.parameterBindings.disabled.value };
+    return {
+      ...l,
+      variant: source.instances?.[n.id]?.variant ?? 'primary',
+      size: source.instances?.[n.id]?.size ?? 'medium',
+      content: n.parameterBindings.label.value,
+      disabled: n.parameterBindings.disabled.value,
+    };
   });
   const result = { title: source.title, revision: doc.revision, layers, colors };
   check(
@@ -199,18 +259,30 @@ export function edit(source, op) {
   const { layers } = view;
   const frame = layers[0],
     target = layers.find((l) => l.id === op.id);
+  const parent = layers.find((l) => l.id === target?.parentId);
+  const contains = (a, b) => a === b || ancestors(layers, b).includes(a);
+  function destination(id) {
+    const frame = layers.find((l) => l.id === id);
+    check(frame?.type === 'frame' && !locked(layers, frame), 'Choose an unlocked frame');
+    return frame;
+  }
   let selection = target?.id;
   if (op.kind === 'title') view.title = op.value;
   else if (op.kind === 'token') {
     check(Object.hasOwn(palette, op.key), 'Unknown token');
-    check(!layers.some((l) => l.fill === op.key && (l.locked || frame.locked)), 'Unlock bound layers first');
+    check(!layers.some((l) => l.fill === op.key && locked(layers, l)), 'Unlock bound layers first');
     view.colors[op.key] = op.value;
   } else if (op.kind === 'insert') {
     check(Object.hasOwn(defaults, op.type), 'Unknown layer');
-    check(op.type === 'frame' ? !frame : frame && !frame.locked, 'Create or unlock the frame first');
+    const container =
+      op.type === 'frame' && op.parentId === undefined
+        ? null
+        : destination(op.parentId === undefined ? frame?.id : op.parentId);
+    check(container || !frame, 'Choose a parent frame');
     selection = newId();
     const l = {
       id: selection,
+      parentId: container?.id,
       type: op.type,
       ...defaults[op.type],
       visible: true,
@@ -219,30 +291,83 @@ export function edit(source, op) {
       x: op.x,
       y: op.y,
     };
+    if (op.type === 'frame' && container) {
+      let suffix = 2;
+      while (layers.some((layer) => layer.label === 'Frame ' + suffix)) suffix++;
+      l.label = 'Frame ' + suffix;
+    }
     if (op.type === 'frame' && op.width !== undefined)
       Object.assign(l, { width: op.width, height: op.height });
     layers.push(l);
   } else {
     check(target, 'Select a layer');
-    check(!frame.locked || target === frame, 'Unlock the frame first');
+    check(!locked(layers, parent), 'Unlock the frame first');
     if (op.kind === 'lock') target.locked = !target.locked;
     else {
       check(!target.locked, 'Layer is locked');
       if (op.kind === 'remove') {
-        if (target === frame) check(layers.length === 1, 'Remove child layers first');
+        check(!children(layers, target.id).length, 'Remove child layers first');
         layers.splice(layers.indexOf(target), 1);
-        selection = layers[0]?.id;
+        selection = parent?.id;
       } else if (op.kind === 'duplicate') {
         check(target !== frame, 'Only one screen is supported');
-        selection = newId();
-        layers.push({ ...target, id: selection, x: target.x + 16, y: target.y + 16 });
+        const subtree = layers.filter((l) => contains(target, l));
+        check(!subtree.some((l) => l.locked), 'Unlock descendants first');
+        const ids = new Map(subtree.map((l) => [l.id, newId()]));
+        selection = ids.get(target.id);
+        for (const l of subtree)
+          layers.push({
+            ...l,
+            id: ids.get(l.id),
+            parentId: ids.get(l.parentId) ?? l.parentId,
+            x: l === target ? l.x + 16 : l.x,
+            y: l === target ? l.y + 16 : l.y,
+          });
+      } else if (op.kind === 'freeform') {
+        check(
+          flows(target) && [target, ...ancestors(layers, target)].every((l) => l.visible),
+          'Show the Stack before converting',
+        );
+        const visible = children(layers, target.id).filter((l) => l.visible);
+        check(
+          Array.isArray(op.positions) && op.positions.length === visible.length,
+          'Expected a position per visible child',
+        );
+        visible.forEach((l, i) => {
+          const p = op.positions[i];
+          check(!l.locked && p.id === l.id, 'Unlock children and verify placement');
+          l.x = numeric(p.x, -10000, 10000);
+          l.y = numeric(p.y, -10000, 10000);
+        });
+        target.direction = 'freeform';
+      } else if (op.kind === 'move') {
+        check(parent, 'Cannot move the root into another frame');
+        const dest = destination(op.parentId);
+        check(!contains(target, dest), 'Cannot create a cycle');
+        check(!layers.some((l) => l.locked && contains(target, l)), 'Unlock descendants first');
+        const before =
+          op.beforeId == null ? null : children(layers, dest.id).find((l) => l.id === op.beforeId);
+        check(before === null || (before && before !== target), 'Invalid insertion point');
+        if (!flows(dest) && (dest !== parent || op.x !== undefined || op.y !== undefined)) {
+          target.x = numeric(op.x, -10000, 10000);
+          target.y = numeric(op.y, -10000, 10000);
+        }
+        layers.splice(layers.indexOf(target), 1);
+        target.parentId = dest.id;
+        layers.splice(before ? layers.indexOf(before) : layers.length, 0, target);
       } else if (op.kind === 'nudge') {
+        check(!flows(parent), 'Stack controls position');
         target.x += numeric(op.dx, -10, 10);
         target.y += numeric(op.dy, -10, 10);
       } else if (op.kind === 'patch') {
         for (const [key, v] of Object.entries(op.changes)) {
+          if (key === 'direction' && v === 'freeform' && flows(target))
+            throw Error('Convert with child positions');
+          if (['x', 'y'].includes(key)) check(!flows(parent), 'Stack controls position');
+          if (['gap', 'padding', 'distribution'].includes(key))
+            check(flows({ ...target, ...op.changes }), 'Select a Stack direction first');
           check(
-            Object.hasOwn(target, key) && !['id', 'type', 'locked', 'color'].includes(key),
+            Object.hasOwn(target, key) && !['id', 'type', 'locked', 'color', 'parentId'].includes(key),
             'Unsupported edit ' + key,
           );
           target[key] = v;
@@ -250,6 +375,7 @@ export function edit(source, op) {
       } else throw Error('Unknown edit');
     }
   }
+  view.layers = preorder(layers);
   view.revision++;
   const next = encode(view);
   project(next);
