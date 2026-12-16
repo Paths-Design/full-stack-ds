@@ -221,11 +221,17 @@ try {
   await sheet.getByRole('button', { name: 'Done' }).focus();
   await page.keyboard.press('Tab');
   assert.equal(await live.innerText(), 'Focus');
+  await page.keyboard.down('Space');
+  assert(await sample.evaluate((el) => el.matches(':active')));
+  assert.equal(await live.innerText(), 'Active');
+  await page.keyboard.up('Space');
+  assert.equal(await live.innerText(), 'Focus');
   await label('Filled sample').fill('Local sample only');
   await sheet.getByRole('button', { name: 'Done' }).click();
   assert.equal(await revision(), rev);
   await layer('Routes').click();
   await page.mouse.move(0, 0);
+  assert.equal(await page.locator('.frame-edge').count(), 1);
   await shot('designer');
   const geometry = await inspect();
   const get = (name) => geometry.find((l) => l.id === ids[name]);
@@ -257,6 +263,7 @@ try {
   await page.locator('.selection').waitFor();
   await click('Preview');
   await page.locator('.preview').waitFor();
+  assert.equal(await page.locator('.frame-edge').count(), 0);
   assert.deepEqual(await inspect(), geometry);
   const preview = await byId(ids['Trail card']).screenshot({ path: join(out, 'preview.png') });
   const url = await compileFixture(root, join(out, 'app.html'));

@@ -291,6 +291,11 @@ export function edit(source, op) {
       x: op.x,
       y: op.y,
     };
+    if (op.type === 'frame' && container) {
+      let suffix = 2;
+      while (layers.some((layer) => layer.label === 'Frame ' + suffix)) suffix++;
+      l.label = 'Frame ' + suffix;
+    }
     if (op.type === 'frame' && op.width !== undefined)
       Object.assign(l, { width: op.width, height: op.height });
     layers.push(l);

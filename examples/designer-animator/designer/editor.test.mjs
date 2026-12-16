@@ -294,6 +294,12 @@ test('nested frames persist a single ordered tree across history, cloning and in
   const inside = (type, parentId) => run('insert', { ...insert(type), parentId }).selected;
   const a = inside('frame', root),
     b = inside('frame', root);
+  assert.deepEqual(
+    run('read')
+      .layers.slice(1)
+      .map((l) => l.label),
+    ['Frame 2', 'Frame 3'],
+  );
   const text = inside('text', a),
     button = inside('button', b);
   run('patch', patch(a, { direction: 'vertical', gap: 12, padding: 16, element: 'article' }));

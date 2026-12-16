@@ -11,6 +11,7 @@ defineEmits(['activate']);
 <template>
   <component
     v-if="layer.type === 'frame'"
+    :class="{ 'frame-edge': !preview && parent?.color === layer.color }"
     :is="flows(layer) ? Stack : elementFor('frame', layer.element)"
     v-bind="flows(layer) ? { as: elementFor('frame', layer.element), variant: layer.direction } : {}"
     :data-node="layer.id"
@@ -57,3 +58,13 @@ defineEmits(['activate']);
     >
   </div>
 </template>
+<style scoped>
+.frame-edge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px dashed color-mix(in srgb, var(--blue) 58%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+</style>
