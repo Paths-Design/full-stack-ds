@@ -1,0 +1,39 @@
+id: DESIGNER-STACK-01
+title: 'Author nested frames, Stack auto layout, reading order and component states in Designer'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-16T22:52:43.418Z'
+updated_at: '2026-12-16T22:52:43.418Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer editor, model and Vue projection'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator/'
+  out: []
+invariants:
+  - 'Stable layer IDs, ordered child references, authored semantics and legacy projects survive edits. Inspection state stays out of generated output.'
+acceptance:
+  - id: A1
+    given: 'a saved screen'
+    when: 'creating nested frames and moving or reordering layers'
+    then: 'references and locks are enforced, history restores the tree and saved HTML follows the same order'
+  - id: A2
+    given: 'nested frames'
+    when: 'choosing auto layout and previewing or compiling'
+    then: 'the Vue Stack primitive applies the selected direction and spacing with matching semantic hierarchy and reading order'
+  - id: A3
+    given: 'a Designer user inspecting variants and UI states'
+    when: 'using the inspector and reading the handoff comparison'
+    then: 'supported variants render in the consumer, previews remain separate from source and unimplemented states are explicit'
+non_functional: {}
+contracts:
+  - name: 'Designer'
+    type: schema
+    path: 'packages/ds-contracts/document-model/document.schema.json'
+  - name: 'Stack'
+    type: schema
+    path: 'packages/ds-contracts/primitives/Stack.primitive.json'
