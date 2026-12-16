@@ -4,6 +4,8 @@ import { inspectGraph, check, value, index } from '../graph.mjs';
 import { read, validate, examples } from '../schema.mjs';
 import { resolveTokens } from '../tokens/index.mjs';
 
+import { elementFor } from './elements.mjs';
+
 const profiles = validate('default-profile', read(new URL('defaults.json', examples)));
 const button = validate('definition', read(new URL('button.definition.json', examples)));
 const palette = {
@@ -64,9 +66,12 @@ function encode({ title, revision, colors, layers }) {
   const tokens = Object.fromEntries(
     Object.keys(palette).map((k) => [k, { $type: 'color', $value: color(colors[k]) }]),
   );
+  const html = {};
   const nodes = layers.map((l, i) => {
     check(/^node\.[0-9a-f-]{36}$/.test(l.id), 'Unexpected layer ID');
     check(i === 0 ? l.type === 'frame' : ['text', 'button'].includes(l.type), 'Expected one root frame');
+    const tag = elementFor(l.type, l.element);
+    if (tag !== elementFor(l.type)) html[l.id] = tag;
     const kind = l.type === 'button' ? 'component-instance' : l.type;
     const properties = {
       [xKey]: dimension(numeric(l.x, -10000, 10000)),
@@ -135,6 +140,7 @@ function encode({ title, revision, colors, layers }) {
     document,
     tokens,
     locked: layers.filter((l) => bool(l.locked)).map((l) => l.id),
+    ...(Object.keys(html).length ? { html } : {}),
   };
 }
 
@@ -152,10 +158,12 @@ export function project(source) {
   const layers = doc.nodes.map((n) => {
     const p = n.properties,
       paint = n.fills[0].color;
+    const type = n.kind === 'component-instance' ? 'button' : n.kind;
     const l = {
       id: n.id,
       label: n.label,
-      type: n.kind === 'component-instance' ? 'button' : n.kind,
+      type,
+      element: elementFor(type, source.html?.[n.id]),
       locked: source.locked.includes(n.id),
       visible: p['appearance.visible'].value,
       opacity: Math.round(p['appearance.opacity'].value * 100),

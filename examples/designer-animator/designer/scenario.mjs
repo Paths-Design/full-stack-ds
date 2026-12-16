@@ -41,6 +41,25 @@ const set = async (name, v) => {
   await el.press('Enter');
   await settled();
 };
+const choose = async (name, value) => {
+  const control = page.getByRole('combobox', { name, exact: true });
+  await control.click();
+  await page.locator('[role="option"][data-value="' + value + '"]').click();
+  await settled();
+  assert.equal(await control.getAttribute('aria-expanded'), 'false');
+};
+const verifySemantics = async () => {
+  const article = page.getByRole('article');
+  assert.equal(await article.count(), 1);
+  assert.equal(await article.getByRole('heading', { name: 'Along the coast', level: 1 }).count(), 1);
+  assert.equal(
+    await article.locator('p').innerText(),
+    'A day on the headlands, from the pines to the Pacific.',
+  );
+  assert.equal(await article.locator('small').innerText(), 'FIELD NOTES     /     01');
+  assert.equal(await article.locator('button[data-fsds-component="button"]').count(), 2);
+  assert.equal(await article.locator('section').count(), 0);
+};
 const rev = () => page.locator('.meta').innerText();
 const settled = async () => {
   await page.waitForTimeout(80);
@@ -68,7 +87,7 @@ const snapshot = () =>
         c = getComputedStyle(button || el);
       return {
         id: el.dataset.node,
-        text: el.tagName === 'SECTION' ? '' : el.innerText,
+        text: el === els[0] ? '' : el.innerText,
         x: r.x - base.x,
         y: r.y - base.y,
         w: r.width,
@@ -101,7 +120,7 @@ try {
   await place('Text (T)', 40, 38);
   await set('Content', 'FIELD NOTES     /     01');
   await set('Font size', 13);
-  await input('Fill binding').selectOption('accent');
+  await choose('Fill binding', 'accent');
   await settled();
   await set('Layer name', 'Eyebrow');
   await library('text');
@@ -111,7 +130,7 @@ try {
   await place('Text (T)', 35, 162);
   await set('Content', 'A day on the headlands, from the pines to the Pacific.');
   await set('Font size', 17);
-  await input('Fill binding').selectOption('muted');
+  await choose('Fill binding', 'muted');
   await settled();
   await set('Layer name', 'Description');
   await layer('Heading').click();
@@ -145,7 +164,7 @@ try {
   await set('Layer name', 'Save');
   await set('x', 190);
   await set('y', 226);
-  await input('Fill binding').selectOption('ink');
+  await choose('Fill binding', 'ink');
   await settled();
   await page
     .locator('[data-node]')
@@ -197,7 +216,36 @@ try {
   await drag(handle.x + 3, handle.y + 3, handle.x + 43, handle.y + 3);
   assert.equal(await input('width').inputValue(), '600');
   await click('Fit screen (1)');
+  const plain = await snapshot();
+  await choose('HTML element', 'article');
+  await layer('Eyebrow').click();
+  await choose('HTML element', 'small');
+  await layer('Description').click();
+  await choose('HTML element', 'p');
+  await layer('Heading').click();
+  await choose('HTML element', 'h1');
+  await verifySemantics();
+  assert.deepEqual(await snapshot(), plain, 'tag edits must preserve rendered metrics');
+  await click('Undo');
+  await settled();
+  assert.equal(await page.locator('article h1').count(), 0);
+  await click('Redo');
+  await settled();
+  await verifySemantics();
+  await layer('Heading').click();
+  await page.mouse.move(0, 0);
   await shot('designer');
+  const tagPicker = page.getByRole('combobox', { name: 'HTML element' });
+  await tagPicker.press('ArrowDown');
+  await page.getByRole('listbox').waitFor();
+  await shot('tags');
+  await page.keyboard.press('Escape');
+  await page.getByRole('listbox').waitFor({ state: 'hidden' });
+  await verifySemantics();
+  await input('Search layers').fill('Explore');
+  assert.equal(await page.locator('.row').count(), 1);
+  await input('Search layers').fill('');
+  assert.equal(await page.locator('.row').count(), 6);
   await layer('Explore').click();
   const edited = await snapshot();
   assert.equal(edited[2].text, 'Along the coast');
@@ -206,13 +254,43 @@ try {
   assert.equal(edited[4].x, 40);
   assert.equal(edited[5].x, 190);
   await shot('instance');
-  await click('Review code and save');
+  const controls = await page
+    .locator('.bar,.panel,.intro')
+    .evaluateAll((panels) =>
+      Array.from(
+        new Set(
+          panels.flatMap((p) =>
+            Array.from(p.querySelectorAll('[data-fsds-component]'), (el) => el.dataset.fsdsComponent),
+          ),
+        ),
+      ).sort(),
+    );
+  assert.deepEqual(controls, ['button', 'checkbox', 'divider', 'input', 'select']);
+  const disabled = page.getByRole('checkbox', { name: 'Disabled' });
+  await page.locator('.checkbox__indicator').click();
+  await settled();
+  assert(await disabled.isChecked());
+  assert(await page.locator('article button').first().isDisabled());
+  await page.locator('.checkbox__indicator').click();
+  await settled();
+  const enabled = page.locator('article button').first();
+  assert(await enabled.isEnabled());
+  // Re-enabling an FSDS Button transitions both foreground and background colors.
+  await enabled.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  assert.deepEqual(await snapshot(), edited);
+  console.log('Mounted FSDS in editor', controls.join(', '));
+  await page.getByRole('combobox', { name: 'Fill binding' }).press('Control+s');
   await page.getByText('Apply & save').waitFor();
   await shot('review');
   await page.getByText('Apply & save').click();
   await page.getByText('Saved to project').waitFor();
   const source = JSON.parse(read('design.json'));
   assert.equal(source.document.nodes.length, 6);
+  assert.deepEqual(
+    source.document.nodes.map((n) => source.html[n.id]),
+    ['article', 'small', 'h1', 'p', undefined, undefined],
+  );
+  assert.equal(await page.locator('article').count(), 1);
   assert.equal(source.document.nodes[3].properties['transform.translation.x'].value.value, 40);
   assert.equal(source.document.nodes[4].fills[0].color.path, 'accent');
   assert.equal(read('main.mjs'), main);
@@ -222,15 +300,41 @@ try {
   await page.locator('.selection').waitFor();
   assert.deepEqual(await snapshot(), edited);
   assert.equal(await page.locator('.review[open]').count(), 0);
+  await verifySemantics();
   await click('Switch theme');
   await page.setViewportSize({ width: 956, height: 900 });
+  await page.evaluate(async () => {
+    // Flush the theme styles before collecting the transitions started by the toggle.
+    await new Promise(requestAnimationFrame);
+    await Promise.all(document.getAnimations().map((a) => a.finished));
+  });
+  const lightColors = await page.evaluate(() =>
+    Object.fromEntries(
+      [
+        '.bar input',
+        '.bar button.primary',
+        '.layer',
+        '.properties .field input',
+        '.tools .chosen',
+        '.tools button:last-child',
+      ].map((selector) => {
+        const el = document.querySelector(selector);
+        const { color, backgroundColor } = getComputedStyle(el);
+        return [selector, [color, backgroundColor]];
+      }),
+    ),
+  );
+  console.log('Light controls', JSON.stringify(lightColors));
   await shot('narrow');
+  for (const selector of ['.bar input', '.layer', '.properties .field input', '.tools button:last-child'])
+    assert.equal(lightColors[selector][0], 'rgb(27, 27, 32)', selector);
   await page.setViewportSize({ width: 1400, height: 900 });
   await click('Preview');
   await page.locator('.preview').waitFor();
   await page.mouse.move(0, 0);
+  await verifySemantics();
   const previewImage = await page
-    .locator('section[data-node]')
+    .locator('article[data-node]')
     .screenshot({ path: join(out, 'preview-frame.png') });
   await page.getByRole('button', { name: 'Explore trails' }).click();
   await page.getByText('Activated ' + edited.at(-2).id).waitFor();
@@ -239,11 +343,12 @@ try {
   built = await preview({ root, configFile: false, preview: { host: '127.0.0.1', port: 0 } });
   await page.goto(built.resolvedUrls.local[0]);
   await page.locator('button[data-fsds-component]').first().waitFor();
+  await verifySemantics();
   const actual = await snapshot();
   await shot('app');
   assert.deepEqual(actual, edited);
   const outputImage = await page
-    .locator('section[data-node]')
+    .locator('article[data-node]')
     .screenshot({ path: join(out, 'built-frame.png') });
   assert(outputImage.equals(previewImage), 'Preview and output PNGs differ');
   console.log('Frame PNGs byte equal', true);
@@ -255,11 +360,25 @@ try {
   await page.context().setOffline(true);
   await page.goto(offline);
   await button.waitFor();
+  await verifySemantics();
   assert.deepEqual(await snapshot(), edited);
   await page.getByRole('button', { name: 'Save for later' }).click();
   assert.equal(await page.locator('output').innerText(), 'Activated ' + actual.at(-1).id);
   assert.deepEqual(errors, []);
-  const report = { root, offline, revision: source.document.revision, edited, actual, action, errors };
+  const tree = await page.locator('article').ariaSnapshot();
+  console.log(tree);
+  const report = {
+    root,
+    offline,
+    controls,
+    tree,
+    html: source.html,
+    revision: source.document.revision,
+    edited,
+    actual,
+    action,
+    errors,
+  };
   writeFileSync(join(out, 'runtime.json'), JSON.stringify(report, null, 2));
   console.log('Built', JSON.stringify({ action, errors }));
 } catch (error) {

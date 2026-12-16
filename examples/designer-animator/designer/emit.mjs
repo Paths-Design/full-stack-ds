@@ -1,3 +1,5 @@
+import { elementFor } from './elements.mjs';
+
 // Both renderers use the same physical units. No user text is inserted as markup,
 // an expression, or a CSS value. Only admitted IDs, numbers and RGB hex enter styles.
 export function style(l) {
@@ -25,6 +27,7 @@ export function style(l) {
   if (l.type === 'text')
     return {
       ...box,
+      ...(l.element && l.element !== 'span' ? { margin: '0', 'font-style': 'normal' } : {}),
       'font-size': l.size + 'px',
       'font-weight': l.size >= 28 ? '650' : '400',
       'letter-spacing': l.size >= 28 ? '-0.035em' : 'normal',
@@ -63,10 +66,12 @@ export function emit(view) {
       .join('; ') +
     '"';
   if (frame) {
-    out.push('  <section ' + attrs(frame) + '>');
+    const root = elementFor('frame', frame.element);
+    out.push('  <' + root + ' ' + attrs(frame) + '>');
     for (const l of layers) {
       const text = "{{ copy['" + l.id + "'] }}";
-      if (l.type === 'text') out.push('    <span ' + attrs(l) + '>' + text + '</span>');
+      const tag = elementFor(l.type, l.element);
+      if (l.type === 'text') out.push('    <' + tag + ' ' + attrs(l) + '>' + text + '</' + tag + '>');
       else
         out.push(
           '    <div ' + attrs(l) + '>',
@@ -80,7 +85,7 @@ export function emit(view) {
           '    </div>',
         );
     }
-    out.push('  </section>');
+    out.push('  </' + root + '>');
   } else out.push('  <section />');
   return [...out, '</template>', ''].join('\n');
 }

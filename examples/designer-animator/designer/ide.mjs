@@ -107,6 +107,11 @@ try {
   assert(designer, 'Missing Designer webview');
   if (sample) {
     await designer.locator('.layer').filter({ hasText: 'Heading' }).click({ timeout: 4000 });
+    const picker = designer.getByRole('combobox', { name: 'HTML element' });
+    await picker.click({ timeout: 4000 });
+    await designer.locator('[role="option"][data-value="h2"]').click({ timeout: 4000 });
+    await designer.locator('article h2').waitFor({ timeout: 4000 });
+    await window.screenshot({ path: join(out, 'semantics.png') });
     const input = designer.getByLabel('Content', { exact: true });
     await input.fill('Along the Pacific', { timeout: 4000 });
     await input.press('Enter');
@@ -126,6 +131,7 @@ try {
   assert(readFileSync(join(folder, 'Design.vue'), 'utf8').includes(doc.nodes[0].id));
   if (sample) {
     assert.equal(doc.nodes[2].content, 'Along the Pacific');
+    assert.equal(JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8')).html[doc.nodes[2].id], 'h2');
     assert(readFileSync(join(folder, 'Design.vue'), 'utf8').includes('Along the Pacific'));
   }
   console.log('Code wrote', doc.nodes[0].label, 'revision', doc.revision);
@@ -171,7 +177,7 @@ try {
   const page = await consumer.newPage({ offline: true, viewport: { width: 720, height: 440 } });
   await page.goto(url);
   const doc = JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8')).document;
-  await page.locator('section[data-node]').waitFor({ timeout: 4000 });
+  await page.locator(sample ? 'article[data-node]' : 'section[data-node]').waitFor({ timeout: 4000 });
   if (sample) {
     const input = JSON.parse(readFileSync(join(sample, 'design.json'), 'utf8')).document;
     assert.deepEqual(
@@ -179,7 +185,7 @@ try {
       input.nodes.map((l) => l.id),
     );
     assert.equal(input.nodes[2].content, 'Along the coast');
-    assert.equal(await page.locator('span[data-node]').nth(1).innerText(), 'Along the Pacific');
+    assert.equal(await page.getByRole('heading', { level: 2 }).innerText(), 'Along the Pacific');
     const action = page.getByRole('button', { name: 'Explore trails' });
     await action.press('Enter');
     assert.equal(await page.locator('output').innerText(), 'Activated ' + input.nodes[4].id);

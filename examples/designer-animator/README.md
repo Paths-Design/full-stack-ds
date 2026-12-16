@@ -15,19 +15,27 @@ node "$D/init.mjs" tmp/designer-screen
 code --new-window --extensionDevelopmentPath="$PWD/$D/extension" "$PWD/tmp/designer-screen"
 ```
 
-In a trusted local project window, run **FSDS: Open Designer** from the command palette. The extension runs from this checkout and uses its dependencies. The same editor runs in a browser with `node "$D/serve.mjs" tmp/designer-screen`. Open the printed loopback address. Run init only for a new folder.
+In a trusted local project window, run **FSDS: Open Designer** from the command palette. The extension runs from this checkout and uses its dependencies. The same editor runs in a browser with `node "$D/serve.mjs" tmp/designer-screen`. Open the printed loopback address. Save open work before switching versions. Restart the host as well as rebuilding the editor when updating it. Run init only for a new folder.
 
 1. Add the starting frame or press F and drag. Pick T for text or B for an FSDS Button and click inside the frame. Library also inserts at a default position.
 2. Select with V, drag, nudge with arrows or edit values in Properties. Drag the frame's lower-right handle to resize. H pans, 1 fits the screen. Use Undo, Redo and Preview in the top bar. Escape exits Preview.
-3. Choose a palette binding or a custom hex color. Editing a shared color affects its consumers. Layer locks block edits including shared color changes. Locks are editing aids that a local editor can unlock.
-4. **Code & save** shows the previous and proposed Vue source and proposed JSON. **Apply & save** publishes both. Reopen to load from disk. Save before closing a VS Code panel. Selection, camera, draft edits and undo history live in the session.
-5. Check the saved component and its caller, then build the local consumer with the example adapter. The preview command serves its compiled files.
+3. In **Properties → HTML element**, choose an element for the selected frame or text. For example, a card can use `article`, a title `h1` and a description `p`. Use the level that fits the surrounding page. Changing a font size or renaming a layer does not choose its meaning.
+4. If a layer disappears past the frame, select it in Layers, press V and drag the blue rectangle or its size label. **Bring into frame** also recovers layers outside the viewport by moving each overflowing axis to the nearest edge. Oversized content can still clip. Unlock the layer and frame first.
+5. Choose a palette binding or a custom hex color. Editing a shared color affects its consumers. Layer locks block edits including shared color changes. Locks are editing aids that a local editor can unlock.
+6. **Code & save** shows the previous and proposed Vue source and proposed JSON. **Apply & save** publishes both. Reopen to load from disk. Save before closing a VS Code panel. Selection, camera, draft edits and undo history live in the session.
+7. Check the saved component and its caller, then build the local consumer with the example adapter. The preview command serves its compiled files.
 
 ```sh
 node "$D/check.mjs" tmp/designer-screen
 pnpm exec vite build tmp/designer-screen --config "$D/vite.config.mjs"
 pnpm exec vite preview tmp/designer-screen --config "$D/vite.config.mjs"
 ```
+
+### HTML and the design system
+
+The [web adapter](designer/elements.mjs) defines the available tags by layer kind. The project stores non-default choices under `html`, keyed by the same node IDs as the shared document. This keeps web metadata outside the animation graph. Untagged frames and text retain their `section` and `span` defaults. FSDS Buttons retain native button semantics and application-owned actions. The generator accepts no arbitrary tags or HTML strings. Static text stays escaped. The adapter preserves visual styles and child order. It cannot infer a correct heading hierarchy or reading order from coordinates.
+
+The [Designer interface](designer/Editor.vue) uses generated Vue Buttons for actions, Select for HTML and fill, Input for search and buffered text, Checkbox for the disabled state and Divider for toolbar separators. The [draft field](designer/DraftInput.vue) commits on blur. The workspace uses native number and color inputs and a native review dialog. The layer list, pointer interactions, icon paths and panel layout are example code. [Workspace styles](designer/editor.css) adapt control spacing and colors to the editor.
 
 ### Ownership
 
@@ -41,6 +49,7 @@ Use a single local writer. Opening requires canonical JSON and matching generate
 
 ```sh
 node --test "$D/editor.test.mjs"
+node "$D/recovery.mjs"
 node "$D/scenario.mjs"
 # Use the project directory printed in the browser scenario's runtime.json
 node "$D/ide.mjs" /tmp /path/to/screen-run/project
@@ -78,6 +87,8 @@ This is the running list for the example. Each row names a check and its boundar
 
 | Outcome | Executed check and observation | Remaining gap and smallest next check |
 | --- | --- | --- |
+| HTML and editor components | [Browser replay](designer/scenario.mjs) inspects the mounted controls, the saved mapping, live tags, accessibility roles, geometry and standalone render. [IDE replay](designer/ide.mjs) changes the heading level and checks the offline role. | Check an embedded host page's landmarks, reading order and heading structure with assistive technology. |
+| Clipped selections | [Recovery replay](designer/recovery.mjs) drags the clipped outline from x −274 to 40, checks lock refusal, preview clipping, undo, redo and scaled dragging, then reopens a layer recovered from x −2000. | Exercise touch and pen input and nested frames before extending the hit testing model. |
 | Designer editing | [Browser scenario](designer/scenario.mjs) places text and Button instances, duplicates one, edits a bound color, locks, drags, undoes, redoes, pans, zooms and resizes. Clicking another layer commits the focused draft to its original owner. Five delayed nudges move the description from x 35 to x 40 in the saved source. The 600 × 360 preview and compiled frame must have identical PNG bytes in the test Chromium environment. | Repeat with another engine, DPI and typeface. Test small split editors, keyboard-only placement and screen reader interaction. |
 | Local project | [IDE scenario](designer/ide.mjs) with the browser sample changes the heading to “Along the Pacific” and verifies the original action ID in the rebuilt offline app. An unsaved VS Code buffer introduced between review and apply blocks publication and leaves both disk files intact. [Host tests](designer/editor.test.mjs) exercise stale reviews, dirty-buffer guard injection, locks, aliasing, malformed input and history. | Test aliases and independent editor windows and kill the process between renames. Verify a packaged extension and an independent repository's build, typecheck and lint before claiming general project admission. |
 | Schema admission | [schema.mjs](schema.mjs) compiles 2020-12 references to the shared schemas. [adapter.json](adapter.json) names the external interface, parameter mapping, capabilities and source hashes. [banner.json](banner.json) binds a visual definition and its label and paints explicitly. [Projection tests](projection.test.mjs) reject a stale version, changed dependency bytes, unknown capabilities and the unsupported quiet variant. | The mappings target one Vue component. Add a second, structurally different mapping and test both against their actual component contracts before abstracting. |
@@ -88,7 +99,7 @@ This is the running list for the example. Each row names a check and its boundar
 | Projected sequence | [Browser probe](browser.mjs) builds the selected first revision twice with a distinguishable later edit. Revision 2 changes the sampled position. Chromium observes offsets 0, 10, 19, 20 and 20 px at ticks 0, 10, 19, 20 and 99. The arrow appears at 20 and the second use begins at 100. With reduced motion Chromium jumps to 20 px at tick zero. A separate 1000 ms Button clip reverses from 40 to 20 to 0 px under the browser test clock. | Repeat interruption on a freeform badge and in a second rendering engine. Track evaluation covers linear translation, opacity and step visibility. The sequence and visual studies are separate documents. The browser probe observes one engine and a scripted clock, without a real-time frame pacing guarantee. |
 | Visual output | The same probe renders a nested native Button at x 672 in an 800 px Banner. It measures 128 by 36 px, a 12 px radius, dark fill and white foreground. The clipping probe measures visible overflow on the default frame and hidden overflow on both selected clipped frames. The exact source and binding checks live in [visual/project.mjs](visual/project.mjs). | Qualify responsive Notice instances at 480 and 320 px, font metrics and arbitrary layouts. The current mapping supports one horizontal flow recipe. |
 | Upstream owner | [Radius probe](upstream/radius.mjs) reads a scratch component token edit twice through FSDS IR and the Vue emitter. The project brand still wins at 8 px. Regenerating the changed default brand's Button design slot twice yields 13 px. A 17 px overlay disappears on discard and reload. The separate saved page build renders a disabled Saved button and a second enabled Continue button. Enter generates a native click on the second instance. | The probe uses emitter and brand generator APIs in isolation. Attach a real user project with its provider, detect stale rebuilds after save, verify process ownership and verify keyboard activation with a declared action. |
-| Editor controls | [Inventory](inventory.mjs) checks named contracts, usage sidecars and Vue sources. Candidates include NavTree, Input, Label, Select, Accordion, Button, Tooltip, Popover, Dialog and Tabs. The named Canvas and Timeline candidates have no matching contract files. | Verify actual mounted controls. Test navigation between separate Designer and Animator applications with durable layer IDs. Inventory checks names only. |
+| Editor controls | [Inventory](inventory.mjs) checks named contracts, usage sidecars and Vue sources. Candidates include NavTree, Input, Label, Select, Accordion, Button, Tooltip, Popover, Dialog and Tabs. The named Canvas and Timeline candidates have no matching contract files. | See the Designer browser scenario for mounted controls. Test navigation between separate Designer and Animator applications with durable layer IDs. Inventory checks names only. |
 | Wider handoff | [Scenario crosswalk](../../docs/architecture/design/shared-document-model/handoff-crosswalk.md) describes the broader requirements. | Freeform vector editing, rich media, effects, agent permissions, remote collaboration and additional targets remain outside this schema experiment. Qualify the shared edit API independently before exposing agent edits. |
 
 ## Ownership and limitations

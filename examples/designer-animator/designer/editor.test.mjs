@@ -203,3 +203,60 @@ test('loopback rejects cross-origin and unkeyed mutation with unchanged sources'
     host.close();
   }
 });
+
+test('web semantics belong to layer ids, survive duplication and disappear when reset', () => {
+  const { dir, read } = setup(),
+    run = user(dir);
+  const frame = run('insert', insert('frame')).selected;
+  const id = run('insert', insert('text')).selected;
+  const button = run('insert', insert('button')).selected;
+  save(run);
+  const legacy = read();
+  assert(!Object.hasOwn(JSON.parse(legacy[0]), 'html'));
+  const session2 = user(dir);
+  session2('patch', patch(frame, { element: 'article' }));
+  session2('patch', patch(id, { element: 'h2' }));
+  const copy = session2('duplicate', { id }).selected;
+  assert.equal(session2('read').layers.at(-1).element, 'h2');
+  session2('patch', patch(copy, { element: 'p' }));
+  session2('patch', patch(id, { label: 'Display name' }));
+  save(session2);
+  assert.deepEqual(JSON.parse(read()[0]).html, { [frame]: 'article', [id]: 'h2', [copy]: 'p' });
+  assert.match(read()[1], /<article data-node=/);
+  assert.match(read()[1], /<h2 data-node=/);
+  assert.match(read()[1], /<p data-node=/);
+  assert.equal(user(dir)('read').layers[2].id, button);
+  session2('remove', { id: copy });
+  session2('patch', patch(frame, { element: 'section' }));
+  session2('patch', patch(id, { element: 'span' }));
+  save(session2);
+  assert.equal(read()[1], legacy[1]);
+  assert(!Object.hasOwn(JSON.parse(read()[0]), 'html'));
+});
+
+test('layer kind, locks and the tag allowlist constrain HTML at authoring and disk boundaries', () => {
+  const { dir, read } = setup(),
+    run = user(dir);
+  const root = run('insert', insert('frame')).selected;
+  const id = run('insert', insert('text')).selected;
+  const button = run('insert', insert('button')).selected;
+  save(run);
+  const initial = read();
+  for (const [node, tag] of [
+    [id, 'script'],
+    [root, 'p'],
+    [id, 'span onclick="x"'],
+    [button, 'a'],
+    [id, null],
+    [id, ['h1']],
+    [id, 'article'],
+    [id, 'constructor'],
+  ]) {
+    assert.throws(() => run('patch', patch(node, { element: tag })), /Unsupported HTML/);
+    assert.throws(() => project({ ...JSON.parse(initial[0]), html: { [node]: tag } }), /Unsupported HTML/);
+  }
+  assert.throws(() => project({ ...JSON.parse(initial[0]), html: { 'node.missing': 'p' } }), /Unsupported/);
+  run('lock', { id });
+  assert.throws(() => run('patch', patch(id, { element: 'h1' })), /locked/);
+  assert.deepEqual(read(), initial);
+});
