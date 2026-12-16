@@ -30,6 +30,12 @@ acceptance:
     given: 'a Designer user inspecting variants and UI states'
     when: 'using the inspector and reading the handoff comparison'
     then: 'supported variants render in the consumer, previews remain separate from source and unimplemented states are explicit'
+  - id: A4
+    given: 'the supplied icon catalog ranking algorithm and searchable layers and library'
+    when: 'typing spelling variants, tags and category text'
+    then: >-
+      ranking follows name-only fuzzy matching, finds hidden descendants and leaves
+      document order unchanged
 non_functional: {}
 contracts:
   - name: 'Designer'
