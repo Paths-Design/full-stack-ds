@@ -1,0 +1,38 @@
+id: DESIGNER-DOC-01
+title: 'Execute the shared Designer and Animator document contract in a local example'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-16T19:04:41.790Z'
+updated_at: '2026-12-16T19:04:41.790Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer and Animator document example'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator/'
+    - 'packages/ds-contracts/document-model/'
+    - 'docs/architecture/design/shared-document-model/'
+  out: []
+invariants:
+  - 'Authored identity, source ownership, bindings and revisions survive replay and export'
+acceptance:
+  - id: A1
+    given: 'existing shared document examples'
+    when: 'replayed and edited'
+    then: 'validate ownership, identity, revisions, history and recovery with hostile cases'
+  - id: A2
+    given: 'token sources and component mappings'
+    when: 'imported and projected'
+    then: 'preserve references, reject malformed updates and check a generated consumer'
+  - id: A3
+    given: 'a saved project'
+    when: 'inspected and compiled at a selected revision'
+    then: 'verify the bounded consumer and retain executable checks and a running gap list'
+non_functional: {}
+contracts:
+  - name: 'DocumentModel'
+    type: schema
+    path: 'packages/ds-contracts/document-model/page-record.schema.json'
