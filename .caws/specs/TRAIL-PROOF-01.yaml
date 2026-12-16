@@ -37,11 +37,10 @@ contracts:
 evidence:
   - criterion_id: A1
     status: pass
-    evidence_ref: "58 executed with zero skips. Contract and target mutations reject authored Button and synthesized Progress, docs Dialog defaults propagate and unsupported actions fail. Browser journeys assert the secondary variant."
-    recorded_at: "2026-12-16T00:39:56.359Z"
+    evidence_ref: "58 pass with zero skips, including changed Button contract and synthesized Progress target removal. Docs Dialog and generated save variant exercised. Run from examples/declarative-app. External log /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/proof/overlap-after.log SHA256 07034664a3bb76ae277ec4e9f8fe2dfc66ccbbae9bd773d545baaf06d7650b84"
+    recorded_at: "2026-12-16T00:40:55.154Z"
     command: "node --test validation.mjs server/*.test.mjs"
     exit_code: 0
-    artifact_path: "/Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/proof/overlap-after.log"
     commit_sha: "32ca55fd9ccfd6b05c3192cfe3ff497053f872c8"
   - criterion_id: A2
     status: pass
