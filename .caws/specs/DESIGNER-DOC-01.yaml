@@ -2,7 +2,6 @@ id: DESIGNER-DOC-01
 title: 'Execute the shared Designer and Animator document contract in a local example'
 mode: feature
 lifecycle_state: active
-worktree: designer-doc
 created_at: '2026-12-16T19:04:41.790Z'
 updated_at: '2026-12-16T19:05:08.828Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
