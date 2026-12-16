@@ -228,6 +228,9 @@ export function edit(source, op) {
         check(target !== frame, 'Only one screen is supported');
         selection = newId();
         layers.push({ ...target, id: selection, x: target.x + 16, y: target.y + 16 });
+      } else if (op.kind === 'nudge') {
+        target.x += numeric(op.dx, -10, 10);
+        target.y += numeric(op.dy, -10, 10);
       } else if (op.kind === 'patch') {
         for (const [key, v] of Object.entries(op.changes)) {
           check(

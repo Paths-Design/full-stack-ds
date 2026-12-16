@@ -108,12 +108,34 @@ try {
   await set('Content', 'Along the coast');
   await set('Font size', 46);
   await set('Layer name', 'Heading');
-  await place('Text (T)', 40, 162);
+  await place('Text (T)', 35, 162);
   await set('Content', 'A day on the headlands, from the pines to the Pacific.');
   await set('Font size', 17);
   await input('Fill binding').selectOption('muted');
   await settled();
   await set('Layer name', 'Description');
+  await layer('Heading').click();
+  await input('Content').fill('Editing without Enter');
+  await page.locator('span[data-node]').last().click();
+  await page.getByText('Editing without Enter', { exact: true }).waitFor();
+  assert.equal(await input('Layer name').inputValue(), 'Description');
+  assert.equal(await input('Content').inputValue(), 'A day on the headlands, from the pines to the Pacific.');
+  await click('Undo');
+  await settled();
+  assert.equal((await snapshot())[2].text, 'Along the coast');
+  await page.locator('span[data-node]').last().click();
+  const delayNudges = async (route) => {
+    if (route.request().postDataJSON().kind === 'nudge')
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    await route.continue();
+  };
+  await page.route('**/editor', delayNudges);
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.querySelectorAll('span[data-node]')[2].style.left === '40px');
+  await page.unroute('**/editor', delayNudges);
+  console.log(
+    'Blur kept heading edit on heading, undo restored it. Five delayed nudges reached x=40 from 35.',
+  );
   await place('Button (B)', 40, 226);
   await set('Content', 'Explore trails');
   await set('Layer name', 'Explore');
@@ -191,6 +213,7 @@ try {
   await page.getByText('Saved to project').waitFor();
   const source = JSON.parse(read('design.json'));
   assert.equal(source.document.nodes.length, 6);
+  assert.equal(source.document.nodes[3].properties['transform.translation.x'].value.value, 40);
   assert.equal(source.document.nodes[4].fills[0].color.path, 'accent');
   assert.equal(read('main.mjs'), main);
   assert.equal(emit(project(source)), read('Design.vue'));

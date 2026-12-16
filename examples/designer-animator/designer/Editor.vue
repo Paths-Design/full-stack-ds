@@ -27,6 +27,13 @@ const x = ref(0),
   codeTab = ref('After'),
   changes = ref({}),
   message = ref('');
+// Pointer feedback rerenders the canvas while the inspector has a draft.
+// Never write a resolved value into a focused input before its change event.
+function syncField(el, { value }) {
+  if (document.activeElement === el) return;
+  el.defaultValue = el.value = value ?? '';
+}
+const vFieldValue = { mounted: syncField, updated: syncField };
 const title = ref(),
   content = ref();
 const tools = {
@@ -156,6 +163,8 @@ function location(e) {
 }
 function start(e) {
   if (preview.value || drag.value || e.button > 1) return;
+  // Commit the focused field against its owner before pointerdown changes selection.
+  if (document.activeElement?.matches('input, select')) document.activeElement.blur();
   const [a, b] = location(e);
   const mode = space.value || e.button === 1 ? 'hand' : tool.value;
   if (mode === 'button' || mode === 'text') {
@@ -295,7 +304,7 @@ function key(e) {
   if (delta) {
     e.preventDefault();
     const step = e.shiftKey ? 10 : 1;
-    patch({ x: active.value.x + delta[0] * step, y: active.value.y + delta[1] * step });
+    send({ kind: 'nudge', id: active.value.id, dx: delta[0] * step, dy: delta[1] * step });
   }
 }
 onMounted(async () => {
@@ -327,7 +336,7 @@ onMounted(async () => {
         ref="title"
         aria-label="Document name"
         :readonly="preview"
-        :value="doc.title"
+        v-field-value="doc.title"
         @change="
           (e) => {
             send({ kind: 'title', value: e.target.value });
@@ -494,7 +503,7 @@ onMounted(async () => {
               >Name<input
                 aria-label="Layer name"
                 :disabled="frozen"
-                :value="active.label"
+                v-field-value="active.label"
                 @change="field('label', $event)"
             /></label>
             <div class="line">
@@ -503,7 +512,7 @@ onMounted(async () => {
                   aria-label="Opacity"
                   type="number"
                   :disabled="frozen"
-                  :value="active.opacity"
+                  v-field-value="active.opacity"
                   @change="field('opacity', $event)"
                 />%</label
               >
@@ -542,14 +551,14 @@ onMounted(async () => {
                 ><I :name="active.type" /><input
                   ref="content"
                   aria-label="Content"
-                  :value="active.content"
+                  v-field-value="active.content"
                   @change="field('content', $event)"
               /></label>
               <label v-if="active.type === 'text'" class="field"
                 >Size<input
                   aria-label="Font size"
                   type="number"
-                  :value="active.size"
+                  v-field-value="active.size"
                   @change="field('size', $event)"
                 />px</label
               >
@@ -570,14 +579,14 @@ onMounted(async () => {
                   :key="k"
                   class="field"
                   >{{ k[0].toUpperCase()
-                  }}<input type="number" :aria-label="k" :value="active[k]" @change="field(k, $event)"
+                  }}<input type="number" :aria-label="k" v-field-value="active[k]" @change="field(k, $event)"
                 /></label>
               </div>
               <label v-if="active === frame" class="field"
                 >Radius<input
                   type="number"
                   aria-label="Radius"
-                  :value="active.radius"
+                  v-field-value="active.radius"
                   @change="field('radius', $event)"
                 />px</label
               >
@@ -614,7 +623,7 @@ onMounted(async () => {
                   :value="active.color"
                   @change="patch({ fill: $event.target.value })" /><input
                   aria-label="Custom color"
-                  :value="active.color"
+                  v-field-value="active.color"
                   @change="field('fill', $event)"
               /></label>
               <button v-else class="jump" @click="tab = 'Library'">
@@ -647,7 +656,7 @@ onMounted(async () => {
             @change="send({ kind: 'token', key: k, value: $event.target.value })" />{{ k
           }}<input
             :aria-label="'Token ' + k"
-            :value="v"
+            v-field-value="v"
             @change="
               (e) => {
                 send({ kind: 'token', key: k, value: e.target.value });

@@ -134,6 +134,23 @@ try {
       readFileSync(join(folder, file)),
       readFileSync(new URL('project/' + file, import.meta.url)),
     );
+  // Exercise a real unsaved VS Code document while a reviewed change is pending.
+  const saved = readFileSync(join(folder, 'Design.vue'));
+  const design = readFileSync(join(folder, 'design.json'));
+  await title.fill('Do not publish', { timeout: 4000 });
+  await title.press('Enter');
+  await designer.locator('.layer').getByText('Do not publish').waitFor({ timeout: 4000 });
+  await designer.getByTitle('Review code and save').click();
+  await designer.getByText('Apply & save').waitFor({ timeout: 4000 });
+  writeFileSync(join(out, 'check-buffer'), 'begin');
+  for (let i = 0; i < 100 && !existsSync(join(out, 'dirty')); i++) await delay(50);
+  assert(existsSync(join(out, 'dirty')), 'Expected an unsaved editor buffer');
+  await designer.getByText('Apply & save').click();
+  await designer.getByText('Save or discard the unsaved editor buffer first.').waitFor({ timeout: 4000 });
+  assert.deepEqual(readFileSync(join(folder, 'Design.vue')), saved);
+  assert.deepEqual(readFileSync(join(folder, 'design.json')), design);
+  await window.screenshot({ path: join(out, 'conflict.png') });
+  console.log('Dirty VS Code buffer refused, both files retained');
 } catch (error) {
   if (window && !window.isClosed()) {
     console.error((await window.locator('body').innerText()).slice(0, 1100));
