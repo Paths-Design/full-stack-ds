@@ -34,3 +34,8 @@ contracts:
   - name: 'Designer'
     type: schema
     path: 'packages/ds-contracts/document-model/document.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Merged node examples/designer-animator/designer/scenario.mjs exited 0. /private/tmp/designer-mvp-evidence/screen-g605oa/designer.png and /private/tmp/designer-mvp-evidence/screen-g605oa/runtime.json record 600x360 frame, distinct button IDs, labels and fills. /private/tmp/designer-mvp-evidence/merged-browser.log recorded focus retention, undo and x=35 to 40 after five delayed nudges."
+    recorded_at: "2026-12-16T20:35:12.228Z"
