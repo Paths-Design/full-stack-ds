@@ -58,3 +58,10 @@ evidence:
     command: node examples/designer-animator/designer/check.mjs /private/tmp/designer-stack/layout-KxxE4u/project
     exit_code: 0
     commit_sha: "002b6073c4ea9668649d298927b665752847a92c"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/designer-stack/layout-KxxE4u/states.png and /private/tmp/designer-stack/layout-KxxE4u/runtime.json exercise Button variants, pointer and keyboard states, read-only input and data examples without publishing the sample edit. Original handoff gaps in examples/designer-animator/README.md."
+    recorded_at: "2026-12-16T23:14:52.990Z"
+    command: node examples/designer-animator/designer/layout.mjs /private/tmp/designer-stack
+    exit_code: 0
+    commit_sha: "002b6073c4ea9668649d298927b665752847a92c"
