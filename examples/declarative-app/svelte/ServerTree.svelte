@@ -1,5 +1,5 @@
 <script>
-  import { Stack, Text, Field, Input, Switch, Divider } from "@fsds/svelte";
+  import { Stack, Text, Field, Input, Switch, Divider, Button, Progress } from "@fsds/svelte";
   let { tree, existing = new Map() } = $props();
   let values = $state.raw(existing);
   function update(name, value) { values = new Map(values).set(name, value); }
@@ -18,7 +18,7 @@
     <Text {...props} as={props.variant === "headline" ? "h1" : "p"}>{children}</Text>
   {:else if type === "fsds.Button"}
     {#if body.action === "save"}
-      <button type="button" data-save class="button button--medium button--primary">{children}</button>
+      <span data-save><Button {...props}>{children}</Button></span>
     {:else}
     <a class={"button button--medium button--" + props.variant} href={body.href}>{children}</a>
     {/if}
@@ -31,6 +31,8 @@
     <Input {...props} value={value ?? ""} onChange={next => update(props.name, next)} />
   {:else if type === "fsds.Switch"}
     <Switch name={props.name} checked={value ?? props.defaultChecked} onChange={next => update(props.name, next)} />
+  {:else if type === "fsds.Progress"}
+    <Progress {...props} />
   {:else if type === "fsds.Divider"}
     <Divider />
   {:else}

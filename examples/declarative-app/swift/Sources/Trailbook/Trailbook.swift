@@ -48,7 +48,24 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         return theme
     }
 
+    var confirmationTheme: FsdsTheme {
+        var tokens = theme
+        tokens.tokens["button.color.background.default"] = .string(colors["surface"]!)
+        tokens.tokens["dialog.color.background"] = .string(colors["surface"]!)
+        return tokens
+    }
+
+    @Published var invalidField: String?
+    @Published var conflictOpen = false
+    @Published var toastOpen = false
+    @Published var feedback: Object = [:]
+    var toast: Object? { (feedback["saved"] as? Object)?["fsds.Toast"] as? Object }
     func activate(_ body: Object) {
+        if body["action"] as? String == "reload", let url = serverURL {
+            conflictOpen = false
+            remoteTask = Task { _ = await load(url) }
+            return
+        }
         if body["action"] as? String == "save" {
             guard !saving else { return }
             remoteTask?.cancel()
@@ -81,7 +98,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     }
 
     private let dispatch: JSValue
-    private var remoteTask: Task<Void, Never>?
+    private(set) var remoteTask: Task<Void, Never>?
     private var generation = 0
     private var draftRecord: String?
     private(set) var serverURL: URL?
@@ -95,6 +112,8 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             status = "Cannot load page. Use a local Trailbook server."
             return false
         }
+        // A cancelled sleeper must not supersede the explicit navigation that cancelled it.
+        guard !Task.isCancelled else { return false }
         generation += 1
         let requestID = generation
         if !polling {
@@ -120,7 +139,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
                   response.mimeType == "application/json", data.count <= 2097152,
                   let raw = String(data: data, encoding: .utf8) else { throw URLError(.badServerResponse) }
             if polling && dirty {
-                status = "Updated elsewhere. Reopen to use the saved version."
+                status = feedback["stale"] as? String ?? "Updated elsewhere."
                 return false
             }
             let context = dispatch.context!
@@ -137,16 +156,21 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
                 flags.removeAll()
                 draftRecord = selected
             }
+            invalidField = nil
+            feedback = app["feedback"] as? Object ?? [:]
+            conflictOpen = false
+            toastOpen = false
             serverURL = url
             page = app["start"] as! String
             night = app["mode"] as? String == "night"
             version = nextVersion
             live = response.value(forHTTPHeaderField: "X-Trail-Live") == "1"
             if live && !polling { observe(url) }
-            status = polling ? "Updated" : ""
+            status = polling ? feedback["updated"] as? String ?? "Updated" : ""
             return true
         } catch {
             guard !Task.isCancelled, requestID == generation else { return false }
+            if live && !polling, let previous = serverURL { observe(previous) }
             status = "Cannot load page. Keeping the previous view."
             return false
         }
@@ -168,8 +192,8 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         observer = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(1)) } catch { return }
-                guard let self, self.serverURL == url, self.live else { return }
-                if !self.saving { await self.load(url, polling: true) }
+                guard !Task.isCancelled, let self, self.serverURL == url, self.live else { return }
+                if !self.saving && !self.conflictOpen { await self.load(url, polling: true) }
             }
         }
     }
@@ -192,7 +216,10 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     func save() async {
         guard let url = serverURL, live, !saving else { return }
         generation += 1
+        invalidField = nil
         saving = true
+        toastOpen = false
+        status = feedback["pending"] as? String ?? "Saving…"
         defer { saving = false }
         var request = URLRequest(url: url, timeoutInterval: 10)
         authorize(&request)
@@ -202,20 +229,31 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             request.httpBody = try JSONSerialization.data(withJSONObject: ["version": version, "values": editableValues()])
             let (bytes, response) = try await http.bytes(for: request)
             guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-            if response.statusCode == 409 { status = "Updated elsewhere. Reopen to use the saved version."; return }
-            if response.statusCode == 422 { status = "Check all fields and use YYYY-MM-DD for dates."; return }
-            guard response.statusCode == 200 else { throw URLError(.badServerResponse) }
+            guard [200,409,422].contains(response.statusCode) else { throw URLError(.badServerResponse) }
             var data = Data()
             for try await byte in bytes {
                 guard data.count < 4096 else { throw URLError(.dataLengthExceedsMaximum) }
                 data.append(byte)
             }
+            if response.statusCode == 409 {
+                conflictOpen = feedback["dialog"] != nil
+                status = feedback["stale"] as? String ?? "Updated elsewhere."
+                return
+            }
             let result = try JSONDecoder().decode([String:String].self, from: data)
+            if response.statusCode == 422 {
+                invalidField = result["field"]
+                status = result["rule"] == "date" ? "Enter a valid date in YYYY-MM-DD format." : "Check the highlighted field."
+                return
+            }
             guard let path = result["location"], path.hasPrefix("/"), !path.hasPrefix("//"),
                   let next = URL(string: path, relativeTo: url)?.absoluteURL, next.host == url.host,
                   next.port == url.port, next.scheme == url.scheme else { throw URLError(.badURL) }
-            if await load(next) { status = "Saved" }
-        } catch { status = "Save failed. Your edits are still here." }
+            if await load(next) {
+                status = (toast?["props"] as? Object)?["title"] as? String ?? "Saved"
+                toastOpen = toast != nil
+            }
+        } catch { status = feedback["failed"] as? String ?? "Save failed. Your edits are still here." }
     }
 
     private var watcher: Task<Void, Never>?
@@ -305,12 +343,21 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         page = name
     }
 
+    private func edited(_ name: String) {
+        dirty = live
+        if invalidField == name { invalidField = nil }
+        if live {
+            toastOpen = false
+            status = feedback["dirty"] as? String ?? "Unsaved changes"
+        }
+    }
+
     func input(_ name: String, _ initial: String = "") -> Binding<String> {
-        Binding(get: { self.strings[name] ?? initial }, set: { self.strings[name] = $0; self.dirty = self.live })
+        Binding(get: { self.strings[name] ?? initial }, set: { self.strings[name] = $0; self.edited(name) })
     }
 
     func toggle(_ name: String, _ initial: Bool) -> Binding<Bool> {
-        Binding(get: { self.flags[name] ?? initial }, set: { self.flags[name] = $0; self.dirty = self.live })
+        Binding(get: { self.flags[name] ?? initial }, set: { self.flags[name] = $0; self.edited(name) })
     }
 }
 
@@ -331,7 +378,8 @@ struct Tree: View {
             let frame = body["frame"] as? String
             let surface = frame == "panel" || frame == "sheet"
             let gap: CGFloat = session.size(frame == "group" ? "tight" : horizontal ? "inline" : "gap")
-            return AnyView(Stack(variant: horizontal ? .horizontal : .vertical, spacing: gap) {
+            return AnyView(ViewThatFits(in: .horizontal) {
+                Stack(variant: horizontal ? .horizontal : .vertical, spacing: gap) {
                 ForEach(children.indices, id: \.self) { i in
                     let child = Tree(node: children[i], session: session)
                     if horizontal {
@@ -342,6 +390,14 @@ struct Tree: View {
                         }
                     } else {
                         child.frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                }
+                if horizontal {
+                    Stack(variant: .vertical, spacing: gap) {
+                        ForEach(children.indices, id: \.self) { i in
+                            Tree(node: children[i], session: session).frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                 }
             }
@@ -355,7 +411,7 @@ struct Tree: View {
                 .accessibilityHidden(true))
         case "fsds.Text":
             let variant = props["variant"] as! String
-            let size: CGFloat = variant == "headline" ? session.size("headline") : ["sm": 14, "md": 16, "xl": 20][props["size"] as! String]!
+            let size: CGFloat = variant == "headline" ? session.size("headline") : ["sm": session.layout["caption"] ?? 14, "md": session.layout["body"] ?? 16, "xl": 20][props["size"] as! String]!
             return AnyView(DsSwiftUI.Text(
                 variant: TextVariant(rawValue: props["variant"] as! String)!,
                 size: TextSize(rawValue: props["size"] as! String)!,
@@ -383,11 +439,17 @@ struct Tree: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             })
         case "fsds.Input":
+            let invalid = session.invalidField == props["name"] as? String
             return AnyView(Input(value: session.input(props["name"] as! String, initial as? String ?? ""),
-                                 placeholder: props["placeholder"] as? String).accessibilityLabel(label))
+                                 placeholder: props["placeholder"] as? String).accessibilityLabel(label)
+                .accessibilityHint(invalid ? session.status : "")
+                .overlay { if invalid { RoundedRectangle(cornerRadius: 4).stroke(.red, lineWidth: 2) } })
         case "fsds.Switch":
             return AnyView(Switch(checked: session.toggle(props["name"] as! String, initial as? Bool ?? props["defaultChecked"] as! Bool),
                                   name: props["name"] as? String, accessibilityLabel: label))
+        case "fsds.Progress":
+            let label = props["label"] as! String
+            return AnyView(DsSwiftUI.Progress(value: props["value"] as? Double, label: label).accessibilityLabel(label))
         case "fsds.Divider":
             return AnyView(DsSwiftUI.FsdsDivider())
         default:
@@ -396,14 +458,44 @@ struct Tree: View {
     }
 }
 
+struct ConflictSheet: View {
+    @ObservedObject var session: Session
+
+    var body: some View {
+        if session.conflictOpen, let tree = session.feedback["dialog"] as? Object,
+           let dialog = tree["fsds.Dialog"] as? Object {
+            let props = dialog["props"] as! Object
+            let slots = dialog["slots"] as! Object
+            let text = (props["children"] as! Object)["fsds.Text"] as! Object
+            DsSwiftUI.Dialog(defaultOpen: props["open"] as! Bool,
+                onOpenChange: { if !$0 { session.conflictOpen = false } },
+                dismissible: props["dismissible"] as! Bool,
+                title: { SwiftUI.Text(verbatim: slots["title"] as! String).font(.headline) },
+                bodyContent: {
+                    SwiftUI.Text(verbatim: (text["props"] as! Object)["children"] as! String)
+                        .frame(width: 340).fixedSize(horizontal: false, vertical: true)
+                },
+                footer: { Tree(node: slots["footer"] as! Object, session: session) })
+                .environment(\.fsdsTheme, session.confirmationTheme)
+        }
+    }
+}
+
 struct PageView: View {
     @ObservedObject var session: Session
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !session.status.isEmpty {
+            if session.toastOpen {
+                DsSwiftUI.Toast(open: $session.toastOpen, title: { SwiftUI.Text(verbatim: session.status) })
+                    .task {
+                        try? await Task.sleep(for: .seconds(3))
+                        if !Task.isCancelled { session.toastOpen = false }
+                    }
+            } else if !session.status.isEmpty {
                 SwiftUI.Text(verbatim: session.status).font(.system(size: 14)).foregroundStyle(session.color("muted"))
             }
             Tree(node: session.pages[session.page]!, session: session).disabled(session.saving)
+
         }
             .padding(session.size("inset")).frame(maxWidth: session.size("width")).frame(maxWidth: .infinity)
             .background(session.color("paper"))
@@ -411,6 +503,15 @@ struct PageView: View {
             .environment(\.fsdsTheme, session.theme)
             .environment(\.colorScheme, session.night ? .dark : .light)
             .tint(session.color("accent"))
+            .onChange(of: session.status) { _, message in
+                if !message.isEmpty {
+                    Task { @MainActor in
+                        await Task.yield()
+                        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                            userInfo: [.announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+                    }
+                }
+            }
     }
 }
 
@@ -511,9 +612,22 @@ struct PageView: View {
                             guard model.status.hasPrefix("Updated elsewhere"),
                                   model.editableValues()[key] as? String == "Native draft" else { exit(4) }
                             await model.save()
-                            guard model.status.hasPrefix("Updated elsewhere"),
+                            guard model.conflictOpen, model.status.hasPrefix("Updated elsewhere"),
                                   model.editableValues()[key] as? String == "Native draft" else { exit(5) }
-                            print("retained native draft")
+                            for _ in 0..<30 where NSApp.windows.allSatisfy({ $0.attachedSheet == nil }) {
+                                try? await Task.sleep(for: .milliseconds(100))
+                            }
+                            guard let sheet = NSApp.windows.compactMap({ $0.attachedSheet }).first,
+                                  let panel = sheet.contentView else { print("No attached sheet"); exit(6) }
+                            try? await Task.sleep(for: .milliseconds(400))
+                            let image = panel.bitmapImageRepForCachingDisplay(in: panel.bounds)!
+                            panel.cacheDisplay(in: panel.bounds, to: image)
+                            if let path = ProcessInfo.processInfo.environment["TRAILBOOK_CAPTURE"] {
+                                let file = URL(fileURLWithPath: path).appendingPathComponent("native-sheet.png")
+                                try! image.representation(using: .png, properties: [:])!.write(to: file)
+                            }
+                            print("retained native draft", panel.bounds.size)
+                            fflush(stdout)
                         } else if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_FIELD"] {
                             let before = model.version
                             print("watching", before)
@@ -525,7 +639,8 @@ struct PageView: View {
                             await model.save()
                             guard model.status == "Saved" else { print(model.status); exit(3) }
                         }
-                        let host = NSHostingView(rootView: PageView(session: model).frame(width: 640))
+                        let width = Double(ProcessInfo.processInfo.environment["TRAILBOOK_WIDTH"] ?? "") ?? 640
+                        let host = NSHostingView(rootView: PageView(session: model).frame(width: width))
                         host.frame.size = host.fittingSize
                         host.layoutSubtreeIfNeeded()
                         precondition(host.bounds.height > 0)
@@ -534,6 +649,25 @@ struct PageView: View {
                         if let path = ProcessInfo.processInfo.environment["TRAILBOOK_CAPTURE"] {
                             let file = URL(fileURLWithPath: path).appendingPathComponent("native-server.png")
                             try! bitmap.representation(using: .png, properties: [:])!.write(to: file)
+                        }
+                        if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_DRAFT"] {
+                            let before = model.version
+                            model.activate(["action":"reload"])
+                            await model.remoteTask?.value
+                            guard model.status.hasPrefix("Cannot load page"), model.version == before else { exit(8) }
+                            for _ in 0..<60 where !model.status.hasPrefix("Updated elsewhere") {
+                                try? await Task.sleep(for: .milliseconds(100))
+                            }
+                            guard model.status.hasPrefix("Updated elsewhere"),
+                                  model.editableValues()[key] as? String == "Native draft" else { exit(9) }
+                            print("recovered poll with draft")
+                            await model.save()
+                            guard model.conflictOpen else { exit(10) }
+                            model.activate(["action":"reload"])
+                            await model.remoteTask?.value
+                            guard before != model.version, !model.conflictOpen,
+                                let received = model.editableValues()[key] as? String, received != "Native draft" else { exit(7) }
+                            print("reloaded",received)
                         }
                         print("server", model.title, model.page, model.version, model.mode, host.bounds.size)
                         print(String(data: try! JSONSerialization.data(withJSONObject: model.pages[model.page]!, options: [.sortedKeys]), encoding: .utf8)!)
@@ -552,9 +686,12 @@ struct PageView: View {
         Window(session.title, id: "application") {
             ScrollView {
                 PageView(session: session)
-            }.id(session.page).frame(minWidth: 480, minHeight: 500)
+            }.id(session.page).frame(minWidth: 320, minHeight: 500)
                 .background(session.color("paper"))
                 .preferredColorScheme(session.night ? .dark : .light)
+                .background {
+                    ConflictSheet(session: session)
+                }
         }.defaultSize(width: 640, height: 830)
     }
 }

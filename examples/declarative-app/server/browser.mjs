@@ -39,10 +39,18 @@ async function exercise(target, service) {
   expect(html).not.toContain("Fern Hollow");
   expect(html).not.toContain("<script");
   writeFileSync(out + "/" + target + "-detail.html", html);
-  await page.screenshot({ path: out + "/" + target + "-detail.png" });
+  async function captureRestingState(mode,name) {
+    const toggle = page.getByRole("link",{name:"Day / Night"});
+    const rgb = discover().app.themes[mode].surface.slice(1).match(/../g).map(v=>parseInt(v,16));
+    console.log(target,mode,"before pointer exit",await toggle.evaluate(el=>[el.matches(":hover"),getComputedStyle(el).backgroundColor]));
+    await page.mouse.move(0,0);
+    await expect(toggle).toHaveCSS("background-color","rgb("+rgb.join(", ")+")");
+    await page.screenshot({path:out+"/"+target+"-"+name+".png"});
+  }
+  await captureRestingState("day","detail");
   await go("Day / Night");
   await expect(page.locator("main")).toHaveAttribute("data-theme","night");
-  await page.screenshot({ path: out + "/" + target + "-night.png" });
+  await captureRestingState("night","night");
   if (target === "vue") {
     await native(detail, "native-detail", "Mirror Tarn", service.version);
     await native(page.url(), "native-night", "Mirror Tarn", service.version);

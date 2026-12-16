@@ -1,3 +1,5 @@
+import { admit, feedbackFor } from "../composition.mjs";
+import { validateFeedback } from "../validate.mjs";
 import { accountPages, checkDefinitions } from "./account.mjs";
 import { contract } from "./policies.mjs";
 import { createHash } from "node:crypto";
@@ -13,8 +15,10 @@ const fail = status => { throw Object.assign(Error("Cannot resolve request"), { 
 export async function release(input = discover(), options = {}) {
   const definition = publish(structuredClone(input));
   checkDefinitions(definition);
+  const feedback = feedbackFor(definition.records.feedback);
+  validateFeedback(feedback);
   const { source, routes, records } = definition;
-  const version = createHash("sha256").update(JSON.stringify(input)).digest("hex");
+  const version = createHash("sha256").update(JSON.stringify([input,feedback])).digest("hex");
   const { title, themes, layout, header, collection } = source;
   const artwork = Object.fromEntries(Object.entries(themes).map(([key, palette]) =>
     [key, panorama(palette, key === "night")]));
@@ -121,7 +125,8 @@ export async function release(input = discover(), options = {}) {
       if (page > 1) add("Previous", page - 1);
       if (result.hasNext) add("Next", page + 1);
     }
-    const data = JSON.stringify({ schema: 1, version: scopedPage?.version ?? version, title, mode, layout, themes, artwork, start: resolved.name, pages: [resolved] });
+    admit(resolved.tree,"resolved."+resolved.name);
+    const data = JSON.stringify({ schema: 1, ...(scopedPage?.writable ? {feedback} : {}), version: scopedPage?.version ?? version, title, mode, layout, themes, artwork, start: resolved.name, pages: [resolved] });
     if (Buffer.byteLength(data) > 2097152) fail(502);
     return validateResolved(data);
   }

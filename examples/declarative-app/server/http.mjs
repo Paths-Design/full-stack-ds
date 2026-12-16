@@ -39,6 +39,8 @@ async function html(app, target, render, draftKey, live) {
   }
   if (sheet) blocks.splice(1, children.length, '<div class="regions trail-sheet">' + blocks.slice(1).join("") + '</div>');
   if (live) blocks.push('<div role="status" aria-live="polite">Up to date</div><a href="/session">Account</a>');
+  if (app.feedback) blocks.push('<script type="application/json" data-feedback="/assets/'+target+'-feedback.js">'+
+    JSON.stringify(app.feedback).replaceAll("<","\\u003c")+"</script>");
   const state = JSON.stringify(islands).replaceAll("<", "\\u003c");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,6 +57,7 @@ export async function serve({ target = "vue", port = 0, input = discover(), iden
   if (!["vue","svelte"].includes(target)) throw Error("Unsupported renderer");
   const { render } = await import(dist(target + "-server.mjs"));
   const assets = new Map([
+    ["/assets/" + target + "-feedback.js", ["text/javascript", readFileSync(dist(target + "-feedback.js"))]],
     ["/assets/" + target + ".js", ["text/javascript", readFileSync(dist(target + "-client.js"))]],
     ["/assets/" + target + ".css", ["text/css", readFileSync(dist(target + "-server.css"))]],
   ]);
@@ -115,6 +118,7 @@ export async function serve({ target = "vue", port = 0, input = discover(), iden
       return send(200, "text/html", await html(app, target, render, draftKey, snapshot.privatePath(path)));
     } catch (error) {
       const status = [400,401,403,404,405,409,413,415,422,502,504].includes(error.status) ? error.status : 500;
+      if (status === 422 && error.field) return send(422,"application/json",JSON.stringify({field:error.field,rule:error.rule}));
       send(status, "text/plain", status === 404 ? "Page unavailable" : "Cannot load page");
     } finally {
       const count = active.get(snapshot) - 1;

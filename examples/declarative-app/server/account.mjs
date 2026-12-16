@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { locationFor, match } from "../routes.mjs";
+import { admit } from "../composition.mjs";
 import { bind, bindList } from "../validate.mjs";
 
 export function failure(status) {
@@ -26,20 +27,29 @@ function validateFields(fields, values) {
   for (const [key, rule] of Object.entries(fields)) {
     const v = values[key];
     if (!Object.hasOwn(values,key)) failure(422);
+    const invalid = () => { throw Object.assign(Error("Invalid field"),{status:422,field:key,rule:rule.type}); };
     if (rule.type === "boolean") {
-      if (typeof v !== "boolean") failure(422);
+      if (typeof v !== "boolean") invalid();
     } else if (rule.type === "text") {
-      if (typeof v !== "string" || !v.trim() || v.length > rule.max) failure(422);
+      if (typeof v !== "string" || !v.trim() || v.length > rule.max) invalid();
     } else if (rule.type === "date") {
       if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)
-        || !Number.isFinite(Date.parse(v)) || new Date(v).toISOString().slice(0,10) !== v) failure(422);
-    } else failure(422);
+        || !Number.isFinite(Date.parse(v)) || new Date(v).toISOString().slice(0,10) !== v) invalid();
+    } else invalid();
   }
 }
 
+function progressNode(progress, completed, total) {
+  const label = progress.label + " · " + completed + " / " + total;
+  return {"fsds.Progress":{props:{label,value:Math.round(100 * completed / total)}}};
+}
+
 // Validate the writable field boundary independently of rendering.
-export function checkDefinitions({ records, source, routes }) {
+export function checkDefinitions({ records, source, routes }, index) {
   const { resources, account } = records;
+  for (const name of Object.keys(records.progress ?? {})) {
+    if (!Object.values(resources).some(def=>def.list===name)) throw Error("Invalid progress list");
+  }
   if (!routes.some(r => r.list && r.page.name === account.home)) throw Error("Missing account home");
   for (const [family, def] of Object.entries(resources)) {
     const primary = source.collection.resource;
@@ -63,6 +73,10 @@ export function checkDefinitions({ records, source, routes }) {
       permissions.read !== "owner" || ![permissions.create,permissions.update].every(p => ["owner","deny"].includes(p)) ||
       (nested ? parent.fields[def.parentLabel]?.type !== "text" : !Object.hasOwn(source.collection.columns,def.parentLabel)))
       throw Error("Invalid resource definition");
+    const progress = records.progress?.[def.list];
+    if (progress && (!Number.isSafeInteger(progress.position) || progress.position < 0 || def.fields[progress.field]?.type !== "boolean" ||
+      typeof progress.label !== "string" || !progress.label.trim())) throw Error("Invalid progress binding");
+    if (progress) admit(progressNode(progress,0,1),"resources.json.progress."+def.list,index);
     const members = routes.filter(r => r.family === family);
     const edit = members.find(r => !r.list && r.page.name === def.edit);
     const list = members.find(r => r.list && r.page.name === def.list);
@@ -139,10 +153,12 @@ export function accountPages({ records, routes, space, resource, version }) {
     const { route } = found;
     const def = records.resources[route.family];
     if (route.list) {
+      const progress = records.progress?.[def.list];
       const key = found.params[def.parentParam];
       const context = key && await ancestry(def,key,user,found.params);
       const rows = [];
       const revisions = [];
+      let completed = 0;
       const labels = new Map();
       if (context) labels.set(key,context);
       for (const row of space.rows.values()) {
@@ -153,12 +169,16 @@ export function accountPages({ records, routes, space, resource, version }) {
         }
         const entry = labels.get(row.parent);
         if (!entry) continue;
+        if (progress && row.values[progress.field]) completed++;
         const values = Object.fromEntries(Object.entries(def.fields).map(([name,rule]) =>
           [name, rule.labels?.[row.values[name]] ?? row.values[name]]));
         rows.push({ ...values, ...entry.params, id:row.id, parentlabel:entry.label });
         revisions.push([row.id,row.revision,entry.stamp]);
       }
       const [view] = bindList([route.page], rows, { ...found.params, account:user.name, parentlabel:context?.label });
+      if (progress && rows.length) {
+        view.tree["fsds.Stack"].props.children.splice(progress.position,0,progressNode(progress,completed,rows.length));
+      }
       return { view, version:digest(version,user.id,route.family,context?.stamp,revisions) };
     }
     const state = await editor(found,user);
