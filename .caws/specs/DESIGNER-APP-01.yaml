@@ -39,3 +39,7 @@ evidence:
     status: pass
     evidence_ref: "Merged node examples/designer-animator/designer/scenario.mjs exited 0. /private/tmp/designer-mvp-evidence/screen-g605oa/designer.png and /private/tmp/designer-mvp-evidence/screen-g605oa/runtime.json record 600x360 frame, distinct button IDs, labels and fills. /private/tmp/designer-mvp-evidence/merged-browser.log recorded focus retention, undo and x=35 to 40 after five delayed nudges."
     recorded_at: "2026-12-16T20:35:12.228Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Merged node examples/designer-animator/designer/{scenario,ide,check}.mjs separately exited 0. /private/tmp/designer-mvp-evidence/screen-g605oa/preview-frame.png and built-frame.png identical. /private/tmp/designer-mvp-evidence/ide-KyUwjp/vscode.png and /private/tmp/designer-mvp-evidence/ide-KyUwjp/runtime.json show the revised heading and original action after offline build. /private/tmp/designer-mvp-evidence/ide-types.log lists Vue, caller and Button."
+    recorded_at: "2026-12-16T20:35:12.817Z"
