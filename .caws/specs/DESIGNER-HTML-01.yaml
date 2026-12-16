@@ -34,3 +34,11 @@ contracts:
   - name: 'Designer'
     type: schema
     path: 'packages/ds-contracts/document-model/document.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/designer-semantics/screen-SZeQc5/runtime.json, project/Design.vue, app.html and matching preview-frame.png / built-frame.png show article, small, h1, paragraph, both FSDS buttons, geometry and action. /private/tmp/designer-semantics/merged-tests.log includes rejected tags, ID retention and reset to untagged output."
+    recorded_at: "2026-12-16T22:18:42.475Z"
+    command: node examples/designer-animator/designer/scenario.mjs /private/tmp/designer-semantics
+    exit_code: 0
+    commit_sha: ef6488cb895e6754677ab35aa9a51ee719e83b5f
