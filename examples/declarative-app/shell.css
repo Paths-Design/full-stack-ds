@@ -42,10 +42,17 @@ h1 { --fsds-core-typography-ramp-6: var(--trail-headline); line-height: 1.18; }
 p { line-height: 1.19; }
 p.text--caption { --fsds-semantic-color-foreground-primary: var(--muted); }
 @media (max-width: 480px) {
-  section { padding: 14px; }
-  .trail-panel, .trail-sheet { padding: 14px; }
+  section { padding: min(14px,var(--trail-inset)); }
+  .trail-panel, .trail-sheet { padding: min(14px,var(--trail-padding)); }
   .stack--horizontal { flex-wrap: wrap; }
 }
 .trail-bar > :first-child { margin-right: auto; }
 [role="status"] { margin-bottom: 10px; font-size: 14px; color: var(--muted); }
 .FSDS-stack--horizontal { flex-wrap: wrap; }
+
+[data-theme] p.text--body.text--md { font-size: var(--trail-body,16px); }
+[data-theme] p.text--caption { font-size: var(--trail-caption,14px); }
+[data-theme] a:not(.button) { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme] *, [role="dialog"] *, .toast { transition: none !important; animation: none !important; }
+}

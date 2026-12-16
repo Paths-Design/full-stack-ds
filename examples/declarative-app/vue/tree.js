@@ -1,5 +1,5 @@
 import { createSSRApp, h, reactive } from "vue";
-import { Stack, Text, Field, Input, Switch, Divider } from "@fsds/vue";
+import { Stack, Text, Field, Input, Switch, Divider, Button, Progress } from "@fsds/vue";
 
 export function application(tree, prefix, existing = new Map()) {
   const values = reactive(existing);
@@ -14,11 +14,12 @@ export function application(tree, prefix, existing = new Map()) {
       case "app.Panorama": return h("img", { class: "panorama", alt: "", src: body.src });
       case "fsds.Text": return h(Text, { ...props, as: props.variant === "headline" ? "h1" : "p" }, () => children);
       case "fsds.Button":
-        if (body.action === "save") return h("button", { type: "button", "data-save": "", class: "button button--medium button--primary" }, children);
+        if (body.action === "save") return h("span", {"data-save":""}, [h(Button,props,()=>children)]);
         return h("a", { class: "button button--medium button--" + props.variant, href: body.href }, children);
       case "fsds.Field": return h(Field, props, { label: () => body.slots.label, control: () => render(body.slots.control, body.initial) });
       case "fsds.Input": return h(Input, { ...props, value: value ?? "", onChange: update });
       case "fsds.Switch": return h(Switch, { name: props.name, checked: value ?? props.defaultChecked, onChange: update });
+      case "fsds.Progress": return h(Progress,props);
       case "fsds.Divider": return h(Divider);
       default: throw Error("Unsupported component " + type);
     }

@@ -92,7 +92,7 @@ function validatePages(app, resolved = false) {
             }
           } else shape(body, "props goto", here);
           shape(props, "variant children", here);
-          choice(props.variant, ["primary", "secondary"], here);
+          choice(props.variant, buttonVariants, here);
           text(props.children, here);
           if (resolved || body.action) break;
           assert(routes.has(body.goto), here + " unknown destination");
@@ -123,6 +123,13 @@ function validatePages(app, resolved = false) {
           shape(props, "name defaultChecked", here);
           assert.equal(typeof props.defaultChecked, "boolean", here);
           break;
+        case "fsds.Progress":
+          assert(resolved,here);
+          shape(body,"props",here);
+          shape(props,"value label",here);
+          assert(Number.isFinite(props.value) && props.value >= 0 && props.value <= 100, here);
+          text(props.label,here);
+          break;
         case "app.Panorama":
         case "fsds.Divider":
           shape(body, "", here);
@@ -142,6 +149,39 @@ function validatePages(app, resolved = false) {
 }
 
 
+
+const buttonVariants = ["primary","secondary","tertiary","ghost","destructive","outline"];
+
+export function validateFeedback(value) {
+  shape(value,"pending dirty updated stale retry failed invalid saved dialog","feedback");
+  for (const key of ["pending","dirty","updated","stale","retry","failed","invalid"]) text(value[key],key);
+  shape(value.saved,"fsds.Toast","saved");
+  const toast = value.saved["fsds.Toast"];
+  shape(toast,"props","Toast");
+  shape(toast.props,"open variant title","Toast");
+  assert(toast.props.open === true && toast.props.variant === "success","Toast");
+  text(toast.props.title,"Toast.title");
+  shape(value.dialog,"fsds.Dialog","conflict");
+  const dialog = value.dialog["fsds.Dialog"];
+  shape(dialog,"props slots","Dialog");
+  shape(dialog.props,"open size dismissible children","Dialog.props");
+  assert(dialog.props.open === true && dialog.props.dismissible === true && dialog.props.size === "md","Dialog.props");
+  shape(dialog.slots,"title footer","Dialog.slots");
+  text(dialog.slots.title,"Dialog.title");
+  shape(dialog.props.children,"fsds.Text","Dialog.body");
+  const body = dialog.props.children["fsds.Text"];
+  shape(body,"props","Dialog.body");
+  shape(body.props,"variant children","Dialog.Text");
+  assert(body.props.variant === "body","Dialog.Text.variant");
+  text(body.props.children,"Dialog.Text.children");
+  shape(dialog.slots.footer,"fsds.Button","Dialog.footer");
+  const button = dialog.slots.footer["fsds.Button"];
+  shape(button,"props action","Dialog.Button");
+  shape(button.props,"variant children","Dialog.Button.props");
+  choice(button.props.variant,buttonVariants,"Dialog.Button.variant");
+  text(button.props.children,"Dialog.Button.children");
+  assert(button.action === "reload","Dialog.Button.action");
+}
 
 const colors = "paper surface ink muted accent contrast line sky sun far mid near pine";
 
@@ -187,7 +227,7 @@ export function bindList(pages, rows, bindings) {
 }
 
 function validateAppearance(layout, themes) {
-  shape(layout, "width inset radius controlRadius padding gap tight inline banner headline", "layout");
+  shape(layout, "width inset radius controlRadius padding gap tight inline banner headline" + (Object.hasOwn(layout,"body") ? " body caption" : ""), "layout");
   for (const size of Object.values(layout)) {
     assert(Number.isSafeInteger(size) && size > 0 && size <= 2048, "invalid dimension");
   }
@@ -215,7 +255,9 @@ export function validateItems(items, collection) {
 
 export function validateResolved(raw) {
   const app = JSON.parse(raw);
-  shape(app, "schema version title start layout themes artwork pages mode", "response");
+  const feedback = Object.hasOwn(app,"feedback");
+  shape(app, "schema version title start layout themes artwork pages mode" + (feedback ? " feedback" : ""), "response");
+  if (feedback) validateFeedback(app.feedback);
   assert(app.schema === 1 && typeof app.version === "string" && /^[a-f0-9]{64}$/.test(app.version), "version");
   choice(app.mode, ["day", "night"], "mode");
   validateAppearance(app.layout, app.themes);

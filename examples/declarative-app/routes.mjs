@@ -1,3 +1,4 @@
+import { admit } from "./composition.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +27,7 @@ export function discover(directory = root) {
 
 export function publish({ app, files, records }) {
   if ("pages" in app || "detail" in app) throw Error("Pages belong in pages/");
+  admit(app.header,"app.json.header");
   const routes = [];
   const pages = [];
   let detail;
@@ -44,6 +46,7 @@ export function publish({ app, files, records }) {
     const path = "/" + segments.join("/");
     const pattern = path.replace(/:[a-z0-9]+/g, ":");
     if (routes.some(r => r.pattern === pattern)) throw Error("Duplicate route " + path);
+    admit(files[file].tree, "pages/"+file+".tree");
     const { operation, ...page } = files[file];
     const family = operation?.split(".")[0];
     const route = { path, pattern, segments, params, operation, page };

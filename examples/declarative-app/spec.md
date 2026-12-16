@@ -48,7 +48,7 @@ Open the printed /session URLs in separate browser profiles. Enter the terminal 
 TRAILBOOK_SESSION='<printed code>' dist/Trailbook.app/Contents/MacOS/Trailbook --server http://127.0.0.1:4173/trips
 ```
 
-[resources.json](resources.json) declares the account label and home, parent relationship, edit destination, owner rule, field types, defaults and text limits. The list repeats a tree with named route parameters. The editor uses Field names and a Button with `action: "save"`. The server derives owner and parent, validates a complete field set, compares the page version and returns the saved location. Private pages poll roughly once a second. Reload or reopen to discard a conflicting draft. Offline builds exclude private routes.
+[resources.json](resources.json) declares the account label and home, parent relationship, edit destination, owner rule, field types, defaults and text limits. The list repeats a tree with named route parameters. The editor uses Field names and a Button with `action: "save"`. The server derives owner and parent, validates a complete field set, compares the page version and returns the saved location. Private pages poll roughly once a second. A stale save opens a confirmation dialog. Close it to keep the draft or choose Load saved version to discard it. Offline builds exclude private routes.
 
 Open a saved trip and choose Packing list. Add an item, change its switch, save and open it in another client. The resource's `parentParam` names the segment containing its immediate parent. The router checks the chain against registered resources. Each list scopes its query to the URL's ancestors. The server fetches the primary record through the authorized API and checks owner, family and parent at every stored level. Reads require `owner`. Set `permissions.create` or `permissions.update` to `deny` to disallow that operation. A field's optional boolean `labels` describe its list presentation.
 
@@ -133,7 +133,11 @@ The [resolver](server/resolve.mjs) binds a page against registered operations. T
 
 A single Button in the dynamic template may assign text fields with `set`. Following it carries the selected ID. The resolver fetches the authorized record again and derives initial values from those assignments. Other assignment locations fail publication. The offline planner stays tab-local. Server accounts use separate forms and operations.
 
-HTML uses links for server actions and includes activation state only for Field regions. The server renders page and sheet children separately. A Field keeps its label and control together. Private editors activate their fields on load. On local planner forms, pointer, focus or key interaction hydrates the region. Enabled tab storage carries drafts between planner pages for the same caller, selected ID and publication. Browsing and list controls work with scripts disabled. [The Dialog probe](server/dialog-probe.mjs) exercises generated framework components separately from the portable node vocabulary.
+[Composition admission](composition.mjs) checks authored component references, props, variants, slots and target availability against the repository contracts. The server build packages the projection in `dist/composition.json`. Each client still needs an adapter for a new interaction channel. The portable validator checks resolved values before native display.
+
+The editor uses the default [Dialog example](../../packages/ds-contracts/components/Dialog/Dialog.usage.jsonl) with copy and the reload action from `resources.json`. The same file declares the success Toast and each list’s optional Progress field, label and insertion position. Progress counts only visible rows. The optional `layout.body` and `layout.caption` dimensions travel together.
+
+HTML uses links for navigation and a generated Button for saving. Private editors carry inert feedback data. Web clients import the feedback module on demand. The server renders page and sheet children separately. A Field keeps its label and control together. Private editors activate their fields on load. On local planner forms, pointer, focus or key interaction hydrates the region. Enabled tab storage carries drafts between planner pages for the same caller, selected ID and publication. Browsing and list controls work with scripts disabled. [The Dialog probe](server/dialog-probe.mjs) exercises generated framework components separately from the portable node vocabulary.
 
 Native requests use `Accept: application/json` and `X-Trail-Schema: 1`. The response contains one resolved page, links, appearance and publication digest. [Validation](validate.mjs) checks the schema, markup vocabulary, local links and regenerated artwork before native installation. Use a trusted loopback server. The digest identifies the published definition and fixture, not external API response freshness.
 
@@ -143,6 +147,8 @@ node --test validation.mjs server/*.test.mjs
 node server/dialog-probe.mjs
 node server/browser.mjs
 node server/sync-browser.mjs
+node server/journey.mjs
+node server/substitution.mjs
 node parity.mjs --server
 ```
 

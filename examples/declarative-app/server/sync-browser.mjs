@@ -91,7 +91,10 @@ try {
   await expect.poll(draft.output,{timeout:12000}).toContain("draft ready");
   await meeting(two).fill("Other entrance");
   await save(two);
-  expect((await draft.done)[0]).toBe(0);
+  const [result] = await draft.done;
+  console.log(draft.output().slice(0,300));
+  expect(result).toBe(0);
+  expect(draft.output()).toContain("reloaded Other entrance");
   expect(draft.output()).toContain("retained native draft");
   await expect(meeting(one)).toHaveValue("Other entrance");
   expect([...space.rows.values()][0].values.meeting).toBe("Other entrance");
