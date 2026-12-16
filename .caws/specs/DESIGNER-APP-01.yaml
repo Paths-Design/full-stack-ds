@@ -2,7 +2,6 @@ id: DESIGNER-APP-01
 title: 'Deliver a local visual Designer editor backed by shared document contracts'
 mode: feature
 lifecycle_state: active
-worktree: designer-mvp
 created_at: '2026-12-16T19:58:33.727Z'
 updated_at: '2026-12-16T19:59:03.827Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
