@@ -36,3 +36,8 @@ contracts:
   - name: 'DocumentModel'
     type: schema
     path: 'packages/ds-contracts/document-model/page-record.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "e3df28cb2 node --test examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs exit 0. 49 tests including per-revision ownership, exact compensation, slot refusal, recovery after interruption and external conflicts. /private/tmp/designer-doc-evidence/merged-tests.log"
+    recorded_at: "2026-12-16T19:42:29.037Z"
