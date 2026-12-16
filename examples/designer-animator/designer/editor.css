@@ -39,7 +39,7 @@ body {
 .studio :where(.bar, .intro, .panel, .toast, .bar *, .intro *, .panel *) {
   box-sizing: border-box;
 }
-.studio :where(input, select, button:not(.button)) {
+.studio :where(input, select, :is(.bar, .panel, .intro) button) {
   color: inherit;
   border: 0;
   background: none;
@@ -47,7 +47,7 @@ body {
   margin: 0;
   min-width: 0;
 }
-.studio button:not(.button) {
+.studio :where(.bar, .panel, .intro) button {
   border-radius: 7px;
   padding: 7px 9px;
   cursor: pointer;
@@ -88,13 +88,13 @@ body {
 .studio input[type='number']::-webkit-inner-spin-button {
   appearance: none;
 }
-.studio button:not(.button):enabled:hover,
+.studio :where(.bar, .panel, .intro) button:enabled:hover,
 .studio .chosen,
 .studio .row:hover {
   background: var(--hover);
   color: var(--ink);
 }
-.studio :disabled:not(.button),
+.studio :is(.bar, .panel, .intro) :disabled,
 .dim {
   opacity: 0.46;
   cursor: default !important;
@@ -405,7 +405,7 @@ aside.panel,
   background: white;
 }
 /* Give the zoomable frame a local raster origin independent of canvas pan. */
-.viewport section[data-node] {
+.viewport > [data-node] {
   transform: translateZ(0);
 }
 .surface:not(.preview) .button {
@@ -644,4 +644,141 @@ dialog.review {
   .properties .line .field input {
     min-width: 24px;
   }
+}
+
+/* Only selected, clipped children have a hit target outside the frame.
+   Frame selections must allow hits to reach the layers underneath. */
+.selection[data-recover] {
+  pointer-events: auto;
+  cursor: move;
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+}
+.selection[data-recover]::before {
+  content: '';
+  position: absolute;
+  inset: calc(-3px * var(--inverse));
+}
+.selection[data-recover] small {
+  cursor: move;
+}
+.studio .button__loadingText {
+  min-width: 0;
+}
+.studio :where(.bar, .panel, .intro) .button__loadingText {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  justify-content: inherit;
+  width: 100%;
+}
+.studio .button.layer .button__loadingText {
+  overflow: hidden;
+}
+.studio .input {
+  box-shadow: none;
+  min-height: 0;
+  height: 20px;
+  line-height: 20px;
+  border-radius: 3px;
+}
+.studio .bar .input {
+  height: 30px;
+}
+.studio .separator {
+  border: 0;
+  flex: none;
+}
+.studio .element-field code {
+  font-size: 11px;
+  color: var(--muted);
+}
+.studio button.restore {
+  color: var(--blue);
+  border: 1px solid var(--line);
+}
+.studio .paint-field {
+  position: relative;
+}
+.studio .paint-field .swatch {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  z-index: 1;
+  pointer-events: none;
+}
+.studio .paint-field .select__trigger {
+  padding-left: 34px;
+}
+.studio .select {
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  width: 100%;
+  --fsds-select-design-trigger-foreground-color: var(--ink);
+  --fsds-select-design-trigger-background-fill: var(--field);
+  --fsds-select-design-trigger-border-color: var(--line);
+}
+.studio .select .select__trigger {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.studio .select__trigger::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  margin-right: 3px;
+}
+.studio .select .select__content {
+  position: static;
+  display: block;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  max-height: 178px;
+  overflow-y: auto;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.studio .select .select__options {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.studio .select button.select__option {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 5px 8px;
+  height: 28px;
+  color: var(--ink);
+  font-size: 12px;
+}
+.studio .select button[aria-selected='true'] {
+  background: var(--hover);
+}
+.studio .select button[aria-selected='true']::after {
+  content: '✓';
+  margin-left: auto;
+  color: var(--blue);
+}
+.studio .select button:focus-visible {
+  outline-offset: -2px;
+}
+.studio .checkbox:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.studio .checkbox .checkbox__input {
+  width: 1px;
+}
+
+.studio .separator {
+  align-self: center;
+}
+.properties .block {
+  padding-block: 12px;
 }

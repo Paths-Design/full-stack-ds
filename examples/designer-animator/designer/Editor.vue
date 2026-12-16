@@ -1,6 +1,12 @@
 <script setup>
 import { computed, ref, shallowRef, nextTick, onMounted } from 'vue';
 import Button from '@fsds/Button.vue';
+import Select from '@fsds/controls/Select/Select.vue';
+import Input from '@fsds/controls/Input/Input.vue';
+import Checkbox from '@fsds/controls/Checkbox/Checkbox.vue';
+import Divider from '@fsds/controls/Divider/Divider.vue';
+import DraftInput from './DraftInput.vue';
+import { elements, elementFor } from './elements.mjs';
 import I from './Icon.vue';
 import { style } from './emit.mjs';
 import { invoke } from './transport.mjs';
@@ -33,6 +39,10 @@ function syncField(el, { value }) {
   if (document.activeElement === el) return;
   el.defaultValue = el.value = value ?? '';
 }
+// Button accepts a title prop but does not forward it to its native root.
+const vHint = (el, { value }) => {
+  el.title = value;
+};
 const vFieldValue = { mounted: syncField, updated: syncField };
 const title = ref(),
   content = ref();
@@ -49,6 +59,52 @@ const layers = computed(() =>
 const frame = computed(() => layers.value[0]),
   active = computed(() => layers.value.find((l) => l.id === selected.value));
 const frozen = computed(() => active.value?.locked || frame.value?.locked);
+const tagNames = {
+  h1: 'Heading 1',
+  h2: 'Heading 2',
+  h3: 'Heading 3',
+  h4: 'Heading 4',
+  h5: 'Heading 5',
+  h6: 'Heading 6',
+  p: 'Paragraph',
+  span: 'Text',
+  small: 'Small print',
+  strong: 'Strong',
+  em: 'Emphasis',
+  blockquote: 'Quote',
+  section: 'Section',
+  article: 'Article',
+  aside: 'Aside',
+  nav: 'Navigation',
+  header: 'Header',
+  footer: 'Footer',
+  div: 'Container',
+};
+const htmlOptions = computed(() =>
+  elements[active.value.type].map((value) => ({ value, label: tagNames[value] + ' · <' + value + '>' })),
+);
+const paletteOptions = computed(() => [
+  { value: 'literal', label: 'Custom color' },
+  ...Object.keys(doc.value.colors).map((value) => ({ value, label: 'Palette / ' + value })),
+]);
+const clipped = computed(() => {
+  const l = active.value,
+    f = frame.value;
+  return (
+    l &&
+    f &&
+    l !== f &&
+    l.visible &&
+    f.visible &&
+    (l.x < 0 || l.y < 0 || l.x + measure.value[0] > f.width || l.y + measure.value[1] > f.height)
+  );
+});
+function bringInside() {
+  const f = frame.value,
+    l = active.value;
+  const fitAxis = (position, size, extent) => Math.max(0, Math.min(position, extent - size));
+  patch({ x: fitAxis(l.x, measure.value[0], f.width), y: fitAxis(l.y, measure.value[1], f.height) });
+}
 const rows = computed(() =>
   layers.value.filter(
     (l, i) =>
@@ -177,7 +233,9 @@ function start(e) {
     return;
   }
   const resize = e.target.closest('.handle');
-  const id = resize ? frame.value.id : e.target.closest('[data-node]')?.dataset.node;
+  const id = resize
+    ? frame.value.id
+    : (e.target.closest('[data-recover]')?.dataset.recover ?? e.target.closest('[data-node]')?.dataset.node);
   if (mode === 'select') {
     select(id);
     if (!id || frozen.value) return;
@@ -252,7 +310,7 @@ function togglePreview() {
   nextTick(fit);
 }
 function key(e) {
-  if (overlay.value?.open) return;
+  if (overlay.value?.open || e.isComposing) return;
   const k = e.key.toLowerCase(),
     mod = e.metaKey || e.ctrlKey;
   if (mod && k === 's') {
@@ -263,6 +321,8 @@ function key(e) {
     }
     return;
   }
+  // Leave navigation and Escape to the FSDS listbox.
+  if (e.target.closest('[data-fsds-component="select"]') && !mod) return;
   if (e.target.matches('input,select,textarea')) {
     if (k === 'enter' || k === 'escape') {
       if (k === 'escape') e.target.value = e.target.defaultValue;
@@ -332,12 +392,12 @@ onMounted(async () => {
   <div class="studio" :class="{ light }">
     <header class="bar">
       <strong class="brand">DS</strong>
-      <input
+      <DraftInput
         ref="title"
         aria-label="Document name"
         :readonly="preview"
-        v-field-value="doc.title"
-        @change="
+        :value="doc.title"
+        @commit="
           (e) => {
             send({ kind: 'title', value: e.target.value });
             e.target.value = doc.title;
@@ -345,22 +405,50 @@ onMounted(async () => {
         "
       />
       <template v-if="!preview">
-        <span class="separator"></span>
-        <button title="Undo" :disabled="!doc.undo" @click="send({ kind: 'undo' })"><I name="undo" /></button>
-        <button title="Redo" :disabled="!doc.redo" @click="send({ kind: 'redo' })"><I name="redo" /></button>
+        <Divider class="separator" orientation="vertical" decorative />
+        <Button
+          variant="ghost"
+          size="small"
+          v-hint="'Undo'"
+          aria-label="Undo"
+          :disabled="!doc.undo"
+          @click="send({ kind: 'undo' })"
+          ><I name="undo"
+        /></Button>
+        <Button
+          variant="ghost"
+          size="small"
+          v-hint="'Redo'"
+          aria-label="Redo"
+          :disabled="!doc.redo"
+          @click="send({ kind: 'redo' })"
+          ><I name="redo"
+        /></Button>
         <span class="status" :title="doc.folder"
           ><i v-if="doc.dirty"></i>{{ doc.dirty ? 'Unsaved' : message || 'Saved locally' }}</span
         >
         <div class="grow"></div>
-        <button title="Switch theme" @click="light = !light"><I name="sun" /></button>
-        <button title="Review code and save" @click="send({ kind: 'review' })">
+        <Button
+          variant="ghost"
+          size="small"
+          v-hint="'Switch theme'"
+          aria-label="Switch theme"
+          @click="light = !light"
+          ><I name="sun"
+        /></Button>
+        <Button
+          variant="ghost"
+          size="small"
+          v-hint="'Review code and save'"
+          @click="send({ kind: 'review' })"
+        >
           <I name="code" />Code &amp; save
-        </button>
+        </Button>
       </template>
       <div v-else class="grow"></div>
-      <button class="primary" title="Preview" @click="togglePreview">
+      <Button variant="ghost" size="small" class="primary" v-hint="'Preview'" @click="togglePreview">
         <I :name="preview ? 'close' : 'play'" />{{ preview ? 'Back to editing' : 'Preview' }}
-      </button>
+      </Button>
     </header>
     <main
       class="surface"
@@ -385,9 +473,15 @@ onMounted(async () => {
           }"
         ></div>
         <template v-if="frame">
-          <section :data-node="frame.id" :style="style(frame)">
+          <component :is="elementFor(frame.type, frame.element)" :data-node="frame.id" :style="style(frame)">
             <template v-for="l in layers.slice(1)" :key="l.id">
-              <span v-if="l.type === 'text'" :data-node="l.id" :style="style(l)">{{ l.content }}</span>
+              <component
+                v-if="l.type === 'text'"
+                :is="elementFor(l.type, l.element)"
+                :data-node="l.id"
+                :style="style(l)"
+                >{{ l.content }}</component
+              >
               <div v-else :data-node="l.id" :style="style(l)">
                 <Button
                   :tabindex="preview ? undefined : -1"
@@ -397,7 +491,7 @@ onMounted(async () => {
                 >
               </div>
             </template>
-          </section>
+          </component>
           <template v-if="!preview && frame.visible">
             <small
               class="caption"
@@ -411,6 +505,7 @@ onMounted(async () => {
             <div
               v-if="active?.visible"
               class="selection"
+              :data-recover="clipped && !frozen && tool === 'select' && !space ? active.id : undefined"
               :style="{
                 left: active.x + (active === frame ? 0 : frame.x) + 'px',
                 top: active.y + (active === frame ? 0 : frame.y) + 'px',
@@ -431,7 +526,9 @@ onMounted(async () => {
         <div class="art"><i></i><i></i><I name="frame" /></div>
         <h1>Start with a frame</h1>
         <p>Choose a starting size or press F to draw.</p>
-        <button class="primary" @click="insert('frame')"><I name="plus" />Add frame · 560 × 360</button>
+        <Button variant="ghost" size="small" class="primary" @click="insert('frame')"
+          ><I name="plus" />Add frame · 560 × 360</Button
+        >
       </div>
       <aside class="panel layers">
         <div class="block">
@@ -442,18 +539,22 @@ onMounted(async () => {
         </div>
         <div class="block compact">
           <div class="tabs">
-            <button
+            <Button
+              variant="ghost"
+              size="small"
               v-for="t in ['Layers', 'Library']"
               :key="t"
               :class="{ chosen: t === tab }"
+              :aria-pressed="t === tab"
               @click="tab = t"
             >
               <I :name="t.toLowerCase()" />{{ t }}
-            </button>
+            </Button>
           </div>
           <label v-if="tab === 'Layers'" class="field"
-            ><I name="search" /><input
-              v-model="search"
+            ><I name="search" /><Input
+              :value="search"
+              @change="search = $event"
               placeholder="Search layers"
               aria-label="Search layers"
           /></label>
@@ -467,12 +568,25 @@ onMounted(async () => {
             class="row"
             :class="{ chosen: selected === l.id, dim: !l.visible }"
           >
-            <button v-if="l === frame" title="Toggle children" @click="collapsed = !collapsed">
+            <Button
+              variant="ghost"
+              size="small"
+              v-if="l === frame"
+              v-hint="'Toggle children'"
+              aria-label="Toggle children"
+              @click="collapsed = !collapsed"
+            >
               <I :name="collapsed ? 'right' : 'down'" />
-            </button>
-            <button class="layer" :class="{ child: l !== frame }" @click="select(l.id)">
+            </Button>
+            <Button
+              variant="ghost"
+              size="small"
+              class="layer"
+              :class="{ child: l !== frame }"
+              @click="select(l.id)"
+            >
               <I :name="l.type" /><span>{{ l.label }}</span>
-            </button>
+            </Button>
             <I v-if="!l.visible" name="hidden" /><I
               v-if="l.locked || (frame.locked && l !== frame)"
               name="lock"
@@ -480,16 +594,18 @@ onMounted(async () => {
           </div>
         </div>
         <div v-else class="list library">
-          <button
+          <Button
+            variant="ghost"
+            size="small"
             v-for="kind in ['frame', 'text', 'button']"
             :key="kind"
             :disabled="!canInsert(kind)"
             @click="insert(kind)"
           >
             <I :name="kind" />{{ kind === 'button' ? 'FSDS Button' : kind }}
-            <div class="grow"></div>
+            <span class="grow"></span>
             <I name="plus" />
-          </button>
+          </Button>
         </div>
       </aside>
       <aside class="panel properties">
@@ -500,11 +616,11 @@ onMounted(async () => {
         <template v-if="active">
           <div class="block">
             <label class="field"
-              >Name<input
+              >Name<DraftInput
                 aria-label="Layer name"
                 :disabled="frozen"
-                v-field-value="active.label"
-                @change="field('label', $event)"
+                :value="active.label"
+                @commit="field('label', $event)"
             /></label>
             <div class="line">
               <label class="field grow"
@@ -516,25 +632,58 @@ onMounted(async () => {
                   @change="field('opacity', $event)"
                 />%</label
               >
-              <button
+              <Button
+                variant="ghost"
+                size="small"
                 class="chip"
-                title="Visibility"
+                v-hint="'Visibility'"
+                aria-label="Visibility"
+                :aria-pressed="active.visible"
                 :disabled="frozen"
                 @click="patch({ visible: !active.visible })"
               >
                 <I :name="active.visible ? 'eye' : 'hidden'" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="small"
                 class="chip"
-                title="Lock layer"
+                v-hint="'Lock layer'"
+                aria-label="Lock layer"
+                :aria-pressed="active.locked"
                 :disabled="active !== frame && frame.locked"
                 @click="send({ kind: 'lock', id: selected })"
               >
                 <I :name="active.locked ? 'lock' : 'open'" />
-              </button>
+              </Button>
             </div>
           </div>
           <fieldset :disabled="frozen">
+            <div class="block element-field">
+              <h3>HTML element</h3>
+              <p v-if="!active.element">Restart the Designer host to edit HTML.</p>
+              <code v-else-if="active.type === 'button'">&lt;button&gt; · FSDS Button</code>
+              <Select
+                v-else
+                :key="active.id"
+                trigger-label="HTML element"
+                size="sm"
+                :options="htmlOptions"
+                :value="active.element"
+                :disabled="frozen"
+                :default-open="false"
+                @change="patch({ element: $event })"
+              />
+              <Button
+                variant="ghost"
+                size="small"
+                v-if="clipped"
+                class="chip restore"
+                :disabled="frozen"
+                @click="bringInside"
+                ><I name="fit" />Bring into frame</Button
+              >
+            </div>
             <div v-if="active === frame" class="diagram">
               <div>
                 <i>{{ active.radius }}</i
@@ -548,11 +697,11 @@ onMounted(async () => {
             <div v-else class="block">
               <h3>{{ active.type === 'text' ? 'Typography' : 'Instance' }}</h3>
               <label class="field"
-                ><I :name="active.type" /><input
+                ><I :name="active.type" /><DraftInput
                   ref="content"
                   aria-label="Content"
-                  v-field-value="active.content"
-                  @change="field('content', $event)"
+                  :value="active.content"
+                  @commit="field('content', $event)"
               /></label>
               <label v-if="active.type === 'text'" class="field"
                 >Size<input
@@ -562,14 +711,14 @@ onMounted(async () => {
                   @change="field('size', $event)"
                 />px</label
               >
-              <label v-else class="line"
-                ><input
-                  type="checkbox"
+              <div v-else class="line">
+                <Checkbox
+                  aria-label="Disabled"
+                  :disabled="frozen"
                   :checked="active.disabled"
-                  @change="patch({ disabled: $event.target.checked })"
-                />
-                Disabled</label
-              >
+                  @change="patch({ disabled: $event })"
+                />Disabled
+              </div>
             </div>
             <div class="block">
               <h3>Layout</h3>
@@ -591,56 +740,67 @@ onMounted(async () => {
                 />px</label
               >
               <div class="tabs" v-else>
-                <button
+                <Button
+                  variant="ghost"
+                  size="small"
                   v-for="mode in ['left', 'center', 'end']"
-                  :title="'Align ' + mode"
+                  v-hint="'Align ' + mode"
+                  :aria-label="'Align ' + mode"
                   :key="mode"
                   @click="align(mode)"
                 >
                   <I :name="mode" />
-                </button>
+                </Button>
               </div>
             </div>
             <div class="block">
               <h3>{{ active.type === 'text' ? 'Text color' : 'Fill' }}</h3>
-              <label class="field">
+              <div class="paint-field">
                 <i class="swatch" :style="{ background: active.color }"></i>
-                <select
-                  aria-label="Fill binding"
+                <Select
+                  :key="active.id"
+                  trigger-label="Fill binding"
+                  size="sm"
+                  :default-open="false"
+                  :options="paletteOptions"
+                  :disabled="frozen"
                   :value="active.fill.startsWith('#') ? 'literal' : active.fill"
-                  @change="
-                    patch({ fill: $event.target.value === 'literal' ? active.color : $event.target.value })
-                  "
-                >
-                  <option value="literal">Custom color</option>
-                  <option v-for="(_, k) in doc.colors" :key="k" :value="k">Palette / {{ k }}</option>
-                </select>
-              </label>
+                  @change="patch({ fill: $event === 'literal' ? active.color : $event })"
+                />
+              </div>
               <label v-if="active.fill.startsWith('#')" class="field"
                 ><input
                   type="color"
                   aria-label="Pick color"
                   :value="active.color"
-                  @change="patch({ fill: $event.target.value })" /><input
+                  @change="patch({ fill: $event.target.value })" /><DraftInput
                   aria-label="Custom color"
-                  v-field-value="active.color"
-                  @change="field('fill', $event)"
+                  :value="active.color"
+                  @commit="field('fill', $event)"
               /></label>
-              <button v-else class="jump" @click="tab = 'Library'">
+              <Button variant="ghost" size="small" v-else class="jump" @click="tab = 'Library'">
                 <I name="palette" />Edit shared color
-              </button>
+              </Button>
             </div>
             <div class="block line">
-              <button v-if="active !== frame" class="chip" @click="send({ kind: 'duplicate', id: selected })">
+              <Button
+                variant="ghost"
+                size="small"
+                v-if="active !== frame"
+                class="chip"
+                @click="send({ kind: 'duplicate', id: selected })"
+              >
                 <I name="duplicate" />Duplicate
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="small"
                 class="chip"
                 :disabled="active === frame && layers.length > 1"
                 @click="send({ kind: 'remove', id: selected })"
               >
                 <I name="trash" />Delete
-              </button>
+              </Button>
             </div>
           </fieldset>
         </template>
@@ -654,10 +814,10 @@ onMounted(async () => {
             :value="v"
             :aria-label="'Pick ' + k"
             @change="send({ kind: 'token', key: k, value: $event.target.value })" />{{ k
-          }}<input
+          }}<DraftInput
             :aria-label="'Token ' + k"
-            v-field-value="v"
-            @change="
+            :value="v"
+            @commit="
               (e) => {
                 send({ kind: 'token', key: k, value: e.target.value });
                 e.target.value = v;
@@ -665,25 +825,41 @@ onMounted(async () => {
             "
         /></label>
       </div>
-      <div class="tools panel">
-        <button
+      <div class="tools panel" role="group" aria-label="Creation tools">
+        <Button
+          variant="ghost"
+          size="small"
           v-for="(label, k) in tools"
           :key="k"
           :aria-label="label"
-          :title="label"
+          v-hint="label"
           :disabled="!canInsert(k)"
           :class="{ chosen: tool === k }"
+          :aria-pressed="tool === k"
           @click="tool = k"
         >
           <I :name="k" />
-        </button>
+        </Button>
       </div>
       <div class="coords panel"><I name="select" />{{ cursor.join(', ') }}</div>
       <div class="zoom panel">
-        <button title="Zoom out" @click="zoom(0.8)"><I name="minus" /></button>
-        <button title="Actual size" @click="zoom(1 / scale)">{{ Math.round(scale * 100) }}%</button>
-        <button title="Zoom in" @click="zoom(1.25)"><I name="plus" /></button>
-        <span class="separator"></span><button title="Fit screen (1)" @click="fit"><I name="fit" /></button>
+        <Button variant="ghost" size="small" v-hint="'Zoom out'" aria-label="Zoom out" @click="zoom(0.8)"
+          ><I name="minus"
+        /></Button>
+        <Button variant="ghost" size="small" v-hint="'Actual size'" @click="zoom(1 / scale)"
+          >{{ Math.round(scale * 100) }}%</Button
+        >
+        <Button variant="ghost" size="small" v-hint="'Zoom in'" aria-label="Zoom in" @click="zoom(1.25)"
+          ><I name="plus"
+        /></Button>
+        <Divider class="separator" orientation="vertical" decorative /><Button
+          variant="ghost"
+          size="small"
+          v-hint="'Fit screen (1)'"
+          aria-label="Fit screen (1)"
+          @click="fit"
+          ><I name="fit"
+        /></Button>
       </div>
     </template>
     <div
@@ -706,20 +882,24 @@ onMounted(async () => {
         <div class="block">
           <div class="line">
             <h2 class="grow">Review project changes</h2>
-            <button title="Close" @click="overlay.close()"><I name="close" /></button>
+            <Button variant="ghost" size="small" v-hint="'Close'" aria-label="Close" @click="overlay.close()"
+              ><I name="close"
+            /></Button>
           </div>
           <small>{{ doc.folder }}</small>
         </div>
         <div class="block">
           <div class="tabs">
-            <button
+            <Button
+              variant="ghost"
+              size="small"
               v-for="name in ['Before', 'After', 'Source']"
               :key="name"
               :class="{ chosen: codeTab === name }"
               @click="codeTab = name"
             >
               {{ name === 'Source' ? 'design.json' : 'Design.vue · ' + name }}
-            </button>
+            </Button>
           </div>
           <pre>{{
             codeTab === 'Source' ? review.json : codeTab === 'After' ? review.after : review.before
@@ -729,10 +909,16 @@ onMounted(async () => {
           <span class="grow">{{
             doc.dirty ? 'Replace design.json and Design.vue' : 'No unsaved changes'
           }}</span
-          ><button @click="overlay.close()">Cancel</button
-          ><button class="primary" :disabled="!doc.dirty" @click="send({ kind: 'apply', review: review.id })">
+          ><Button variant="ghost" size="small" @click="overlay.close()">Cancel</Button
+          ><Button
+            variant="ghost"
+            size="small"
+            class="primary"
+            :disabled="!doc.dirty"
+            @click="send({ kind: 'apply', review: review.id })"
+          >
             Apply &amp; save
-          </button>
+          </Button>
         </div>
       </div>
     </dialog>
