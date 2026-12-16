@@ -1,0 +1,26 @@
+{
+  "name": "fsds-designer",
+  "publisher": "fsds",
+  "displayName": "FSDS Designer",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "main": "./extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "fsds.openDesigner",
+        "title": "FSDS: Open Designer"
+      }
+    ]
+  }
+}

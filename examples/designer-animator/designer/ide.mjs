@@ -1,0 +1,176 @@
+// Run only against a new, disposable workspace with an isolated VS Code profile.
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
+import { compileFixture } from './fixture.mjs';
+import { initialize } from './host.mjs';
+const out = mkdtempSync(join(process.argv[2] || tmpdir(), 'ide-'));
+console.log(out);
+const folder = join(out, 'screen'),
+  profile = join(out, 'profile');
+mkdirSync(folder);
+mkdirSync(join(profile, 'User'), { recursive: true });
+writeFileSync(
+  join(profile, 'User', 'settings.json'),
+  JSON.stringify({
+    'workbench.startupEditor': 'none',
+    'telemetry.telemetryLevel': 'off',
+    'update.mode': 'none',
+    'chat.disableAIFeatures': true,
+    'workbench.tips.enabled': false,
+    'window.restoreWindows': 'none',
+    'extensions.autoUpdate': false,
+  }),
+);
+const sample = process.argv[3];
+if (sample) {
+  for (const f of ['design.json', 'Design.vue']) copyFileSync(join(sample, f), join(folder, f));
+} else initialize(folder);
+for (const f of ['main.mjs', 'index.html'])
+  copyFileSync(new URL('project/' + f, import.meta.url), join(folder, f));
+const cli = process.env.DESIGNER_CODE || '/Applications/Visual Studio Code.app/Contents/MacOS/Code';
+const proc = spawn(
+  cli,
+  [
+    '--user-data-dir=' + profile,
+    '--extensions-dir=' + join(out, 'extensions'),
+    '--disable-updates',
+    '--skip-welcome',
+    '--skip-release-notes',
+    '--new-window',
+    '--remote-debugging-port=0',
+    '--extensionDevelopmentPath=' + join(import.meta.dirname, 'extension'),
+    '--extensionTestsPath=' + join(import.meta.dirname, 'extension', 'smoke.cjs'),
+    folder,
+  ],
+  { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DESIGNER_SMOKE_DIR: folder } },
+);
+let endpoint;
+proc.stdout.on('data', (d) => process.stdout.write(d));
+proc.stderr.on('data', (d) => {
+  process.stderr.write(d);
+  endpoint ??= String(d).match(
+    /DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[\w-]+)/,
+  )?.[1];
+});
+let browser, window;
+try {
+  const portFile = join(profile, 'DevToolsActivePort');
+  for (let i = 0; i < 100 && !endpoint && proc.exitCode === null; i++) {
+    if (existsSync(portFile)) {
+      const [port, path] = readFileSync(portFile, 'utf8').split('\n');
+      if (port && path) endpoint = 'ws://127.0.0.1:' + port + path;
+    }
+    await delay(150);
+  }
+  assert(endpoint, 'No debugging endpoint on the disposable Code window');
+  browser = await chromium.connectOverCDP(endpoint);
+  let designer;
+  for (let i = 0; i < 160 && !designer && proc.exitCode === null; i++) {
+    window = browser
+      .contexts()[0]
+      ?.pages()
+      .find((p) => p.url().includes('workbench'));
+    if (window) {
+      const manage = window.getByText('Manage', { exact: true }).first();
+      if (
+        (await manage.isVisible()) &&
+        (await window.getByText(/Restricted Mode is intended/).isVisible()) &&
+        !(await window.getByText('Trust', { exact: true }).first().isVisible())
+      ) {
+        await manage.click({ timeout: 1500 });
+        await delay(400);
+      }
+      const trust = window.getByRole('button', { name: /^(Yes, I trust the authors|Trust)$/i }).first();
+      if ((await trust.isVisible()) && existsSync(join(out, 'workspace-ok'))) {
+        const text = await window.locator('body').innerText();
+        assert(existsSync(join(out, 'workspace-ok')), 'Unexpected trust prompt');
+        console.log('Trust UI', text.slice(0, 700));
+        await trust.click({ timeout: 2000 });
+      }
+      for (const f of window.frames()) {
+        if (
+          f.url().startsWith('vscode-webview:') &&
+          (await f.locator(sample ? '.selection' : '.intro button').count())
+        ) {
+          designer = f;
+          break;
+        }
+      }
+    }
+    await delay(150);
+  }
+  assert(designer, 'Missing Designer webview');
+  if (sample) {
+    await designer.locator('.layer').filter({ hasText: 'Heading' }).click({ timeout: 4000 });
+    const input = designer.getByLabel('Content', { exact: true });
+    await input.fill('Along the Pacific', { timeout: 4000 });
+    await input.press('Enter');
+    await designer.getByText('Along the Pacific', { exact: true }).waitFor({ timeout: 4000 });
+    await designer.locator('.layer').filter({ hasText: 'Trail card' }).click();
+  } else await designer.locator('.intro button').click({ timeout: 4000 });
+  const title = designer.getByLabel('Layer name', { exact: true });
+  await title.fill('From VS Code', { timeout: 4000 });
+  await title.press('Enter');
+  await designer.locator('.layer').getByText('From VS Code').waitFor({ timeout: 4000 });
+  await designer.getByTitle('Review code and save').click();
+  await designer.getByText('Apply & save').click();
+  await designer.getByText('Saved to project').waitFor({ timeout: 4000 });
+  await window.screenshot({ path: join(out, 'vscode.png') });
+  const doc = JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8')).document;
+  assert.equal(doc.nodes[0].label, 'From VS Code');
+  assert(readFileSync(join(folder, 'Design.vue'), 'utf8').includes(doc.nodes[0].id));
+  if (sample) {
+    assert.equal(doc.nodes[2].content, 'Along the Pacific');
+    assert(readFileSync(join(folder, 'Design.vue'), 'utf8').includes('Along the Pacific'));
+  }
+  console.log('Code wrote', doc.nodes[0].label, 'revision', doc.revision);
+  for (const file of ['main.mjs', 'index.html'])
+    assert.deepEqual(
+      readFileSync(join(folder, file)),
+      readFileSync(new URL('project/' + file, import.meta.url)),
+    );
+} catch (error) {
+  if (window && !window.isClosed()) {
+    console.error((await window.locator('body').innerText()).slice(0, 1100));
+    console.error(window.frames().map((f) => f.url().slice(0, 75)));
+    await window.screenshot({ path: join(out, 'failure.png') });
+  }
+  throw error;
+} finally {
+  await browser?.close();
+  writeFileSync(join(out, 'end'), 'stop');
+  for (let i = 0; i < 40 && proc.exitCode === null; i++) await delay(125);
+  if (proc.exitCode === null) proc.kill();
+}
+
+const url = await compileFixture(folder, join(out, 'app.html'));
+const consumer = await chromium.launch();
+try {
+  const page = await consumer.newPage({ offline: true, viewport: { width: 720, height: 440 } });
+  await page.goto(url);
+  const doc = JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8')).document;
+  await page.locator('section[data-node]').waitFor({ timeout: 4000 });
+  if (sample) {
+    const input = JSON.parse(readFileSync(join(sample, 'design.json'), 'utf8')).document;
+    assert.deepEqual(
+      doc.nodes.map((l) => l.id),
+      input.nodes.map((l) => l.id),
+    );
+    assert.equal(input.nodes[2].content, 'Along the coast');
+    assert.equal(await page.locator('span[data-node]').nth(1).innerText(), 'Along the Pacific');
+    const action = page.getByRole('button', { name: 'Explore trails' });
+    await action.press('Enter');
+    assert.equal(await page.locator('output').innerText(), 'Activated ' + input.nodes[4].id);
+  }
+  const state = { url, revision: doc.revision, consumer: await page.locator('main').innerText() };
+  console.log(state);
+  writeFileSync(join(out, 'runtime.json'), JSON.stringify(state, null, 2));
+  await page.screenshot({ path: join(out, 'consumer.png') });
+} finally {
+  await consumer.close();
+}
