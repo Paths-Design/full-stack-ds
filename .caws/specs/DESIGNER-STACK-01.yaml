@@ -43,3 +43,11 @@ contracts:
   - name: 'Stack'
     type: schema
     path: 'packages/ds-contracts/primitives/Stack.primitive.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/designer-stack/layout-KxxE4u/runtime.json records nested parents, cross-frame moves, tab order and action; saved design.json and Design.vue in /private/tmp/designer-stack/layout-KxxE4u/project. /private/tmp/designer-stack/merged-tests.log includes locks, cycles, duplicate subtrees and invalid positions."
+    recorded_at: "2026-12-16T23:14:51.458Z"
+    command: node examples/designer-animator/designer/layout.mjs /private/tmp/designer-stack
+    exit_code: 0
+    commit_sha: "002b6073c4ea9668649d298927b665752847a92c"
