@@ -51,9 +51,8 @@ evidence:
     commit_sha: "32ca55fd9ccfd6b05c3192cfe3ff497053f872c8"
   - criterion_id: A3
     status: pass
-    evidence_ref: "Chromium day and night at 320, 640 and 1024 with token substitution, long title and zero horizontal overflow. SwiftUI 320 and 640 host captures and color measurements. Both parity commands passed for the measured bands."
-    recorded_at: "2026-12-16T00:39:57.779Z"
+    evidence_ref: "Chromium day and night at 320, 640, 1024 with zero overflow. SwiftUI captures and pixel sampling at 320 and 640. Both band parity comparisons passed. Run from examples/declarative-app. External log /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/proof/overlap-after.log SHA256 07034664a3bb76ae277ec4e9f8fe2dfc66ccbbae9bd773d545baaf06d7650b84"
+    recorded_at: "2026-12-16T00:40:57.871Z"
     command: node server/substitution.mjs
     exit_code: 0
-    artifact_path: "/Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/proof/overlap-after.log"
     commit_sha: "32ca55fd9ccfd6b05c3192cfe3ff497053f872c8"
