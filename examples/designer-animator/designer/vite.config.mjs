@@ -7,6 +7,7 @@ export default {
   plugins: [vue()],
   resolve: {
     alias: {
+      '@fsds/Stack.vue': resolve(packages, 'ds-vue/src/primitives/Stack.vue'),
       '@fsds/controls': resolve(packages, 'ds-vue/src/components'),
       '@fsds/Button.vue': resolve(button, 'Button.vue'),
       '@fsds/Button.css': resolve(button, 'Button.css'),

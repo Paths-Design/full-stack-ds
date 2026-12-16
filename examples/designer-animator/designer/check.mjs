@@ -8,7 +8,7 @@ import { root } from '../project.mjs';
 import config from './vite.config.mjs';
 
 const workspace = resolve(process.argv[2] || 'tmp/designer-screen');
-const { revision } = session(workspace)({ kind: 'read' });
+const { revision, layers } = session(workspace)({ kind: 'read' });
 const vue = join(root, 'packages/ds-vue');
 const dir = mkdtempSync(join(tmpdir(), 'designer-check-'));
 const tsconfig = join(dir, 'tsconfig.json');
@@ -17,6 +17,7 @@ const files = [
   join(workspace, 'main.mjs'),
   join(root, 'node_modules/vite/client.d.ts'),
 ];
+const stack = config.resolve.alias['@fsds/Stack.vue'];
 const component = config.resolve.alias['@fsds/Button.vue'];
 writeFileSync(
   tsconfig,
@@ -30,6 +31,7 @@ writeFileSync(
         paths: {
           vue: [join(root, 'node_modules/vue')],
           '@fsds/Button.vue': [component],
+          '@fsds/Stack.vue': [stack],
         },
       },
       files,
@@ -51,7 +53,11 @@ if (result.status !== 0) {
   console.error(result.stderr, lines.filter((l) => !l.startsWith('/') || l.includes('error TS')).join('\n'));
   throw Error('Vue consumer type check failed');
 }
-for (const file of [...files.slice(0, 2), component]) {
+for (const file of [
+  ...files.slice(0, 2),
+  component,
+  ...(layers.some((l) => l.direction && l.direction !== 'freeform') ? [stack] : []),
+]) {
   if (!lines.includes(file)) throw Error('Missing type-check input ' + file);
   console.log('Checked', file);
 }

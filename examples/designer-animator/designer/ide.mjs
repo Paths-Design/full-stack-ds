@@ -107,10 +107,11 @@ try {
   assert(designer, 'Missing Designer webview');
   if (sample) {
     await designer.locator('.layer').filter({ hasText: 'Heading' }).click({ timeout: 4000 });
+    const headingId = await designer.locator('.row.chosen').getAttribute('data-layer');
     const picker = designer.getByRole('combobox', { name: 'HTML element' });
     await picker.click({ timeout: 4000 });
     await designer.locator('[role="option"][data-value="h2"]').click({ timeout: 4000 });
-    await designer.locator('article h2').waitFor({ timeout: 4000 });
+    await designer.locator('article > h2[data-node="' + headingId + '"]').waitFor({ timeout: 4000 });
     await window.screenshot({ path: join(out, 'semantics.png') });
     const input = designer.getByLabel('Content', { exact: true });
     await input.fill('Along the Pacific', { timeout: 4000 });
@@ -185,10 +186,21 @@ try {
       input.nodes.map((l) => l.id),
     );
     assert.equal(input.nodes[2].content, 'Along the coast');
-    assert.equal(await page.getByRole('heading', { level: 2 }).innerText(), 'Along the Pacific');
+    assert.equal(await page.getByRole('heading', { level: 2, name: 'Along the Pacific' }).count(), 1);
+    assert.equal(
+      await page.locator('[data-node="' + input.nodes[2].id + '"]').innerText(),
+      'Along the Pacific',
+    );
+    assert.deepEqual(
+      doc.nodes.map((n) => n.children),
+      input.nodes.map((n) => n.children),
+    );
     const action = page.getByRole('button', { name: 'Explore trails' });
     await action.press('Enter');
-    assert.equal(await page.locator('output').innerText(), 'Activated ' + input.nodes[4].id);
+    assert.equal(
+      await page.locator('output').innerText(),
+      'Activated ' + input.nodes.find((n) => n.parameterBindings?.label.value === 'Explore trails').id,
+    );
   }
   const state = { url, revision: doc.revision, consumer: await page.locator('main').innerText() };
   console.log(state);

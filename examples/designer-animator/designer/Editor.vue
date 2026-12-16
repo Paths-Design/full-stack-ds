@@ -6,9 +6,14 @@ import Input from '@fsds/controls/Input/Input.vue';
 import Checkbox from '@fsds/controls/Checkbox/Checkbox.vue';
 import Divider from '@fsds/controls/Divider/Divider.vue';
 import DraftInput from './DraftInput.vue';
-import { elements, elementFor } from './elements.mjs';
+import Layer from './Layer.vue';
+import StateSheet from './StateSheet.vue';
+import { ancestors, children, flows, locked } from './tree.mjs';
+import { search as ranked, describeLayer } from './search.mjs';
+import { variants } from './variants.mjs';
+import { elements } from './elements.mjs';
 import I from './Icon.vue';
-import { style } from './emit.mjs';
+
 import { invoke } from './transport.mjs';
 
 const doc = shallowRef({ layers: [], colors: {} }),
@@ -19,7 +24,16 @@ const doc = shallowRef({ layers: [], colors: {} }),
   search = ref(''),
   preview = ref(false),
   light = ref(false),
-  collapsed = ref(false),
+  grid = ref(false),
+  collapsed = ref(new Set()),
+  libraryQuery = ref(''),
+  anchor = ref({ x: 0, y: 0 }),
+  overflow = ref(false),
+  rowDrag = ref(),
+  rowHint = ref(),
+  drop = ref(),
+  states = ref(),
+  inspecting = ref(false),
   space = ref(false);
 const x = ref(0),
   y = ref(0),
@@ -58,7 +72,14 @@ const layers = computed(() =>
 );
 const frame = computed(() => layers.value[0]),
   active = computed(() => layers.value.find((l) => l.id === selected.value));
-const frozen = computed(() => active.value?.locked || frame.value?.locked);
+const frozen = computed(() => isLocked(active.value));
+const inFlow = computed(() => flows(currentParent.value));
+const dimensions = computed(() => [
+  ...(active.value.type === 'frame' ? ['width', 'height'] : []),
+  ...(inFlow.value ? [] : ['x', 'y']),
+]);
+const options = (values) =>
+  values.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 const tagNames = {
   h1: 'Heading 1',
   h2: 'Heading 2',
@@ -89,8 +110,9 @@ const paletteOptions = computed(() => [
 ]);
 const clipped = computed(() => {
   const l = active.value,
-    f = frame.value;
+    f = currentParent.value;
   return (
+    !inFlow.value &&
     l &&
     f &&
     l !== f &&
@@ -100,24 +122,163 @@ const clipped = computed(() => {
   );
 });
 function bringInside() {
-  const f = frame.value,
+  const f = currentParent.value,
     l = active.value;
   const fitAxis = (position, size, extent) => Math.max(0, Math.min(position, extent - size));
   patch({ x: fitAxis(l.x, measure.value[0], f.width), y: fitAxis(l.y, measure.value[1], f.height) });
 }
 const rows = computed(() =>
-  layers.value.filter(
-    (l, i) =>
-      (!collapsed.value || !i || search.value) && l.label.toLowerCase().includes(search.value.toLowerCase()),
-  ),
+  search.value.trim()
+    ? ranked(layers.value, search.value, describeLayer)
+    : layers.value.filter((l) => !trail(l).some((a) => collapsed.value.has(a.id))),
 );
+const library = computed(() =>
+  ranked(['frame', 'text', 'button'], libraryQuery.value, (kind) => ({
+    name: kind,
+    tags: {
+      frame: ['Stack', 'layout', 'container'],
+      button: ['FSDS', 'action'],
+      text: ['heading', 'paragraph'],
+    }[kind],
+    category: kind === 'button' ? 'component' : 'layer',
+  })),
+);
+function collapse(id) {
+  if (collapsed.value.has(id)) collapsed.value.delete(id);
+  else collapsed.value.add(id);
+}
+function reveal(l) {
+  for (const a of trail(l)) collapsed.value.delete(a.id);
+}
 const view = computed(() => ({
   transform: 'translate(' + x.value + 'px,' + y.value + 'px) scale(' + scale.value + ')',
 }));
 const target = (id) => surface.value?.querySelector('[data-node="' + id + '"]');
+function boxFor(l) {
+  const el = target(l?.id);
+  if (!el) return;
+  const b = el.getBoundingClientRect();
+  const origin = surface.value.querySelector('.viewport').getBoundingClientRect();
+  return {
+    x: (b.x - origin.x) / scale.value,
+    y: (b.y - origin.y) / scale.value,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+  };
+}
 function measureSelection() {
+  const b = boxFor(active.value);
+  measure.value = b ? [b.width, b.height] : [0, 0];
+  anchor.value = b ?? { x: 0, y: 0 };
   const el = target(selected.value);
-  measure.value = el ? [el.offsetWidth, el.offsetHeight] : [0, 0];
+  overflow.value = !!el && (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
+}
+const find = (id) => layers.value.find((l) => l.id === id);
+const trail = (l) => ancestors(layers.value, l);
+const isLocked = (l) => locked(layers.value, l);
+const isVisible = (l) => l?.visible && !trail(l).some((a) => !a.visible);
+const currentParent = computed(() => find(active.value?.parentId));
+const siblings = computed(() => children(layers.value, active.value?.parentId));
+const position = computed(() => siblings.value.indexOf(active.value));
+const canContain = (dest, l) =>
+  dest?.type === 'frame' && dest.id !== l?.id && !trail(dest).some((a) => a.id === l?.id);
+const parentOptions = computed(() =>
+  layers.value
+    .filter((l) => canContain(l, active.value) && !isLocked(l))
+    .map((l) => ({
+      value: l.id,
+      label:
+        l.label +
+        (trail(l).length
+          ? ' · ' +
+            trail(l)
+              .map((a) => a.label)
+              .join(' / ')
+          : ''),
+    })),
+);
+function frameAt(e, moving) {
+  for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+    const layer = find(el.dataset?.node);
+    if (layer && canContain(layer, moving)) return layer;
+  }
+}
+function transform(b) {
+  return { left: b.x + 'px', top: b.y + 'px', width: b.width + 'px', height: b.height + 'px' };
+}
+function hint(dest, beforeId) {
+  const b = boxFor(dest);
+  const rect = transform(b);
+  if (!flows(dest)) return { rect };
+  const next = boxFor(find(beforeId));
+  const vertical = dest.direction === 'vertical';
+  const last = children(layers.value, dest.id)
+    .filter((l) => l.id !== selected.value && l.visible)
+    .at(-1);
+  const prev = boxFor(last);
+  const start = dest.padding;
+  const marker = vertical
+    ? {
+        x: b.x + start,
+        y: next ? next.y - 2 : prev ? prev.y + prev.height : b.y + start,
+        width: Math.max(12, b.width - 2 * start),
+        height: 2,
+      }
+    : {
+        y: b.y + start,
+        x: next ? next.x - 2 : prev ? prev.x + prev.width : b.x + start,
+        height: Math.max(12, b.height - 2 * start),
+        width: 2,
+      };
+  return { rect, line: transform(marker) };
+}
+function moveTo(layer, dest, beforeId, at) {
+  if (!layer || !dest || isLocked(layer) || isLocked(dest) || !canContain(dest, layer)) return;
+  const different = layer.parentId !== dest.id;
+  const remaining = children(layers.value, dest.id).filter((l) => l !== layer);
+  if (!different && remaining[position.value]?.id === beforeId && !at) return;
+  const coords = flows(dest) ? {} : (at ?? (different ? { x: 16, y: 16 } : {}));
+  return send({ kind: 'move', id: layer.id, parentId: dest.id, beforeId, ...coords });
+}
+function reorder(step) {
+  const rest = siblings.value.filter((l) => l !== active.value);
+  moveTo(active.value, currentParent.value, rest[position.value + step]?.id);
+}
+function rowStart(e, l) {
+  if (!l.parentId || isLocked(l) || search.value.trim()) return e.preventDefault();
+  select(l.id);
+  rowDrag.value = l.id;
+  e.dataTransfer.setData('text/plain', l.label);
+  e.dataTransfer.effectAllowed = 'move';
+}
+function rowOver(e, l) {
+  rowHint.value = null;
+  const moving = find(rowDrag.value);
+  if (!moving || moving === l) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = (e.clientY - rect.top) / rect.height;
+  const inside = l.type === 'frame' && (!l.parentId || (ratio >= 0.25 && ratio <= 0.75));
+  const dest = inside ? l : find(l.parentId);
+  if (!canContain(dest, moving) || isLocked(dest)) return;
+  const rest = children(layers.value, dest.id).filter((child) => child !== moving);
+  const before = inside ? undefined : ratio < 0.5 ? l : rest[rest.indexOf(l) + 1];
+  rowHint.value = {
+    id: l.id,
+    where: inside ? 'inside' : ratio < 0.5 ? 'before' : 'after',
+    parentId: dest.id,
+    beforeId: before?.id,
+  };
+  e.preventDefault();
+}
+function clearRow() {
+  rowHint.value = null;
+  rowDrag.value = null;
+}
+function dropRow(e, l) {
+  rowOver(e, l);
+  const h = rowHint.value;
+  if (h) moveTo(find(rowDrag.value), find(h.parentId), h.beforeId);
+  clearRow();
 }
 let waiting = Promise.resolve();
 function send(op) {
@@ -131,15 +292,21 @@ function send(op) {
         overlay.value.showModal();
         return;
       }
+      // An already-running loopback host can still return a flat, untagged view.
+      if (result.layers.length > 1 && !Object.hasOwn(result.layers[1], 'parentId')) {
+        for (const l of result.layers.slice(1)) l.parentId = result.layers[0].id;
+      }
       doc.value = result;
       if (op.kind === 'apply') {
         overlay.value.close();
         message.value = 'Saved to project';
       } else message.value = '';
-      if (['undo', 'redo', 'insert', 'duplicate', 'remove'].includes(op.kind)) select(result.selected);
-      if (op.kind === 'insert') {
+      if (['undo', 'redo', 'insert', 'duplicate', 'move', 'remove'].includes(op.kind))
+        select(result.selected);
+      if (['insert', 'move', 'duplicate'].includes(op.kind)) {
         search.value = '';
-        collapsed.value = false;
+        reveal(active.value);
+        libraryQuery.value = '';
         tab.value = 'Layers';
       }
       await nextTick();
@@ -192,23 +359,32 @@ function pan(event) {
   }
 }
 function canInsert(type) {
-  if (type === 'frame') return !frame.value;
-  if (['text', 'button'].includes(type)) return frame.value?.visible && !frame.value.locked;
-  return true;
+  return frame.value ? isVisible(frame.value) && !frame.value.locked : type === 'frame';
 }
-async function insert(type, where) {
+async function insert(type, where, container) {
   if (!canInsert(type)) return;
+  const f =
+    container ?? (active.value?.type === 'frame' ? active.value : (currentParent.value ?? frame.value));
+  if (f && (!isVisible(f) || isLocked(f))) {
+    notice.value = 'Select a visible, unlocked frame';
+    return;
+  }
   tool.value = 'select';
   const at =
     where ??
-    (type === 'frame'
+    (!f
       ? { x: 0, y: 0 }
       : {
-          x: Math.min(40, frame.value.width - 70),
-          y: Math.min(frame.value.height - 40, 32 + (layers.value.length - 1) * 52),
+          x: Math.min(40, f.width - 70),
+          y: Math.min(f.height - 40, 32 + children(layers.value, f.id).length * 52),
         });
-  await send({ kind: 'insert', type, ...at });
-  if (type === 'frame' && !where) fit();
+  if (type === 'frame' && f && at.width === undefined)
+    Object.assign(at, {
+      width: Math.max(80, Math.min(240, f.width - 48)),
+      height: Math.max(80, Math.min(160, f.height - 48)),
+    });
+  await send({ kind: 'insert', parentId: f?.id, type, ...at });
+  if (!f && !where) fit();
 }
 function location(e) {
   const rect = surface.value.getBoundingClientRect();
@@ -223,21 +399,24 @@ function start(e) {
   if (document.activeElement?.matches('input, select')) document.activeElement.blur();
   const [a, b] = location(e);
   const mode = space.value || e.button === 1 ? 'hand' : tool.value;
+  const owner = frame.value ? frameAt(e) : null;
+  if (['text', 'button', 'frame'].includes(mode) && frame.value && (!owner || isLocked(owner))) {
+    notice.value = 'Place the layer inside an unlocked frame';
+    return;
+  }
   if (mode === 'button' || mode === 'text') {
-    const f = frame.value;
-    if (!f || a < f.x || b < f.y || a >= f.x + f.width || b >= f.y + f.height) {
-      notice.value = 'Place the layer inside the frame';
-      return;
-    }
-    insert(mode, { x: a - f.x, y: b - f.y });
+    if (!owner) return;
+    const origin = boxFor(owner);
+    insert(mode, { x: Math.round(a - origin.x), y: Math.round(b - origin.y) }, owner);
     return;
   }
   const resize = e.target.closest('.handle');
   const id = resize
-    ? frame.value.id
+    ? active.value.id
     : (e.target.closest('[data-recover]')?.dataset.recover ?? e.target.closest('[data-node]')?.dataset.node);
   if (mode === 'select') {
     select(id);
+    if (id) reveal(find(id));
     if (!id || frozen.value) return;
   }
   surface.value.setPointerCapture(e.pointerId);
@@ -246,6 +425,8 @@ function start(e) {
     mode: resize ? 'resize' : mode,
     a,
     b,
+    owner: owner?.id,
+    origin: boxFor(mode === 'frame' ? owner : find(id)),
     px: e.clientX,
     py: e.clientY,
     ox: x.value,
@@ -275,26 +456,92 @@ function move(e) {
     };
   else if (d.mode === 'resize')
     changes.value = { width: Math.max(80, l.width + u), height: Math.max(80, l.height + v) };
-  else if (Math.abs(dx) + Math.abs(dy) > 2) changes.value = { x: l.x + u, y: l.y + v };
+  else if (Math.abs(dx) + Math.abs(dy) > 2 || d.moving) {
+    d.moving = true;
+    changes.value = { x: l.x + u, y: l.y + v, ...(flows(find(l.parentId)) ? { offset: [u, v] } : {}) };
+    if (l.parentId) {
+      d.blocked = false;
+      const dest = frameAt(e, l);
+      d.destination = undefined;
+      drop.value = null;
+      if (dest) {
+        if (isLocked(dest)) {
+          d.blocked = true;
+          return;
+        }
+        d.blocked = false;
+        const items = children(layers.value, dest.id).filter((item) => item.id !== l.id && item.visible);
+        const before = flows(dest)
+          ? items.find((item) => {
+              const rect = target(item.id).getBoundingClientRect();
+              return dest.direction === 'horizontal'
+                ? e.clientX < rect.x + rect.width / 2
+                : e.clientY < rect.y + rect.height / 2;
+            })
+          : undefined;
+        const b = boxFor(dest);
+        d.destination = {
+          id: dest.id,
+          beforeId: before?.id,
+          x: Math.round(d.origin.x + u - b.x),
+          y: Math.round(d.origin.y + v - b.y),
+        };
+        if (dest.id !== l.parentId || flows(dest))
+          drop.value = { ...hint(dest, before?.id), label: dest.label };
+      }
+    }
+  }
   nextTick(measureSelection);
 }
 function cancel() {
   drag.value = null;
   changes.value = {};
+  drop.value = null;
   nextTick(measureSelection);
 }
-async function end() {
+async function end(e) {
   const d = drag.value;
   if (!d) return;
+  if (d.moving) move(e);
   const values = changes.value;
   if (d.mode === 'frame') {
-    if (values.width >= 80 && values.height >= 80) await insert('frame', values);
-    else await insert('frame', { x: d.a, y: d.b });
-  } else if (d.id && Object.keys(values).length) await patch(values, d.id);
+    const origin = d.origin ?? { x: 0, y: 0 };
+    const rect = values.width >= 80 && values.height >= 80 ? values : { x: d.a, y: d.b };
+    await insert(
+      'frame',
+      { ...rect, x: Math.round(rect.x - origin.x), y: Math.round(rect.y - origin.y) },
+      find(d.owner),
+    );
+  } else if (d.id && Object.keys(values).length) {
+    const l = find(d.id),
+      dest = find(d.destination?.id);
+    if (d.blocked) notice.value = 'Unlock the destination frame';
+    else if (dest && (dest.id !== l.parentId || flows(dest))) {
+      const { x, y, beforeId } = d.destination;
+      await moveTo(l, dest, beforeId, flows(dest) ? undefined : { x, y });
+    } else if (d.mode === 'resize' || !flows(find(l.parentId))) await patch(values, d.id);
+  }
   cancel();
 }
+function changeLayout(direction) {
+  const f = active.value;
+  if (f.direction === direction) return;
+  if (direction !== 'freeform') return patch({ direction });
+  if (!isVisible(f)) {
+    notice.value = 'Show the frame before converting to Free';
+    return;
+  }
+  const origin = boxFor(f);
+  const positions = children(layers.value, f.id)
+    .filter((l) => l.visible)
+    .map((l) => {
+      const bounds = boxFor(l);
+      return { id: l.id, x: Math.round(bounds.x - origin.x), y: Math.round(bounds.y - origin.y) };
+    });
+  return send({ kind: 'freeform', id: f.id, positions });
+}
 function align(mode) {
-  const spare = frame.value.width - measure.value[0];
+  const spare = currentParent.value.width - measure.value[0];
   patch({ x: mode === 'left' ? 0 : mode === 'center' ? Math.round(spare / 2) : spare });
 }
 function focusContent() {
@@ -310,7 +557,7 @@ function togglePreview() {
   nextTick(fit);
 }
 function key(e) {
-  if (overlay.value?.open || e.isComposing) return;
+  if (states.value?.open || overlay.value?.open || e.isComposing) return;
   const k = e.key.toLowerCase(),
     mod = e.metaKey || e.ctrlKey;
   if (mod && k === 's') {
@@ -363,6 +610,11 @@ function key(e) {
   const delta = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
   if (delta) {
     e.preventDefault();
+    if (inFlow.value) {
+      const step = delta[0] || delta[1];
+      if (siblings.value[position.value + step]) reorder(step);
+      return;
+    }
     const step = e.shiftKey ? 10 : 1;
     send({ kind: 'nudge', id: active.value.id, dx: delta[0] * step, dy: delta[1] * step });
   }
@@ -431,6 +683,16 @@ onMounted(async () => {
         <Button
           variant="ghost"
           size="small"
+          v-hint="'Inspect component states'"
+          @click="
+            inspecting = true;
+            states.showModal();
+          "
+          ><I name="button" />States</Button
+        >
+        <Button
+          variant="ghost"
+          size="small"
           v-hint="'Switch theme'"
           aria-label="Switch theme"
           @click="light = !light"
@@ -445,7 +707,9 @@ onMounted(async () => {
           <I name="code" />Code &amp; save
         </Button>
       </template>
-      <div v-else class="grow"></div>
+      <div v-else class="grow status">
+        {{ doc.dirty ? 'Unsaved preview' : 'Preview · revision ' + doc.revision }}
+      </div>
       <Button variant="ghost" size="small" class="primary" v-hint="'Preview'" @click="togglePreview">
         <I :name="preview ? 'close' : 'play'" />{{ preview ? 'Back to editing' : 'Preview' }}
       </Button>
@@ -453,7 +717,12 @@ onMounted(async () => {
     <main
       class="surface"
       ref="surface"
-      :class="{ placing: !['select', 'hand'].includes(tool), panning: space || tool === 'hand', preview }"
+      :class="{
+        gridOn: grid && !preview,
+        placing: !['select', 'hand'].includes(tool),
+        panning: space || tool === 'hand',
+        preview,
+      }"
       @pointerdown="start"
       @pointermove="move"
       @pointerup="end"
@@ -473,25 +742,18 @@ onMounted(async () => {
           }"
         ></div>
         <template v-if="frame">
-          <component :is="elementFor(frame.type, frame.element)" :data-node="frame.id" :style="style(frame)">
-            <template v-for="l in layers.slice(1)" :key="l.id">
-              <component
-                v-if="l.type === 'text'"
-                :is="elementFor(l.type, l.element)"
-                :data-node="l.id"
-                :style="style(l)"
-                >{{ l.content }}</component
-              >
-              <div v-else :data-node="l.id" :style="style(l)">
-                <Button
-                  :tabindex="preview ? undefined : -1"
-                  :disabled="l.disabled"
-                  @click="message = 'Activated ' + l.id"
-                  >{{ l.content }}</Button
-                >
-              </div>
-            </template>
-          </component>
+          <Layer
+            :layer="frame"
+            :layers="layers"
+            :preview="preview"
+            @activate="message = 'Activated ' + $event"
+          />
+          <template v-if="drop">
+            <div class="drop-zone" :style="drop.rect">
+              <small>{{ drop.label }}</small>
+            </div>
+            <div v-if="drop.line" class="drop-line" :style="drop.line"></div>
+          </template>
           <template v-if="!preview && frame.visible">
             <small
               class="caption"
@@ -503,19 +765,19 @@ onMounted(async () => {
               >{{ frame.label }}</small
             >
             <div
-              v-if="active?.visible"
+              v-if="isVisible(active)"
               class="selection"
               :data-recover="clipped && !frozen && tool === 'select' && !space ? active.id : undefined"
               :style="{
-                left: active.x + (active === frame ? 0 : frame.x) + 'px',
-                top: active.y + (active === frame ? 0 : frame.y) + 'px',
+                left: anchor.x + 'px',
+                top: anchor.y + 'px',
                 width: measure[0] + 'px',
                 height: measure[1] + 'px',
                 '--inverse': 1 / scale,
               }"
             >
-              <i v-if="active === frame && !frozen" class="handle" title="Resize frame"></i>
-              <small>{{ measure[0] }} × {{ measure[1] }}</small>
+              <i v-if="active.type === 'frame' && !frozen" class="handle" title="Resize frame"></i>
+              <small v-if="!drop">{{ measure[0] }} × {{ measure[1] }}</small>
             </div>
           </template>
         </template>
@@ -551,13 +813,25 @@ onMounted(async () => {
               <I :name="t.toLowerCase()" />{{ t }}
             </Button>
           </div>
-          <label v-if="tab === 'Layers'" class="field"
-            ><I name="search" /><Input
+          <label class="field"
+            ><I name="search" />
+            <Input
+              v-if="tab === 'Layers'"
               :value="search"
               @change="search = $event"
               placeholder="Search layers"
               aria-label="Search layers"
-          /></label>
+              @keydown.esc.stop="search = ''"
+            />
+            <Input
+              v-else
+              :value="libraryQuery"
+              @change="libraryQuery = $event"
+              placeholder="Search library"
+              aria-label="Search library"
+              @keydown.esc.stop="libraryQuery = ''"
+            />
+          </label>
         </div>
         <div v-if="tab === 'Layers'" class="list">
           <p v-if="!rows.length" class="quiet">{{ search ? 'No matching layers' : 'No layers yet' }}</p>
@@ -566,38 +840,59 @@ onMounted(async () => {
             :key="l.id"
             :data-layer="l.id"
             class="row"
-            :class="{ chosen: selected === l.id, dim: !l.visible }"
+            :style="{ '--indent': (search.trim() ? 0 : Math.min(6, trail(l).length) * 14) + 'px' }"
+            :class="[
+              { chosen: selected === l.id, dim: !isVisible(l) },
+              rowHint?.id === l.id ? 'target-' + rowHint.where : '',
+            ]"
+            :draggable="!!l.parentId && !isLocked(l) && !search.trim()"
+            @dragstart="rowStart($event, l)"
+            @dragover="rowOver($event, l)"
+            @drop.prevent="dropRow($event, l)"
+            @dragend="clearRow"
           >
             <Button
               variant="ghost"
               size="small"
-              v-if="l === frame"
+              v-if="l.type === 'frame' && !search.trim()"
               v-hint="'Toggle children'"
-              aria-label="Toggle children"
-              @click="collapsed = !collapsed"
+              :aria-label="'Toggle ' + l.label"
+              :aria-expanded="!collapsed.has(l.id)"
+              @click="collapse(l.id)"
             >
-              <I :name="collapsed ? 'right' : 'down'" />
+              <I :name="collapsed.has(l.id) ? 'right' : 'down'" />
             </Button>
             <Button
               variant="ghost"
               size="small"
               class="layer"
-              :class="{ child: l !== frame }"
+              :class="{ child: l.type !== 'frame' && !search.trim() }"
+              :aria-pressed="selected === l.id"
               @click="select(l.id)"
             >
-              <I :name="l.type" /><span>{{ l.label }}</span>
+              <I :name="l.type" />
+              <span class="label-text"
+                >{{ l.label
+                }}<small v-if="search.trim() && l.parentId">{{
+                  trail(l)
+                    .reverse()
+                    .map((a) => a.label)
+                    .join(' / ')
+                }}</small></span
+              >
             </Button>
-            <I v-if="!l.visible" name="hidden" /><I
-              v-if="l.locked || (frame.locked && l !== frame)"
-              name="lock"
-            />
+            <span v-if="flows(l)" class="axis" :title="l.direction">{{
+              l.direction === 'horizontal' ? '→' : '↓'
+            }}</span>
+            <I v-if="!isVisible(l)" name="hidden" /><I v-if="isLocked(l)" name="lock" />
           </div>
         </div>
         <div v-else class="list library">
+          <p class="quiet" v-if="!library.length">No matching items</p>
           <Button
             variant="ghost"
             size="small"
-            v-for="kind in ['frame', 'text', 'button']"
+            v-for="kind in library"
             :key="kind"
             :disabled="!canInsert(kind)"
             @click="insert(kind)"
@@ -651,7 +946,7 @@ onMounted(async () => {
                 v-hint="'Lock layer'"
                 aria-label="Lock layer"
                 :aria-pressed="active.locked"
-                :disabled="active !== frame && frame.locked"
+                :disabled="isLocked(currentParent)"
                 @click="send({ kind: 'lock', id: selected })"
               >
                 <I :name="active.locked ? 'lock' : 'open'" />
@@ -684,7 +979,54 @@ onMounted(async () => {
                 ><I name="fit" />Bring into frame</Button
               >
             </div>
-            <div v-if="active === frame" class="diagram">
+            <div v-if="active.type === 'frame'" class="block auto-layout">
+              <div class="line">
+                <h3 class="grow">Auto layout</h3>
+                <small v-if="flows(active)">Stack</small>
+              </div>
+              <div class="tabs" role="group" aria-label="Auto layout">
+                <Button
+                  v-for="(label, key) in { freeform: 'Free', vertical: '↓ Col', horizontal: '→ Row' }"
+                  :key="key"
+                  size="small"
+                  variant="ghost"
+                  :aria-label="key + ' layout'"
+                  v-hint="key + ' layout'"
+                  :class="{ chosen: active.direction === key }"
+                  :aria-pressed="active.direction === key"
+                  @click="changeLayout(key)"
+                  >{{ label }}</Button
+                >
+              </div>
+              <template v-if="flows(active)">
+                <div class="grid">
+                  <label class="field" v-for="k in ['gap', 'padding']" :key="k"
+                    >{{ k === 'gap' ? 'Gap' : 'Inset'
+                    }}<input
+                      type="number"
+                      min="0"
+                      :aria-label="k"
+                      v-field-value="active[k]"
+                      @change="field(k, $event)"
+                  /></label>
+                </div>
+                <Select
+                  :key="active.id"
+                  size="sm"
+                  trigger-label="Distribution"
+                  :default-open="false"
+                  :disabled="frozen"
+                  :options="[
+                    { value: 'start', label: 'Pack at start' },
+                    { value: 'space-between', label: 'Space between' },
+                  ]"
+                  :value="active.distribution"
+                  @change="patch({ distribution: $event })"
+                />
+                <p class="note">Inset = padding on all sides · px</p>
+              </template>
+            </div>
+            <div v-if="active.type === 'frame'" class="diagram">
               <div>
                 <i>{{ active.radius }}</i
                 ><i>{{ active.radius }}</i
@@ -711,27 +1053,42 @@ onMounted(async () => {
                   @change="field('size', $event)"
                 />px</label
               >
-              <div v-else class="line">
-                <Checkbox
-                  aria-label="Disabled"
-                  :disabled="frozen"
-                  :checked="active.disabled"
-                  @change="patch({ disabled: $event })"
-                />Disabled
+              <div v-else class="instance-controls">
+                <template v-for="k in ['variant', 'size']" :key="active.id + k">
+                  <Select
+                    size="sm"
+                    :trigger-label="'Button ' + k"
+                    :default-open="false"
+                    :disabled="frozen"
+                    :options="options(variants[k])"
+                    :value="active[k]"
+                    @change="patch({ [k]: $event })"
+                  />
+                </template>
+                <div class="line">
+                  <Checkbox
+                    aria-label="Disabled"
+                    :disabled="frozen"
+                    :checked="active.disabled"
+                    @change="patch({ disabled: $event })"
+                  />Disabled
+                </div>
               </div>
             </div>
             <div class="block">
-              <h3>Layout</h3>
+              <div class="line">
+                <h3 class="grow">Layout</h3>
+                <small>px</small>
+              </div>
+              <p v-if="inFlow" class="note">Positioned by Stack · {{ measure[0] }} × {{ measure[1] }} px</p>
+              <p v-if="overflow || clipped" class="warning" role="status">Content extends past the frame</p>
               <div class="grid">
-                <label
-                  v-for="k in active === frame ? ['width', 'height', 'x', 'y'] : ['x', 'y']"
-                  :key="k"
-                  class="field"
+                <label v-for="k in dimensions" :key="k" class="field"
                   >{{ k[0].toUpperCase()
                   }}<input type="number" :aria-label="k" v-field-value="active[k]" @change="field(k, $event)"
                 /></label>
               </div>
-              <label v-if="active === frame" class="field"
+              <label v-if="active.type === 'frame'" class="field"
                 >Radius<input
                   type="number"
                   aria-label="Radius"
@@ -739,7 +1096,7 @@ onMounted(async () => {
                   @change="field('radius', $event)"
                 />px</label
               >
-              <div class="tabs" v-else>
+              <div class="tabs" v-else-if="!inFlow">
                 <Button
                   variant="ghost"
                   size="small"
@@ -753,7 +1110,38 @@ onMounted(async () => {
                 </Button>
               </div>
             </div>
-            <div class="block">
+            <div v-if="currentParent" class="block hierarchy">
+              <div class="line">
+                <h3 class="grow">Reading order</h3>
+                <small>{{ position + 1 }} of {{ siblings.length }}</small>
+              </div>
+              <Select
+                :key="active.id"
+                size="sm"
+                trigger-label="Parent frame"
+                :default-open="false"
+                :disabled="frozen"
+                :options="parentOptions"
+                :value="currentParent.id"
+                @change="
+                  (id) => {
+                    if (id !== currentParent.id) moveTo(active, find(id));
+                  }
+                "
+              />
+              <div class="tabs">
+                <Button variant="ghost" size="small" :disabled="!position" @click="reorder(-1)"
+                  >↑ Earlier</Button
+                ><Button
+                  variant="ghost"
+                  size="small"
+                  :disabled="position === siblings.length - 1"
+                  @click="reorder(1)"
+                  >↓ Later</Button
+                >
+              </div>
+            </div>
+            <div class="block" v-if="active.type !== 'button' || active.variant === 'primary'">
               <h3>{{ active.type === 'text' ? 'Text color' : 'Fill' }}</h3>
               <div class="paint-field">
                 <i class="swatch" :style="{ background: active.color }"></i>
@@ -782,6 +1170,9 @@ onMounted(async () => {
                 <I name="palette" />Edit shared color
               </Button>
             </div>
+            <div class="block" v-else>
+              <small>Color from FSDS · {{ active.variant }}</small>
+            </div>
             <div class="block line">
               <Button
                 variant="ghost"
@@ -796,7 +1187,7 @@ onMounted(async () => {
                 variant="ghost"
                 size="small"
                 class="chip"
-                :disabled="active === frame && layers.length > 1"
+                :disabled="children(layers, active.id).length > 0"
                 @click="send({ kind: 'remove', id: selected })"
               >
                 <I name="trash" />Delete
@@ -804,7 +1195,13 @@ onMounted(async () => {
             </div>
           </fieldset>
         </template>
-        <div v-else class="block"><p class="quiet">Select a layer to edit it here.</p></div>
+        <div v-else class="block">
+          <h3>Canvas</h3>
+          <label class="line"
+            ><Checkbox aria-label="Show grid" :checked="grid" @change="grid = $event" />Show grid</label
+          >
+          <p class="quiet">Select a layer to edit it here.</p>
+        </div>
       </aside>
       <div v-if="tab === 'Library'" class="panel palette block">
         <h3>Project colors</h3>
@@ -877,6 +1274,9 @@ onMounted(async () => {
             : 'Click inside the frame to place ' + tool)
       }}
     </div>
+    <dialog class="sheet" ref="states" @close="inspecting = false" aria-label="Component states">
+      <StateSheet v-if="inspecting" :layer="active" @close="states.close()" />
+    </dialog>
     <dialog ref="overlay" class="panel review">
       <div v-if="review">
         <div class="block">

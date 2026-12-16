@@ -260,3 +260,118 @@ test('layer kind, locks and the tag allowlist constrain HTML at authoring and di
   assert.throws(() => run('patch', patch(id, { element: 'h1' })), /locked/);
   assert.deepEqual(read(), initial);
 });
+
+import { rankRecord, search, levenshtein } from './search.mjs';
+test('name-only fuzzy matches, ordered literal fields, token deduplication and stable ties', () => {
+  const r = (name, tags = [], category = '') => ({ name, tags, category });
+  const score = (q, ...data) => rankRecord(q, r(...data));
+  assert.equal(levenshtein('kitten', 'sitting'), 3);
+  assert.equal(score('buton', 'Button'), (2 * 5) / 6);
+  assert(score('buton', 'Button') > score('buton', 'Button Group'));
+  assert.equal(score('buton', 'Submit', ['button'], 'button'), 0);
+  assert.equal(score('buton', 'Save Save', ['button']), 0);
+  assert.equal(score('butongroup', 'Button Group'), 10 / 11);
+  assert.equal(score('ax', 'ab'), 0);
+  assert.equal(score('btn', 'button'), 0);
+  assert.equal(score('!!!', 'Button'), 0);
+  assert(score('submit', 'Save', ['submit']) > score('submit', 'Submitter'));
+  assert(score('tag', 'Save', ['tag'], 'type') > score('tag', 'Save', ['type'], 'tag'));
+  const items = [r('Button Group'), r('Button'), r('Button'), r('Icon', ['action'])];
+  assert.deepEqual(
+    search(items, 'buton', (x) => x),
+    [items[1], items[2], items[0]],
+  );
+  assert.equal(search(items, 'buton', (x) => x)[0], items[1]);
+  assert.equal(
+    search(items, '', (x) => x),
+    items,
+  );
+});
+test('nested frames persist a single ordered tree across history, cloning and instance edits', () => {
+  const { dir, read } = setup(),
+    run = user(dir);
+  const root = run('insert', insert('frame')).selected;
+  const inside = (type, parentId) => run('insert', { ...insert(type), parentId }).selected;
+  const a = inside('frame', root),
+    b = inside('frame', root);
+  const text = inside('text', a),
+    button = inside('button', b);
+  run('patch', patch(a, { direction: 'vertical', gap: 12, padding: 16, element: 'article' }));
+  run('patch', patch(button, { size: 'large', variant: 'outline' }));
+  const move = { id: button, parentId: a, beforeId: text };
+  const moved = run('move', move);
+  assert.deepEqual(
+    moved.layers.map((l) => l.id),
+    [root, a, button, text, b],
+  );
+  assert.equal(run('undo').layers.find((l) => l.id === button).parentId, b);
+  assert.equal(run('redo').layers.find((l) => l.id === button).parentId, a);
+  save(run);
+  const [raw, vue] = read(),
+    data = JSON.parse(raw);
+  const group = data.document.nodes[1];
+  assert.deepEqual(group.children, [{ nodeId: button }, { nodeId: text }]);
+  assert.deepEqual(data.instances[button], { size: 'large', variant: 'outline' });
+  assert.equal(group.layout.axis, 'vertical');
+  assert.equal(group.layout.padding.value.value, 16);
+  assert.equal(group.layout.gap.value.value, 12);
+  assert.match(vue, /<Stack as="article" variant="vertical"/);
+  assert.match(vue, /<Button variant="outline" size="large"/);
+  assert(vue.indexOf('data-node="' + button) < vue.indexOf('data-node="' + text));
+  const opened = user(dir);
+  assert.deepEqual(opened('read').layers, moved.layers);
+  const copy = opened('duplicate', { id: a });
+  const cloned = copy.layers.filter((l) => l.parentId === copy.selected);
+  assert.deepEqual(
+    cloned.map((l) => l.type),
+    ['button', 'text'],
+  );
+  assert(!cloned.some((l) => [button, text].includes(l.id)));
+  assert.equal(cloned[0].variant, 'outline');
+  const result = opened('move', { id: a, parentId: b, x: 20, y: 30 });
+  assert.equal(result.layers.find((l) => l.id === button).parentId, a);
+  assert.equal(result.layers.find((l) => l.id === a).parentId, b);
+});
+test('illegal tree edits fail without source or history mutations', () => {
+  const { dir, read } = setup(),
+    run = user(dir);
+  const root = run('insert', insert('frame')).selected;
+  const add = (type, parentId) => run('insert', { ...insert(type), parentId }).selected;
+  const f = add('frame', root),
+    g = add('frame', f),
+    t = add('text', g),
+    b = add('button', root);
+  run('patch', patch(g, { direction: 'horizontal' }));
+  save(run);
+  const before = read();
+  function refuse(kind, payload, re) {
+    const state = run('read');
+    assert.throws(() => run(kind, payload), re);
+    assert.deepEqual(run('read'), state);
+    assert.deepEqual(read(), before);
+  }
+  refuse('move', { id: root, parentId: f }, /root/);
+  refuse('move', { id: f, parentId: g, x: 30, y: 30 }, /cycle/);
+  refuse('move', { id: f, parentId: t }, /frame/);
+  refuse('move', { id: b, parentId: f, beforeId: t }, /insertion/);
+  refuse('patch', patch(g, { parentId: root }), /Unsupported/);
+  refuse('patch', patch(f, { direction: 'grid' }), /schema/);
+  refuse('patch', patch(b, { variant: 'primary" x="' }), /variant/);
+  refuse('patch', patch(t, { x: 20 }), /Stack/);
+  refuse('freeform', { id: g, positions: [] }, /position/);
+  refuse('freeform', { id: g, positions: [{ id: b, x: 20, y: 30 }] }, /placement/);
+  refuse('patch', patch(g, { direction: 'freeform' }), /positions/);
+  refuse('remove', { id: f }, /child/);
+  run('lock', { id: f });
+  refuse('move', { id: t, parentId: root, x: 30, y: 30 }, /Unlock/);
+  refuse('move', { id: b, parentId: g }, /unlock/);
+  refuse('token', { key: 'ink', value: '#000000' }, /Unlock/);
+  refuse('insert', { ...insert('frame'), parentId: g }, /unlock/);
+  run('lock', { id: f });
+  run('lock', { id: t });
+  refuse('freeform', { id: g, positions: [{ id: t, x: 1, y: 2 }] }, /Unlock/);
+  refuse('move', { id: g, parentId: root, x: 0, y: 0 }, /Unlock/);
+  const data = JSON.parse(before[0]);
+  data.document.nodes[0].children.push({ nodeId: t });
+  assert.throws(() => project(data), /duplicate/);
+});
