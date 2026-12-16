@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "plan": {
+    "schemaVersion": "0.3.0",
+    "id": "prototype.banner",
+    "projectId": "project.visual",
+    "projectRevision": "p6",
+    "pageId": "page.visual",
+    "documentRevision": 17,
+    "dependencyRevisions": [
+      {
+        "sourceId": "source.tokens",
+        "revision": "t3"
+      },
+      {
+        "sourceId": "source.definitions",
+        "revision": "d3"
+      },
+      {
+        "sourceId": "source.defaults",
+        "revision": "defaults.v1"
+      },
+      {
+        "sourceId": "source.font",
+        "revision": "font.v1"
+      }
+    ],
+    "selection": {
+      "kind": "roots",
+      "nodeIds": [
+        "node.banner"
+      ]
+    },
+    "adapterId": "example.visual",
+    "targetId": "web-dom",
+    "requiredCapabilities": [
+      "compose-instances",
+      "resolve-project-tokens"
+    ],
+    "unsupportedPolicy": "fail-on-unsupported",
+    "output": {
+      "root": "prototype/banner",
+      "conflictPolicy": "fail-if-exists"
+    }
+  },
+  "container": {
+    "sourceId": "source.definitions",
+    "definitionId": "definition.banner",
+    "version": "banner.v1"
+  },
+  "binding": {
+    "component": "Button",
+    "definition": {
+      "sourceId": "source.definitions",
+      "definitionId": "definition.button",
+      "version": "button.v1"
+    },
+    "labelNodeId": "body.buttonText",
+    "backgroundPaintId": "paint.fill",
+    "foregroundPaintId": "paint.foreground",
+    "variant": "primary"
+  }
+}
