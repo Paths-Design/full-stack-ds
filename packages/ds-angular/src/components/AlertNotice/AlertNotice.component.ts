@@ -34,7 +34,9 @@ const AlertNoticeMessages = { dismiss: "Dismiss" };
   </ng-container>
   <ng-content />
   <ng-container *ngIf="dismissible">
-    <button [ngClass]="'alert-notice__dismiss'" type="button" (click)="onDismiss && onDismiss()" [attr.aria-label]="(dismissLabel ?? fsdsMessages().dismiss)"></button>
+    <button [ngClass]="'alert-notice__dismiss'" type="button" (click)="onDismiss && onDismiss()" [attr.aria-label]="(dismissLabel ?? fsdsMessages().dismiss)">
+      {{ (dismissLabel ?? fsdsMessages().dismiss) }}
+    </button>
   </ng-container>
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
