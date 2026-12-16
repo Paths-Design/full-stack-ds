@@ -67,12 +67,13 @@ try {
   await expect(meeting(one)).toHaveValue("Peer change");
 
   // Fail just the first unconditional native GET after a stale write.
-  let conflict = false, interrupted = false, resumed = false;
+  let conflict = false, interrupted = false, resumed = false, writes = 0;
   const fault = createServer((req,res)=>{
+    if (req.method==="POST") writes++;
     if (conflict && req.method==="GET") {
       if (!interrupted && !req.headers["if-none-match"]) {
         interrupted = true;
-        res.writeHead(503).end();
+        setTimeout(()=>res.writeHead(503).end(),800);
         return;
       }
       if (interrupted && req.headers["if-none-match"]) resumed = true;
@@ -110,13 +111,16 @@ try {
     if (capture) await page.screenshot({path:capture+"/"+["vue","svelte"][index]+".png",fullPage:true});
   }
   if (capture) renameSync(capture+"/native-server.png",capture+"/native-sync.png");
+  writes = 0;
   const draft = native("TRAILBOOK_PROBE_DRAFT");
   await expect.poll(draft.output,{timeout:12000}).toContain("draft ready");
   await meeting(two).fill("Other entrance");
   await save(two);
   const [result] = await draft.done;
   console.log(draft.output().slice(0,300));
+  console.log("Draft POST count",writes,"interrupted",interrupted,"resumed",resumed);
   expect(result).toBe(0);
+  expect(writes).toBe(2);
   expect([interrupted,resumed]).toEqual([true,true]);
   expect(draft.output()).toContain("recovered poll with draft");
   expect(draft.output()).toContain("reloaded Other entrance");

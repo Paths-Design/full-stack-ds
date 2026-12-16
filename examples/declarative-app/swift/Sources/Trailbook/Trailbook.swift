@@ -60,15 +60,26 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     @Published var toastOpen = false
     @Published var feedback: Object = [:]
     var toast: Object? { (feedback["saved"] as? Object)?["fsds.Toast"] as? Object }
+    @Published private(set) var loading = false
+    var busy: Bool { loading || saving }
+
+    private func navigateRemote(_ url: URL) {
+        // Reserve the editor synchronously, before the new task can yield.
+        loading = true
+        remoteTask = Task {
+            defer { loading = false }
+            await load(url)
+        }
+    }
+
     func activate(_ body: Object) {
+        guard !busy else { return }
         if body["action"] as? String == "reload", let url = serverURL {
             conflictOpen = false
-            remoteTask = Task { _ = await load(url) }
+            navigateRemote(url)
             return
         }
         if body["action"] as? String == "save" {
-            guard !saving else { return }
-            remoteTask?.cancel()
             remoteTask = Task { await save() }
             return
         }
@@ -76,8 +87,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             guard href.hasPrefix("/"), !href.hasPrefix("//"),
                   let next = URL(string: href, relativeTo: base)?.absoluteURL,
                   next.host == base.host, next.port == base.port, next.scheme == base.scheme else { return }
-            remoteTask?.cancel()
-            remoteTask = Task { await load(next) }
+            navigateRemote(next)
             return
         }
         if let action = body["action"] as? String {
@@ -193,7 +203,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(1)) } catch { return }
                 guard !Task.isCancelled, let self, self.serverURL == url, self.live else { return }
-                if !self.saving && !self.conflictOpen { await self.load(url, polling: true) }
+                if !self.busy && !self.conflictOpen { await self.load(url, polling: true) }
             }
         }
     }
@@ -214,7 +224,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     }
 
     func save() async {
-        guard let url = serverURL, live, !saving else { return }
+        guard let url = serverURL, live, !busy else { return }
         generation += 1
         invalidField = nil
         saving = true
@@ -494,7 +504,7 @@ struct PageView: View {
             } else if !session.status.isEmpty {
                 SwiftUI.Text(verbatim: session.status).font(.system(size: 14)).foregroundStyle(session.color("muted"))
             }
-            Tree(node: session.pages[session.page]!, session: session).disabled(session.saving)
+            Tree(node: session.pages[session.page]!, session: session).disabled(session.busy)
 
         }
             .padding(session.size("inset")).frame(maxWidth: session.size("width")).frame(maxWidth: .infinity)
@@ -653,8 +663,14 @@ struct PageView: View {
                         if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_DRAFT"] {
                             let before = model.version
                             model.activate(["action":"reload"])
+                            guard model.loading else { exit(11) }
+                            let loading = model.remoteTask
+                            try? await Task.sleep(for: .milliseconds(250))
+                            model.activate(["action":"save"])
+                            await loading?.value
                             await model.remoteTask?.value
-                            guard model.status.hasPrefix("Cannot load page"), model.version == before else { exit(8) }
+                            print("after overlapping save", model.status)
+                            guard !model.busy, model.status.hasPrefix("Cannot load page"), model.version == before else { exit(8) }
                             for _ in 0..<60 where !model.status.hasPrefix("Updated elsewhere") {
                                 try? await Task.sleep(for: .milliseconds(100))
                             }
