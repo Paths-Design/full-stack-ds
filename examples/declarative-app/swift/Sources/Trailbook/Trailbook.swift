@@ -170,6 +170,7 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             return true
         } catch {
             guard !Task.isCancelled, requestID == generation else { return false }
+            if live && !polling, let previous = serverURL { observe(previous) }
             status = "Cannot load page. Keeping the previous view."
             return false
         }
@@ -457,9 +458,31 @@ struct Tree: View {
     }
 }
 
+struct ConflictSheet: View {
+    @ObservedObject var session: Session
+
+    var body: some View {
+        if session.conflictOpen, let tree = session.feedback["dialog"] as? Object,
+           let dialog = tree["fsds.Dialog"] as? Object {
+            let props = dialog["props"] as! Object
+            let slots = dialog["slots"] as! Object
+            let text = (props["children"] as! Object)["fsds.Text"] as! Object
+            DsSwiftUI.Dialog(defaultOpen: props["open"] as! Bool,
+                onOpenChange: { if !$0 { session.conflictOpen = false } },
+                dismissible: props["dismissible"] as! Bool,
+                title: { SwiftUI.Text(verbatim: slots["title"] as! String).font(.headline) },
+                bodyContent: {
+                    SwiftUI.Text(verbatim: (text["props"] as! Object)["children"] as! String)
+                        .frame(width: 340).fixedSize(horizontal: false, vertical: true)
+                },
+                footer: { Tree(node: slots["footer"] as! Object, session: session) })
+                .environment(\.fsdsTheme, session.confirmationTheme)
+        }
+    }
+}
+
 struct PageView: View {
     @ObservedObject var session: Session
-    var includeSheet = true
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if session.toastOpen {
@@ -472,16 +495,7 @@ struct PageView: View {
                 SwiftUI.Text(verbatim: session.status).font(.system(size: 14)).foregroundStyle(session.color("muted"))
             }
             Tree(node: session.pages[session.page]!, session: session).disabled(session.saving)
-            if includeSheet, let tree = session.feedback["dialog"] as? Object, let dialog = tree["fsds.Dialog"] as? Object {
-                let props = dialog["props"] as! Object
-                let slots = dialog["slots"] as! Object
-                let text = (props["children"] as! Object)["fsds.Text"] as! Object
-                DsSwiftUI.Dialog(open: $session.conflictOpen, dismissible: props["dismissible"] as! Bool,
-                    title: { SwiftUI.Text(verbatim: slots["title"] as! String).font(.headline) },
-                    bodyContent: { SwiftUI.Text(verbatim: (text["props"] as! Object)["children"] as! String).frame(width: 340).fixedSize(horizontal: false, vertical: true) },
-                    footer: { Tree(node: slots["footer"] as! Object, session: session) })
-                    .environment(\.fsdsTheme, session.confirmationTheme)
-            }
+
         }
             .padding(session.size("inset")).frame(maxWidth: session.size("width")).frame(maxWidth: .infinity)
             .background(session.color("paper"))
@@ -491,8 +505,11 @@ struct PageView: View {
             .tint(session.color("accent"))
             .onChange(of: session.status) { _, message in
                 if !message.isEmpty {
-                    NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
-                        userInfo: [.announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+                    Task { @MainActor in
+                        await Task.yield()
+                        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                            userInfo: [.announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+                    }
                 }
             }
     }
@@ -610,6 +627,7 @@ struct PageView: View {
                                 try! image.representation(using: .png, properties: [:])!.write(to: file)
                             }
                             print("retained native draft", panel.bounds.size)
+                            fflush(stdout)
                         } else if let key = ProcessInfo.processInfo.environment["TRAILBOOK_PROBE_FIELD"] {
                             let before = model.version
                             print("watching", before)
@@ -622,7 +640,7 @@ struct PageView: View {
                             guard model.status == "Saved" else { print(model.status); exit(3) }
                         }
                         let width = Double(ProcessInfo.processInfo.environment["TRAILBOOK_WIDTH"] ?? "") ?? 640
-                        let host = NSHostingView(rootView: PageView(session: model, includeSheet: false).frame(width: width))
+                        let host = NSHostingView(rootView: PageView(session: model).frame(width: width))
                         host.frame.size = host.fittingSize
                         host.layoutSubtreeIfNeeded()
                         precondition(host.bounds.height > 0)
@@ -636,7 +654,17 @@ struct PageView: View {
                             let before = model.version
                             model.activate(["action":"reload"])
                             await model.remoteTask?.value
-                            print("reload result",before != model.version,model.conflictOpen,model.status,model.editableValues()[key] ?? "missing")
+                            guard model.status.hasPrefix("Cannot load page"), model.version == before else { exit(8) }
+                            for _ in 0..<60 where !model.status.hasPrefix("Updated elsewhere") {
+                                try? await Task.sleep(for: .milliseconds(100))
+                            }
+                            guard model.status.hasPrefix("Updated elsewhere"),
+                                  model.editableValues()[key] as? String == "Native draft" else { exit(9) }
+                            print("recovered poll with draft")
+                            await model.save()
+                            guard model.conflictOpen else { exit(10) }
+                            model.activate(["action":"reload"])
+                            await model.remoteTask?.value
                             guard before != model.version, !model.conflictOpen,
                                 let received = model.editableValues()[key] as? String, received != "Native draft" else { exit(7) }
                             print("reloaded",received)
@@ -661,6 +689,9 @@ struct PageView: View {
             }.id(session.page).frame(minWidth: 320, minHeight: 500)
                 .background(session.color("paper"))
                 .preferredColorScheme(session.night ? .dark : .light)
+                .background {
+                    ConflictSheet(session: session)
+                }
         }.defaultSize(width: 640, height: 830)
     }
 }

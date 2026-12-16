@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { createServer, request } from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { renameSync } from "node:fs";
@@ -65,8 +66,30 @@ try {
   await one.reload();
   await expect(meeting(one)).toHaveValue("Peer change");
 
+  // Fail just the first unconditional native GET after a stale write.
+  let conflict = false, interrupted = false, resumed = false;
+  const fault = createServer((req,res)=>{
+    if (conflict && req.method==="GET") {
+      if (!interrupted && !req.headers["if-none-match"]) {
+        interrupted = true;
+        res.writeHead(503).end();
+        return;
+      }
+      if (interrupted && req.headers["if-none-match"]) resumed = true;
+    }
+    const upstream = request(servers[0].url+req.url,{method:req.method,headers:{...req.headers,host:new URL(servers[0].url).host}},reply=>{
+      if (reply.statusCode===409) conflict=true;
+      res.writeHead(reply.statusCode,reply.headers);
+      reply.pipe(res);
+    });
+    upstream.on("error",()=>res.destroy());
+    req.pipe(upstream);
+  });
+  fault.listen(0,"127.0.0.1");
+  await once(fault,"listening");
+  servers.push({close:()=>{ fault.close(); fault.closeAllConnections(); }});
   function native(probe) {
-    const child = spawn("dist/Trailbook.app/Contents/MacOS/Trailbook",["--server-smoke",one.url()],{
+    const child = spawn("dist/Trailbook.app/Contents/MacOS/Trailbook",["--server-smoke","http://127.0.0.1:"+fault.address().port+new URL(one.url()).pathname],{
       timeout:30000,env:{...process.env,TRAILBOOK_SESSION:token,[probe]:"meeting"}
     });
     const done = once(child,"exit");
@@ -94,6 +117,8 @@ try {
   const [result] = await draft.done;
   console.log(draft.output().slice(0,300));
   expect(result).toBe(0);
+  expect([interrupted,resumed]).toEqual([true,true]);
+  expect(draft.output()).toContain("recovered poll with draft");
   expect(draft.output()).toContain("reloaded Other entrance");
   expect(draft.output()).toContain("retained native draft");
   await expect(meeting(one)).toHaveValue("Other entrance");

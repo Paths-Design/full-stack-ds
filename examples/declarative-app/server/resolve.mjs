@@ -1,4 +1,4 @@
-import { feedbackFor } from "../composition.mjs";
+import { admit, feedbackFor } from "../composition.mjs";
 import { validateFeedback } from "../validate.mjs";
 import { accountPages, checkDefinitions } from "./account.mjs";
 import { contract } from "./policies.mjs";
@@ -125,6 +125,7 @@ export async function release(input = discover(), options = {}) {
       if (page > 1) add("Previous", page - 1);
       if (result.hasNext) add("Next", page + 1);
     }
+    admit(resolved.tree,"resolved."+resolved.name);
     const data = JSON.stringify({ schema: 1, ...(scopedPage?.writable ? {feedback} : {}), version: scopedPage?.version ?? version, title, mode, layout, themes, artwork, start: resolved.name, pages: [resolved] });
     if (Buffer.byteLength(data) > 2097152) fail(502);
     return validateResolved(data);

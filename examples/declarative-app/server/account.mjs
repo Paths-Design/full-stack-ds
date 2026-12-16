@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { locationFor, match } from "../routes.mjs";
+import { admit } from "../composition.mjs";
 import { bind, bindList } from "../validate.mjs";
 
 export function failure(status) {
@@ -38,8 +39,13 @@ function validateFields(fields, values) {
   }
 }
 
+function progressNode(progress, completed, total) {
+  const label = progress.label + " · " + completed + " / " + total;
+  return {"fsds.Progress":{props:{label,value:Math.round(100 * completed / total)}}};
+}
+
 // Validate the writable field boundary independently of rendering.
-export function checkDefinitions({ records, source, routes }) {
+export function checkDefinitions({ records, source, routes }, index) {
   const { resources, account } = records;
   for (const name of Object.keys(records.progress ?? {})) {
     if (!Object.values(resources).some(def=>def.list===name)) throw Error("Invalid progress list");
@@ -70,6 +76,7 @@ export function checkDefinitions({ records, source, routes }) {
     const progress = records.progress?.[def.list];
     if (progress && (!Number.isSafeInteger(progress.position) || progress.position < 0 || def.fields[progress.field]?.type !== "boolean" ||
       typeof progress.label !== "string" || !progress.label.trim())) throw Error("Invalid progress binding");
+    if (progress) admit(progressNode(progress,0,1),"resources.json.progress."+def.list,index);
     const members = routes.filter(r => r.family === family);
     const edit = members.find(r => !r.list && r.page.name === def.edit);
     const list = members.find(r => r.list && r.page.name === def.list);
@@ -170,9 +177,7 @@ export function accountPages({ records, routes, space, resource, version }) {
       }
       const [view] = bindList([route.page], rows, { ...found.params, account:user.name, parentlabel:context?.label });
       if (progress && rows.length) {
-        const label = progress.label + " · " + completed + " / " + rows.length;
-        const value = Math.round(100 * completed / rows.length);
-        view.tree["fsds.Stack"].props.children.splice(progress.position,0,{"fsds.Progress":{props:{label,value}}});
+        view.tree["fsds.Stack"].props.children.splice(progress.position,0,progressNode(progress,completed,rows.length));
       }
       return { view, version:digest(version,user.id,route.family,context?.stamp,revisions) };
     }

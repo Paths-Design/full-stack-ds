@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { admit, registry, compositionRegistry, feedbackFor } from "../composition.mjs";
 import { discover, publish } from "../routes.mjs";
+import { checkDefinitions } from "./account.mjs";
 import { compilePolicies } from "./policies.mjs";
 import { validateFeedback } from "../validate.mjs";
 
@@ -54,4 +55,13 @@ test("presentation changes leave authorization intact and progress requires a bo
   assert.equal(compilePolicies(input),sql);
   input.records.progress.packing.field="missing";
   assert.throws(()=>compilePolicies(input),/Invalid progress binding/);
+});
+
+test("synthesized list progress requires target admission even with no saved rows",()=>{
+  const index=structuredClone(registry);
+  index.components.Progress.available=["vue","svelte"];
+  const input=discover();
+  assert.throws(()=>checkDefinitions(publish(input),index),/APP_UNSUPPORTED_TARGET swiftui resources.json.progress.packing.fsds.Progress/);
+  delete input.records.progress;
+  checkDefinitions(publish(input),index);
 });
