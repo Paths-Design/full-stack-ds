@@ -1,9 +1,11 @@
 id: DESIGNER-STACK-01
 title: 'Author nested frames, Stack auto layout, reading order and component states in Designer'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified authored Stack hierarchy, keyboard order, instance variants, state inspection and fuzzy search through the integrated Designer and Vue consumer.'
 created_at: '2026-12-16T22:52:43.418Z'
-updated_at: '2026-12-16T22:53:27.354Z'
+updated_at: '2026-12-16T23:15:23.473Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
