@@ -51,3 +51,10 @@ evidence:
     command: node examples/designer-animator/designer/layout.mjs /private/tmp/designer-stack
     exit_code: 0
     commit_sha: "002b6073c4ea9668649d298927b665752847a92c"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/private/tmp/designer-stack/browser-types.log includes Stack.vue; /private/tmp/designer-stack/merged-layout.log records equal Preview and compiled frame, /private/tmp/designer-stack/layout-KxxE4u/runtime.json checks gap, padding, directions and parent IDs. /private/tmp/designer-stack/merged-ide.log covers VS Code."
+    recorded_at: "2026-12-16T23:14:52.201Z"
+    command: node examples/designer-animator/designer/check.mjs /private/tmp/designer-stack/layout-KxxE4u/project
+    exit_code: 0
+    commit_sha: "002b6073c4ea9668649d298927b665752847a92c"
