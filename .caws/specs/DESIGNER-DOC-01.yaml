@@ -45,3 +45,7 @@ evidence:
     status: pass
     evidence_ref: "e3df28cb2 node examples/designer-animator/tokens/handoff.mjs with DESIGNER_HANDOFF and node examples/designer-animator/browser.mjs both exit 0. Nine malformed fixtures rejected and collision staged. Two emissions matched, measured fallback masked at 8px and brand owner at 13px. /private/tmp/designer-doc-evidence/merged-handoff.log and designer-wANxLy/report.json"
     recorded_at: "2026-12-16T19:42:29.662Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "e3df28cb2 node examples/designer-animator/browser.mjs exit 0. Studio history pinned despite later edit, saved first label and disabled state, native sibling activation, clipped Banner x672, reverse 40/20/0. /private/tmp/designer-doc-evidence/designer-wANxLy/report.json. Boundaries and replay commands in examples/designer-animator/README.md"
+    recorded_at: "2026-12-16T19:42:30.257Z"
