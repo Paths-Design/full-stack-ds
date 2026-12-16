@@ -42,3 +42,10 @@ evidence:
     command: node examples/designer-animator/designer/scenario.mjs /private/tmp/designer-semantics
     exit_code: 0
     commit_sha: ef6488cb895e6754677ab35aa9a51ee719e83b5f
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/private/tmp/designer-semantics/recovery-ub3KFL/runtime.json, clipped.png and inside.png trace x=-274 to 40, locks, undo/redo, zoom, preview clipping and recovery of offscreen text after save."
+    recorded_at: "2026-12-16T22:18:43.169Z"
+    command: node examples/designer-animator/designer/recovery.mjs /private/tmp/designer-semantics
+    exit_code: 0
+    commit_sha: ef6488cb895e6754677ab35aa9a51ee719e83b5f
