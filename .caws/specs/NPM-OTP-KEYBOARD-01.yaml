@@ -62,3 +62,8 @@ contracts:
   - name: 'segmented-text'
     type: behavior
     path: 'packages/ds-contracts/components/OTP/OTP.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "b587e04cc pnpm exec playwright test e2e/otp-keyboard.spec.ts e2e/lit-field-association.spec.ts --workers=2 exit 0. All five web targets advance and navigate. Installed React consumer confirmed 3 then 37 then 3 and focus indexes 2 then 0 in /private/tmp/fsds-6291/installed-otp.log"
+    recorded_at: "2026-12-17T07:41:46.631Z"
