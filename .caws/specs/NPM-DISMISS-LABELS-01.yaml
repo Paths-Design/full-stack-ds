@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-dismiss-labels
 created_at: '2026-12-17T06:45:18.773Z'
-updated_at: '2026-12-17T06:45:43.592Z'
+updated_at: '2026-12-17T06:49:12.044Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -64,6 +64,14 @@ scope:
     - 'packages/ds-gpui/src/components/Chip'
     - 'packages/ds-godot/addons/full_stack_ds/components/Chip'
     - 'packages/ds-unity/Runtime/Components/Chip'
+    - src/runtime/FrameworkPreview.tsx
+    - src/views/TokensView.tsx
+    - packages/ds-codegen/src/frameworks/jetpack-compose/emitters/content.ts
+    - packages/ds-codegen/src/frameworks/swift/swiftui/messages.ts
+    - packages/ds-swiftui/Tests
+    - examples/operations-dashboard/compose/src/main/kotlin/com/fullstackds/examples/operationsdashboard/ui/OperationsDashboardApp.kt
+    - packages/ds-codegen/src/frameworks/jetpack-compose/component-source.test.ts
+    - packages/ds-codegen/src/frameworks/swift/swiftui/component-source.test.ts
   out: []
 invariants:
   - 'No provider can make a required direct dismissal label optional'
