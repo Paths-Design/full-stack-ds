@@ -2,7 +2,6 @@ id: REL-INTERVAL-PROJECTION-01
 title: 'Enumerate and realize qualified interval programs with independent measurements'
 mode: feature
 lifecycle_state: active
-worktree: interval-projection
 created_at: '2026-12-17T21:17:27.493Z'
 updated_at: '2026-12-17T22:01:29.007Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
