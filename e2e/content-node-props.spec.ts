@@ -3,12 +3,15 @@ import { expect, test } from "@playwright/test";
 for (const target of ["vue", "svelte", "lit"]) {
   test(`${target} renders a native content prop as elements`, async ({ page }) => {
     let vueRuntime = "";
+    let svelteRuntime = "";
     page.on("response", response => {
       if (/\/deps\/vue\.js(?:\?|$)/.test(response.url())) vueRuntime = response.url();
+      // Use the same module instance as the compiled component in optimized and source previews.
+      if (/\/(?:deps\/svelte\.js|svelte\/src\/index-client\.js)(?:\?|$)/.test(response.url())) svelteRuntime = response.url();
     });
     await page.goto(`/preview/${target}/Chip`);
     await page.locator("body[data-fsds-ready]").waitFor();
-    await page.evaluate(async ({ target, vueRuntime }) => {
+    await page.evaluate(async ({ target, vueRuntime, svelteRuntime }) => {
       const url = (path: string) => new URL(path, location.origin).href;
       const marker = '<svg data-content-node="true"><circle r="2"></circle></svg>';
       const host = document.createElement("div");
@@ -22,7 +25,8 @@ for (const target of ["vue", "svelte", "lit"]) {
         const { default: Chip } = await import(/* @vite-ignore */ componentPath);
         createApp({ render: () => h(Chip, { icon: h("svg", { "data-content-node": "true" }, [h("circle", { r: 2 })]) }, () => "Text") }).mount(host);
       } else if (target === "svelte") {
-        const runtimePath = url("/node_modules/svelte/src/index-client.js");
+        if (!svelteRuntime) throw new Error("Preview did not load the Svelte runtime");
+        const runtimePath = svelteRuntime;
         const componentPath = url("/packages/ds-svelte/src/components/Chip/Chip.svelte");
         const { mount, createRawSnippet } = await import(/* @vite-ignore */ runtimePath);
         const { default: Chip } = await import(/* @vite-ignore */ componentPath);
@@ -34,7 +38,7 @@ for (const target of ["vue", "svelte", "lit"]) {
         (chip as HTMLElement & { icon: Node }).icon = icon;
         host.append(chip);
       }
-    }, { target, vueRuntime });
+    }, { target, vueRuntime, svelteRuntime });
     await expect(page.locator('#content-prop-fixture [data-content-node="true"]')).toHaveCount(1);
     await expect(page.locator("#content-prop-fixture")).not.toContainText("[object Object]");
   });
