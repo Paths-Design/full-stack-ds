@@ -2,7 +2,6 @@ id: REL-INTERVAL-COMPOSITION-01
 title: 'Discover repeated interval projections and verify comparable snapshot populations'
 mode: feature
 lifecycle_state: active
-worktree: interval-composition
 created_at: '2026-12-17T22:33:12.645Z'
 updated_at: '2026-12-17T22:39:07.903Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
