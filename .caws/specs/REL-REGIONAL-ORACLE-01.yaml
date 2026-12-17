@@ -1,0 +1,35 @@
+id: REL-REGIONAL-ORACLE-01
+title: 'Freeze independent analytical judgments and replay regional inventory against production'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-17T17:55:13.402Z'
+updated_at: '2026-12-17T17:55:13.402Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical-inventory'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/regional'
+  out: []
+invariants:
+  - 'Independent expectations precede executable changes and never import implementation facts'
+acceptance:
+  - id: A1
+    given: 'regional inputs and hostile neighbours'
+    when: 'inspecting commit ancestry'
+    then: 'explicit populations, claims, membership, outcomes and counterexamples precede implementation'
+  - id: A2
+    given: 'frozen cases'
+    when: 'exercising actual analytical paths'
+    then: 'report expected versus observed facts and distinguish unsupported or missing paths from lawful emptiness'
+  - id: A3
+    given: 'faults in claim induction, selection or identity'
+    when: 'replaying controls'
+    then: 'independently detect wrong outcomes and preserve raw evidence'
+non_functional: {}
+contracts:
+  - name: 'regional'
+    type: behavior
