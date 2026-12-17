@@ -153,13 +153,23 @@
       "description": "Additional consumer-owned IDs that describe the sheet.",
       "defaultExpr": null,
       "nodeKind": null
+    },
+    {
+      "name": "closeLabel",
+      "safeName": "closeLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the button that closes the sheet.",
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "messages": [
     {
       "key": "close",
       "catalogKey": "Sheet.close",
-      "defaultMessage": "Close sheet",
+      "sourceProp": "closeLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the button that closes the sheet.",
       "params": []
     }

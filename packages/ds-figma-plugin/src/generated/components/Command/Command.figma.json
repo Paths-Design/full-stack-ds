@@ -204,41 +204,37 @@
       "name": "placeholder",
       "safeName": "placeholder",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Placeholder text for the search input.",
-      "defaultExpr": "\"Search...\"",
-      "nodeKind": null,
-      "defaultMessage": "searchPlaceholder"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "searchLabel",
       "safeName": "searchLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible label for the command search input.",
-      "defaultExpr": "\"Search commands\"",
-      "nodeKind": null,
-      "defaultMessage": "searchLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "emptyMessage",
       "safeName": "emptyMessage",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Message shown when no items match the current search.",
-      "defaultExpr": "\"No results found.\"",
-      "nodeKind": null,
-      "defaultMessage": "emptyResults"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "label",
       "safeName": "label",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible label for the command palette dialog.",
-      "defaultExpr": "\"Command palette\"",
-      "nodeKind": null,
-      "defaultMessage": "dialogLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "shouldFilter",
@@ -257,36 +253,6 @@
       "description": "Custom filter function. Return a score >= 1 to include the item.",
       "defaultExpr": null,
       "nodeKind": null
-    }
-  ],
-  "messages": [
-    {
-      "key": "searchPlaceholder",
-      "catalogKey": "Command.searchPlaceholder",
-      "defaultMessage": "Search...",
-      "description": "Placeholder text of the command search field.",
-      "params": []
-    },
-    {
-      "key": "searchLabel",
-      "catalogKey": "Command.searchLabel",
-      "defaultMessage": "Search commands",
-      "description": "Accessible name of the command search field.",
-      "params": []
-    },
-    {
-      "key": "emptyResults",
-      "catalogKey": "Command.emptyResults",
-      "defaultMessage": "No results found.",
-      "description": "Text shown when no command matches the search.",
-      "params": []
-    },
-    {
-      "key": "dialogLabel",
-      "catalogKey": "Command.dialogLabel",
-      "defaultMessage": "Command palette",
-      "description": "Accessible name of the command palette.",
-      "params": []
     }
   ],
   "designBindings": [

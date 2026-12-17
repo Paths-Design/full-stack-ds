@@ -156,11 +156,10 @@
       "name": "label",
       "safeName": "label",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible label for the walkthrough region.",
-      "defaultExpr": "\"Feature tour\"",
-      "nodeKind": null,
-      "defaultMessage": "tourLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "storageKey",
@@ -229,11 +228,10 @@
       "name": "nextLabel",
       "safeName": "nextLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Visible label for the next-step action, such as Finish on the final step.",
-      "defaultExpr": "\"Next\"",
-      "nodeKind": null,
-      "defaultMessage": "next"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "progressLabel",
@@ -243,49 +241,75 @@
       "description": "Visible progress text supplied by the consumer, such as 1 of 3.",
       "defaultExpr": null,
       "nodeKind": null
+    },
+    {
+      "name": "skipText",
+      "safeName": "skipText",
+      "type": "string",
+      "required": true,
+      "description": "Text of the button that ends the tour.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "skipLabel",
+      "safeName": "skipLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the button that ends the tour.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "previousText",
+      "safeName": "previousText",
+      "type": "string",
+      "required": true,
+      "description": "Text of the button that returns to the previous step.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "previousStepLabel",
+      "safeName": "previousStepLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the button that returns to the previous step.",
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "messages": [
     {
-      "key": "tourLabel",
-      "catalogKey": "Walkthrough.tourLabel",
-      "defaultMessage": "Feature tour",
-      "description": "Accessible name of the tour region when the consumer supplies none.",
-      "params": []
-    },
-    {
       "key": "skip",
       "catalogKey": "Walkthrough.skip",
-      "defaultMessage": "Skip",
+      "sourceProp": "skipText",
+      "defaultMessage": "",
       "description": "Text of the button that ends the tour.",
       "params": []
     },
     {
       "key": "skipTour",
       "catalogKey": "Walkthrough.skipTour",
-      "defaultMessage": "Skip tour",
+      "sourceProp": "skipLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the button that ends the tour.",
       "params": []
     },
     {
       "key": "previous",
       "catalogKey": "Walkthrough.previous",
-      "defaultMessage": "Previous",
+      "sourceProp": "previousText",
+      "defaultMessage": "",
       "description": "Text of the button that returns to the previous step.",
       "params": []
     },
     {
       "key": "previousStep",
       "catalogKey": "Walkthrough.previousStep",
-      "defaultMessage": "Previous step",
+      "sourceProp": "previousStepLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the button that returns to the previous step.",
-      "params": []
-    },
-    {
-      "key": "next",
-      "catalogKey": "Walkthrough.next",
-      "defaultMessage": "Next",
-      "description": "Text and accessible name of the next-step button when the consumer supplies none.",
       "params": []
     }
   ],

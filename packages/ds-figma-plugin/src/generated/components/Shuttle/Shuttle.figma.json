@@ -102,34 +102,74 @@
       "description": "Called when items move between the two lists; the new value reflects the right-hand list contents.",
       "defaultExpr": null,
       "nodeKind": null
+    },
+    {
+      "name": "availableLabel",
+      "safeName": "availableLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the list of items that can be added.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "selectedLabel",
+      "safeName": "selectedLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the list of items already added.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "addLabel",
+      "safeName": "addLabel",
+      "type": "string",
+      "required": true,
+      "description": "Button that moves the marked available items to the selected list.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "removeLabel",
+      "safeName": "removeLabel",
+      "type": "string",
+      "required": true,
+      "description": "Button that moves the marked selected items back to the available list.",
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "messages": [
     {
       "key": "availableLabel",
       "catalogKey": "Shuttle.availableLabel",
-      "defaultMessage": "Available",
+      "sourceProp": "availableLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the list of items that can be added.",
       "params": []
     },
     {
       "key": "selectedLabel",
       "catalogKey": "Shuttle.selectedLabel",
-      "defaultMessage": "Selected",
+      "sourceProp": "selectedLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the list of items already added.",
       "params": []
     },
     {
       "key": "add",
       "catalogKey": "Shuttle.add",
-      "defaultMessage": "Add",
+      "sourceProp": "addLabel",
+      "defaultMessage": "",
       "description": "Button that moves the marked available items to the selected list.",
       "params": []
     },
     {
       "key": "remove",
       "catalogKey": "Shuttle.remove",
-      "defaultMessage": "Remove",
+      "sourceProp": "removeLabel",
+      "defaultMessage": "",
       "description": "Button that moves the marked selected items back to the available list.",
       "params": []
     }

@@ -141,53 +141,122 @@
       "name": "label",
       "safeName": "label",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible name for the carousel region.",
-      "defaultExpr": "\"Featured content\"",
-      "nodeKind": null,
-      "defaultMessage": "regionLabel"
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "roleDescription",
+      "safeName": "roleDescription",
+      "type": "string",
+      "required": true,
+      "description": "Role description announced for the carousel region.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "rotationStartLabel",
+      "safeName": "rotationStartLabel",
+      "type": "string",
+      "required": true,
+      "description": "Text and accessible name of the control that starts automatic rotation.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "rotationStopLabel",
+      "safeName": "rotationStopLabel",
+      "type": "string",
+      "required": true,
+      "description": "Text and accessible name of the control that stops automatic rotation.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "slideRoleDescription",
+      "safeName": "slideRoleDescription",
+      "type": "string",
+      "required": true,
+      "description": "Role description announced for each slide.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "slidePositionLabel",
+      "safeName": "slidePositionLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of a slide with no consumer label: its 1-based position and the slide count.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "previousSlideLabel",
+      "safeName": "previousSlideLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the button that shows the previous slide.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "nextSlideLabel",
+      "safeName": "nextSlideLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the button that shows the next slide.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "chooseSlideLabel",
+      "safeName": "chooseSlideLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the slide picker.",
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "messages": [
     {
-      "key": "regionLabel",
-      "catalogKey": "Carousel.regionLabel",
-      "defaultMessage": "Featured content",
-      "description": "Accessible name of the carousel region when the consumer supplies none.",
-      "params": []
-    },
-    {
       "key": "roleDescription",
       "catalogKey": "Carousel.roleDescription",
-      "defaultMessage": "carousel",
+      "sourceProp": "roleDescription",
+      "defaultMessage": "",
       "description": "Role description announced for the carousel region.",
       "params": []
     },
     {
       "key": "rotationStart",
       "catalogKey": "Carousel.rotationStart",
-      "defaultMessage": "Start slide rotation",
+      "sourceProp": "rotationStartLabel",
+      "defaultMessage": "",
       "description": "Text and accessible name of the control that starts automatic rotation.",
       "params": []
     },
     {
       "key": "rotationStop",
       "catalogKey": "Carousel.rotationStop",
-      "defaultMessage": "Stop slide rotation",
+      "sourceProp": "rotationStopLabel",
+      "defaultMessage": "",
       "description": "Text and accessible name of the control that stops automatic rotation.",
       "params": []
     },
     {
       "key": "slideRoleDescription",
       "catalogKey": "Carousel.slideRoleDescription",
-      "defaultMessage": "slide",
+      "sourceProp": "slideRoleDescription",
+      "defaultMessage": "",
       "description": "Role description announced for each slide.",
       "params": []
     },
     {
       "key": "slidePosition",
       "catalogKey": "Carousel.slidePosition",
-      "defaultMessage": "{index} of {count}",
+      "sourceProp": "slidePositionLabel",
+      "defaultMessage": "",
       "description": "Accessible name of a slide with no consumer label: its 1-based position and the slide count.",
       "params": [
         "index",
@@ -197,21 +266,24 @@
     {
       "key": "previousSlide",
       "catalogKey": "Carousel.previousSlide",
-      "defaultMessage": "Previous slide",
+      "sourceProp": "previousSlideLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the button that shows the previous slide.",
       "params": []
     },
     {
       "key": "nextSlide",
       "catalogKey": "Carousel.nextSlide",
-      "defaultMessage": "Next slide",
+      "sourceProp": "nextSlideLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the button that shows the next slide.",
       "params": []
     },
     {
       "key": "chooseSlide",
       "catalogKey": "Carousel.chooseSlide",
-      "defaultMessage": "Choose slide",
+      "sourceProp": "chooseSlideLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the slide picker.",
       "params": []
     }
@@ -639,10 +711,8 @@
       "safeName": "label",
       "type": "string",
       "typeRefs": [],
-      "required": false,
+      "required": true,
       "description": "Accessible name for the carousel region.",
-      "defaultExpr": "\"Featured content\"",
-      "defaultMessage": "regionLabel",
       "propType": {
         "kind": "fallback",
         "raw": "string"

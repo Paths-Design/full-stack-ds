@@ -80,7 +80,7 @@ interface ElementPlan {
   /** Prop/path identity before C# attribute names are flattened. */
   textSource?: string;
   /** Source-language fallback for a single projected message parameter. */
-  messageText?: { template: string; placeholder: string };
+  messageText?: { template: string; placeholder: string; sourceProp?: string };
   /** Source facts used to reject ambiguous repeated behavior hosts. */
   node?: DomNodeIR;
   part?: string;
@@ -419,7 +419,7 @@ function walkChildren(ctx: Context, cls: ClassPlan, parent: ElementPlan, nodes: 
       element.textBinding = messageValue.path?.length
         ? flattenedProjectionName(ctx, messageValue.prop, messageValue.path)
         : messageValue.prop;
-      element.messageText = { template: messageDefinition.defaultMessage, placeholder: `{${messageParam.name}}` };
+      element.messageText = { sourceProp: messageDefinition.sourceProp, template: messageDefinition.defaultMessage, placeholder: `{${messageParam.name}}` };
       element.textSource = JSON.stringify([messageValue.prop, ...(messageValue.path ?? [])]);
       element.text = messageDefinition.defaultMessage.replaceAll(element.messageText.placeholder, "");
       if (element.ref === identifier(pascal(element.textBinding))) element.ref = identifier(`${element.ref}Control`);
@@ -1051,6 +1051,7 @@ function projectedTextRootApi(ctx: Context, classes: ClassPlan[]): RootApi {
     byBinding.set(member.textBinding, group);
   }
   const taken = new Set([root.name, ...root.members.map(member => member.ref), ...[...byBinding.keys(), ...ir.styledProps.map(prop => prop.name)].map(pascal)]);
+  const templateSources = new Map<string, string[]>();
   let backingOrdinal = 0;
   for (const [binding, instances] of byBinding) {
     const name = identifier(pascal(binding));
@@ -1066,15 +1067,29 @@ function projectedTextRootApi(ctx: Context, classes: ClassPlan[]): RootApi {
       getter = value = backing;
       store = `${backing} = value ?? ""; `;
     }
-    const assignments = instances.map(member => `${member.ref}.text = ${member.messageText
-      ? `${quote(member.messageText.template)}.Replace(${quote(member.messageText.placeholder)}, ${value})`
-      : value};`).join(" ");
+    const assignments = instances.map(member => {
+      const message = member.messageText;
+      if (!message) return `${member.ref}.text = ${value};`;
+      const source = message.sourceProp;
+      const template = source ? identifier(pascal(source)) : quote(message.template);
+      if (source) {
+        const targets = templateSources.get(template) ?? [];
+        targets.push(`${member.ref}.text = ${template}.Replace(${quote(message.placeholder)}, ${value});`);
+        templateSources.set(template, targets);
+      }
+      return `${member.ref}.text = ${template}.Replace(${quote(message.placeholder)}, ${value});`;
+    }).join(" ");
     members.push(`        [UxmlAttribute] public string ${name} { get => ${getter}; set { ${store}${assignments} } }`);
     const prop = ir.styledProps.find(candidate => candidate.name === binding);
     if (prop !== undefined) {
       const literal = defaultLiteral(ir, prop);
       if (literal !== undefined && typeof literal === "string") defaults.push(`${name} = ${literal};`);
     }
+  }
+  for (const [template, updates] of templateSources) {
+    const backing = `template${template}`;
+    members.push(`        private string ${backing} = "";`);
+    members.push(`        [UxmlAttribute] public string ${template} { get => ${backing}; set { ${backing} = value ?? ""; ${updates.join(" ")} } }`);
   }
   for (const prop of ir.styledProps) {
     const values = ir.variants[prop.name];

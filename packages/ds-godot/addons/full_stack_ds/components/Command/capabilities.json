@@ -4,10 +4,6 @@
   "modality": "blocking",
   "openTriggers": [],
   "defaults": {
-    "placeholder": "\"Search...\"",
-    "searchLabel": "\"Search commands\"",
-    "emptyMessage": "\"No results found.\"",
-    "label": "\"Command palette\"",
     "shouldFilter": "true"
   },
   "excludedProps": [

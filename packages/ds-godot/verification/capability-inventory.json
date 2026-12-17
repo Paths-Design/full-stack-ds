@@ -6,13 +6,13 @@
     "rules": 174,
     "corpusComponents": 55,
     "counts": {
-      "lowered": 8929,
+      "lowered": 9010,
       "pending": 16,
-      "refused": 8631
+      "refused": 8620
     },
     "deadRules": []
   },
-  "variances": 174,
+  "variances": 196,
   "components": [
     {
       "component": "Accordion",
@@ -256,7 +256,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "cc2c831f88ecefd49588559d8536058e09338b40554831c9f69e9181f7941da8",
+      "contractSha256": "72cfdffc09279f3584b9fe9482288ddddde21a054a7a16172918c1732d64572e",
       "sidecarSha256": {
         "tokens": "70e9876dc7658d8fec28c120409dc48b68f24703b5c1dd1a284bf8ca89ef259d",
         "styles": "f850a6065d615ce946a0a3dc5f2955bd1a774e99d19ed83cbfd754d86aa8d97d"
@@ -268,7 +268,7 @@
           "separator"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 25
+        "nonClaimCount": 24
       },
       "variance": [
         {
@@ -284,9 +284,9 @@
         "counts": {
           "lowered": 84,
           "pending": 3,
-          "refused": 87
+          "refused": 85
         },
-        "digest": "b1c0e08b04120d7481290d3d11ee87a7dcf82eed2f993ce209e9d04c1057c943"
+        "digest": "c13d9a6e0fb70b4d95ce14bc0091cad14f31fc9a6fcdc098169c1c21d25974fb"
       }
     },
     {
@@ -326,7 +326,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "566803bfc48ccacf1d63016f6af1622ada5103dba7cd448a9c8281a67bf28064",
+      "contractSha256": "0012ed05be380c45e64d02b5dabb7f426e5db0be29124e135dbefd8c46fbcee0",
       "sidecarSha256": {
         "tokens": "51532280a8b8b5a5da1952dc0174f49eb08aa8f21fc08b3bb75ad05d06b909f5",
         "styles": "b4ea922ccdc8e0cca691b3d6d7a07867dfc1b61d4759258bbcc7cd16a3dc36b6"
@@ -348,10 +348,12 @@
           "minDate",
           "maxDate",
           "locale",
-          "shouldCloseOnSelect"
+          "shouldCloseOnSelect",
+          "previousMonthLabel",
+          "nextMonthLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 94
+        "nonClaimCount": 96
       },
       "variance": [
         {
@@ -389,15 +391,23 @@
         {
           "prop": "disabled",
           "rule": "prop-boolean-state"
+        },
+        {
+          "prop": "previousMonthLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "nextMonthLabel",
+          "rule": "prop-content-string"
         }
       ],
       "boundary": {
         "counts": {
-          "lowered": 286,
+          "lowered": 292,
           "pending": 3,
-          "refused": 319
+          "refused": 321
         },
-        "digest": "7dc1e78c4af779b97862f36929f7c34c6f30d1847b042ebf2250949a415bd1ed"
+        "digest": "d20634de6aac418189f367933969481c5cd60a99b75a237f30953c47dd337e0a"
       }
     },
     {
@@ -433,25 +443,42 @@
       "emitted": true,
       "operation": "sequence",
       "diagnostic": null,
-      "contractSha256": "1fc74eecca295d6a81829e982c7755769245ced4a85e4489e3fc0e9a18df8a57",
+      "contractSha256": "133892014bb040d3722006197d0c7b072032e67bb64f09b9d6cff0d9717b6b7e",
       "sidecarSha256": {
         "tokens": "c6c3185b8cf37d3ee7dd9506e3fb515cc058df38db2e8c421b35644741808428",
         "styles": "1123d199f268cbcf836cad73cf83faee4f36db1576e2129b697df4572a020eda"
       },
       "receipt": {
         "operation": "sequence",
-        "excluded": [],
+        "excluded": [
+          "roleDescription",
+          "slideRoleDescription",
+          "chooseSlideLabel"
+        ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 0
+        "nonClaimCount": 3
       },
-      "variance": [],
+      "variance": [
+        {
+          "prop": "roleDescription",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "slideRoleDescription",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "chooseSlideLabel",
+          "rule": "prop-content-string"
+        }
+      ],
       "boundary": {
         "counts": {
-          "lowered": 177,
+          "lowered": 201,
           "pending": 0,
-          "refused": 234
+          "refused": 240
         },
-        "digest": "f335dd409933cf775789b17d6c4bcf76d59e7f9a71ac08521bc088726690be40"
+        "digest": "13ed17207d7454edfd1aa346f1e72b2cdb61d1c62ffaf44a3190aac86923e245"
       }
     },
     {
@@ -660,7 +687,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "f48ce2654c12be2dad1a44118f70aae12dc5da648b0ea97cbe53f9120ad29666",
+      "contractSha256": "1ed1f9cc3be51e64f80da07598000b1d7a7da5b3af6f021d7fec27520e81f1dc",
       "sidecarSha256": {
         "tokens": "cb02a4ccf6875924a4afd3a62e3446128a5a802e55f6c093e97f25615597f372",
         "styles": "2a062e441ac3651419bf9085295d4bfaed3c6c6d28dc4bced091634729dcf1e0"
@@ -720,9 +747,9 @@
         "counts": {
           "lowered": 270,
           "pending": 0,
-          "refused": 426
+          "refused": 418
         },
-        "digest": "49557a6bb4d3faff6e9b5f7b809aff0163895ab138141b5950c130b83635952f"
+        "digest": "3f0b122cb94f50d57bd584490536e0485450aaa179fa0044915188d38a36f8e5"
       }
     },
     {
@@ -790,7 +817,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "3ba087451c4730f007f77cf56d09120b011c69b7f84903c694cb08eeba353ba8",
+      "contractSha256": "10198d43da74a7500c70e903beb7351400b9f88790bf8ced1d4290ab1f6649cf",
       "sidecarSha256": {
         "tokens": "0fb3f5913378510c1418715fbd876503b4e9b26c7de394c27bba2215aa4282c9",
         "styles": "8aca0ad5d8d49b2f7831d68e69d96b8b352f536c2625d5f0b3611ec612831705"
@@ -808,10 +835,11 @@
           "returnFocus",
           "ariaLabel",
           "ariaLabelledby",
-          "ariaDescribedby"
+          "ariaDescribedby",
+          "closeLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 31
+        "nonClaimCount": 32
       },
       "variance": [
         {
@@ -841,15 +869,19 @@
         {
           "prop": "ariaLabel",
           "rule": "prop-aria-label"
+        },
+        {
+          "prop": "closeLabel",
+          "rule": "prop-content-string"
         }
       ],
       "boundary": {
         "counts": {
-          "lowered": 281,
+          "lowered": 284,
           "pending": 0,
-          "refused": 338
+          "refused": 339
         },
-        "digest": "84011dfd1c49e05b9d127871ed14bc31f87546d0ee917ec39f1d5727bc7e5144"
+        "digest": "f709a481eb8fa10ff5ddf818ddc1e78db13b7e22b2bff031d19a3f057585156a"
       }
     },
     {
@@ -1354,7 +1386,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "0c954b3e9c8d39668d12bdc8373c3c30332fc9176052d167d9f192591c78e375",
+      "contractSha256": "160d7ea7c93fad28272316d36fb27cd7d687299921db643956ce091af68aea34",
       "sidecarSha256": {
         "styles": "be54159f806cc5d6d41bd827215052474657acccedf24c751d82c43ab2dbd4e9"
       },
@@ -1373,10 +1405,11 @@
           "previousLabel",
           "nextLabel",
           "commitLabel",
-          "showChoices"
+          "showChoices",
+          "pageCountLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 60
+        "nonClaimCount": 61
       },
       "variance": [
         {
@@ -1414,15 +1447,19 @@
         {
           "prop": "commitLabel",
           "rule": "prop-content-string"
+        },
+        {
+          "prop": "pageCountLabel",
+          "rule": "prop-content-string"
         }
       ],
       "boundary": {
         "counts": {
-          "lowered": 91,
+          "lowered": 94,
           "pending": 0,
-          "refused": 129
+          "refused": 120
         },
-        "digest": "d106a45e0e432b1534888b19eb0d8c6779ae6180ac662887a195de547ce4b291"
+        "digest": "35bae495226410108eeaddd539b29f7cedc851ae80015a87041f6537254a5416"
       }
     },
     {
@@ -1431,7 +1468,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "c971aa0002013ca31d0e1dbd03da1b4dfb714b97eb723beb1307882ef03d8190",
+      "contractSha256": "eca6cb5ac6e63c4c8aa4382bb6e9883969c532c91df3c8b11365a9f8c9aab223",
       "sidecarSha256": {
         "tokens": "e7aa724cf75301d3d41d4332b6946cc571495229a0d8d3165022125141c53083",
         "styles": "abec728849de1641e19e0d3d9777445d7f7284ee10437895a063dbe78acd34f2"
@@ -1449,7 +1486,7 @@
           "progress"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 66
+        "nonClaimCount": 65
       },
       "variance": [
         {
@@ -1477,9 +1514,9 @@
         "counts": {
           "lowered": 102,
           "pending": 0,
-          "refused": 174
+          "refused": 172
         },
-        "digest": "7d38791cff564f51cd345c95261e6c7e58f981ee03b8b9e827f66c6d64fa1446"
+        "digest": "e8eeb2b6f1c883e09a1303b02bf4efff665f31d1cc29859d4adfe7d953605082"
       }
     },
     {
@@ -1538,7 +1575,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "ce79bbaad7cc5e74df8565a08ac2fab8a58f3380cbc123ac616a61f91cc9fef3",
+      "contractSha256": "b3a6dc852a15e9b9a3b3b5e2dd3c892a42ebefefe0af25d1b7eb33fe49277d49",
       "sidecarSha256": {
         "tokens": "b7e1571e337e707e58449697852926f981c7978e7a21da2aa12c5a82a9e0c4cb",
         "styles": "2415675a5f0663af287e3e2ba1439c89b00b5364a962a9853f4e769a00217c44"
@@ -1550,24 +1587,44 @@
           "author",
           "timestamp",
           "stats",
-          "embed"
+          "embed",
+          "postLabel",
+          "likesLabel",
+          "repliesLabel",
+          "repostsLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 65
+        "nonClaimCount": 69
       },
       "variance": [
         {
           "prop": "timestamp",
           "rule": "prop-content-string"
+        },
+        {
+          "prop": "postLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "likesLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "repliesLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "repostsLabel",
+          "rule": "prop-content-string"
         }
       ],
       "boundary": {
         "counts": {
-          "lowered": 208,
+          "lowered": 220,
           "pending": 0,
-          "refused": 208
+          "refused": 212
         },
-        "digest": "b24aaa2f3f987ef48dd93e709eb2d17c5199d66bb42329998c479c888427a831"
+        "digest": "38c8c5fcb565b09ec75a46a5239ae5462a81598d8ad72f7ba48ddb2b596083b0"
       }
     },
     {
@@ -1796,7 +1853,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "8d3cfb9346ba310f9d6be7d228e806b3f24e1bd112b9a12790a00c33a0f366e3",
+      "contractSha256": "4e9be70fceed25d56599dee9c6fc9946ad32490381339be3fe7eaf9abd64bfc6",
       "sidecarSha256": {
         "tokens": "d2f481459ae44f40e0789118db193146a01847707c054f37aa87c8367d8d7950",
         "styles": "b452252e4b7f3a73a07387d6df2bcd01ba5d71323d8b0d71dda03f124cf84532"
@@ -1809,10 +1866,11 @@
           "modal",
           "ariaLabel",
           "ariaLabelledby",
-          "ariaDescribedby"
+          "ariaDescribedby",
+          "closeLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 25
+        "nonClaimCount": 26
       },
       "variance": [
         {
@@ -1822,15 +1880,19 @@
         {
           "prop": "ariaLabel",
           "rule": "prop-aria-label"
+        },
+        {
+          "prop": "closeLabel",
+          "rule": "prop-content-string"
         }
       ],
       "boundary": {
         "counts": {
-          "lowered": 255,
+          "lowered": 258,
           "pending": 0,
-          "refused": 360
+          "refused": 361
         },
-        "digest": "85a9eee743d210bc78f71ad8d36874c00886b41ef2650b5ddc8212d5d574808a"
+        "digest": "9a7d2a15abfc5765e9d19735d2ec5867b294d6d928dceb0e91be24fa812a141d"
       }
     },
     {
@@ -1839,7 +1901,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "0c83455e7b69e57f2c3f882a2048176bd72c7b321d52f64e0cbd9cd0be9c75d4",
+      "contractSha256": "035e47eac8e0c6df78c8f992c68bf3e0628e23ecfb2fae5b7f1d188c3914f460",
       "sidecarSha256": {
         "tokens": "10992d208697b16b5112c237f38c9a7e6f369b488313b12bc6b67773f81e790c",
         "styles": "becbed3c3cce24a694e014a7f894f4305b3ffb5ae0a23c69b72f1e9c08ffe550"
@@ -1855,7 +1917,7 @@
           "showLessLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 43
+        "nonClaimCount": 42
       },
       "variance": [
         {
@@ -1883,9 +1945,9 @@
         "counts": {
           "lowered": 106,
           "pending": 0,
-          "refused": 98
+          "refused": 94
         },
-        "digest": "d6295c347248c99d04b6c4b48c8635702d80a7cabf16516f8ebe5ebed36c7523"
+        "digest": "12183c417d99f0befc48cd67390e2a5de5134fa71c0ab43cf312af0b2796e349"
       }
     },
     {
@@ -1894,7 +1956,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "38a2e7b75002cf50ca0002a524a5924c8667120924be63a4b94cd1c583bed216",
+      "contractSha256": "1469bcab86a5c3b10f91cc4ac4474bf010a6d32ffde93f454ff2502de85a9c35",
       "sidecarSha256": {
         "tokens": "d37d49b5674a9193441d900798f3fb93de13f70b2af345327d10759c367b995a",
         "styles": "3bcd5e86b2ef9fcf106f305e82b06c5e708990f391668187b8581ac10f088fe3"
@@ -1906,10 +1968,14 @@
           "options",
           "value",
           "defaultValue",
-          "onValueChange"
+          "onValueChange",
+          "availableLabel",
+          "selectedLabel",
+          "addLabel",
+          "removeLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 68
+        "nonClaimCount": 72
       },
       "variance": [
         {
@@ -1927,15 +1993,31 @@
         {
           "prop": "onValueChange",
           "rule": "prop-channel-change"
+        },
+        {
+          "prop": "availableLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "selectedLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "addLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "removeLabel",
+          "rule": "prop-content-string"
         }
       ],
       "boundary": {
         "counts": {
-          "lowered": 177,
+          "lowered": 189,
           "pending": 0,
-          "refused": 215
+          "refused": 219
         },
-        "digest": "65d474d32aff96fd65eea56afef2e31d8cacd2dae579070a13c934e1b1cfe760"
+        "digest": "1345455b807da1497bdeb61a0787bb3d846a939987144f1ca0eab1e4c78bd24c"
       }
     },
     {
@@ -2115,7 +2197,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "a696c86c43e397fa5afedc290ce93afacacd3806ac480b197f22b78b195910f0",
+      "contractSha256": "c7f9ebb64dc4452aa82452e111212b4f79370d3f5d49d570620a44f61bc98237",
       "sidecarSha256": {
         "tokens": "a29ec4fe479bff29db03fd30627d2ef8369e778d17d433e644285f4adefc5d4c",
         "styles": "39488aacbd7158f7d81f1e6e0aac786be92dc95974bde1706239df0eba21e392"
@@ -2128,7 +2210,7 @@
           "ariaLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 35
+        "nonClaimCount": 34
       },
       "variance": [
         {
@@ -2140,9 +2222,9 @@
         "counts": {
           "lowered": 170,
           "pending": 0,
-          "refused": 122
+          "refused": 120
         },
-        "digest": "9e40e970a33022771e0bd93ab1d5d2f1e71ba948c4e3be33b2df7eeeff6d50ce"
+        "digest": "4e653092d2b0b8224e676cc3bbf4594bf3a98d6938201e2beee978310f07083c"
       }
     },
     {
@@ -2298,7 +2380,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "511e3e5ff4b1d94b877197e445e7166ec3fbd0d089d34ecdcc7506e2f0475061",
+      "contractSha256": "cebd2ccd3665f07929411bbb2a9c7ad619c30392b692f7d241f2568189f57dd7",
       "sidecarSha256": {
         "tokens": "5ef9f3d1d7b745bcda5f0eba8230f6449b4fa696313d79c658d2580ef8ecb44f",
         "styles": "be952401c87a0d247a16b99f417758f0c5a35fd4848fb3e2d7c3ed4be8951018"
@@ -2309,10 +2391,12 @@
           "title",
           "variant",
           "politeness",
-          "duration"
+          "duration",
+          "regionLabel",
+          "dismissLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 16
+        "nonClaimCount": 18
       },
       "variance": [
         {
@@ -2326,15 +2410,23 @@
         {
           "prop": "duration",
           "rule": "prop-boolean-state"
+        },
+        {
+          "prop": "regionLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "dismissLabel",
+          "rule": "prop-dismissal"
         }
       ],
       "boundary": {
         "counts": {
-          "lowered": 232,
+          "lowered": 238,
           "pending": 0,
-          "refused": 237
+          "refused": 239
         },
-        "digest": "57fa7d136aea13feb1bbe15a766e8e706e04dff770f035685997eda20f83ae1e"
+        "digest": "cc7a9e79ab745c1f52cf16e27d1e7cc1d1dbdbfaf8d33a4981eab2b44eb6b551"
       }
     },
     {
@@ -2438,7 +2530,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "660eadc55ace32b2ffe2394430ef360f20b290300522dbde8ceb904d18811908",
+      "contractSha256": "64983bdede99573496760f016ca1bf30e1ed69e2a97333d7e4a3a55363e21ea0",
       "sidecarSha256": {
         "tokens": "d7f37db5446dd9a1201c3dd4cb9f6476e165bb92944f6d0b33bb817d1b9ceb80",
         "styles": "4ad562a6c34520e65e8fcea54a5e0abb3308a3ece4296d2f4b510c738b13f60e"
@@ -2455,7 +2547,7 @@
           "collapseText"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 36
+        "nonClaimCount": 35
       },
       "variance": [
         {
@@ -2483,9 +2575,9 @@
         "counts": {
           "lowered": 76,
           "pending": 0,
-          "refused": 89
+          "refused": 85
         },
-        "digest": "458ce9f18ec0eda40dcd6a38efe354bcdd444d6881d14efdc16364bd6f97a21b"
+        "digest": "e736d4d93eb9332ced70000681072670bd428b2ad3183d4627d7a0152ab0a88d"
       }
     },
     {
@@ -2494,7 +2586,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "792a419c6c907dbf8dd52531ee295dd47daa57d0cede10e3031c22afc3d7b6ab",
+      "contractSha256": "02c66576e17b9e12a9655da359e881a9c89bb9fd145412930c97f5c68a637a39",
       "sidecarSha256": {
         "tokens": "76d501bb97bf1dd6d94dfd732d9361d2111c0299e502692c91c7efde44f5951c",
         "styles": "56bd4d5da817b77c732e2bddf9a4cf88264fcb24a09881dbe94669772e708952"
@@ -2517,10 +2609,14 @@
           "onNext",
           "previousDisabled",
           "nextLabel",
-          "progressLabel"
+          "progressLabel",
+          "skipText",
+          "skipLabel",
+          "previousText",
+          "previousStepLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 28
+        "nonClaimCount": 32
       },
       "variance": [
         {
@@ -2558,15 +2654,31 @@
         {
           "prop": "progressLabel",
           "rule": "prop-content-string"
+        },
+        {
+          "prop": "skipText",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "skipLabel",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "previousText",
+          "rule": "prop-content-string"
+        },
+        {
+          "prop": "previousStepLabel",
+          "rule": "prop-content-string"
         }
       ],
       "boundary": {
         "counts": {
-          "lowered": 270,
+          "lowered": 282,
           "pending": 0,
           "refused": 330
         },
-        "digest": "9782aa96df744c2f936f81ff80569b1f35840889e69a98356f66ac0aed32b571"
+        "digest": "216197b5b5697a39aea32867d3f65e7012522f3535a6dbf026b4c2820e62162e"
       }
     }
   ]

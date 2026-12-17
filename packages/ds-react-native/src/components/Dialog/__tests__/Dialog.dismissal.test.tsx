@@ -6,10 +6,10 @@ import { Icon } from "../../Icon/Icon";
 import { FsdsMessagesProvider } from "../../../primitives/messages";
 
 describe("Dialog dismissal policy", () => {
-  it("labels visible close chrome from the catalog and lets a controlled owner refuse", () => {
+  it("names the visible close action directly despite a conflicting catalog and lets a controlled owner refuse", () => {
     const seen: boolean[] = [];
     let renderer!: ReactTestRenderer;
-    act(() => { renderer = TestRenderer.create(<FsdsMessagesProvider messages={{ Dialog: { close: "Fermer la fenêtre" } }}><Dialog closeLabel="Close dialog" open onOpenChange={value => seen.push(value)}>Body</Dialog></FsdsMessagesProvider>); });
+    act(() => { renderer = TestRenderer.create(<FsdsMessagesProvider messages={{ Dialog: { close: "Wrong label" } }}><Dialog closeLabel="Fermer la fenêtre" open onOpenChange={value => seen.push(value)}>Body</Dialog></FsdsMessagesProvider>); });
     const icon = renderer.root.findByType(Icon);
     expect(icon.props).toMatchObject({ name: "x", size: "sm" });
     const button = renderer.root.findAll(node => typeof node.type === "string" && node.props.accessibilityRole === "button" && node.props.accessibilityLabel === "Fermer la fenêtre");

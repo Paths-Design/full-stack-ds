@@ -43,7 +43,7 @@ func _run() -> void:
 	carousel.motion_preference_query = func(): return 0
 	carousel.position = Vector2(40, 40)
 	carousel.size = Vector2(320, 260)
-	carousel.props = {"slides":["Blue", "Green", "Red"], "duration":400, "autoPlay":false}
+	carousel.props = {"label":"Featured content", "previousSlideLabel":"Previous slide", "nextSlideLabel":"Next slide", "rotationStartLabel":"Start slide rotation", "rotationStopLabel":"Stop slide rotation", "slides":["Blue", "Green", "Red"], "duration":400, "autoPlay":false}
 	root.add_child(carousel)
 	carousel.index_requested.connect(func(value: int): requests.append(value))
 	var bodies: Array[ColorRect] = []
@@ -56,6 +56,8 @@ func _run() -> void:
 	await process_frame
 	check(carousel.budget.index == 0 and carousel.slides[0].wrapper.visible and not carousel.slides[1].wrapper.visible, "initial generated composition")
 	check(carousel.accessibility_name == "Featured content" and carousel.next.accessibility_name == "Next slide", "contract accessible names")
+	carousel.set_props({"nextSlideLabel":"Suivante", "rotationStartLabel":"Démarrer"})
+	check(carousel.next.accessibility_name == "Suivante" and carousel.rotation_button.text == "Démarrer", "updated direct labels")
 	var initial_fill = carousel.projections.filter(func(p): return p.item == 0)[0].paint
 	var initial_ring = carousel.projections.filter(func(p): return p.item == -1)[0].paint
 	check(initial_fill.visible and not initial_ring.visible, "default presentation chooses the picker projection")

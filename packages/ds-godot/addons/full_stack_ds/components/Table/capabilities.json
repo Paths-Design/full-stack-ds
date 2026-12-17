@@ -200,8 +200,7 @@
   },
   "projectedProps": [],
   "defaults": {
-    "responsive": "true",
-    "contentLabel": "\"Table content\""
+    "responsive": "true"
   },
   "excludedProps": [
     "responsive",
@@ -240,7 +239,6 @@
     "root accessibility role and labeling: native projection unverified",
     "a11y.keyboard: 3 declared keyboard interaction(s) have no native mapping",
     "reduced motion: native preference handling unverified",
-    "messages: 1 translatable message(s) render as contract defaults; no native message catalog",
     "root clipping: native clipping strategy unverified",
     "compound part caption: by-reference subcomponent region; no scene host emitted",
     "compound part head: by-reference subcomponent region; no scene host emitted",
