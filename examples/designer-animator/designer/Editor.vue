@@ -15,6 +15,7 @@ import { elements } from './elements.mjs';
 import I from './Icon.vue';
 
 import { invoke } from './transport.mjs';
+import { editProblem, hostWarning } from './compatibility.mjs';
 
 const doc = shallowRef({ layers: [], colors: {} }),
   selected = ref(),
@@ -292,6 +293,8 @@ function send(op) {
   waiting = waiting
     .then(async () => {
       notice.value = '';
+      const problem = editProblem(doc.value, op);
+      if (problem) throw Error(problem);
       const result = await invoke({ ...op, serial: doc.value.serial });
       if (result.review) {
         review.value = result.review;
@@ -324,7 +327,7 @@ function send(op) {
       measureSelection();
     })
     .catch((error) => {
-      notice.value = error.message;
+      notice.value = doc.value.designerProtocol !== 1 && error.message === 'Unknown edit' ? hostWarning : error.message;
       overlay.value?.close();
     });
   return waiting;
@@ -1123,6 +1126,7 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
                 />px</label
               >
               <div v-else class="instance-controls">
+                <p v-if="doc.designerProtocol !== 1" role="status" class="note">{{ hostWarning }}</p>
                 <p class="note">Instance only · Definition is read-only</p>
                 <p v-if="spec.slot" class="note">Title above · Drop layers into {{ spec.slot.id }}</p>
                 <div v-for="f in spec.fields" :key="active.id + f.key" class="property-line">
@@ -1132,7 +1136,7 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
                       size="sm"
                       :trigger-label="spec.name + ' ' + f.key"
                       :default-open="false"
-                      :disabled="frozen"
+                      :disabled="frozen || !Object.hasOwn(active, f.key)"
                       :options="options(f.options)"
                       :value="active[f.key]"
                       @change="patch({ [f.key]: $event })"
@@ -1141,13 +1145,13 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
                   <div v-else class="line">
                     <Checkbox
                       :aria-label="options([f.key])[0].label"
-                      :disabled="frozen"
+                      :disabled="frozen || !Object.hasOwn(active, f.key)"
                       :checked="active[f.key]"
                       @change="patch({ [f.key]: $event })"
                     />{{ options([f.key])[0].label }}
                   </div>
                   <Button
-                    v-if="active[f.key] !== spec.defaults[f.key]"
+                    v-if="doc.designerProtocol === 1 && active[f.key] !== spec.defaults[f.key]"
                     size="small"
                     variant="ghost"
                     :aria-label="'Reset ' + f.key"
@@ -1157,7 +1161,7 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
                   /></Button>
                 </div>
                 <Button
-                  v-if="active.content !== spec.defaults.content"
+                  v-if="doc.designerProtocol === 1 && active.content !== spec.defaults.content"
                   size="small"
                   variant="ghost"
                   @click="send({ kind: 'reset', id: active.id, key: 'content' })"
@@ -1170,7 +1174,7 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
                 <h3 class="grow">Layout</h3>
                 <small>px</small>
               </div>
-              <template v-if="inFlow && spec">
+              <template v-if="inFlow && spec && doc.designerProtocol === 1">
                 <div class="tabs" role="group" aria-label="Width rule">
                   <Button
                     v-for="(label, mode) in { fixed: 'Fixed', intrinsic: 'Hug', fill: 'Fill' }"
