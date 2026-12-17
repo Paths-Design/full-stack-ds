@@ -37,6 +37,17 @@ import type { SelectProps as S } from "@fsds/svelte";
 `;
 
 export const webCases = [
+  ...[null, "triggerLabel", "searchLabel"].map(missing => ({
+    name: `select-provider-${missing ?? "localized"}`,
+    ...(missing ? { error: 2769, count: 1, fragment: `Property '${missing}' is missing` } : {}),
+    source: `
+import { createElement } from "react";
+import { Select } from "@fsds/react";
+import { FsdsMessagesProvider } from "@fsds/react/primitives";
+const messages = { Select: { triggerLabel: "المدينة", searchLabel: "البحث" } };
+const props = { options: [], ${missing === "triggerLabel" ? "" : 'triggerLabel: "المدينة",'} ${missing === "searchLabel" ? "" : 'searchLabel: "البحث",'} };
+createElement(FsdsMessagesProvider, { messages }, createElement(Select, props));`,
+  })),
   {
     name: "select-direct-labels",
     source: selectImports + `
