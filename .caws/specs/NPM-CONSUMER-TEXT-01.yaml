@@ -1,0 +1,50 @@
+id: NPM-CONSUMER-TEXT-01
+title: 'Require consumer-supplied component text across npm targets'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T16:10:23.415Z'
+updated_at: '2026-12-17T16:10:23.415Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Component contracts, emitted text bindings and callers'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts'
+    - 'packages/ds-codegen/src'
+    - 'packages/ds-react'
+    - 'packages/ds-vue'
+    - 'packages/ds-angular'
+    - 'packages/ds-lit'
+    - 'packages/ds-svelte'
+    - 'packages/ds-react-native'
+    - 'packages/ds-figma-plugin/src/generated'
+    - 'packages/ds-godot'
+    - 'packages/ds-unity'
+    - 'packages/ds-swiftui'
+    - 'packages/ds-jetpack-compose'
+    - 'packages/ds-gpui'
+    - 'src'
+    - 'examples'
+    - 'e2e'
+    - 'scripts'
+    - 'docs'
+  out: []
+invariants:
+  - 'Direct label inputs are required even with a provider and consumer messages keep their parameter bindings'
+acceptance:
+  - id: A1
+    given: 'built-in message-bearing components outside the dismissal slice'
+    when: 'generated and packed'
+    then: 'labels are required consumer inputs without library English fallbacks'
+  - id: A2
+    given: 'localized direct labels and templates'
+    when: 'rendered through web consumers'
+    then: 'supplied text and interpolated values reach their controls'
+non_functional: {}
+contracts:
+  - name: 'consumer-text'
+    type: api
+    path: 'packages/ds-contracts/component.contract.schema.json'
