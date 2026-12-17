@@ -1,3 +1,4 @@
+import { nativeConsumerText } from "../../native-consumer-text.js";
 import { nativeSlotArguments, nativeTokenScopes } from "../../native-token-consumption.js";
 /**
  * SwiftUI View struct emission.
@@ -118,10 +119,10 @@ export function swiftExportName(componentName: string): string {
 export function generateSwiftUIComponentSource(ir: ComponentIR): string {
   const source = emitSwiftUIComponentSource(ir);
   const used = nativeSlotArguments(source, ["colorSlot", "pxSlot"]);
-  return withSwiftMessagesEnvironment(
+  return nativeConsumerText(ir, withSwiftMessagesEnvironment(
     emitSwiftUIComponentSource({ ...ir, tokenScopes: nativeTokenScopes(ir, used, true) }),
     INDENT,
-  );
+  ), "swift");
 }
 
 function emitSwiftUIComponentSource(ir: ComponentIR): string {
@@ -3411,7 +3412,7 @@ function emitStaticContentComponent(ir: ComponentIR): string {
     if (chrome.foreground) contentLines.push(`${INDENT}${INDENT}${INDENT}.foregroundStyle(${textRules?.hasProperties ? "nativeTextStyle.color ?? foreground" : "foreground"})`);
   }
   if (textRules?.hasProperties && !chrome.foreground) contentLines.push(`${INDENT}${INDENT}${INDENT}.foregroundStyle(nativeTextStyle.color ?? Color.primary)`);
-  if (regionLabel && regionLabel.defaultMessage === undefined) {
+  if (regionLabel && !regionLabel.required && regionLabel.defaultMessage === undefined) {
     lines.push(`${INDENT}${INDENT}if let fsdsRegionLabel = ${regionLabelName} {`);
     lines.push(...contentLines.map(line => INDENT + line));
     lines.push(`${INDENT}${INDENT}${INDENT}${INDENT}.accessibilityElement(children: .contain)`);

@@ -1,3 +1,4 @@
+import { nativeConsumerText } from "../native-consumer-text.js";
 import { matchesTokenRole } from '../token-role.js';
 /**
  * Jetpack Compose Anchored Presence Surface emitter
@@ -54,7 +55,7 @@ function slot(ir: ComponentIR, suffix: string) {
 
 export function generateJetpackComposeSurfaceFiles(ir: ComponentIR): JetpackComposeSurfaceFiles {
   const files = emitJetpackComposeSurfaceFiles(ir);
-  return { ...files, componentFile: withKotlinMessages(files.componentFile) };
+  return { ...files, componentFile: nativeConsumerText(ir, withKotlinMessages(files.componentFile), "kotlin") };
 }
 
 function emitJetpackComposeSurfaceFiles(

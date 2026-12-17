@@ -349,7 +349,7 @@ describe("generateSwiftUIComponentSource — coverage batch (disclosure + static
   it("collapses native-disclosure to DisclosureGroup (Details)", () => {
     const source = emit("Details");
     expect(source).toContain("DisclosureGroup(isExpanded: Binding(");
-    expect(source).toContain("summary: String? = nil");
+    expect(source).toContain("summary: String,");
     expect(source).toContain("ControllableState(controlled: open");
     expect(source).toContain("Text(summary)");
   });
@@ -557,8 +557,8 @@ describe("generateSwiftUIComponentSource — final five", () => {
     const source = emit("Shuttle");
     expect(source).toContain("@State private var markedAvailable: Set<String> = []");
     expect(source).toContain(".accessibilityAddTraits(isMarked ? [.isSelected] : [])");
-    expect(source).toContain('list(available, marked: $markedAvailable, label: fsdsMessages.string("Shuttle.availableLabel", default: "Available"))');
-    expect(source).toContain('Button(fsdsMessages.string("Shuttle.add", default: "Add")) { add() }');
+    expect(source).toContain('list(available, marked: $markedAvailable, label: `availableLabel`)');
+    expect(source).toContain('Button(`addLabel`) { add() }');
     expect(source).toContain(".disabled(FsdsTransferList.adding(markedAvailable, options: options, value: selection.value) == nil)");
     expect(source).toContain(".disabled(FsdsTransferList.removing(markedSelected, value: selection.value) == nil)");
   });
@@ -582,14 +582,14 @@ describe("generateSwiftUIComponentSource — final five", () => {
     expect(source).not.toContain("DatePicker");
   });
 
-  it("steps the month from the declared nav actions with catalog names (Calendar)", () => {
+  it("steps the month from the declared nav actions with direct names (Calendar)", () => {
     const source = emit("Calendar");
     expect(source).toContain("showMonth(FsdsDateGrid.addMonths(grid.month, -1), of: grid)");
     expect(source).toContain("showMonth(FsdsDateGrid.addMonths(grid.month, 1), of: grid)");
     expect(source).toContain(".disabled(grid.previousDisabled)");
     expect(source).toContain(".disabled(grid.nextDisabled)");
-    expect(source).toContain('.accessibilityLabel(fsdsMessages.string("Calendar.previousMonth", default: "Previous month"))');
-    expect(source).toContain('.accessibilityLabel(fsdsMessages.string("Calendar.nextMonth", default: "Next month"))');
+    expect(source).toContain('.accessibilityLabel(`previousMonthLabel`)');
+    expect(source).toContain('.accessibilityLabel(`nextMonthLabel`)');
     // The glyph is aria-hidden in the contract; the caption is announced as it changes.
     expect(source).toContain('SwiftUI.Text(verbatim: "‹")');
     expect(source).toContain(".accessibilityHidden(true)");
@@ -802,19 +802,19 @@ describe("generateSwiftUIComponentSource — paged/sequence position composites"
     expect(source).toContain(
       "@ControllableState private var slide: ControllableValue<Int>",
     );
-    // Rotation, stepper and picker text resolve through the message catalog
+    // Rotation, stepper and picker text come from required direct inputs
     // keyed <Component>.<key>, with the contract default at the call site.
     expect(source).toContain("@Environment(\\.fsdsMessages) private var fsdsMessages");
     expect(source).toContain(
-      'Button(playing ? fsdsMessages.string("Carousel.rotationStop", default: "Stop slide rotation") : fsdsMessages.string("Carousel.rotationStart", default: "Start slide rotation"))',
+      'Button(playing ? `rotationStopLabel` : `rotationStartLabel`)',
     );
-    expect(source).toContain('.accessibilityLabel(fsdsMessages.string("Carousel.previousSlide", default: "Previous slide"))');
+    expect(source).toContain('.accessibilityLabel(`previousSlideLabel`)');
     expect(source).toContain("Timer.publish(every: dwellSeconds");
     expect(source).toContain("index: slide.binding()");
-    expect(source).toContain('label: fsdsMessages.string("Carousel.chooseSlide", default: "Choose slide")');
+    expect(source).toContain('label: `chooseSlideLabel`');
     // The region label is an explicit-first parameter: init stores the
-    // argument, the body reads the catalog only when it was omitted.
-    expect(source).toContain("label: String? = nil,");
+    // argument. The body uses the supplied text.
+    expect(source).toContain("label: String,");
     expect(source).toContain(
       'private var label: String { labelProp ?? fsdsMessages.string("Carousel.regionLabel", default: "Featured content") }',
     );
