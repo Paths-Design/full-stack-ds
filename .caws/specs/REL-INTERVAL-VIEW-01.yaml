@@ -1,0 +1,40 @@
+id: REL-INTERVAL-VIEW-01
+title: 'Derive typed interval populations and density from bound measurements'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-17T20:35:13.754Z'
+updated_at: '2026-12-17T20:35:13.754Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/interval-view.ts'
+    - 'packages/ds-codegen/src/analytical/interval-view.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/interval-view.schema.json'
+    - 'packages/ds-contracts/analytical-fixtures/interval-view.json'
+    - 'scripts/analytical-inventory/regional/distribution.mjs'
+    - 'scripts/analytical-inventory/regional/README.md'
+  out: []
+invariants:
+  - 'Do not alter frozen outcomes or make the source-grain bin rule stand for an interval result'
+acceptance:
+  - id: A1
+    given: 'raw bound observations and reference populations'
+    when: 'changing the snapshot binding'
+    then: 'preserve typed identities, reject contradictions and distinguish absent evidence, zero and empty'
+  - id: A2
+    given: 'unequal intervals and both closure directions'
+    when: 'deriving the typed result'
+    then: 'the frozen memberships, empty intervals, counts and densities survive with explicit diagnostics for missing and invalid declarations'
+  - id: A3
+    given: 'the authored interval file and its emitted schema'
+    when: 'replaying through the public loader'
+    then: 'observe the qualified result and distinguish missing projection support from no legal projections'
+non_functional: {}
+contracts:
+  - name: 'interval-view'
+    type: behavior
