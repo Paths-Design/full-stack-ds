@@ -44,11 +44,11 @@ evidence:
   - criterion_id: A1
     status: pass
     evidence_ref: "Independent VS Code traces in /private/tmp/fsds-page-flow-proof/page-ide-NMdA7M and page-ide-HcP9Ot show the cue follows reflow, Escape leaves Saved, and moved expressions and assignments survive save, fresh reopening and offline Vue rebuild. after-detail.json SHA256 82702a4d. See also drag.test.mjs for interrupted pointer events."
-    recorded_at: "2026-12-17T21:29:33.523Z"
+    recorded_at: "2026-12-17T21:30:07.464Z"
     command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/fsds-page-flow-proof --structure
     exit_code: 0
     artifact_path: examples/designer-animator/designer/structure-ide.mjs
-    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
+    commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"
   - criterion_id: A2
     status: pass
     evidence_ref: "ws2-web and ws2-ide exit 0. Page source and clean state, collapse, opacity blur, undo, grid, pan, coordinate readout, separate zoom controls, States, Preview, Library Theme and frame switching in page-flow-Ddicxe and page-flow-ufITq6 under /private/tmp/fsds-page-flow-proof. Theme save and offline colors in trailbook-lkpFhe/observations.json."
