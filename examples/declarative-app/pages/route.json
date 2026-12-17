@@ -7,13 +7,46 @@
         "variant": "vertical",
         "children": [
           {
-            "fsds.Text": {
+            "app.Panorama": {}
+          },
+          {
+            "fsds.Stack": {
               "props": {
-                "variant": "caption",
-                "size": "sm",
-                "weight": "normal",
-                "children": "TRAILBOOK   /   01 OF 03"
-              }
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "semibold",
+                        "children": "01    Route"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "normal",
+                        "children": "02    Pack"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "normal",
+                        "children": "03    Review"
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": "bar"
             }
           },
           {
@@ -58,21 +91,41 @@
             }
           },
           {
-            "fsds.Field": {
+            "fsds.Stack": {
               "props": {
-                "name": "time"
-              },
-              "slots": {
-                "label": "Meet at",
-                "control": {
-                  "fsds.Input": {
-                    "props": {
-                      "name": "time",
-                      "placeholder": "e.g. South trailhead at 8 am"
+                "variant": "vertical",
+                "children": [
+                  {
+                    "fsds.Field": {
+                      "props": {
+                        "name": "time"
+                      },
+                      "slots": {
+                        "label": "Meet at",
+                        "control": {
+                          "fsds.Input": {
+                            "props": {
+                              "name": "time",
+                              "placeholder": "e.g. South trailhead at 8 am"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "normal",
+                        "children": "Include the trailhead and departure time so everyone knows where to meet."
+                      }
                     }
                   }
-                }
-              }
+                ]
+              },
+              "frame": "group"
             }
           },
           {
@@ -102,7 +155,8 @@
                     }
                   }
                 ]
-              }
+              },
+              "frame": "actions"
             }
           }
         ]

@@ -105,6 +105,27 @@ try {
       await open();
       const canvas = page.locator('.page-paper');
       await expect(canvas.locator('h1')).toHaveCount(1);
+      await expect(page.locator('.canvas-title')).toContainText(await canvas.locator('h1').innerText());
+      if (file === 'route.json') {
+        await page.screenshot({ path: join(out, 'route-day.png'), animations: 'disabled' });
+        const row = (name) => page.locator('.page-layer').filter({ hasText: name });
+        const route = canvas.locator('.trail-group input[name="route"]');
+        await expect(route).toHaveCount(0);
+        await row('Trail or destination').dragTo(row(/^group$/));
+        await expect(route).toHaveCount(1);
+        const inspector = page.locator('.page-inspector');
+        await expect(inspector).toContainText('3 of 3');
+        await inspector.getByRole('button', { name: /Earlier/ }).press('Enter');
+        await expect(inspector).toContainText('2 of 3');
+        await expect(canvas.locator('.trail-group input')).toHaveCount(2);
+        await page.screenshot({ path: join(out, 'field-moved.png'), animations: 'disabled' });
+        await page.getByLabel('Parent Stack').selectOption({ label: '1 · sheet' });
+        await expect(route).toHaveCount(0);
+        await expect(canvas.locator('.trail-sheet input[name="route"]')).toHaveCount(1);
+        await page.getByRole('button', { name: 'Discard changes' }).click();
+        await page.getByRole('button', { name: 'Discard', exact: true }).click();
+        await expect(page.locator('.save-status')).toHaveText('Saved');
+      }
       await page.getByRole('button', { name: 'Switch preview theme' }).click();
       await expect(canvas).toHaveAttribute('data-theme', 'night');
       const summary = {
@@ -133,7 +154,10 @@ try {
         assert(await canvas.locator('img').evaluate((img) => img.naturalWidth > 0));
       }
       if (file === 'hikes/[id].json') assert.equal(summary.title, source.items[0].name);
-      await page.screenshot({ path: join(out, file.split('/').pop().replace('.json', '.png')) });
+      await page.screenshot({
+        animations: 'disabled',
+        path: join(out, file.split('/').pop().replace('.json', '.png')),
+      });
     });
     assert.deepEqual(readFileSync(join(root, 'pages', file)), original);
   }

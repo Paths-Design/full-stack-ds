@@ -76,14 +76,23 @@ try {
     const time = page.locator('input[name="time"]');
     await time.fill("08:30");
     const changed = structuredClone(revised);
-    for (const page of changed.pages) {
-      for (const child of page.tree["fsds.Stack"].props.children) {
-        const field = child["fsds.Field"];
-        if (field?.props.name === "time") {
-          field.slots.control = { "fsds.Switch": { props: { name: "time", defaultChecked: false } } };
-        }
+    const changedPages = [];
+    function visit(node, name) {
+      if (node.$each) {
+        visit(node.$each, name);
+        visit(node.empty, name);
+        return;
       }
+      const field = node["fsds.Field"];
+      if (field?.props.name === "time") {
+        expect(field.slots.control["fsds.Input"].props.name).toBe("time");
+        field.slots.control = { "fsds.Switch": { props: { name: "time", defaultChecked: false } } };
+        changedPages.push(name);
+      }
+      for (const child of node["fsds.Stack"]?.props.children ?? []) visit(child, name);
     }
+    for (const page of changed.pages) visit(page.tree, page.name);
+    expect(changedPages.sort()).toEqual(["review", "route"]);
     await save(changed);
     const toggle = page.getByRole("switch");
     await expect(toggle).toHaveCount(1);
