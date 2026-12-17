@@ -1,0 +1,37 @@
+id: DESIGNER-STRUCTURE-01
+title: 'Author library insertions and Stack moves in VS Code on the Vue app canvas'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-17T01:09:16.548Z'
+updated_at: '2026-12-17T01:09:16.548Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer page host, webview, Trailbook example'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator/'
+    - 'examples/declarative-app/'
+  out: []
+invariants:
+  - 'Structural edits retain authored bindings, actions, navigation and complete Field slots, scoped to the chosen page and reviewed with conflict checks.'
+acceptance:
+  - id: A1
+    given: 'a public page in Designer'
+    when: 'dragging from the library or moving an existing child between Stacks'
+    then: 'show and commit a valid ordered tree, support undo and reject unsafe operations'
+  - id: A2
+    given: 'the actual Vue example opened in VS Code'
+    when: 'reviewing and saving a structural edit and reopening and rebuilding'
+    then: 'persist only the requested JSON changes with original bindings, navigation and behavior'
+  - id: A3
+    given: 'the example canvas'
+    when: 'opening the revised app and exercising the screen fixture'
+    then: 'show a detailed app frame and meaningful names instead of a test label'
+non_functional: {}
+contracts:
+  - name: 'usage-tree'
+    type: behavior
+    path: 'examples/declarative-app/validate.mjs'
