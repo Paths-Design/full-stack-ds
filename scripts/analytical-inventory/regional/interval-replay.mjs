@@ -52,6 +52,11 @@ export async function runIntervals(sourceRoot = root) {
   const readback = cases.readback.outputs[0].id;
   const controls = {};
   const analysis = deriveIntervals(view);
+  const forged = structuredClone(analysis);
+  for (const bin of forged.bins) bin.density=bin.count;
+  controls.forged=realizeInterval(forged,target,metric,scales,available);
+  check("copied result with substituted counts refused",controls.forged.kind==="unavailable");
+  check("copied result cannot authorize enumeration",enumerateIntervals(forged,target).decisions.length===0);
   for (const [name, selected, inventory, lowerers] of [
     ["missingLowerer",metric,target,["readback"]], ["lostLength",metric,cases.readback.target,available],
     ["wrongSelection",readback,cases.metric.target,available],
