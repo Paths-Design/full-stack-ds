@@ -41,3 +41,8 @@ contracts:
   - name: 'field'
     type: behavior
     path: 'packages/ds-contracts/components/Field/Field.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "f4e7ebc79 pnpm exec playwright test e2e/lit-field-association.spec.ts --workers=1 exit 0. Chromium AX names and active help to error on Input Checkbox Switch. /private/tmp/fsds-6291/field-exp.log"
+    recorded_at: "2026-12-17T07:34:10.669Z"
