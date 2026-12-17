@@ -41,3 +41,12 @@ non_functional: {}
 contracts:
   - name: 'interval-view'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/interval-main.log snapshot switch 14 to 16, empty, missing, incompatible unit and reference cases"
+    recorded_at: "2026-12-17T22:00:56.167Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/interval-view.test.ts packages/ds-codegen/src/analytical/authority.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/interval-view.test.ts
+    commit_sha: "6fa3dac49bdaecbcd4aaae18489a5d08fba61bf5"
