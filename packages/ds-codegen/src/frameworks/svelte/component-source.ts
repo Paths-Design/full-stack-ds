@@ -1366,6 +1366,8 @@ function svelteType(typeStr: string): string {
  */
 function lowerSveltePropType(pt: PropTypeIR): string {
   switch (pt.kind) {
+    case "node":
+      return "import('svelte').Snippet | string | number | boolean | null";
     case "ref":
       return svelteType(pt.to);
     case "fallback":
@@ -1701,6 +1703,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   );
   const booleanChannel = channels.find((c) => c.valueType === "boolean");
   const ctx: SvelteRenderContext = {
+    nodeProps: new Set(ir.styledProps.filter(p => p.propType.kind === "node").map(p => p.name)),
     classRecipe: classRecipe.base,
     componentName: ir.name,
     channelByName,
@@ -1796,6 +1799,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
 }
 
 interface SvelteRenderContext {
+  nodeProps?: Set<string>;
   /** Ancestor pre elements preserve template formatting as literal text. */
   preformatted?: boolean;
   classRecipe: string;
@@ -2041,6 +2045,10 @@ function renderSvelteDomNode(
         contentBindingOrTransformSource(node.content)!,
         ctx,
       );
+      const source = contentBindingOrTransformSource(node.content)!;
+      if (source.kind === "prop" && ctx.nodeProps?.has(source.prop)) {
+        textContentExpr = `{#if typeof ${source.prop} === "function"}{@render ${source.prop}()}{:else}{${source.prop}}{/if}`;
+      }
     }
   }
 

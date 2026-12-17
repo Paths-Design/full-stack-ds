@@ -20,6 +20,8 @@ export type ChipSize = "small" | "medium" | "large";
 // @custom:end
 
 // @generated:start component
+type FsdsNodeContent = import('lit').TemplateResult | Node | import('lit/directive.js').DirectiveResult | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;
+
 const ChipMessages = { dismiss: "Remove" };
 
 export class ChipElement extends LitElement {
@@ -228,7 +230,7 @@ export class ChipElement extends LitElement {
   @property({ type: String }) variant?: ChipVariant;
   @property({ type: String }) size?: ChipSize;
   @property({ type: Boolean }) disabled?: boolean;
-  @property({ attribute: false }) icon?: unknown;
+  @property({ attribute: false }) icon?: FsdsNodeContent;
   @property({ attribute: 'aria-label', reflect: true })
   override ariaLabel: string | null = null;
   @property({ attribute: 'aria-expanded', reflect: true })

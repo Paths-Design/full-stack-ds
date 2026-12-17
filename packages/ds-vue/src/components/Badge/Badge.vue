@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed } from "vue";
+const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;
 // @generated:end
 
 // @custom:start imports
@@ -22,7 +23,7 @@ interface Props {
   variant?: BadgeVariant;
   intent?: BadgeIntent;
   size?: BadgeSize;
-  icon?: unknown;
+  icon?: import('vue').VNodeChild;
   showStatusIcon?: boolean;
   class?: string;
   dataTestid?: string;
@@ -53,7 +54,7 @@ const classNames = computed(() => [
 <template>
   <span :class="classNames" :data-testid="props.dataTestid" data-fsds-component="badge" data-fsds-box="">
     <span v-if="props.icon" :class="'badge__icon'" aria-hidden="true">
-      {{ props.icon }}
+      <FsdsNodeContent :value="props.icon" />
     </span>
     <span :class="'badge__content'">
       <slot />
