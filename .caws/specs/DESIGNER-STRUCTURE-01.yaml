@@ -35,3 +35,12 @@ contracts:
   - name: 'usage-tree'
     type: behavior
     path: 'examples/declarative-app/validate.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/designer-structure-1216/ 87 checks passed in editor-checks.log. main-page.log and inspect-mBoexQ show drag and keyboard Field moves, labeled controls and rejected repeat escape. Host tests reject invalid drops, cycles, stale approvals and source conflicts. VS Code replay proves insertions, two-axis moves, cancellation and undo/redo. fields-vscode.log and form-TEJJPm/values.json record a second VS Code Field move plus Input and Switch, retained values through navigation and reset on reload."
+    recorded_at: "2026-12-17T01:41:16.029Z"
+    command: "node --test examples/designer-animator/designer/*.test.mjs examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs"
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/structure.test.mjs
+    commit_sha: "4d201485539c53febc8b4eb5bcc159c26c4f7714"
