@@ -26,3 +26,12 @@ non_functional: {}
 contracts:
   - name: 'walkthrough-edits'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Saved titles and labels visible in both rebuilt apps, previous bounded at first step, Next and Previous observed. /private/tmp/fsds-properties/insert-hTEHtQ/insertion.json, step-reopen.log and page-ide-db51kt/after-behavior.json."
+    recorded_at: "2026-12-17T06:11:12.131Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-properties
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: "499b5858913d1ea507dac0a88637c9247dea0e80"
