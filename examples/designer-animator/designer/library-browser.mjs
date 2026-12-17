@@ -5,6 +5,68 @@ import { resolve, join } from 'node:path';
 import { expect } from '@playwright/test';
 import { listComponentContracts, findComponentUsage } from '../../../packages/ds-codegen/src/contracts-fs.ts';
 
+// Exercise the generated Select through its combobox and listbox, including closed state.
+async function choose(scope, name, value, labels) {
+  const trigger = scope.getByRole('combobox', { name, exact: true });
+  await trigger.click();
+  const list = scope.getByRole('listbox');
+  if (labels) await expect(list.getByRole('option')).toHaveText(labels);
+  await list.locator('[role="option"][data-value="' + value + '"]').click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+}
+export async function inspectChrome(d, out, target, step) {
+  const roots =
+    target === 'screen' ? '.catalog, .contract-dialog' : '.page-toolbar, .page-sidebar, .designer-dialog';
+  const controls = await d.locator(roots).evaluateAll((els) =>
+    els.flatMap((el) =>
+      Array.from(
+        el.querySelectorAll('button, input, textarea, select, [role="dialog"], details'),
+        (node) => ({
+          name:
+            node.getAttribute('aria-label') ||
+            node.getAttribute('aria-labelledby') ||
+            node.textContent.trim().slice(0, 55),
+          role: node.matches('.dialog__closeButton')
+            ? 'dismiss'
+            : node.getAttribute('role') || node.localName,
+          component: node.closest('[data-fsds-component]')?.dataset.fsdsComponent,
+          classes: node.className,
+        }),
+      ),
+    ),
+  );
+  writeFileSync(join(out, target + '-' + step + '-controls.json'), JSON.stringify(controls, null, 2));
+  assert(controls.length > 0);
+  const allowed = {
+    button: ['button'],
+    dismiss: ['dialog'],
+    input: ['input'],
+    dialog: ['dialog'],
+    details: ['details'],
+    textarea: ['label'],
+    combobox: ['select'],
+    option: ['select'],
+  };
+  assert.deepEqual(
+    controls.filter((c) => !allowed[c.role]?.includes(c.component)),
+    [],
+  );
+  if (step === 'layers') {
+    assert(controls.some((c) => c.name === 'Add component' && c.component === 'button'));
+    assert(controls.some((c) => c.name === 'Search layers' && c.component === 'input'));
+    await expect(d.locator('aside.page-inspector.stack')).toBeVisible();
+    await expect(d.locator('.page-inspector h2').first()).toHaveAttribute('data-fsds-component', 'text');
+    await expect(d.locator('nav.stack .page-layer').first()).toHaveAttribute('data-fsds-component', 'button');
+  }
+  if (step === 'library') {
+    assert(controls.some((c) => c.name === 'Filter library' && c.component === 'select'));
+    assert(controls.some((c) => c.name === 'Inspect Dialog' && c.component === 'button'));
+  }
+  if (step === 'review') {
+    assert(controls.some((c) => c.component === 'details'));
+    assert(controls.some((c) => c.name === 'Apply & save' && c.component === 'button'));
+  }
+}
 export async function inspectLibrary(d, window, out, target) {
   const entries = listComponentContracts(resolve(import.meta.dirname, '../../../packages/ds-contracts'));
   const expected = entries.map((e) => JSON.parse(readFileSync(e.absPath, 'utf8')));
@@ -13,7 +75,7 @@ export async function inspectLibrary(d, window, out, target) {
   const shot = (name) =>
     window.screenshot({ path: join(out, target + '-' + name + '.png'), animations: 'disabled' });
   const search = d.getByLabel('Search library', { exact: true });
-  const filter = d.getByLabel('Filter library', { exact: true });
+  const filter = (value) => choose(d, 'Filter library', value);
   const rows = d.locator('.catalog-row[data-contract]');
   const names = () => rows.evaluateAll((els) => els.map((el) => el.dataset.contract));
   const listed = await names();
@@ -27,9 +89,10 @@ export async function inspectLibrary(d, window, out, target) {
       ? ['AlertNotice', 'Badge', 'Button']
       : ['Button', 'Divider', 'Input', 'Switch', 'Text'],
   );
+  await inspectChrome(d, out, target, 'library');
   await shot('library');
   const labels = await d
-    .locator('.catalog-row .palette-list b, .catalog-row .reference span')
+    .locator('.catalog-row .palette-list b, .catalog-row .reference .contract-name')
     .evaluateAll((els) =>
       els.map((el) => ({
         name: el.innerText,
@@ -60,21 +123,21 @@ export async function inspectLibrary(d, window, out, target) {
             .filter((l) => l.trim())
             .map((line) => JSON.parse(line))
         : [];
-      await expect(panel.locator('option')).toHaveCount(samples.length);
+      if (!samples.length) await expect(panel.getByRole('combobox')).toHaveCount(0);
       for (const [index, sample] of samples.entries()) {
-        if (index) await panel.getByLabel('Usage example').selectOption({ index });
+        await choose(panel, 'Usage example', index, index === 0 ? samples.map((s) => s.name) : undefined);
         assert.deepEqual(JSON.parse(await panel.locator('code').textContent()), sample.tree);
       }
       if (c.name === 'Field' && target === 'page')
         await expect(panel).toContainText('Insert Input or Switch');
       inspected.push({ name: c.name, examples: samples.length });
-      await panel.getByRole('button', { name: 'Close component details' }).click();
+      await panel.getByRole('button', { name: 'Close dialog' }).click();
       await expect(panel).not.toBeVisible();
     }
   }
   const categories = {};
   for (const category of new Set(expected.map((c) => c.category))) {
-    await filter.selectOption(category);
+    await filter(category);
     const members = expected
       .filter((c) => c.category === category)
       .map((c) => c.name)
@@ -84,9 +147,9 @@ export async function inspectLibrary(d, window, out, target) {
     assert.deepEqual([...actual].sort(), members);
     categories[category] = actual;
   }
-  await filter.selectOption('surface');
+  await filter('surface');
   await shot('surfaces');
-  await filter.selectOption('');
+  await filter('');
   if (target === 'screen') {
     await search.fill('Text');
     await expect(d.locator('.catalog-row').first()).toHaveAttribute('data-contract', 'Text');
@@ -107,21 +170,32 @@ export async function inspectLibrary(d, window, out, target) {
   await expect(dialog.getByText('size', { exact: true })).toBeVisible();
   await expect(dialog.getByText('footer', { exact: true })).toBeVisible();
   const choices = dialog.getByLabel('Usage example');
-  await expect(choices.locator('option')).toHaveCount(samples.length);
+  await inspectChrome(d, out, target, 'contract');
   for (const [i, s] of samples.entries()) {
-    await choices.selectOption({ index: i });
+    await choose(
+      dialog,
+      'Usage example',
+      i,
+      samples.map((s) => s.name),
+    );
     await expect(dialog.locator('pre code')).toHaveText(JSON.stringify(s.tree, null, 2));
     assert.deepEqual(JSON.parse(await dialog.locator('pre code').textContent()), s.tree);
   }
   await shot('dialog');
+  await choices.click();
+  await expect(dialog.getByRole('listbox')).toBeVisible();
+  await choices.press('Escape');
+  await expect(dialog).toBeVisible();
+  await expect(choices).toHaveAttribute('aria-expanded', 'false');
   await choices.press('Escape');
   await expect(dialog).not.toBeVisible();
+  await expect(d.getByRole('button', { name: 'Inspect Dialog', exact: true })).toBeFocused();
   await search.fill('zzzzzzzzzzzzz');
   await expect(d.getByText(/No matching items/)).toBeVisible();
   await search.fill('');
-  await filter.selectOption('insert');
+  await filter('insert');
   await expect(rows).toHaveCount(inserted.length);
-  await filter.selectOption('');
+  await filter('');
   await expect(rows).toHaveCount(entries.length);
   assert.equal(await status.innerText(), state);
   const result = {

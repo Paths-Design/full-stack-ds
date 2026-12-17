@@ -574,7 +574,13 @@ function togglePreview() {
   if (!projectOpen.value) nextTick(fit);
 }
 function key(e) {
-  if (states.value?.open || overlay.value?.open || e.isComposing) return;
+  if (
+    states.value?.open ||
+    overlay.value?.open ||
+    e.isComposing ||
+    document.querySelector('.contract-dialog [role="dialog"]')
+  )
+    return;
   const k = e.key.toLowerCase(),
     mod = e.metaKey || e.ctrlKey;
   if (mod && k === 's') {

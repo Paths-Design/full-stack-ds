@@ -1,6 +1,6 @@
 // Playwright mouse gestures through the actual workbench webview. Verify
 // original raw bindings separately from the rendered, expanded examples.
-import { inspectLibrary } from './library-browser.mjs';
+import { inspectChrome, inspectLibrary } from './library-browser.mjs';
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { join } from 'node:path';
@@ -26,7 +26,8 @@ export async function editStructure(d, w, out) {
   const sheet = canvas.locator('.trail-sheet');
   const shot = (name) => w.screenshot({ path: join(out, name + '.png') });
   const library = d.getByRole('button', { name: 'Library', exact: true });
-  await library.click();
+  await inspectChrome(d, out, 'vscode', 'layers');
+  await d.getByRole('button', { name: 'Add component', exact: true }).click();
   await inspectLibrary(d, w, out, 'vscode');
   const search = d.getByLabel('Search library', { exact: true });
   await search.fill('divder');
@@ -89,6 +90,11 @@ export async function editStructure(d, w, out) {
     'Move Switch theme',
   ]);
   await expect(d.getByText('Compare page JSON')).toBeVisible();
+  await inspectChrome(d, out, 'vscode', 'review');
+  await d.getByText('Compare page JSON').click();
+  await expect(d.getByText('On disk', { exact: true })).toBeVisible();
+  await expect(d.getByText('On save', { exact: true })).toBeVisible();
+  await d.getByText('Compare page JSON').click();
 }
 
 export async function checkStructure(d) {

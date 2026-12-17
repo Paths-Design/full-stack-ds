@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { parse } from 'vue/compiler-sfc';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -95,4 +96,32 @@ test('reference entries cannot grant insert authority or modify either draft', (
   );
   assert.deepEqual(screen({ kind: 'read' }), prior);
   assert.deepEqual(readFileSync(join(dir, 'design.json')), disk);
+});
+
+test('page and shared library templates use FSDS controls, including conditional branches', () => {
+  for (const filename of ['PageEditor.vue', 'LibraryList.vue']) {
+    const source = readFileSync(new URL(filename, import.meta.url), 'utf8');
+    const { descriptor, errors } = parse(source, { filename });
+    assert.deepEqual(errors, []);
+    const tags = new Set();
+    function visit(node, parent) {
+      if (node.type === 1) {
+        tags.add(node.tag);
+        assert(
+          !['button', 'input', 'select', 'details', 'dialog', 'label'].includes(node.tag),
+          filename + ' raw ' + node.tag,
+        );
+        if (node.tag === 'textarea') assert.equal(parent.tag, 'Label');
+        assert(
+          !node.props.some(
+            (p) => p.name === 'data-fsds-component' || p.arg?.content === 'data-fsds-component',
+          ),
+        );
+      }
+      for (const child of node.children ?? []) visit(child, node);
+    }
+    visit(descriptor.template.ast);
+    for (const component of ['Stack', 'Button', 'Select', 'Dialog'])
+      assert(tags.has(component), filename + ' needs ' + component);
+  }
 });
