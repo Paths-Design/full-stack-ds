@@ -1,0 +1,40 @@
+{
+  "base": "FX_H_READINGS_BINNED_DROPS_TEMP",
+  "common": "Change reading_id in both input and output to a ratio-valued key. Interpret as a measured position in metres. Keep grain and left closure unchanged.",
+  "rows": [
+    {
+      "reading_id": 11,
+      "value": 14,
+      "temp": 1
+    },
+    {
+      "reading_id": 12,
+      "value": 15,
+      "temp": 2
+    }
+  ],
+  "width": 10,
+  "expected": {
+    "value": {
+      "keys": [
+        11,
+        12
+      ],
+      "unique": true,
+      "status": "admissible",
+      "terms": []
+    },
+    "reading_id": {
+      "keys": [
+        10,
+        10
+      ],
+      "unique": false,
+      "status": "unproven",
+      "terms": [
+        "grain:declared"
+      ]
+    }
+  },
+  "controls": "Separate positions 11 and 21 must preserve instance uniqueness under key binning. A declaration without row evidence still owes grain:declared. Erasing bin.field incidence should collide the declarations and qualify for primitive support; wrong term, wrong coordinate and identical sides must fail."
+}
