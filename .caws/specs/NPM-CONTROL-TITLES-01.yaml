@@ -1,9 +1,11 @@
 id: NPM-CONTROL-TITLES-01
 title: 'Deliver public Button and Chip titles and make the packed consumer watch check reliable'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified localized action titles and independent dismissals across web packages and complete React and Lit watch recovery on merged main.'
 created_at: '2026-12-17T21:48:43.402Z'
-updated_at: '2026-12-17T22:06:38.887Z'
+updated_at: '2026-12-17T22:23:21.390Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
