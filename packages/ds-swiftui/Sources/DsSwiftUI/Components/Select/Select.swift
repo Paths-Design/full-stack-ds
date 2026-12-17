@@ -32,6 +32,7 @@ public struct Select: View {
     @ControllableState private var open: ControllableValue<Bool>
     private let size: SelectSize
     private let disabled: Bool
+    private let controlName: String
     private let placeholder: String?
 
     public init(
@@ -45,6 +46,7 @@ public struct Select: View {
         open: Binding<Bool>? = nil,
         defaultOpen: Bool = false,
         onOpenChange: ((Bool) -> Void)? = nil,
+        triggerLabel: String,
         placeholder: String? = nil,
         size: SelectSize = .md,
         disabled: Bool = false
@@ -61,6 +63,7 @@ public struct Select: View {
         self._open = ControllableState(controlled: open, defaultValue: defaultOpen, onChange: onOpenChange)
         self.size = size
         self.disabled = disabled
+        self.controlName = triggerLabel
         self.placeholder = placeholder
     }
 
@@ -88,6 +91,8 @@ public struct Select: View {
                 SwiftUI.Image(systemName: "chevron.up.and.down")
             }
         }
+        .accessibilityLabel(SwiftUI.Text(controlName))
+        .accessibilityValue(SwiftUI.Text(triggerLabel))
         .disabled(disabled)
     }
 }

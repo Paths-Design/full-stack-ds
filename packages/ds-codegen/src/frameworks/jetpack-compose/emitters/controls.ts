@@ -1182,6 +1182,8 @@ export function emitSelectionControl(ir: ComponentIR): string {
     lines.push(`    onOpenChange: ((Boolean) -> Unit)? = null,`);
   }
   if (hasDisabled) lines.push(`    enabled: Boolean = true,`);
+  const nameProp = ir.namingControl?.labelProp;
+  if (nameProp) lines.push(`    ${nameProp}: String,`);
   if (hasPlaceholder) {
     const placeholderDefault = kotlinStringDefault(ir, conventionalProp(ir, "placeholder"));
     lines.push(placeholderDefault !== null ? `    placeholder: String = ${placeholderDefault},` : `    placeholder: String? = null,`);
@@ -1250,7 +1252,9 @@ export function emitSelectionControl(ir: ComponentIR): string {
     lines.push(`                    onOpenChange?.invoke(next)`);
   }
   lines.push(`                }`);
-  if (hasAria) {
+  if (nameProp) {
+    lines.push(`                .semantics { this.contentDescription = ${nameProp} }`);
+  } else if (hasAria) {
     lines.push(`                .semantics { if (contentDescription != null) this.contentDescription = contentDescription }`);
   }
   lines.push(`,`);

@@ -408,6 +408,7 @@ private fun FilterRail(dash: DashboardController, modifier: Modifier = Modifier)
                 label = { M3Text("Environment") },
                 control = {
                     Select(
+                        triggerLabel = "Environment",
                         options = ENVIRONMENTS.map { SelectOption(value = it.value, label = it.label) },
                         value = dash.filters.environment,
                         onChange = { dash.setEnvironment(it) },

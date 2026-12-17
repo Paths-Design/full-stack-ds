@@ -86,6 +86,19 @@ const selectInputs = {
   options: ["Alpha", "Beta", "Gamma"].map(label => ({ value: label.toLowerCase(), label })),
 };
 
+it("routes native naming attributes to the focusable combobox", () => {
+  const attrs = { id: "city", "aria-label": "المدينة", "aria-describedby": "hint" };
+  cleanup();
+  const { container } = render(Select as Component, { props: { ...selectInputs, ...attrs } });
+  const host = container.querySelector(".select")!;
+  const trigger = host.querySelector('[role="combobox"]')!;
+  for (const [key, value] of Object.entries(attrs)) {
+    expect(trigger.getAttribute(key)).toBe(value);
+    expect(host.hasAttribute(key)).toBe(false);
+  }
+});
+
+
 import SelectContent from "../SelectContent.svelte";
 import SelectOption from "../SelectOption.svelte";
 import SelectTrigger from "../SelectTrigger.svelte";

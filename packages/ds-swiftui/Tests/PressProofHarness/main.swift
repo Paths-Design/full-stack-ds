@@ -1333,7 +1333,8 @@ struct PressProofHarnessApp: App {
                             SelectOption(value: "c", label: "C"),
                         ],
                         selection: $model.selection,
-                        onSelectionChange: { model.counters.selectChanges.append("\($0)") }
+                        onSelectionChange: { model.counters.selectChanges.append("\($0)") },
+                        triggerLabel: "Option"
                     )
                     .frame(width: 200)
                 case .popoverClick:

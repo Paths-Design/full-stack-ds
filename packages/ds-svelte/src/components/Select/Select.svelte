@@ -24,6 +24,10 @@ import { useSelect } from "./useSelect.svelte.js";
 
 // @generated:start props
 interface Props {
+  "id"?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
   options: SelectOption[];
   value?: string | string[];
   defaultValue?: string | string[];
@@ -45,7 +49,7 @@ interface Props {
   class?: string;
 }
 
-let { options, value, defaultValue, onChange, open, defaultOpen = true, onOpenChange, multiple, disabled, triggerLabel, size = "md", filterFn, searchable, empty, placeholder, searchLabel, ariaDescribedby, position, class: className }: Props = $props();
+let { options, value, defaultValue, onChange, open, defaultOpen = true, onOpenChange, multiple, disabled, triggerLabel, size = "md", filterFn, searchable, empty, placeholder, searchLabel, ariaDescribedby, position, id: controlId, "aria-label": controlLabel, "aria-labelledby": controlLabelledBy, "aria-describedby": controlDescribedBy, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -83,7 +87,7 @@ const instanceId = $props.id();
 </script>
 
 <div class={classes} data-fsds-component="select" data-fsds-box="">
-  <button class={'select__trigger'} bind:this={behavior.anchorRef.el} type="button" role="combobox" aria-haspopup="listbox" onclick={() => behavior.setOpen(!behavior.open)} onkeydown={behavior.handleTriggerKeydown} disabled={disabled} aria-label={triggerLabel} aria-describedby={ariaDescribedby} aria-expanded={behavior.open} aria-controls={behavior.open ? `${instanceId}-content` : undefined}>
+  <button class={'select__trigger'} bind:this={behavior.anchorRef.el} type="button" role="combobox" aria-haspopup="listbox" onclick={() => behavior.setOpen(!behavior.open)} onkeydown={behavior.handleTriggerKeydown} id={controlId} aria-labelledby={controlLabelledBy} disabled={disabled} aria-label={controlLabel ?? triggerLabel} aria-describedby={controlDescribedBy ?? ariaDescribedby} aria-expanded={behavior.open} aria-controls={behavior.open ? `${instanceId}-content` : undefined}>
     <span class={'select__text'}>{((options || []).filter(option => (Array.isArray(behavior.selection) ? behavior.selection : [behavior.selection]).includes(option.value)).map(option => option.label).join(', ') || placeholder)}</span>
   </button>
   {#if behavior.open}

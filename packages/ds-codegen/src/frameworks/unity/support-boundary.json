@@ -1819,14 +1819,6 @@
       "via": "walker.ts (Select): the option alias backs the generated nested option type and the size union backs the generated size carrier attribute."
     },
     {
-      "id": "messages-select-pending",
-      "match": ["contract:/messages/**"],
-      "requiresAny": [{ "match": ["contract:/anatomy/dom/children/trigger/events/click"], "valueIn": ["channel:open.onChange"] }],
-      "disposition": "pending",
-      "phase": "P4",
-      "reason": "The trigger/search accessible message strings need the P4 message/a11y family; the visible placeholder and option labels remain consumer-authored."
-    },
-    {
       "id": "types-motion-loop-refused",
       "match": ["contract:/types/**"],
       "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}, {"match": ["contract:/motion/loops/*/driver/kind"], "valueIn": ["repeat"]}],

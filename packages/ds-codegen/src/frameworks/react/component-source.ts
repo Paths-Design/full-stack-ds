@@ -2161,15 +2161,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   if (collectReactNamedSlots(ir).length > 0) {
     destructured.push("slots");
   }
-  // Native identity and naming belong to a unique nested combobox. Keep
-  // layout, test hooks and unrelated host props on the outer element.
-  const controls = ir.dom.children.filter(child => child.attrs.role === "combobox" && !child.iteration);
-  const combobox = controls.length === 1 && controls[0]?.bindings["aria-label"]?.kind === "prop"
-    && controls[0].bindings["aria-describedby"]?.kind === "prop"
-    && !["id", "aria-label", "aria-labelledby", "aria-describedby"].some(key =>
-      handled.has(key) || key in ir.dom!.attrs || key in ir.dom!.bindings)
-    ? controls[0] : undefined;
-  if (combobox) {
+  if (ir.namingControl) {
     destructured.push('id: controlId', '"aria-label": controlLabel',
       '"aria-labelledby": controlLabelledBy', '"aria-describedby": controlDescribedBy');
   }
@@ -2480,7 +2472,6 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   }
 
   const renderCtx: ReactRenderContext = {
-    combobox,
     classRecipe: classRecipe.base,
     componentName: ir.name,
     channelByName,
@@ -2574,7 +2565,6 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
 }
 
 interface ReactRenderContext {
-  combobox?: DomNodeIR;
   classRecipe: string;
   componentName?: string;
   channelByName: Map<string, NormalizedChannelIR>;
@@ -3001,7 +2991,7 @@ function renderReactDomNode(
     attrs.push("tabIndex={-1}");
   }
 
-  if (node === ctx.combobox) {
+  if (node.receivesNaming) {
     attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   }
   for (const [key, expr] of Object.entries(node.bindings)) {
@@ -3031,7 +3021,7 @@ function renderReactDomNode(
       continue;
     }
     const jsxKey = jsxAttrName(key);
-    if (node === ctx.combobox && (key === "aria-label" || key === "aria-describedby")) {
+    if (node.receivesNaming && (key === "aria-label" || key === "aria-describedby")) {
       const native = key === "aria-label" ? "controlLabel" : "controlDescribedBy";
       attrs.push(`${key}={${native} ?? ${valueExpr}}`);
       continue;

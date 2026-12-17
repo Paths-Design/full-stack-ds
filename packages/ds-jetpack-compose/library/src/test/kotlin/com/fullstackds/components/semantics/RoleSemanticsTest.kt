@@ -61,7 +61,7 @@ class RoleSemanticsTest {
 
     @Test
     fun aSelectTriggerIsADropdownList() = runComposeUiTest {
-        setContent { Select(options = listOf(SelectOption("a", "Alpha")), placeholder = "都市") }
+        setContent { Select(options = listOf(SelectOption("a", "Alpha")), triggerLabel = "都市", placeholder = "都市") }
         onNodeWithText("都市").assertRole(Role.DropdownList)
     }
 }

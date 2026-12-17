@@ -57,6 +57,7 @@ fun Select(
     defaultOpen: Boolean = false,
     onOpenChange: ((Boolean) -> Unit)? = null,
     enabled: Boolean = true,
+    triggerLabel: String,
     placeholder: String? = null,
 ) {
     var uncontrolledValue by remember { mutableStateOf(defaultValue) }
@@ -95,6 +96,7 @@ fun Select(
                     if (open == null) { uncontrolledOpen = next }
                     onOpenChange?.invoke(next)
                 }
+                .semantics { this.contentDescription = triggerLabel }
 ,
         ) {
             BasicText(text = selectedLabel, style = TextStyle(color = Color.Unspecified))
