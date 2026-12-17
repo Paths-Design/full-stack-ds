@@ -59,3 +59,12 @@ contracts:
   - name: 'visual'
     type: schema
     path: 'packages/ds-contracts/document-model/visual-node.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Local /private/tmp/designer-notice-1216/ dismiss-ltkAPs/runtime.json observed Fermer 46x24, Cerrar 41x24, absent permanent control, 2px focus and calls [0,1,1]. generate -- --target=all AlertNotice twice plus rail-final and generated-ship exit 0."
+    recorded_at: "2026-12-17T00:17:11.626Z"
+    command: node examples/designer-animator/designer/dismiss.mjs /private/tmp/designer-notice-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/dismiss.mjs
+    commit_sha: "33c5602833fc7b14366537df151c5813e9c579a1"
