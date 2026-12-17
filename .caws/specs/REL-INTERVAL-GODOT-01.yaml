@@ -2,7 +2,6 @@ id: REL-INTERVAL-GODOT-01
 title: 'Observe selected interval projections in Godot under capability loss'
 mode: feature
 lifecycle_state: active
-worktree: interval-godot
 created_at: '2026-12-17T22:07:45.062Z'
 updated_at: '2026-12-17T22:07:48.080Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
