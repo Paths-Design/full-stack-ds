@@ -7,7 +7,7 @@ export type AlertNoticeLevel = "page" | "section" | "inline";
 
 <script lang="ts">
 // @generated:start imports
-import { useFsdsMessages } from "../../primitives/messages.js";
+
 // @generated:end
 
 // @custom:start imports
@@ -28,16 +28,13 @@ interface Props {
   level?: AlertNoticeLevel;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   icon?: unknown;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { status, level, dismissible, onDismiss, dismissLabel: dismissLabelProp, icon, class: className, children }: Props = $props();
-const AlertNoticeMessages = { dismiss: "Dismiss" };
-const fsdsMessages = useFsdsMessages("AlertNotice", AlertNoticeMessages);
-const dismissLabel = $derived(dismissLabelProp ?? fsdsMessages.current.dismiss);
+let { status, level, dismissible, onDismiss, dismissLabel, icon, class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start classes

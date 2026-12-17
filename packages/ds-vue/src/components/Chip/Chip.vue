@@ -2,7 +2,6 @@
 // @generated:start imports
 import { computed } from "vue";
 import Button from "../Button/Button.vue";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -33,22 +32,19 @@ interface Props {
   onClick?: () => void;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   class?: string;
   dataTestid?: string;
 }
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   disabled: undefined,
   ariaExpanded: undefined,
   ariaPressed: undefined,
   dismissible: undefined,
 });
-const ChipMessages = { dismiss: "Remove" };
-const fsdsMessages = useFsdsMessages("Chip", ChipMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { dismissLabel: "dismiss" });
 // @generated:end
 
 // @generated:start classes

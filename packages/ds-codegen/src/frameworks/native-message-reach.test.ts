@@ -19,7 +19,6 @@ const NATIVE_ROOTS = {
  * resolving must be removed.
  */
 const UNRENDERED = [
-  "compose AlertNotice.dismiss",
   "compose Breadcrumbs.navigationLabel",
   "compose Command.dialogLabel",
   "compose Command.emptyResults",
@@ -31,8 +30,6 @@ const UNRENDERED = [
   "compose Toast.regionLabel",
   "compose Walkthrough.skip",
   "compose Walkthrough.skipTour",
-  "swiftui Alert.dismiss",
-  "swiftui AlertNotice.dismiss",
   "swiftui Breadcrumbs.navigationLabel",
   "swiftui Carousel.roleDescription",
   "swiftui Carousel.slidePosition",

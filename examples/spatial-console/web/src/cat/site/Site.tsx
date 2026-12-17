@@ -203,7 +203,7 @@ function DraftPage({ store, state }: { store: SiteStore; state: SiteState }) {
           </CardContent>
         </Card>
         {state.draft && (
-          <Alert intent="warning" level="inline">
+          <Alert dismissLabel="Dismiss" intent="warning" level="inline">
             <AlertTitle>Unsaved genius</AlertTitle>
             <AlertBody>
               {plural(words, "word")} and counting. The editor has been notified {plural(state.sentToEditor, "time")}.

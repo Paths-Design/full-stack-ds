@@ -224,6 +224,7 @@ export function FrameworkPreview({
       )}
       {status === "error" && (
         <Alert
+          dismissLabel="Dismiss"
           intent="danger"
           level="inline"
           className="preview-status--error"

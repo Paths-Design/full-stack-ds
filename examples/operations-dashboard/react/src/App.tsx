@@ -391,7 +391,7 @@ function QueuePane({ dash }: { dash: ReturnType<typeof useDashboard> }) {
       <Card>
         <CardHeader>Incident queue</CardHeader>
         <CardContent>
-          <AlertNotice status="error">
+          <AlertNotice dismissLabel="Dismiss" status="error">
             <Stack variant="vertical">
               <p>{dash.errorMessage ?? "Failed to load incidents."}</p>
               <Button variant="primary" onClick={actions.retry}>
@@ -422,7 +422,7 @@ function QueuePane({ dash }: { dash: ReturnType<typeof useDashboard> }) {
       <Card>
         <CardHeader>Incident queue</CardHeader>
         <CardContent>
-          <Alert intent="info" level="section">
+          <Alert dismissLabel="Dismiss" intent="info" level="section">
             No incidents match the current filters.
           </Alert>
         </CardContent>
@@ -508,7 +508,7 @@ function DetailPane({
       <Card>
         <CardHeader>Detail</CardHeader>
         <CardContent>
-          <Alert intent="info" level="section">
+          <Alert dismissLabel="Dismiss" intent="info" level="section">
             Select an incident from the queue to see its detail and timeline.
           </Alert>
         </CardContent>

@@ -291,6 +291,7 @@ export function referenceParameterLines(ir: ComponentIR, node: DomNodeIR): strin
     if (prop.type.startsWith("(")) lines.push(`    ${kotlinParamName(name)}: (() -> Unit)? = null,`);
     else if (prop.type === "boolean") lines.push(`    ${kotlinParamName(name)}: Boolean = ${prop.defaultExpr ?? "false"},`);
     else if (kotlinStringDefault(ir, prop) !== null) lines.push(`    ${kotlinParamName(name)}: String = ${kotlinStringDefault(ir, prop)},`);
+    else if (prop.required) lines.push(`    ${kotlinParamName(name)}: String,`);
     else lines.push(`    ${kotlinParamName(name)}: String? = null,`);
   }
   return lines;

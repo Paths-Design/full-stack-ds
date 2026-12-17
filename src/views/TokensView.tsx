@@ -278,6 +278,7 @@ export function TokensView({ bundle }: TokensViewProps) {
             const active = layers[l];
             return (
               <Chip
+                dismissLabel="Remove"
                 key={l}
                 type="button"
                 variant={active ? "selected" : "default"}

@@ -62,7 +62,16 @@ export function swiftStringProp(ir: ComponentIR, name: string, indent: string, i
       accessor: [`${indent}private var ${identifier}: String { ${name}Prop ?? ${swiftMessage(ir, message)} }`],
     };
   }
-  const authored = ir.styledProps.find((p) => p.safeName === name)?.defaultExpr?.replace(/^["']|["']$/g, "");
+  const prop = ir.styledProps.find((p) => p.safeName === name);
+  if (prop?.required && prop.defaultExpr === undefined) {
+    return {
+      stored: `${indent}private let ${identifier}: String`,
+      param: `${identifier}: String,`,
+      assign: `${indent}${indent}self.${identifier} = ${identifier}`,
+      accessor: [],
+    };
+  }
+  const authored = prop?.defaultExpr?.replace(/^["']|["']$/g, "");
   return {
     stored: `${indent}private let ${identifier}: String?`,
     param: `${identifier}: String? = ${authored ? swiftLiteral(authored) : "nil"},`,

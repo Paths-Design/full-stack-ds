@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { NgClass, NgIf } from "@angular/common";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { StackComponent } from "../../primitives/index.js";
 // @generated:end
 
@@ -19,8 +18,6 @@ export type AlertNoticeLevel = "page" | "section" | "inline";
 // @custom:end
 
 // @generated:start component
-const AlertNoticeMessages = { dismiss: "Dismiss" };
-
 @Component({
   selector: "fsds-alert-notice",
   standalone: true,
@@ -34,20 +31,19 @@ const AlertNoticeMessages = { dismiss: "Dismiss" };
   </ng-container>
   <ng-content />
   <ng-container *ngIf="dismissible">
-    <button [ngClass]="'alert-notice__dismiss'" type="button" (click)="onDismiss && onDismiss()" [attr.aria-label]="(dismissLabel ?? fsdsMessages().dismiss)">
-      {{ (dismissLabel ?? fsdsMessages().dismiss) }}
+    <button [ngClass]="'alert-notice__dismiss'" type="button" (click)="onDismiss && onDismiss()" [attr.aria-label]="dismissLabel">
+      {{ dismissLabel }}
     </button>
   </ng-container>
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AlertNoticeComponent {
-  protected readonly fsdsMessages = injectFsdsMessages("AlertNotice", AlertNoticeMessages);
   @Input() status?: AlertNoticeStatus;
   @Input() level?: AlertNoticeLevel;
   @Input() dismissible?: boolean;
   @Input() onDismiss?: () => void;
-  @Input() dismissLabel?: string;
+  @Input({ required: true }) dismissLabel!: string;
   @Input() icon?: unknown;
   @Input() class?: string;
 

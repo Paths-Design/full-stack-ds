@@ -411,9 +411,7 @@
     "variant",
     "size"
   ],
-  "defaults": {
-    "dismissLabel": "\"Remove\""
-  },
+  "defaults": {},
   "excludedProps": [
     "type",
     "disabled",
@@ -480,7 +478,6 @@
     "root accessibility role and labeling: native projection unverified",
     "a11y.keyboard: 1 declared keyboard interaction(s) have no native mapping",
     "reduced motion: native preference handling unverified",
-    "messages: 1 translatable message(s) render as contract defaults; no native message catalog",
     "type ReactNode: unresolved type reference not projected",
     "part action: declared interactive/focusable; native activation and focus unlowered",
     "part dismiss: declared interactive/focusable; native activation and focus unlowered",

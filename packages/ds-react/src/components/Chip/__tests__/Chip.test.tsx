@@ -25,54 +25,54 @@ const componentAxeOptions = {
 
 describe("Chip — unit", () => {
   it("renders with default props", () => {
-    render(<Chip data-testid="chip"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"}><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Chip data-testid="chip"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"}><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toHaveClass("chip");
   });
 
   it("merges custom className", () => {
-    render(<Chip data-testid="chip" className="custom"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"} className="custom"><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toHaveClass("chip", "custom");
   });
 
   it("applies variant=default variant class", () => {
-    render(<Chip data-testid="chip" variant="default"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"} variant="default"><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toHaveClass("chip--default");
   });
 
   it("applies variant=selected variant class", () => {
-    render(<Chip data-testid="chip" variant="selected"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"} variant="selected"><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toHaveClass("chip--selected");
   });
 
   it("applies variant=dismissible variant class", () => {
-    render(<Chip data-testid="chip" variant="dismissible"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"} variant="dismissible"><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toHaveClass("chip--dismissible");
   });
 
   it("applies size=small variant class", () => {
-    render(<Chip data-testid="chip" size="small"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"} size="small"><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toHaveClass("chip--small");
   });
 
   it("applies size=medium variant class", () => {
-    render(<Chip data-testid="chip" size="medium"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"} size="medium"><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toHaveClass("chip--medium");
   });
 
   it("applies size=large variant class", () => {
-    render(<Chip data-testid="chip" size="large"><span>content</span></Chip>);
+    render(<Chip data-testid="chip" dismissLabel={"placeholder"} size="large"><span>content</span></Chip>);
     expect(screen.getByTestId("chip")).toHaveClass("chip--large");
   });
 });
 
 describe("Chip — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Chip aria-label="Test Chip"><span>content</span></Chip></>);
+    const { baseElement } = render(<><Chip aria-label="Test Chip" dismissLabel={"placeholder"}><span>content</span></Chip></>);
     const component = baseElement.querySelector('[data-fsds-component="chip"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };
@@ -82,6 +82,12 @@ describe("Chip — accessibility", () => {
 // @generated:end
 
 // @custom:start tests
+it("uses the caller's localized dismissal name and activates once", () => {
+  let calls = 0;
+  render(<Chip dismissible dismissLabel="إغلاق" onDismiss={() => { calls++; }}>تنبيه</Chip>);
+  screen.getByRole("button", { name: "إغلاق" }).click();
+  expect(calls).toBe(1);
+});
 // CHIP-DISMISS-COMPOSITION-01: Chip is a non-interactive container that owns
 // two fsds.Button children (action + dismiss) by componentRef. The former
 // design made Chip's root itself a <button>; a dismiss control would then have

@@ -1,30 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Alert.dismiss": {
-      "comment": "Accessible name of the button that dismisses the alert.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dismiss"
-          }
-        }
-      }
-    },
-    "AlertNotice.dismiss": {
-      "comment": "Accessible name of the button that dismisses the notice.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dismiss"
-          }
-        }
-      }
-    },
     "Breadcrumbs.navigationLabel": {
       "comment": "Accessible name of the breadcrumb navigation landmark.",
       "extractionState": "manual",
@@ -165,18 +141,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "slide"
-          }
-        }
-      }
-    },
-    "Chip.dismiss": {
-      "comment": "Accessible name of the button that removes the chip.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove"
           }
         }
       }
