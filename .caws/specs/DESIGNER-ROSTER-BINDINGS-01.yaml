@@ -1,0 +1,38 @@
+id: DESIGNER-ROSTER-BINDINGS-01
+title: 'Derive Designer appearance across FSDS and verify Vue surfaces'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-17T18:52:12.398Z'
+updated_at: '2026-12-17T18:52:12.398Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer and declarative Vue'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator'
+    - 'examples/declarative-app'
+    - 'docs/architecture/tokens-architecture.md'
+  out: []
+invariants:
+  - 'Contracts own slots, documents own typed values, renderers use generic consumers, no behavior loss'
+acceptance:
+  - id: A1
+    given: 'the discovered roster'
+    when: 'Designer projects bindings'
+    then: 'editable slots derive from contracts and consumed Vue properties, invalid choices fail closed and omissions are explained'
+  - id: A2
+    given: 'instances with bindings'
+    when: 'both editors save and rebuild Vue and switch themes'
+    then: 'observed properties follow the selected tokens on live surfaces and literals remain fixed'
+  - id: A3
+    given: 'nested selected rows'
+    when: 'inspecting Layers'
+    then: 'rounded selections have no leading border and remain identifiable with keyboard focus'
+non_functional: {}
+contracts:
+  - name: 'roster-bindings'
+    type: behavior
+    path: 'examples/declarative-app/bindings.mjs'
