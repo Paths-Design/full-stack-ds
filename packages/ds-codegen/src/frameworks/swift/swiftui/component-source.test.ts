@@ -804,7 +804,7 @@ describe("generateSwiftUIComponentSource — paged/sequence position composites"
     );
     // Rotation, stepper and picker text come from required direct inputs
     // keyed <Component>.<key>, with the contract default at the call site.
-    expect(source).toContain("@Environment(\\.fsdsMessages) private var fsdsMessages");
+    expect(source).not.toContain("@Environment(\\.fsdsMessages) private var fsdsMessages");
     expect(source).toContain(
       'Button(playing ? `rotationStopLabel` : `rotationStartLabel`)',
     );
@@ -816,7 +816,7 @@ describe("generateSwiftUIComponentSource — paged/sequence position composites"
     // argument. The body uses the supplied text.
     expect(source).toContain("label: String,");
     expect(source).toContain(
-      'private var label: String { labelProp ?? fsdsMessages.string("Carousel.regionLabel", default: "Featured content") }',
+      'private let label: String',
     );
   });
 });

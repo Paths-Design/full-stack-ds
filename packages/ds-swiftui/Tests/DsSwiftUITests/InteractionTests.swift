@@ -151,13 +151,7 @@ final class InteractionTests: XCTestCase {
         var completed = 0
         var skipped = 0
         hostInWindow(
-            Walkthrough(
-                step: 0,
-                onStepChange: { steps.append($0) },
-                onComplete: { completed += 1 },
-                onSkip: { skipped += 1 },
-                title: { SwiftUI.Text("t") }
-            )
+            Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 0, onStepChange: { steps.append($0) }, onComplete: { completed += 1 }, onSkip: { skipped += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
         )
         RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         let buttons = axButtons(under: appElement())
@@ -176,12 +170,7 @@ final class InteractionTests: XCTestCase {
         var steps2: [Double] = []
         var completed2 = 0
         hostInWindow(
-            Walkthrough(
-                step: 1,
-                onStepChange: { steps2.append($0) },
-                onComplete: { completed2 += 1 },
-                title: { SwiftUI.Text("t") }
-            )
+            Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 1, onStepChange: { steps2.append($0) }, onComplete: { completed2 += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
         )
         RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         let round2 = axButtons(under: appElement())
@@ -207,29 +196,24 @@ final class InteractionTests: XCTestCase {
         }
     }
 
-    func testWalkthroughControlsResolveFromTheMessageCatalog() throws {
+    func testWalkthroughControlsUseDirectLabels() throws {
         try requireAXButtons()
         hostInWindow(
-            Walkthrough(
-                step: 0,
-                onSkip: {},
-                nextLabel: "Terminer",
-                title: { SwiftUI.Text("t") }
-            )
+            Walkthrough(previousStepLabel: "Étape précédente", previousText: "Précédent", skipLabel: "Passer la visite", skipText: "Passer", step: 0, onSkip: {}, nextLabel: "Terminer", title: { SwiftUI.Text("t") })
             .fsdsMessages(FsdsMessages(overrides: [
-                "Walkthrough.skip": "Passer",
-                "Walkthrough.skipTour": "Passer la visite",
-                "Walkthrough.previousStep": "Étape précédente",
+                "Walkthrough.skip": "Catalog skip",
+                "Walkthrough.skipTour": "Catalog skip tour",
+                "Walkthrough.previousStep": "Catalog previous",
                 "Walkthrough.next": "Suivant",
             ]))
         )
         RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         let names = axButtons(under: appElement()).flatMap(axNames)
         guard !names.isEmpty else {
-            throw XCTSkip("AX tree empty under this runner — catalog-to-label proof requires an AX-capable host (visible skip, not a pass)")
+            throw XCTSkip("AX tree empty under this runner — direct-label proof requires an AX-capable host (visible skip, not a pass)")
         }
-        XCTAssertTrue(names.contains("Passer la visite"), "skip's accessible name comes from the catalog: \(names)")
-        XCTAssertTrue(names.contains("Étape précédente"), "previous's accessible name comes from the catalog: \(names)")
+        XCTAssertTrue(names.contains("Passer la visite"), "skip uses its direct accessible name: \(names)")
+        XCTAssertTrue(names.contains("Étape précédente"), "previous uses its direct accessible name: \(names)")
         XCTAssertTrue(names.contains("Terminer"), "an explicit nextLabel wins over the catalog: \(names)")
         XCTAssertFalse(names.contains("Suivant"), "the catalog must not override an explicit nextLabel: \(names)")
     }
@@ -254,11 +238,7 @@ final class InteractionTests: XCTestCase {
         var values: [Date?] = []
         var months: [Date?] = []
         hostInWindow(
-            Calendar(
-                onChange: { values.append($0) },
-                defaultMonth: date(3, 1),
-                onMonthChange: { months.append($0) }
-            )
+            Calendar(nextMonthLabel: "Next month", previousMonthLabel: "Previous month", onChange: { values.append($0) }, defaultMonth: date(3, 1), onMonthChange: { months.append($0) })
         )
         RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         guard let tenth = axButton(named: "Monday, March 10, 2031") else {
@@ -269,7 +249,7 @@ final class InteractionTests: XCTestCase {
         XCTAssertEqual(values, [date(3, 10)], "a day press writes that day to the value channel")
         XCTAssertEqual(axButton(named: "Monday, March 10, 2031").flatMap(axSelected), true, "the selected day exposes the selected state")
 
-        let next = try XCTUnwrap(axButton(named: "Next month"), "the next control is named from the catalog")
+        let next = try XCTUnwrap(axButton(named: "Next month"), "the next control uses its direct label")
         XCTAssertEqual(AXUIElementPerformAction(next, kAXPressAction as CFString), .success)
         RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         XCTAssertEqual(months, [date(4, 1)], "next moves the month channel to the following month")
