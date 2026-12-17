@@ -96,3 +96,10 @@ evidence:
     command: "pnpm run test:frameworks"
     exit_code: 0
     commit_sha: "7cbb1fff2566c87b2acc4570d3c8ec341e300e89"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Installed prop orientation and keyboard tests passed. Independent peer reviewed the combined implementation, including Angular item hosts and Lit label replacement. Required regeneration, drift, root and framework checks passed on the integrated source. Evidence excludes live AT, native pixels, general compound selectors and whole-release certification. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/main-final.log and titles-verified-*.log."
+    recorded_at: "2026-12-17T22:22:25.188Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
