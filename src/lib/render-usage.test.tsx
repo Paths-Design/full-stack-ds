@@ -194,6 +194,28 @@ describe("usage sidecar render projection", () => {
     expect(document.body.querySelector('[data-fsds-component="spinner"]')).toBeTruthy();
   });
 
+  it("supplies required props on every curated component, including nested controls", () => {
+    const required = new Map<string, string[]>(bundle.components.map(({ name, contract }) => {
+      const surface = contract.props?.styled ?? contract.props?.designed;
+      return [`fsds.${name}`, surface?.members?.filter(prop => prop.required).map(prop => prop.name) ?? []] as const;
+    }));
+    const missing: string[] = [];
+    const visit = (node: unknown, path: string): void => {
+      if (!node || typeof node !== "object") return;
+      for (const [key, body] of Object.entries(node)) {
+        const location = `${path}.${key}`;
+        for (const prop of required.get(key) ?? []) {
+          if (body?.props?.[prop] == null) missing.push(`${location}.props.${prop}`);
+        }
+        visit(body, location);
+      }
+    };
+    for (const entry of bundle.components) {
+      for (const frame of entry.usage) visit(frame.tree, `${entry.name}[${frame.name}]`);
+    }
+    expect(missing).toEqual([]);
+  });
+
   it("supplies every consumer-supplied required region in every curated frame occurrence", () => {
     // slots[].required binding (FEAT-SLOT-REQUIRED-USAGE-BINDING-01): for
     // consumer-supplied regions (named slots + public subcomponents), a

@@ -113,7 +113,7 @@ describe("deriveControls — props (typed, de-duplicated against axes)", () => {
     expect(byName.expandable?.kind).toBe("boolean");
     expect(byName.expandText).toMatchObject({
       kind: "text",
-      defaultValue: "Show more",
+      defaultValue: undefined,
     });
     // onExpandedChange is a callback → must be omitted (no inline editor).
     expect(byName.onExpandedChange).toBeUndefined();
