@@ -1,9 +1,10 @@
+/* global __APP_DOCUMENT__ */
 import { createRuntime } from "./runtime.mjs";
 
 const bytes = Uint8Array.from(atob(__APP_DOCUMENT__), char => char.charCodeAt(0));
 
-export function webSession(notify) {
-  const dispatch = createRuntime(new TextDecoder().decode(bytes));
+export function webSession(notify, starters) {
+  const dispatch = createRuntime(new TextDecoder().decode(bytes), starters);
   let app = dispatch("read");
   let current = app.start;
   let mode = "day";

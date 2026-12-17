@@ -614,10 +614,7 @@
     padding: 6px 3px;
   }
   .palette-list .asset-icon {
-    background: transparent;
-    border: 0;
-    width: 16px;
-    height: 22px;
+    display: none;
   }
   .palette-list b {
     font-size: 12px;

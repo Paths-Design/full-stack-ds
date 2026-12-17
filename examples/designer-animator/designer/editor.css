@@ -907,7 +907,7 @@ dialog.review {
 .studio .hierarchy small {
   text-transform: none;
 }
-.studio .sheet {
+.studio .state-sheet {
   width: min(640px, 90vw);
   max-height: 86vh;
   padding: 0;
@@ -917,7 +917,7 @@ dialog.review {
   color: var(--ink);
   background: var(--panel);
 }
-.sheet::backdrop {
+.state-sheet::backdrop {
   background: #0008;
 }
 .state-title {

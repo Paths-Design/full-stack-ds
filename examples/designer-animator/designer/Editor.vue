@@ -959,7 +959,9 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
         >
           <div class="library">
             <Button variant="ghost" size="small" :disabled="!canInsert(item.kind)" @click="insert(item.kind)">
-              <I :name="iconName(item.kind)" />{{ item.contract ? displayName(item.kind) : item.name }}
+              <I :name="iconName(item.kind)" /><span class="contract-name">{{
+                item.contract ? displayName(item.kind) : item.name
+              }}</span>
               <span class="grow"></span>
               <I name="plus" />
             </Button>
@@ -1120,7 +1122,8 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
             </div>
             <div v-else class="block">
               <h3>{{ active.type === 'text' ? 'Typography' : 'Instance' }}</h3>
-              <label class="field"
+              <p v-if="spec?.preset" class="note">FSDS {{ spec.name }} composition · Move as one layer.</p>
+              <label v-else class="field"
                 ><I :name="iconName(active.type)" /><DraftInput
                   ref="content"
                   :aria-label="spec?.contentLabel ?? 'Content'"
@@ -1171,7 +1174,9 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
                   /></Button>
                 </div>
                 <Button
-                  v-if="doc.designerProtocol === 1 && active.content !== spec.defaults.content"
+                  v-if="
+                    !spec.preset && doc.designerProtocol === 1 && active.content !== spec.defaults.content
+                  "
                   size="small"
                   variant="ghost"
                   @click="send({ kind: 'reset', id: active.id, key: 'content' })"
@@ -1396,7 +1401,7 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
             : 'Click inside the frame to place ' + tool)
       }}
     </div>
-    <dialog class="sheet" ref="states" @close="inspecting = false" aria-label="Component states">
+    <dialog class="state-sheet" ref="states" @close="inspecting = false" aria-label="Component states">
       <StateSheet v-if="inspecting" :layer="active" :layers="layers" @close="states.close()" />
     </dialog>
     <dialog ref="overlay" class="panel review">

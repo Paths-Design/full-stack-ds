@@ -80,7 +80,11 @@ const samples = [
       </div>
       <Input aria-label="Read only example" value="Read only" readonly />
     </Stack>
-    <template v-if="spec && !spec.legacy">
+    <template v-if="spec?.preset">
+      <h3>{{ spec.name }}</h3>
+      <p class="note">Use Preview to interact with this composition on the canvas.</p>
+    </template>
+    <template v-else-if="spec && !spec.legacy">
       <h3>{{ spec.name }} · {{ layer.content }}</h3>
       <p role="status" v-if="sampleAction">{{ sampleAction }}</p>
       <template v-for="f in spec.fields" :key="f.key">

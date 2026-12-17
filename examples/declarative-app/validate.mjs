@@ -21,8 +21,21 @@ function choice(value, choices, path) {
   assert(choices.includes(value), path);
 }
 
-// The admitted subset is deliberately the intersection of the adapters.
-function validatePages(app, resolved = false) {
+// Only a target with an installed starter table can admit a usage reference.
+// Page JSON chooses a name. It cannot supply a Vue tag, URL, callback or props.
+export function usageName(ref, body, starters) {
+  if (!body || !Object.hasOwn(body, "usage")) return;
+  const name = ref.slice(5);
+  assert(ref.startsWith("fsds.") && starters && Object.hasOwn(starters, name),
+    "unsupported usage " + ref + " for this target");
+  shape(body, "usage", ref);
+  assert.equal(body.usage, "starter", "unsupported usage for " + ref);
+  return name;
+}
+
+// Portable builds have no extra capabilities. Resolved server pages and
+// controls inside a Field always use the original, stricter vocabulary.
+function validatePages(app, resolved = false, starters) {
   shape(app, "title start pages", "app");
   text(app.title, "title");
   assert(Array.isArray(app.pages), "pages");
@@ -48,6 +61,7 @@ function validatePages(app, resolved = false) {
       const body = node[ref];
       const here = path + "." + ref;
       const props = body.props;
+      if (!controlName && !resolved && usageName(ref, body, starters)) return;
       if (controlName) {
         choice(ref, ["fsds.Input", "fsds.Switch"], here);
         assert.equal(props.name, controlName, here);
@@ -277,16 +291,16 @@ export function validateResolved(raw) {
   return app;
 }
 
-export function compile(source, query = {}) {
+export function compile(source, query = {}, starters) {
   shape(source, "collection title start layout themes items header detail pages", "app");
   const { title, start, items, themes, layout } = source;
   validateAppearance(layout, themes);
   validateItems(items, source.collection);
   const { pages, selection } = expand(source, items, query);
-  validatePages({ title, start, pages });
+  validatePages({ title, start, pages }, false, starters);
   // Validate both branches even if the supplied collection is empty.
   const probe = Object.fromEntries(Object.keys(source.collection.columns).map(key => [key, "sample"]));
-  validatePages({ title, start, pages: expand(source, items.length ? [] : [probe], {}).pages });
+  validatePages({ title, start, pages: expand(source, items.length ? [] : [probe], {}).pages }, false, starters);
   const artwork = Object.fromEntries(Object.entries(themes).map(([key, palette]) =>
     [key, panorama(palette, key === "night")]));
   return { title, start, layout, themes, artwork, pages, selection };

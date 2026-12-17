@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { expect } from '@playwright/test';
 import { readSource, root, discover } from '../../declarative-app/routes.mjs';
+import { starters } from '../../declarative-app/starters.mjs';
 import { workbench } from './workbench.mjs';
 import { editStructure, checkStructure, expectedStructure } from './structure-ide.mjs';
 import { exercise } from './consumer.mjs';
@@ -38,6 +39,8 @@ const inputs = [
   ...readdirSync(root).filter((f) => f.endsWith('.mjs')),
   'vue/main.js',
   'vue/render.js',
+  'vue/starter.js',
+  'vue/starter-runtime.mjs',
   'vue/build.mjs',
   'vue/package.json',
 ];
@@ -74,7 +77,7 @@ function write(name, data) {
   writeFileSync(join(out, name), data);
 }
 async function build(phase) {
-  const digest = hash(JSON.stringify(readSource(folder)));
+  const digest = hash(JSON.stringify(readSource(folder, starters)));
   const job = spawnSync(process.execPath, ['build.mjs'], { cwd: join(folder, 'vue'), encoding: 'utf8' });
   write(phase + '-build.log', job.stdout + job.stderr + '\nexit ' + job.status + '\n');
   assert.equal(job.status, 0, job.stderr);
@@ -110,7 +113,7 @@ async function changeCopy(d, copy) {
   await content.fill(copy);
   await content.press('Enter');
   await expect(body).toHaveText(
-    structural ? copy.replace('{{description}}', readSource(folder).items[0].description) : copy,
+    structural ? copy.replace('{{description}}', readSource(folder, starters).items[0].description) : copy,
   );
   await expect(content).toHaveValue(copy);
 }

@@ -73,7 +73,10 @@ const settled = async () => {
 };
 const library = async (type) => {
   await page.getByText('Library', { exact: true }).click();
-  await page.locator('.library button').filter({ hasText: type }).click();
+  await page
+    .locator('.library button')
+    .filter({ hasText: type === 'text' ? /^text layer$/i : type })
+    .click();
   await page.locator('.row.chosen').waitFor();
   await settled();
 };

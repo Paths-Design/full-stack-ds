@@ -1,6 +1,8 @@
 import { children, flows } from './tree.mjs';
 import { checkInstance, descriptor, canPaint } from './variants.mjs';
 import { elementFor } from './elements.mjs';
+import { starters } from '../../declarative-app/starters.mjs';
+import { createStarter } from '../../declarative-app/vue/starter-runtime.mjs';
 
 // Both renderers use the same physical units. No user text is inserted as markup,
 // an expression, or a CSS value. Only admitted IDs, numbers and RGB hex enter styles.
@@ -59,6 +61,12 @@ export function style(l, parent) {
     if (parent?.direction === 'horizontal') box.flex = '1 1 0px';
     else box.width = '100%';
   } else box.width = l.widthMode === 'fixed' ? l.fixedWidth + 'px' : 'max-content';
+  // Percentage-sized roots such as Divider and Skeleton collapse inside a
+  // max-content box. Give the composition a bounded canvas on both surfaces.
+  if (spec?.preset && !stretches(l)) {
+    box.width = 'min(320px, 100%)';
+    box['overflow-wrap'] = 'anywhere';
+  }
   if (spec?.slot)
     Object.assign(box, {
       'overflow-wrap': 'anywhere',
@@ -78,10 +86,11 @@ export function emit(view) {
   const [frame, ...layers] = view.layers;
   const copy = Object.fromEntries(layers.map((l) => [l.id, l.content]));
   const names = new Set();
+  const presets = new Set(view.layers.map((l) => descriptor(l.type)?.preset).filter(Boolean));
   for (const l of view.layers) {
     const spec = descriptor(l.type);
     if (l.type === 'frame' && flows(l)) names.add('Stack');
-    if (spec) {
+    if (spec && !spec.preset) {
       names.add(spec.name);
       if (spec.title) names.add(spec.title);
       if (spec.slot) names.add(spec.slot.component);
@@ -102,6 +111,20 @@ export function emit(view) {
           "import '@fsds/tokens.css'",
           "import '@fsds/Button.css'",
         ]),
+    ...(presets.size
+      ? [
+          "import * as Vue from 'vue'",
+          "import * as FSDS from '@fsds/vue'",
+          'const Starter = (' +
+            createStarter.toString() +
+            ')(Vue, FSDS, ' +
+            JSON.stringify(Object.fromEntries([...presets].map((name) => [name, starters[name]]))).replaceAll(
+              '<',
+              '\\u003c',
+            ) +
+            ')',
+        ]
+      : []),
     "defineEmits(['action'])",
     'const copy = ' + JSON.stringify(copy, null, 2).replaceAll('<', '\\u003c'),
     '</script>',
@@ -141,7 +164,8 @@ export function emit(view) {
         indent + '  <' + spec.name + props + event + (stretches(l) ? ' style="width: 100%"' : '') + '>';
       const close = '</' + spec.name + '>';
       out.push(indent + '<div ' + a + '>');
-      if (spec.slot) {
+      if (spec.preset) out.push(indent + '  <Starter name="' + spec.preset + '" />');
+      else if (spec.slot) {
         out.push(open, indent + '    <' + spec.title + '>' + text + '</' + spec.title + '>');
         const items = children(layers, l.id);
         if (items.length) {

@@ -2,8 +2,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { build } from "vite";
 import { buildDocument } from "./check.mjs";
 
-export async function buildWeb(filename, plugins = []) {
-  const { bytes, digest } = buildDocument();
+export async function buildWeb(filename, plugins = [], starters) {
+  const { bytes, digest } = buildDocument(starters);
   const [bundle] = await build({
     configFile: false, plugins,
     define: { __APP_DOCUMENT__: JSON.stringify(bytes.toString("base64")), "process.env.NODE_ENV": '"production"' },

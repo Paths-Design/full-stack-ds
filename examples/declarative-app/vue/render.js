@@ -1,10 +1,19 @@
 import { Stack, Text, Field, Input, Switch, Button, Divider } from "@fsds/vue";
 import { h } from "vue";
+import { Starter } from "./starter.js";
 
 // The inspector can associate a rendered control with its authored template.
 export function renderer(state, session, attributes = () => ({})) {
   function render(node) {
     const [[type, body]] = Object.entries(node);
+    if (body.usage === "starter") {
+      const name = type.slice(5);
+      const instance = h(Starter, { name, key: name });
+      // Keep the whole composition selectable as one Stack child. Controls
+      // are interactive in the app, inert on the Designer editing surface.
+      return h("div", { ...attributes(body), "data-usage": name },
+        body.designerId ? [h("div", { inert: true }, [instance])] : [instance]);
+    }
     const { children, ...rest } = body.props ?? {};
     const props = { ...rest, ...attributes(body) };
     const update = value => session.update(props.name, value);

@@ -25,7 +25,7 @@ export function discover(directory = root) {
   return { app, files, records: read(join(directory, "resources.json")) };
 }
 
-export function publish({ app, files, records }) {
+export function publish({ app, files, records }, starters) {
   if ("pages" in app || "detail" in app) throw Error("Pages belong in pages/");
   admit(app.header,"app.json.header");
   const routes = [];
@@ -46,11 +46,12 @@ export function publish({ app, files, records }) {
     const path = "/" + segments.join("/");
     const pattern = path.replace(/:[a-z0-9]+/g, ":");
     if (routes.some(r => r.pattern === pattern)) throw Error("Duplicate route " + path);
-    admit(files[file].tree, "pages/"+file+".tree");
     const { operation, ...page } = files[file];
     const family = operation?.split(".")[0];
+    const accountRoute = family && Object.hasOwn(records.resources, family);
+    admit(page.tree, "pages/"+file+".tree", undefined, accountRoute ? undefined : starters);
     const route = { path, pattern, segments, params, operation, page };
-    if (family && Object.hasOwn(records.resources, family)) {
+    if (accountRoute) {
       const list = operation === family + ".list";
       if (!(list || operation === family + ".get") ||
           (!list && params.at(-1) !== "id")) throw Error("Invalid account operation");
@@ -75,7 +76,7 @@ export function publish({ app, files, records }) {
   // Publication checks both branches with a representative record. Only
   // offline packaging expands every detail. Each delivered page is validated.
   validateItems(source.items, app.collection);
-  compile({ ...source, items: source.items.slice(0, 1) });
+  compile({ ...source, items: source.items.slice(0, 1) }, {}, starters);
   const prefix = detail.name.slice(0, -6);
   if (new Set(routes.map(r => r.page.name)).size !== routes.length) throw Error("Duplicate page name");
   routes.sort((a,b) => {
@@ -143,6 +144,6 @@ export function locationFor(routes, name, params = {}) {
   return path;
 }
 
-export function readSource(directory = root) {
-  return publish(discover(directory)).source;
+export function readSource(directory = root, starters) {
+  return publish(discover(directory), starters).source;
 }

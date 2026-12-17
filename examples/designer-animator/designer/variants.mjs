@@ -1,6 +1,7 @@
 import button from '../../../packages/ds-contracts/components/Button/Button.contract.json' with { type: 'json' };
 import notice from '../../../packages/ds-contracts/components/AlertNotice/AlertNotice.contract.json' with { type: 'json' };
 import badge from '../../../packages/ds-contracts/components/Badge/Badge.contract.json' with { type: 'json' };
+import { starters } from '../../declarative-app/starters.mjs';
 
 // Project adapters specify which contract capabilities this editor can round-trip.
 // Title and Body are actual components in the default Vue slot, not Vue named slots.
@@ -48,6 +49,21 @@ export const components = {
     defaults: { content: 'New', variant: 'tag', intent: 'info', size: 'md' },
   }),
 };
+// Preserve the richer, editable definitions. Other compositions are atomic
+// instances, keyed independently of the freeform text and frame layer names.
+const specialized = new Set(Object.values(components).map((entry) => entry.name));
+for (const name of Object.keys(starters).sort()) {
+  if (specialized.has(name)) continue;
+  components['fsds-' + name] = {
+    name,
+    preset: name,
+    id: 'definition.fsds-' + name.toLowerCase(),
+    fields: [],
+    variants: {},
+    tag: 'div',
+    defaults: { label: name, content: name },
+  };
+}
 export const descriptor = (type) => (Object.hasOwn(components, type) ? components[type] : undefined);
 export const variants = components.button.variants;
 export function checkInstance(layer) {
