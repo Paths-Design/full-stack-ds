@@ -1,0 +1,46 @@
+id: NPM-SELECT-LABELS-01
+title: 'Require consumer labels on Select and forward control descriptions'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T05:32:48.486Z'
+updated_at: '2026-12-17T05:32:48.486Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Select public API and generated consumer bindings'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/Select'
+    - 'packages/ds-react/src/components/Select'
+    - 'packages/ds-vue/src/components/Select'
+    - 'packages/ds-lit/src/components/Select'
+    - 'packages/ds-angular/src/components/Select'
+    - 'packages/ds-svelte/src/components/Select'
+    - 'packages/ds-react-native/src/components/Select'
+    - 'packages/ds-figma-plugin/src/generated/components/Select'
+    - 'scripts/public-types-consumer/fixtures.mjs'
+    - 'src/views'
+    - 'packages/ds-codegen/src/frameworks/react/component-source.ts'
+  out: []
+invariants:
+  - 'Accessible names come from direct props even with a provider'
+acceptance:
+  - id: A1
+    given: 'a typed Select consumer with or without a provider'
+    when: 'labels are omitted'
+    then: 'compilation rejects missing direct labels and accepts explicit localized labels'
+  - id: A2
+    given: 'localized Select props and a description reference'
+    when: 'rendered'
+    then: 'the actual combobox carries the label and description without implicit English prompts'
+observability:
+  - 'Retain positive and negative type diagnostics and localized DOM evidence'
+rollback:
+  - 'Revert contract and generated consumers together'
+non_functional: {}
+contracts:
+  - name: 'select'
+    type: api
+    path: 'packages/ds-contracts/components/Select/Select.contract.json'
