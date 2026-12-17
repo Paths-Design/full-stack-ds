@@ -42,3 +42,12 @@ contracts:
   - name: 'roster-bindings'
     type: behavior
     path: 'examples/declarative-app/bindings.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/fsds-roster-proof/ On the merged source, mainUnits.log reports 55 discovered contracts, 353 color and 586 dimension fields checked against styles, CSS consumption and typed set, reset, rejection and round trip."
+    recorded_at: "2026-12-17T19:40:46.143Z"
+    command: "node --test examples/designer-animator/designer/*.test.mjs examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs"
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/roster-bindings.test.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
