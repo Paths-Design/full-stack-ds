@@ -2,7 +2,6 @@ id: NPM-COMMAND-NAV-01
 title: 'Realize Command keyboard navigation'
 mode: fix
 lifecycle_state: active
-worktree: npm-command-nav
 created_at: '2026-12-17T16:09:54.135Z'
 updated_at: '2026-12-17T16:12:21.376Z'
 created_by_session: '01a284c2-fc9d-7e90-867c-e8834c95d003'
