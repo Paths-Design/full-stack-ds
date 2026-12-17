@@ -2,16 +2,21 @@ import { expect, test } from "@playwright/test";
 
 for (const target of ["vue", "svelte", "lit"]) {
   test(`${target} renders a native content prop as elements`, async ({ page }) => {
+    let vueRuntime = "";
+    page.on("response", response => {
+      if (/\/deps\/vue\.js(?:\?|$)/.test(response.url())) vueRuntime = response.url();
+    });
     await page.goto(`/preview/${target}/Chip`);
     await page.locator("body[data-fsds-ready]").waitFor();
-    await page.evaluate(async target => {
+    await page.evaluate(async ({ target, vueRuntime }) => {
       const url = (path: string) => new URL(path, location.origin).href;
       const marker = '<svg data-content-node="true"><circle r="2"></circle></svg>';
       const host = document.createElement("div");
       host.id = "content-prop-fixture";
       document.body.append(host);
       if (target === "vue") {
-        const vuePath = url("/node_modules/vue/dist/vue.runtime.esm-bundler.js");
+        if (!vueRuntime) throw new Error("Preview did not load the Vue runtime");
+        const vuePath = vueRuntime;
         const componentPath = url("/packages/ds-vue/src/components/Chip/Chip.vue");
         const { createApp, h } = await import(/* @vite-ignore */ vuePath);
         const { default: Chip } = await import(/* @vite-ignore */ componentPath);
@@ -29,7 +34,7 @@ for (const target of ["vue", "svelte", "lit"]) {
         (chip as HTMLElement & { icon: Node }).icon = icon;
         host.append(chip);
       }
-    }, target);
+    }, { target, vueRuntime });
     await expect(page.locator('#content-prop-fixture [data-content-node="true"]')).toHaveCount(1);
     await expect(page.locator("#content-prop-fixture")).not.toContainText("[object Object]");
   });
