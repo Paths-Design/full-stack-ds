@@ -282,6 +282,7 @@ export class CommandElement extends LitElement {
   @property({ attribute: false }) onSearchChange?: (value: string) => void;
   @property({ type: String }) placeholder!: string;
   @property({ type: String }) searchLabel!: string;
+  @property({ type: Boolean }) noResults?: boolean = false;
   @property({ type: String }) emptyMessage!: string;
   @property({ type: String }) label!: string;
   @property({ type: Boolean }) shouldFilter?: boolean = true;
@@ -350,10 +351,12 @@ export class CommandElement extends LitElement {
   <div class=${'command__dialog'} role="dialog" aria-modal="true" aria-label=${ifDefined(this.label)} data-fsds-channel-renders="open" @click=${(e: Event) => e.stopPropagation()}>
     <div class=${'command__inputWrapper'}>
       <fsds-icon class=${'command__searchIcon'} .name=${"search"} .size=${"sm"}></fsds-icon>
-      <input class=${'command__input'} type="search" role="combobox" aria-autocomplete="list" @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => this.behavior.search)} aria-expanded=${this.behavior.open ? 'true' : 'false'} aria-label=${ifDefined(this.searchLabel)} placeholder=${ifDefined(this.placeholder)} .value=${this.behavior.search} id="command-input" aria-controls="command-list" />
+      <input class=${'command__input'} type="search" role="combobox" aria-autocomplete="list" @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => this.behavior.search)} @keydown=${(e: KeyboardEvent) => this.behavior.handleInputKeydown(e)} aria-expanded=${this.behavior.open ? 'true' : 'false'} aria-label=${ifDefined(this.searchLabel)} placeholder=${ifDefined(this.placeholder)} .value=${this.behavior.search} id="command-input" aria-controls="command-list" />
     </div>
     <div class=${'command__list'} role="listbox" id="command-list" aria-labelledby="command-input">
-      <div class=${'command__empty'}></div>
+      ${this.noResults ? html`
+      <div class=${'command__empty'}>${this.emptyMessage}</div>
+      ` : nothing}
       <slot name="items"></slot>
       <div class=${'command__separator'} role="separator" aria-hidden="true"></div>
     </div>
@@ -621,7 +624,7 @@ export class CommandListElement extends LitElement {
   `;
 
   override render() {
-    return html`<fsds-stack as="ul" variant="horizontal" class="command__list"><slot></slot></fsds-stack>`;
+    return html`<fsds-stack as="ul" variant="horizontal" role="listbox" class="command__list"><slot></slot></fsds-stack>`;
   }
 }
 
@@ -1666,7 +1669,8 @@ export class CommandItemElement extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute("role", "listitem");
+    this.setAttribute("role", "option");
+    this.classList.add("command__item");
   }
 
   override render() {

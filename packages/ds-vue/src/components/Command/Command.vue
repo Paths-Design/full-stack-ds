@@ -28,6 +28,7 @@ interface Props {
   onSearchChange?: (value: string) => void;
   placeholder: string;
   searchLabel: string;
+  noResults?: boolean;
   emptyMessage: string;
   label: string;
   shouldFilter?: boolean;
@@ -41,6 +42,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   open: undefined,
   defaultOpen: undefined,
+  noResults: false,
   shouldFilter: true,
 });
 // @generated:end
@@ -79,10 +81,12 @@ const instanceId = useId();
       <div v-if="behavior.open.value" :class="'command__dialog'" role="dialog" aria-modal="true" :aria-label="props.label">
         <div :class="'command__inputWrapper'">
           <Icon :class="'command__searchIcon'" name="search" size="sm" />
-          <input :class="'command__input'" type="search" role="combobox" aria-autocomplete="list" @input="(e) => requestNativeTextChange(e, () => behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => behavior.search.value)" :aria-expanded="behavior.open.value" :aria-label="props.searchLabel" :placeholder="props.placeholder" :value="behavior.search.value" :id="`${instanceId}-input`" :aria-controls="`${instanceId}-list`" />
+          <input :class="'command__input'" type="search" role="combobox" aria-autocomplete="list" @input="(e) => requestNativeTextChange(e, () => behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => behavior.search.value)" @keydown="behavior.handleInputKeydown" :aria-expanded="behavior.open.value" :aria-label="props.searchLabel" :placeholder="props.placeholder" :value="behavior.search.value" :id="`${instanceId}-input`" :aria-controls="`${instanceId}-list`" />
         </div>
         <div :class="'command__list'" role="listbox" :id="`${instanceId}-list`" :aria-labelledby="`${instanceId}-input`">
-          <div :class="'command__empty'"></div>
+          <div v-if="props.noResults" :class="'command__empty'">
+            {{ props.emptyMessage }}
+          </div>
           <slot name="items" />
           <div :class="'command__separator'" role="separator" aria-hidden="true"></div>
         </div>

@@ -26,6 +26,6 @@ const classes = $derived(["command__list", className].filter(Boolean).join(" "))
 // @custom:end
 </script>
 
-<Stack as="ul" variant="horizontal" class={classes} data-testid={dataTestid}>
+<Stack as="ul" variant="horizontal" role="listbox" class={classes} data-testid={dataTestid}>
   {@render children?.()}
 </Stack>
