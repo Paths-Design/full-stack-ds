@@ -131,6 +131,19 @@ async function scenario(screen) {
         if (!screen) await pick('Library').click();
       }
       if (name === 'Tabs') await choose('Appearance', 'pills');
+      if (name === 'Walkthrough') {
+        for (const [label, text] of [
+          ['Title', 'Trail orientation'],
+          ['Description', 'Start at the trailhead.'],
+          ['Next Label', 'Continue along the trail'],
+          ['Progress Label', 'Trail guide'],
+        ]) {
+          const field = inspector.getByLabel(label, { exact: true });
+          await field.fill(text);
+          await edit(() => field.press('Enter'));
+          await expect(field).toHaveValue(text);
+        }
+      }
       if (name === 'Image') {
         const alt = inspector.getByLabel('Alt', { exact: true });
         await expect(alt).not.toHaveValue('');
@@ -198,6 +211,22 @@ async function scenario(screen) {
       assert(text.trim(), name);
       proof.opened.push({ name, text });
       await shot(name);
+      if (name === 'Walkthrough') {
+        const previous = panel.locator('.walkthrough__prev');
+        const next = panel.locator('.walkthrough__next');
+        await expect(panel).toContainText('Trail orientation');
+        await expect(panel).toContainText('Start at the trailhead.');
+        await expect(panel).toContainText('Trail guide');
+        await expect(previous).toBeDisabled();
+        await expect(next).toHaveAccessibleName('Continue along the trail');
+        await next.click();
+        await expect(panel).toContainText('Browse your projects');
+        await expect(previous).toBeEnabled();
+        proof.nextStep = await panel.innerText();
+        await previous.click();
+        await expect(panel).toContainText('Trail orientation');
+        await expect(previous).toBeDisabled();
+      }
       if (name === 'Walkthrough') await panel.locator('.walkthrough__skip').click();
       else if (name === 'Toast') await panel.locator('button').last().click();
       else await page.keyboard.press('Escape');

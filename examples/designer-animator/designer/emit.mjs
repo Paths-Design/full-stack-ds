@@ -2,7 +2,7 @@ import { children, flows } from './tree.mjs';
 import { checkInstance, descriptor, canPaint } from './variants.mjs';
 import { elementFor } from './elements.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
-import { materialize } from '../../declarative-app/properties.mjs';
+import { applyValues, materialize } from '../../declarative-app/properties.mjs';
 import { createStarter } from '../../declarative-app/vue/starter-runtime.mjs';
 
 // Both renderers use the same physical units. No user text is inserted as markup,
@@ -84,6 +84,14 @@ export function style(l, parent) {
 // The actual control must fill the measured node, including its interactive surface.
 export const stretches = (layer) => layer.widthMode === 'fixed' || layer.widthMode === 'fill';
 export function emit(view) {
+  return renderExport(view, createStarter.toString(), materialize);
+}
+
+export function matchesEmbeddedRenderer(view, code, factory) {
+  return renderExport(view, factory, applyValues) === code;
+}
+
+function renderExport(view, factory, resolveTree) {
   const [frame, ...layers] = view.layers;
   const copy = Object.fromEntries(layers.map((l) => [l.id, l.content]));
   const names = new Set();
@@ -94,7 +102,7 @@ export function emit(view) {
       const name = descriptor(layer.type).preset;
       customized.set(layer.id, {
         tag: 'Instance' + customized.size,
-        tree: { [name]: materialize(starters[name], layer.edits) },
+        tree: { [name]: resolveTree(starters[name], layer.edits) },
       });
     }
   for (const l of view.layers) {
@@ -128,11 +136,11 @@ export function emit(view) {
           ...(customized.size
             ? [
                 "/** @type {(vue: typeof Vue, fsds: typeof FSDS, starters: Record<string, Record<string, object>>) => import('vue').Component} */",
-                'const makeStarter = ' + createStarter.toString(),
+                'const makeStarter = ' + factory,
               ]
             : []),
           'const Starter = ' +
-            (customized.size ? 'makeStarter' : '(' + createStarter.toString() + ')') +
+            (customized.size ? 'makeStarter' : '(' + factory + ')') +
             '(Vue, FSDS, ' +
             JSON.stringify(
               Object.fromEntries([...presets].map((name) => [name, starters[name].tree])),
