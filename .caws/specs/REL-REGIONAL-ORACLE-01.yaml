@@ -47,3 +47,7 @@ evidence:
     status: pass
     evidence_ref: "Node 22 regional/replay.mjs at e007b5d47 exited 0, failures empty. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/regional-main.json and distribution.json retain unsupported relation tasks separately from empty supported enumeration and missing observations. distribution.mjs at 6d5c4df20 exited 1, no numerical cuts or production bin membership."
     recorded_at: "2026-12-17T19:40:17.828Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "regional/run.mjs at b13bab0ec exit 0. Intact replay byte identical. Claim and selection mutations each exited 1. Earlier baseline failed distinct readout, mixed units and typed graph. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/regional-runtime.tar.gz contains reports, peers and receipt."
+    recorded_at: "2026-12-17T19:40:20.868Z"
