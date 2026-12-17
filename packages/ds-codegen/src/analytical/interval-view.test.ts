@@ -1,12 +1,18 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Ajv } from "ajv";
+import { FIXTURES_DIR } from "./necessity.js";
 import { describe, expect, it } from "vitest";
 import { deriveIntervals as run, loadIntervalView as fixture, renderIntervalSchema } from "./interval-view.js";
 
-const file = (name: string) => readFileSync(new URL("../../../ds-contracts/analytical-fixtures/" + name, import.meta.url), "utf8");
+const file = (name: string) => readFileSync(join(FIXTURES_DIR, name), "utf8");
 
 describe("interval grain and complete bound populations", () => {
   it("loads authored JSON through the emitted authority", () => {
     expect(renderIntervalSchema()).toBe(file("interval-view.schema.json"));
+    const validate = new Ajv({strict:false}).compile(JSON.parse(file("interval-view.schema.json")));
+    expect(validate(fixture())).toBe(true);
+    expect(validate({ ...fixture(), counts: [1, 1, 2] })).toBe(false);
     expect(fixture()).toEqual(JSON.parse(file("interval-view.json")));
     expect(run({ ...fixture(), counts: [1, 1, 2] }).kind).toBe("refused");
   });
@@ -47,6 +53,7 @@ describe("interval grain and complete bound populations", () => {
       f => { f.binds.roster.part = "site"; },
       f => { f.rows.stock[5].quantity = -1; },
       f => { f.structure.relations.stock.fields.quantity.additivity = {kind:"semi-additive",nonAdditiveAlong:["product"]}; },
+      f => { f.structure.relations.stock.fields.quantity.additivity = {kind:"semi-additive",nonAdditiveAlong:["prodcut"]}; },
       f => { f.rows.stock.splice(5,1); f.rows.products[1].unit = "kg"; },
     ];
     for (const change of changes) {
@@ -54,6 +61,26 @@ describe("interval grain and complete bound populations", () => {
       change(f);
       expect(run(f).kind).toBe("refused");
     }
+  });
+  it("uses the bound populations, even when other populated relations still resolve", () => {
+    const f = fixture();
+    f.structure.relations.other = f.structure.relations.locations;
+    f.rows.other = f.rows.locations.map(row => ({...row,region:"Alternate"}));
+    expect(run(f)).toMatchObject({groups:expect.arrayContaining([{key:"B",parent:"East",value:0}])});
+    f.binds.entities.relation = "other";
+    expect(run(f)).toMatchObject({groups:expect.arrayContaining([{key:"B",parent:"Alternate",value:0}])});
+    f.rows.other.pop();
+    expect(run(f).kind).toBe("refused");
+    delete f.rows.other;
+    expect(run(f).kind).toBe("unproven");
+  });
+  it("will not assume an additive measure or impute a null observation", () => {
+    const f = fixture();
+    f.rows.stock[5].quantity = null;
+    expect(run(f).kind).toBe("unproven");
+    f.rows.stock[5].quantity = 5;
+    delete f.structure.relations.stock.fields.quantity.additivity;
+    expect(run(f).kind).toBe("unproven");
   });
   it("retains empty intervals and rejects uncovered boundaries without clamping", () => {
     const f = fixture();
