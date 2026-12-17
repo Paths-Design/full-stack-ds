@@ -55,3 +55,11 @@ contracts:
   - name: 'watch-rebuild'
     type: contract-test
     path: 'scripts/release-package-check/watch.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Installed Button exposes the Japanese title. Chip action changes its title from Arabic to Japanese independently of the dismiss button. Lit property, markup and removal and React Native name and hint separation have focused tests. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/main-final/browser-dismissal-*.json, titles-green.log and title-rn.log."
+    recorded_at: "2026-12-17T22:22:26.787Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
