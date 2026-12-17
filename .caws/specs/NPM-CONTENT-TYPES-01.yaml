@@ -1,9 +1,11 @@
 id: NPM-CONTENT-TYPES-01
 title: 'Type and render portable node props idiomatically in web consumers'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified installed public types and native element rendering for the changed content inputs.'
 created_at: '2026-12-17T16:10:43.220Z'
-updated_at: '2026-12-17T17:26:51.313Z'
+updated_at: '2026-12-17T19:29:06.368Z'
 created_by_session: '01a284c3-3e59-7022-861e-351377459bb8'
 blast_radius:
   modules:
