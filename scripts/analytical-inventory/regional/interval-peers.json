@@ -1,0 +1,26 @@
+{
+  "basis": "Original regional interval fixture, day 2, cuts 0, 2, 6, 9 and left closure",
+  "original": { "total": 16, "members": [["B"], ["I"], [1, "number 1"]] },
+  "earlier": {
+    "at": 1,
+    "total": 14,
+    "members": [["B"], ["I"], [1, "number 1"]],
+    "unchanged": ["metric", "readback"],
+    "lost": "Neither interval peer identifies the exact within-bin quantities or total stock."
+  },
+  "exchanged": {
+    "at": 2,
+    "replace": [["B", 2], ["I", 0]],
+    "total": 16,
+    "members": [["I"], ["B"], [1, "number 1"]],
+    "unchanged": ["metric"],
+    "changed": ["readback"],
+    "lost": "The metric alone cannot recover which warehouse occupies each interval."
+  },
+  "residue": {
+    "cellPaddingPx": 20,
+    "changed": ["row height"],
+    "unchanged": ["metric", "readback", "row navigation", "column headings", "painted columns"]
+  },
+  "hostile": "A vertical offset applied via style changes analytical baseline and must fail even if the table and per-column painted totals agree."
+}
