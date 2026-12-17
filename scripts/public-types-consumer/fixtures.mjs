@@ -61,7 +61,10 @@ declare const snippet: import("svelte").Snippet;
 declare const template: import("@angular/core").TemplateRef<unknown>;
 declare const litIcon: import("lit").TemplateResult;
 declare const directive: ReturnType<typeof import("lit/directives/until.js").until>;
-const nested: ChipElement["icon"] = [[directive], [litIcon]];
+declare const html: typeof import("lit").html;
+const nested: ChipElement["icon"] = [[html\`\${directive}\`], [litIcon]];
+// @ts-expect-error unstructured objects cannot serve as a Lit child
+const emptyObject: ChipElement["icon"] = {};
 const valid: [VueChip["icon"], SvelteChip["icon"], ChipComponent["icon"], ChipElement["icon"]] = [vueIcon, snippet, template, litIcon];
 const object = { unexpected: true };
 // @ts-expect-error object data is not a VNode

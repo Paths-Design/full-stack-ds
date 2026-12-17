@@ -546,7 +546,7 @@ describe("generateSwiftUIComponentSource — final five", () => {
   it("emits Shuttle as a transfer surface over the options and the selection channel", () => {
     const source = emit("Shuttle");
     expect(source).toContain("@ControllableState private var selection: ControllableValue<[String]>");
-    expect(source).toContain('options: [String] = ["alpha", "beta", "gamma", "delta", "epsilon"],');
+    expect(source).toContain('options: [String] = [],');
     expect(source).toContain("FsdsTransferList.available(options: options, value: selection.value)");
     expect(source).toContain("FsdsTransferList.selected(value: selection.value)");
     // A tap marks an item; it never removes it outright.

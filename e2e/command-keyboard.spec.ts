@@ -86,4 +86,10 @@ test("Lit navigates real slotted CommandItem elements across shadow roots", asyn
   expect(target?.role?.value).toBe("option");
   console.log("Lit active descendant accessibility", JSON.stringify(ax.nodes.filter(node => node.role?.value === "combobox").map(node => node.properties?.filter(prop => prop.name === "activedescendant"))));
   await page.screenshot({ path: info.outputPath("lit-slotted-command.png") });
+  await options.nth(2).evaluate(el => el.setAttribute("aria-disabled", "true"));
+  await expect.poll(active).toBeNull();
+  const after = await cdp.send("Accessibility.getFullAXTree");
+  const combo = after.nodes.find(node => node.role?.value === "combobox");
+  expect(combo).toBeDefined();
+  expect(combo?.properties?.find(prop => prop.name === "activedescendant")?.value.relatedNodes ?? []).toHaveLength(0);
 });

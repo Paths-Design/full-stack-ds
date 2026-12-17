@@ -458,7 +458,7 @@ describe("generateJetpackComposeComponentSource — radio-collection class (FEAT
 describe("generateJetpackComposeComponentSource — transfer surface (SHUTTLE-DUAL-LISTBOX-01)", () => {
   it("derives both lists from the options and the value channel (Shuttle)", () => {
     const src = generateJetpackComposeComponentSource(irFor("Shuttle"));
-    expect(src).toContain('options: List<String> = listOf("alpha", "beta", "gamma", "delta", "epsilon"),');
+    expect(src).toContain('options: List<String> = listOf(),');
     expect(src).toContain("value: List<String>? = null,");
     expect(src).toContain("defaultValue: List<String> = emptyList(),");
     expect(src).toContain("val resolvedValue = value ?: uncontrolledValue");

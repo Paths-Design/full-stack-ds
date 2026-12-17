@@ -545,7 +545,7 @@ postcardViewport.style.width = "320px";
 const contentChip = new ChipElement();
 contentChip.id = "content-chip";
 contentChip.dismissLabel = "إغلاق";
-contentChip.icon = [[until(Promise.resolve(html\`<svg data-packed-icon="true"><circle r="2"></circle></svg>\`))]];
+contentChip.icon = [[html\`\${until(Promise.resolve(html\`<svg data-packed-icon="true"><circle r="2"></circle></svg>\`))}\`]];
 document.body.append(contentChip);
 const postcard = new PostcardElement();
 Object.assign(postcard, { ...postcardText({}), postId: "packed-post", author: postcardAuthor, timestamp: "2026-11-01T19:45:47.123456+00:00", stats: initialPostcardStats });

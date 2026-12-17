@@ -52,7 +52,7 @@ export function ShowMoreContent({
   );
 }
 
-export interface ShowMoreTriggerProps extends React.HTMLAttributes<HTMLElement> {
+export interface ShowMoreTriggerProps {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -62,11 +62,10 @@ export function ShowMoreTrigger({
   children,
   className,
   "data-testid": testId,
-  ...rest
 }: ShowMoreTriggerProps) {
   const classNames = ["show-more__trigger", className].filter(Boolean).join(" ");
   return (
-    <Stack {...rest} as="button" className={classNames} data-testid={testId}>
+    <Stack as="button" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );

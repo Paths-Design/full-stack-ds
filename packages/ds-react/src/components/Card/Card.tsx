@@ -160,7 +160,7 @@ export function CardDescription({
   );
 }
 
-export interface CardLinkProps extends React.HTMLAttributes<HTMLElement> {
+export interface CardLinkProps {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -170,11 +170,10 @@ export function CardLink({
   children,
   className,
   "data-testid": testId,
-  ...rest
 }: CardLinkProps) {
   const classNames = ["card__link", className].filter(Boolean).join(" ");
   return (
-    <Stack {...rest} className={classNames} data-testid={testId}>
+    <Stack className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );

@@ -45,7 +45,8 @@ describe("framework content props", () => {
   it("types Lit templates and DOM nodes without arbitrary objects", () => {
     const source = generateLitComponentSource(ir);
     expect(source).toContain("decoration?: FsdsNodeContent");
-    expect(source).toContain("import('lit').TemplateResult | Node | import('lit/directive.js').DirectiveResult");
+    expect(source).toContain("import('lit').TemplateResult | Node");
+    expect(source).not.toContain("DirectiveResult");
     expect(source).toContain("Iterable<FsdsNodeContent>");
     expect(source).not.toContain("decoration?: unknown");
     expect(source).toContain("${this.decoration}");

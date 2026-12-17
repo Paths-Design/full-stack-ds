@@ -911,7 +911,7 @@ function reactTableAttrType(attr: NativeTableAttr): string {
 function generateSubComponentProps(name: string, part: PartIR): string {
   const subName = `${name}${capitalize(part.name)}`;
   const lines = [
-    `export interface ${subName}Props${part.details?.interactive ? " extends React.HTMLAttributes<HTMLElement>" : ''} {`,
+    `export interface ${subName}Props${part.details?.interactive && part.details.aria?.role ? " extends React.HTMLAttributes<HTMLElement>" : ''} {`,
     `  children?: ReactNode;`,
     `  className?: string;`,
     `  "data-testid"?: string;`,
@@ -982,11 +982,11 @@ function generateSubComponent(
     `  children,`,
     `  className,`,
     `  "data-testid": testId,`,
-    ...(part.details?.interactive ? ["  ...rest"] : []),
+    ...(part.details?.interactive && part.details.aria?.role ? ["  ...rest"] : []),
     `}: ${subName}Props) {`,
     `  const classNames = ["${cssClass}", className].filter(Boolean).join(" ");`,
     `  return (`,
-    `    <Stack${part.details?.interactive ? " {...rest}" : ""}${asProp}${layoutProp}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} className={classNames} data-testid={testId}>`,
+    `    <Stack${part.details?.interactive && part.details.aria?.role ? " {...rest}" : ""}${asProp}${layoutProp}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} className={classNames} data-testid={testId}>`,
     `      {children}`,
     `    </Stack>`,
     `  );`,

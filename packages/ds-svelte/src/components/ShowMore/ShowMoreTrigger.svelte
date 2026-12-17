@@ -1,7 +1,6 @@
 <script lang="ts">
 // @generated:start imports
 import { Stack } from "../../primitives/index.js";
-import type { HTMLAttributes } from "svelte/elements";
 // @generated:end
 
 // @custom:start imports
@@ -9,13 +8,13 @@ import type { HTMLAttributes } from "svelte/elements";
 // @custom:end
 
 // @generated:start props
-interface Props extends HTMLAttributes<HTMLElement> {
+interface Props {
   class?: string;
   "data-testid"?: string;
   children?: import('svelte').Snippet;
 }
 
-let { class: className, "data-testid": dataTestid, children, ...rest }: Props = $props();
+let { class: className, "data-testid": dataTestid, children }: Props = $props();
 // @generated:end
 
 // @generated:start classes
@@ -27,6 +26,6 @@ const classes = $derived(["show-more__trigger", className].filter(Boolean).join(
 // @custom:end
 </script>
 
-<Stack {...rest} as="button" class={classes} data-testid={dataTestid}>
+<Stack as="button" class={classes} data-testid={dataTestid}>
   {@render children?.()}
 </Stack>

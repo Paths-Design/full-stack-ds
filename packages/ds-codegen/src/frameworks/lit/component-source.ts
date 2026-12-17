@@ -1893,7 +1893,9 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   const lines: string[] = [];
   lines.push(...iconGlyphHintsLines);
   if (ir.styledProps.some(prop => prop.propType.kind === "node")) {
-    lines.push(`type FsdsNodeContent = import('lit').TemplateResult | Node | import('lit/directive.js').DirectiveResult | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;`, "");
+    // Lit's DirectiveResult is an empty interface. Accept directives inside
+    // html templates so plain object data cannot type-check as a child.
+    lines.push(`type FsdsNodeContent = import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;`, "");
   }
   if (needsCatalog(ir)) {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);

@@ -19,7 +19,7 @@ export type AlertLevel = "inline" | "section" | "page";
 // @custom:end
 
 // @generated:start component
-type FsdsNodeContent = import('lit').TemplateResult | Node | import('lit/directive.js').DirectiveResult | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;
+type FsdsNodeContent = import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;
 
 const AlertMessages = { dismiss: "Dismiss" };
 
