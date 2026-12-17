@@ -87,6 +87,8 @@ export class OTPComponent {
   // Set the character at `index` to the last char of the input payload.
   protected applySetCharAtValue(event: Event, index: number): void {
     {
+        const nativeEvent = 'nativeEvent' in event ? event.nativeEvent : event;
+        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
         const target = (event.target as HTMLInputElement);
         const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
         const current = String(this.behavior.value() ?? '');

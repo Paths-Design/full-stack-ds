@@ -68,3 +68,39 @@ for (const framework of ["react", "vue", "svelte", "angular", "lit"]) {
     await page.screenshot({ path: info.outputPath(`${framework}-hole.png`) });
   });
 }
+
+for (const framework of ["react", "vue", "svelte", "angular", "lit"]) {
+  test(`${framework} defers segmented commits and navigation during composition`, async ({ page }) => {
+    await page.goto(`/preview/${framework}/OTP`);
+    await page.locator("body[data-fsds-ready]").waitFor();
+    await page.evaluate(() => {
+      const state = window as unknown as { requests: string[] };
+      state.requests = [];
+      window.dispatchEvent(new MessageEvent("message", { data: { type: "fsds:config", tokenCss: "", props: {
+        label: "確認", fieldLabel: "文字", mode: "alphanumeric", onChange: (value: string) => state.requests.push(value),
+      } } }));
+    });
+    const fields = page.getByRole("textbox", { name: "文字" });
+    await fields.first().focus();
+    const requests = () => page.evaluate(() => (window as unknown as { requests: string[] }).requests);
+    await fields.first().evaluate(node => {
+      const input = node as HTMLInputElement;
+      input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      input.value = "n";
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, data: "n", isComposing: true }));
+      for (const key of ["ArrowRight", "Backspace"]) {
+        input.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key, isComposing: true }));
+      }
+    });
+    expect(await requests()).toEqual([]);
+    await expect(fields.first()).toBeFocused();
+    await fields.first().evaluate(node => {
+      const input = node as HTMLInputElement;
+      input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "ñ" }));
+      input.value = "ñ";
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, data: "ñ" }));
+    });
+    expect(await requests()).toEqual(["ñ"]);
+    await expect(fields.nth(1)).toBeFocused();
+  });
+}

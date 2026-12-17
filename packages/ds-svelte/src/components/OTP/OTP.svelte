@@ -68,6 +68,8 @@ const classes = $derived(
   <div class={'otp__group'}>
     {#each Array(length) as _, index (index)}
     <input class={'otp__field'} type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" oninput={(e) => {
+        const nativeEvent = 'nativeEvent' in e ? e.nativeEvent : e;
+        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
         const target = (e.currentTarget as HTMLInputElement);
         const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
         const current = String(behavior.value ?? '');
@@ -86,6 +88,8 @@ const classes = $derived(
         behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
         if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
       }} onkeydown={(e) => {
+        const nativeEvent = 'nativeEvent' in e ? e.nativeEvent : e;
+        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
         const target = (e.currentTarget as HTMLInputElement);
         const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
         const current = String(behavior.value ?? '');

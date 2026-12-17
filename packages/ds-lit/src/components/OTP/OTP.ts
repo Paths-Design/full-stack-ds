@@ -173,6 +173,8 @@ export class OTPElement extends LitElement {
   <div class=${'otp__group'}>
     ${Array.from({ length: (this.length ?? 6) }, (_, index) => html`
     <input class=${'otp__field'} type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" @input=${(e: Event) => {
+        const nativeEvent = 'nativeEvent' in e ? e.nativeEvent : e;
+        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
         const target = (e.target as HTMLInputElement);
         const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
         const current = String(this.behavior.value ?? '');
@@ -191,6 +193,8 @@ export class OTPElement extends LitElement {
         this.behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
         if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
       }} @keydown=${(e: Event) => {
+        const nativeEvent = 'nativeEvent' in e ? e.nativeEvent : e;
+        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
         const target = (e.target as HTMLInputElement);
         const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
         const current = String(this.behavior.value ?? '');

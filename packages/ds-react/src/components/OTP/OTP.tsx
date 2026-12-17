@@ -93,6 +93,8 @@ export function OTP({
     <div className="otp__group">
       {Array.from({ length: length }, (_, index) => (
         <input className="otp__field" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={1} onInput={(e) => {
+          const nativeEvent = 'nativeEvent' in e ? e.nativeEvent : e;
+          if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
           const target = e.currentTarget;
           const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
           const current = String(value ?? '');
@@ -111,6 +113,8 @@ export function OTP({
           setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
           if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
         }} onKeyDown={(e) => {
+          const nativeEvent = 'nativeEvent' in e ? e.nativeEvent : e;
+          if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
           const target = e.currentTarget;
           const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
           const current = String(value ?? '');

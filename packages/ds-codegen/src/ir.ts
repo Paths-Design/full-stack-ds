@@ -4745,6 +4745,8 @@ export function composeChannelUpdateExpression(
     if (acc.event && acc.eventTarget) {
       const e = acc.event;
       return `{
+        const nativeEvent = 'nativeEvent' in ${e} ? ${e}.nativeEvent : ${e};
+        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
         const target = ${acc.eventTarget};
         const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
         const current = String(${current} ?? '');
