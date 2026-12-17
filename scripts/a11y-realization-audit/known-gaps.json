@@ -11,20 +11,6 @@
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
-      "component": "Command",
-      "family": "react",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "react",
-      "class": "keyboard",
-      "key": "ArrowUp",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
       "component": "Field",
       "family": "react",
       "class": "relationship",
@@ -95,20 +81,6 @@
       "key": "aria-activedescendant",
       "from": "input",
       "to": "item",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "vue",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "vue",
-      "class": "keyboard",
-      "key": "ArrowUp",
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
@@ -185,20 +157,6 @@
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
-      "component": "Command",
-      "family": "svelte",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "svelte",
-      "class": "keyboard",
-      "key": "ArrowUp",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
       "component": "Field",
       "family": "svelte",
       "class": "relationship",
@@ -269,20 +227,6 @@
       "key": "aria-activedescendant",
       "from": "input",
       "to": "item",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "lit",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "lit",
-      "class": "keyboard",
-      "key": "ArrowUp",
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
@@ -366,20 +310,6 @@
       "key": "aria-activedescendant",
       "from": "input",
       "to": "item",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "angular",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "angular",
-      "class": "keyboard",
-      "key": "ArrowUp",
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {

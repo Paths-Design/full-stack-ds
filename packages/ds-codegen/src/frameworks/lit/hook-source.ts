@@ -1,3 +1,4 @@
+import { activeDescendantBody } from "../../active-descendant-source.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -272,7 +273,9 @@ function emitLitKeyboardHandlerMethods(
       : `event: KeyboardEvent`;
     lines.push(``);
     lines.push(`  ${ident}(${param}): void {`);
-    if (actions.some((a) => a.op === "select")) {
+    if (actions.every(a => a.op.startsWith("active-"))) {
+      lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line));
+    } else if (actions.some((a) => a.op === "select")) {
       const control = ir.compositeControl;
       if (
         !control ||

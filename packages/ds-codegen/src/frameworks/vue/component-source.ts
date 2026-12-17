@@ -466,6 +466,7 @@ function callbackArgument(propType: string, valueType: string | undefined): stri
 export function generateVueCompoundPartSource(
   cssPrefix: string,
   part: {
+    details?: import("../../ir.js").PartIR["details"];
     name: string;
     semanticElement?: string;
     isExplicitSubcomponent?: true;
@@ -570,7 +571,7 @@ export function generateVueCompoundPartSource(
     `</script>`,
     ``,
     `<template>`,
-    `  <Stack${asAttr}${variantAttr} :class="classNames" :data-testid="props.dataTestid">`,
+    `  <Stack${asAttr}${variantAttr}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} :class="classNames" :data-testid="props.dataTestid">`,
     `    <slot />`,
     `  </Stack>`,
     `</template>`,

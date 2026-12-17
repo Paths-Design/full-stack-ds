@@ -641,6 +641,7 @@ function generateClassMapObject(ir: ComponentIR): string {
 function generateCompoundPartClass(
   ir: ComponentIR,
   part: {
+    details?: import("../../ir.js").PartIR["details"];
     name: string;
     semanticElement?: string;
     isExplicitSubcomponent?: true;
@@ -666,11 +667,12 @@ function generateCompoundPartClass(
   // item inside the consumer's list — same host-role compensation. Stamped
   // in connectedCallback, not the constructor (custom-elements spec).
   const hostRoleLines =
-    renderedTag === "li"
+    renderedTag === "li" || part.details?.interactive && part.details.aria?.role
       ? [
           `  override connectedCallback(): void {`,
           `    super.connectedCallback();`,
-          `    this.setAttribute("role", "listitem");`,
+          `    this.setAttribute("role", "${part.details?.aria?.role ?? "listitem"}");`,
+          ...(part.details?.interactive ? [`    this.classList.add("${cssClass}");`] : []),
           `  }`,
           ``,
         ]
@@ -682,7 +684,7 @@ function generateCompoundPartClass(
     ``,
     ...hostRoleLines,
     `  override render() {`,
-    `    return html\`<fsds-stack${asAttr}${variantAttr} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
+    `    return html\`<fsds-stack${asAttr}${variantAttr}${!part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
     `}`,
     ``,
