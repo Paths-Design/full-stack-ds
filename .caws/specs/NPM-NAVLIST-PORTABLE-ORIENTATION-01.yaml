@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: navlist-portable-orientation
 created_at: '2026-11-08T14:20:59.085Z'
-updated_at: '2026-12-17T06:33:49.175Z'
+updated_at: '2026-12-17T06:39:10.631Z'
 created_by_session: '01a1657d-8f2b-7202-8d26-b1d0cec2342d'
 blast_radius:
   modules:
@@ -46,6 +46,9 @@ scope:
     - packages/ds-codegen/src/frameworks/unity/walker.test.ts
     - packages/ds-godot/verification/capability-inventory.json
     - docs/architecture/design/box-model-primitive.md
+    - packages/ds-codegen/src/frameworks/unity/uss.ts
+    - packages/ds-codegen/src/frameworks/unity/uss.test.ts
+    - packages/ds-unity/Tests/Editor/InteractionTests.cs
   out: []
 invariants:
   - 'Portable orientation is declared by contract styles and normalized IR without component or prop name dispatch'
