@@ -50,5 +50,19 @@ export function intervalOracle(directory) {
       ]);
     });
   }
-  return {spec,domain,membership,geometry,readback};
+  function association(name, count, obs) {
+    const equal=name==="equalWidths";
+    const {cuts,closure}=equal?{...spec.cases.equalWidths,closure:"left-closed"}:domain.inputs[name];
+    const groups=equal?spec.cases.equalWidths.members:domain.expected[name].members;
+    const unit=count?"locations":"locations / items";
+    const labels=groups.map((keys,i)=>{
+      const range=closure==="left-closed"?"["+cuts[i]+", "+cuts[i+1]+")":"("+cuts[i]+", "+cuts[i+1]+"]";
+      return range+" items · "+(count?keys.length:keys.length/(cuts[i+1]-cuts[i]))+" "+unit;
+    });
+    return isDeepStrictEqual(obs.geometry.map(b=>b.label),labels) && isDeepStrictEqual(obs.labels,labels) &&
+      obs.ticks.length===cuts.length && obs.ticks.every(([v,p],i)=>v===String(cuts[i])&&Math.abs(p-(cuts[i]-cuts[0])*24)<0.02) &&
+      obs.levels.length===3 && obs.levels.every(([v,p],i)=>v===String(i/2)&&Math.abs(p-i*60)<0.02) &&
+      obs.text.includes(unit+" · 120 px per unit") && obs.text.includes("items · 24 px per unit");
+  }
+  return {spec,domain,membership,geometry,readback,association};
 }
