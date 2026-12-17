@@ -288,7 +288,12 @@ onMounted(() => send({ kind: 'read' }));
             aria-label="Search library"
             placeholder="Search library"
           />
-          <LibraryList :query="librarySearch" :recipes="library" target="Vue page" v-slot="{ item }">
+          <LibraryList
+            :query="librarySearch"
+            :recipes="library"
+            target="Vue page"
+            v-slot="{ item, category, icon }"
+          >
             <div class="palette-list">
               <Button
                 variant="ghost"
@@ -303,16 +308,16 @@ onMounted(() => send({ kind: 'read' }));
                 @pointerdown="begin($event, { kind: 'insert', component: item.name })"
                 @click="insert(item.name)"
               >
-                <span class="asset-icon"><Icon :name="item.icon" /></span
+                <span class="asset-icon"><Icon :name="item.icon ?? icon ?? 'button'" /></span
                 ><span
                   ><b>{{ item.name }}</b
-                  ><small>{{ item.detail }}</small></span
+                  ><small>{{ item.starter ? 'Vue · ' + category : item.detail }}</small></span
                 >
                 <Icon name="plus" />
               </Button>
             </div>
           </LibraryList>
-          <footer>Drag an insertable item onto a Stack. Select a reference to inspect it.</footer>
+          <footer>Drag to a Stack or click to insert. Use ⓘ to inspect a contract.</footer>
         </template>
       </Stack>
       <main class="page-workspace">
@@ -346,6 +351,7 @@ onMounted(() => send({ kind: 'read' }));
         <Text as="h2" weight="semibold">Properties</Text>
         <div class="page-details">
           <strong>{{ active.ref }}</strong>
+          <p v-if="active.usage">Vue starter · Move as one layer. Requires the Vue build.</p>
           <p v-if="active.frame">Layout · {{ active.frame }}</p>
           <p v-if="active.repeat">Repeated template · All records</p>
           <p v-if="active.empty">Empty collection template</p>

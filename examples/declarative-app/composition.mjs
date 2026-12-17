@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { usageName } from "./validate.mjs";
 import { fileURLToPath } from "node:url";
 
 const read = path => readFileSync(new URL(path,import.meta.url),"utf8");
@@ -32,11 +33,12 @@ export function compositionRegistry(load = name => JSON.parse(read(corpus+name+"
 export const registry = existsSync(new URL(targets,import.meta.url))
   ? compositionRegistry() : JSON.parse(read("dist/composition.json"));
 
-export function admit(tree, path, index=registry) {
+export function admit(tree, path, index=registry, starters) {
   if (!tree || typeof tree !== "object") return;
   for (const [key,body] of Object.entries(tree)) {
     const at = path+"."+key;
     if (key.startsWith("fsds.") && key!=="fsds.Stack") {
+      if (usageName(key, body, starters)) continue;
       const name = key.slice(5);
       const spec = index.components[name];
       const origin = "packages/ds-contracts/components/"+name+"/"+name+".contract.json";
@@ -55,7 +57,7 @@ export function admit(tree, path, index=registry) {
         if (!spec.slots.includes(slot)) throw Error("APP_UNSUPPORTED_SLOT "+at+".slots."+slot+" "+origin);
       }
     }
-    admit(body,at,index);
+    admit(body,at,index,starters);
   }
 }
 

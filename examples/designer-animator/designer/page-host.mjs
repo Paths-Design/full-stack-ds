@@ -8,6 +8,7 @@ import ts from 'typescript';
 import { discover, publish } from '../../declarative-app/routes.mjs';
 import { bind, bindList, compile, presentation, wrap } from '../../declarative-app/validate.mjs';
 import { project } from '../../declarative-app/collection.mjs';
+import { starters } from '../../declarative-app/starters.mjs';
 
 import { createComponent, dropProblem } from './structure.mjs';
 
@@ -42,8 +43,8 @@ function snapshot(root) {
   return { shell, resources, sources, content };
 }
 function admitted(input) {
-  const { routes, source } = publish(input);
-  const view = compile(source);
+  const { routes, source } = publish(input, starters);
+  const view = compile(source, {}, starters);
   return {
     view,
     source,
@@ -105,6 +106,11 @@ function layersOf(page) {
       empty: path.includes('empty'),
     };
     layers.push(layer);
+    if (body.usage === 'starter') {
+      layer.label = ref.slice(5);
+      layer.usage = body.usage;
+      return;
+    }
     function field(key, label, options, group = 'props') {
       const value = body[group][key];
       requireThat(typeof value === 'string', 'Unsupported property ' + key);

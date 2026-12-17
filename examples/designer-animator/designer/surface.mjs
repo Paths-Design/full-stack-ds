@@ -13,7 +13,7 @@ export function surface(key = '', projectUrl, pageMode = false) {
     "'; connect-src " +
     (key ? "'self'" : "'none'") +
     "; base-uri 'none'; form-action 'none'" +
-    (pageMode ? '; img-src data:' : '') +
+    '; img-src data:' +
     (projectUrl ? '; frame-src ' + projectUrl : '');
   return (
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' +

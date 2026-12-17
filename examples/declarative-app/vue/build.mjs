@@ -1,2 +1,3 @@
 import { buildWeb } from "../build-web.mjs";
-await buildWeb("Trailbook.html");
+import { starterPlugin, starters } from "../starters.mjs";
+await buildWeb("Trailbook.html", [starterPlugin], starters);

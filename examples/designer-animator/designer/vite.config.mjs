@@ -1,11 +1,12 @@
 import { catalogPlugin } from './catalog-build.mjs';
+import { starterPlugin } from '../../declarative-app/starters.mjs';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'node:path';
 const packages = resolve(import.meta.dirname, '../../../packages');
 const button = resolve(packages, 'ds-vue/src/components/Button');
 export default {
   base: './',
-  plugins: [vue(), catalogPlugin],
+  plugins: [vue(), catalogPlugin, starterPlugin],
   resolve: {
     alias: {
       '@fsds/vue/styles.css': resolve(packages, 'ds-vue/dist/vue.css'),

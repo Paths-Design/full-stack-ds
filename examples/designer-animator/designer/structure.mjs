@@ -1,13 +1,24 @@
+import { starters } from '../../declarative-app/starters.mjs';
+
 // Coordinates always refer to the authored tree at a specific host serial.
 // A visual repeat can have many DOM instances but only one source position.
-export const library = [
+const nativeRecipes = [
   { name: 'Stack', icon: 'layers', detail: 'Vertical group' },
   { name: 'Text', contract: 'Text', icon: 'text', detail: 'Body copy' },
   { name: 'Button', contract: 'Button', icon: 'button', detail: 'Switch theme' },
   { name: 'Input', contract: 'Input', wrapper: 'Field', icon: 'input', detail: 'Labeled field' },
   { name: 'Switch', contract: 'Switch', wrapper: 'Field', icon: 'toggle', detail: 'Labeled switch' },
+  { name: 'Field', contract: 'Field', icon: 'input', detail: 'Label and input' },
   { name: 'Divider', contract: 'Divider', icon: 'divider', detail: 'Separator' },
   { name: 'Panorama', icon: 'image', detail: 'Themed landscape' },
+];
+
+export const library = [
+  ...nativeRecipes,
+  ...Object.keys(starters)
+    .filter((name) => !nativeRecipes.some((item) => item.contract === name))
+    .sort()
+    .map((name) => ({ name, contract: name, detail: 'Vue component', starter: true })),
 ];
 
 export function dropProblem(op, layer, parent) {
@@ -16,7 +27,7 @@ export function dropProblem(op, layer, parent) {
     return 'Invalid Stack position.';
   if (op.kind === 'insert') {
     if (!library.some((item) => item.name === op.component)) return 'Unsupported library component.';
-    if (parent.repeat && ['Input', 'Switch'].includes(op.component))
+    if (parent.repeat && ['Field', 'Input', 'Switch'].includes(op.component))
       return 'Fields require a unique name outside a repeating list.';
     return '';
   }
@@ -44,6 +55,7 @@ export function createComponent(component, source) {
       return { 'fsds.Divider': {} };
     case 'Panorama':
       return { 'app.Panorama': {} };
+    case 'Field':
     case 'Input':
     case 'Switch': {
       // A shared field name is a binding, so never borrow one from another page.
@@ -57,7 +69,7 @@ export function createComponent(component, source) {
       let n = 1;
       while (used.has('field' + n)) n++;
       const name = 'field' + n;
-      const input = component === 'Input';
+      const input = component !== 'Switch';
       return {
         'fsds.Field': {
           props: { name },
@@ -71,6 +83,8 @@ export function createComponent(component, source) {
       };
     }
     default:
+      if (typeof component === 'string' && Object.hasOwn(starters, component))
+        return { ['fsds.' + component]: { usage: 'starter' } };
       throw Error('Unsupported library component.');
   }
 }

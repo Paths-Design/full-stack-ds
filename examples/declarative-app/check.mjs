@@ -5,12 +5,12 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { compile } from "./validate.mjs";
 
-export function buildDocument() {
-  const source = readSource();
+export function buildDocument(starters) {
+  const source = readSource(undefined, starters);
   if (process.env.TRAILBOOK_DATA) {
     source.items = JSON.parse(readFileSync(process.env.TRAILBOOK_DATA));
   }
-  const app = compile(source);
+  const app = compile(source, {}, starters);
   const bytes = Buffer.from(JSON.stringify(source));
   return { app, bytes, digest: createHash("sha256").update(bytes).digest("hex") };
 }

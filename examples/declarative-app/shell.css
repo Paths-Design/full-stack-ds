@@ -33,6 +33,8 @@ section {
   overflow-wrap: anywhere;
 }
 .trail-group { gap: var(--trail-tight); min-width: 0; }
+[data-usage] { min-width: 0; max-width: 100%; }
+[data-usage] img { max-width: 100%; height: auto; }
 .trail-panel, .trail-sheet { padding: var(--trail-padding); border-radius: var(--trail-radius); background: var(--surface); }
 .trail-panel, .trail-actions, .trail-bar { gap: var(--trail-inline); align-items: center; flex-wrap: wrap; }
 .trail-panel, .trail-bar { justify-content: space-between; }

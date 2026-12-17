@@ -54,7 +54,12 @@ async function nameLayer(name) {
 }
 async function add(kind, name, copy, size, tag) {
   await page.getByText('Library', { exact: true }).click();
-  await change(() => page.locator('.library .button').filter({ hasText: kind }).click());
+  await change(() =>
+    page
+      .locator('.library .button')
+      .filter({ hasText: kind === 'text' ? /^text layer$/i : kind })
+      .click(),
+  );
   await nameLayer(name);
   if (copy) await set('Content', copy);
   if (size) await set('Font size', size);

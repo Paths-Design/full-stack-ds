@@ -18,6 +18,7 @@ export function expectedStructure(original) {
   actions.push({
     'fsds.Button': { props: { variant: 'outline', children: 'Switch theme' }, action: 'theme' },
   });
+  sheet.push({ 'fsds.Dialog': { usage: 'starter' } });
   return doc;
 }
 
@@ -90,9 +91,14 @@ export async function editStructure(d, w, out) {
   await expect(added).toHaveCount(1);
   await drag(added, 'move-button', false, canvas.locator('.trail-actions'));
   await expect(added).toHaveCount(0);
-  await checkStructure(d);
   await expect(d.locator('.page-inspector')).toContainText('Action · theme');
   await shot('button');
+  await library.click();
+  await d.getByLabel('Search library', { exact: true }).fill('dialgo');
+  await drag(d.getByRole('button', { name: 'Insert Dialog', exact: true }), 'insert-dialog');
+  await expect(d.locator('.page-inspector')).toContainText('fsds.Dialog');
+  await checkStructure(d);
+  await plan.click();
   await d.getByRole('button', { name: 'Review & save' }).click();
   await expect(d.locator('.change code')).toHaveText([
     'Insert Divider',
@@ -100,6 +106,7 @@ export async function editStructure(d, w, out) {
     'Move Plan this hike',
     'Insert Button',
     'Move Switch theme',
+    'Insert Dialog',
   ]);
   await expect(d.getByText('Compare page JSON')).toBeVisible();
   await inspectChrome(d, out, 'vscode', 'review');
@@ -113,9 +120,19 @@ export async function checkStructure(d) {
   await expect(d.locator('.page-paper .trail-actions button')).toHaveText(['← All hikes', 'Switch theme']);
   const sheet = d.locator('.page-paper .trail-sheet');
   await expect(sheet.getByRole('button', { name: 'Plan this hike' })).toHaveCount(1);
-  await expect(sheet.locator(':scope > [data-layer]')).toHaveCount(5);
+  await expect(sheet.locator(':scope > [data-layer]')).toHaveCount(6);
+  await expect(sheet.locator('[data-usage="Dialog"] [data-fsds-component="button"]')).toHaveText(
+    'Open Dialog',
+  );
   const tags = await sheet
     .locator(':scope > [data-layer]')
     .evaluateAll((nodes) => nodes.map((node) => node.dataset.layer.split('/').at(-1)));
-  assert.deepEqual(tags, ['fsds.Text', 'fsds.Text', 'fsds.Divider', 'fsds.Text', 'fsds.Button']);
+  assert.deepEqual(tags, [
+    'fsds.Text',
+    'fsds.Text',
+    'fsds.Divider',
+    'fsds.Text',
+    'fsds.Button',
+    'fsds.Dialog',
+  ]);
 }

@@ -196,6 +196,7 @@ function encode({ title, revision, colors, layers, target }) {
       n.content = name(l.content, 500);
     } else {
       checkInstance(l);
+      if (spec.preset) check(l.content === spec.defaults.content, 'Unsupported composition content');
       const def = definitions.get(spec.id);
       n.definitionRef = { sourceId: 'project.components', definitionId: def.id, version: def.version };
       const text = name(l.content, 120);

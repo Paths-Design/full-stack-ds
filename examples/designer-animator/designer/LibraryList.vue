@@ -17,13 +17,17 @@ const filter = ref(''),
   choosingExample = ref(false),
   example = ref('0');
 const categories = [...new Set(contracts.map((c) => c.category))].sort();
-const filters = [
-  { value: '', label: 'All items' },
-  { value: 'insert', label: 'Insertable' },
-  { value: 'inspect', label: 'Reference' },
-  ...categories.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) })),
-];
 const rows = computed(() => libraryRows(contracts, props.recipes));
+const filters = computed(() => [
+  { value: '', label: 'All items' },
+  ...(rows.value.some((row) => !row.recipe)
+    ? [
+        { value: 'insert', label: 'Insertable' },
+        { value: 'inspect', label: 'Reference' },
+      ]
+    : []),
+  ...categories.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) })),
+]);
 const matches = computed(() => filterLibrary(rows.value, props.query, filter.value));
 const searching = computed(() => !!props.query.trim());
 const groups = computed(() =>
@@ -85,7 +89,12 @@ watch(matches, () => {
           :data-contract="row.contract?.name"
           :data-insertable="!!row.recipe"
         >
-          <slot v-if="row.recipe" :item="row.recipe" />
+          <slot
+            v-if="row.recipe"
+            :item="row.recipe"
+            :category="row.contract?.category"
+            :icon="symbols[row.contract?.category]"
+          />
           <Button
             variant="ghost"
             size="small"
@@ -120,9 +129,12 @@ watch(matches, () => {
         <p>{{ inspected.description }}</p>
         <div class="capability">
           <Icon v-if="selected.recipe" name="plus" /><FsdsIcon v-else name="info" size="sm" />
-          <span v-if="selected.recipe"
-            >Insert from Library. Available properties depend on the {{ target }}.</span
-          >
+          <span v-if="selected.recipe">
+            Insert from Library. Available properties depend on the {{ target }}.
+            <template v-if="wrappers.length"
+              >Insert {{ wrappers.join(' or ') }} to create this component with its control.</template
+            >
+          </span>
           <span v-else-if="wrappers.length"
             >Insert {{ wrappers.join(' or ') }} to create this component with its control.</span
           >
@@ -255,8 +267,10 @@ watch(matches, () => {
   margin-left: auto;
   width: 12px;
 }
-.reference .contract-name {
+.reference .contract-name,
+.catalog-row :deep(.library .contract-name) {
   overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 .catalog button:hover {
   background: var(--surface-control);

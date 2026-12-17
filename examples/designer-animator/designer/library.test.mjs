@@ -8,7 +8,9 @@ import { readCatalog } from './catalog-build.mjs';
 import { filterLibrary, libraryRows } from './library.mjs';
 import { library, dropProblem } from './structure.mjs';
 import { pageSession } from './page-host.mjs';
-import { root } from '../../declarative-app/routes.mjs';
+import { root, discover, publish } from '../../declarative-app/routes.mjs';
+import { starters } from '../../declarative-app/starters.mjs';
+import { createRuntime } from '../../declarative-app/runtime.mjs';
 import { initialize, session } from './host.mjs';
 
 const catalog = readCatalog();
@@ -63,12 +65,27 @@ test('each FSDS component is unique, searchable by name and category, and indepe
   assert.throws(() => libraryRows(catalog, [{ contract: 'Button' }, { contract: 'Button' }]), /duplicate/);
 });
 
-test('reference entries cannot grant insert authority or modify either draft', (t) => {
+test('all contracts have a recipe but missing, forged and inherited names cannot edit either draft', (t) => {
   const send = pageSession(root, 'route.json'),
     before = send({ kind: 'read' });
   const parent = before.layers[0];
-  const reference = filterLibrary(rows, '', 'inspect');
-  assert(reference.some((r) => r.name === 'Dialog'));
+  const names = catalog.map((c) => c.name).sort();
+  assert.deepEqual(Object.keys(starters).sort(), names);
+  assert.deepEqual(
+    rows
+      .filter((r) => r.recipe?.contract)
+      .map((r) => r.name)
+      .sort(),
+    names,
+  );
+  const reference = filterLibrary(libraryRows([...catalog, { name: 'FakeControl' }], library), '', 'inspect');
+  assert.deepEqual(
+    reference.map((item) => item.name),
+    ['FakeControl'],
+  );
+  reference.push(
+    ...['__proto__', 'constructor', 'Dialog.title', 'dialog', 'fsds.Dialog'].map((name) => ({ name })),
+  );
   for (const item of reference) {
     const op = { kind: 'insert', component: item.name, index: 0, parent: parent.id, serial: before.serial };
     assert.match(dropProblem(op, undefined, parent), /Unsupported library/);
@@ -89,13 +106,55 @@ test('reference entries cannot grant insert authority or modify either draft', (
   });
   const prior = screen({ kind: 'read' });
   const disk = readFileSync(join(dir, 'design.json'));
-  assert.throws(
-    () =>
-      screen({ kind: 'insert', type: 'dialog', serial: frame.serial, x: 4, y: 4, parentId: frame.selected }),
-    /Unknown layer/,
-  );
+  for (const { name } of reference)
+    assert.throws(
+      () =>
+        screen({
+          kind: 'insert',
+          type: 'fsds-' + name,
+          serial: frame.serial,
+          x: 4,
+          y: 4,
+          parentId: frame.selected,
+        }),
+      /Unknown layer/,
+    );
   assert.deepEqual(screen({ kind: 'read' }), prior);
   assert.deepEqual(readFileSync(join(dir, 'design.json')), disk);
+});
+
+test('a Vue starter is a closed reference, never a prop, event, navigation or control escape', () => {
+  const input = discover();
+  const children = input.files['route.json'].tree['fsds.Stack'].props.children;
+  const node = { 'fsds.Dialog': { usage: 'starter' } };
+  children.push(node);
+  assert.throws(() => publish(input), /unsupported usage/);
+  const { source } = publish(input, starters);
+  const raw = JSON.stringify(source);
+  assert.throws(() => createRuntime(raw), /unsupported usage/);
+  const run = createRuntime(raw, starters);
+  const before = run('read');
+  for (const forged of [
+    { 'fsds.Missing': { usage: 'starter' } },
+    { 'fsds.constructor': { usage: 'starter' } },
+    { 'fsds.Dialog': { usage: 'alternative' } },
+    { 'fsds.Dialog': { usage: 'starter', props: { open: true, onClick: 'handler' } } },
+    { 'fsds.Dialog': { usage: 'starter', goto: 'home' } },
+    { 'fsds.Dialog': { usage: 'starter', slots: {} } },
+    { 'fsds.Dialog': { usage: 'starter' }, 'fsds.Divider': {} },
+  ]) {
+    children[children.length - 1] = forged;
+    assert.throws(() => publish(input, starters), /fsds\.|unsupported/);
+    const next = JSON.parse(raw);
+    next.pages.find((p) => p.name === 'route').tree['fsds.Stack'].props.children.push(forged);
+    assert.throws(() => run('replace', JSON.stringify(next)));
+    assert.equal(run('read'), before);
+  }
+  children.pop();
+  children.find((n) => n['fsds.Field'])['fsds.Field'].slots.control = node;
+  assert.throws(() => publish(input, starters), /fsds.Dialog/);
+  assert.equal(run('reset').pages.length, before.pages.length);
+  assert(JSON.stringify(run('sort').pages).includes('"fsds.Dialog":{"usage":"starter"}'));
 });
 
 test('page and shared library templates use FSDS controls, including conditional branches', () => {

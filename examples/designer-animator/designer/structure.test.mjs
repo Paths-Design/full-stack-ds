@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { root, discover, readSource } from '../../declarative-app/routes.mjs';
 import { compile } from '../../declarative-app/validate.mjs';
 import { pageSession } from './page-host.mjs';
+import { readCatalog } from './catalog-build.mjs';
+import { starters } from '../../declarative-app/starters.mjs';
 
 function fixture(t, file = 'route.json') {
   const dir = mkdtempSync(join(tmpdir(), 'structure-source-'));
@@ -35,6 +37,51 @@ function fixture(t, file = 'route.json') {
 }
 const get = (obj, id) => id.split('/').reduce((node, key) => node[key], obj);
 const rootLayer = (s) => s.find((l) => l.depth === 0);
+
+test('all FSDS insertions survive undo, redo, review, move, save, reopen and Vue compilation', (t) => {
+  const s = fixture(t);
+  const prior = s.disk().tree['fsds.Stack'].props.children;
+  const entries = readCatalog();
+  const parent = rootLayer(s).id;
+  for (const { name } of entries) {
+    const added = s.run('insert', { component: name, parent, index: rootLayer(s).count });
+    const layer = added.layers.find((item) => item.id === added.selected);
+    assert.equal(layer.ref, ['Input', 'Switch'].includes(name) ? 'fsds.Field' : 'fsds.' + name);
+    if (layer.usage) {
+      assert.equal(layer.usage, 'starter');
+      assert.throws(() => s.run('patch', { id: layer.id, key: 'usage', value: 'bogus' }), /Read-only/);
+    }
+  }
+  const dialog = s.find((l) => l.ref === 'fsds.Dialog');
+  const group = s.find((l) => l.frame === 'group');
+  const moved = s.run('move', { id: dialog.id, parent: group.id, index: 0 });
+  assert.equal(moved.selected, group.id + '/props/children/0/fsds.Dialog');
+  assert(s.run('undo').layers.some((l) => l.id === dialog.id));
+  assert(s.run('redo').layers.some((l) => l.id === moved.selected));
+  s.run('undo');
+  s.save();
+  s.unchanged();
+  const saved = s.disk().tree['fsds.Stack'].props.children;
+  assert.deepEqual(saved.slice(0, prior.length), prior);
+  const added = saved.slice(prior.length);
+  assert.equal(added.length, entries.length);
+  const fieldNames = new Set();
+  for (const [i, { name }] of entries.entries()) {
+    const node = added[i];
+    if (['Field', 'Input', 'Switch'].includes(name)) {
+      const field = node['fsds.Field'];
+      assert(field.slots.control['fsds.' + (name === 'Field' ? 'Input' : name)]);
+      assert(!fieldNames.has(field.props.name));
+      fieldNames.add(field.props.name);
+    } else if (['Button', 'Text', 'Divider'].includes(name)) assert(node['fsds.' + name]);
+    else assert.deepEqual(node, { ['fsds.' + name]: { usage: 'starter' } });
+  }
+  const reopened = pageSession(s.dir, 'route.json')({ kind: 'read' });
+  assert.deepEqual(reopened.layers, s.read().layers);
+  assert.equal(reopened.dirty, false);
+  const route = compile(readSource(s.dir, starters), {}, starters).pages.find((p) => p.name === 'route');
+  assert(JSON.stringify(route).includes(JSON.stringify(added.at(-1))));
+});
 const parentOf = (s, layer) =>
   s.find((l) => l.id === layer.id.split('/props/children/').slice(0, -1).join('/props/children/'));
 function moveExpected(page, id, parent, index) {
@@ -146,7 +193,8 @@ test('rejects slot detachment, root moves, cycles, bad indices, unsupported inse
     { kind: 'move', id: empty.id, parent: root.id, index: 0 },
     { kind: 'move', id: inner.id, parent: root.id, index: 0 },
     ...[-1, 0.5, 999999, '0'].map((index) => ({ kind: 'insert', component: 'Text', parent: root.id, index })),
-    { kind: 'insert', component: 'Field', parent: root.id, index: 0 },
+    { kind: 'insert', component: 'Field', parent: repeated.id, index: 0 },
+    { kind: 'insert', component: 'Field.control', parent: root.id, index: 0 },
     { kind: 'insert', component: 'Text', parent: detail.id, index: 0 },
   ]) {
     assert.throws(() => s.run(op.kind, op), JSON.stringify(op));

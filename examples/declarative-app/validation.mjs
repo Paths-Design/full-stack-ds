@@ -90,7 +90,7 @@ test("a filter changes the list, its detail routes and aggregate scope together"
   const dispatch = createRuntime(JSON.stringify(source));
   const filtered = dispatch("filter");
   assert.deepEqual(filtered.pages.filter(p => p.name.startsWith("trail-")).map(p => p.name), ["trail-fern"]);
-  assert.match(JSON.stringify(filtered.pages[0]), /1 of 3 hikes  ·  Areas: 1/);
+  assert.match(JSON.stringify(filtered.pages[0]), /1 of 3 hikes {2}· {2}Areas: 1/);
   assert.equal(dispatch("sort").selection.sort, "name");
   const changed = dispatch("replace", JSON.stringify([source.items[1]]));
   assert.equal(changed.selection.filter, null);
@@ -129,7 +129,7 @@ reject("no missing summary binding", ({ app }) => { delete app.collection.derive
 
 test("offline shell reload retains the currently installed file templates", () => {
   const dispatch = createRuntime(JSON.stringify(source));
-  const { pages, detail, ...shell } = structuredClone(source);
+  const { pages: _pages, detail, ...shell } = structuredClone(source);
   shell.items[0].name = "New trail";
   const updated = dispatch("replace", JSON.stringify(shell));
   assert.match(JSON.stringify(updated.pages[0]), /New trail/);

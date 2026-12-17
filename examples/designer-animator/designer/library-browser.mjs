@@ -89,16 +89,11 @@ export async function inspectLibrary(d, window, out, target) {
   const inserted = await d
     .locator('.catalog-row[data-contract][data-insertable=true]')
     .evaluateAll((els) => els.map((el) => el.dataset.contract).sort());
-  assert.deepEqual(
-    inserted,
-    target === 'screen'
-      ? ['AlertNotice', 'Badge', 'Button']
-      : ['Button', 'Divider', 'Input', 'Switch', 'Text'],
-  );
+  assert.deepEqual(inserted, entries.map((e) => e.name).sort());
   await inspectChrome(d, out, target, 'library');
   await shot('library');
   const labels = await d
-    .locator('.catalog-row .palette-list b, .catalog-row .reference .contract-name')
+    .locator('.catalog-row[data-contract] button:first-child b, .catalog-row[data-contract] .contract-name')
     .evaluateAll((els) =>
       els.map((el) => ({
         name: el.innerText,
@@ -108,7 +103,7 @@ export async function inspectLibrary(d, window, out, target) {
         scrollWidth: el.scrollWidth,
       })),
     );
-  assert(labels.length >= expected.length - inserted.length);
+  assert.equal(labels.length, expected.length);
   const clipped = labels.filter(
     (l) => !l.width || !l.height || l.height > Math.ceil(l.line) || l.scrollWidth > l.width + 1,
   );
@@ -171,7 +166,7 @@ export async function inspectLibrary(d, window, out, target) {
   const dialog = d.getByRole('dialog', { name: 'Dialog', exact: true });
   await d.getByRole('button', { name: 'Inspect Dialog', exact: true }).click();
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Reference only');
+  await expect(dialog).toContainText('Insert from Library');
   await expect(dialog).toContainText(expected.find((c) => c.name === 'Dialog').description);
   await expect(dialog.getByText('size', { exact: true })).toBeVisible();
   await expect(dialog.getByText('footer', { exact: true })).toBeVisible();
@@ -199,9 +194,7 @@ export async function inspectLibrary(d, window, out, target) {
   await search.fill('zzzzzzzzzzzzz');
   await expect(d.getByText(/No matching items/)).toBeVisible();
   await search.fill('');
-  await filter('insert');
-  await expect(rows).toHaveCount(inserted.length);
-  await filter('');
+  await expect(d.locator('.catalog-row[data-insertable=false]')).toHaveCount(0);
   await expect(rows).toHaveCount(entries.length);
   assert.equal(await status.innerText(), state);
   const result = {

@@ -131,11 +131,20 @@ export async function exercise(folder, out, edited = false, reverse = false, str
           (edited ? sheet : page.locator('.trail-actions')).getByRole('button', { name: 'Plan this hike' }),
         ).toHaveCount(1);
         const order = await sheet.evaluate((el) => Array.from(el.children, (c) => [c.tagName, c.innerText]));
-        assert.equal(order.length, edited ? 5 : 2);
+        assert.equal(order.length, edited ? 6 : 2);
         if (edited) {
           assert.deepEqual(order[2], ['HR', '']);
           assert.equal(order[3][1], facts.replace(/ +/g, ' '));
           assert.deepEqual(order[4], ['BUTTON', 'Plan this hike']);
+          assert.equal(order[5][1], 'Open Dialog');
+          await sheet.getByRole('button', { name: 'Open Dialog' }).click();
+          const dialog = page.getByRole('dialog', { name: 'Review details' });
+          await expect(dialog).toBeVisible();
+          await expect(dialog).toContainText('Review the details before continuing.');
+          (proof.dialogs ??= []).push({ name: item.name, text: await dialog.innerText() });
+          if (!i) await shot('dialog');
+          await dialog.getByRole('button', { name: 'Done' }).click();
+          await expect(dialog).not.toBeVisible();
         }
         (proof.structure ??= []).push({ name: item.name, order });
         if (edited) {

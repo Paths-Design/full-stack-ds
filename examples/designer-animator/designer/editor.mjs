@@ -1,5 +1,6 @@
 import { createApp } from 'vue';
 import '@fsds/tokens.css';
+import '@fsds/vue/styles.css';
 import '@fsds/Button.css';
 import '@fsds/controls/Select/Select.css';
 import '@fsds/controls/Input/Input.css';

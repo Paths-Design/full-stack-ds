@@ -1,5 +1,6 @@
 <script setup>
 import Stack from '@fsds/Stack.vue';
+import { Starter } from '../../declarative-app/vue/starter.js';
 import { computed } from 'vue';
 import { views, instanceProps } from './web.mjs';
 import { descriptor } from './variants.mjs';
@@ -60,7 +61,11 @@ const listeners = computed(() =>
       layer.offset ? { transform: 'translate(' + layer.offset[0] + 'px,' + layer.offset[1] + 'px)' } : null,
     ]"
   >
+    <div v-if="spec.preset" :inert="!preview" :data-usage="spec.preset">
+      <Starter :name="spec.preset" />
+    </div>
     <component
+      v-else
       :is="views[spec.name]"
       v-bind="instanceProps(spec, layer)"
       v-on="listeners"
