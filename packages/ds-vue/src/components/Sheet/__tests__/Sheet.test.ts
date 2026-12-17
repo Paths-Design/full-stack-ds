@@ -21,19 +21,19 @@ describe("Sheet — unit", () => {
   });
 
   it("renders with default props", () => {
-    const wrapper = mount(Sheet as Component, { props: { "open": true }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" } });
+    const wrapper = mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    mount(Sheet as Component, { props: { "open": true }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("sheet")).toBe(true);
   });
 
   it("merges custom class", () => {
-    mount(Sheet as Component, { props: { "open": true }, attrs: { "data-testid": "sheet", "class": "custom" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "sheet", "class": "custom" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("sheet")).toBe(true);
@@ -41,33 +41,33 @@ describe("Sheet — unit", () => {
   });
 
   it("forwards data-testid to the rendered element", () => {
-    mount(Sheet as Component, { props: { "open": true }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
     expect(document.body.querySelector('[data-testid="sheet"]')).not.toBeNull();
   });
 
   it("applies side=top variant class", () => {
-    mount(Sheet as Component, { props: { "open": true, "side": "top" }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true, "side": "top" }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("sheet--top")).toBe(true);
   });
 
   it("applies side=right variant class", () => {
-    mount(Sheet as Component, { props: { "open": true, "side": "right" }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true, "side": "right" }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("sheet--right")).toBe(true);
   });
 
   it("applies side=bottom variant class", () => {
-    mount(Sheet as Component, { props: { "open": true, "side": "bottom" }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true, "side": "bottom" }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("sheet--bottom")).toBe(true);
   });
 
   it("applies side=left variant class", () => {
-    mount(Sheet as Component, { props: { "open": true, "side": "left" }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true, "side": "left" }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("sheet--left")).toBe(true);
@@ -75,14 +75,14 @@ describe("Sheet — unit", () => {
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    mount(Sheet as Component, { props: { "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 
   it("closes on overlay click", async () => {
     const onOpenChangeSpy = vi.fn();
-    mount(Sheet as Component, { props: { "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "sheet" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     root?.querySelector<HTMLElement>(".sheet__overlay")?.click();
@@ -93,7 +93,7 @@ describe("Sheet — unit", () => {
 
 describe("Sheet — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    mount(Sheet as Component, { props: { "open": true }, attrs: { "data-testid": "sheet" }, slots: { "default": "<span>content</span>", "title": "<span>Test Sheet title</span>", "description": "<span>Test Sheet description</span>" }, attachTo: document.body });
+    mount(Sheet as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "sheet" }, slots: { "default": "<span>content</span>", "title": "<span>Test Sheet title</span>", "description": "<span>Test Sheet description</span>" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

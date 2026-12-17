@@ -11,7 +11,7 @@ describe("Command React Native", () => {
     const seen: boolean[] = [];
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Command open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Command>);
+    renderer = TestRenderer.create(<Command placeholder="placeholder" searchLabel="searchLabel" emptyMessage="emptyMessage" label="label" open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Command>);
   });
     const modal = renderer!.root.findByType(Modal);
     expect(modal.props.visible).toBe(true);
@@ -22,7 +22,7 @@ describe("Command React Native", () => {
   it("hides the modal when closed", () => {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Command open={false} testID="subject">Body</Command>);
+    renderer = TestRenderer.create(<Command placeholder="placeholder" searchLabel="searchLabel" emptyMessage="emptyMessage" label="label" open={false} testID="subject">Body</Command>);
   });
     const modal = renderer!.root.findByType(Modal);
     expect(modal.props.visible).toBe(false);
@@ -31,7 +31,7 @@ describe("Command React Native", () => {
     const seen: boolean[] = [];
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Command open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Command>);
+    renderer = TestRenderer.create(<Command placeholder="placeholder" searchLabel="searchLabel" emptyMessage="emptyMessage" label="label" open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Command>);
   });
     const overlay = renderer!.root.findAll((node) => node.props.accessible === false && typeof node.props.onPress === "function").at(-1)!;
     act(() => { overlay.props.onPress(); });

@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Component message catalogs
 owner: "@darianrosebrook"
-updated: 2026-12-16
-verified_at_commit: a4abc7c8d456d39d29e3de22f449c996e317c7b9
+updated: 2026-12-17
+verified_at_commit: 300b1e8be15f7d3043d7fa52a8905736f251ff25
 governs:
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-codegen/src/messages.ts
@@ -15,24 +15,27 @@ governs:
   - packages/ds-codegen/src/date-grid.ts
   - packages/ds-codegen/src/date/date-grid.ts
 caws_specs:
+  - NPM-CONSUMER-TEXT-01
   - I18N-MESSAGE-CATALOG-01
   - CALENDAR-DATE-GRID-01
 ---
 
 # Component message catalogs
 
-Text a component owns, such as an accessible name, a role description, a
-control caption or a page-count template, is declared once in the contract and
-resolved at runtime through a catalog the consumer supplies. No emitter
-authors user-facing text. Consumer content (slide bodies, step titles, labels a
-consumer passes) is outside this mechanism.
+A component contract declares where each accessible name, caption or template
+comes from. A consumer supplies required strings directly, including when it
+uses a message provider. For example, PageNavigator accepts a
+`pageCountLabel` such as `"{count} صفحة"`. The component supplies the current
+count and the caller controls word order. A caller can read the string from
+its own catalog and pass it as a prop.
 
 ## Contract surface
 
-- **`messages`** declares each string the component owns:
-  `{ "<key>": { "defaultMessage": "…", "description": "…", "params": ["…"] } }`.
-  The description is the translator's context. A `{name}` placeholder in the
-  default must appear in `params`, and the reverse.
+- A `messages` entry with `sourceProp` names a required string prop. The
+  description gives the translator context and `params` declares the named
+  substitutions. The contract carries no default for this text.
+- A catalog-backed entry uses `defaultMessage` instead. The placeholders in
+  that default must match `params`.
 - **`message:<key>`** references a message from a DOM attribute, content, or a
   component-instance binding. A parameterized message supplies each param as a
   value-shaped binding: `message:pageCount(count=paged:count)`.
@@ -44,8 +47,13 @@ consumer passes) is outside this mechanism.
   messages. The sequence runtime is the only writer of the rotation control's
   text and name; `position` takes `index` and `count`.
 
-The catalog key is `<Component>.<key>`. Every family uses the same key and the
-same `{name}` placeholder syntax, so one translation file serves every target.
+Message keys use `<Component>.<key>` and placeholders use `{name}`. A direct
+input bypasses lookup even if a provider contains the same key.
+
+Command takes `emptyMessage` directly. Its caller sets `noResults` when the
+filtered result set is empty. The preview supplies sample options for RadioGroup
+and Shuttle and sample steps for Walkthrough. Their library defaults are empty
+collections.
 
 ## Gates
 
@@ -58,7 +66,8 @@ with `[MESSAGE_INVALID]` when:
 
 - a reference does not parse;
 - a key does not resolve;
-- placeholders and declared params disagree, or a param is declared twice;
+- a direct source is missing, optional, defaulted or not a string prop;
+- default placeholders and declared params disagree, or a param is declared twice;
 - a binding supplies different params than the message declares;
 - a prop declares both `default` and `defaultMessage`, or puts `defaultMessage`
   on a prop that is not string-typed;
@@ -87,9 +96,14 @@ Unicode letter, so `literal:次へ` fails and `literal:×` passes.
 
 ## Runtime surface
 
-Precedence everywhere is: explicit prop value, then the provided catalog
-entry, then the contract default. A catalog is partial: a missing component or
-key falls back per key.
+A direct input supplies the text at render time. The formatter replaces named
+parameters and leaves unknown placeholders visible. The caller is responsible
+for providing a template containing the intended parameters. An omitted input
+is a type error in required-prop APIs. Untyped markup and JavaScript can
+bypass type checking.
+
+Catalog-backed entries use the following integrations. A provider can supply
+a partial catalog. Missing keys use their contract defaults.
 
 | Family | Consumer supplies | Generated components read |
 |---|---|---|
@@ -106,39 +120,19 @@ The web and React Native catalog shape is `{ [Component]: { [key]: text } }`
 code never concatenates text and translators control word order. An unknown
 placeholder stays visible rather than becoming empty.
 
-SwiftUI resolves `<Component>.<key>` through `Bundle.localizedString(forKey:value:table:)`.
-`packages/ds-swiftui/Localization/FsdsComponents.xcstrings` is a generated
-reference String Catalog with every key, its English default, and a translator
-comment naming its placeholders. A host app adds a copy to its own target. The
-catalog is regenerated with SwiftUI primitives, and `message-catalog.test.ts`
-fails when the committed bytes differ from a fresh render of the corpus. In
-SwiftUI, a message-defaulted parameter is stored as an optional. A computed
-accessor applies the catalog at render time, because initializer defaults
-cannot read the environment.
+SwiftUI and Compose use required strings for the direct text their native
+parts render. For catalog-backed entries SwiftUI reads the environment and
+Compose reads the composition local. The generated SwiftUI reference table
+`packages/ds-swiftui/Localization/FsdsComponents.xcstrings` contains only
+catalog-backed entries. The host owns the localized copy in its bundle.
 
-Compose message-defaulted parameters default to the catalog lookup, a
-composable context. Body lookups use one hoisted
-`val fsdsMessages = LocalFsdsMessages.current`, because `semantics {}`
-lambdas are not composable. Android string resource names cannot contain
-`.`, so a `resolve` bridge owns that mapping.
+Static native metadata projection retains ordered scalar text around the
+consumer body. The host supplies display values such as author names and
+formatted counts as well as the templates that use them. This API does not
+format numbers, choose plurals or load media.
 
-Native string literals escape quotes, backslashes, Kotlin template dollars
-and every control character, so a multiline message default stays one
-literal.
-
-Static SwiftUI and Compose metadata projection retains ordered scalar text
-around the consumer body and resolves message parameters from their exact
-prop/path sources. The native API exposes defaulted String inputs such as
-`authorName` and `statsLikes`; body-only calls remain valid. These inputs carry
-display text, including consumer-formatted numbers. They do not provide an
-object/media API or automatic numeric, plural, or date formatting. Catalog
-lookups render the metadata and root accessible name; generated scope names,
-ambiguous paths, and conditional metadata are rejected.
-
-Figma descriptors carry `messages` and each prop's `defaultMessage` as
-metadata. The Godot pilot has no catalog: its configuration carries the
-contract default of each message it shows, including the sequence labels
-its runtime reads as rotation text.
+Figma descriptors carry the message metadata. The Godot and Unity pilots
+project supported direct strings and templates from consumer properties.
 
 ## Dates
 
@@ -161,7 +155,7 @@ date-grid core formats from that tag:
 | Jetpack Compose | `FsdsDateGrid.kt` (`java.time`) | ISO chronology with the locale's `DecimalStyle`, so `th-TH` shows the Gregorian year | `WeekFields.of(locale)`; a language-only tag takes the JVM's region-less, Sunday-first week |
 
 The grid itself is always Gregorian, and days are local calendar days. The
-month-navigation names are messages (`Calendar.previousMonth`, `nextMonth`).
+month-navigation controls take `previousMonthLabel` and `nextMonthLabel`.
 SwiftUI announces today through the system's localized relative name;
 Compose has none on the JVM and does not announce it.
 
@@ -181,16 +175,15 @@ Compose has none on the JVM and does not announce it.
   properties; `translatable: false`, letterless text and non-string instance
   props are admitted.
 - `packages/ds-codegen/src/frameworks/native-message-reach.test.ts`: every
-  message of a component SwiftUI or Compose emits resolves through a catalog
-  lookup in the committed native source, or is ledgered as unrendered.
+  message of an emitted SwiftUI or Compose component has a direct text
+  expression, a catalog lookup or a recorded rendering gap.
   `native-string-literals.test.ts` pins literal escaping in both emitters.
 - `packages/ds-react/src/primitives/hooks/__tests__/messages.contract.ts` runs
   one obligation set against React, Vue, Svelte, Angular and Lit harnesses:
-  defaults, attribute/content/prop replacement, per-key fallback, prop
-  precedence, component scoping, and a parameterized template. Each harness
-  also changes the catalog after mount, including the runtime-owned rotation
-  text. `packages/ds-react-native/src/components/Carousel/__tests__/messages.test.tsx`
-  asserts the same facts on `accessibilityLabel` and `Text`.
+  caller-supplied strings, explicit overrides, partial catalogs resolved by
+  the caller, scoped keys, live rotation text and page-count interpolation.
+  React Native checks the rendered host labels and text in
+  `packages/ds-react-native/src/components/Carousel/__tests__/messages.test.tsx`.
 - `packages/ds-swiftui/Tests/DsSwiftUITests/FsdsMessagesTests.swift` and
   `packages/ds-jetpack-compose/library/src/test/kotlin/com/fullstackds/messages/FsdsMessagesTest.kt`:
   table, override and default precedence, plus reordered placeholders.
@@ -206,17 +199,17 @@ Compose has none on the JVM and does not announce it.
 
 - No plural or ICU selection. A message is one template with named
   placeholders.
-- Text beside an input is its own message: PageNavigator renders the page
-  field, then `pageCount` ("of {count}"). A language that needs words before
+- PageNavigator renders the page field followed by the `pageCountLabel`
+  template. A language that needs words before
   the field, or the field inside one phrase, cannot reorder across it.
 - Lit's catalog is document-wide, not tree-scoped.
 - SwiftUI environment wiring is proven by compilation, emitted-source
   assertions and the `FsdsMessages` unit tests. The accessibility-tree test
-  (`testWalkthroughControlsResolveFromTheMessageCatalog`) skips when the host
+  (`testWalkthroughControlsUseDirectLabels`) skips when the host
   does not trust the test runner for accessibility. Compose composition reads
   are proven by compilation, source assertions and the class unit tests; the
-  Compose UI test harness (`runComposeUiTest` on the desktop JVM) covers
-  Calendar's semantics only.
+  Compose UI tests check Calendar navigation, Shuttle actions and Walkthrough
+  button roles on the desktop JVM.
 - The reference `.xcstrings` is not consumed by the package's own bundle and is
   not compiled by an Xcode app build in CI.
 - Compose still announces English `stateDescription` text ("expanded",
@@ -229,18 +222,15 @@ Compose has none on the JVM and does not announce it.
   the element without the contract's accessible name
   (OTP fields, Command search, group and region labels). The Compose
   Walkthrough emits no skip control. `native-message-reach.test.ts` ledgers
-  each case; it is native accessibility debt, and the ledger only shrinks.
+  unrendered message bindings. Required props without a message binding,
+  including Command search and Breadcrumbs navigation, are outside that check.
 - React Native has no role-description equivalent; `roleDescription`
   messages are not rendered there.
 - Unity and GPUI have no runtime message catalog. Unity's bounded
   `ProjectedText` lowering substitutes one declared prop or prop-path parameter
-  into the contract-default message. GPUI records message catalogs as omitted
+  into the supplied template. GPUI records message catalogs as omitted
   in generic anatomy receipts. Allowlisted contracts may declare messages;
   these projections do not establish runtime translation support.
-- Walkthrough's `steps` prop defaults to English demo data, which generated
-  components render when a consumer passes no steps. It is consumer content in
-  a default, outside the string-prop gate. The runtime fact rail reads it,
-  so removing it requires the preview harnesses to supply steps.
 - Number formatting and right-to-left layout are separate concerns. Date
   formatting covers the date grid only; no other component formats a date.
 - Non-Gregorian grids (a Hijri or Persian month layout) are not built: those

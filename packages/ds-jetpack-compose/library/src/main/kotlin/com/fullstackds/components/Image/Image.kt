@@ -36,7 +36,7 @@ enum class ImageRadius { None, Sm, Md, Lg, Full }
 fun Image(
     modifier: Modifier = Modifier,
     painter: Painter? = null,
-    alt: String? = null,
+    alt: String,
     radius: ImageRadius? = null,
     showPlaceholder: Boolean = false,
 ) {

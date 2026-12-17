@@ -48,7 +48,11 @@ class RoleSemanticsTest {
 
     @Test
     fun walkthroughStepButtonsAreButtons() = runComposeUiTest {
-        setContent { Walkthrough(onNext = {}, onPrevious = {}) }
+        setContent { Walkthrough(
+            label = "Tour", nextLabel = "Next", previousText = "Previous",
+            previousStepLabel = "Previous step", skipText = "Skip", skipLabel = "Skip tour",
+            onNext = {}, onPrevious = {},
+        ) }
         onNodeWithText("Previous").assertRole(Role.Button)
         onNodeWithText("Next").assertRole(Role.Button)
     }

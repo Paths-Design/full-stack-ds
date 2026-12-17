@@ -70,11 +70,10 @@
       "name": "ariaLabel",
       "safeName": "ariaLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible label for the nav landmark. Defaults to \"Breadcrumb\".",
-      "defaultExpr": "\"Breadcrumb\"",
-      "nodeKind": null,
-      "defaultMessage": "navigationLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "separator",
@@ -84,15 +83,6 @@
       "description": "Decorative text rendered between authored items. Defaults to slash; an empty string hides separators.",
       "defaultExpr": "\"/\"",
       "nodeKind": null
-    }
-  ],
-  "messages": [
-    {
-      "key": "navigationLabel",
-      "catalogKey": "Breadcrumbs.navigationLabel",
-      "defaultMessage": "Breadcrumb",
-      "description": "Accessible name of the breadcrumb navigation landmark.",
-      "params": []
     }
   ],
   "designBindings": [

@@ -1,3 +1,4 @@
+import { activeDescendantBody } from "../../active-descendant-source.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -499,7 +500,9 @@ function generateImports(ir: ComponentIR, bindings: PrimitiveBindings): string {
   // present from the compound-container branch above — named imports must
   // dedupe or the emitted import line is a compile error.
   if (ir.keyboardActions.length > 0) {
-    if (!reactNamed.includes("useCallback")) reactNamed.push("useCallback");
+    if (ir.keyboardActions.some(action => !action.op.startsWith("active-")) && !reactNamed.includes("useCallback")) {
+      reactNamed.push("useCallback");
+    }
     reactTypes.push("type KeyboardEvent as ReactKeyboardEvent");
   }
 
@@ -634,6 +637,13 @@ function emitKeyboardHandlers(
     const ident = `handle${capitalize(part)}Keydown`;
     const keyGuard = (keys: string[]): string =>
       keys.map((k) => `event.key === ${JSON.stringify(k)}`).join(" || ");
+
+    if (actions.every(a => a.op.startsWith("active-"))) {
+      lines.push(`  const ${ident} = (event: ReactKeyboardEvent<HTMLElement>): void => {`);
+      lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line.replace("event.isComposing", "event.nativeEvent.isComposing")));
+      lines.push("  };");
+      continue;
+    }
 
     if (actions.some((a) => a.op === "select")) {
       emitSelectKeydownHandler(lines, ir, bindings, part, ident, keyGuard);

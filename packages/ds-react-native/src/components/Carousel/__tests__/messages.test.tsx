@@ -1,3 +1,5 @@
+import { carouselCopy, carouselLabels, pageLabels } from "../../../../../ds-react/src/primitives/hooks/__tests__/messages.contract";
+import { useFsdsMessages } from "../../../primitives/messages";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, describe, expect, it } from "vitest";
 import { createElement, type ReactElement } from "react";
@@ -31,23 +33,28 @@ const texts = (renderer: ReactTestRenderer) =>
   renderer.root.findAll((node) => String(node.type) === "Text").map(textOf);
 
 function carousel(props: { label?: string } = {}) {
+  return <LocalizedCarousel {...props} />;
+}
+
+function LocalizedCarousel(props: { label?: string }) {
+  const copy = useFsdsMessages("Carousel", carouselCopy);
   const slides = ["First", "Second", "Third"].map((label) => createElement("View", { key: label }, label));
   return (
-    <Carousel slides={["First", "Second"]} duration={1000} label={props.label}>
+    <Carousel slides={["First", "Second"]} duration={1000} {...carouselLabels(copy, props.label)}>
       {slides}
     </Carousel>
   );
 }
 
-describe("react-native generated components resolve text from the message catalog", () => {
-  it("with no catalog every text is the contract default", async () => {
+describe("react-native consumers pass translated props", () => {
+  it("with no catalog every text is the consumer default", async () => {
     const renderer = await mount(undefined, carousel());
     expect(labelled(renderer, "View")).toContain("Featured content");
     expect(labelled(renderer, "Pressable")).toEqual(expect.arrayContaining(["Start slide rotation", "Previous slide", "Next slide"]));
     expect(texts(renderer)).toContain("Start slide rotation");
   });
 
-  it("provided keys replace label and content text; omitted keys keep the contract default", async () => {
+  it("provided keys replace label and content text; omitted keys keep the consumer default", async () => {
     const renderer = await mount(
       { Carousel: { regionLabel: "À la une", rotationStart: "Lancer le défilement", nextSlide: "Diapositive suivante" } },
       carousel(),
@@ -72,7 +79,7 @@ describe("react-native generated components resolve text from the message catalo
   });
 
   it("a parameterized content message formats its params", async () => {
-    const renderer = await mount({ PageNavigator: { pageCount: "{count} pages au total" } }, <PageNavigator pages={["a", "b", "c"]} />);
+    const renderer = await mount({ PageNavigator: { pageCount: "{count} pages au total" } }, <PageNavigator {...pageLabels("{count} pages au total")} pages={["a", "b", "c"]} />);
     expect(texts(renderer)).toContain("3 pages au total");
   });
 });

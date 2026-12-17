@@ -178,6 +178,30 @@
           "name": "embed",
           "propType": { "kind": "ref", "to": "PostcardEmbed" },
           "description": "Optional media embed with type, URL, and aspect ratio."
+        },
+        {
+          "name": "postLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of a post article. The name is the author's display name."
+        },
+        {
+          "name": "likesLabel",
+          "type": "string",
+          "required": true,
+          "description": "Visible engagement metadata, including zero. The count may be localized display text supplied by the consumer."
+        },
+        {
+          "name": "repliesLabel",
+          "type": "string",
+          "required": true,
+          "description": "Visible reply metadata, including zero. The count may be localized display text supplied by the consumer."
+        },
+        {
+          "name": "repostsLabel",
+          "type": "string",
+          "required": true,
+          "description": "Visible repost metadata, including zero. The count may be localized display text supplied by the consumer."
         }
       ]
     }
@@ -202,24 +226,32 @@
   },
   "messages": {
     "postLabel": {
-      "defaultMessage": "Post by {name}",
+      "sourceProp": "postLabel",
       "description": "Accessible name of a post article. The name is the author's display name.",
-      "params": ["name"]
+      "params": [
+        "name"
+      ]
     },
     "likes": {
-      "defaultMessage": "Likes: {count}",
+      "sourceProp": "likesLabel",
       "description": "Visible engagement metadata, including zero. The count may be localized display text supplied by the consumer.",
-      "params": ["count"]
+      "params": [
+        "count"
+      ]
     },
     "replies": {
-      "defaultMessage": "Replies: {count}",
+      "sourceProp": "repliesLabel",
       "description": "Visible reply metadata, including zero. The count may be localized display text supplied by the consumer.",
-      "params": ["count"]
+      "params": [
+        "count"
+      ]
     },
     "reposts": {
-      "defaultMessage": "Reposts: {count}",
+      "sourceProp": "repostsLabel",
       "description": "Visible repost metadata, including zero. The count may be localized display text supplied by the consumer.",
-      "params": ["count"]
+      "params": [
+        "count"
+      ]
     }
   },
   "variants": {

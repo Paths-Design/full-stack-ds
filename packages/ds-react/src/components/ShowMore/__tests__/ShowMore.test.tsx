@@ -25,24 +25,24 @@ const componentAxeOptions = {
 
 describe("ShowMore — unit", () => {
   it("renders with default props", () => {
-    render(<ShowMore data-testid="show-more"><span>content</span></ShowMore>);
+    render(<ShowMore data-testid="show-more" showMoreLabel={"placeholder"} showLessLabel={"placeholder"}><span>content</span></ShowMore>);
     expect(screen.getByTestId("show-more")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<ShowMore data-testid="show-more"><span>content</span></ShowMore>);
+    render(<ShowMore data-testid="show-more" showMoreLabel={"placeholder"} showLessLabel={"placeholder"}><span>content</span></ShowMore>);
     expect(screen.getByTestId("show-more")).toHaveClass("show-more");
   });
 
   it("merges custom className", () => {
-    render(<ShowMore data-testid="show-more" className="custom"><span>content</span></ShowMore>);
+    render(<ShowMore data-testid="show-more" showMoreLabel={"placeholder"} showLessLabel={"placeholder"} className="custom"><span>content</span></ShowMore>);
     expect(screen.getByTestId("show-more")).toHaveClass("show-more", "custom");
   });
 });
 
 describe("ShowMore — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><ShowMore><span>content</span></ShowMore></>);
+    const { baseElement } = render(<><ShowMore showMoreLabel={"placeholder"} showLessLabel={"placeholder"}><span>content</span></ShowMore></>);
     const component = baseElement.querySelector('[data-fsds-component="show-more"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };
@@ -84,7 +84,7 @@ describe("ShowMore — expandable behavior", () => {
     const { fireEvent } = await import("@testing-library/react");
     const onExpandedChange = vi.fn();
     render(
-      <ShowMore expanded={false} onExpandedChange={onExpandedChange}>
+      <ShowMore showMoreLabel="Show more" showLessLabel="Show less" expanded={false} onExpandedChange={onExpandedChange}>
         Controlled content
       </ShowMore>,
     );

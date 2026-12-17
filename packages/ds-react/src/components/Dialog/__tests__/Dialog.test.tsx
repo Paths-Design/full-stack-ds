@@ -25,48 +25,48 @@ const componentAxeOptions = {
 
 describe("Dialog — unit", () => {
   it("renders with default props", () => {
-    render(<Dialog data-testid="dialog" open={true}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} open={true}><span>content</span></Dialog>);
     expect(screen.getByTestId("dialog")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Dialog data-testid="dialog" open={true}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} open={true}><span>content</span></Dialog>);
     expect(screen.getByTestId("dialog")).toHaveClass("dialog");
   });
 
   it("merges custom className", () => {
-    render(<Dialog data-testid="dialog" className="custom" open={true}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} className="custom" open={true}><span>content</span></Dialog>);
     expect(screen.getByTestId("dialog")).toHaveClass("dialog", "custom");
   });
 
   it("applies size=sm variant class", () => {
-    render(<Dialog data-testid="dialog" size="sm" open={true}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} size="sm" open={true}><span>content</span></Dialog>);
     expect(screen.getByTestId("dialog")).toHaveClass("dialog--sm");
   });
 
   it("applies size=md variant class", () => {
-    render(<Dialog data-testid="dialog" size="md" open={true}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} size="md" open={true}><span>content</span></Dialog>);
     expect(screen.getByTestId("dialog")).toHaveClass("dialog--md");
   });
 
   it("applies size=lg variant class", () => {
-    render(<Dialog data-testid="dialog" size="lg" open={true}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} size="lg" open={true}><span>content</span></Dialog>);
     expect(screen.getByTestId("dialog")).toHaveClass("dialog--lg");
   });
 
   it("applies size=xl variant class", () => {
-    render(<Dialog data-testid="dialog" size="xl" open={true}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} size="xl" open={true}><span>content</span></Dialog>);
     expect(screen.getByTestId("dialog")).toHaveClass("dialog--xl");
   });
 
   it("applies size=full variant class", () => {
-    render(<Dialog data-testid="dialog" size="full" open={true}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} size="full" open={true}><span>content</span></Dialog>);
     expect(screen.getByTestId("dialog")).toHaveClass("dialog--full");
   });
 
   it("closes on Escape key", () => {
     const onOpenChangeSpy = vi.fn();
-    render(<Dialog data-testid="dialog" open={true} onOpenChange={onOpenChangeSpy}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} open={true} onOpenChange={onOpenChangeSpy}><span>content</span></Dialog>);
     act(() => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
@@ -75,7 +75,7 @@ describe("Dialog — unit", () => {
 
   it("closes on overlay click", () => {
     const onOpenChangeSpy = vi.fn();
-    render(<Dialog data-testid="dialog" open={true} onOpenChange={onOpenChangeSpy}><span>content</span></Dialog>);
+    render(<Dialog data-testid="dialog" closeLabel={"placeholder"} open={true} onOpenChange={onOpenChangeSpy}><span>content</span></Dialog>);
     const overlay = screen.getByTestId("dialog").querySelector(".dialog__backdrop");
     fireEvent.click(overlay!);
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
@@ -84,7 +84,7 @@ describe("Dialog — unit", () => {
 
 describe("Dialog — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Dialog slots={{ "title": <span>Test Dialog title</span> }} open={true}><span>content</span></Dialog></>);
+    const { baseElement } = render(<><Dialog slots={{ "title": <span>Test Dialog title</span> }} closeLabel={"placeholder"} open={true}><span>content</span></Dialog></>);
     const component = baseElement.querySelector('[data-fsds-component="dialog"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };
@@ -97,7 +97,7 @@ describe("Dialog — accessibility", () => {
 describe("Dialog — named slots", () => {
   it("uses the authored title and body as the unique dialog name and description", () => {
     render(
-      <Dialog open slots={{ title: <span>Account settings</span> }}>
+      <Dialog closeLabel="Close dialog" open slots={{ title: <span>Account settings</span> }}>
         Update your profile preferences.
       </Dialog>,
     );
@@ -119,7 +119,7 @@ describe("Dialog — named slots", () => {
 
   it("lets an explicit ariaLabel override the relationship-derived title", () => {
     render(
-      <Dialog
+      <Dialog closeLabel="Close dialog"
         open
         ariaLabel="Explicit dialog name"
         slots={{ title: <span>Relationship title</span> }}
@@ -140,7 +140,7 @@ describe("Dialog — named slots", () => {
     // The dialog portals to document.body (FIX-PORTAL-CONSUMPTION-01), so
     // the heading is queried from the body, not the render container.
     render(
-      <Dialog open aria-label="Test Dialog" slots={{ title: <span>My Title</span> }}>
+      <Dialog closeLabel="Close dialog" open aria-label="Test Dialog" slots={{ title: <span>My Title</span> }}>
         body content
       </Dialog>,
     );
@@ -154,7 +154,7 @@ describe("Dialog — named slots", () => {
     // title get an empty <h2>. The generated axe fixture supplies title
     // content, so this structural placeholder is not globally suppressed.
     render(
-      <Dialog open aria-label="Test Dialog">
+      <Dialog closeLabel="Close dialog" open aria-label="Test Dialog">
         body content
       </Dialog>,
     );
@@ -172,7 +172,7 @@ describe("Dialog — portal (FIX-PORTAL-CONSUMPTION-01)", () => {
     // consumer rendered it inside.
     const { container } = render(
       <div style={{ transform: "translateZ(0)", overflow: "hidden" }}>
-        <Dialog open aria-label="Portaled Dialog" data-testid="portaled-dialog">
+        <Dialog closeLabel="Close dialog" open aria-label="Portaled Dialog" data-testid="portaled-dialog">
           body content
         </Dialog>
       </div>,

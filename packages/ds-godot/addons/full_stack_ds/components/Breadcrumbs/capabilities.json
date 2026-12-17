@@ -178,7 +178,6 @@
   },
   "projectedProps": [],
   "defaults": {
-    "ariaLabel": "\"Breadcrumb\"",
     "separator": "\"/\""
   },
   "excludedProps": [
@@ -211,7 +210,6 @@
     "layout: generated part hosts are Godot containers; CSS flow geometry and authored child order are not parity-guaranteed",
     "root accessibility role and labeling: native projection unverified",
     "reduced motion: native preference handling unverified",
-    "messages: 1 translatable message(s) render as contract defaults; no native message catalog",
     "compound part item: by-reference subcomponent region; no scene host emitted",
     "part link: declared but has no dom host; consumer composes it",
     "part current: declared but has no dom host; consumer composes it",

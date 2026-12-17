@@ -3,7 +3,7 @@ import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gat
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
 /**
  * Vue 3 SFC emission, IR-driven.
  *
@@ -109,7 +109,7 @@ const VUE_SKIP_PROPS = new Set(["class", "style", "children", "className"]);
  * users override entire SFCs rather than splice template fragments).
  */
 export function generateVueComponentSource(ir: ComponentIR): string {
-  if (ir.messages.length > 0 && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
+  if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: compound-state Vue components do not resolve contract messages`);
   }
   if (isDisclosureContainer(ir)) {
@@ -211,8 +211,8 @@ function generatePropsInterface(ir: ComponentIR): string {
 
 /** Runtime message helpers a message-bearing component imports. */
 function vueMessageImports(ir: ComponentIR): string[] {
-  if (ir.messages.length === 0) return [];
-  const names = ["useFsdsMessages", "withFsdsMessageDefaults", ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
+  if (!needsCatalog(ir) && !usesMessageFormatting(ir)) return [];
+  const names = [...(needsCatalog(ir) ? ["useFsdsMessages", "withFsdsMessageDefaults"] : []), ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
   return [`import { ${names.join(", ")} } from "../../primitives/messages.js";`];
 }
 
@@ -222,7 +222,7 @@ function generateDefineProps(ir: ComponentIR): string {
   // exposes `props` as a read-through view whose message-defaulted keys
   // resolve `explicit ?? catalog`, so every `props.x` reference (template
   // and script) sees the localized default without per-site rewriting.
-  const target = ir.messages.length > 0 ? "fsdsProps" : "props";
+  const target = needsCatalog(ir) ? "fsdsProps" : "props";
   const lines: string[] = [];
   if (defaults.length === 0) {
     lines.push(`const ${target} = defineProps<Props>();`);
@@ -239,7 +239,7 @@ function generateDefineProps(ir: ComponentIR): string {
     }
     lines.push(`});`);
   }
-  if (ir.messages.length > 0) {
+  if (needsCatalog(ir)) {
     const messageProps = ir.styledProps.filter((p) => p.defaultMessage);
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`);
     lines.push(`const fsdsMessages = useFsdsMessages(${JSON.stringify(ir.name)}, ${messageDefaultsName(ir.name)});`);
@@ -466,6 +466,7 @@ function callbackArgument(propType: string, valueType: string | undefined): stri
 export function generateVueCompoundPartSource(
   cssPrefix: string,
   part: {
+    details?: import("../../ir.js").PartIR["details"];
     name: string;
     semanticElement?: string;
     isExplicitSubcomponent?: true;
@@ -570,7 +571,7 @@ export function generateVueCompoundPartSource(
     `</script>`,
     ``,
     `<template>`,
-    `  <Stack${asAttr}${variantAttr} :class="classNames" :data-testid="props.dataTestid">`,
+    `  <Stack${asAttr}${variantAttr}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} :class="classNames" :data-testid="props.dataTestid">`,
     `    <slot />`,
     `  </Stack>`,
     `</template>`,
@@ -1541,6 +1542,8 @@ function vueType(typeStr: string): string {
  */
 function lowerVuePropType(pt: PropTypeIR): string {
   switch (pt.kind) {
+    case "node":
+      return "import('vue').VNodeChild";
     case "ref":
       return vueType(pt.to);
     case "fallback":
@@ -1609,6 +1612,9 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   const importLines = [
     `import { ${vueCoreImports.sort().join(", ")} } from "vue";`,
   ];
+  if (ir.styledProps.some(p => p.propType.kind === "node")) {
+    importLines.push(`const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;`);
+  }
   if (assocProvides) {
     importLines.push(
       `import { provideFieldAssociation } from "../../primitives/index.js";`,
@@ -1737,7 +1743,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     hookLines.push(`const sequence = useSequence(${sequenceConfig(seq, ir.cssPrefix)}, () => ({`,
       `  index: behavior.${seq.channel}.value, labels: props.${seq.itemsProp}, autoPlay: props.${seq.timing.autoPlayProp},`,
       `  presentation: ${sequencePresentation(seq, prop => `props.${prop}`)},`,
-      `  messages: ${sequenceMessages(seq, key => `fsdsMessages.value.${key}`)},`,
+      `  messages: ${sequenceMessages(seq, key => sequenceMessageSource(ir, key, "fsdsMessages.value", "props."))},`,
       `  durationMs: props.${seq.timing.durationProp} === undefined ? ${seq.timing.defaultMs} : props.${seq.timing.durationProp},`,
       `  onIndexChange: behavior.set${capitalize(seq.channel)},`, `}));`);
   }
@@ -1918,6 +1924,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   );
   const booleanChannel = channels.find((c) => c.valueType === "boolean");
   const ctx: VueRenderContext = {
+    nodeProps: new Set(ir.styledProps.filter(p => p.propType.kind === "node").map(p => p.name)),
     classRecipe: classRecipe.base,
     componentName: ir.name,
     channelByName,
@@ -2046,6 +2053,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
 }
 
 interface VueRenderContext {
+  nodeProps?: Set<string>;
   /** Ancestor pre elements preserve template formatting as literal text. */
   preformatted?: boolean;
   classRecipe: string;
@@ -2308,7 +2316,10 @@ function renderVueDomNode(
         contentBindingOrTransformSource(node.content)!,
         ctx,
       );
-      if (interpolated !== null) textChildren.push(interpolated);
+      const source = contentBindingOrTransformSource(node.content)!;
+      if (source.kind === "prop" && ctx.nodeProps?.has(source.prop)) {
+        textChildren.push(`<FsdsNodeContent :value="props.${source.prop}" />`);
+      } else if (interpolated !== null) textChildren.push(interpolated);
     }
   }
 
@@ -2411,8 +2422,12 @@ function renderVueDomNode(
     }
     if (key === "textContent" || key === "children") {
       if (!node.content) {
-        const interpolated = renderVueTextContent(expr, ctx);
-        if (interpolated !== null) textChildren.push(interpolated);
+        if (expr.kind === "prop" && !expr.path?.length && ctx.nodeProps?.has(expr.prop)) {
+          textChildren.push(`<FsdsNodeContent :value="props.${expr.prop}" />`);
+        } else {
+          const interpolated = renderVueTextContent(expr, ctx);
+          if (interpolated !== null) textChildren.push(interpolated);
+        }
       }
       continue;
     }

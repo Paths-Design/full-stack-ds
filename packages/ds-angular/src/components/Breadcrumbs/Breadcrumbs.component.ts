@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { NgClass } from "@angular/common";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { StackComponent } from "../../primitives/index.js";
 // @generated:end
 
@@ -23,14 +22,12 @@ function fsdsDecorativeContent(value: unknown): string {
 // @custom:end
 
 // @generated:start component
-const BreadcrumbsMessages = { navigationLabel: "Breadcrumb" };
-
 @Component({
   selector: "fsds-breadcrumbs",
   standalone: true,
   imports: [NgClass],
   host: { "data-fsds-component": "breadcrumbs" },
-  template: `<nav [ngClass]="classes()" [attr.aria-label]="(ariaLabel ?? fsdsMessages().navigationLabel)" data-fsds-box="">
+  template: `<nav [ngClass]="classes()" [attr.aria-label]="ariaLabel" data-fsds-box="">
   <ol [ngClass]="'breadcrumbs__list'" [style.--fsds-breadcrumbs-child-separator]="fsdsDecorativeContent((separator ?? '/'))">
     <ng-content />
   </ol>
@@ -39,8 +36,7 @@ const BreadcrumbsMessages = { navigationLabel: "Breadcrumb" };
 })
 export class BreadcrumbsComponent {
   protected readonly fsdsDecorativeContent = fsdsDecorativeContent;
-  protected readonly fsdsMessages = injectFsdsMessages("Breadcrumbs", BreadcrumbsMessages);
-  @Input() ariaLabel?: string;
+  @Input({ required: true }) ariaLabel!: string;
   @Input() separator?: string = "/";
   @Input() class?: string;
 

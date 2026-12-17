@@ -7,41 +7,47 @@ import { SheetComponent } from "../Sheet.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(SheetComponent);
+  fixture.componentInstance["closeLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Sheet — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [SheetComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(SheetComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(SheetComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(SheetComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("sheet");
   });
 
   it("applies side=top variant class", () => {
-    const fixture = TestBed.createComponent(SheetComponent);
+    const fixture = createFixture();
     fixture.componentInstance.side = "top";
     expect(classTokens(fixture.componentInstance)).toContain("sheet--top");
   });
 
   it("applies side=right variant class", () => {
-    const fixture = TestBed.createComponent(SheetComponent);
+    const fixture = createFixture();
     fixture.componentInstance.side = "right";
     expect(classTokens(fixture.componentInstance)).toContain("sheet--right");
   });
 
   it("applies side=bottom variant class", () => {
-    const fixture = TestBed.createComponent(SheetComponent);
+    const fixture = createFixture();
     fixture.componentInstance.side = "bottom";
     expect(classTokens(fixture.componentInstance)).toContain("sheet--bottom");
   });
 
   it("applies side=left variant class", () => {
-    const fixture = TestBed.createComponent(SheetComponent);
+    const fixture = createFixture();
     fixture.componentInstance.side = "left";
     expect(classTokens(fixture.componentInstance)).toContain("sheet--left");
   });
@@ -53,7 +59,7 @@ describe("Sheet — Escape dismissal", () => {
   });
 
   it("closes on Escape key", () => {
-    const fixture = TestBed.createComponent(SheetComponent);
+    const fixture = createFixture();
     const onOpenChangeSpy = jest.fn();
     fixture.componentInstance.open = true;
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
@@ -69,7 +75,7 @@ describe("Sheet — overlay-click dismissal", () => {
   });
 
   it("closes on overlay click", () => {
-    const fixture = TestBed.createComponent(SheetComponent);
+    const fixture = createFixture();
     const onOpenChangeSpy = jest.fn();
     fixture.componentInstance.open = true;
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
@@ -87,9 +93,10 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [SheetComponent],
-  template: "<fsds-sheet [open]=\"open\"><span slot=\"title\">Test Sheet title</span><span slot=\"description\">Test Sheet description</span><span>content</span></fsds-sheet>",
+  template: "<fsds-sheet [closeLabel]=\"closeLabel\" [open]=\"open\"><span slot=\"title\">Test Sheet title</span><span slot=\"description\">Test Sheet description</span><span>content</span></fsds-sheet>",
 })
 class SheetAxeHost {
+  readonly closeLabel = "placeholder";
   readonly open = true;
 }
 

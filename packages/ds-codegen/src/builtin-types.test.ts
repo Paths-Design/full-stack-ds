@@ -21,6 +21,15 @@ function contractWithProp(name: string, type: string): ComponentContract {
 }
 
 describe("BUILTIN_TYPE_NAMES boundary", () => {
+  it("does not diagnose portable node content as a missing React type", () => {
+    const contract: ComponentContract = {
+      name: "Content",
+      layer: "primitive",
+      props: { styled: { members: [{ name: "icon", propType: { kind: "node", of: "content" } }] } },
+    } as ComponentContract;
+    expect(buildComponentIR(contract).unresolvedTypeRefs).toEqual([]);
+  });
+
   it("surfaces ReactNode as unresolved when no React allowlist is passed", () => {
     const contract = contractWithProp("icon", "ReactNode");
     const ir = buildComponentIR(contract);

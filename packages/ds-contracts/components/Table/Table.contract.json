@@ -84,12 +84,6 @@
       ]
     }
   },
-  "messages": {
-    "content": {
-      "defaultMessage": "Table content",
-      "description": "Accessible name of the region containing the table, including its scrollable viewport on the web."
-    }
-  },
   "props": {
     "styled": {
       "description": "Props for the <Table> component.",
@@ -103,7 +97,7 @@
         {
           "name": "contentLabel",
           "type": "string",
-          "defaultMessage": "content",
+          "required": true,
           "description": "Accessible name of the surrounding table content region. Defaults to the localized Table content message."
         },
         {

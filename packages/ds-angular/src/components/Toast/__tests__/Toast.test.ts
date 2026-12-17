@@ -7,53 +7,60 @@ import { ToastComponent } from "../Toast.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(ToastComponent);
+  fixture.componentInstance["regionLabel"] = "placeholder" as never;
+  fixture.componentInstance["dismissLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Toast — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [ToastComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(ToastComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("toast");
   });
 
   it("applies variant=info variant class", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     fixture.componentInstance.variant = "info";
     expect(classTokens(fixture.componentInstance)).toContain("toast--info");
   });
 
   it("applies variant=success variant class", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     fixture.componentInstance.variant = "success";
     expect(classTokens(fixture.componentInstance)).toContain("toast--success");
   });
 
   it("applies variant=warning variant class", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     fixture.componentInstance.variant = "warning";
     expect(classTokens(fixture.componentInstance)).toContain("toast--warning");
   });
 
   it("applies variant=error variant class", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     fixture.componentInstance.variant = "error";
     expect(classTokens(fixture.componentInstance)).toContain("toast--error");
   });
 
   it("applies politeness=polite variant class", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     fixture.componentInstance.politeness = "polite";
     expect(classTokens(fixture.componentInstance)).toContain("toast--polite");
   });
 
   it("applies politeness=assertive variant class", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     fixture.componentInstance.politeness = "assertive";
     expect(classTokens(fixture.componentInstance)).toContain("toast--assertive");
   });
@@ -65,7 +72,7 @@ describe("Toast — Escape dismissal", () => {
   });
 
   it("closes on Escape key", () => {
-    const fixture = TestBed.createComponent(ToastComponent);
+    const fixture = createFixture();
     const onOpenChangeSpy = jest.fn();
     fixture.componentInstance.open = true;
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
@@ -82,9 +89,11 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [ToastComponent],
-  template: "<fsds-toast [open]=\"open\" aria-label=\"Test Toast\"><span>content</span></fsds-toast>",
+  template: "<fsds-toast [regionLabel]=\"regionLabel\" [dismissLabel]=\"dismissLabel\" [open]=\"open\" aria-label=\"Test Toast\"><span>content</span></fsds-toast>",
 })
 class ToastAxeHost {
+  readonly regionLabel = "placeholder";
+  readonly dismissLabel = "placeholder";
   readonly open = true;
 }
 
@@ -173,6 +182,8 @@ describe("Toast — action slot projection", () => {
 
   it("renders .toast__action with no element children when nothing is projected into it (Angular cannot statically detect named-slot fill, so the wrapper is unconditional by design — unlike frameworks that omit it)", () => {
     const fixture = TestBed.createComponent(ToastComponent);
+    fixture.componentRef.setInput("regionLabel", "Notifications");
+    fixture.componentRef.setInput("dismissLabel", "Dismiss");
     fixture.componentInstance.open = true;
     fixture.detectChanges();
     const action = (fixture.nativeElement as HTMLElement).querySelector(".toast__action");
@@ -188,6 +199,8 @@ describe("Toast — live-region a11y roles", () => {
 
   it("gives the viewport root role=region and aria-label=Notifications", () => {
     const fixture = TestBed.createComponent(ToastComponent);
+    fixture.componentRef.setInput("regionLabel", "Notifications");
+    fixture.componentRef.setInput("dismissLabel", "Dismiss");
     fixture.detectChanges();
     const viewport = (fixture.nativeElement as HTMLElement).querySelector(".toast");
     expect(viewport?.getAttribute("role")).toBe("region");
@@ -196,6 +209,8 @@ describe("Toast — live-region a11y roles", () => {
 
   it("defaults aria-live to polite", () => {
     const fixture = TestBed.createComponent(ToastComponent);
+    fixture.componentRef.setInput("regionLabel", "Notifications");
+    fixture.componentRef.setInput("dismissLabel", "Dismiss");
     fixture.detectChanges();
     const viewport = (fixture.nativeElement as HTMLElement).querySelector(".toast");
     expect(viewport?.getAttribute("aria-live")).toBe("polite");
@@ -203,6 +218,8 @@ describe("Toast — live-region a11y roles", () => {
 
   it("sets aria-live to assertive when politeness=assertive", () => {
     const fixture = TestBed.createComponent(ToastComponent);
+    fixture.componentRef.setInput("regionLabel", "Notifications");
+    fixture.componentRef.setInput("dismissLabel", "Dismiss");
     fixture.componentInstance.politeness = "assertive";
     fixture.detectChanges();
     const viewport = (fixture.nativeElement as HTMLElement).querySelector(".toast");
@@ -211,6 +228,8 @@ describe("Toast — live-region a11y roles", () => {
 
   it("gives the open toast item role=status", () => {
     const fixture = TestBed.createComponent(ToastComponent);
+    fixture.componentRef.setInput("regionLabel", "Notifications");
+    fixture.componentRef.setInput("dismissLabel", "Dismiss");
     fixture.componentInstance.open = true;
     fixture.detectChanges();
     const item = (fixture.nativeElement as HTMLElement).querySelector(".toast__item");
@@ -219,6 +238,8 @@ describe("Toast — live-region a11y roles", () => {
 
   it("never assigns role=alert anywhere in the rendered toast", () => {
     const fixture = TestBed.createComponent(ToastComponent);
+    fixture.componentRef.setInput("regionLabel", "Notifications");
+    fixture.componentRef.setInput("dismissLabel", "Dismiss");
     fixture.componentInstance.open = true;
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;

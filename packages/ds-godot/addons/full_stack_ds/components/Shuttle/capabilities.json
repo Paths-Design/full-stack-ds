@@ -247,7 +247,7 @@
   },
   "projectedProps": [],
   "defaults": {
-    "options": "[\"alpha\",\"beta\",\"gamma\",\"delta\",\"epsilon\"]",
+    "options": "[]",
     "defaultValue": "[]"
   },
   "excludedProps": [
@@ -255,7 +255,11 @@
     "options",
     "value",
     "defaultValue",
-    "onValueChange"
+    "onValueChange",
+    "availableLabel",
+    "selectedLabel",
+    "addLabel",
+    "removeLabel"
   ],
   "omissions": [
     "root: attributes (role) not projected natively",
@@ -333,7 +337,11 @@
     "options: declared default is not projected into the generated scene",
     "value: no executable native projection",
     "defaultValue: declared default is not projected into the generated scene",
-    "onValueChange: callback surface has no native signal projection"
+    "onValueChange: callback surface has no native signal projection",
+    "availableLabel: no executable native projection",
+    "selectedLabel: no executable native projection",
+    "addLabel: no executable native projection",
+    "removeLabel: no executable native projection"
   ],
   "theme": "source-bearing anatomy style subset",
   "otherStyling": "unmapped declarations and selectors are named in omissions; scene geometry is not CSS layout parity",

@@ -1,7 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
 import { TransferListController } from "../../primitives/controllers/TransferListController.js";
-import { FsdsMessagesController } from "../../primitives/messages.js";
 import { property } from 'lit/decorators.js';
 import { ShuttleBehavior } from './ShuttleBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -20,8 +19,6 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 // @custom:end
 
 // @generated:start component
-const ShuttleMessages = { availableLabel: "Available", selectedLabel: "Selected", add: "Add", remove: "Remove" };
-
 export class ShuttleElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -175,14 +172,16 @@ export class ShuttleElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "Shuttle", ShuttleMessages);
-
   @property({ attribute: 'aria-label', reflect: true })
   override ariaLabel: string | null = null;
-  @property({ attribute: false }) options?: string[] = ["alpha","beta","gamma","delta","epsilon"];
+  @property({ attribute: false }) options?: string[] = [];
   @property({ attribute: false }) value?: string[];
   @property({ attribute: false }) defaultValue?: string[] = [];
   @property({ attribute: false }) onValueChange?: (value: string[]) => void;
+  @property({ type: String }) availableLabel!: string;
+  @property({ type: String }) selectedLabel!: string;
+  @property({ type: String }) addLabel!: string;
+  @property({ type: String }) removeLabel!: string;
 
   private initializedBehavior?: ShuttleBehavior;
   private get behavior(): ShuttleBehavior {
@@ -192,7 +191,7 @@ export class ShuttleElement extends LitElement {
     onValueChange: (v) => this.onValueChange?.(v),
   });
   }
-  private transfer = new TransferListController(this, () => ({ options: (this.options ?? ["alpha","beta","gamma","delta","epsilon"]), value: this.behavior.selection, onValueChange: (next) => this.behavior.setSelection(next) }));
+  private transfer = new TransferListController(this, () => ({ options: (this.options ?? []), value: this.behavior.selection, onValueChange: (next) => this.behavior.setSelection(next) }));
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -207,7 +206,7 @@ export class ShuttleElement extends LitElement {
 
   override render() {
     return html`<div class="${this.computeClasses()}" role="group" aria-label=${ifDefined(this.ariaLabel ?? undefined)} data-fsds-box="">
-  <ul class=${'shuttle__list'} role="listbox" aria-multiselectable="true" data-side="available" @keydown=${this.transfer.keydown} aria-label=${this.fsdsMessages.value.availableLabel}>
+  <ul class=${'shuttle__list'} role="listbox" aria-multiselectable="true" data-side="available" @keydown=${this.transfer.keydown} aria-label=${this.availableLabel}>
     ${(this.transfer.state.available ?? []).map((item) => html`
     <li class=${'shuttle__item'} role="option" @click=${() => this.transfer.toggle(item)} aria-selected=${ifDefined(item.marked)} tabindex=${ifDefined(item.tabIndex)} data-value=${ifDefined(item.key)}>
       <span>${item.label}</span>
@@ -215,10 +214,10 @@ export class ShuttleElement extends LitElement {
     `)}
   </ul>
   <div class=${'shuttle__controls'}>
-    <button class=${'shuttle__add'} type="button" @click=${this.transfer.add} ?disabled=${this.transfer.state.addDisabled}>${this.fsdsMessages.value.add}</button>
-    <button class=${'shuttle__remove'} type="button" @click=${this.transfer.remove} ?disabled=${this.transfer.state.removeDisabled}>${this.fsdsMessages.value.remove}</button>
+    <button class=${'shuttle__add'} type="button" @click=${this.transfer.add} ?disabled=${this.transfer.state.addDisabled}>${this.addLabel}</button>
+    <button class=${'shuttle__remove'} type="button" @click=${this.transfer.remove} ?disabled=${this.transfer.state.removeDisabled}>${this.removeLabel}</button>
   </div>
-  <ul class=${'shuttle__list'} role="listbox" aria-multiselectable="true" data-side="selected" @keydown=${this.transfer.keydown} aria-label=${this.fsdsMessages.value.selectedLabel}>
+  <ul class=${'shuttle__list'} role="listbox" aria-multiselectable="true" data-side="selected" @keydown=${this.transfer.keydown} aria-label=${this.selectedLabel}>
     ${(this.transfer.state.selected ?? []).map((item) => html`
     <li class=${'shuttle__item'} role="option" @click=${() => this.transfer.toggle(item)} aria-selected=${ifDefined(item.marked)} tabindex=${ifDefined(item.tabIndex)} data-value=${ifDefined(item.key)}>
       <span>${item.label}</span>

@@ -100,7 +100,7 @@ describe("generateAngularTest — axe scan", () => {
 
     expect(source).toContain(`import axe from "axe-core";`);
     expect(source).toContain(
-      `template: "<fsds-dialog [open]=\\"open\\"><span slot=\\"title\\">Test Dialog title</span><span>content</span></fsds-dialog>",`,
+      `template: "<fsds-dialog [closeLabel]=\\"closeLabel\\" [open]=\\"open\\"><span slot=\\"title\\">Test Dialog title</span><span>content</span></fsds-dialog>",`,
     );
     expect(source).toContain(`  readonly open = true;`);
     expect(source).toContain(`    const root = document.body.querySelector<HTMLElement>(".dialog");\n    expect(root).not.toBeNull();`);
@@ -118,10 +118,11 @@ describe("generateAngularTest — axe scan", () => {
     expect(source).toContain(`(fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".icon");`);
   });
 
-  it("renders the default step's anchor so a selector-anchored root becomes visible to the scan", () => {
+  it("renders a supplied step and its anchor so a selector-anchored root becomes visible to the scan", () => {
     const source = generateAngularTest(corpusIR("Walkthrough"));
 
-    expect(source).toContain(`template: "<div id=\\"step-1\\"></div><fsds-walkthrough>`);
+    expect(source).toContain(`template: "<div id=\\"step-1\\"></div><fsds-walkthrough `);
+    expect(source).toContain('readonly steps = [{"title":"Test anchor","anchor":"#step-1"}]');
     expect(source).toContain(`    const root = document.body.querySelector<HTMLElement>(".walkthrough");`);
   });
 

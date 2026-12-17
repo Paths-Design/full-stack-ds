@@ -7,7 +7,7 @@ import Icon from "../Icon/Icon.vue";
 import Input from "../Input/Input.vue";
 import Pagination from "../Pagination/Pagination.vue";
 import { usePagedSet } from "../../primitives/hooks/usePaging.js";
-import { useFsdsMessages, withFsdsMessageDefaults, formatFsdsMessage } from "../../primitives/messages.js";
+import { formatFsdsMessage } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -29,30 +29,28 @@ interface Props {
   defaultIndex?: number;
   onIndexChange?: (index: number) => void;
   presentation?: PageNavigatorPresentation;
-  label?: string;
+  label: string;
   disabled?: boolean;
   pageCount?: number;
-  pageLabel?: string;
-  previousLabel?: string;
-  nextLabel?: string;
-  commitLabel?: string;
+  pageLabel: string;
+  previousLabel: string;
+  nextLabel: string;
+  commitLabel: string;
   showChoices?: boolean;
+  pageCountLabel: string;
   class?: string;
   dataTestid?: string;
 }
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   pages: () => ([]),
   defaultIndex: 0,
   presentation: "indicators",
   disabled: false,
   showChoices: false,
 });
-const PageNavigatorMessages = { groupLabel: "Page navigation", pageLabel: "Current page", previousPage: "Previous page", nextPage: "Next page", commit: "Go", pageCount: "of {count}" };
-const fsdsMessages = useFsdsMessages("PageNavigator", PageNavigatorMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { label: "groupLabel", pageLabel: "pageLabel", previousLabel: "previousPage", nextLabel: "nextPage", commitLabel: "commit" });
 // @generated:end
 
 // @generated:start hook
@@ -87,7 +85,7 @@ const classNames = computed(() => [
       <Input :class="'page-navigator__input'" type="number" :onChange="pagedSet.edit" :value="pagedSet.state.draft" :disabled="pagedSet.state.disabled" :ariaLabel="props.pageLabel" />
     </div>
     <span :class="'page-navigator__context'">
-      {{ formatFsdsMessage(fsdsMessages.pageCount, { count: pagedSet.state.count }) }}
+      {{ formatFsdsMessage(props.pageCountLabel, { count: pagedSet.state.count }) }}
     </span>
     <Button :class="'page-navigator__commit'" type="button" :onClick="pagedSet.commit" :disabled="pagedSet.state.disabled" :ariaLabel="props.commitLabel">
       <span>

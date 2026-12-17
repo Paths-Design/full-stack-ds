@@ -57,7 +57,6 @@ describe("message IR facts", () => {
   it("normalizes the messages block into catalog-keyed facts in declaration order", () => {
     const ir = corpusIR("Carousel");
     expect(ir.messages.map((m) => m.catalogKey)).toEqual([
-      "Carousel.regionLabel",
       "Carousel.roleDescription",
       "Carousel.rotationStart",
       "Carousel.rotationStop",
@@ -70,7 +69,8 @@ describe("message IR facts", () => {
     expect(ir.messages.find((m) => m.key === "slidePosition")).toEqual({
       key: "slidePosition",
       catalogKey: "Carousel.slidePosition",
-      defaultMessage: "{index} of {count}",
+      sourceProp: "slidePositionLabel",
+      defaultMessage: "",
       description: "Accessible name of a slide with no consumer label: its 1-based position and the slide count.",
       params: ["index", "count"],
     });
@@ -83,17 +83,24 @@ describe("message IR facts", () => {
     expect(node.content).toEqual({
       kind: "message",
       key: "pageCount",
+      sourceProp: "pageCountLabel",
       params: [{ name: "count", value: { kind: "paged", field: "count" } }],
     });
   });
 
   it("parses an attribute reference into a parameter-free message binding", () => {
     const ir = corpusIR("Carousel");
-    expect(ir.dom?.bindings["aria-roledescription"]).toEqual({ kind: "message", key: "roleDescription", params: [] });
+    expect(ir.dom?.bindings["aria-roledescription"]).toEqual({ kind: "message", key: "roleDescription", sourceProp: "roleDescription", params: [] });
   });
 });
 
 describe("message validation refuses broken references", () => {
+  it.each([{ required: false }, { default: "total" }, { type: "number" }])("rejects an invalid direct source %j", (change) => {
+    const contract = loadCorpusContract("PageNavigator");
+    Object.assign(memberNamed(contract, "pageCountLabel"), change);
+    expect(() => build(contract)).toThrow("requires an explicit string prop 'pageCountLabel' without a default");
+  });
+
   it("an unknown key", () => {
     const contract = loadCorpusContract("PageNavigator");
     pageCountNode(contract).content = "message:pageTotal(count=paged:count)";
@@ -119,7 +126,7 @@ describe("message validation refuses broken references", () => {
 
   it("placeholders that disagree with the declared params", () => {
     const contract = loadCorpusContract("PageNavigator");
-    contract.messages!.pageCount.params = ["total"];
+    contract.messages!.pageCount = { defaultMessage: "of {count}", description: "Total pages.", params: ["total"] };
     expect(() => build(contract)).toThrow(
       "[MESSAGE_INVALID] PageNavigator: message 'pageCount' placeholders {count} do not match params [total]",
     );
@@ -159,6 +166,7 @@ describe("message validation refuses broken references", () => {
 
   it("a prop that declares both a literal default and a defaultMessage", () => {
     const contract = loadCorpusContract("PageNavigator");
+    memberNamed(contract, "nextLabel").defaultMessage = "nextPage";
     memberNamed(contract, "nextLabel").default = "Next";
     expect(() => build(contract)).toThrow(
       "[MESSAGE_INVALID] PageNavigator: prop 'nextLabel' declares both default and defaultMessage",
@@ -167,6 +175,7 @@ describe("message validation refuses broken references", () => {
 
   it("a defaultMessage on a prop that is not string-typed", () => {
     const contract = loadCorpusContract("PageNavigator");
+    memberNamed(contract, "nextLabel").defaultMessage = "nextPage";
     memberNamed(contract, "nextLabel").type = "number";
     expect(() => build(contract)).toThrow(
       "[MESSAGE_INVALID] PageNavigator: prop 'nextLabel' has defaultMessage but is not string-typed",

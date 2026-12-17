@@ -56,7 +56,7 @@ export function A11yPanel({ a11y }: A11yPanelProps) {
       <Card density="inset">
         <h3 style={{ marginTop: 0, marginBottom: "var(--fsds-core-spacing-size-05)", fontSize: "var(--fsds-core-typography-ramp-3)" }}>Keyboard</h3>
         {a11y.keyboard && a11y.keyboard.length > 0 ? (
-          <Table className="kbd-table" ariaLabel="Keyboard interactions">
+          <Table contentLabel="Table content" className="kbd-table" ariaLabel="Keyboard interactions">
             <TableBody>
               {a11y.keyboard.map((k, i) => (
                 <TableRow key={i}>

@@ -21,20 +21,20 @@ describe("Sheet — unit", () => {
   });
 
   it("renders with default props", () => {
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
   });
 
   it("applies the base CSS class", () => {
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("sheet");
   });
 
   it("merges custom class", () => {
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true, "class": "custom" } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "class": "custom" } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("sheet");
@@ -42,28 +42,28 @@ describe("Sheet — unit", () => {
   });
 
   it("applies side=top variant class", () => {
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true, "side": "top" } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "side": "top" } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("sheet--top");
   });
 
   it("applies side=right variant class", () => {
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true, "side": "right" } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "side": "right" } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("sheet--right");
   });
 
   it("applies side=bottom variant class", () => {
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true, "side": "bottom" } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "side": "bottom" } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("sheet--bottom");
   });
 
   it("applies side=left variant class", () => {
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true, "side": "left" } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "side": "left" } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("sheet--left");
@@ -71,14 +71,14 @@ describe("Sheet — unit", () => {
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true, "onOpenChange": onOpenChangeSpy } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 
   it("closes on overlay click", async () => {
     const onOpenChangeSpy = vi.fn();
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "open": true, "onOpenChange": onOpenChangeSpy } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     await fireEvent.click(root!.querySelector(".sheet__overlay")!);
@@ -88,7 +88,7 @@ describe("Sheet — unit", () => {
 
 describe("Sheet — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "title": createRawSnippet(() => ({ render: () => "<span>Test Sheet title</span>" })), "description": createRawSnippet(() => ({ render: () => "<span>Test Sheet description</span>" })), "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
+    render(Sheet as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "title": createRawSnippet(() => ({ render: () => "<span>Test Sheet title</span>" })), "description": createRawSnippet(() => ({ render: () => "<span>Test Sheet description</span>" })), "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
     const root = document.body.querySelector<HTMLElement>(".sheet");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

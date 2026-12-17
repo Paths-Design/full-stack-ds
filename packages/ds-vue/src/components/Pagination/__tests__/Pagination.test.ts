@@ -17,48 +17,48 @@ const componentAxeOptions = {
 
 describe("Pagination — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(Pagination as Component, { props: {}, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(Pagination as Component, { props: {}, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("pagination");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(Pagination as Component, { props: {}, attrs: { "data-testid": "pagination", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder" }, attrs: { "data-testid": "pagination", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("pagination");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(Pagination as Component, { props: {}, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="pagination"]').exists()).toBe(true);
   });
 
   it("has the correct ARIA role", () => {
-    const wrapper = mount(Pagination as Component, { props: {}, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
     expect(wrapper.attributes("role")).toBe("group");
   });
 
   it("applies presentation=indicators variant class", () => {
-    const wrapper = mount(Pagination as Component, { props: { "presentation": "indicators" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder", "presentation": "indicators" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("pagination--indicators");
   });
 
   it("applies presentation=pages variant class", () => {
-    const wrapper = mount(Pagination as Component, { props: { "presentation": "pages" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder", "presentation": "pages" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("pagination--pages");
   });
 
   it("applies progress=none variant class", () => {
-    const wrapper = mount(Pagination as Component, { props: { "progress": "none" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder", "progress": "none" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("pagination--none");
   });
 
   it("applies progress=elapsed variant class", () => {
-    const wrapper = mount(Pagination as Component, { props: { "progress": "elapsed" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
+    const wrapper = mount(Pagination as Component, { props: { "label": "placeholder", "progress": "elapsed" }, attrs: { "data-testid": "pagination" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("pagination--elapsed");
   });
 });

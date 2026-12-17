@@ -30,13 +30,13 @@ describe("native scalar metadata projection", () => {
       { kind: "prop", prop: "author", path: ["handle"] },
       { kind: "prop", prop: "timestamp" },
       "CONTENT",
-      ...["likes", "replies", "reposts"].map(key => ({ kind: "message", key, params: [{ name: "count", value: { kind: "prop", prop: "stats", path: [key] } }] })),
+      ...["likes", "replies", "reposts"].map(key => ({ kind: "message", key, sourceProp: key + "Label", params: [{ name: "count", value: { kind: "prop", prop: "stats", path: [key] } }] })),
     ]);
     expect(plan.leaves[0]!.parts).toEqual(["root", "header", "userInfo", "displayName"]);
-    expect(plan.label).toEqual({ kind: "message", key: "postLabel", params: [{ name: "name", value: { kind: "prop", prop: "author", path: ["name"] } }] });
+    expect(plan.label).toEqual({ kind: "message", key: "postLabel", sourceProp: "postLabel", params: [{ name: "name", value: { kind: "prop", prop: "author", path: ["name"] } }] });
   });
 
-  it("renders every metadata lookup with the corresponding public scalar input and preserves body-only calls", () => {
+  it("renders every metadata lookup with the corresponding public scalar input and accepts a consumer body", () => {
     const ir = bulletin();
     const swift = generateSwiftUIComponentSource(ir);
     const kotlin = generateJetpackComposeComponentSource(ir);
@@ -47,26 +47,26 @@ describe("native scalar metadata projection", () => {
     }
     expect(swift).toContain("@ViewBuilder content: () -> Content");
     expect(kotlin).toContain("content: @Composable () -> Unit,");
-    expect(swift).toContain('@Environment(\\.fsdsMessages) private var fsdsMessages');
-    expect(kotlin).toContain("val fsdsMessages = LocalFsdsMessages.current");
+    expect(swift).not.toContain('@Environment(\\.fsdsMessages) private var fsdsMessages');
+    expect(kotlin).not.toContain("val fsdsMessages = LocalFsdsMessages.current");
     const swiftSites = [
       'SwiftUI.Text(verbatim: `authorName`)',
       'SwiftUI.Text(verbatim: `authorHandle`)',
       'SwiftUI.Text(verbatim: `timestamp`)',
       "\n            content\n",
-      ...["likes", "replies", "reposts"].map(key => `SwiftUI.Text(verbatim: fsdsMessages.string("Bulletin.${key}", default: "${key[0]!.toUpperCase() + key.slice(1)}: {count}", params: ["count": \`stats${key[0]!.toUpperCase() + key.slice(1)}\`]))`),
+      ...["likes", "replies", "reposts"].map(key => `SwiftUI.Text(verbatim: FsdsMessages.format(\`${key}Label\`, ["count": \`stats${key[0]!.toUpperCase() + key.slice(1)}\`]))`),
     ];
     const kotlinSites = [
       "Text(text = authorName)", "Text(text = authorHandle)", "Text(text = timestamp)", "content()",
-      ...["likes", "replies", "reposts"].map(key => `Text(text = fsdsMessages.string("Bulletin.${key}", "${key[0]!.toUpperCase() + key.slice(1)}: {count}", mapOf("count" to stats${key[0]!.toUpperCase() + key.slice(1)})))`),
+      ...["likes", "replies", "reposts"].map(key => `Text(text = com.fullstackds.messages.FsdsMessages.format(${key}Label, mapOf("count" to stats${key[0]!.toUpperCase() + key.slice(1)})))`),
     ];
     for (const [source, sites] of [[swift, swiftSites], [kotlin, kotlinSites]] as const) {
       const positions = sites.map(site => source.indexOf(site));
       expect(positions.every(position => position >= 0)).toBe(true);
       expect(positions).toEqual([...positions].sort((a, b) => a - b));
     }
-    expect(swift).toContain('.accessibilityLabel(SwiftUI.Text(verbatim: fsdsMessages.string("Bulletin.postLabel", default: "Post by {name}", params: ["name": `authorName`])))');
-    expect(kotlin).toContain('contentDescription = fsdsMessages.string("Bulletin.postLabel", "Post by {name}", mapOf("name" to authorName))');
+    expect(swift).toContain('.accessibilityLabel(SwiftUI.Text(verbatim: FsdsMessages.format(`postLabel`, ["name": `authorName`])))');
+    expect(kotlin).toContain('contentDescription = com.fullstackds.messages.FsdsMessages.format(postLabel, mapOf("name" to authorName))');
     expect(swift).not.toMatch(/private let (?:author|stats|embed):/);
     expect(kotlin).not.toMatch(/\n    (?:author|stats|embed):/);
   });

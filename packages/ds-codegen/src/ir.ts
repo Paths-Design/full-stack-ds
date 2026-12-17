@@ -71,7 +71,7 @@ import { buildNativeStyleRules, type NativeStyleRulesIR } from "./native-style-r
 import { resolveIdRelationships } from "./id-relationships.js";
 import { tokenSlug } from "./token-path.js";
 import { buildSequence, type SequenceIR } from "./sequence.js";
-import { buildMessages, validateMessages, type MessageIR } from "./messages.js";
+import { buildMessages, collectDomMessageBindings, validateMessages, type MessageIR } from "./messages.js";
 export type { MessageIR } from "./messages.js";
 import { buildMotionCountdown, type MotionCountdownIR } from "./motion-countdown.js";
 import { buildMotionLoops, type MotionLoopIR } from "./motion-loops.js";
@@ -366,12 +366,13 @@ export type BindingExpression =
       /**
        * A translatable string from the contract `messages` block
        * (`message:<key>` or `message:<key>(<param>=<binding>, ...)`). Each
-       * backend resolves it through its message catalog; the contract
-       * default is the fallback. Params are value-shaped bindings that fill
+       * backend reads the direct source prop when declared and otherwise
+       * resolves it through the catalog. Params are value-shaped bindings that fill
        * the message's `{name}` placeholders.
        */
       kind: "message";
       key: string;
+      sourceProp?: string;
       params: Array<{ name: string; value: BindingExpression }>;
     }
   | { kind: "iterationLocal"; local: "index" | "item"; path?: string[] }
@@ -900,7 +901,12 @@ export type KeyboardActionOp =
   | "roving-next"
   | "roving-prev"
   | "roving-first"
-  | "roving-last";
+  | "roving-last"
+  | "active-next"
+  | "active-prev"
+  | "active-first"
+  | "active-last"
+  | "active-select";
 
 /**
  * One realized keyboard interaction (FEAT-A11Y-COMPOSITE-KEYBOARD-01),
@@ -2274,6 +2280,10 @@ export function buildComponentIR(
 
   const messages = buildMessages(contract);
   validateMessages(contract, messages, dom, styledProps, motion.sequence);
+  for (const binding of collectDomMessageBindings(dom)) {
+    const source = messages.find(message => message.key === binding.key)?.sourceProp;
+    if (source) binding.sourceProp = source;
+  }
   const persistentRegionLabel = derivePersistentRegionLabel(dom, styledProps);
 
   return {
@@ -5437,6 +5447,15 @@ export function buildKeyboardActions(
         }
         break;
       }
+      case "active-next":
+      case "active-prev":
+      case "active-first":
+      case "active-last":
+      case "active-select":
+        if (!parts.some(p => p.details?.focusable === "roving") || !contract.relationships?.some(r => r.from === when && r.attribute === "aria-controls")) {
+          throw new Error(`Contract "${contract.name}": active descendant navigation requires a controlled list and roving options.`);
+        }
+        break;
       case "roving-next":
       case "roving-prev":
       case "roving-first":
@@ -5675,6 +5694,7 @@ export function resolveRovingItemPartName(
  * item set. `undefined` when the contract declares no roving item set.
  */
 export function resolveRovingItemSelector(ir: ComponentIR): string | undefined {
+  if (ir.keyboardActions.some(a => a.op.startsWith("active-"))) return undefined;
   const itemPart = resolveRovingItemPartName(ir);
   if (!itemPart) return undefined;
   const node = findDomNodeByPart(ir.dom, itemPart);
@@ -6190,7 +6210,9 @@ function resolveProps(contract: ComponentContract): ResolvedPropIR[] {
       name: p.name,
       safeName: toSafeIdentifier(p.name),
       type,
-      typeRefs: extractTypeRefs(type),
+      // A portable node has no external type dependency. Its canonical TS
+      // spelling is a rendering choice, distinct from an authored ReactNode.
+      typeRefs: p.propType?.kind === "node" ? [] : extractTypeRefs(type),
       required: p.required ?? false,
       description: p.description,
       defaultExpr: messageDefault === undefined ? defaultExpr(p) : JSON.stringify(messageDefault),

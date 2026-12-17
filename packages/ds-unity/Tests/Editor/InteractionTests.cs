@@ -1013,6 +1013,9 @@ namespace FullStackDS.Tests
             postcard.AuthorName = "Ada Lovelace";
             postcard.AuthorHandle = "@ada";
             postcard.Timestamp = "2h ago";
+            postcard.LikesLabel = "Likes: {count}";
+            postcard.RepliesLabel = "Replies: {count}";
+            postcard.RepostsLabel = "Reposts: {count}";
             postcard.StatsLikes = "42";
             postcard.StatsReplies = "0";
             postcard.StatsReposts = "14";
@@ -1034,6 +1037,9 @@ namespace FullStackDS.Tests
             postcard.StatsLikes = "١٬٢٣٤";
             Assert.That(postcard.StatsLikes, Is.EqualTo("١٬٢٣٤"));
             Assert.That(postcard.Stat.text, Is.EqualTo("Likes: ١٬٢٣٤"));
+            postcard.LikesLabel = "{count} إعجاب";
+            Assert.That(postcard.Stat.text, Is.EqualTo("١٬٢٣٤ إعجاب"));
+            postcard.LikesLabel = "Likes: {count}";
             postcard.StatsLikes = null;
             Assert.That(postcard.StatsLikes, Is.EqualTo(""));
             Assert.That(postcard.Stat.text, Is.EqualTo("Likes: "));

@@ -1,7 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
 import { DateGridController } from "../../primitives/controllers/DateGridController.js";
-import { FsdsMessagesController } from "../../primitives/messages.js";
 import { property } from 'lit/decorators.js';
 import { CalendarBehavior } from './CalendarBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -20,8 +19,6 @@ export type CalendarMode = "single" | "range";
 // @custom:end
 
 // @generated:start component
-const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next month" };
-
 export class CalendarElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -211,8 +208,6 @@ export class CalendarElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "Calendar", CalendarMessages);
-
   @property({ type: String }) caption?: string;
   @property({ attribute: 'aria-label', reflect: true })
   override ariaLabel: string | null = null;
@@ -229,6 +224,8 @@ export class CalendarElement extends LitElement {
   @property({ attribute: false }) maxDate?: Date;
   @property({ type: String }) locale?: string = "en-US";
   @property({ type: Boolean }) shouldCloseOnSelect?: boolean = true;
+  @property({ type: String }) previousMonthLabel!: string;
+  @property({ type: String }) nextMonthLabel!: string;
 
   private initializedBehavior?: CalendarBehavior;
   private get behavior(): CalendarBehavior {
@@ -261,11 +258,11 @@ export class CalendarElement extends LitElement {
   override render() {
     return html`<div class="${this.computeClasses()}" role="group" aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} data-fsds-box="">
   <div class=${'calendar__header'}>
-    <button class=${'calendar__nav'} type="button" data-calendar-nav="previous" @click=${this.dateGrid.previous} aria-label=${this.fsdsMessages.value.previousMonth} aria-disabled=${this.dateGrid.state.previousDisabled}>
+    <button class=${'calendar__nav'} type="button" data-calendar-nav="previous" @click=${this.dateGrid.previous} aria-label=${this.previousMonthLabel} aria-disabled=${this.dateGrid.state.previousDisabled}>
       <span aria-hidden="true">‹</span>
     </button>
     <span class=${'calendar__caption'} aria-live="polite">${this.dateGrid.state.caption}</span>
-    <button class=${'calendar__nav'} type="button" data-calendar-nav="next" @click=${this.dateGrid.next} aria-label=${this.fsdsMessages.value.nextMonth} aria-disabled=${this.dateGrid.state.nextDisabled}>
+    <button class=${'calendar__nav'} type="button" data-calendar-nav="next" @click=${this.dateGrid.next} aria-label=${this.nextMonthLabel} aria-disabled=${this.dateGrid.state.nextDisabled}>
       <span aria-hidden="true">›</span>
     </button>
   </div>

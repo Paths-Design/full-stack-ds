@@ -7,29 +7,36 @@ import { CalendarComponent } from "../Calendar.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(CalendarComponent);
+  fixture.componentInstance["previousMonthLabel"] = "placeholder" as never;
+  fixture.componentInstance["nextMonthLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Calendar — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [CalendarComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(CalendarComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(CalendarComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(CalendarComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("calendar");
   });
 
   it("applies mode=single variant class", () => {
-    const fixture = TestBed.createComponent(CalendarComponent);
+    const fixture = createFixture();
     fixture.componentInstance.mode = "single";
     expect(classTokens(fixture.componentInstance)).toContain("calendar--single");
   });
 
   it("applies mode=range variant class", () => {
-    const fixture = TestBed.createComponent(CalendarComponent);
+    const fixture = createFixture();
     fixture.componentInstance.mode = "range";
     expect(classTokens(fixture.componentInstance)).toContain("calendar--range");
   });
@@ -42,9 +49,11 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [CalendarComponent],
-  template: "<fsds-calendar [ariaLabel]=\"ariaLabel\"></fsds-calendar>",
+  template: "<fsds-calendar [previousMonthLabel]=\"previousMonthLabel\" [nextMonthLabel]=\"nextMonthLabel\" [ariaLabel]=\"ariaLabel\"></fsds-calendar>",
 })
 class CalendarAxeHost {
+  readonly previousMonthLabel = "placeholder";
+  readonly nextMonthLabel = "placeholder";
   readonly ariaLabel = "Test Calendar";
 }
 

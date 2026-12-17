@@ -17,7 +17,7 @@ shuttleContract(
   {
     async mount(props) {
       const fixture = TestBed.createComponent(ShuttleComponent);
-      for (const [name, value] of Object.entries(props)) fixture.componentRef.setInput(name, value);
+      for (const [name, value] of Object.entries({ availableLabel: "Available", selectedLabel: "Selected", addLabel: "Add", removeLabel: "Remove", ...props })) fixture.componentRef.setInput(name, value);
       // Focus moves need the fixture in the document.
       document.body.append(fixture.nativeElement as HTMLElement);
       fixture.detectChanges();

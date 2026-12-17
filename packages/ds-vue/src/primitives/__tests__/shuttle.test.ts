@@ -36,7 +36,7 @@ shuttleContract(
   {
     async mount(props) {
       const host = document.body.appendChild(document.createElement("div"));
-      const wrapper = mount(Shuttle as Component, { props: { ...props }, attachTo: host });
+      const wrapper = mount(Shuttle as Component, { props: { availableLabel: "Available", selectedLabel: "Selected", addLabel: "Add", removeLabel: "Remove", ...props }, attachTo: host });
       mounted.push(wrapper);
       await nextTick();
       const root = host.querySelector(".shuttle");

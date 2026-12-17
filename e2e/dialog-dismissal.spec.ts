@@ -5,7 +5,7 @@ async function mount(page: Page, framework: string, options: DialogOptions = {})
   await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
   await page.goto(`/preview/${framework}/Dialog`);
   await page.locator("body[data-fsds-ready]").waitFor();
-  await page.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { type: "fsds:config", props: { open: false } } })));
+  await page.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { type: "fsds:config", props: { open: false, closeLabel: "Fermer" } } })));
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.evaluate(async ({ framework, options }) => {
     await new Promise(requestAnimationFrame);

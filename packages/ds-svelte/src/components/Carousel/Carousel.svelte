@@ -10,7 +10,6 @@ import { useCarousel } from "./useCarousel.svelte.js";
 import Icon from "../Icon/Icon.svelte";
 import Pagination from "../Pagination/Pagination.svelte";
 import { createSequenceBudget } from "../../primitives/sequence-budget.js";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -34,15 +33,20 @@ interface Props {
   autoPlay?: boolean;
   duration?: number | null;
   indicator?: CarouselIndicator;
-  label?: string;
+  label: string;
+  roleDescription: string;
+  rotationStartLabel: string;
+  rotationStopLabel: string;
+  slideRoleDescription: string;
+  slidePositionLabel: string;
+  previousSlideLabel: string;
+  nextSlideLabel: string;
+  chooseSlideLabel: string;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { slides = [], index, defaultIndex = 0, onIndexChange, autoPlay = false, duration, indicator = "pagination", label: labelProp, class: className, children }: Props = $props();
-const CarouselMessages = { regionLabel: "Featured content", roleDescription: "carousel", rotationStart: "Start slide rotation", rotationStop: "Stop slide rotation", slideRoleDescription: "slide", slidePosition: "{index} of {count}", previousSlide: "Previous slide", nextSlide: "Next slide", chooseSlide: "Choose slide" };
-const fsdsMessages = useFsdsMessages("Carousel", CarouselMessages);
-const label = $derived(labelProp ?? fsdsMessages.current.regionLabel);
+let { slides = [], index, defaultIndex = 0, onIndexChange, autoPlay = false, duration, indicator = "pagination", label, roleDescription, rotationStartLabel, rotationStopLabel, slideRoleDescription, slidePositionLabel, previousSlideLabel, nextSlideLabel, chooseSlideLabel, class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -55,7 +59,7 @@ const sequence = createSequenceBudget({"delegatedPicker":false,"transition":{"du
 $effect(() => { sequence.sync({
   index: behavior.slide, labels: slides, autoPlay: autoPlay,
   presentation: { "indicator": indicator },
-  messages: { start: fsdsMessages.current.rotationStart, stop: fsdsMessages.current.rotationStop, item: fsdsMessages.current.slideRoleDescription, position: fsdsMessages.current.slidePosition },
+  messages: { start: rotationStartLabel, stop: rotationStopLabel, item: slideRoleDescription, position: slidePositionLabel },
   durationMs: duration === undefined ? 6000 : duration,
   onIndexChange: behavior.setSlide,
 }); });
@@ -77,17 +81,17 @@ const classes = $derived(
 // @custom:end
 </script>
 
-<section class={classes} role="region" aria-label={label} aria-roledescription={fsdsMessages.current.roleDescription} data-fsds-component="carousel" data-fsds-box="" use:sequence.bindRoot>
+<section class={classes} role="region" aria-label={label} aria-roledescription={roleDescription} data-fsds-component="carousel" data-fsds-box="" use:sequence.bindRoot>
   <button class={'carousel__rotation'} type="button"></button>
   <div class={'carousel__viewport'} aria-live="off" aria-atomic="false">
     {@render children?.()}
   </div>
   <div class={'carousel__controls'}>
-    <button class={'carousel__previous'} type="button" aria-label={fsdsMessages.current.previousSlide}>
+    <button class={'carousel__previous'} type="button" aria-label={previousSlideLabel}>
       <Icon name="arrow-left" size="sm" />
     </button>
-    <Pagination class={'carousel__pagination'} presentation="indicators" onIndexChange={sequence.requestIndex} label={fsdsMessages.current.chooseSlide} pages={slides} index={behavior.slide} progress={(indicator === "pagination" ? "elapsed" : (indicator === "next" ? "none" : "elapsed"))} />
-    <button class={'carousel__next'} type="button" aria-label={fsdsMessages.current.nextSlide}>
+    <Pagination class={'carousel__pagination'} presentation="indicators" onIndexChange={sequence.requestIndex} label={chooseSlideLabel} pages={slides} index={behavior.slide} progress={(indicator === "pagination" ? "elapsed" : (indicator === "next" ? "none" : "elapsed"))} />
+    <button class={'carousel__next'} type="button" aria-label={nextSlideLabel}>
       <span class={'carousel__ring'} aria-hidden="true"></span>
       <Icon name="arrow-right" size="sm" />
     </button>

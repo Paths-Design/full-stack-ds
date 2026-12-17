@@ -25,43 +25,43 @@ const componentAxeOptions = {
 
 describe("Sheet — unit", () => {
   it("renders with default props", () => {
-    render(<Sheet data-testid="sheet" open={true}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} open={true}><span>content</span></Sheet>);
     expect(screen.getByTestId("sheet")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Sheet data-testid="sheet" open={true}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} open={true}><span>content</span></Sheet>);
     expect(screen.getByTestId("sheet")).toHaveClass("sheet");
   });
 
   it("merges custom className", () => {
-    render(<Sheet data-testid="sheet" className="custom" open={true}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} className="custom" open={true}><span>content</span></Sheet>);
     expect(screen.getByTestId("sheet")).toHaveClass("sheet", "custom");
   });
 
   it("applies side=top variant class", () => {
-    render(<Sheet data-testid="sheet" side="top" open={true}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} side="top" open={true}><span>content</span></Sheet>);
     expect(screen.getByTestId("sheet")).toHaveClass("sheet--top");
   });
 
   it("applies side=right variant class", () => {
-    render(<Sheet data-testid="sheet" side="right" open={true}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} side="right" open={true}><span>content</span></Sheet>);
     expect(screen.getByTestId("sheet")).toHaveClass("sheet--right");
   });
 
   it("applies side=bottom variant class", () => {
-    render(<Sheet data-testid="sheet" side="bottom" open={true}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} side="bottom" open={true}><span>content</span></Sheet>);
     expect(screen.getByTestId("sheet")).toHaveClass("sheet--bottom");
   });
 
   it("applies side=left variant class", () => {
-    render(<Sheet data-testid="sheet" side="left" open={true}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} side="left" open={true}><span>content</span></Sheet>);
     expect(screen.getByTestId("sheet")).toHaveClass("sheet--left");
   });
 
   it("closes on Escape key", () => {
     const onOpenChangeSpy = vi.fn();
-    render(<Sheet data-testid="sheet" open={true} onOpenChange={onOpenChangeSpy}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} open={true} onOpenChange={onOpenChangeSpy}><span>content</span></Sheet>);
     act(() => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
@@ -70,7 +70,7 @@ describe("Sheet — unit", () => {
 
   it("closes on overlay click", () => {
     const onOpenChangeSpy = vi.fn();
-    render(<Sheet data-testid="sheet" open={true} onOpenChange={onOpenChangeSpy}><span>content</span></Sheet>);
+    render(<Sheet data-testid="sheet" closeLabel={"placeholder"} open={true} onOpenChange={onOpenChangeSpy}><span>content</span></Sheet>);
     const overlay = screen.getByTestId("sheet").querySelector(".sheet__overlay");
     fireEvent.click(overlay!);
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
@@ -79,7 +79,7 @@ describe("Sheet — unit", () => {
 
 describe("Sheet — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Sheet slots={{ "title": <span>Test Sheet title</span>, "description": <span>Test Sheet description</span> }} open={true}><span>content</span></Sheet></>);
+    const { baseElement } = render(<><Sheet slots={{ "title": <span>Test Sheet title</span>, "description": <span>Test Sheet description</span> }} closeLabel={"placeholder"} open={true}><span>content</span></Sheet></>);
     const component = baseElement.querySelector('[data-fsds-component="sheet"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };
@@ -93,7 +93,7 @@ describe("Sheet — accessibility", () => {
 describe("Sheet — accessible relationship ownership", () => {
   it("uses authored title and description on the single dialog owner", () => {
     render(
-      <Sheet
+      <Sheet closeLabel="Close sheet"
         open
         slots={{
           title: <span>Filter results</span>,
@@ -119,7 +119,7 @@ describe("Sheet — accessible relationship ownership", () => {
 
   it("lets an explicit ariaLabel override the relationship-derived title", () => {
     render(
-      <Sheet
+      <Sheet closeLabel="Close sheet"
         open
         ariaLabel="Explicit sheet name"
         slots={{ title: <span>Relationship title</span> }}

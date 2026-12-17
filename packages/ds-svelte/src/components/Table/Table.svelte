@@ -1,6 +1,6 @@
 <script lang="ts">
 // @generated:start imports
-import { useFsdsMessages } from "../../primitives/messages.js";
+
 // @generated:end
 
 // @custom:start imports
@@ -10,16 +10,13 @@ import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:start props
 interface Props {
   responsive?: boolean;
-  contentLabel?: string;
+  contentLabel: string;
   ariaLabel?: string;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { responsive = true, contentLabel: contentLabelProp, ariaLabel, class: className, children }: Props = $props();
-const TableMessages = { content: "Table content" };
-const fsdsMessages = useFsdsMessages("Table", TableMessages);
-const contentLabel = $derived(contentLabelProp ?? fsdsMessages.current.content);
+let { responsive = true, contentLabel, ariaLabel, class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start classes

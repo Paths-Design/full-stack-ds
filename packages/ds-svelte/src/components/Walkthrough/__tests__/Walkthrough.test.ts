@@ -21,20 +21,20 @@ describe("Walkthrough — unit", () => {
   });
 
   it("renders with default props", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: {} });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
   });
 
   it("applies the base CSS class", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: {} });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("walkthrough");
   });
 
   it("merges custom class", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder", "class": "custom" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("walkthrough");
@@ -42,42 +42,42 @@ describe("Walkthrough — unit", () => {
   });
 
   it("has the correct ARIA role", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: {} });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     expect(root?.getAttribute("role")).toBe("status");
   });
 
   it("applies placement=top variant class", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "placement": "top" } });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder", "placement": "top" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("walkthrough--top");
   });
 
   it("applies placement=bottom variant class", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "placement": "bottom" } });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder", "placement": "bottom" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("walkthrough--bottom");
   });
 
   it("applies placement=left variant class", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "placement": "left" } });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder", "placement": "left" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("walkthrough--left");
   });
 
   it("applies placement=right variant class", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "placement": "right" } });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder", "placement": "right" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("walkthrough--right");
   });
 
   it("applies placement=auto variant class", () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "placement": "auto" } });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder", "placement": "auto" } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("walkthrough--auto");
@@ -86,7 +86,7 @@ describe("Walkthrough — unit", () => {
 
 describe("Walkthrough — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "title": createRawSnippet(() => ({ render: () => "<span>Test Walkthrough title</span>" })), "description": createRawSnippet(() => ({ render: () => "<span>Test Walkthrough description</span>" })) } });
+    render(Walkthrough as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "nextLabel": "placeholder", "skipText": "placeholder", "skipLabel": "placeholder", "previousText": "placeholder", "previousStepLabel": "placeholder", "title": createRawSnippet(() => ({ render: () => "<span>Test Walkthrough title</span>" })), "description": createRawSnippet(() => ({ render: () => "<span>Test Walkthrough description</span>" })) } });
     const root = document.body.querySelector<HTMLElement>(".walkthrough");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

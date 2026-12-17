@@ -1,2 +1,2 @@
-{"name":"default","description":"Six-digit numeric OTP input for two-factor authentication verification.","tree":{"fsds.OTP":{"props":{"length":6,"mode":"numeric","label":"Verification code"}}}}
-{"name":"alphanumeric-short","description":"Four-character alphanumeric code input for invite or coupon redemption flows.","tree":{"fsds.OTP":{"props":{"length":4,"mode":"alphanumeric","label":"Invite code"}}}}
+{"name":"default","description":"Six-digit numeric OTP input for two-factor authentication verification.","tree":{"fsds.OTP":{"props":{"length":6,"mode":"numeric","label":"Verification code","fieldLabel":"Code character"}}}}
+{"name":"alphanumeric-short","description":"Four-character alphanumeric code input for invite or coupon redemption flows.","tree":{"fsds.OTP":{"props":{"length":4,"mode":"alphanumeric","label":"Invite code","fieldLabel":"Code character"}}}}

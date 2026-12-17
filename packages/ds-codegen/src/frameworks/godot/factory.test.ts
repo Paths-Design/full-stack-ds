@@ -240,16 +240,14 @@ describe("Godot bounded lowering", () => {
     expect(config.sequence.itemsProp).toBe("entries");
     expect(config.sequence.timing).toMatchObject({ durationProp: "dwell", autoPlayProp: "rotateAutomatically", defaultMs: 6000 });
     expect(config.sequence.transition).toMatchObject({ durationMs: 250, referenceWidth: 320, maxMultiplier: 2 });
-    expect(config.names).toEqual({ previous: "Previous slide", next: "Next slide" });
-    // The runtime shows labels.start/stop as rotation text: contract defaults, not message keys.
-    expect(config.sequence.labels).toEqual({
-      start: "Start slide rotation",
-      stop: "Stop slide rotation",
-      item: "slide",
-      position: "{index} of {count}",
+    expect(config.names).toEqual({ previous: "", next: "" });
+    expect(config.labelProps).toEqual({
+      previous: "previousSlideLabel", next: "nextSlideLabel",
+      start: "rotationStartLabel", stop: "rotationStopLabel", position: "slidePositionLabel",
     });
+    expect(config.sequence.labels).toEqual({ start: "", stop: "", item: "", position: "" });
     expect(config.sequence.progress.map((p: {effect: string}) => p.effect)).toEqual(["elapsed-width", "elapsed-ring"]);
-    expect(JSON.parse(files.find(file => file.relativePath.endsWith("capabilities.json"))!.contents).excludedProps).toEqual([]);
+    expect(JSON.parse(files.find(file => file.relativePath.endsWith("capabilities.json"))!.contents).excludedProps).toEqual(["roleDescription", "slideRoleDescription", "chooseSlideLabel"]);
   });
   it("requires the referenced contract before lowering composed progress", () => {
     expect(() => godotPlan(buildComponentIR(sequenceFixture()))).toThrow("GODOT_UNRESOLVED_SEQUENCE");

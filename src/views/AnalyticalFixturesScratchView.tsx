@@ -143,7 +143,7 @@ function EvidenceTable({ fixture }: { fixture: AnalyticalFixture }) {
                 </Badge>
               )}
             </h4>
-            <Table ariaLabel={`Evidence rows for ${relation}`} className="afx-table">
+            <Table contentLabel="Table content" ariaLabel={`Evidence rows for ${relation}`} className="afx-table">
               <TableHead>
                 <TableRow>
                   <TableHeaderCell scope="col">#</TableHeaderCell>
@@ -317,7 +317,7 @@ export function AnalyticalFixturesScratchView() {
                     grain: {rel.grain === "unknown" ? "unknown" : rel.grain.join(" + ")}
                   </Badge>
                 </h4>
-                <Table ariaLabel={`Declared fields of ${name}`} className="afx-table">
+                <Table contentLabel="Table content" ariaLabel={`Declared fields of ${name}`} className="afx-table">
                   <TableHead>
                     <TableRow>
                       <TableHeaderCell scope="col">field</TableHeaderCell>

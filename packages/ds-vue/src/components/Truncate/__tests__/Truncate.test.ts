@@ -17,30 +17,30 @@ const componentAxeOptions = {
 
 describe("Truncate — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(Truncate as Component, { props: {}, attrs: { "data-testid": "truncate" }, slots: { "default": "content" } });
+    const wrapper = mount(Truncate as Component, { props: { "expandText": "placeholder", "collapseText": "placeholder" }, attrs: { "data-testid": "truncate" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(Truncate as Component, { props: {}, attrs: { "data-testid": "truncate" }, slots: { "default": "content" } });
+    const wrapper = mount(Truncate as Component, { props: { "expandText": "placeholder", "collapseText": "placeholder" }, attrs: { "data-testid": "truncate" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("truncate");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(Truncate as Component, { props: {}, attrs: { "data-testid": "truncate", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(Truncate as Component, { props: { "expandText": "placeholder", "collapseText": "placeholder" }, attrs: { "data-testid": "truncate", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("truncate");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(Truncate as Component, { props: {}, attrs: { "data-testid": "truncate" }, slots: { "default": "content" } });
+    const wrapper = mount(Truncate as Component, { props: { "expandText": "placeholder", "collapseText": "placeholder" }, attrs: { "data-testid": "truncate" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="truncate"]').exists()).toBe(true);
   });
 });
 
 describe("Truncate — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(Truncate as Component, { props: {}, attrs: { "data-testid": "truncate" }, slots: { "default": "<span>content</span>" } });
+    const wrapper = mount(Truncate as Component, { props: { "expandText": "placeholder", "collapseText": "placeholder" }, attrs: { "data-testid": "truncate" }, slots: { "default": "<span>content</span>" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

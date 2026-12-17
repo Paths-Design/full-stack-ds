@@ -243,7 +243,7 @@ function OverviewPanel() {
         the same or lower layers. The depth you choose determines how changes
         cascade:
       </p>
-      <Table className="props-table" ariaLabel="Token layer reference chain">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Token layer reference chain">
         <TableHead>
           <TableRow>
             <TableHeaderCell>Layer</TableHeaderCell>
@@ -330,7 +330,7 @@ Depth 4: Cascade scope      →  .card--primary, .card:hover, .card:disabled
       </p>
 
       <h3>Depth trade-offs</h3>
-      <Table className="props-table" ariaLabel="Token abstraction depth trade-offs">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Token abstraction depth trade-offs">
         <TableHead>
           <TableRow>
             <TableHeaderCell>Depth</TableHeaderCell>
@@ -441,7 +441,7 @@ function BoxModelPrimitivePanel() {
         with <code>additionalProperties: false</code> — new slot names
         require a deliberate schema edit, not a per-component decision:
       </p>
-      <Table className="props-table" ariaLabel="Box-model primitive slots">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Box-model primitive slots">
         <TableHead>
           <TableRow><TableHeaderCell>Slot</TableHeaderCell><TableHeaderCell>Default</TableHeaderCell><TableHeaderCell>Consumed by</TableHeaderCell></TableRow>
         </TableHead>
@@ -474,7 +474,7 @@ function BoxModelPrimitivePanel() {
         category determines which semantic tokens the box-model slots
         resolve to:
       </p>
-      <Table className="props-table" ariaLabel="Component category-driven box-model defaults">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Component category-driven box-model defaults">
         <TableHead>
           <TableRow><TableHeaderCell>Category</TableHeaderCell><TableHeaderCell>Typical components</TableHeaderCell><TableHeaderCell>Defaults map to</TableHeaderCell></TableRow>
         </TableHead>
@@ -722,7 +722,7 @@ function VariantRedirectionPanel() {
         in <code>ir.ts</code>) recognizes these state names in{" "}
         <code>styles.json</code> selector keys:
       </p>
-      <Table className="props-table" ariaLabel="State taxonomy supported by codegen">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="State taxonomy supported by codegen">
         <TableHead>
           <TableRow><TableHeaderCell>State name</TableHeaderCell><TableHeaderCell>Emits as</TableHeaderCell><TableHeaderCell>Tier</TableHeaderCell></TableRow>
         </TableHead>
@@ -812,7 +812,7 @@ semantic.spacing.gap.grid`}
       />
 
       <h3>Layer prefix (required)</h3>
-      <Table className="props-table" ariaLabel="Token naming layer prefixes">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Token naming layer prefixes">
         <TableHead>
           <TableRow><TableHeaderCell>Prefix</TableHeaderCell><TableHeaderCell>Purpose</TableHeaderCell><TableHeaderCell>Can reference</TableHeaderCell></TableRow>
         </TableHead>
@@ -1100,7 +1100,7 @@ function DtcgFormatsPanel() {
       />
 
       <h2>DTCG type system</h2>
-      <Table className="props-table" ariaLabel="DTCG type system token types">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="DTCG type system token types">
         <TableHead>
           <TableRow><TableHeaderCell>Type</TableHeaderCell><TableHeaderCell>Value format</TableHeaderCell><TableHeaderCell>Example</TableHeaderCell></TableRow>
         </TableHead>
@@ -1439,7 +1439,7 @@ function A11yTokensPanel() {
         foreground token has a corresponding background it&apos;s designed to
         work with.
       </p>
-      <Table className="props-table" ariaLabel="Contrast-aware color token pairs">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Contrast-aware color token pairs">
         <TableHead>
           <TableRow><TableHeaderCell>Foreground token</TableHeaderCell><TableHeaderCell>Designed for</TableHeaderCell><TableHeaderCell>Min contrast</TableHeaderCell></TableRow>
         </TableHead>

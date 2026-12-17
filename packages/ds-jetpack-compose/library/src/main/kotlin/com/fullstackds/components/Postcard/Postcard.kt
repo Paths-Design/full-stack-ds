@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import com.fullstackds.messages.LocalFsdsMessages
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
@@ -32,6 +31,10 @@ enum class PostcardType { Image, Video, Audio }
 @Composable
 fun Postcard(
     modifier: Modifier = Modifier,
+    repostsLabel: String,
+    repliesLabel: String,
+    likesLabel: String,
+    postLabel: String,
     type: PostcardType = PostcardType.Image,
     authorName: String = "",
     authorHandle: String = "",
@@ -41,7 +44,6 @@ fun Postcard(
     statsReposts: String = "",
     content: @Composable () -> Unit,
 ) {
-    val fsdsMessages = LocalFsdsMessages.current
     val fsdsTheme = LocalFsdsTheme.current
     fun layeredSlot(slotName: String): String? {
         for (key in listOf("variant_" + type.name.lowercase(), "root")) {
@@ -69,15 +71,15 @@ fun Postcard(
         .padding(start = paddingInlineStart, end = paddingInlineEnd, top = paddingBlockStart, bottom = paddingBlockEnd)
         .then(if (minHeight != null) Modifier.height(minHeight) else Modifier)
     CompositionLocalProvider(LocalFsdsContentColor provides (contentColor ?: Color.Unspecified)) {
-        Box(modifier.then(chromeModifier).semantics(mergeDescendants = false) { contentDescription = fsdsMessages.string("Postcard.postLabel", "Post by {name}", mapOf("name" to authorName)) }) {
+        Box(modifier.then(chromeModifier).semantics(mergeDescendants = false) { contentDescription = com.fullstackds.messages.FsdsMessages.format(postLabel, mapOf("name" to authorName)) }) {
     Column {
         Text(text = authorName)
         Text(text = authorHandle)
         Text(text = timestamp)
         content()
-        Text(text = fsdsMessages.string("Postcard.likes", "Likes: {count}", mapOf("count" to statsLikes)))
-        Text(text = fsdsMessages.string("Postcard.replies", "Replies: {count}", mapOf("count" to statsReplies)))
-        Text(text = fsdsMessages.string("Postcard.reposts", "Reposts: {count}", mapOf("count" to statsReposts)))
+        Text(text = com.fullstackds.messages.FsdsMessages.format(likesLabel, mapOf("count" to statsLikes)))
+        Text(text = com.fullstackds.messages.FsdsMessages.format(repliesLabel, mapOf("count" to statsReplies)))
+        Text(text = com.fullstackds.messages.FsdsMessages.format(repostsLabel, mapOf("count" to statsReposts)))
     }
 }
     }

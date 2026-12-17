@@ -135,10 +135,7 @@
     ]
   },
   "projectedProps": [],
-  "defaults": {
-    "expandText": "\"Show more\"",
-    "collapseText": "\"Show less\""
-  },
+  "defaults": {},
   "excludedProps": [
     "lines",
     "expandable",
@@ -184,7 +181,6 @@
     "channel expanded: native boolean flow not lowered (expanded/onExpandedChange)",
     "textOverflow: native line clamping and expansion not lowered",
     "reduced motion: native preference handling unverified",
-    "messages: 2 translatable message(s) render as contract defaults; no native message catalog",
     "part toggle: declared interactive/focusable; native activation and focus unlowered",
     "lines: bound to a CSS variable; native style-variable projection unverified",
     "expandable: no executable native projection",

@@ -74,37 +74,19 @@
       "name": "showMoreLabel",
       "safeName": "showMoreLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Label for the expand trigger button.",
-      "defaultExpr": "\"Show more\"",
-      "nodeKind": null,
-      "defaultMessage": "showMore"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "showLessLabel",
       "safeName": "showLessLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Label for the collapse trigger button.",
-      "defaultExpr": "\"Show less\"",
-      "nodeKind": null,
-      "defaultMessage": "showLess"
-    }
-  ],
-  "messages": [
-    {
-      "key": "showMore",
-      "catalogKey": "ShowMore.showMore",
-      "defaultMessage": "Show more",
-      "description": "Text of the toggle while the content is collapsed.",
-      "params": []
-    },
-    {
-      "key": "showLess",
-      "catalogKey": "ShowMore.showLess",
-      "defaultMessage": "Show less",
-      "description": "Text of the toggle while the content is expanded.",
-      "params": []
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "designBindings": [

@@ -3,7 +3,6 @@
 import { computed } from "vue";
 import { useCalendar } from "./useCalendar.js";
 import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -35,21 +34,20 @@ interface Props {
   maxDate?: Date;
   locale?: string;
   shouldCloseOnSelect?: boolean;
+  previousMonthLabel: string;
+  nextMonthLabel: string;
   class?: string;
   dataTestid?: string;
 }
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   mode: "single",
   disabled: undefined,
   locale: "en-US",
   shouldCloseOnSelect: true,
 });
-const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next month" };
-const fsdsMessages = useFsdsMessages("Calendar", CalendarMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, {  });
 // @generated:end
 
 // @generated:start hook
@@ -82,7 +80,7 @@ const classNames = computed(() => [
 <template>
   <div :class="classNames" role="group" :aria-label="props.ariaLabel" :aria-labelledby="props.ariaLabelledby" :data-testid="props.dataTestid" data-fsds-component="calendar" data-fsds-box="">
     <div :class="'calendar__header'">
-      <button :class="'calendar__nav'" type="button" data-calendar-nav="previous" @click="dateGrid.previous" :aria-label="fsdsMessages.previousMonth" :aria-disabled="dateGrid.state.previousDisabled">
+      <button :class="'calendar__nav'" type="button" data-calendar-nav="previous" @click="dateGrid.previous" :aria-label="props.previousMonthLabel" :aria-disabled="dateGrid.state.previousDisabled">
         <span aria-hidden="true">
           ‹
         </span>
@@ -90,7 +88,7 @@ const classNames = computed(() => [
       <span :class="'calendar__caption'" aria-live="polite">
         {{ dateGrid.state.caption }}
       </span>
-      <button :class="'calendar__nav'" type="button" data-calendar-nav="next" @click="dateGrid.next" :aria-label="fsdsMessages.nextMonth" :aria-disabled="dateGrid.state.nextDisabled">
+      <button :class="'calendar__nav'" type="button" data-calendar-nav="next" @click="dateGrid.next" :aria-label="props.nextMonthLabel" :aria-disabled="dateGrid.state.nextDisabled">
         <span aria-hidden="true">
           ›
         </span>

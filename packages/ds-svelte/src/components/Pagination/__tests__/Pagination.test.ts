@@ -17,43 +17,43 @@ const componentAxeOptions = {
 
 describe("Pagination — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("pagination");
   });
 
   it("merges custom class", () => {
-    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("pagination");
     expect(container.firstElementChild?.className).toContain("custom");
   });
 
   it("has the correct ARIA role", () => {
-    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder" } });
     expect(container.firstElementChild?.getAttribute("role")).toBe("group");
   });
 
   it("applies presentation=indicators variant class", () => {
-    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "presentation": "indicators" } });
+    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "presentation": "indicators" } });
     expect(container.firstElementChild?.className).toContain("pagination--indicators");
   });
 
   it("applies presentation=pages variant class", () => {
-    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "presentation": "pages" } });
+    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "presentation": "pages" } });
     expect(container.firstElementChild?.className).toContain("pagination--pages");
   });
 
   it("applies progress=none variant class", () => {
-    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "progress": "none" } });
+    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "progress": "none" } });
     expect(container.firstElementChild?.className).toContain("pagination--none");
   });
 
   it("applies progress=elapsed variant class", () => {
-    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "progress": "elapsed" } });
+    const { container } = render(Pagination as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "progress": "elapsed" } });
     expect(container.firstElementChild?.className).toContain("pagination--elapsed");
   });
 });

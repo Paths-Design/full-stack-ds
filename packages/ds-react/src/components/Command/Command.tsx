@@ -4,7 +4,6 @@ import { useNativeTextValue } from "../../primitives/useNativeTextValue";
 import { Stack } from "../../primitives";
 import { Icon } from "../Icon/Icon";
 import { useCommand } from "./useCommand";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Command.css";
 // @generated:end
 
@@ -21,17 +20,18 @@ import "./Command.css";
 // @custom:end
 
 // @generated:start props
-export interface CommandProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "data-testid" | "defaultOpen" | "defaultSearch" | "emptyMessage" | "filter" | "label" | "onOpenChange" | "onSearchChange" | "open" | "placeholder" | "search" | "searchLabel" | "shouldFilter"> {
+export interface CommandProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "data-testid" | "defaultOpen" | "defaultSearch" | "emptyMessage" | "filter" | "label" | "noResults" | "onOpenChange" | "onSearchChange" | "open" | "placeholder" | "search" | "searchLabel" | "shouldFilter"> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   search?: string;
   defaultSearch?: string;
   onSearchChange?: (value: string) => void;
-  placeholder?: string;
-  searchLabel?: string;
-  emptyMessage?: string;
-  label?: string;
+  placeholder: string;
+  searchLabel: string;
+  noResults?: boolean;
+  emptyMessage: string;
+  label: string;
   shouldFilter?: boolean;
   filter?: ((value: string, search: string) => number) | undefined;
   className?: string;
@@ -56,7 +56,7 @@ export function CommandList({
 }: CommandListProps) {
   const classNames = ["command__list", className].filter(Boolean).join(" ");
   return (
-    <Stack as="ul" variant="horizontal" className={classNames} data-testid={testId}>
+    <Stack as="ul" variant="horizontal" role="listbox" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );
@@ -119,7 +119,7 @@ export function CommandGroupItems({
   );
 }
 
-export interface CommandItemProps {
+export interface CommandItemProps extends React.HTMLAttributes<HTMLElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -129,10 +129,11 @@ export function CommandItem({
   children,
   className,
   "data-testid": testId,
+  ...rest
 }: CommandItemProps) {
   const classNames = ["command__item", className].filter(Boolean).join(" ");
   return (
-    <Stack as="li" className={classNames} data-testid={testId}>
+    <Stack {...rest} as="li" role="option" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );
@@ -216,8 +217,6 @@ export function CommandItemDescription({
 // @generated:end
 
 // @generated:start component
-const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search commands", emptyResults: "No results found.", dialogLabel: "Command palette" };
-
 export function Command({
   open: controlledOpen,
   defaultOpen,
@@ -227,20 +226,17 @@ export function Command({
   onSearchChange,
   className,
   "data-testid": testId,
-  placeholder: placeholderProp,
-  searchLabel: searchLabelProp,
-  emptyMessage: _emptyMessageProp,
-  label: labelProp,
+  placeholder,
+  searchLabel,
+  noResults = false,
+  emptyMessage,
+  label,
   shouldFilter: _shouldFilter = true,
   filter: _filter,
   slots,
   ...rest
 }: CommandProps) {
-  const fsdsMessages = useFsdsMessages("Command", CommandMessages);
-  const placeholder = placeholderProp ?? fsdsMessages.searchPlaceholder;
-  const searchLabel = searchLabelProp ?? fsdsMessages.searchLabel;
-  const label = labelProp ?? fsdsMessages.dialogLabel;
-  const { open, setOpen, search, setSearch, renderInPortal } = useCommand({
+  const { open, setOpen, search, setSearch, handleInputKeydown, renderInPortal } = useCommand({
     open: controlledOpen,
     defaultOpen,
     onOpenChange,
@@ -269,10 +265,14 @@ export function Command({
         <div className="command__dialog" role="dialog" aria-modal="true" aria-label={label}>
           <div className="command__inputWrapper">
             <Icon className="command__searchIcon" name="search" size="sm" />
-            <input className="command__input" type="search" role="combobox" aria-autocomplete="list" onChange={nativeTextSearch.onChange} aria-expanded={open} aria-label={searchLabel} placeholder={placeholder} value={nativeTextSearch.value} id={`${instanceId}-input`} aria-controls={`${instanceId}-list`} />
+            <input className="command__input" type="search" role="combobox" aria-autocomplete="list" onChange={nativeTextSearch.onChange} onKeyDown={handleInputKeydown} aria-expanded={open} aria-label={searchLabel} placeholder={placeholder} value={nativeTextSearch.value} id={`${instanceId}-input`} aria-controls={`${instanceId}-list`} />
           </div>
           <div className="command__list" role="listbox" id={`${instanceId}-list`} aria-labelledby={`${instanceId}-input`}>
-            <div className="command__empty" />
+            {noResults ? (
+              <div className="command__empty">
+                {emptyMessage}
+              </div>
+            ) : null}
             {slots?.items}
             <div className="command__separator" role="separator" aria-hidden="true" />
           </div>

@@ -5,7 +5,7 @@ import { type ReactNode, useMemo } from "react";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createPostcardStyles } from "./Postcard.styles";
-import { useFsdsMessages, formatFsdsMessage } from "../../primitives/messages";
+import { formatFsdsMessage } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -22,6 +22,10 @@ export interface PostcardProps {
   timestamp: string;
   stats: PostcardStats;
   embed?: PostcardEmbed;
+  postLabel: string;
+  likesLabel: string;
+  repliesLabel: string;
+  repostsLabel: string;
   type?: "image" | "video" | "audio";
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -32,26 +36,27 @@ export interface PostcardProps {
 // @generated:end
 
 // @generated:start component
-const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}", replies: "Replies: {count}", reposts: "Reposts: {count}" };
-
 export function Postcard({
   author,
   timestamp,
   stats,
+  postLabel,
+  likesLabel,
+  repliesLabel,
+  repostsLabel,
   children,
   style,
   testID,
   accessibilityLabel,
   accessibilityLabelledBy,
 }: PostcardProps) {
-  const fsdsMessages = useFsdsMessages("Postcard", PostcardMessages);
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createPostcardStyles(fsdsTheme), [fsdsTheme]);
   return (
     <View
       testID={testID}
       style={[styles.root, style]}
-      accessibilityLabel={accessibilityLabel ?? formatFsdsMessage(fsdsMessages.postLabel, { name: author.name })}
+      accessibilityLabel={accessibilityLabel ?? formatFsdsMessage(postLabel, { name: author.name })}
       accessibilityLabelledBy={accessibilityLabelledBy}
     >
       <View
@@ -91,17 +96,17 @@ export function Postcard({
           <View
             style={styles.stat}
           >
-            <RNText style={styles.rootText}>{formatFsdsMessage(fsdsMessages.likes, { count: stats.likes })}</RNText>
+            <RNText style={styles.rootText}>{formatFsdsMessage(likesLabel, { count: stats.likes })}</RNText>
           </View>
           <View
             style={styles.stat}
           >
-            <RNText style={styles.rootText}>{formatFsdsMessage(fsdsMessages.replies, { count: stats.replies })}</RNText>
+            <RNText style={styles.rootText}>{formatFsdsMessage(repliesLabel, { count: stats.replies })}</RNText>
           </View>
           <View
             style={styles.stat}
           >
-            <RNText style={styles.rootText}>{formatFsdsMessage(fsdsMessages.reposts, { count: stats.reposts })}</RNText>
+            <RNText style={styles.rootText}>{formatFsdsMessage(repostsLabel, { count: stats.reposts })}</RNText>
           </View>
         </View>
       </View>

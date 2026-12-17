@@ -4,7 +4,6 @@ import { requestNativeTextChange } from "../../primitives/interaction.js";
 import { useCommand } from "./useCommand.svelte.js";
 import { portal } from "../../primitives/index.js";
 import Icon from "../Icon/Icon.svelte";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -19,23 +18,18 @@ interface Props {
   search?: string;
   defaultSearch?: string;
   onSearchChange?: (value: string) => void;
-  placeholder?: string;
-  searchLabel?: string;
-  emptyMessage?: string;
-  label?: string;
+  placeholder: string;
+  searchLabel: string;
+  noResults?: boolean;
+  emptyMessage: string;
+  label: string;
   shouldFilter?: boolean;
   filter?: ((value: string, search: string) => number) | undefined;
   class?: string;
   items?: import('svelte').Snippet;
 }
 
-let { open, defaultOpen, onOpenChange, search, defaultSearch, onSearchChange, placeholder: placeholderProp, searchLabel: searchLabelProp, emptyMessage: emptyMessageProp, label: labelProp, shouldFilter = true, filter, class: className, items }: Props = $props();
-const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search commands", emptyResults: "No results found.", dialogLabel: "Command palette" };
-const fsdsMessages = useFsdsMessages("Command", CommandMessages);
-const placeholder = $derived(placeholderProp ?? fsdsMessages.current.searchPlaceholder);
-const searchLabel = $derived(searchLabelProp ?? fsdsMessages.current.searchLabel);
-const emptyMessage = $derived(emptyMessageProp ?? fsdsMessages.current.emptyResults);
-const label = $derived(labelProp ?? fsdsMessages.current.dialogLabel);
+let { open, defaultOpen, onOpenChange, search, defaultSearch, onSearchChange, placeholder, searchLabel, noResults = false, emptyMessage, label, shouldFilter = true, filter, class: className, items }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -75,10 +69,12 @@ const instanceId = $props.id();
   <div class={'command__dialog'} role="dialog" aria-modal="true" aria-label={label}>
     <div class={'command__inputWrapper'}>
       <Icon class={'command__searchIcon'} name="search" size="sm" />
-      <input class={'command__input'} type="search" role="combobox" aria-autocomplete="list" oninput={(e) => requestNativeTextChange(e, () => behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => behavior.search)} aria-expanded={behavior.open} aria-label={searchLabel} placeholder={placeholder} value={behavior.search} id={`${instanceId}-input`} aria-controls={`${instanceId}-list`} />
+      <input class={'command__input'} type="search" role="combobox" aria-autocomplete="list" oninput={(e) => requestNativeTextChange(e, () => behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => behavior.search)} onkeydown={behavior.handleInputKeydown} aria-expanded={behavior.open} aria-label={searchLabel} placeholder={placeholder} value={behavior.search} id={`${instanceId}-input`} aria-controls={`${instanceId}-list`} />
     </div>
     <div class={'command__list'} role="listbox" id={`${instanceId}-list`} aria-labelledby={`${instanceId}-input`}>
-      <div class={'command__empty'}></div>
+      {#if noResults}
+      <div class={'command__empty'}>{emptyMessage}</div>
+      {/if}
       {@render items?.()}
       <div class={'command__separator'} role="separator" aria-hidden="true"></div>
     </div>

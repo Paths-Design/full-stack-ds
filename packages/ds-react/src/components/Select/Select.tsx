@@ -45,7 +45,7 @@ export interface SelectProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaD
 // @generated:end
 
 // @generated:start subcomponents
-export interface SelectTriggerProps {
+export interface SelectTriggerProps extends React.HTMLAttributes<HTMLElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -55,10 +55,11 @@ export function SelectTrigger({
   children,
   className,
   "data-testid": testId,
+  ...rest
 }: SelectTriggerProps) {
   const classNames = ["select__trigger", className].filter(Boolean).join(" ");
   return (
-    <Stack as="button" className={classNames} data-testid={testId}>
+    <Stack {...rest} as="button" role="combobox" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );
@@ -77,13 +78,13 @@ export function SelectContent({
 }: SelectContentProps) {
   const classNames = ["select__content", className].filter(Boolean).join(" ");
   return (
-    <Stack className={classNames} data-testid={testId}>
+    <Stack role="listbox" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );
 }
 
-export interface SelectOptionProps {
+export interface SelectOptionProps extends React.HTMLAttributes<HTMLElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -93,10 +94,11 @@ export function SelectOption({
   children,
   className,
   "data-testid": testId,
+  ...rest
 }: SelectOptionProps) {
   const classNames = ["select__option", className].filter(Boolean).join(" ");
   return (
-    <Stack as="li" className={classNames} data-testid={testId}>
+    <Stack {...rest} as="li" role="option" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );

@@ -1,7 +1,7 @@
 // @generated:start imports
 import { type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
-import { useFsdsMessages, formatFsdsMessage } from "../../primitives/messages";
+import { formatFsdsMessage } from "../../primitives/messages";
 import "./Postcard.css";
 // @generated:end
 
@@ -24,12 +24,16 @@ export type PostcardEmbed = { type: 'image' | 'video' | 'audio'; url: string; as
 // @custom:end
 
 // @generated:start props
-export interface PostcardProps extends Omit<HTMLAttributes<HTMLElement>, "author" | "children" | "className" | "data-testid" | "embed" | "postId" | "stats" | "timestamp" | "type"> {
+export interface PostcardProps extends Omit<HTMLAttributes<HTMLElement>, "author" | "children" | "className" | "data-testid" | "embed" | "likesLabel" | "postId" | "postLabel" | "repliesLabel" | "repostsLabel" | "stats" | "timestamp" | "type"> {
   postId: string;
   author: PostcardAuthor;
   timestamp: string;
   stats: PostcardStats;
   embed?: PostcardEmbed;
+  postLabel: string;
+  likesLabel: string;
+  repliesLabel: string;
+  repostsLabel: string;
   type?: string;
   className?: string;
   "data-testid"?: string;
@@ -97,8 +101,6 @@ export function PostcardFooter({
 // @generated:end
 
 // @generated:start component
-const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}", replies: "Replies: {count}", reposts: "Reposts: {count}" };
-
 export function Postcard({
   type,
   className,
@@ -109,9 +111,12 @@ export function Postcard({
   timestamp,
   stats,
   embed: _embed,
+  postLabel,
+  likesLabel,
+  repliesLabel,
+  repostsLabel,
   ...rest
 }: PostcardProps) {
-  const fsdsMessages = useFsdsMessages("Postcard", PostcardMessages);
   const classNames = [
     "postcard",
     type && `postcard--${type}`,
@@ -121,7 +126,7 @@ export function Postcard({
     .join(" ");
 
   return (
-  <Stack layout="native" as="article" className={`${classNames}`} aria-label={formatFsdsMessage(fsdsMessages.postLabel, { name: author.name })} data-testid={testId} data-fsds-component="postcard" data-fsds-box="" {...rest}>
+  <Stack layout="native" as="article" className={`${classNames}`} aria-label={formatFsdsMessage(postLabel, { name: author.name })} data-testid={testId} data-fsds-component="postcard" data-fsds-box="" {...rest}>
     <div className="postcard__header">
       <div className="postcard__userInfo">
         <span className="postcard__displayName">
@@ -141,13 +146,13 @@ export function Postcard({
     <div className="postcard__footer">
       <div className="postcard__stats">
         <span className="postcard__stat">
-          {formatFsdsMessage(fsdsMessages.likes, { count: stats.likes })}
+          {formatFsdsMessage(likesLabel, { count: stats.likes })}
         </span>
         <span className="postcard__stat">
-          {formatFsdsMessage(fsdsMessages.replies, { count: stats.replies })}
+          {formatFsdsMessage(repliesLabel, { count: stats.replies })}
         </span>
         <span className="postcard__stat">
-          {formatFsdsMessage(fsdsMessages.reposts, { count: stats.reposts })}
+          {formatFsdsMessage(repostsLabel, { count: stats.reposts })}
         </span>
       </div>
     </div>

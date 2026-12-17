@@ -2,7 +2,6 @@
 // @generated:start imports
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { useShowMore } from "./useShowMore.svelte.js";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -15,17 +14,13 @@ interface Props {
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
   maxLines?: number;
-  showMoreLabel?: string;
-  showLessLabel?: string;
+  showMoreLabel: string;
+  showLessLabel: string;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { expanded, defaultExpanded, onExpandedChange, maxLines = 3, showMoreLabel: showMoreLabelProp, showLessLabel: showLessLabelProp, class: className, children }: Props = $props();
-const ShowMoreMessages = { showMore: "Show more", showLess: "Show less" };
-const fsdsMessages = useFsdsMessages("ShowMore", ShowMoreMessages);
-const showMoreLabel = $derived(showMoreLabelProp ?? fsdsMessages.current.showMore);
-const showLessLabel = $derived(showLessLabelProp ?? fsdsMessages.current.showLess);
+let { expanded, defaultExpanded, onExpandedChange, maxLines = 3, showMoreLabel, showLessLabel, class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start hook

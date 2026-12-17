@@ -593,6 +593,12 @@ export class SelectTriggerElement extends LitElement {
     }
   `;
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.setAttribute("role", "combobox");
+    this.classList.add("select__trigger");
+  }
+
   override render() {
     return html`<fsds-stack as="button" class="select__trigger"><slot></slot></fsds-stack>`;
   }
@@ -846,7 +852,7 @@ export class SelectContentElement extends LitElement {
   `;
 
   override render() {
-    return html`<fsds-stack class="select__content"><slot></slot></fsds-stack>`;
+    return html`<fsds-stack role="listbox" class="select__content"><slot></slot></fsds-stack>`;
   }
 }
 
@@ -1099,7 +1105,8 @@ export class SelectOptionElement extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute("role", "listitem");
+    this.setAttribute("role", "option");
+    this.classList.add("select__option");
   }
 
   override render() {

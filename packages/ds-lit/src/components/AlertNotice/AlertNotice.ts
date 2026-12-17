@@ -19,6 +19,8 @@ export type AlertNoticeLevel = "page" | "section" | "inline";
 // @custom:end
 
 // @generated:start component
+type FsdsNodeContent = import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;
+
 const AlertNoticeMessages = { dismiss: "Dismiss" };
 
 export class AlertNoticeElement extends LitElement {
@@ -227,7 +229,7 @@ export class AlertNoticeElement extends LitElement {
   @property({ type: Boolean }) dismissible?: boolean;
   @property({ attribute: false }) onDismiss?: () => void;
   @property({ type: String }) dismissLabel?: string;
-  @property({ attribute: false }) icon?: unknown;
+  @property({ attribute: false }) icon?: FsdsNodeContent;
 
   override connectedCallback(): void {
     super.connectedCallback();

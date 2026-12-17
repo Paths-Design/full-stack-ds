@@ -1,7 +1,7 @@
 <script>
   import { Dialog, Field, Input } from "@fsds/svelte";
 </script>
-<Dialog defaultOpen={true} dismissible={true}>
+<Dialog closeLabel="Close planner" defaultOpen={true} dismissible={true}>
   {#snippet title()}Planner{/snippet}
   <Field name="time">
     {#snippet label()}Departure{/snippet}

@@ -4,7 +4,6 @@ import { type HTMLAttributes, type ReactNode, useId } from "react";
 import { Stack } from "../../primitives";
 import { Icon } from "../Icon/Icon";
 import { useDialog } from "./useDialog";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Dialog.css";
 // @generated:end
 
@@ -21,7 +20,7 @@ export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
 // @custom:end
 
 // @generated:start props
-export interface DialogProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDescribedby" | "ariaLabel" | "ariaLabelledby" | "children" | "className" | "closeOnBackdropClick" | "closeOnEscape" | "data-testid" | "defaultOpen" | "dismissible" | "initialFocus" | "modal" | "onOpenChange" | "open" | "returnFocus" | "size"> {
+export interface DialogProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDescribedby" | "ariaLabel" | "ariaLabelledby" | "children" | "className" | "closeLabel" | "closeOnBackdropClick" | "closeOnEscape" | "data-testid" | "defaultOpen" | "dismissible" | "initialFocus" | "modal" | "onOpenChange" | "open" | "returnFocus" | "size"> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -35,6 +34,7 @@ export interface DialogProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaD
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
+  closeLabel: string;
   className?: string;
   "data-testid"?: string;
   children?: ReactNode;
@@ -124,8 +124,6 @@ export function DialogFooter({
 // @generated:end
 
 // @generated:start component
-const DialogMessages = { close: "Close dialog" };
-
 export function Dialog({
   open: controlledOpen,
   defaultOpen,
@@ -143,10 +141,10 @@ export function Dialog({
   ariaLabel,
   ariaLabelledby,
   ariaDescribedby,
+  closeLabel,
   slots,
   ...rest
 }: DialogProps) {
-  const fsdsMessages = useFsdsMessages("Dialog", DialogMessages);
   const { panelRef, openness, setOpenness, renderInPortal } = useDialog({
     open: controlledOpen,
     defaultOpen,
@@ -182,7 +180,7 @@ export function Dialog({
               {slots?.title}
             </h2>
             {dismissible ? (
-              <button className="dialog__closeButton" type="button" onClick={(e) => { if (canActivateInteraction(e, false)) setOpenness(false); }} aria-label={fsdsMessages.close}>
+              <button className="dialog__closeButton" type="button" onClick={(e) => { if (canActivateInteraction(e, false)) setOpenness(false); }} aria-label={closeLabel}>
                 <Icon name="x" size="sm" />
               </button>
             ) : null}

@@ -76,6 +76,8 @@
         "props": {
           "open": true,
           "variant": "success",
+          "regionLabel": "Notifications",
+          "dismissLabel": "Dismiss notification",
           "title": "Saved"
         }
       }

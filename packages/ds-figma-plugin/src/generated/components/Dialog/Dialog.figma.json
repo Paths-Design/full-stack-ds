@@ -190,13 +190,23 @@
       "description": "Additional consumer-owned IDs that describe the dialog.",
       "defaultExpr": null,
       "nodeKind": null
+    },
+    {
+      "name": "closeLabel",
+      "safeName": "closeLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the button that closes the dialog.",
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "messages": [
     {
       "key": "close",
       "catalogKey": "Dialog.close",
-      "defaultMessage": "Close dialog",
+      "sourceProp": "closeLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the button that closes the dialog.",
       "params": []
     }

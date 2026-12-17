@@ -17,17 +17,17 @@ const componentAxeOptions = {
 
 describe("ShowMore — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(ShowMore as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(ShowMore as unknown as Component<Record<string, unknown>>, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(ShowMore as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(ShowMore as unknown as Component<Record<string, unknown>>, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("show-more");
   });
 
   it("merges custom class", () => {
-    const { container } = render(ShowMore as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(ShowMore as unknown as Component<Record<string, unknown>>, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("show-more");
     expect(container.firstElementChild?.className).toContain("custom");
   });
@@ -35,7 +35,7 @@ describe("ShowMore — unit", () => {
 
 describe("ShowMore — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(ShowMore as unknown as Component<Record<string, unknown>>, { props: { "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })) } });
+    const { container } = render(ShowMore as unknown as Component<Record<string, unknown>>, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })) } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

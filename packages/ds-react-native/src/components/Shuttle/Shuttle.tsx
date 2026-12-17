@@ -5,7 +5,6 @@ import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useTransferList } from "../../primitives/hooks/useTransferList";
 import { useFsdsTheme } from "../../tokens";
 import { createShuttleStyles } from "./Shuttle.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -19,6 +18,10 @@ export interface ShuttleProps {
   value?: string[];
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
+  availableLabel: string;
+  selectedLabel: string;
+  addLabel: string;
+  removeLabel: string;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -28,12 +31,14 @@ export interface ShuttleProps {
 // @generated:end
 
 // @generated:start component
-const ShuttleMessages = { availableLabel: "Available", selectedLabel: "Selected", add: "Add", remove: "Remove" };
-
 export function Shuttle({
   ariaLabel,
-  options = ["alpha","beta","gamma","delta","epsilon"],
+  options = [],
   value: controlledSelection,
+  availableLabel,
+  selectedLabel,
+  addLabel,
+  removeLabel,
   defaultValue = undefined,
   onValueChange,
   style,
@@ -41,7 +46,6 @@ export function Shuttle({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: ShuttleProps) {
-  const fsdsMessages = useFsdsMessages("Shuttle", ShuttleMessages);
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createShuttleStyles(fsdsTheme), [fsdsTheme]);
   const [uncontrolledSelection, setUncontrolledSelection] = useState<string[]>((defaultValue ?? undefined) as string[]);
@@ -61,7 +65,7 @@ export function Shuttle({
     >
       <View
         style={styles.list}
-        accessibilityLabel={fsdsMessages.availableLabel}
+        accessibilityLabel={availableLabel}
       >
         {(transfer.state.available ?? []).map((item, index) => (
             <Pressable
@@ -88,7 +92,7 @@ export function Shuttle({
           accessibilityRole="button"
           accessibilityState={{ disabled: transfer.state.addDisabled }}
         >
-          <RNText>{fsdsMessages.add}</RNText>
+          <RNText>{addLabel}</RNText>
         </Pressable>
         <Pressable
           style={styles.remove}
@@ -97,12 +101,12 @@ export function Shuttle({
           accessibilityRole="button"
           accessibilityState={{ disabled: transfer.state.removeDisabled }}
         >
-          <RNText>{fsdsMessages.remove}</RNText>
+          <RNText>{removeLabel}</RNText>
         </Pressable>
       </View>
       <View
         style={styles.list}
-        accessibilityLabel={fsdsMessages.selectedLabel}
+        accessibilityLabel={selectedLabel}
       >
         {(transfer.state.selected ?? []).map((item, index) => (
             <Pressable

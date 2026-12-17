@@ -16,8 +16,17 @@ function defaultCell(prop: string): string {
 }
 
 describe("PropsTable defaults", () => {
-  it("shows a message-defaulted prop's contract text and its message key", () => {
+  it("identifies a required label without inventing a default", () => {
     render(<PropsTable members={carousel.props!.styled!.members!} messages={carousel.messages} />);
+    expect(defaultCell("label")).toBe("—");
+    expect(screen.getByText("label", { selector: "code" }).closest("tr")?.textContent).toContain("required");
+  });
+
+  it("shows a catalog default with its key when one is declared", () => {
+    render(<PropsTable
+      members={[{ name: "label", type: "string", defaultMessage: "regionLabel" }]}
+      messages={{ regionLabel: { defaultMessage: "Featured content", description: "Region name" } }}
+    />);
     expect(defaultCell("label")).toBe('"Featured content" message:regionLabel');
   });
 

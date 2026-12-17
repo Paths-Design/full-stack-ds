@@ -93,7 +93,7 @@ describe("generated native projected text hosts", () => {
     { name: "array", children: [0, " long text"] },
     { name: "fragment", children: <>{0}{" long text"}</> },
   ])("keeps one line-limited block for projected scalar $name content", ({ children }) => {
-    const renderer = mount(<Truncate lines={2}>{children}</Truncate>);
+    const renderer = mount(<Truncate expandText="Show more" collapseText="Show less" lines={2}>{children}</Truncate>);
     expect(invalidText(renderer.toJSON())).toEqual([]);
     expect(textHosts(renderer)).toHaveLength(1);
     expect(textHosts(renderer)[0].children.join("")).toBe("0 long text");

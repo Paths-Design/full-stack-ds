@@ -2,7 +2,6 @@
 import { type HTMLAttributes, type ReactNode, useId } from "react";
 import { Stack } from "../../primitives";
 import { useToast } from "./useToast";
-import { useFsdsMessages } from "../../primitives/messages";
 import { useAutoDismiss } from "../../primitives/hooks";
 import "./Toast.css";
 // @generated:end
@@ -22,13 +21,15 @@ export type ToastPoliteness = "polite" | "assertive";
 // @custom:end
 
 // @generated:start props
-export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "data-testid" | "duration" | "onOpenChange" | "open" | "politeness" | "title" | "variant"> {
+export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "data-testid" | "dismissLabel" | "duration" | "onOpenChange" | "open" | "politeness" | "regionLabel" | "title" | "variant"> {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   title?: string;
   variant?: ToastVariant;
   politeness?: ToastPoliteness;
   duration?: number | null;
+  regionLabel: string;
+  dismissLabel: string;
   className?: string;
   "data-testid"?: string;
   children?: ReactNode;
@@ -52,7 +53,7 @@ export function ToastItem({
 }: ToastItemProps) {
   const classNames = ["toast__item", className].filter(Boolean).join(" ");
   return (
-    <Stack as="li" className={classNames} data-testid={testId}>
+    <Stack as="li" role="status" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );
@@ -98,8 +99,6 @@ export function ToastDescription({
 // @generated:end
 
 // @generated:start component
-const ToastMessages = { regionLabel: "Notifications", dismiss: "Dismiss" };
-
 export function Toast({
   open: controlledOpen,
   onOpenChange,
@@ -110,10 +109,11 @@ export function Toast({
   children,
   title,
   duration,
+  regionLabel,
+  dismissLabel,
   slots,
   ...rest
 }: ToastProps) {
-  const fsdsMessages = useFsdsMessages("Toast", ToastMessages);
   const { open, setOpen, renderInPortal } = useToast({
     open: controlledOpen,
     onOpenChange,
@@ -140,7 +140,7 @@ export function Toast({
 
   return (
     renderInPortal(
-    <Stack layout="native" className={`${classNames}`} aria-label={fsdsMessages.regionLabel} aria-live={politeness} role="region" data-testid={testId} data-fsds-component="toast" data-fsds-box="" {...autoDismissPauseProps} {...rest}>
+    <Stack layout="native" className={`${classNames}`} aria-label={regionLabel} aria-live={politeness} role="region" data-testid={testId} data-fsds-component="toast" data-fsds-box="" {...autoDismissPauseProps} {...rest}>
       {open ? (
         <div className="toast__item" role="status" aria-labelledby={title ? `${instanceId}-title` : undefined}>
           <div className="toast__row">
@@ -157,7 +157,7 @@ export function Toast({
                 {slots?.action}
               </div>
             ) : null}
-            <button className="toast__close" type="button" onClick={() => setOpen(!open)} aria-label={fsdsMessages.dismiss} />
+            <button className="toast__close" type="button" onClick={() => setOpen(!open)} aria-label={dismissLabel} />
           </div>
           <div className="toast__progress" hidden ref={autoDismiss.bindProgress} aria-hidden="true" />
         </div>

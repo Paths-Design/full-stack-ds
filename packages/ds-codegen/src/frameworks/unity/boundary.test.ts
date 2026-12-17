@@ -125,7 +125,7 @@ describe("Unity support boundary", () => {
   it("refuses a content-region label only when its ARIA consumer exists", () => {
     const contract = load("Table");
     const labels = () => classifyContract(contract).filter(leaf => leaf.keyed.startsWith("/props/styled/members/plain:contentLabel/"));
-    expect(labels().map(leaf => leaf.keyed.split("/").at(-1)).sort()).toEqual(["defaultMessage", "description", "name", "type"]);
+    expect(labels().map(leaf => leaf.keyed.split("/").at(-1)).sort()).toEqual(["description", "name", "required", "type"]);
     expect(labels().every(leaf => leaf.rule === "prop-content-region-label" && leaf.disposition === "refused")).toBe(true);
     const anatomy = contract.anatomy;
     if (!anatomy || Array.isArray(anatomy) || !anatomy.dom?.bindings) throw new Error("Table fixture must declare DOM bindings");

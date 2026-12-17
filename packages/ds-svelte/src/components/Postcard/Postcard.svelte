@@ -9,7 +9,7 @@ export type PostcardEmbed = { type: 'image' | 'video' | 'audio'; url: string; as
 
 <script lang="ts">
 // @generated:start imports
-import { useFsdsMessages, formatFsdsMessage } from "../../primitives/messages.js";
+import { formatFsdsMessage } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -31,14 +31,16 @@ interface Props {
   timestamp: string;
   stats: PostcardStats;
   embed?: PostcardEmbed;
+  postLabel: string;
+  likesLabel: string;
+  repliesLabel: string;
+  repostsLabel: string;
   type?: string;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { postId, author, timestamp, stats, embed, type, class: className, children }: Props = $props();
-const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}", replies: "Replies: {count}", reposts: "Reposts: {count}" };
-const fsdsMessages = useFsdsMessages("Postcard", PostcardMessages);
+let { postId, author, timestamp, stats, embed, postLabel, likesLabel, repliesLabel, repostsLabel, type, class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start classes
@@ -56,7 +58,7 @@ const classes = $derived(
 // @custom:end
 </script>
 
-<article class={classes} aria-label={formatFsdsMessage(fsdsMessages.current.postLabel, { name: author.name })} data-fsds-component="postcard" data-fsds-box="">
+<article class={classes} aria-label={formatFsdsMessage(postLabel, { name: author.name })} data-fsds-component="postcard" data-fsds-box="">
   <div class={'postcard__header'}>
     <div class={'postcard__userInfo'}>
       <span class={'postcard__displayName'}>{author.name}</span>
@@ -69,9 +71,9 @@ const classes = $derived(
   </div>
   <div class={'postcard__footer'}>
     <div class={'postcard__stats'}>
-      <span class={'postcard__stat'}>{formatFsdsMessage(fsdsMessages.current.likes, { count: stats.likes })}</span>
-      <span class={'postcard__stat'}>{formatFsdsMessage(fsdsMessages.current.replies, { count: stats.replies })}</span>
-      <span class={'postcard__stat'}>{formatFsdsMessage(fsdsMessages.current.reposts, { count: stats.reposts })}</span>
+      <span class={'postcard__stat'}>{formatFsdsMessage(likesLabel, { count: stats.likes })}</span>
+      <span class={'postcard__stat'}>{formatFsdsMessage(repliesLabel, { count: stats.replies })}</span>
+      <span class={'postcard__stat'}>{formatFsdsMessage(repostsLabel, { count: stats.reposts })}</span>
     </div>
   </div>
 </article>

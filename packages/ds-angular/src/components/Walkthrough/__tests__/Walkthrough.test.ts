@@ -7,47 +7,58 @@ import { WalkthroughComponent } from "../Walkthrough.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(WalkthroughComponent);
+  fixture.componentInstance["label"] = "placeholder" as never;
+  fixture.componentInstance["nextLabel"] = "placeholder" as never;
+  fixture.componentInstance["skipText"] = "placeholder" as never;
+  fixture.componentInstance["skipLabel"] = "placeholder" as never;
+  fixture.componentInstance["previousText"] = "placeholder" as never;
+  fixture.componentInstance["previousStepLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Walkthrough — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [WalkthroughComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(WalkthroughComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(WalkthroughComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(WalkthroughComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("walkthrough");
   });
 
   it("applies placement=top variant class", () => {
-    const fixture = TestBed.createComponent(WalkthroughComponent);
+    const fixture = createFixture();
     fixture.componentInstance.placement = "top";
     expect(classTokens(fixture.componentInstance)).toContain("walkthrough--top");
   });
 
   it("applies placement=bottom variant class", () => {
-    const fixture = TestBed.createComponent(WalkthroughComponent);
+    const fixture = createFixture();
     fixture.componentInstance.placement = "bottom";
     expect(classTokens(fixture.componentInstance)).toContain("walkthrough--bottom");
   });
 
   it("applies placement=left variant class", () => {
-    const fixture = TestBed.createComponent(WalkthroughComponent);
+    const fixture = createFixture();
     fixture.componentInstance.placement = "left";
     expect(classTokens(fixture.componentInstance)).toContain("walkthrough--left");
   });
 
   it("applies placement=right variant class", () => {
-    const fixture = TestBed.createComponent(WalkthroughComponent);
+    const fixture = createFixture();
     fixture.componentInstance.placement = "right";
     expect(classTokens(fixture.componentInstance)).toContain("walkthrough--right");
   });
 
   it("applies placement=auto variant class", () => {
-    const fixture = TestBed.createComponent(WalkthroughComponent);
+    const fixture = createFixture();
     fixture.componentInstance.placement = "auto";
     expect(classTokens(fixture.componentInstance)).toContain("walkthrough--auto");
   });
@@ -60,9 +71,17 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [WalkthroughComponent],
-  template: "<div id=\"step-1\"></div><fsds-walkthrough><span slot=\"title\">Test Walkthrough title</span><span slot=\"description\">Test Walkthrough description</span></fsds-walkthrough>",
+  template: "<div id=\"step-1\"></div><fsds-walkthrough [label]=\"label\" [nextLabel]=\"nextLabel\" [skipText]=\"skipText\" [skipLabel]=\"skipLabel\" [previousText]=\"previousText\" [previousStepLabel]=\"previousStepLabel\" [steps]=\"steps\"><span slot=\"title\">Test Walkthrough title</span><span slot=\"description\">Test Walkthrough description</span></fsds-walkthrough>",
 })
-class WalkthroughAxeHost {}
+class WalkthroughAxeHost {
+  readonly label = "placeholder";
+  readonly nextLabel = "placeholder";
+  readonly skipText = "placeholder";
+  readonly skipLabel = "placeholder";
+  readonly previousText = "placeholder";
+  readonly previousStepLabel = "placeholder";
+  readonly steps = [{"title":"Test anchor","anchor":"#step-1"}];
+}
 
 describe("Walkthrough — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {

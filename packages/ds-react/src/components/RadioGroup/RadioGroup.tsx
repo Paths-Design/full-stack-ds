@@ -44,7 +44,7 @@ export function RadioGroup({
   orientation = "vertical",
   className,
   "data-testid": testId,
-  options = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"}],
+  options = [],
   name,
   ariaLabel,
   ...rest

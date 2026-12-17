@@ -34,7 +34,7 @@ export function ActivityView({ bundle }: { bundle: Bundle }) {
           <h2 className="section-title">Recent days</h2>
           <span className="section-meta">{dayStamps.length} active days</span>
         </Stack>
-        <Calendar
+        <Calendar previousMonthLabel="Previous month" nextMonthLabel="Next month"
           defaultMonth={dayStamps[dayStamps.length - 1]}
           defaultValue={dayStamps[dayStamps.length - 1] ?? null}
           aria-label="Most recent day with recorded activity"
@@ -52,6 +52,10 @@ export function ActivityView({ bundle }: { bundle: Bundle }) {
           )}
           {visibleEvents.map((e) => (
             <Postcard
+              postLabel="Post by {name}"
+              likesLabel="Likes: {count}"
+              repliesLabel="Replies: {count}"
+              repostsLabel="Reposts: {count}"
               key={e.id}
               postId={e.id}
               author={{ name: e.author, handle: e.author, avatar: "" }}
@@ -63,7 +67,12 @@ export function ActivityView({ bundle }: { bundle: Bundle }) {
             </Postcard>
           ))}
         </Stack>
-        {pageCount > 1 && <PageNavigator pageCount={pageCount} label="Activity page navigation" index={page} onIndexChange={setPage} />}
+        {pageCount > 1 && <PageNavigator
+          pageLabel="Current page"
+          previousLabel="Previous page"
+          nextLabel="Next page"
+          commitLabel="Go"
+          pageCountLabel="of {count}" pageCount={pageCount} label="Activity page navigation" index={page} onIndexChange={setPage} />}
         {pageCount > 1 && <Pagination
           pages={Array.from({ length: pageCount }, (_, index) => String(index + 1))}
           presentation="pages" label="Activity pages" index={page} onIndexChange={setPage}

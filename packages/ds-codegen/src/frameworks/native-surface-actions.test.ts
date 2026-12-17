@@ -35,7 +35,9 @@ describe("native referenced close actions", () => {
     expect(swift).toContain('DsSwiftUI.Icon(name: "x", size: .sm).accessibilityHidden(true)');
     expect(swift).toContain('SwiftUI.Button(action: { open.set(false) })');
     expect(swift).toContain('.frame(width: fsdsTheme.tokens["dialog.design.close-button.sizing.width"]?.px ?? pxSlot("dialog.size.closeButton.size") ?? 32, height: fsdsTheme.tokens["dialog.design.close-button.sizing.height"]?.px ?? pxSlot("dialog.size.closeButton.size") ?? 32)');
-    expect(swift).toContain('fsdsMessages.string("Dialog.close"');
+    expect(action.label.message.sourceProp).toBe("closeLabel");
+    expect(swift).toContain(".accessibilityLabel(SwiftUI.Text(`closeLabel`))");
+    expect(compose).toContain("contentDescription = closeLabel");
     expect(swift).toMatch(/accessibilityHidden\(true\)\s+\.frame\([^\n]+\)\s+\.contentShape\(Rectangle\(\)\)\s+}\s+\.buttonStyle/);
   });
 

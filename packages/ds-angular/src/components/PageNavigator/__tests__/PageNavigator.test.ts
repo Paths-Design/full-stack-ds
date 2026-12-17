@@ -7,18 +7,29 @@ import { PageNavigatorComponent } from "../PageNavigator.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(PageNavigatorComponent);
+  fixture.componentInstance["label"] = "placeholder" as never;
+  fixture.componentInstance["pageLabel"] = "placeholder" as never;
+  fixture.componentInstance["previousLabel"] = "placeholder" as never;
+  fixture.componentInstance["nextLabel"] = "placeholder" as never;
+  fixture.componentInstance["commitLabel"] = "placeholder" as never;
+  fixture.componentInstance["pageCountLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("PageNavigator — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [PageNavigatorComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(PageNavigatorComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(PageNavigatorComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(PageNavigatorComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("page-navigator");
   });
 });
@@ -30,10 +41,15 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [PageNavigatorComponent],
-  template: "<fsds-page-navigator [label]=\"label\"></fsds-page-navigator>",
+  template: "<fsds-page-navigator [label]=\"label\" [pageLabel]=\"pageLabel\" [previousLabel]=\"previousLabel\" [nextLabel]=\"nextLabel\" [commitLabel]=\"commitLabel\" [pageCountLabel]=\"pageCountLabel\"></fsds-page-navigator>",
 })
 class PageNavigatorAxeHost {
   readonly label = "Test PageNavigator";
+  readonly pageLabel = "placeholder";
+  readonly previousLabel = "placeholder";
+  readonly nextLabel = "placeholder";
+  readonly commitLabel = "placeholder";
+  readonly pageCountLabel = "placeholder";
 }
 
 describe("PageNavigator — accessibility", () => {

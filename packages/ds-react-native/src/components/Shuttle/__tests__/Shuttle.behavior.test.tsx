@@ -8,7 +8,11 @@ const OPTIONS = ["alpha", "beta", "gamma", "delta"];
 function mountShuttle(props: Record<string, unknown> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Shuttle options={OPTIONS} testID="subject" {...props} />);
+    renderer = TestRenderer.create(<Shuttle
+      availableLabel="Available"
+      selectedLabel="Selected"
+      addLabel="Add"
+      removeLabel="Remove" options={OPTIONS} testID="subject" {...props} />);
   });
   return renderer!;
 }

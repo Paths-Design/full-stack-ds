@@ -25,42 +25,42 @@ const componentAxeOptions = {
 
 describe("Pagination — unit", () => {
   it("renders with default props", () => {
-    render(<Pagination data-testid="pagination" />);
+    render(<Pagination data-testid="pagination" label={"placeholder"} />);
     expect(screen.getByTestId("pagination")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Pagination data-testid="pagination" />);
+    render(<Pagination data-testid="pagination" label={"placeholder"} />);
     expect(screen.getByTestId("pagination")).toHaveClass("pagination");
   });
 
   it("merges custom className", () => {
-    render(<Pagination data-testid="pagination" className="custom" />);
+    render(<Pagination data-testid="pagination" label={"placeholder"} className="custom" />);
     expect(screen.getByTestId("pagination")).toHaveClass("pagination", "custom");
   });
 
   it("has the correct ARIA role", () => {
-    render(<Pagination data-testid="pagination" />);
+    render(<Pagination data-testid="pagination" label={"placeholder"} />);
     expect(screen.getByTestId("pagination")).toHaveAttribute("role", "group");
   });
 
   it("applies presentation=indicators variant class", () => {
-    render(<Pagination data-testid="pagination" presentation="indicators" />);
+    render(<Pagination data-testid="pagination" label={"placeholder"} presentation="indicators" />);
     expect(screen.getByTestId("pagination")).toHaveClass("pagination--indicators");
   });
 
   it("applies presentation=pages variant class", () => {
-    render(<Pagination data-testid="pagination" presentation="pages" />);
+    render(<Pagination data-testid="pagination" label={"placeholder"} presentation="pages" />);
     expect(screen.getByTestId("pagination")).toHaveClass("pagination--pages");
   });
 
   it("applies progress=none variant class", () => {
-    render(<Pagination data-testid="pagination" progress="none" />);
+    render(<Pagination data-testid="pagination" label={"placeholder"} progress="none" />);
     expect(screen.getByTestId("pagination")).toHaveClass("pagination--none");
   });
 
   it("applies progress=elapsed variant class", () => {
-    render(<Pagination data-testid="pagination" progress="elapsed" />);
+    render(<Pagination data-testid="pagination" label={"placeholder"} progress="elapsed" />);
     expect(screen.getByTestId("pagination")).toHaveClass("pagination--elapsed");
   });
 });

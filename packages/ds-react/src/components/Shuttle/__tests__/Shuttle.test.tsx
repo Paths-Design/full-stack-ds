@@ -25,29 +25,29 @@ const componentAxeOptions = {
 
 describe("Shuttle — unit", () => {
   it("renders with default props", () => {
-    render(<Shuttle data-testid="shuttle" />);
+    render(<Shuttle data-testid="shuttle" availableLabel={"placeholder"} selectedLabel={"placeholder"} addLabel={"placeholder"} removeLabel={"placeholder"} />);
     expect(screen.getByTestId("shuttle")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Shuttle data-testid="shuttle" />);
+    render(<Shuttle data-testid="shuttle" availableLabel={"placeholder"} selectedLabel={"placeholder"} addLabel={"placeholder"} removeLabel={"placeholder"} />);
     expect(screen.getByTestId("shuttle")).toHaveClass("shuttle");
   });
 
   it("merges custom className", () => {
-    render(<Shuttle data-testid="shuttle" className="custom" />);
+    render(<Shuttle data-testid="shuttle" availableLabel={"placeholder"} selectedLabel={"placeholder"} addLabel={"placeholder"} removeLabel={"placeholder"} className="custom" />);
     expect(screen.getByTestId("shuttle")).toHaveClass("shuttle", "custom");
   });
 
   it("has the correct ARIA role", () => {
-    render(<Shuttle data-testid="shuttle" />);
+    render(<Shuttle data-testid="shuttle" availableLabel={"placeholder"} selectedLabel={"placeholder"} addLabel={"placeholder"} removeLabel={"placeholder"} />);
     expect(screen.getByTestId("shuttle")).toHaveAttribute("role", "group");
   });
 });
 
 describe("Shuttle — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Shuttle ariaLabel="Test Shuttle" /></>);
+    const { baseElement } = render(<><Shuttle ariaLabel="Test Shuttle" availableLabel={"placeholder"} selectedLabel={"placeholder"} addLabel={"placeholder"} removeLabel={"placeholder"} /></>);
     const component = baseElement.querySelector('[data-fsds-component="shuttle"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };

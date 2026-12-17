@@ -3,7 +3,7 @@ import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gat
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
 /**
  * Angular standalone component emission, IR-driven.
  *
@@ -128,7 +128,7 @@ function angularCoreImportLine(candidates: readonly string[], body: string): str
  * custom regions over.
  */
 export function generateAngularComponentSource(ir: ComponentIR): string {
-  if (ir.messages.length > 0 && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
+  if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: only dom-tree Angular components resolve contract messages`);
   }
   // Compound-state-container (Tabs-shaped): emit a fully wired root component
@@ -1149,6 +1149,7 @@ export function generateAngularCompoundStateParts(
 function generateCompoundPartComponent(
   ir: ComponentIR,
   part: {
+    details?: import("../../ir.js").PartIR["details"];
     name: string;
     semanticElement?: string;
     isExplicitSubcomponent?: true;
@@ -1225,7 +1226,7 @@ function generateCompoundPartComponent(
       : "";
   const variantAttr =
     part.layoutVariant === "horizontal" ? ` variant="horizontal"` : "";
-  const template = `<fsds-stack${asAttr}${variantAttr} [ngClass]="classes()"><ng-content /></fsds-stack>`;
+  const template = `<fsds-stack${asAttr}${variantAttr}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} [ngClass]="classes()"><ng-content /></fsds-stack>`;
 
   return [
     `@Component({`,
@@ -1429,6 +1430,8 @@ function angularType(typeStr: string): string {
  */
 function lowerAngularPropType(pt: PropTypeIR): string {
   switch (pt.kind) {
+    case "node":
+      return "import('@angular/core').TemplateRef<unknown> | string | number";
     case "ref":
       return angularType(pt.to);
     case "fallback":
@@ -1597,6 +1600,7 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   const usesNgFor = ir.dom ? treeUsesNgFor(ir.dom) : false;
   const usesNgSwitch = Boolean(ir.root.polymorphicTagProp);
   const commonNames = ["NgClass"];
+  if (ir.styledProps.some(p => p.propType.kind === "node")) commonNames.push("NgTemplateOutlet");
   if (usesNgIf) commonNames.push("NgIf");
   if (usesNgFor) commonNames.push("NgFor");
   if (usesNgSwitch) commonNames.push("NgSwitch", "NgSwitchCase");
@@ -1615,8 +1619,8 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   if (ir.dateGrid) lines.push(`import { createReactiveDateGrid } from "../../primitives/date-grid-signal.js";`);
   if (ir.transfer) lines.push(`import { createReactiveTransferList } from "../../primitives/transfer-list-signal.js";`);
   if (ir.motion.sequence) lines.push(`import { createSequenceBudget } from "../../primitives/sequence-budget.js";`);
-  if (ir.messages.length > 0) {
-    const names = [...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : []), "injectFsdsMessages"];
+  if (needsCatalog(ir) || usesMessageFormatting(ir)) {
+    const names = [...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : []), ...(needsCatalog(ir) ? ["injectFsdsMessages"] : [])];
     lines.push(`import { ${names.join(", ")} } from "../../primitives/messages.js";`);
   }
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
@@ -1881,6 +1885,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   }
 
   const ctx: AngularRenderContext = {
+    nodeProps: new Set(ir.styledProps.filter(p => p.propType.kind === "node").map(p => p.name)),
     classRecipe: ir.classRecipe.base,
     componentName: ir.name,
     channelByName,
@@ -1923,6 +1928,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     ir.dom !== undefined &&
     collectContentTransforms(ir.dom).some(isMarkdownTransform);
   const decoratorImports = ["NgClass"];
+  if (ir.styledProps.some(p => p.propType.kind === "node")) decoratorImports.push("NgTemplateOutlet");
   if (hasMarkdownTransform) {
     // Content ngFor over markdownBlocks + the companion renderers.
     decoratorImports.push("NgFor", "MarkdownBlockRendererComponent");
@@ -1961,7 +1967,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(``);
   }
   lines.push(...generateAngularMarkdownCompanions(ir));
-  if (ir.messages.length > 0) {
+  if (needsCatalog(ir)) {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`);
     lines.push(``);
   }
@@ -1997,13 +2003,19 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   } else {
     lines.push(`export class ${className} {`);
   }
+  if (ir.styledProps.some(p => p.propType.kind === "node")) {
+    lines.push(
+      `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
+      `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
+    );
+  }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   // Resolved messages: a computed signal over the injected catalog, read by
   // template (`fsdsMessages().key`) and class (`this.fsdsMessages().key`).
-  if (ir.messages.length > 0) {
+  if (needsCatalog(ir)) {
     lines.push(`  protected readonly fsdsMessages = injectFsdsMessages(${JSON.stringify(ir.name)}, ${messageDefaultsName(ir.name)});`);
-    if (usesMessageFormatting(ir)) lines.push(`  protected readonly formatFsdsMessage = formatFsdsMessage;`);
   }
+  if (usesMessageFormatting(ir)) lines.push(`  protected readonly formatFsdsMessage = formatFsdsMessage;`);
 
   // @Input declarations for all styled props (skipping reserved + event handlers)
   const declaredProps = new Set<string>();
@@ -2016,7 +2028,16 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     const dateGridProp = (ir.dateGrid !== undefined && [ir.dateGrid.modeProp, ir.dateGrid.localeProp, ir.dateGrid.minProp,
       ir.dateGrid.maxProp, ir.dateGrid.disabledProp, ir.dateGrid.captionProp].includes(p.name)) ||
       ir.transfer?.optionsProp === p.name;
-    if (dateGridProp) {
+    const sequenceText = ir.motion.sequence && ir.messages.some(message =>
+      message.sourceProp === p.name && Object.values(ir.motion.sequence!.labels).includes(message.key));
+    if (sequenceText) {
+      // The sequence effect must observe live text input changes even when slide state is unchanged.
+      const signalName = `input${capitalizeAngular(p.safeName)}`;
+      lines.push(`  private readonly ${signalName} = signal<string>("");`);
+      lines.push(`  @Input({ required: true }) get ${p.safeName}(): string { return this.${signalName}(); }`);
+      lines.push(`  set ${p.safeName}(value: string) { this.${signalName}.set(value); }`);
+      declaredProps.add(p.name);
+    } else if (dateGridProp) {
       const type = lowerAngularPropType(p.propType);
       const fallback = p.defaultExpr !== undefined ? ` ?? ${p.defaultExpr}` : "";
       lines.push(`  private readonly input${capitalizeAngular(p.safeName)} = signal<${type} | undefined>(undefined);`);
@@ -2214,7 +2235,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `  private sequenceEffect = effect(() => this.sequence.sync({`,
       `    index: this.behavior.${seq.channel}(), labels: this.${seq.itemsProp} ?? [], autoPlay: this.${seq.timing.autoPlayProp} ?? false,`,
       `    presentation: ${sequencePresentation(seq, prop => `this.${prop}`)},`,
-      `    messages: ${sequenceMessages(seq, key => `this.fsdsMessages().${key}`)},`,
+      `    messages: ${sequenceMessages(seq, key => sequenceMessageSource(ir, key, "this.fsdsMessages()", "this."))},`,
       `    durationMs: this.${seq.timing.durationProp} === undefined ? ${seq.timing.defaultMs} : this.${seq.timing.durationProp},`,
       `    onIndexChange: (value) => this.behavior.set${capitalizeAngular(seq.channel)}(value),`, `  }));`,
       `  @ViewChild("sequenceRoot") set sequenceRoot(el: ElementRef<HTMLElement> | undefined) {`,
@@ -2758,6 +2779,7 @@ function generateDomTreeClassesComputed(ir: ComponentIR): string[] {
 }
 
 interface AngularRenderContext {
+  nodeProps?: Set<string>;
   /** Ancestor pre elements preserve template formatting as literal text. */
   preformatted?: boolean;
   classRecipe: string;
@@ -3239,7 +3261,12 @@ function renderAngularDomNode(
         ctx,
       );
       if (contentExpr !== null) {
+        const source = contentBindingOrTransformSource(node.content)!;
+        if (source.kind === "prop" && ctx.nodeProps?.has(source.prop)) {
+          contentLines.push(`${" ".repeat(childIndent)}<ng-container *ngTemplateOutlet="contentTemplate(${contentExpr})"></ng-container>{{ contentText(${contentExpr}) }}`);
+        } else {
         contentLines.push(`${" ".repeat(childIndent)}{{ ${contentExpr} }}`);
+        }
       }
     }
   }

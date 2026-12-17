@@ -19,6 +19,8 @@ const componentAxeOptions = {
   },
 };
 
+const requiredProps = { "regionLabel": "placeholder", "dismissLabel": "placeholder" };
+
 describe("Toast — unit", () => {
   it("renders with default props", async () => {
     const { element } = await renderElement("fsds-toast");
@@ -107,7 +109,7 @@ describe("Toast — unit", () => {
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-toast", { "aria-label": "Test Toast", "open": true }, [{"html":"<span>content</span>"}]);
+    const { element } = await renderElement("fsds-toast", { "regionLabel": "placeholder", "dismissLabel": "placeholder", "aria-label": "Test Toast", "open": true }, [{"html":"<span>content</span>"}]);
     const results = await axe(element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
@@ -133,6 +135,7 @@ function classTokens(element: Element | null | undefined): string[] {
 }
 
 async function renderElement(tagName: string, props: Record<string, unknown> = {}, content: AccessibilityContent[] = []): Promise<RenderedElement> {
+  await customElements.whenDefined(tagName);
   const element = document.createElement(tagName) as LitTestElement;
   for (const fixture of content) {
     const template = document.createElement("template");
@@ -141,12 +144,7 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
     if (child && fixture.slotName) child.slot = fixture.slotName;
     element.append(template.content.cloneNode(true));
   }
-  const container = document.createElement("div");
-  container.append(element);
-  renderedContainers.add(container);
-  document.body.append(container);
-  await customElements.whenDefined(tagName);
-  for (const [key, value] of Object.entries(props)) {
+  for (const [key, value] of Object.entries({ ...requiredProps, ...props })) {
     (element as unknown as Record<string, unknown>)[key] = value;
     if (typeof value === "boolean") {
       if (value) element.setAttribute(key, "");
@@ -154,6 +152,10 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
       element.setAttribute(key, String(value));
     }
   }
+  const container = document.createElement("div");
+  container.append(element);
+  renderedContainers.add(container);
+  document.body.append(container);
   element.requestUpdate?.();
   await element.updateComplete;
   // Named slots can schedule one follow-up render via slotchange.
@@ -167,7 +169,7 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
 
 describe("Toast — action slot presence (SlotPresenceController)", () => {
   it("wraps a light-DOM action child present at mount in exactly one .toast__action, with the slot assigning that child", async () => {
-    const { element } = await renderElement("fsds-toast", { open: true }, [
+    const { element } = await renderElement("fsds-toast", { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true }, [
       { html: '<button slot="action">Undo</button>' },
     ]);
     const actionButton = element.querySelector('[slot="action"]');
@@ -178,12 +180,12 @@ describe("Toast — action slot presence (SlotPresenceController)", () => {
   });
 
   it("renders no .toast__action wrapper when mounted with no action child", async () => {
-    const { element } = await renderElement("fsds-toast", { open: true });
+    const { element } = await renderElement("fsds-toast", { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true });
     expect(element.shadowRoot?.querySelector(".toast__action")).toBeNull();
   });
 
   it("adds .toast__action when an action child is appended post-mount, and removes it when the child is removed", async () => {
-    const { element } = await renderElement("fsds-toast", { open: true });
+    const { element } = await renderElement("fsds-toast", { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true });
     const el = element as LitTestElement;
     expect(element.shadowRoot?.querySelector(".toast__action")).toBeNull();
 
@@ -206,7 +208,7 @@ describe("Toast — action slot presence (SlotPresenceController)", () => {
 
 describe("Toast — live-region roles", () => {
   it("marks the root as a labeled, polite-by-default live region", async () => {
-    const { element } = await renderElement("fsds-toast", { open: true });
+    const { element } = await renderElement("fsds-toast", { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true });
     const region = element.shadowRoot?.querySelector(".toast");
     expect(region?.getAttribute("role")).toBe("region");
     expect(region?.getAttribute("aria-label")).toBe("Notifications");
@@ -214,17 +216,17 @@ describe("Toast — live-region roles", () => {
   });
 
   it("sets aria-live to assertive when politeness=assertive", async () => {
-    const { element } = await renderElement("fsds-toast", { open: true, politeness: "assertive" });
+    const { element } = await renderElement("fsds-toast", { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true, politeness: "assertive" });
     expect(element.shadowRoot?.querySelector(".toast")?.getAttribute("aria-live")).toBe("assertive");
   });
 
   it("marks the toast item with role=status", async () => {
-    const { element } = await renderElement("fsds-toast", { open: true });
+    const { element } = await renderElement("fsds-toast", { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true });
     expect(element.shadowRoot?.querySelector(".toast__item")?.getAttribute("role")).toBe("status");
   });
 
   it("never uses role=alert anywhere in the shadow root", async () => {
-    const { element } = await renderElement("fsds-toast", { open: true });
+    const { element } = await renderElement("fsds-toast", { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true });
     expect(element.shadowRoot?.querySelector('[role="alert"]')).toBeNull();
   });
 });

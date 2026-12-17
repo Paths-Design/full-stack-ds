@@ -17,45 +17,45 @@ const componentAxeOptions = {
 
 describe("Postcard — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {} }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
+    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {} }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
+    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("postcard");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {} }, attrs: { "data-testid": "postcard", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder" }, attrs: { "data-testid": "postcard", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("postcard");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {} }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
+    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="postcard"]').exists()).toBe(true);
   });
 
   it("applies type=image variant class", () => {
-    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "type": "image" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
+    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "type": "image" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("postcard--image");
   });
 
   it("applies type=video variant class", () => {
-    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "type": "video" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
+    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "type": "video" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("postcard--video");
   });
 
   it("applies type=audio variant class", () => {
-    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "type": "audio" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
+    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "type": "audio" }, attrs: { "data-testid": "postcard" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("postcard--audio");
   });
 });
 
 describe("Postcard — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {} }, attrs: { "data-testid": "postcard", "aria-label": "Test Postcard" }, slots: { "default": "<span>content</span>" } });
+    const wrapper = mount(Postcard as Component, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder" }, attrs: { "data-testid": "postcard", "aria-label": "Test Postcard" }, slots: { "default": "<span>content</span>" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

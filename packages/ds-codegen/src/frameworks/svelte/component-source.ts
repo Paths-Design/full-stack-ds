@@ -3,7 +3,7 @@ import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gat
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
 /**
  * Svelte 5 SFC emission, IR-driven.
  *
@@ -112,7 +112,7 @@ export function generateSvelteComponentSource(ir: ComponentIR): string {
 }
 
 function generateSvelteInstanceSource(ir: ComponentIR): string {
-  if (ir.messages.length > 0 && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
+  if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: compound-state Svelte components do not resolve contract messages`);
   }
   if (isDisclosureContainer(ir)) {
@@ -241,7 +241,7 @@ function collectNamedSlots(ir: ComponentIR): string[] {
  * name resolves `explicit ?? catalog` and tracks locale changes.
  */
 function svelteMessagePrologue(ir: ComponentIR): string[] {
-  if (ir.messages.length === 0) return [];
+  if (!needsCatalog(ir)) return [];
   const lines = [
     `const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`,
     `const fsdsMessages = useFsdsMessages(${JSON.stringify(ir.name)}, ${messageDefaultsName(ir.name)});`,
@@ -254,8 +254,8 @@ function svelteMessagePrologue(ir: ComponentIR): string[] {
 
 /** Runtime message helpers a message-bearing component imports. */
 function svelteMessageImports(ir: ComponentIR): string[] {
-  if (ir.messages.length === 0) return [];
-  const names = ["useFsdsMessages", ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
+  if (!needsCatalog(ir) && !usesMessageFormatting(ir)) return [];
+  const names = [...(needsCatalog(ir) ? ["useFsdsMessages"] : []), ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
   return [`import { ${names.join(", ")} } from "../../primitives/messages.js";`];
 }
 
@@ -1227,6 +1227,7 @@ export function generateSvelteCompoundStateParts(
 export function generateSvelteCompoundPartSource(
   cssPrefix: string,
   part: {
+    details?: import("../../ir.js").PartIR["details"];
     name: string;
     semanticElement?: string;
     isExplicitSubcomponent?: true;
@@ -1297,6 +1298,7 @@ export function generateSvelteCompoundPartSource(
     `<script lang="ts">`,
     `// @generated:start imports`,
     `import { Stack } from "../../primitives/index.js";`,
+    ...(part.details?.interactive && part.details.aria?.role ? ['import type { HTMLAttributes } from "svelte/elements";'] : []),
     `// @generated:end`,
     ``,
     `// @custom:start imports`,
@@ -1304,13 +1306,13 @@ export function generateSvelteCompoundPartSource(
     `// @custom:end`,
     ``,
     `// @generated:start props`,
-    `interface Props {`,
+    `interface Props${part.details?.interactive && part.details.aria?.role ? ' extends HTMLAttributes<HTMLElement>' : ''} {`,
     `  class?: string;`,
     `  "data-testid"?: string;`,
     `  children?: import('svelte').Snippet;`,
     `}`,
     ``,
-    `let { class: className, "data-testid": dataTestid, children }: Props = $props();`,
+    `let { class: className, "data-testid": dataTestid, children${part.details?.interactive && part.details.aria?.role ? ", ...rest" : ""} }: Props = $props();`,
     `// @generated:end`,
     ``,
     `// @generated:start classes`,
@@ -1322,7 +1324,7 @@ export function generateSvelteCompoundPartSource(
     `// @custom:end`,
     `</script>`,
     ``,
-    `<Stack${asAttr}${variantAttr} class={classes} data-testid={dataTestid}>`,
+    `<Stack${part.details?.interactive && part.details.aria?.role ? " {...rest}" : ""}${asAttr}${variantAttr}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class={classes} data-testid={dataTestid}>`,
     `  {@render children?.()}`,
     `</Stack>`,
     ``,
@@ -1366,6 +1368,8 @@ function svelteType(typeStr: string): string {
  */
 function lowerSveltePropType(pt: PropTypeIR): string {
   switch (pt.kind) {
+    case "node":
+      return "import('svelte').Snippet | string | number | boolean | null";
     case "ref":
       return svelteType(pt.to);
     case "fallback":
@@ -1578,7 +1582,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
       `$effect(() => { sequence.sync({`,
       `  index: ${hookVar}.${seq.channel}, labels: ${jsAccessorFor(seq.itemsProp)}, autoPlay: ${jsAccessorFor(seq.timing.autoPlayProp)},`,
       `  presentation: ${sequencePresentation(seq, jsAccessorFor)},`,
-      `  messages: ${sequenceMessages(seq, key => `fsdsMessages.current.${key}`)},`,
+      `  messages: ${sequenceMessages(seq, key => sequenceMessageSource(ir, key, "fsdsMessages.current", ""))},`,
       `  durationMs: ${jsAccessorFor(seq.timing.durationProp)} === undefined ? ${seq.timing.defaultMs} : ${jsAccessorFor(seq.timing.durationProp)},`,
       `  onIndexChange: ${hookVar}.set${capitalizeSvelte(seq.channel)},`, `}); });`,
       `$effect(() => () => sequence.destroy());`);
@@ -1701,6 +1705,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   );
   const booleanChannel = channels.find((c) => c.valueType === "boolean");
   const ctx: SvelteRenderContext = {
+    nodeProps: new Set(ir.styledProps.filter(p => p.propType.kind === "node").map(p => p.name)),
     classRecipe: classRecipe.base,
     componentName: ir.name,
     channelByName,
@@ -1796,6 +1801,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
 }
 
 interface SvelteRenderContext {
+  nodeProps?: Set<string>;
   /** Ancestor pre elements preserve template formatting as literal text. */
   preformatted?: boolean;
   classRecipe: string;
@@ -2041,6 +2047,10 @@ function renderSvelteDomNode(
         contentBindingOrTransformSource(node.content)!,
         ctx,
       );
+      const source = contentBindingOrTransformSource(node.content)!;
+      if (source.kind === "prop" && ctx.nodeProps?.has(source.prop)) {
+        textContentExpr = `{#if typeof ${source.prop} === "function"}{@render ${source.prop}()}{:else}{${source.prop}}{/if}`;
+      }
     }
   }
 

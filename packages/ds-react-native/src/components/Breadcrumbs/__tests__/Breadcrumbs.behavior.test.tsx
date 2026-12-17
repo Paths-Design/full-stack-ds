@@ -6,7 +6,7 @@ import { Breadcrumbs } from "../Breadcrumbs";
 function mountBreadcrumbs(props: Record<string, unknown> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Breadcrumbs testID="subject" {...props} />);
+    renderer = TestRenderer.create(<Breadcrumbs ariaLabel="Breadcrumb" testID="subject" {...props} />);
   });
   return renderer!;
 }

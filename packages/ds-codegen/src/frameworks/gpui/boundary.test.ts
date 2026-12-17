@@ -73,7 +73,7 @@ describe("GPUI support boundary", () => {
   it("classifies the viewport content label through the accessibility substrate boundary", () => {
     const contract = loadContractWithSidecars(root, "Table");
     const labels = classifyLeaves(contract, boundary).filter(leaf => leaf.keyed.startsWith("/props/styled/members/plain:contentLabel/"));
-    expect(labels.map(leaf => leaf.keyed.split("/").at(-1)).sort()).toEqual(["defaultMessage", "description", "name", "type"]);
+    expect(labels.map(leaf => leaf.keyed.split("/").at(-1)).sort()).toEqual(["description", "name", "required", "type"]);
     for (const leaf of labels) {
       expect(leaf).toMatchObject(leaf.keyed.endsWith("/description")
         ? { rule: "documentation", disposition: "refused", catchAll: false }

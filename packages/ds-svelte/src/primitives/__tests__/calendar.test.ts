@@ -17,7 +17,7 @@ calendarContract(
     async mount(props, options = {}) {
       const target = document.body.appendChild(document.createElement("div"));
       if (options.dir) target.setAttribute("dir", options.dir);
-      render(Calendar, { props: { ...props }, target });
+      render(Calendar, { props: { previousMonthLabel: "Previous month", nextMonthLabel: "Next month", ...props }, target });
       await tick();
       const root = target.querySelector(".calendar");
       if (!root) throw new Error("missing .calendar");

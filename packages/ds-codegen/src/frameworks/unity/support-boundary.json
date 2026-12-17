@@ -582,14 +582,6 @@
       "reason": "The authored current-position selectors key on a data attribute USS cannot set; the runtime tracks the index but the active styling is withheld rather than faked with an un-authored class."
     },
     {
-      "id": "anatomy-pagestrip-messages-pending",
-      "match": ["contract:/messages/**"],
-      "requiresAny": [{ "match": ["contract:/anatomy/dom/**/children/*/events/click"], "valueIn": ["paged:request(iter:index)"] }],
-      "disposition": "pending",
-      "phase": "P4",
-      "reason": "The accessible navigation label is a message-catalog string with no UI Toolkit assistive consumer; it waits on the P4 message/a11y family and the visible labels remain consumer-authored page strings."
-    },
-    {
       "id": "anatomy-pagestrip-types-lowered",
       "match": ["contract:/types/**"],
       "requiresAny": [{ "match": ["contract:/anatomy/dom/**/children/*/events/click"], "valueIn": ["paged:request(iter:index)"] }],
@@ -1818,6 +1810,43 @@
       "reason": "The size/thickness unions only back the withheld variant carriers; no generated option type is claimed."
     },
     {
+      "id": "prop-metadata-templates-lowered",
+      "match": ["contract:/props/*/members/plain:likesLabel/**", "contract:/props/*/members/plain:repliesLabel/**", "contract:/props/*/members/plain:repostsLabel/**"],
+      "disposition": "lowered",
+      "realizes": "emitted-property",
+      "via": "walker.ts projects each visible stat template and its count as separate UXML string attributes. Changing either updates the rendered label."
+    },
+    {
+      "id": "prop-consumer-text-refused",
+      "match": [
+        "contract:/props/*/members/plain:dismissLabel/**",
+        "contract:/props/*/members/plain:addLabel/**",
+        "contract:/props/*/members/plain:availableLabel/**",
+        "contract:/props/*/members/plain:chooseSlideLabel/**",
+        "contract:/props/*/members/plain:closeLabel/**",
+        "contract:/props/*/members/plain:nextMonthLabel/**",
+        "contract:/props/*/members/plain:nextSlideLabel/**",
+        "contract:/props/*/members/plain:pageCountLabel/**",
+        "contract:/props/*/members/plain:postLabel/**",
+        "contract:/props/*/members/plain:previousMonthLabel/**",
+        "contract:/props/*/members/plain:previousSlideLabel/**",
+        "contract:/props/*/members/plain:previousStepLabel/**",
+        "contract:/props/*/members/plain:previousText/**",
+        "contract:/props/*/members/plain:regionLabel/**",
+        "contract:/props/*/members/plain:removeLabel/**",
+        "contract:/props/*/members/plain:roleDescription/**",
+        "contract:/props/*/members/plain:rotationStartLabel/**",
+        "contract:/props/*/members/plain:rotationStopLabel/**",
+        "contract:/props/*/members/plain:selectedLabel/**",
+        "contract:/props/*/members/plain:skipLabel/**",
+        "contract:/props/*/members/plain:skipText/**",
+        "contract:/props/*/members/plain:slidePositionLabel/**",
+        "contract:/props/*/members/plain:slideRoleDescription/**"
+      ],
+      "disposition": "refused",
+      "reason": "The bounded UI Toolkit controls do not expose these web text inputs. Their accessible names and composite chrome require target-specific support."
+    },
+    {
       "id": "props-unadjudicated",
       "match": ["contract:/props/**"],
       "disposition": "pending",
@@ -2229,14 +2258,6 @@
       "disposition": "pending",
       "phase": "P4",
       "reason": "The list/button accessible message strings need the P4 message/a11y family; visible row labels are the option ids and the buttons stay unlabelled."
-    },
-    {
-      "id": "messages-showmore-pending",
-      "match": ["contract:/messages/**"],
-      "requiresAny": [{"match": ["contract:/channels/expanded/value"], "valueIn": ["expanded"]}],
-      "disposition": "pending",
-      "phase": "P4",
-      "reason": "The show-more/show-less message defaults need the P4 message family; the label attributes stay consumer-authored."
     },
     {
       "id": "messages",
