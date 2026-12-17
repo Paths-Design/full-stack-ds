@@ -45,3 +45,9 @@ evidence:
     recorded_at: "2026-12-17T19:28:10.641Z"
     artifact_path: scripts/public-types-consumer/fixtures.mjs
     commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Chromium rendered the SVG child through Vue VNode, Svelte snippet and Lit Node inputs without object stringification. Companion type and template checks passed. See stable-browser.log and candidate-rail.log. Raw run logs in /private/tmp/fsds-6291. Artifact verification checks the tracked source and commit."
+    recorded_at: "2026-12-17T19:28:12.795Z"
+    artifact_path: e2e/content-node-props.spec.ts
+    commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab
