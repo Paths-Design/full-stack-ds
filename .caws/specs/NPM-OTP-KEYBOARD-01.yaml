@@ -1,0 +1,57 @@
+id: NPM-OTP-KEYBOARD-01
+title: 'Realize segmented text keyboard behavior and direct labels'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T07:04:26.806Z'
+updated_at: '2026-12-17T07:04:26.806Z'
+created_by_session: '01a282ce-cedd-7f40-b5a8-36348f4d0302'
+blast_radius:
+  modules:
+    - 'OTP composite input'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/OTP'
+    - 'packages/ds-codegen/src/ir.ts'
+    - 'packages/ds-codegen/src/composite-control-ir.test.ts'
+    - 'packages/ds-codegen/src/segmented-text.ts'
+    - 'e2e/otp-keyboard.spec.ts'
+    - 'src/runtime/demos.ts'
+    - 'scripts/a11y-realization-audit/known-gaps.json'
+    - 'packages/ds-codegen/src/frameworks/react/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/vue/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/svelte/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/angular/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/lit/component-source.ts'
+    - 'packages/ds-react/src/components/OTP'
+    - 'packages/ds-vue/src/components/OTP'
+    - 'packages/ds-svelte/src/components/OTP'
+    - 'packages/ds-angular/src/components/OTP'
+    - 'packages/ds-lit/src/components/OTP'
+    - 'packages/ds-react-native/src/components/OTP'
+    - 'packages/ds-figma-plugin/src/generated/components/OTP'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/OTP'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/OTP'
+    - 'packages/ds-gpui/src/components/OTP'
+    - 'packages/ds-godot/addons/full_stack_ds/components/OTP'
+    - 'packages/ds-unity/Runtime/Components/OTP'
+    - 'packages/ds-swiftui/Localization/FsdsComponents.xcstrings'
+    - 'packages/ds-godot/verification/capability-inventory.json'
+  out: []
+invariants:
+  - 'Segmented input follows accepted channel state and honors disabled and readonly'
+acceptance:
+  - id: A1
+    given: 'a segmented text input'
+    when: 'typing Backspace or arrow keys'
+    then: 'focus advances and navigates with bounded commits across all five web frameworks'
+  - id: A2
+    given: 'disabled readonly or controlled refusal inputs'
+    when: 'attempted editing'
+    then: 'accepted state is preserved and unrelated fields do not move'
+non_functional: {}
+contracts:
+  - name: 'segmented-text'
+    type: behavior
+    path: 'packages/ds-contracts/components/OTP/OTP.contract.json'
