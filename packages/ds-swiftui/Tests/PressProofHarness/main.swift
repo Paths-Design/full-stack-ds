@@ -1293,9 +1293,9 @@ struct PressProofHarnessApp: App {
                         onDismiss: { model.counters.chipDismisses += 1 }
                     ) { SwiftUI.Text("x") }
                 case .walkthroughCold:
-                    Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 0, onStepChange: { model.counters.steps.append($0) }, onComplete: { model.counters.completes += 1 }, onSkip: { model.counters.skips += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
+                    Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 0, stepCount: 3, onStepChange: { model.counters.steps.append($0) }, onComplete: { model.counters.completes += 1 }, onSkip: { model.counters.skips += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
                 case .walkthroughThreshold:
-                    Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 1, onStepChange: { model.counters.steps.append($0) }, onComplete: { model.counters.completes += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
+                    Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 1, stepCount: 3, onStepChange: { model.counters.steps.append($0) }, onComplete: { model.counters.completes += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
                 case .switchToggle:
                     Switch(
                         checked: $model.switchOn,
@@ -1418,7 +1418,7 @@ struct PressProofHarnessApp: App {
                                 SwiftUI.Text("controlled content")
                             }
                         }
-                        Shuttle(removeLabel: "Remove", addLabel: "Add", selectedLabel: "Selected", availableLabel: "Available", defaultSelection: ["alpha", "beta"], onSelectionChange: { model.counters.shuttleChanges.append(String(describing: $0)) })
+                        Shuttle(removeLabel: "Remove", addLabel: "Add", selectedLabel: "Selected", availableLabel: "Available", options: ["alpha", "beta", "gamma", "delta", "epsilon"], defaultSelection: ["alpha", "beta"], onSelectionChange: { model.counters.shuttleChanges.append(String(describing: $0)) })
                     }
                 case .done:
                     SwiftUI.Text("done")

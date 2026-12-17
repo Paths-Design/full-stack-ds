@@ -151,7 +151,7 @@ final class InteractionTests: XCTestCase {
         var completed = 0
         var skipped = 0
         hostInWindow(
-            Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 0, onStepChange: { steps.append($0) }, onComplete: { completed += 1 }, onSkip: { skipped += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
+            Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 0, stepCount: 3, onStepChange: { steps.append($0) }, onComplete: { completed += 1 }, onSkip: { skipped += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
         )
         RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         let buttons = axButtons(under: appElement())
@@ -170,7 +170,7 @@ final class InteractionTests: XCTestCase {
         var steps2: [Double] = []
         var completed2 = 0
         hostInWindow(
-            Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 1, onStepChange: { steps2.append($0) }, onComplete: { completed2 += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
+            Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 1, stepCount: 3, onStepChange: { steps2.append($0) }, onComplete: { completed2 += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
         )
         RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         let round2 = axButtons(under: appElement())
@@ -199,7 +199,7 @@ final class InteractionTests: XCTestCase {
     func testWalkthroughControlsUseDirectLabels() throws {
         try requireAXButtons()
         hostInWindow(
-            Walkthrough(previousStepLabel: "Étape précédente", previousText: "Précédent", skipLabel: "Passer la visite", skipText: "Passer", step: 0, onSkip: {}, nextLabel: "Terminer", title: { SwiftUI.Text("t") })
+            Walkthrough(previousStepLabel: "Étape précédente", previousText: "Précédent", skipLabel: "Passer la visite", skipText: "Passer", step: 0, stepCount: 3, onSkip: {}, nextLabel: "Terminer", title: { SwiftUI.Text("t") })
             .fsdsMessages(FsdsMessages(overrides: [
                 "Walkthrough.skip": "Catalog skip",
                 "Walkthrough.skipTour": "Catalog skip tour",
