@@ -6,12 +6,13 @@ import { isDeepStrictEqual } from "node:util";
 
 export function intervalOracle(directory) {
   function frozen(name, digest) {
-    const bytes = readFileSync(join(directory, name));
+    const bytes = readFileSync(name==="interval-peers.json"?new URL(name,import.meta.url):join(directory, name));
     if (createHash("sha256").update(bytes).digest("hex") !== digest) throw Error("Unexpected predictions: " + name);
     return JSON.parse(bytes);
   }
   const spec = frozen("interval-programs.json", "ca22e372a3aa724ef20ee780b51a5c6b1ff935636089d1b75aa3bf371d5fbf64");
   const domain = frozen("distribution.json", "df346390aeaf6c22a40c5ed28e02f494c6b97c44f011da2d291b88b18cf4d949");
+  const peers = frozen("interval-peers.json", "1e31682be5c419a86ffdf4ce77611543ef2ccaa29458f65011fa113717f3b9ca");
   const ids = spec.identityOrder.reduce((rows, key) =>
     rows.flatMap(prefix => spec.universe[key].map(value => [...prefix, value])), [[]]).map(row => row.join("|"));
   const id = p => spec.identityOrder.map(k => p[k]).join("|");
@@ -40,8 +41,8 @@ export function intervalOracle(directory) {
   }
   function readback(name, rows) {
     const equal = name === "equalWidths";
-    const members = equal ? spec.cases.equalWidths.members : domain.expected[name].members;
-    const { cuts, closure } = equal ? { ...spec.cases.equalWidths, closure:"left-closed" } : domain.inputs[name];
+    const members = equal ? spec.cases.equalWidths.members : (peers[name] ?? domain.expected[name]).members;
+    const { cuts, closure } = equal ? { ...spec.cases.equalWidths, closure:"left-closed" } : domain.inputs[peers[name]?"original":name];
     if (!Array.isArray(rows) || rows.length !== members.length) return false;
     return members.every((keys,i) => {
       const interval = closure === "left-closed" ? "["+cuts[i]+", "+cuts[i+1]+")" : "("+cuts[i]+", "+cuts[i+1]+"]";
@@ -76,5 +77,5 @@ export function intervalOracle(directory) {
       obs.tree.includes('table "Interval observations"') &&
       headers.every(label=>obs.tree.includes('columnheader "'+label+'"'));
   }
-  return {spec,domain,membership,geometry,readback,association,paint,table};
+  return {spec,domain,peers,membership,geometry,readback,association,paint,table};
 }

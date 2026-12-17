@@ -42,6 +42,7 @@ for(const [name,items] of Object.entries(report.scenarios)){
 }
 for(const name of ["metric","readback","noExtent"])payloads.set(name,report.cases[name].outputs.map(o=>o.output));
 payloads.set("missingLowerer",[report.controls.missingLowerer]);
+for(const name of ["earlier","exchanged"])payloads.set(name,Object.values(report.collisions[name].outputs));
 const clamped=structuredClone(payloads.get("original"));
 clamped[0].bars[0].width=100_000_000;
 payloads.set("clamped",clamped);
@@ -102,6 +103,7 @@ try {
     const bounds=plot?.getBoundingClientRect();
     return {
       tables:document.querySelectorAll("table").length,
+      rowHeights:[...document.querySelectorAll("tbody tr")].map(row=>row.getBoundingClientRect().height),
       caption:document.querySelector("caption")?.innerText,
       headers:[...document.querySelectorAll("th")].map(el=>el.innerText),
       tableVisible:[...document.querySelectorAll("table,caption,tr,th,td")].every(el=>{
@@ -147,10 +149,34 @@ try {
       demand(obs.navigation.length===3 && obs.rows.every((row,i)=>row[0]===obs.navigation[i]),name+" navigation");
     }
   }
+  for(const name of ["earlier","exchanged","residue"]){
+    await show(name==="residue"?"original":name);
+    if(name==="residue")await page.locator("td").evaluateAll((cells,px)=>{
+      for(const cell of cells)cell.style.padding=px+"px";
+    },oracle.peers.residue.cellPaddingPx);
+    const obs=raw.captures[name]=await capture();
+    obs.paint=await paint(name);
+    obs.area=obs.geometry.reduce((n,b)=>n+b.width*b.height,0);
+    demand(oracle.geometry("original",obs.geometry)&&oracle.association("original",false,obs)&&
+      oracle.paint("original",obs.paint),name+" lost metric");
+    demand(oracle.table(name==="residue"?"original":name,obs),name+" wrong table");
+    obs.navigation=[];
+    for(let i=0;i<obs.rows.length;i++){
+      await page.keyboard.press("Tab");
+      obs.navigation.push(await page.evaluate(()=>document.activeElement.querySelector("td")?.innerText));
+    }
+    demand(JSON.stringify(obs.navigation)===JSON.stringify(raw.captures.original.navigation),name+" navigation");
+    if(name==="residue")demand(obs.rowHeights.length===3&&obs.rowHeights.every((h,i)=>h>raw.captures.original.rowHeights[i]),"padding not realized");
+    await page.screenshot({path:join(dir,name+".png"),fullPage:true});
+  }
   for(const [field,value] of [["width","44px"],["bottom","8px"],["height","120px"]]){
     await show("original");
     await page.locator(".plot div").first().evaluate((el,[k,v])=>{el.style[k]=v;},[field,value]);
     const damaged=raw.controls[field]=await capture();
+    if(field==="bottom"){
+      damaged.paint=await paint("bottom");
+      demand(oracle.paint("original",damaged.paint),"offset changed painted totals");
+    }
     demand(!oracle.geometry("original",damaged.geometry)&&oracle.readback("original",damaged.rows),"undetected "+field);
   }
   await show("original");

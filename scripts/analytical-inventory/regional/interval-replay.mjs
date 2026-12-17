@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { intervalOracle } from "./interval-oracle.mjs";
 import { enumerateIntervals, intervalIdentity, realizeInterval } from "../../../packages/ds-codegen/src/analytical/interval-projection.ts";
 
@@ -19,7 +20,7 @@ export async function runIntervals(sourceRoot = root) {
   const engine = resolve(sourceRoot);
   const origin = {
     authority:source(engine,[project+"interval-view.ts",project+"projection.ts","packages/ds-contracts/analytical-fixtures/interval-view.json",dir+"interval-programs.json",dir+"distribution.json"]),
-    observer:source(root,[project+"interval-projection.ts",project+"projection.ts",dir+"interval-oracle.mjs",dir+"interval-replay.mjs"])
+    observer:source(root,[project+"interval-projection.ts",project+"projection.ts",dir+"interval-oracle.mjs",dir+"interval-replay.mjs",dir+"interval-peers.json"])
   };
   const {loadIntervalView,deriveIntervals} = await import(pathToFileURL(join(engine,project+"interval-view.ts")).href);
   const oracle = intervalOracle(join(engine,dir));
@@ -103,7 +104,28 @@ export async function runIntervals(sourceRoot = root) {
       quantity:d.quantity,output:realizeInterval(res,target,intervalIdentity(d),scales,available)
     }));
   }
-  return {oracle,report:{origin,cases,controls,absent,unsupported,scenarios,checks,failures:checks.filter(c=>!c.pass)}};
+  const collisions={};
+  for (const name of ["original","earlier","exchanged"]) {
+    const prediction=oracle.peers[name];
+    const input=structuredClone(view);
+    if (prediction.at) input.binds.source.at=prediction.at;
+    for (const [key,value] of prediction.replace??[]) {
+      const matches=input.rows.stock.filter(row=>row.day===prediction.at&&row.warehouse===key);
+      if (matches.length!==1) throw Error("Expected one contribution per exchanged warehouse");
+      matches[0].quantity=value;
+    }
+    const result=deriveIntervals(input);
+    if(result.kind!=="qualified")throw Error(result.reason);
+    const members=result.bins.map(bin=>bin.members);
+    const outputs={metric:realizeInterval(result,target,metric,scales,available),
+      readback:realizeInterval(result,target,readback,scales,available)};
+    check(name+" source population",result.total===prediction.total&&isDeepStrictEqual(members,prediction.members));
+    check(name+" peer outputs",outputs.metric.kind==="metric"&&outputs.readback.kind==="readback"&&oracle.readback(name,outputs.readback.rows));
+    collisions[name]={at:input.binds.source.at,total:result.total,members,outputs};
+    for (const peer of prediction.unchanged??[]) check(name+" collision "+peer,isDeepStrictEqual(outputs[peer],collisions.original.outputs[peer]));
+    for (const peer of prediction.changed??[]) check(name+" separation "+peer,!isDeepStrictEqual(outputs[peer],collisions.original.outputs[peer]));
+  }
+  return {oracle,report:{origin,cases,controls,absent,unsupported,scenarios,collisions,checks,failures:checks.filter(c=>!c.pass)}};
 }
 
 if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
