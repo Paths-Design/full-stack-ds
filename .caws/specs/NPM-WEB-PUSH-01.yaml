@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-web-push
 created_at: '2026-12-17T23:49:29.175Z'
-updated_at: '2026-12-17T23:52:25.842Z'
+updated_at: '2026-12-17T23:54:33.232Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -15,8 +15,12 @@ scope:
   in:
     - 'scripts/prepush-scope.mjs'
     - scripts/committed-tree-check.test.mjs
-    - scripts/worktree-install.test.mjs
     - scripts/attribution-guard.test.mjs
+    - scripts/isolate-git-fixture.mjs
+    - scripts/docs-claims-freshness.selftest.mjs
+    - scripts/docs-claims-remainder.selftest.mjs
+    - scripts/docs-metadata-check.test.mjs
+    - scripts/web-release/candidate.test.mjs
   out: []
 invariants:
   - 'Preserve all uncommitted example edits and all push checks'
