@@ -1,0 +1,40 @@
+id: NPM-COMMAND-NAV-01
+title: 'Realize Command keyboard navigation'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T16:09:54.135Z'
+updated_at: '2026-12-17T16:09:54.135Z'
+created_by_session: '01a284c2-fc9d-7e90-867c-e8834c95d003'
+blast_radius:
+  modules:
+    - 'Command'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/Command'
+    - 'packages/ds-codegen/src'
+    - 'packages/ds-react/src'
+    - 'packages/ds-vue/src'
+    - 'packages/ds-svelte/src'
+    - 'packages/ds-angular/src'
+    - 'packages/ds-lit/src'
+    - 'scripts/a11y-realization-audit/known-gaps.json'
+    - 'e2e/command-keyboard.spec.ts'
+  out: []
+invariants:
+  - 'Keyboard cursor is isolated per Command instance'
+acceptance:
+  - id: A1
+    given: 'an open Command'
+    when: 'Arrow keys and Enter are used'
+    then: 'a valid active option is navigated and activated'
+  - id: A2
+    given: 'empty disabled changing or multiple commands'
+    when: 'navigation is attempted'
+    then: 'cursor remains valid and independent'
+non_functional: {}
+contracts:
+  - name: 'command'
+    type: behavior
+    path: 'packages/ds-contracts/components/Command/Command.contract.json'
