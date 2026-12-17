@@ -1,4 +1,5 @@
 // Exercise both a pre-contract inspector payload and today's component host.
+import { inspectChrome, inspectLibrary } from './library-browser.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -56,6 +57,13 @@ try {
       });
       await open();
       await page.locator('[data-layer="' + id + '"] .layer').click();
+      if (!legacy) {
+        const count = events.length;
+        await page.getByRole('button', { name: 'Library', exact: true }).click();
+        await inspectLibrary(page, page, out, 'screen');
+        await page.getByRole('button', { name: 'Layers', exact: true }).click();
+        assert.equal(events.length, count, 'Browsing the library issued an editor command');
+      }
       const combo = (name) => page.getByRole('combobox', { name: 'Button ' + name });
       const content = page.getByLabel('Content', { exact: true });
       const reset = page.getByRole('button', { name: 'Reset content' });
@@ -107,7 +115,18 @@ try {
       await expect(canvas.locator('h1')).toHaveCount(1);
       await expect(page.locator('.canvas-title')).toContainText(await canvas.locator('h1').innerText());
       if (file === 'route.json') {
+        await inspectChrome(page, out, 'page', 'layers');
         await page.screenshot({ path: join(out, 'route-day.png'), animations: 'disabled' });
+        const browsing = [];
+        const record = (r) => {
+          if (r.method() === 'POST') browsing.push(r.postDataJSON());
+        };
+        page.on('request', record);
+        await page.getByRole('button', { name: 'Add component', exact: true }).click();
+        await inspectLibrary(page, page, out, 'page');
+        await page.getByRole('button', { name: 'Layers', exact: true }).click();
+        page.off('request', record);
+        assert.deepEqual(browsing, []);
         const row = (name) => page.locator('.page-layer').filter({ hasText: name });
         const route = canvas.locator('.trail-group input[name="route"]');
         await expect(route).toHaveCount(0);
@@ -119,7 +138,9 @@ try {
         await expect(inspector).toContainText('2 of 3');
         await expect(canvas.locator('.trail-group input')).toHaveCount(2);
         await page.screenshot({ path: join(out, 'field-moved.png'), animations: 'disabled' });
-        await page.getByLabel('Parent Stack').selectOption({ label: '1 · sheet' });
+        await inspectChrome(page, out, 'page', 'order');
+        await page.getByRole('combobox', { name: 'Parent Stack' }).click();
+        await page.getByRole('option', { name: '1 · sheet', exact: true }).click();
         await expect(route).toHaveCount(0);
         await expect(canvas.locator('.trail-sheet input[name="route"]')).toHaveCount(1);
         await page.getByRole('button', { name: 'Library', exact: true }).click();
@@ -134,7 +155,11 @@ try {
         await expect(group.getByRole('switch', { name: 'New switch' })).toHaveCount(1);
         await page.screenshot({ path: join(out, 'field-inserts.png'), animations: 'disabled' });
         await page.getByRole('button', { name: 'Discard changes' }).click();
-        await page.getByRole('button', { name: 'Discard', exact: true }).click();
+        await inspectChrome(page, out, 'page', 'discard');
+        await page
+          .getByRole('dialog', { name: 'Discard changes' })
+          .getByRole('button', { name: 'Discard', exact: true })
+          .click();
         await expect(page.locator('.save-status')).toHaveText('Saved');
         await expect(canvas.getByRole('textbox', { name: 'New field' })).toHaveCount(0);
         await expect(canvas.getByRole('switch', { name: 'New switch' })).toHaveCount(0);

@@ -1,0 +1,146 @@
+/* Dialog teleports to body, outside the editor's theme boundary. */
+.designer-dialog {
+  --panel: #131416;
+  --line: #303236;
+  --text: #efeff1;
+  --muted: #a6a9af;
+  --fill: #232529;
+  --fsds-semantic-color-foreground-primary: var(--text);
+  --fsds-semantic-color-foreground-inverse: white;
+  --fsds-semantic-color-action-background-primary-default: #286add;
+  --fsds-dialog-design-modal-background-fill: var(--panel);
+  --fsds-dialog-design-modal-foreground-color: var(--text);
+  --fsds-dialog-design-modal-border-color: var(--line);
+  color-scheme: dark;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+}
+body:has(.studio.light) .designer-dialog {
+  --panel: white;
+  --line: #dededf;
+  --text: #1b1b20;
+  --muted: #606069;
+  --fill: #f4f4f5;
+  color-scheme: light;
+}
+.designer-dialog .dialog__backdrop {
+  background: #0009;
+}
+.designer-dialog .dialog__modal {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--line);
+}
+.designer-dialog :is(.dialog__body, .dialog__header, .dialog__footer, .dialog__title, .dialog__closeButton) {
+  color: inherit;
+  border-color: var(--line);
+}
+.designer-dialog .dialog__title {
+  margin: 0;
+  font:
+    600 18px/1.3 system-ui,
+    sans-serif;
+}
+.designer-dialog .dialog__body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.designer-dialog .dialog__closeButton {
+  background: transparent;
+}
+.designer-dialog .dialog__footer:empty {
+  display: none;
+}
+.designer-dialog .button--secondary {
+  color: inherit;
+  background: var(--fill);
+  border-color: var(--line);
+}
+.designer-dialog .button--secondary:hover,
+.designer-dialog .dialog__closeButton:hover {
+  background: var(--line);
+}
+.catalog,
+.designer-dialog,
+.page-sidebar {
+  --surface-control: var(--fill, var(--field));
+  --foreground: var(--text, var(--ink));
+}
+:is(.catalog, .page-sidebar, .designer-dialog) .select {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  --fsds-select-design-trigger-background-fill: var(--surface-control);
+  --fsds-select-design-trigger-foreground-color: var(--foreground);
+  --fsds-select-design-trigger-border-color: var(--line);
+}
+:is(.catalog, .page-sidebar, .designer-dialog) .select__trigger {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  color: var(--foreground);
+  padding: 6px;
+  min-height: 28px;
+}
+:is(.catalog, .designer-dialog, .page-order) .select__trigger::after {
+  content: '⌄';
+  margin-left: auto;
+}
+:is(.catalog, .page-sidebar, .designer-dialog) .select .select__content {
+  position: absolute;
+  inset: 100% 0 auto auto;
+  z-index: 5;
+  display: block;
+  padding: 3px;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(230px, 100%);
+  max-height: min(35vh, 216px);
+  overflow: auto;
+  background: var(--surface-control);
+  color: var(--foreground);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 14px #0003;
+}
+.catalog .catalog-tools .select .select__content {
+  left: 0;
+  right: auto;
+  min-width: 118px;
+}
+:is(.page-inspector, .designer-dialog) .select .select__content {
+  position: static;
+  width: 100%;
+  box-sizing: border-box;
+}
+:is(.catalog, .page-sidebar, .designer-dialog) .select__options {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+:is(.catalog, .page-sidebar, .designer-dialog) .select .select__option {
+  display: flex;
+  justify-content: flex-start;
+  padding: 6px;
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  color: var(--foreground);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+:is(.catalog, .page-sidebar, .designer-dialog)
+  .select
+  .select__option:is(:hover, :focus, [aria-selected='true']) {
+  background: var(--line);
+}
+:is(.catalog, .page-sidebar, .designer-dialog) .select :focus-visible {
+  outline: 2px solid #579bff;
+  outline-offset: -2px;
+}

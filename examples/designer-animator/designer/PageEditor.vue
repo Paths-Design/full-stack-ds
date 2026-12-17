@@ -1,11 +1,12 @@
 <script setup>
 import { computed, h, nextTick, onMounted, ref, shallowRef, watch, onUnmounted } from 'vue';
-import { Button, Select } from '@fsds/vue';
+import { Button, Details, Dialog, Input, Label, Select, Stack, Text } from '@fsds/vue';
 import { renderer } from '../../declarative-app/vue/render.js';
 import { invoke } from './transport.mjs';
 import { search } from './search.mjs';
 import { library, dropProblem } from './structure.mjs';
 import { usePageDrag } from './page-drag.mjs';
+import LibraryList from './LibraryList.vue';
 import Icon from './Icon.vue';
 
 const doc = shallowRef(),
@@ -16,7 +17,7 @@ const message = ref(''),
   failure = ref(''),
   pending = ref(false),
   review = ref(),
-  modal = ref(),
+  modal = ref(false),
   canvas = ref();
 const active = computed(() => doc.value.layers.find((l) => l.id === selection.value));
 const layers = computed(() =>
@@ -30,13 +31,6 @@ const layers = computed(() =>
 const tab = ref('Layers'),
   librarySearch = ref(''),
   dimensions = ref('');
-const components = computed(() =>
-  search(library, librarySearch.value, (item) => ({
-    name: item.name,
-    tags: [item.detail],
-    category: 'Component',
-  })),
-);
 const find = (id) => doc.value?.layers.find((layer) => layer.id === id);
 const container = computed(() => {
   const layer = find(active.value?.field) ?? active.value;
@@ -158,8 +152,7 @@ function send(op) {
       const result = await invoke({ ...op, serial: doc.value?.serial });
       if (result.review) {
         review.value = result.review;
-        await nextTick();
-        modal.value.showModal();
+        modal.value = true;
       } else {
         doc.value = result;
         if (['insert', 'move', 'undo', 'redo', 'discard'].includes(op.kind)) {
@@ -169,13 +162,13 @@ function send(op) {
           if (op.kind === 'move') tab.value = 'Layers';
         } else if (op.kind === 'read') pick(result.layers[0].id);
         if (op.kind === 'apply') {
-          modal.value.close();
+          modal.value = false;
           message.value = 'Saved to pages/' + result.file;
         }
         if (op.kind === 'discard') message.value = 'Changes discarded';
       }
     } catch (error) {
-      modal.value?.close();
+      modal.value = false;
       lastFailure++;
       failure.value = error.message;
     } finally {
@@ -193,7 +186,7 @@ function changed(event) {
   patch(layer, key, event.target.value);
   event.target.value = doc.value.layers.find((l) => l.id === layer).fields.find((f) => f.key === key).value;
 }
-const discardDialog = ref();
+const discardDialog = ref(false);
 onMounted(() => send({ kind: 'read' }));
 </script>
 
@@ -204,7 +197,7 @@ onMounted(() => send({ kind: 'read' }));
     @click.capture="click"
     :class="{ dragging: cue }"
   >
-    <header class="page-toolbar">
+    <Stack as="header" variant="horizontal" class="page-toolbar">
       <b class="page-mark">DS</b><strong>Designer</strong>
       <span v-if="doc" class="page-file">{{ doc.title }} / pages/{{ doc.file }}</span>
       <span class="spacer" />
@@ -235,26 +228,36 @@ onMounted(() => send({ kind: 'read' }));
         >
         <Button variant="secondary" size="small" @click="send({ kind: 'review' })">Review &amp; save</Button>
       </template>
-    </header>
+    </Stack>
     <div v-if="failure || message" class="page-message" :role="failure ? 'alert' : 'status'">
       {{ failure || message }}
     </div>
     <template v-if="doc">
-      <aside class="page-sidebar page-layers">
-        <div class="page-tabs" aria-label="Assets">
-          <button
+      <Stack as="aside" layout="block" class="page-sidebar page-layers">
+        <Stack class="page-tabs" variant="horizontal" role="group" aria-label="Assets">
+          <Button
+            variant="ghost"
+            size="small"
             v-for="name in ['Layers', 'Library']"
             :key="name"
             :aria-pressed="tab === name"
             @click="tab = name"
           >
             <Icon :name="name.toLowerCase()" />{{ name }}
-          </button>
-        </div>
+          </Button>
+        </Stack>
         <template v-if="tab === 'Layers'">
-          <input type="search" v-model="query" placeholder="Search layers" aria-label="Search layers" />
-          <nav aria-label="Page layers">
-            <button
+          <Input
+            type="search"
+            :value="query"
+            @change="query = $event"
+            placeholder="Search layers"
+            aria-label="Search layers"
+          />
+          <Stack as="nav" aria-label="Page layers">
+            <Button
+              variant="ghost"
+              size="small"
               v-for="layer in layers"
               :key="layer.id"
               class="page-layer"
@@ -272,43 +275,46 @@ onMounted(() => send({ kind: 'read' }));
                 :title="layer.action || layer.goto || 'Data binding'"
                 ><Icon name="code"
               /></small>
-            </button>
+            </Button>
             <p v-if="!layers.length">No matching layers</p>
-          </nav>
+          </Stack>
           <footer>{{ doc.layers.length }} layers · Vue</footer>
         </template>
         <template v-else>
-          <input
+          <Input
             type="search"
-            v-model="librarySearch"
+            :value="librarySearch"
+            @change="librarySearch = $event"
             aria-label="Search library"
             placeholder="Search library"
           />
-          <h2>Components</h2>
-          <div class="palette-list">
-            <button
-              v-for="item in components"
-              :key="item.name"
-              :aria-label="'Insert ' + item.name"
-              :data-component="item.name"
-              :title="'Drag to a Stack or insert in ' + (container?.label ?? 'the selected Stack')"
-              @pointerdown="begin($event, { kind: 'insert', component: item.name })"
-              @click="insert(item.name)"
-            >
-              <span class="asset-icon"><Icon :name="item.icon" /></span
-              ><span
-                ><b>{{ item.name }}</b
-                ><small>{{ item.detail }}</small></span
+          <LibraryList :query="librarySearch" :recipes="library" target="Vue page" v-slot="{ item }">
+            <div class="palette-list">
+              <Button
+                variant="ghost"
+                size="small"
+                :aria-label="'Insert ' + item.name"
+                :data-component="item.name"
+                :title="
+                  item.detail +
+                  ' · Drag to a Stack or insert in ' +
+                  (container?.label ?? 'the selected Stack')
+                "
+                @pointerdown="begin($event, { kind: 'insert', component: item.name })"
+                @click="insert(item.name)"
               >
-              <Icon name="plus" />
-            </button>
-            <p v-if="!components.length">No matching components</p>
-          </div>
-          <footer>
-            Drag onto a Stack or click to add to {{ container?.label ?? 'the selected Stack' }}.
-          </footer>
+                <span class="asset-icon"><Icon :name="item.icon" /></span
+                ><span
+                  ><b>{{ item.name }}</b
+                  ><small>{{ item.detail }}</small></span
+                >
+                <Icon name="plus" />
+              </Button>
+            </div>
+          </LibraryList>
+          <footer>Drag an insertable item onto a Stack. Select a reference to inspect it.</footer>
         </template>
-      </aside>
+      </Stack>
       <main class="page-workspace">
         <div class="canvas-frame" :style="{ maxWidth: doc.layout.width + 'px' }">
           <div class="canvas-title">
@@ -336,8 +342,8 @@ onMounted(() => send({ kind: 'read' }));
           cue.problem || cue.description || cue.label
         }}</span>
       </div>
-      <aside v-if="active" class="page-sidebar page-inspector">
-        <h2>Properties</h2>
+      <Stack v-if="active" as="aside" layout="block" class="page-sidebar page-inspector">
+        <Text as="h2" weight="semibold">Properties</Text>
         <div class="page-details">
           <strong>{{ active.ref }}</strong>
           <p v-if="active.frame">Layout · {{ active.frame }}</p>
@@ -346,7 +352,7 @@ onMounted(() => send({ kind: 'read' }));
         </div>
         <div v-if="active.fields.length" :key="active.id" class="page-details">
           <template v-for="f in active.fields" :key="f.key">
-            <label v-if="!f.options"
+            <Label v-if="!f.options"
               >{{ f.label }}
               <textarea
                 rows="3"
@@ -357,7 +363,7 @@ onMounted(() => send({ kind: 'read' }));
                 @change="changed"
                 @keydown.enter.exact.prevent="$event.target.blur()"
               ></textarea>
-            </label>
+            </Label>
             <div v-else class="page-row">
               <span>{{ f.label }}</span>
               <Select
@@ -372,7 +378,7 @@ onMounted(() => send({ kind: 'read' }));
           </template>
         </div>
         <div class="page-details" v-if="active.goto || active.action || active.name">
-          <h2>Behavior</h2>
+          <Text as="h2" weight="semibold">Behavior</Text>
           <p v-if="active.goto">
             Navigate to <b>{{ active.goto }}</b>
           </p>
@@ -382,87 +388,103 @@ onMounted(() => send({ kind: 'read' }));
           <p>Managed in JSON</p>
         </div>
         <div v-if="active.parent" class="page-details page-order">
-          <div class="page-row">
-            <h2>Reading order</h2>
+          <Stack variant="horizontal" class="page-row">
+            <Text as="h2" weight="semibold">Reading order</Text>
             <small>{{ indexLabel }}</small>
-          </div>
-          <label
-            >Parent Stack
-            <select
-              aria-label="Parent Stack"
+          </Stack>
+          <Stack
+            ><Text as="span">Parent Stack</Text>
+            <Select
+              trigger-label="Parent Stack"
+              size="sm"
+              :default-open="false"
               :value="active.parent"
-              @change="reposition($event.target.value, find($event.target.value).count)"
+              :options="destinations.map((s) => ({ value: s.id, label: s.title }))"
+              @change="reposition($event, find($event).count)"
+          /></Stack>
+          <Stack class="page-step" variant="horizontal">
+            <Button
+              variant="ghost"
+              size="small"
+              :disabled="active.index === 0"
+              @click="reposition(active.parent, active.index - 1)"
             >
-              <option v-for="s in destinations" :key="s.id" :value="s.id">{{ s.title }}</option>
-            </select>
-          </label>
-          <div class="page-step">
-            <button :disabled="active.index === 0" @click="reposition(active.parent, active.index - 1)">
               ↑ Earlier
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="small"
               :disabled="active.index === find(active.parent).count - 1"
               @click="reposition(active.parent, active.index + 2)"
             >
               ↓ Later
-            </button>
-          </div>
+            </Button>
+          </Stack>
           <p v-if="active.onlyChild">Keep at least one child in this Stack.</p>
         </div>
         <div v-if="active.field" class="page-details">
-          <button class="parent-link" @click="pick(active.field, true)">Select whole Field</button>
+          <Button variant="secondary" size="small" class="parent-link" @click="pick(active.field, true)"
+            >Select whole Field</Button
+          >
         </div>
         <div v-if="active.direction" class="page-details">
-          <div class="page-row">
-            <h2>Auto layout</h2>
+          <Stack variant="horizontal" class="page-row">
+            <Text as="h2" weight="semibold">Auto layout</Text>
             <small>{{ active.count }} items</small>
-          </div>
+          </Stack>
           <p>
             {{ active.direction === 'horizontal' ? 'Row →' : 'Column ↓' }} · {{ active.frame || 'Stack' }}
           </p>
-          <button class="parent-link" @click="tab = 'Library'"><Icon name="plus" /> Add component</button>
+          <Button variant="secondary" size="small" class="parent-link" @click="tab = 'Library'"
+            ><Icon name="plus" /> Add component</Button
+          >
         </div>
         <footer>Source · pages/{{ doc.file }}</footer>
-        <Button v-if="doc.dirty" size="small" variant="secondary" @click="discardDialog.showModal()"
+        <Button v-if="doc.dirty" size="small" variant="secondary" @click="discardDialog = true"
           >Discard changes</Button
         >
-      </aside>
+      </Stack>
     </template>
-    <dialog ref="discardDialog" class="page-review" aria-label="Discard changes">
-      <h2>Discard edits to {{ doc?.file }}?</h2>
-      <div class="page-row">
-        <Button variant="secondary" @click="discardDialog.close()">Cancel</Button>
+    <Dialog
+      :open="discardDialog"
+      @open-change="discardDialog = $event"
+      class="designer-dialog page-review"
+      aria-label="Discard changes"
+    >
+      <template #title>Discard edits to {{ doc?.file }}?</template>
+      <p>This discards the changes since your last save.</p>
+      <template #footer>
+        <Button variant="secondary" @click="discardDialog = false">Cancel</Button>
         <Button
           variant="destructive"
           @click="
-            discardDialog.close();
+            discardDialog = false;
             send({ kind: 'discard' });
           "
           >Discard</Button
         >
-      </div>
-    </dialog>
-    <dialog ref="modal" class="page-review" aria-label="Review page changes">
-      <h2>Review page changes</h2>
+      </template>
+    </Dialog>
+    <Dialog :open="modal" @open-change="modal = $event" class="designer-dialog page-review" size="lg">
+      <template #title>Review page changes</template>
       <p>pages/{{ doc?.file }}</p>
       <div class="change" v-for="(change, index) in review?.edits" :key="index">
         <code>{{ change.path }}</code>
         <del>{{ change.before }}</del
         ><ins>{{ change.after }}</ins>
       </div>
-      <details v-if="review?.source">
-        <summary>Compare page JSON</summary>
+      <Details v-if="review?.source" summary="Compare page JSON" variant="compact">
         <h3>On disk</h3>
         <pre>{{ review.original }}</pre>
         <h3>On save</h3>
         <pre>{{ review.source }}</pre>
-      </details>
-      <div class="page-row">
-        <Button variant="secondary" @click="modal.close()">Cancel</Button>
+      </Details>
+      <template #footer>
+        <Button variant="secondary" @click="modal = false">Cancel</Button>
         <Button :disabled="pending" @click="send({ kind: 'apply', review: review.id })"
           >Apply &amp; save</Button
         >
-      </div>
-    </dialog>
+      </template>
+    </Dialog>
   </div>
 </template>

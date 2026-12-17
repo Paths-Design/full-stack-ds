@@ -16,8 +16,7 @@
     sans-serif;
 }
 .page-toolbar,
-.page-sidebar,
-.page-review {
+.page-sidebar {
   --fsds-semantic-color-foreground-primary: var(--text);
   --fsds-semantic-color-action-background-secondary-default: var(--fill);
   --fsds-semantic-color-action-background-secondary-hover: #35373a;
@@ -70,6 +69,7 @@
   color: #ffbf75;
 }
 .page-sidebar {
+  --fsds-semantic-spacing-gap-stack: 0px;
   padding: 15px 10px;
   overflow: auto;
   border-right: 1px solid var(--line);
@@ -99,6 +99,10 @@
   margin-top: 6px;
   display: block;
 }
+.page-sidebar .input {
+  min-height: 34px;
+  flex-shrink: 0;
+}
 .page-sidebar nav {
   margin: 12px 0;
 }
@@ -118,7 +122,8 @@
   font-size: 11px;
   flex-shrink: 0;
 }
-.page-layer span {
+.page-layer .button__loadingText > span {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -126,7 +131,7 @@
 .page-layer:hover {
   background: var(--fill);
 }
-.page-layer[aria-pressed='true'] {
+.page-sidebar .page-layer[aria-pressed='true'] {
   background: #24436e;
   color: white;
 }
@@ -204,16 +209,6 @@
 .page-message[role='alert'] {
   color: #ffccb2;
 }
-.page-review {
-  width: min(560px, 80vw);
-  max-height: 80vh;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 24px;
-}
-.page-review::backdrop {
-  background: #0009;
-}
 .page-review .change {
   padding: 14px 0;
   overflow-wrap: anywhere;
@@ -255,6 +250,11 @@
   }
   .page-paper section {
     padding: 12px;
+  }
+}
+@media (max-width: 610px), (max-height: 480px) {
+  .page-layers:has(.catalog) footer {
+    display: none;
   }
 }
 @media (max-width: 610px) {
@@ -347,17 +347,26 @@
   touch-action: none;
   user-select: none;
 }
-.page-layers button:not(.page-layer),
-.page-step button,
-.parent-link,
-.page-order select {
+.page-sidebar .button {
   font: inherit;
   color: inherit;
+  min-width: 0;
+  min-height: 0;
+}
+.page-sidebar .button--ghost {
   border: 0;
   background: transparent;
-  cursor: pointer;
 }
-.page-layer {
+.page-sidebar .button__loadingText {
+  width: 100%;
+  min-width: 0;
+  gap: inherit;
+  justify-content: inherit;
+}
+.page-sidebar .page-layer {
+  height: auto;
+  justify-content: flex-start;
+  padding: 6px;
   gap: 7px;
   cursor: grab;
   min-height: 31px;
@@ -379,7 +388,7 @@
 .page-layer .bound svg {
   color: #8ebdff;
 }
-.page-layer:hover {
+.page-sidebar .page-layer:hover {
   background: #2b3039;
 }
 .page-layer .bound {
@@ -418,18 +427,18 @@
   background: #373a40;
   box-shadow: 0 1px 3px #0003;
 }
+.page-tabs .button,
+.page-step .button,
+.page-sidebar .parent-link {
+  font-size: 12px;
+  height: auto;
+}
 .page-step button:disabled {
   opacity: 0.45;
   cursor: default;
 }
-.page-order select {
-  display: block;
+.page-order .select {
   margin-top: 5px;
-  width: 100%;
-  padding: 7px 6px;
-  font: inherit;
-  border-radius: 6px;
-  background: var(--fill);
 }
 .page-order small {
   color: var(--muted);
@@ -442,17 +451,34 @@
   margin: 20px 4px 8px;
   color: #c2c7cf;
 }
+.page-layers:has(.catalog) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.page-layers .catalog {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.page-layers .catalog-scroll {
+  min-height: 0;
+}
 .palette-list {
   display: grid;
-  gap: 4px;
-  margin: 0 0 14px;
 }
 .page-layers .palette-list button {
   display: flex;
+  justify-content: flex-start;
+  height: auto;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
   min-width: 0;
   align-items: center;
-  gap: 9px;
-  padding: 8px 6px;
+  gap: 8px;
+  padding: 6px 4px;
   text-align: left;
   border-radius: 8px;
   cursor: grab;
@@ -475,9 +501,12 @@
   width: 18px;
   height: 18px;
 }
-.palette-list button > svg {
+.palette-list .button__loadingText > svg {
   margin-left: auto;
   color: #acb4c0;
+}
+.palette-list button > span {
+  overflow-wrap: anywhere;
 }
 .palette-list b {
   font-size: 13px;
@@ -498,6 +527,18 @@
 .page-studio button:focus-visible {
   outline: 2px solid #579bff;
   outline-offset: 1px;
+}
+.page-review .details {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+.page-review .details__summary {
+  color: #a9ceff;
+  background: var(--fill);
+}
+.page-review .details__content {
+  min-width: 0;
 }
 .page-review details {
   margin-bottom: 18px;
@@ -561,15 +602,29 @@
     padding: 12px 8px;
   }
   .page-tabs svg,
-  .palette-list button > svg {
+  .palette-list .button__loadingText > svg,
+  .palette-list small {
     display: none;
   }
   .page-layer {
     font-size: 12px;
   }
-  .palette-list button {
+  .page-layers .palette-list button {
     gap: 6px;
-    padding: 5px 2px;
+    padding: 6px 3px;
+  }
+  .palette-list .asset-icon {
+    background: transparent;
+    border: 0;
+    width: 16px;
+    height: 22px;
+  }
+  .palette-list b {
+    font-size: 12px;
+  }
+  .page-layers:has(.catalog) footer {
+    font-size: 11px;
+    padding: 8px 2px;
   }
   .canvas-title {
     font-size: 11px;

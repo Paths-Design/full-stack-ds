@@ -265,7 +265,9 @@ try {
         ),
       ).sort(),
     );
-  assert.deepEqual(controls, ['button', 'checkbox', 'divider', 'input', 'select']);
+  assert.deepEqual(controls, ['button', 'checkbox', 'divider', 'icon', 'input', 'select']);
+  const searchGlyph = page.locator('.field [data-fsds-component="icon"] svg[data-fsds-icon="search"]');
+  assert(await searchGlyph.isVisible());
   const disabled = page.getByRole('checkbox', { name: 'Disabled' });
   await page.locator('.checkbox__indicator').click();
   await settled();
