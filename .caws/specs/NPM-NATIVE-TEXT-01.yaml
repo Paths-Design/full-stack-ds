@@ -30,3 +30,10 @@ contracts:
   - name: 'native-text'
     type: api
     path: 'packages/ds-contracts/component.contract.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Supported SwiftUI and Compose inputs are required and preserve template substitutions. Native focused tests, Gradle library tests and Swift tests passed. Swift skipped six accessibility cases. The unsupported message reach inventory remains explicit. See native-focus5.log, candidate-runtime.log, candidate-compose.log and integrate2-swift.log. Raw run logs in /private/tmp/fsds-6291. Artifact verification checks the tracked source and commit."
+    recorded_at: "2026-12-17T19:28:14.704Z"
+    artifact_path: packages/ds-codegen/src/frameworks/native-consumer-text.test.ts
+    commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab
