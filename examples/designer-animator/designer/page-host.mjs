@@ -9,6 +9,7 @@ import { discover, publish } from '../../declarative-app/routes.mjs';
 import { bind, bindList, compile, presentation, wrap } from '../../declarative-app/validate.mjs';
 import { project } from '../../declarative-app/collection.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
+import { changeProperty, fieldsFor } from '../../declarative-app/properties.mjs';
 
 import { createComponent, dropProblem } from './structure.mjs';
 
@@ -97,6 +98,7 @@ function layersOf(page) {
       scope: path.slice(0, Math.max(path.lastIndexOf('$each'), path.lastIndexOf('empty')) + 1).join('/'),
       ...(ref === 'fsds.Stack' ? { count: props.children.length, direction: props.variant } : {}),
       fields: [],
+      ...(body.edits ? { edits: body.edits } : {}),
       frame: body.frame,
       name: props.name,
       action: body.action,
@@ -354,6 +356,59 @@ export function pageSession(folder, file, guard = () => {}) {
       const next = structuralEdit(text, spans, draft.layers, op, base.content.files, file);
       if (next.text === text) return state();
       record(next.text, next.selected, { ...next.edit, structural: true });
+    } else if (op.kind === 'property') {
+      const layer = draft.layers.find((l) => l.id === op.id);
+      const name = layer?.ref.slice(5);
+      requireThat(Object.hasOwn(starters, name), 'Select an FSDS component');
+      const spec = starters[name];
+      const native = !layer.usage;
+      const edits = changeProperty(spec, layer.edits, op, native);
+      if (isDeepStrictEqual(edits, layer.edits)) return state();
+      const field = fieldsFor(spec, native).find((f) => f.key === op.key);
+      const page = JSON.parse(text);
+      const body = get(page, layer.id.split('/'));
+      const path = layer.id + '/edits';
+      // Only touch the extension member, including on native controls whose
+      // props include interpolations or whose actions are owned by the app.
+      const keys = Object.keys(body);
+      const member = (k) => spans.get(layer.id + '/' + k);
+      const [start, end] = spans.get(layer.id);
+      const literal = JSON.stringify(edits);
+      let next;
+      if (!layer.edits) {
+        const pos = keys.length ? member(keys.at(-1))[1] : start + 1;
+        const gap = keys.length ? text.slice(start + 1, text.indexOf('"', start + 1)) : '';
+        const line = gap.includes('\n') ? gap : '';
+        const formatted = line ? JSON.stringify(edits, null, 2).replaceAll('\n', line) : literal;
+        next =
+          text.slice(0, pos) + (keys.length ? ',' : '') + gap + '"edits": ' + formatted + text.slice(pos);
+      } else if (edits) {
+        const [a, b] = spans.get(path);
+        const indent = text.slice(text.lastIndexOf('\n', a - 1) + 1, a).match(/^\s*/)[0];
+        const gap = text.includes('\r\n') ? '\r\n' : '\n';
+        const formatted = text.slice(a, b).includes('\n')
+          ? JSON.stringify(edits, null, 2).replaceAll('\n', gap + indent)
+          : literal;
+        next = text.slice(0, a) + formatted + text.slice(b);
+      } else {
+        const index = keys.indexOf('edits');
+        const previous = index ? member(keys[index - 1])[1] : start + 1;
+        const stop = index
+          ? member('edits')[1]
+          : keys.length === 1
+            ? end - 1
+            : text.indexOf(',', member('edits')[1]) + 1;
+        next = text.slice(0, previous) + text.slice(stop);
+      }
+      if (edits) body.edits = edits;
+      else delete body.edits;
+      requireThat(isDeepStrictEqual(JSON.parse(next), page), 'Unexpected property change');
+      record(next, layer.id, {
+        structural: true,
+        path: layer.ref + ' / ' + field.key,
+        before: String(layer.edits?.values[op.key] ?? field.base ?? 'Default'),
+        after: String(edits?.values[op.key] ?? field.base ?? 'Default'),
+      });
     } else {
       requireThat(op.kind === 'patch', 'Unsupported page operation');
       const layer = draft.layers.find((l) => l.id === op.id);

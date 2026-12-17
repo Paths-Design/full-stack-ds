@@ -2,5 +2,18 @@ import * as Vue from 'vue';
 import * as FSDS from '@fsds/vue';
 import { starters } from '../starters.mjs';
 import { createStarter } from './starter-runtime.mjs';
+import { materialize } from '../properties.mjs';
 
-export const Starter = createStarter(Vue, FSDS, starters);
+// A private recipe per instance keeps the factory and previous screen exports
+// stable. Recreate only when the effective override values change.
+export const Starter = Vue.defineComponent({
+  props: { name: String, edits: Object },
+  setup(props) {
+    const identity = Vue.computed(() => JSON.stringify([props.name, props.edits]));
+    const definition = Vue.computed(() => {
+      const [name, edits] = JSON.parse(identity.value);
+      return createStarter(Vue, FSDS, { [name]: materialize(starters[name], edits) });
+    });
+    return () => Vue.h(definition.value, { name: props.name });
+  },
+});

@@ -63,7 +63,7 @@ export async function persistentSpace(query, identity, name) {
     generation = result[0]?.generation ?? 0;
     if (!Number.isSafeInteger(generation)) throw Error("Invalid generation");
     space.rows.clear();
-    for (const {generation: ignored, ...row} of result) if (row.id) space.rows.set(row.id, {...row,owner});
+    for (const {generation: _generation, ...row} of result) if (row.id) space.rows.set(row.id, {...row,owner});
   }
   await reload();
   let pending = false;

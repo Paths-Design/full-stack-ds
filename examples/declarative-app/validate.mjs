@@ -1,5 +1,6 @@
 import { panorama } from "./panorama.mjs";
 import { project } from "./collection.mjs";
+import { validateEdits } from "./properties.mjs";
 
 // Portable across Node, browsers and the embedded JavaScriptCore context.
 function assert(condition, message) {
@@ -28,8 +29,9 @@ export function usageName(ref, body, starters) {
   const name = ref.slice(5);
   assert(ref.startsWith("fsds.") && starters && Object.hasOwn(starters, name),
     "unsupported usage " + ref + " for this target");
-  shape(body, "usage", ref);
+  shape(body, Object.hasOwn(body,"edits") ? "usage edits" : "usage", ref);
   assert.equal(body.usage, "starter", "unsupported usage for " + ref);
+  if (Object.hasOwn(body,"edits")) validateEdits(starters[name], body.edits);
   return name;
 }
 
@@ -58,10 +60,16 @@ function validatePages(app, resolved = false, starters) {
     function visit(node, path, controlName) {
       const [ref] = Object.keys(node);
       shape(node, ref, path);
-      const body = node[ref];
+      let body = node[ref];
       const here = path + "." + ref;
       const props = body.props;
       if (!controlName && !resolved && usageName(ref, body, starters)) return;
+      if (Object.hasOwn(body, "edits")) {
+        assert(!resolved && starters && Object.hasOwn(starters,ref.slice(5)), "unsupported edits for " + ref);
+        validateEdits(starters[ref.slice(5)], body.edits, true);
+        body = {...body};
+        delete body.edits;
+      }
       if (controlName) {
         choice(ref, ["fsds.Input", "fsds.Switch"], here);
         assert.equal(props.name, controlName, here);
@@ -217,7 +225,7 @@ export function bind(template, item) {
     });
   }
   if (!template || typeof template !== "object") return template;
-  return Object.fromEntries(Object.entries(template).map(([key, value]) => [key, bind(value, item)]));
+  return Object.fromEntries(Object.entries(template).map(([key, value]) => [key, key==="edits" ? value : bind(value, item)]));
 }
 
 function expand(source, items, query) {
@@ -241,7 +249,7 @@ export function bindList(pages, rows, bindings) {
     });
     if (typeof value === "string") return bind(value, bindings);
     if (!value || typeof value !== "object") return value;
-    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, walk(child)]));
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, key==="edits" ? child : walk(child)]));
   }
   return walk(pages);
 }

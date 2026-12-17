@@ -62,7 +62,7 @@ const listeners = computed(() =>
     ]"
   >
     <div v-if="spec.preset" :inert="!preview" :data-usage="spec.preset">
-      <Starter :name="spec.preset" />
+      <Starter :name="spec.preset" :edits="layer.edits" />
     </div>
     <component
       v-else
