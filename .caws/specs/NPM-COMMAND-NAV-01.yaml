@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-command-nav
 created_at: '2026-12-17T16:09:54.135Z'
-updated_at: '2026-12-17T16:10:18.257Z'
+updated_at: '2026-12-17T16:12:21.376Z'
 created_by_session: '01a284c2-fc9d-7e90-867c-e8834c95d003'
 blast_radius:
   modules:
@@ -22,6 +22,7 @@ scope:
     - 'packages/ds-lit/src'
     - 'scripts/a11y-realization-audit/known-gaps.json'
     - 'e2e/command-keyboard.spec.ts'
+    - packages/ds-contracts/component.contract.schema.json
   out: []
 invariants:
   - 'Keyboard cursor is isolated per Command instance'
