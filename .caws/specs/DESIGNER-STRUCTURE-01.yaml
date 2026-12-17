@@ -52,3 +52,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/page-ide.mjs
     commit_sha: "4d201485539c53febc8b4eb5bcc159c26c4f7714"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/designer-structure-1216/ main-page.log and inspect-mBoexQ/route-day.png show 19 layers, panorama, steps, nested fields and measured frame. main-screen.log and ide-8y87Lr/screen/design.json record Coastal trail guide. page-ide-nE58VN/reopened.png shows Trailbook / Fern Hollow."
+    recorded_at: "2026-12-17T01:41:17.612Z"
+    command: node examples/designer-animator/designer/page-browser.mjs /private/tmp/designer-structure-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-browser.mjs
+    commit_sha: "4d201485539c53febc8b4eb5bcc159c26c4f7714"
