@@ -1,0 +1,43 @@
+id: REL-INTERVAL-PROJECTION-01
+title: 'Enumerate and realize qualified interval programs with independent measurements'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-17T21:17:27.493Z'
+updated_at: '2026-12-17T21:17:27.493Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/projection.ts'
+    - 'packages/ds-codegen/src/analytical/projection.test.ts'
+    - 'packages/ds-codegen/src/analytical/graph-projection.test.ts'
+    - 'packages/ds-codegen/src/analytical/interval-projection.ts'
+    - 'packages/ds-codegen/src/analytical/interval-projection.test.ts'
+    - 'scripts/analytical-inventory/regional/interval-oracle.mjs'
+    - 'scripts/analytical-inventory/regional/interval-browser.mjs'
+    - 'scripts/analytical-inventory/regional/interval-replay.mjs'
+    - 'scripts/analytical-inventory/regional/interval-render.ts'
+  out: []
+invariants:
+  - 'Frozen 49589e01a predictions precede projection work and remain independent of production rules. Scalar and graph tasks retain their distinct unsupported standing.'
+acceptance:
+  - id: A1
+    given: 'qualified interval results and the declared Cartesian product'
+    when: 'enumerating across frozen capability cases'
+    then: 'retain exact membership and induced claims with supported emptiness distinct from unsupported or unproven'
+  - id: A2
+    given: 'selected metric and textual programs'
+    when: 'observing a real Chromium consumer'
+    then: 'independently recover the frozen rectangles, baseline, normalized areas, closure and typed readback including zero'
+  - id: A3
+    given: 'capability loss and hostile changes to membership, height, width and baseline'
+    when: 'replaying controls'
+    then: 'detect semantic drift and never silently substitute output'
+non_functional: {}
+contracts:
+  - name: 'interval-projection'
+    type: behavior
