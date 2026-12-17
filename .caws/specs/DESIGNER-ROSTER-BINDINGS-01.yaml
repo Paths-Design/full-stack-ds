@@ -51,3 +51,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/roster-bindings.test.mjs
     commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/private/tmp/fsds-roster-proof/ mainRoster.log and insert-EQ755G/insertion.json show 55 inserted, reloaded and rebuilt in each editor. Day-night-day checked the 52 roster samples with property perturbation plus Button, Dialog and Card, and Text size 14px, probe 37px. Coverage is representative per contract."
+    recorded_at: "2026-12-17T19:40:49.281Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-roster-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
