@@ -41,3 +41,18 @@ it("isolates cursors, skips disabled options, preserves native focus and activat
   expect(clicks).toBe(1);
   a.host.remove(); b.host.remove();
 });
+
+it("clears an unavailable active option before another key is pressed", async () => {
+  const view = fixture("updates");
+  view.key("ArrowDown");
+  expect(view.input.getAttribute("aria-activedescendant")).toBe(view.items[0].id);
+  view.items[0].setAttribute("aria-disabled", "true");
+  await Promise.resolve();
+  expect(view.input.hasAttribute("aria-activedescendant")).toBe(false);
+  view.key("ArrowDown");
+  expect(view.input.getAttribute("aria-activedescendant")).toBe(view.items[2].id);
+  view.items[2].remove();
+  await Promise.resolve();
+  expect(view.input.hasAttribute("aria-activedescendant")).toBe(false);
+  view.host.remove();
+});

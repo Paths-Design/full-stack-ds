@@ -22,7 +22,7 @@ interface Props {
   class?: string;
 }
 
-let { ariaLabel, options = ["alpha","beta","gamma","delta","epsilon"], value, defaultValue = [], onValueChange, availableLabel, selectedLabel, addLabel, removeLabel, class: className }: Props = $props();
+let { ariaLabel, options = [], value, defaultValue = [], onValueChange, availableLabel, selectedLabel, addLabel, removeLabel, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook

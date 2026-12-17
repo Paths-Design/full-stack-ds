@@ -33,7 +33,7 @@ export interface ShuttleProps {
 // @generated:start component
 export function Shuttle({
   ariaLabel,
-  options = ["alpha","beta","gamma","delta","epsilon"],
+  options = [],
   value: controlledSelection,
   availableLabel,
   selectedLabel,

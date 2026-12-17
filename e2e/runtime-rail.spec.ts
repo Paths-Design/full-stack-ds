@@ -633,7 +633,7 @@ const shuttleItem = (page: Page, side: string, key: string) => page.locator(`[da
 
 test.describe("Runtime rail — Shuttle (dual-listbox transfer: listbox shape, keys, marks and transfers)", () => {
   // SHUTTLE-DUAL-LISTBOX-01: every web target binds the shared transfer-list
-  // core. The preview mounts Shuttle uncontrolled with its contract defaults:
+  // core. The preview supplies sample options and mounts Shuttle uncontrolled.
   // options alpha..epsilon and an empty selection. CSS locators pierce Lit's
   // open shadow root; the focused option is read from the root that owns it.
   for (const framework of FRAMEWORKS) {
@@ -800,7 +800,7 @@ test.describe("Runtime rail — Walkthrough (object-array iteration with paths)"
   // BINDING-EXPRESSION-V2-PATH-01.
   //
   // Walkthrough's contract declares:
-  //   - `steps: WalkthroughStepSpec[]` with a contract default of 3
+  //   - `steps: WalkthroughStepSpec[]` with preview fixtures supplying the
   //     WalkthroughStepSpec objects: { anchor, title } each
   //   - `iterate.kind: "array"` on `button[part="dot"]` using
   //     `prop:steps` and `itemType: "WalkthroughStepSpec"`

@@ -51,7 +51,7 @@ interface Props {
   title?: import('svelte').Snippet;
 }
 
-let { steps = [{"anchor":"#step-1","title":"Welcome to the tour"},{"anchor":"#step-2","title":"Browse your dashboard"},{"anchor":"#step-3","title":"Configure preferences"}], index, defaultIndex = 0, onStepChange, onComplete, onSkip, label, storageKey, autoStart = false, closeOnOutsideClick = false, placement = "auto", onPrevious, onNext, previousDisabled = false, nextLabel, progressLabel, skipText, skipLabel, previousText, previousStepLabel, class: className, description, title }: Props = $props();
+let { steps = [], index, defaultIndex = 0, onStepChange, onComplete, onSkip, label, storageKey, autoStart = false, closeOnOutsideClick = false, placement = "auto", onPrevious, onNext, previousDisabled = false, nextLabel, progressLabel, skipText, skipLabel, previousText, previousStepLabel, class: className, description, title }: Props = $props();
 // @generated:end
 
 // @generated:start hook

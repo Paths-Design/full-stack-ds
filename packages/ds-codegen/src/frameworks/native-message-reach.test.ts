@@ -69,7 +69,10 @@ describe("native message reach", () => {
   it("direct native labels have no implicit catalog fallback", () => {
     const swift = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.swiftui, "Command"))!;
     const kotlin = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.compose, "Calendar"))!;
-    expect(swift).toContain("placeholder: String");
+    const command = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.compose, "Command"))!;
+    expect(command).toContain("placeholder: String,");
+    expect(command).toContain("BasicText(text = placeholder");
+    expect(swift).toContain("placeholder: String,");
     expect(swift).not.toContain('"Search..."');
     expect(kotlin).toContain("previousMonthLabel: String,");
     expect(kotlin).not.toContain('"Previous month"');

@@ -26,6 +26,6 @@ const classes = $derived(["sheet__content", className].filter(Boolean).join(" ")
 // @custom:end
 </script>
 
-<Stack class={classes} data-testid={dataTestid}>
+<Stack role="dialog" class={classes} data-testid={dataTestid}>
   {@render children?.()}
 </Stack>

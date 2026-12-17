@@ -73,7 +73,7 @@
       "type": "string[]",
       "required": false,
       "description": "Every candidate item id, in the order the available list shows them.",
-      "defaultExpr": "[\"alpha\",\"beta\",\"gamma\",\"delta\",\"epsilon\"]",
+      "defaultExpr": "[]",
       "nodeKind": null
     },
     {

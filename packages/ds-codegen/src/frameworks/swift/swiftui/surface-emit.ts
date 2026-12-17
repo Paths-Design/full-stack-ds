@@ -100,7 +100,7 @@ export function generateSwiftUISurfaceFiles(ir: ComponentIR): SwiftUISurfaceFile
     ? swiftStringProp(ir, "placeholder", INDENT)
     : null;
   const searchPrompt = placeholder
-    ? placeholder.accessor.length > 0 || ir.styledProps.some(p => p.name === "placeholder" && p.required)
+    ? placeholder.accessor.length > 0 || conventionalProp(ir, "placeholder")?.required
       ? "SwiftUI.Text(placeholder)"
       : "placeholder.map { SwiftUI.Text($0) }"
     : null;

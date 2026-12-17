@@ -6210,7 +6210,9 @@ function resolveProps(contract: ComponentContract): ResolvedPropIR[] {
       name: p.name,
       safeName: toSafeIdentifier(p.name),
       type,
-      typeRefs: extractTypeRefs(type),
+      // A portable node has no external type dependency. Its canonical TS
+      // spelling is a rendering choice, distinct from an authored ReactNode.
+      typeRefs: p.propType?.kind === "node" ? [] : extractTypeRefs(type),
       required: p.required ?? false,
       description: p.description,
       defaultExpr: messageDefault === undefined ? defaultExpr(p) : JSON.stringify(messageDefault),

@@ -911,7 +911,7 @@ function reactTableAttrType(attr: NativeTableAttr): string {
 function generateSubComponentProps(name: string, part: PartIR): string {
   const subName = `${name}${capitalize(part.name)}`;
   const lines = [
-    `export interface ${subName}Props${part.details?.interactive ? ' extends HTMLAttributes<HTMLElement>' : ''} {`,
+    `export interface ${subName}Props${part.details?.interactive ? " extends React.HTMLAttributes<HTMLElement>" : ''} {`,
     `  children?: ReactNode;`,
     `  className?: string;`,
     `  "data-testid"?: string;`,

@@ -53,7 +53,7 @@ export function ToastItem({
 }: ToastItemProps) {
   const classNames = ["toast__item", className].filter(Boolean).join(" ");
   return (
-    <Stack as="li" className={classNames} data-testid={testId}>
+    <Stack as="li" role="status" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );

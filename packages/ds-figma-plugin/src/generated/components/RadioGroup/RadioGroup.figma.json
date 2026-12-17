@@ -48,7 +48,7 @@
       "type": "RadioGroupOption[]",
       "required": true,
       "description": "Choices with stable unique values and optional disabled state.",
-      "defaultExpr": "[{\"value\":\"alpha\",\"label\":\"Alpha\"},{\"value\":\"beta\",\"label\":\"Beta\"}]",
+      "defaultExpr": "[]",
       "nodeKind": null
     },
     {

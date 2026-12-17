@@ -25,7 +25,7 @@ interface DemoPropType {
  */
 
 // Sample copy belongs to the showcase. Library consumers supply their own translations.
-const demoText: Record<string, Record<string, string>> = {
+const demoContent: Record<string, DemoProps> = {
   "Breadcrumbs": {
     "ariaLabel": "Breadcrumb"
   },
@@ -70,6 +70,9 @@ const demoText: Record<string, Record<string, string>> = {
     "repliesLabel": "Replies: {count}",
     "repostsLabel": "Reposts: {count}"
   },
+  "RadioGroup": {
+    "options": [{"value": "alpha", "label": "Alpha"}, {"value": "beta", "label": "Beta"}]
+  },
   "Sheet": {
     "closeLabel": "Close sheet"
   },
@@ -78,6 +81,7 @@ const demoText: Record<string, Record<string, string>> = {
     "showLessLabel": "Show less"
   },
   "Shuttle": {
+    "options": ["alpha", "beta", "gamma", "delta", "epsilon"],
     "availableLabel": "Available",
     "selectedLabel": "Selected",
     "addLabel": "Add",
@@ -95,6 +99,7 @@ const demoText: Record<string, Record<string, string>> = {
     "collapseText": "Show less"
   },
   "Walkthrough": {
+    "steps": [{"anchor": "#step-1", "title": "Welcome to the tour"}, {"anchor": "#step-2", "title": "Browse your dashboard"}, {"anchor": "#step-3", "title": "Configure preferences"}],
     "label": "Feature tour",
     "nextLabel": "Next",
     "skipText": "Skip",
@@ -105,7 +110,7 @@ const demoText: Record<string, Record<string, string>> = {
 };
 
 export function defaultPropsFromContract(component: ComponentBundle): DemoProps {
-  const props: DemoProps = { ...demoText[component.name] };
+  const props: DemoProps = structuredClone(demoContent[component.name] ?? {});
   const variants = component.contract.variants ?? {};
   for (const [k, vals] of Object.entries(variants)) {
     if (Array.isArray(vals) && vals.length > 0) props[k] = vals[0];

@@ -47,7 +47,7 @@ let nextInstanceId = 0;
       {{ previousText }}
     </button>
     <div [ngClass]="'walkthrough__dots'">
-      <ng-container *ngFor="let item of ((steps ?? [{'anchor':'#step-1','title':'Welcome to the tour'},{'anchor':'#step-2','title':'Browse your dashboard'},{'anchor':'#step-3','title':'Configure preferences'}])); let index = index; trackBy: trackByIndex">
+      <ng-container *ngFor="let item of ((steps ?? [])); let index = index; trackBy: trackByIndex">
         <button [ngClass]="'walkthrough__dot'" type="button" (click)="behavior.setStep(index)" [attr.aria-label]="item.title" [attr.data-step-index]="index"></button>
       </ng-container>
     </div>
@@ -62,7 +62,7 @@ let nextInstanceId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WalkthroughComponent implements OnInit, OnDestroy {
-  @Input() steps?: WalkthroughStepSpec[] = [{"anchor":"#step-1","title":"Welcome to the tour"},{"anchor":"#step-2","title":"Browse your dashboard"},{"anchor":"#step-3","title":"Configure preferences"}];
+  @Input() steps?: WalkthroughStepSpec[] = [];
   private readonly inputIndex = signal<number | undefined>(undefined);
   @Input() get index(): number | undefined { return this.inputIndex(); }
   set index(value: number | undefined) { this.inputIndex.set(value); }

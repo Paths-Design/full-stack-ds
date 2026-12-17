@@ -6,9 +6,9 @@
     "rules": 174,
     "corpusComponents": 55,
     "counts": {
-      "lowered": 9010,
+      "lowered": 9011,
       "pending": 16,
-      "refused": 8620
+      "refused": 8624
     },
     "deadRules": []
   },
@@ -69,7 +69,7 @@
           "icon"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 52
+        "nonClaimCount": 51
       },
       "variance": [
         {
@@ -118,7 +118,7 @@
           "icon"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 54
+        "nonClaimCount": 53
       },
       "variance": [
         {
@@ -564,7 +564,7 @@
           "dismissLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 59
+        "nonClaimCount": 58
       },
       "variance": [
         {
@@ -687,7 +687,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "1ed1f9cc3be51e64f80da07598000b1d7a7da5b3af6f021d7fec27520e81f1dc",
+      "contractSha256": "4620086da818865cb106941a935bddcf3045452052147406af3d935376286699",
       "sidecarSha256": {
         "tokens": "cb02a4ccf6875924a4afd3a62e3446128a5a802e55f6c093e97f25615597f372",
         "styles": "2a062e441ac3651419bf9085295d4bfaed3c6c6d28dc4bced091634729dcf1e0"
@@ -701,13 +701,14 @@
           "onSearchChange",
           "placeholder",
           "searchLabel",
+          "noResults",
           "emptyMessage",
           "label",
           "shouldFilter",
           "filter"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 26
+        "nonClaimCount": 27
       },
       "variance": [
         {
@@ -745,11 +746,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 270,
+          "lowered": 271,
           "pending": 0,
-          "refused": 418
+          "refused": 434
         },
-        "digest": "3f0b122cb94f50d57bd584490536e0485450aaa179fa0044915188d38a36f8e5"
+        "digest": "5e70ed714c8d7843a103564ea92b38f18b3dd79f14fdbf30bcdfc254e40b27af"
       }
     },
     {
@@ -1713,7 +1714,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "5006f7880ad10e1a42b662260d2d2a17a63052dcb76aee44e569f3a1795a5d9a",
+      "contractSha256": "51ea068b1f7a28a6785bb59af215bc7979db0af21d3b69f0d01e076ab24570df",
       "sidecarSha256": {
         "tokens": "fd3bc5bd7b670fd3d701046c13dfcdb63822aabc83a52180bb7c43ef8b13266b",
         "styles": "4d2a88d481f37de9135412d90a02f84b0ed6b32c21119ba1a82844cbb5e2efc6"
@@ -1762,9 +1763,9 @@
         "counts": {
           "lowered": 88,
           "pending": 0,
-          "refused": 116
+          "refused": 113
         },
-        "digest": "d51b2cd332853cf89b0fef4f0b7282b8201645060eeb6f950293f9cb8637442e"
+        "digest": "031585b98d4dc35076304afee3a3180da72a89858692906d953089e63e30b95e"
       }
     },
     {
@@ -1956,7 +1957,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "1469bcab86a5c3b10f91cc4ac4474bf010a6d32ffde93f454ff2502de85a9c35",
+      "contractSha256": "70b40f6961aeecf1c6958a9d7f3df333eefaf3a805a5bdb33bb4b46b975df903",
       "sidecarSha256": {
         "tokens": "d37d49b5674a9193441d900798f3fb93de13f70b2af345327d10759c367b995a",
         "styles": "3bcd5e86b2ef9fcf106f305e82b06c5e708990f391668187b8581ac10f088fe3"
@@ -2015,9 +2016,9 @@
         "counts": {
           "lowered": 189,
           "pending": 0,
-          "refused": 219
+          "refused": 215
         },
-        "digest": "1345455b807da1497bdeb61a0787bb3d846a939987144f1ca0eab1e4c78bd24c"
+        "digest": "38141a965729fd239bd262397a43fc54058d62275047a9f0b37f2c3c9d8cfbed"
       }
     },
     {
@@ -2586,7 +2587,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "02c66576e17b9e12a9655da359e881a9c89bb9fd145412930c97f5c68a637a39",
+      "contractSha256": "f7031c6aa9b5876ac6843d9d0c76f520bf62d21b38a0b7922ed5360b080aa83c",
       "sidecarSha256": {
         "tokens": "76d501bb97bf1dd6d94dfd732d9361d2111c0299e502692c91c7efde44f5951c",
         "styles": "56bd4d5da817b77c732e2bddf9a4cf88264fcb24a09881dbe94669772e708952"
@@ -2676,9 +2677,9 @@
         "counts": {
           "lowered": 282,
           "pending": 0,
-          "refused": 330
+          "refused": 325
         },
-        "digest": "216197b5b5697a39aea32867d3f65e7012522f3535a6dbf026b4c2820e62162e"
+        "digest": "f1cb9912bb7038a923dbb6841d396742ad01aba63bfcefae0818448bd346f690"
       }
     }
   ]

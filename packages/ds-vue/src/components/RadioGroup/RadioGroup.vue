@@ -34,7 +34,7 @@ interface Props {
 
 // @generated:start defineProps
 const props = withDefaults(defineProps<Props>(), {
-  options: () => ([{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"}]),
+  options: () => ([]),
   orientation: "vertical",
 });
 // @generated:end

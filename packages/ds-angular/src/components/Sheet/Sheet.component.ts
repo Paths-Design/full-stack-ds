@@ -131,7 +131,7 @@ export class SheetComponent implements OnInit, OnDestroy {
   selector: "fsds-sheet-content",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack role="dialog" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SheetContentComponent {

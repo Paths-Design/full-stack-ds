@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject, useCallback } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from "react";
 import { useAnchorToggle, useControllableState, usePortal } from "../../primitives/hooks";
 // @generated:end
 

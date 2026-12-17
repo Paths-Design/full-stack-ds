@@ -50,7 +50,7 @@ public struct Walkthrough<TitleRegion: View, DescriptionRegion: View>: View {
         `skipLabel`: String,
         `skipText`: String,
         step: Double = 0,
-        stepCount: Int = 3,
+        stepCount: Int = 0,
         onStepChange: ((Double) -> Void)? = nil,
         onComplete: (() -> Void)? = nil,
         onSkip: (() -> Void)? = nil,

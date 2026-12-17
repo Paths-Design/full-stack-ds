@@ -174,7 +174,7 @@ export class ShuttleElement extends LitElement {
 
   @property({ attribute: 'aria-label', reflect: true })
   override ariaLabel: string | null = null;
-  @property({ attribute: false }) options?: string[] = ["alpha","beta","gamma","delta","epsilon"];
+  @property({ attribute: false }) options?: string[] = [];
   @property({ attribute: false }) value?: string[];
   @property({ attribute: false }) defaultValue?: string[] = [];
   @property({ attribute: false }) onValueChange?: (value: string[]) => void;
@@ -191,7 +191,7 @@ export class ShuttleElement extends LitElement {
     onValueChange: (v) => this.onValueChange?.(v),
   });
   }
-  private transfer = new TransferListController(this, () => ({ options: (this.options ?? ["alpha","beta","gamma","delta","epsilon"]), value: this.behavior.selection, onValueChange: (next) => this.behavior.setSelection(next) }));
+  private transfer = new TransferListController(this, () => ({ options: (this.options ?? []), value: this.behavior.selection, onValueChange: (next) => this.behavior.setSelection(next) }));
 
   override connectedCallback(): void {
     super.connectedCallback();

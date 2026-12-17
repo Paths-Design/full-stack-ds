@@ -247,7 +247,7 @@
   },
   "projectedProps": [],
   "defaults": {
-    "options": "[\"alpha\",\"beta\",\"gamma\",\"delta\",\"epsilon\"]",
+    "options": "[]",
     "defaultValue": "[]"
   },
   "excludedProps": [

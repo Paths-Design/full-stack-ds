@@ -35,7 +35,7 @@ interface Props {
 
 // @generated:start defineProps
 const props = withDefaults(defineProps<Props>(), {
-  options: () => (["alpha","beta","gamma","delta","epsilon"]),
+  options: () => ([]),
   defaultValue: () => ([]),
 });
 // @generated:end

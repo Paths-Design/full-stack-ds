@@ -80,7 +80,7 @@ fun Shuttle(
     selectedLabel: String,
     availableLabel: String,
     modifier: Modifier = Modifier,
-    options: List<String> = listOf("alpha", "beta", "gamma", "delta", "epsilon"),
+    options: List<String> = listOf(),
     value: List<String>? = null,
     defaultValue: List<String> = emptyList(),
     onValueChange: ((List<String>) -> Unit)? = null,

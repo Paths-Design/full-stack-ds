@@ -46,7 +46,7 @@ public struct Shuttle: View {
         `addLabel`: String,
         `selectedLabel`: String,
         `availableLabel`: String,
-        options: [String] = ["alpha", "beta", "gamma", "delta", "epsilon"],
+        options: [String] = [],
         selection: Binding<[String]>? = nil,
         defaultSelection: [String] = [],
         onSelectionChange: (([String]) -> Void)? = nil,

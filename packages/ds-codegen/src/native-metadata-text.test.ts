@@ -30,13 +30,13 @@ describe("native scalar metadata projection", () => {
       { kind: "prop", prop: "author", path: ["handle"] },
       { kind: "prop", prop: "timestamp" },
       "CONTENT",
-      ...["likes", "replies", "reposts"].map(key => ({ kind: "message", key, params: [{ name: "count", value: { kind: "prop", prop: "stats", path: [key] } }] })),
+      ...["likes", "replies", "reposts"].map(key => ({ kind: "message", key, sourceProp: key + "Label", params: [{ name: "count", value: { kind: "prop", prop: "stats", path: [key] } }] })),
     ]);
     expect(plan.leaves[0]!.parts).toEqual(["root", "header", "userInfo", "displayName"]);
-    expect(plan.label).toEqual({ kind: "message", key: "postLabel", params: [{ name: "name", value: { kind: "prop", prop: "author", path: ["name"] } }] });
+    expect(plan.label).toEqual({ kind: "message", key: "postLabel", sourceProp: "postLabel", params: [{ name: "name", value: { kind: "prop", prop: "author", path: ["name"] } }] });
   });
 
-  it("renders every metadata lookup with the corresponding public scalar input and preserves body-only calls", () => {
+  it("renders every metadata lookup with the corresponding public scalar input and accepts a consumer body", () => {
     const ir = bulletin();
     const swift = generateSwiftUIComponentSource(ir);
     const kotlin = generateJetpackComposeComponentSource(ir);

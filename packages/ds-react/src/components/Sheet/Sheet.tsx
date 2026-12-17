@@ -54,7 +54,7 @@ export function SheetContent({
 }: SheetContentProps) {
   const classNames = ["sheet__content", className].filter(Boolean).join(" ");
   return (
-    <Stack className={classNames} data-testid={testId}>
+    <Stack role="dialog" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );

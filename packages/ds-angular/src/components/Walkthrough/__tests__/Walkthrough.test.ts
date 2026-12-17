@@ -71,7 +71,7 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [WalkthroughComponent],
-  template: "<div id=\"step-1\"></div><fsds-walkthrough [label]=\"label\" [nextLabel]=\"nextLabel\" [skipText]=\"skipText\" [skipLabel]=\"skipLabel\" [previousText]=\"previousText\" [previousStepLabel]=\"previousStepLabel\"><span slot=\"title\">Test Walkthrough title</span><span slot=\"description\">Test Walkthrough description</span></fsds-walkthrough>",
+  template: "<div id=\"step-1\"></div><fsds-walkthrough [label]=\"label\" [nextLabel]=\"nextLabel\" [skipText]=\"skipText\" [skipLabel]=\"skipLabel\" [previousText]=\"previousText\" [previousStepLabel]=\"previousStepLabel\" [steps]=\"steps\"><span slot=\"title\">Test Walkthrough title</span><span slot=\"description\">Test Walkthrough description</span></fsds-walkthrough>",
 })
 class WalkthroughAxeHost {
   readonly label = "placeholder";
@@ -80,6 +80,7 @@ class WalkthroughAxeHost {
   readonly skipLabel = "placeholder";
   readonly previousText = "placeholder";
   readonly previousStepLabel = "placeholder";
+  readonly steps = [{"title":"Test anchor","anchor":"#step-1"}];
 }
 
 describe("Walkthrough — accessibility", () => {

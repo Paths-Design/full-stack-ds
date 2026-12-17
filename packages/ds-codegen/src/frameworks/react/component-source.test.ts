@@ -63,14 +63,10 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
     expect(src).not.toContain("showLessLabel: _showLessLabel");
   });
 
-  it("CODEGEN-EMIT-LINT-HYGIENE-01 (merged i18n): drops message locals the body never references", () => {
+  it("renders the direct empty message only when the consumer indicates no results", () => {
     const src = generateReactComponentSource(corpusIR("Command"), STACK_IMPORT);
-
-    // Command renders no empty-results region, so the resolved local is
-    // dead — dropped, and its prop member intercepted under a _ rename.
-    expect(src).not.toContain("const emptyMessage = emptyMessageProp");
-    expect(src).not.toContain("emptyMessage: emptyMessageProp,");
-    expect(src).toMatch(/emptyMessage: _emptyMessage,/);
+    expect(src).toMatch(/noResults \? \([\s\S]*?className="command__empty">\s*\{emptyMessage\}/);
+    expect(src).not.toContain("emptyMessage: _emptyMessage");
     expect(src).not.toContain("useFsdsMessages(");
   });
 });

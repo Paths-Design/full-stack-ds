@@ -311,14 +311,14 @@ function angularAxeLines(
   const label = plan.accessibility.labelInput;
   if (label?.kind === "prop") inputs.set(label.name, JSON.stringify(label.value));
 
+  const anchorFacts = selectorAnchoredRootPortal(ir);
+  const anchor = anchorFacts ? selectorAnchorMarkup(ir, anchorFacts, inputs) : "";
   const hostAttributes = [...inputs.keys()].map((name) => ` [${name}]="${name}"`);
   if (label?.kind === "attribute") hostAttributes.push(` ${label.name}="${label.value}"`);
   const content = plan.accessibility.content
     .map((fixture) => fixture.slotName ? withSlotAttribute(fixture.html, fixture.slotName) : fixture.html)
     .join("");
   const selector = `fsds-${toKebab(plan.name)}`;
-  const anchorFacts = selectorAnchoredRootPortal(ir);
-  const anchor = anchorFacts ? selectorAnchorMarkup(ir, anchorFacts) : "";
   const template = `${anchor}<${selector}${hostAttributes.join("")}>${content}</${selector}>`;
   const portal = portalsRootToBody(ir) || anchorFacts !== null;
   const scope = portal ? "document.body" : "(fixture.nativeElement as HTMLElement)";
@@ -367,11 +367,11 @@ function angularAxeLines(
 /**
  * The page element a selector-anchored root positions against. Until it
  * resolves, the root stays hidden and axe skips everything inside it, so the
- * host template renders the anchor of the default item the index channel
- * starts on. Only an id selector names one element to render; any other
+ * host template renders a matching anchor and supplies an item when the
+ * consumer collection defaults to empty. Only an id selector names one element to render; any other
  * selector fails generation rather than leave the scan empty.
  */
-function selectorAnchorMarkup(ir: ComponentIR, facts: SelectorAnchorFacts): string {
+function selectorAnchorMarkup(ir: ComponentIR, facts: SelectorAnchorFacts, inputs: Map<string, string>): string {
   const items: unknown = JSON.parse(
     ir.styledProps.find((prop) => prop.name === facts.prop)?.defaultExpr ?? "null",
   );
@@ -380,6 +380,11 @@ function selectorAnchorMarkup(ir: ComponentIR, facts: SelectorAnchorFacts): stri
     ? ir.styledProps.find((prop) => prop.name === channel.defaultValueProp)?.defaultExpr
     : undefined;
   const start = startExpr === undefined ? 0 : Number(startExpr);
+  if (Array.isArray(items) && items.length === 0 && start === 0) {
+    const selector = facts.path.split(".").reduceRight<unknown>((value, key) => ({ [key]: value }), "#step-1");
+    items.push({ title: "Test anchor", ...selector as Record<string, unknown> });
+    inputs.set(facts.prop, JSON.stringify(items));
+  }
   const item: unknown = Array.isArray(items) ? items[start] : undefined;
   const target = facts.path
     .split(".")

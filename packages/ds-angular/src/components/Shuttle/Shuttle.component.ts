@@ -56,7 +56,7 @@ import { useShuttle } from "./useShuttle.js";
 export class ShuttleComponent {
   @Input() ariaLabel?: string;
   private readonly inputOptions = signal<string[] | undefined>(undefined);
-  @Input() get options(): string[] | undefined { return this.inputOptions() ?? ["alpha","beta","gamma","delta","epsilon"]; }
+  @Input() get options(): string[] | undefined { return this.inputOptions() ?? []; }
   set options(value: string[] | undefined) { this.inputOptions.set(value); }
   private readonly inputValue = signal<string[] | undefined>(undefined);
   @Input() get value(): string[] | undefined { return this.inputValue(); }

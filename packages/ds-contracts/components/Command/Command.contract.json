@@ -222,7 +222,9 @@
               "children": [
                 {
                   "tag": "div",
-                  "part": "empty"
+                  "part": "empty",
+                  "if": "noResults",
+                  "content": "prop:emptyMessage"
                 },
                 {
                   "tag": "slot",
@@ -288,6 +290,12 @@
           "type": "string",
           "description": "Accessible label for the command search input.",
           "required": true
+        },
+        {
+          "name": "noResults",
+          "type": "boolean",
+          "description": "Show the empty message when the caller has no matching command items.",
+          "default": false
         },
         {
           "name": "emptyMessage",

@@ -1,6 +1,6 @@
 // @generated:start imports
 import type { StyleProp, ViewStyle } from "react-native";
-import { Modal, Pressable, TextInput, View } from "react-native";
+import { Modal, Pressable, Text as RNText, TextInput, View } from "react-native";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { MotionPart, MotionPartScope } from "../../primitives/motion-parts";
 import { renderTextChildren } from "../../primitives/text-children";
@@ -23,6 +23,7 @@ export interface CommandProps {
   onSearchChange?: (value: string) => void;
   placeholder: string;
   searchLabel: string;
+  noResults?: boolean;
   emptyMessage: string;
   label: string;
   shouldFilter?: boolean;
@@ -44,6 +45,8 @@ export function Command({
   search: controlledSearch,
   placeholder,
   searchLabel,
+  noResults = false,
+  emptyMessage,
   label,
   defaultOpen = false,
   onOpenChange,
@@ -118,9 +121,13 @@ export function Command({
           <View
             style={styles.list}
           >
+            {noResults ? (
             <View
               style={styles.empty}
-            />
+            >
+              <RNText>{emptyMessage}</RNText>
+            </View>
+            ) : null}
             {renderTextChildren(slots?.items)}
 <MotionPart projection={motionParts["separator"]} style={styles.separator}>
             <View

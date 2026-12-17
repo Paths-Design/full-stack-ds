@@ -500,7 +500,9 @@ function generateImports(ir: ComponentIR, bindings: PrimitiveBindings): string {
   // present from the compound-container branch above — named imports must
   // dedupe or the emitted import line is a compile error.
   if (ir.keyboardActions.length > 0) {
-    if (!reactNamed.includes("useCallback")) reactNamed.push("useCallback");
+    if (ir.keyboardActions.some(action => !action.op.startsWith("active-")) && !reactNamed.includes("useCallback")) {
+      reactNamed.push("useCallback");
+    }
     reactTypes.push("type KeyboardEvent as ReactKeyboardEvent");
   }
 

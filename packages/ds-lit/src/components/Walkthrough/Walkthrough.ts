@@ -209,7 +209,7 @@ export class WalkthroughElement extends LitElement {
     }
   `;
 
-  @property({ attribute: false }) steps?: WalkthroughStepSpec[] = [{"anchor":"#step-1","title":"Welcome to the tour"},{"anchor":"#step-2","title":"Browse your dashboard"},{"anchor":"#step-3","title":"Configure preferences"}];
+  @property({ attribute: false }) steps?: WalkthroughStepSpec[] = [];
   @property({ type: Number }) index?: number;
   @property({ type: Number }) defaultIndex?: number = 0;
   @property({ attribute: false }) onStepChange?: (index: number) => void;
@@ -286,7 +286,7 @@ export class WalkthroughElement extends LitElement {
     // element's tree, so a per-property changed-set check can't see
     // mutations to the target page (only index/steps changes are
     // reactive triggers here, but re-resolving is cheap and idempotent).
-    const selector = ((this.steps ?? [{"anchor":"#step-1","title":"Welcome to the tour"},{"anchor":"#step-2","title":"Browse your dashboard"},{"anchor":"#step-3","title":"Configure preferences"}]))[this.index ?? 0]?.anchor;
+    const selector = ((this.steps ?? []))[this.index ?? 0]?.anchor;
     this._anchorTargetEl = selector && typeof document !== "undefined" ? document.querySelector<HTMLElement>(selector) : null;
   }
 
@@ -329,7 +329,7 @@ export class WalkthroughElement extends LitElement {
     <button class=${'walkthrough__skip'} type="button" @click=${this.onSkip} aria-label=${this.skipLabel}>${this.skipText}</button>
     <button class=${'walkthrough__prev'} type="button" @click=${this.onPrevious} aria-label=${this.previousStepLabel} ?disabled=${(this.previousDisabled ?? false)}>${this.previousText}</button>
     <div class=${'walkthrough__dots'}>
-      ${((this.steps ?? [{"anchor":"#step-1","title":"Welcome to the tour"},{"anchor":"#step-2","title":"Browse your dashboard"},{"anchor":"#step-3","title":"Configure preferences"}])).map((item, index) => html`
+      ${((this.steps ?? [])).map((item, index) => html`
       <button class=${'walkthrough__dot'} type="button" @click=${() => this.behavior.setStep(index)} aria-label=${ifDefined(item.title)} data-step-index=${index}></button>
       `)}
     </div>

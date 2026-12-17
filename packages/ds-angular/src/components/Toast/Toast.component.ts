@@ -132,7 +132,7 @@ export class ToastComponent implements OnInit, OnDestroy {
   selector: "fsds-toast-item",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="li" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack as="li" role="status" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToastItemComponent {

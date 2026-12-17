@@ -46,7 +46,7 @@ export function Shuttle({
   className,
   "data-testid": testId,
   ariaLabel,
-  options = ["alpha","beta","gamma","delta","epsilon"],
+  options = [],
   availableLabel,
   selectedLabel,
   addLabel,

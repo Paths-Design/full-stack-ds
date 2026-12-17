@@ -8,9 +8,10 @@ for (const framework of ["react", "vue", "svelte", "angular", "lit"]) {
     await page.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { type: "fsds:config", props: { open: true, onOpenChange: (value: boolean) => { document.body.dataset.openRequest = String(value); }, label: "أوامر", searchLabel: "بحث", placeholder: "بحث", emptyMessage: "فارغ" } } })));
     const input = page.getByRole("combobox");
     await input.waitFor();
+    await expect(page.locator(".command__empty")).toHaveCount(0);
     const list = page.getByRole("listbox");
     await list.evaluate(el => {
-      el.innerHTML = '<div class="command__item" role="option">ألف</div><div class="command__item" role="option" aria-disabled="true">معطل</div><div class="command__item" role="option">باء</div>';
+      el.insertAdjacentHTML("afterbegin", '<div class="command__item" role="option">ألف</div><div class="command__item" role="option" aria-disabled="true">معطل</div><div class="command__item" role="option">باء</div>');
       el.querySelectorAll(".command__item").forEach(item => item.addEventListener("click", () => document.body.setAttribute("data-command-activated", item.textContent ?? "")));
     });
     await input.focus();
@@ -29,10 +30,17 @@ for (const framework of ["react", "vue", "svelte", "angular", "lit"]) {
     await expect(input).toHaveAttribute("aria-activedescendant", await options.nth(0).getAttribute("id") ?? "missing");
     await input.press("Enter");
     await expect(page.locator("body")).toHaveAttribute("data-command-activated", "ألف");
-    await list.evaluate(el => el.replaceChildren());
+    await options.first().evaluate(el => el.setAttribute("aria-disabled", "true"));
+    await expect(input).not.toHaveAttribute("aria-activedescendant");
+    await input.press("ArrowDown");
+    await expect(input).toHaveAttribute("aria-activedescendant", await options.nth(2).getAttribute("id") ?? "missing");
+    await options.evaluateAll(items => items.forEach(item => item.remove()));
+    await expect(input).not.toHaveAttribute("aria-activedescendant");
     await input.press("ArrowUp");
     await expect(input).not.toHaveAttribute("aria-activedescendant");
     await expect(input).toBeFocused();
+    await page.evaluate(() => window.dispatchEvent(new MessageEvent("message", { data: { type: "fsds:config", props: { open: true, noResults: true, onOpenChange: (value: boolean) => { document.body.dataset.openRequest = String(value); }, label: "أوامر", searchLabel: "بحث", placeholder: "بحث", emptyMessage: "فارغ" } } })));
+    await expect(page.locator(".command__empty")).toHaveText("فارغ");
     await input.press("Escape");
     await expect(page.locator("body")).toHaveAttribute("data-open-request", "false");
   });

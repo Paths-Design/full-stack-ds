@@ -501,11 +501,11 @@ export class ToastItemElement extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute("role", "listitem");
+    this.setAttribute("role", "status");
   }
 
   override render() {
-    return html`<fsds-stack as="li" class="toast__item"><slot></slot></fsds-stack>`;
+    return html`<fsds-stack as="li" role="status" class="toast__item"><slot></slot></fsds-stack>`;
   }
 }
 

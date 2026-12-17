@@ -252,20 +252,7 @@
             }
           },
           "description": "Array of step definitions, each specifying an anchor target and content.",
-          "default": [
-            {
-              "anchor": "#step-1",
-              "title": "Welcome to the tour"
-            },
-            {
-              "anchor": "#step-2",
-              "title": "Browse your dashboard"
-            },
-            {
-              "anchor": "#step-3",
-              "title": "Configure preferences"
-            }
-          ]
+          "default": []
         },
         {
           "name": "index",

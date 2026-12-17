@@ -217,7 +217,7 @@
           "name": "options",
           "propType": { "kind": "array", "items": { "kind": "string" } },
           "description": "Every candidate item id, in the order the available list shows them.",
-          "default": ["alpha", "beta", "gamma", "delta", "epsilon"]
+          "default": []
         },
         {
           "name": "value",

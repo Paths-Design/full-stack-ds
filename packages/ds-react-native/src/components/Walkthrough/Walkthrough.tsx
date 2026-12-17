@@ -48,7 +48,7 @@ export interface WalkthroughProps {
 
 // @generated:start component
 export function Walkthrough({
-  steps = [{"anchor":"#step-1","title":"Welcome to the tour"},{"anchor":"#step-2","title":"Browse your dashboard"},{"anchor":"#step-3","title":"Configure preferences"}],
+  steps = [],
   index: controlledStep,
   onSkip,
   label,

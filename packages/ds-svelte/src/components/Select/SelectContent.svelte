@@ -26,6 +26,6 @@ const classes = $derived(["select__content", className].filter(Boolean).join(" "
 // @custom:end
 </script>
 
-<Stack class={classes} data-testid={dataTestid}>
+<Stack role="listbox" class={classes} data-testid={dataTestid}>
   {@render children?.()}
 </Stack>

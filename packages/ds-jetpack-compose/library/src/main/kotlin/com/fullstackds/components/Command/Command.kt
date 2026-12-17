@@ -49,7 +49,7 @@ fun Command(
     search: String? = null,
     defaultSearch: String = "",
     onSearchChange: ((String) -> Unit)? = null,
-    placeholder: String = "",
+    placeholder: String,
     content: @Composable () -> Unit,
 ) {
     var uncontrolledOpen by remember { mutableStateOf(defaultOpen) }

@@ -219,6 +219,15 @@
       "nodeKind": null
     },
     {
+      "name": "noResults",
+      "safeName": "noResults",
+      "type": "boolean",
+      "required": false,
+      "description": "Show the empty message when the caller has no matching command items.",
+      "defaultExpr": "false",
+      "nodeKind": null
+    },
+    {
       "name": "emptyMessage",
       "safeName": "emptyMessage",
       "type": "string",
@@ -1125,17 +1134,20 @@
       {
         "key": "ArrowDown",
         "action": "Move highlight to the next command item.",
-        "when": "open"
+        "when": "input",
+        "behavior": "active-next"
       },
       {
         "key": "ArrowUp",
         "action": "Move highlight to the previous command item.",
-        "when": "open"
+        "when": "input",
+        "behavior": "active-prev"
       },
       {
         "key": "Enter",
         "action": "Execute the highlighted command item.",
-        "when": "open"
+        "when": "input",
+        "behavior": "active-select"
       },
       {
         "key": "Escape",
@@ -1146,6 +1158,18 @@
         "key": "Tab",
         "action": "Cycle focus within the command palette.",
         "when": "open"
+      },
+      {
+        "key": "Home",
+        "action": "Highlight first option",
+        "behavior": "active-first",
+        "when": "input"
+      },
+      {
+        "key": "End",
+        "action": "Highlight last option",
+        "behavior": "active-last",
+        "when": "input"
       }
     ]
   },

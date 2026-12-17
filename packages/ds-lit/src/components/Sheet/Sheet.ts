@@ -562,7 +562,7 @@ export class SheetContentElement extends LitElement {
   `;
 
   override render() {
-    return html`<fsds-stack class="sheet__content"><slot></slot></fsds-stack>`;
+    return html`<fsds-stack role="dialog" class="sheet__content"><slot></slot></fsds-stack>`;
   }
 }
 
