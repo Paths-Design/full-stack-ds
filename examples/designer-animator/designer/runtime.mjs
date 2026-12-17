@@ -225,6 +225,11 @@ try {
   await designer.getByRole('button', { name: 'Saved project' }).click();
   const app = designer.frameLocator('iframe[title="Saved project"]');
   await app.locator('#designer-runtime[data-state="current"]').waitFor();
+  const bounds = await designer.locator('iframe[title="Saved project"]').boundingBox();
+  const toolbar = await designer.locator('header.bar').boundingBox();
+  assert.equal(bounds.y, toolbar.y + toolbar.height);
+  assert.equal(bounds.y + bounds.height, designer.viewportSize().height);
+  report.projectViewport = { bounds, toolbar };
   const control = app.getByRole('button', { name: 'Fermer le message' }).first();
   assert.equal(
     await control.evaluate((el) => getComputedStyle(el.closest('[role=alert]')).backgroundColor),

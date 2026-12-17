@@ -42,6 +42,8 @@ body {
   }
 }
 .studio .project-view {
+  position: absolute;
+  inset: 46px 0 0;
   border: 0;
   width: 100%;
   height: calc(100% - 46px);
@@ -704,6 +706,8 @@ dialog.review {
   flex: none;
 }
 .studio .element-field code {
+  line-height: 18px;
+  min-height: 18px;
   font-size: 11px;
   color: var(--muted);
 }
