@@ -49,7 +49,6 @@ export function Carousel({
   duration,
   indicator = "pagination",
   label,
-  roleDescription,
   rotationStartLabel,
   rotationStopLabel,
   slidePositionLabel,
