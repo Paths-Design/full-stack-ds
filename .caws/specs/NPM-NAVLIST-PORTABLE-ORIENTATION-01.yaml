@@ -81,3 +81,11 @@ contracts:
   - name: 'native-part-variants'
     type: contract-test
     path: 'packages/ds-codegen/src/frameworks/react-native/part-variant-styles.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Five installed web libraries render Arabic and Japanese links in a 240px RTL viewport. Observed column-row-column-row-column with stable first link and nested column lists. Verified tab order, focus outline, current page, Enter navigation and named landmark. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/main-final/browser-navlist-*.json."
+    recorded_at: "2026-12-17T22:22:23.487Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
