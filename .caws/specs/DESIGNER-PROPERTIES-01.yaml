@@ -34,3 +34,12 @@ non_functional: {}
 contracts:
   - name: 'component-edits'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Both editors inserted, reloaded and compiled all 55 starters and edited real controls and slot content. /private/tmp/fsds-properties/insert-Expv3h/insertion.json and /private/tmp/fsds-properties/unit6.log (contract field census)."
+    recorded_at: "2026-12-17T05:51:12.367Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-properties
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: "083877de224fde6e6701905c6bd81d3e6f8e1840"
