@@ -27,6 +27,8 @@ writeFileSync(
   }),
 );
 const sample = process.argv[3];
+const packageProject =
+  sample && JSON.parse(readFileSync(join(sample, 'design.json'), 'utf8')).target === 'vue-package';
 if (sample) {
   for (const f of ['design.json', 'Design.vue']) copyFileSync(join(sample, f), join(folder, f));
 } else initialize(folder);
@@ -105,7 +107,15 @@ try {
     await delay(150);
   }
   assert(designer, 'Missing Designer webview');
-  if (sample) {
+  if (packageProject) {
+    await designer.locator('.layer').filter({ hasText: 'Published' }).click({ timeout: 4000 });
+    const input = designer.getByLabel('Title', { exact: true });
+    await input.fill('Saved in VS Code');
+    await input.press('Enter');
+    await designer.getByRole('heading', { name: 'Saved in VS Code' }).waitFor({ timeout: 4000 });
+    await window.screenshot({ path: join(out, 'instance.png') });
+    await designer.locator('.layer').filter({ hasText: 'Trail card' }).click();
+  } else if (sample) {
     await designer.locator('.layer').filter({ hasText: 'Heading' }).click({ timeout: 4000 });
     const headingId = await designer.locator('.row.chosen').getAttribute('data-layer');
     const picker = designer.getByRole('combobox', { name: 'HTML element' });
@@ -130,7 +140,13 @@ try {
   const doc = JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8')).document;
   assert.equal(doc.nodes[0].label, 'From VS Code');
   assert(readFileSync(join(folder, 'Design.vue'), 'utf8').includes(doc.nodes[0].id));
-  if (sample) {
+  if (packageProject) {
+    const original = JSON.parse(readFileSync(join(sample, 'design.json'), 'utf8')).document;
+    const first = original.nodes.find((n) => n.label === 'Published');
+    first.parameterBindings.content.value = 'Saved in VS Code';
+    original.nodes[0].label = 'From VS Code';
+    assert.deepEqual(doc.nodes, original.nodes);
+  } else if (sample) {
     assert.equal(doc.nodes[2].content, 'Along the Pacific');
     assert.equal(JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8')).html[doc.nodes[2].id], 'h2');
     assert(readFileSync(join(folder, 'Design.vue'), 'utf8').includes('Along the Pacific'));
@@ -179,7 +195,17 @@ try {
   await page.goto(url);
   const doc = JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8')).document;
   await page.locator(sample ? 'article[data-node]' : 'section[data-node]').waitFor({ timeout: 4000 });
-  if (sample) {
+  if (packageProject) {
+    const alerts = page.getByRole('alert');
+    assert.equal(await alerts.count(), 2);
+    assert.equal(await alerts.nth(0).getByRole('heading').innerText(), 'Saved in VS Code');
+    assert.equal(await alerts.nth(1).getByRole('heading').innerText(), 'Changes pending');
+    await alerts.nth(0).getByRole('button').click();
+    assert.equal(
+      await page.locator('output').innerText(),
+      'Activated ' + doc.nodes.find((n) => n.label === 'Published').id,
+    );
+  } else if (sample) {
     const input = JSON.parse(readFileSync(join(sample, 'design.json'), 'utf8')).document;
     assert.deepEqual(
       doc.nodes.map((l) => l.id),

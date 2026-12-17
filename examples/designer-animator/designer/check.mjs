@@ -8,7 +8,7 @@ import { root } from '../project.mjs';
 import config from './vite.config.mjs';
 
 const workspace = resolve(process.argv[2] || 'tmp/designer-screen');
-const { revision, layers } = session(workspace)({ kind: 'read' });
+const { revision, layers, target } = session(workspace)({ kind: 'read' });
 const vue = join(root, 'packages/ds-vue');
 const dir = mkdtempSync(join(tmpdir(), 'designer-check-'));
 const tsconfig = join(dir, 'tsconfig.json');
@@ -31,6 +31,9 @@ writeFileSync(
         paths: {
           vue: [join(root, 'node_modules/vue')],
           '@fsds/Button.vue': [component],
+          '@fsds/vue': [join(vue, 'dist/types/index.d.ts')],
+          '@fsds/tokens/tokens.css': [join(root, 'packages/ds-tokens/types/styles-css.d.ts')],
+          '@fsds/vue/styles.css': [join(vue, 'dist/types/styles-css.d.ts')],
           '@fsds/Stack.vue': [stack],
         },
       },
@@ -55,8 +58,8 @@ if (result.status !== 0) {
 }
 for (const file of [
   ...files.slice(0, 2),
-  component,
-  ...(layers.some((l) => l.direction && l.direction !== 'freeform') ? [stack] : []),
+  ...(target ? [join(vue, 'dist/types/index.d.ts')] : [component]),
+  ...(!target && layers.some((l) => l.direction && l.direction !== 'freeform') ? [stack] : []),
 ]) {
   if (!lines.includes(file)) throw Error('Missing type-check input ' + file);
   console.log('Checked', file);

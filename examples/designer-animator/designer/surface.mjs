@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
-export function surface(key = '') {
+export function surface(key = '', projectUrl) {
+  if (projectUrl && !/^http:\/\/127\.0\.0\.1:\d+$/.test(projectUrl))
+    throw Error('Expected a loopback project');
   const nonce = randomBytes(20).toString('hex');
   const js = readFileSync(new URL('./dist/editor.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('./dist/editor.css', import.meta.url), 'utf8');
@@ -9,7 +11,8 @@ export function surface(key = '') {
     nonce +
     "'; connect-src " +
     (key ? "'self'" : "'none'") +
-    "; base-uri 'none'; form-action 'none'";
+    "; base-uri 'none'; form-action 'none'" +
+    (projectUrl ? '; frame-src ' + projectUrl : '');
   return (
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' +
     policy +

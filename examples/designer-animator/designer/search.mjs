@@ -141,7 +141,15 @@ export function search(records, query, describe) {
 export function describeLayer(layer) {
   return {
     name: layer.label,
-    tags: [layer.element, layer.content, layer.variant, layer.direction].filter(Boolean),
+    tags: [
+      layer.element,
+      layer.content,
+      layer.variant,
+      layer.status,
+      layer.intent,
+      layer.level,
+      layer.direction,
+    ].filter(Boolean),
     category: layer.type,
   };
 }

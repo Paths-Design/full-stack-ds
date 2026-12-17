@@ -46,9 +46,21 @@ test('review exposes only affected instance and owned files; discard removes ove
   assert.deepEqual(read(), base);
   assert.throws(() => run('apply', { review: review.id }), /Review/);
 });
+test('review attributes a shared paint edit to all bound instances and excludes literal paints', () => {
+  const { run, button } = setup();
+  const bound = run('duplicate', { id: button }).selected;
+  const unbound = run('duplicate', { id: bound }).selected;
+  run('patch', { id: unbound, changes: { fill: '#113355' } });
+  run('apply', { review: run('review').review.id });
+  run('token', { key: 'accent', value: '#445566' });
+  const { impact } = run('review').review;
+  assert.deepEqual(impact.tokenPaths, ['accent']);
+  assert.deepEqual(new Set(impact.instanceIds), new Set([button, bound]));
+  assert.deepEqual(impact.files, ['design.json', 'Design.vue']);
+});
 test('source or buffer conflicts retain pending overlay, preserve disk, and prohibit discard until reconciliation', () => {
   for (const conflict of ['source', 'buffer']) {
-    const { folder, run, button } = setup();
+    const { folder, button } = setup();
     let dirty = false;
     const send = session(folder, () => {
       if (dirty) throw Error('Unsaved editor buffer');

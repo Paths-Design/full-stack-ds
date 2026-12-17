@@ -209,6 +209,11 @@ try {
   assert.equal(await label('Empty sample').inputValue(), '');
   assert(await label('Overflow sample').evaluate((el) => el.scrollWidth > el.clientWidth));
   const sample = sheet.locator('.samples button').first();
+  assert.equal(await label('Filled sample').inputValue(), 'Along the Pacific');
+  assert.equal(await label('Success sample').inputValue(), 'Trail journal');
+  assert.equal(await label('Warning sample').inputValue(), 'Along the Pac…');
+  assert.equal(await sheet.locator('.case-Warning span[id]').innerText(), 'Close to the limit');
+  assert.equal(await sheet.locator('.case-Success span[id]').innerText(), 'Title available');
   const live = sheet.locator('.state-name');
   assert.equal(await live.innerText(), 'Rest');
   await shot('states');

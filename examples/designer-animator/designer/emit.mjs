@@ -1,5 +1,5 @@
 import { children, flows } from './tree.mjs';
-import { checkButton } from './variants.mjs';
+import { checkInstance, descriptor, canPaint } from './variants.mjs';
 import { elementFor } from './elements.mjs';
 
 // Both renderers use the same physical units. No user text is inserted as markup,
@@ -49,30 +49,59 @@ export function style(l, parent) {
       'font-weight': l.size >= 28 ? '650' : '400',
       'letter-spacing': l.size >= 28 ? '-0.035em' : 'normal',
       'line-height': '1.2',
-      'white-space': 'pre',
+      'white-space': descriptor(parent?.type)?.slot ? 'pre-wrap' : 'pre',
+      ...(descriptor(parent?.type)?.slot ? { 'overflow-wrap': 'anywhere' } : {}),
       color: l.color,
     };
-  return {
-    ...box,
-    width: 'max-content',
-    ...(l.variant && l.variant !== 'primary'
-      ? {}
-      : {
-          '--fsds-button-design-root-background-fill': l.color,
-          '--fsds-button-design-root-border-color': l.color,
-          '--fsds-button-design-root-foreground-color': '#ffffff',
-        }),
-  };
+  const spec = descriptor(l.type);
+  if (l.widthMode === 'fill') {
+    box['min-width'] = '0';
+    if (parent?.direction === 'horizontal') box.flex = '1 1 0px';
+    else box.width = '100%';
+  } else box.width = l.widthMode === 'fixed' ? l.fixedWidth + 'px' : 'max-content';
+  if (spec?.slot)
+    Object.assign(box, {
+      'overflow-wrap': 'anywhere',
+      'max-width': l.widthMode === 'fixed' ? 'none' : '100%',
+    });
+  if (canPaint(l))
+    Object.assign(box, {
+      '--fsds-button-design-root-background-fill': l.color,
+      '--fsds-button-design-root-border-color': l.color,
+      '--fsds-button-design-root-foreground-color': '#ffffff',
+    });
+  return box;
 }
+// The actual control must fill the measured node, including its interactive surface.
+export const stretches = (layer) => layer.widthMode === 'fixed' || layer.widthMode === 'fill';
 export function emit(view) {
   const [frame, ...layers] = view.layers;
   const copy = Object.fromEntries(layers.map((l) => [l.id, l.content]));
+  const names = new Set();
+  for (const l of view.layers) {
+    const spec = descriptor(l.type);
+    if (l.type === 'frame' && flows(l)) names.add('Stack');
+    if (spec) {
+      names.add(spec.name);
+      if (spec.title) names.add(spec.title);
+      if (spec.slot) names.add(spec.slot.component);
+    }
+  }
   const out = [
+    ...(view.target ? ['<script>', 'export const designRevision = ' + view.revision, '</script>'] : []),
     '<script setup>',
-    ...(view.layers.some(flows) ? ["import Stack from '@fsds/Stack.vue'"] : []),
-    "import Button from '@fsds/Button.vue'",
-    "import '@fsds/tokens.css'",
-    "import '@fsds/Button.css'",
+    ...(view.target
+      ? [
+          ...(names.size ? ['import { ' + [...names].join(', ') + " } from '@fsds/vue'"] : []),
+          "import '@fsds/tokens/tokens.css'",
+          "import '@fsds/vue/styles.css'",
+        ]
+      : [
+          ...(view.layers.some(flows) ? ["import Stack from '@fsds/Stack.vue'"] : []),
+          "import Button from '@fsds/Button.vue'",
+          "import '@fsds/tokens.css'",
+          "import '@fsds/Button.css'",
+        ]),
     "defineEmits(['action'])",
     'const copy = ' + JSON.stringify(copy, null, 2).replaceAll('<', '\\u003c'),
     '</script>',
@@ -80,6 +109,7 @@ export function emit(view) {
     '<template>',
   ];
   const attrs = (l, parent) =>
+    (view.target && !parent ? 'data-design-revision="' + view.revision + '" ' : '') +
     'data-node="' +
     l.id +
     '" style="' +
@@ -98,25 +128,33 @@ export function emit(view) {
       out.push(indent + '</' + (flows(l) ? 'Stack' : tag) + '>');
     } else if (l.type === 'text') out.push(indent + '<' + tag + ' ' + a + '>' + text + '</' + tag + '>');
     else {
-      checkButton(l);
-      out.push(
-        indent + '<div ' + a + '>',
-        indent +
-          '  <Button variant="' +
-          l.variant +
-          '"' +
-          (l.size === 'medium' ? '' : ' size="' + l.size + '"') +
-          (l.disabled ? ' disabled' : '') +
-          " @click=\"$emit('action', '" +
-          l.id +
-          '\')">' +
-          text +
-          '</Button>',
-        indent + '</div>',
-      );
+      const spec = checkInstance(l);
+      const props = spec.fields
+        .map(({ key, options }) => {
+          if (!options) return l[key] ? ' ' + key : '';
+          if (spec.omitDefaults?.includes(key) && l[key] === spec.defaults[key]) return '';
+          return ' ' + key + '="' + l[key] + '"';
+        })
+        .join('');
+      const event = spec.action ? ' @' + spec.action + "=\"$emit('action', '" + l.id + '\')"' : '';
+      const open =
+        indent + '  <' + spec.name + props + event + (stretches(l) ? ' style="width: 100%"' : '') + '>';
+      const close = '</' + spec.name + '>';
+      out.push(indent + '<div ' + a + '>');
+      if (spec.slot) {
+        out.push(open, indent + '    <' + spec.title + '>' + text + '</' + spec.title + '>');
+        const items = children(layers, l.id);
+        if (items.length) {
+          out.push(indent + '    <' + spec.slot.component + '>');
+          for (const child of items) render(child, l, indent + '      ');
+          out.push(indent + '    </' + spec.slot.component + '>');
+        }
+        out.push(indent + '  ' + close);
+      } else out.push(open + text + close);
+      out.push(indent + '</div>');
     }
   }
   if (frame) render(frame, undefined, '  ');
-  else out.push('  <section />');
+  else out.push(view.target ? '  <section data-design-revision="' + view.revision + '" />' : '  <section />');
   return [...out, '</template>', ''].join('\n');
 }

@@ -196,6 +196,13 @@ function impact(base, next) {
   const tokenPaths = [...new Set([...Object.keys(before.tokens), ...Object.keys(after.tokens)])].filter(
     (path) => json(before.tokens[path]) !== json(after.tokens[path]),
   );
+  // A shared color can change the emitted component without changing its node record.
+  const bindings = [...updated.values()]
+    .filter((node) =>
+      node.fills?.some((fill) => fill.color.kind === 'token' && tokenPaths.includes(fill.color.path)),
+    )
+    .map((node) => node.id);
+  for (const id of bindings) if (!nodeIds.includes(id)) nodeIds.push(id);
   return {
     owner: 'composition',
     files: files.filter((_, i) => base[i] !== next[i]),
