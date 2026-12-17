@@ -1,0 +1,145 @@
+// Exercise both a pre-contract inspector payload and today's component host.
+import { chromium, expect } from '@playwright/test';
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
+import { initialize, session } from './host.mjs';
+import { serve } from './serve.mjs';
+import { editablePages } from './page-host.mjs';
+import { root, readSource } from '../../declarative-app/routes.mjs';
+
+const out = mkdtempSync(join(process.argv[2] || tmpdir(), 'inspect-'));
+console.log(out);
+initialize(out);
+const send = session(out);
+const run = (op) => send({ ...op, serial: send({ kind: 'read' }).serial });
+run({ kind: 'insert', type: 'frame', x: 0, y: 0, width: 600, height: 400 });
+const id = run({ kind: 'insert', type: 'button', x: 50, y: 60 }).selected;
+run({ kind: 'patch', id, changes: { content: 'Save for later' } });
+run({ kind: 'apply', review: run({ kind: 'review' }).review.id });
+const browser = await chromium.launch();
+const errors = [],
+  events = [],
+  templates = [];
+async function inspect(host, fn) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 850 } });
+  page.setDefaultTimeout(4000);
+  page.on('pageerror', (err) => errors.push(String(err)));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  try {
+    await fn(page, () => page.goto(host.url));
+  } catch (e) {
+    await page.screenshot({ path: join(out, 'failure.png') });
+    throw e;
+  } finally {
+    await page.close();
+    host.close();
+  }
+}
+try {
+  for (const legacy of [true, false])
+    await inspect(await serve(out), async (page, open) => {
+      await page.route('**/editor', async (route) => {
+        const op = route.request().postDataJSON();
+        const response = await route.fetch(),
+          json = await response.json();
+        if (legacy && json.state) {
+          delete json.state.designerProtocol;
+          for (const l of json.state.layers)
+            for (const k of ['element', 'parentId', 'variant', 'size', 'widthMode']) delete l[k];
+        }
+        events.push({ legacy, op, error: json.error });
+        await route.fulfill({ response, json });
+      });
+      await open();
+      await page.locator('[data-layer="' + id + '"] .layer').click();
+      const combo = (name) => page.getByRole('combobox', { name: 'Button ' + name });
+      const content = page.getByLabel('Content', { exact: true });
+      const reset = page.getByRole('button', { name: 'Reset content' });
+      await expect(content).toHaveValue('Save for later');
+      if (legacy) {
+        await expect(page.getByText(/This Designer host is outdated/)).toBeVisible();
+        for (const name of ['size', 'variant']) await expect(combo(name)).toBeDisabled();
+        await expect(reset).toHaveCount(0);
+        await content.fill('Save draft');
+        await content.press('Enter');
+        await expect(page.locator('[data-node="' + id + '"]')).toHaveText('Save draft');
+        assert.deepEqual(
+          events.map((e) => e.op.kind),
+          ['read', 'patch'],
+        );
+        assert.deepEqual(events[1].op.changes, { content: 'Save draft' });
+      } else {
+        await expect(page.getByText(/This Designer host is outdated/)).toHaveCount(0);
+        await reset.click();
+        await expect(content).toHaveValue('Continue');
+        for (const [k, v] of [
+          ['variant', 'outline'],
+          ['size', 'large'],
+        ]) {
+          await combo(k).click();
+          await page.locator('[role="option"][data-value="' + v + '"]').click();
+          await expect(combo(k)).toContainText(new RegExp(v, 'i'));
+          await page.getByRole('button', { name: 'Reset ' + k, exact: true }).click();
+          await expect(combo(k)).toContainText(k === 'size' ? 'Medium' : 'Primary');
+        }
+        await page.locator('.instance-controls .checkbox__indicator').click();
+        await expect(page.getByRole('checkbox', { name: 'Disabled' })).toBeChecked();
+        await page.getByRole('button', { name: 'Reset disabled', exact: true }).click();
+        await expect(page.getByRole('checkbox', { name: 'Disabled' })).not.toBeChecked();
+        assert.deepEqual(
+          events.filter((e) => e.op.kind === 'reset').map((e) => e.op.key),
+          ['content', 'variant', 'size', 'disabled'],
+        );
+      }
+      await page.screenshot({ path: join(out, legacy ? 'older.png' : 'current.png') });
+    });
+  assert(events.every((e) => !e.error));
+  const source = readSource();
+  for (const file of editablePages(root)) {
+    const original = readFileSync(join(root, 'pages', file));
+    await inspect(await serve(root, undefined, file), async (page, open) => {
+      await open();
+      const canvas = page.locator('.page-paper');
+      await expect(canvas.locator('h1')).toHaveCount(1);
+      await page.getByRole('button', { name: 'Switch preview theme' }).click();
+      await expect(canvas).toHaveAttribute('data-theme', 'night');
+      const summary = {
+        file,
+        layers: await page.locator('.page-layer').count(),
+        title: await canvas.locator('h1').innerText(),
+      };
+      assert(summary.layers > 0);
+      templates.push(summary);
+      if (file === 'index.json') {
+        const rows = canvas.getByRole('button', { name: 'Details →' });
+        await expect(rows).toHaveCount(source.items.length);
+        await rows.last().click();
+        await expect(page.locator('.page-inspector')).toContainText('Repeated template');
+        const content = page.getByLabel('Content', { exact: true });
+        await content.fill('View trail');
+        await content.press('Enter');
+        await expect(canvas.getByRole('button', { name: 'View trail' })).toHaveCount(source.items.length);
+        await page.getByRole('button', { name: 'Undo', exact: true }).click();
+        await expect(rows).toHaveCount(source.items.length);
+        await page.getByRole('button', { name: 'Redo', exact: true }).click();
+        await page.getByRole('button', { name: 'Discard changes' }).click();
+        await page.getByRole('button', { name: 'Discard', exact: true }).click();
+        await expect(rows).toHaveCount(source.items.length);
+        await expect(canvas.locator('img')).toHaveJSProperty('complete', true);
+        assert(await canvas.locator('img').evaluate((img) => img.naturalWidth > 0));
+      }
+      if (file === 'hikes/[id].json') assert.equal(summary.title, source.items[0].name);
+      await page.screenshot({ path: join(out, file.split('/').pop().replace('.json', '.png')) });
+    });
+    assert.deepEqual(readFileSync(join(root, 'pages', file)), original);
+  }
+  assert.deepEqual(errors, []);
+  console.log('Supported resets, legacy operations and Vue pages', templates);
+} finally {
+  writeFileSync(join(out, 'events.json'), JSON.stringify({ events, templates, errors }, null, 2));
+  await browser.close();
+}

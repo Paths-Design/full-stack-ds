@@ -21,6 +21,22 @@
         "command": "fsds.openDesigner",
         "title": "FSDS: Open Designer"
       }
-    ]
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "fsds.openDesigner",
+          "when": "resourceExtname == .json && resourcePath =~ /\\/pages\\//",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "fsds.openDesigner",
+          "when": "resourceExtname == .json && resourcePath =~ /\\/pages\\//",
+          "group": "navigation"
+        }
+      ]
+    }
   }
 }

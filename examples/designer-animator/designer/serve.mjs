@@ -6,7 +6,8 @@ import { animator } from '../animator.mjs';
 import { session } from './host.mjs';
 import { surface, answer } from './surface.mjs';
 
-export async function serve(folder, project) {
+export async function serve(folder, project, file) {
+  const open = file ? (await import('./page-host.mjs')).pageSession : session;
   const sessions = new Map();
   let host;
   const app = createServer(async (req, res) => {
@@ -19,7 +20,7 @@ export async function serve(folder, project) {
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     try {
       if (req.headers.host !== host) return refuse(403);
-      if (req.method === 'GET' && req.url.startsWith('/animator?')) {
+      if (!file && req.method === 'GET' && req.url.startsWith('/animator?')) {
         const html = animator(folder, new URL(req.url, 'http://' + host).searchParams);
         res.writeHead(200, {
           'Content-Type': 'text/html;charset=utf-8',
@@ -30,8 +31,8 @@ export async function serve(folder, project) {
       }
       if (req.method === 'GET' && req.url === '/') {
         const key = randomUUID();
-        const html = surface(key, project?.url);
-        const dispatch = session(folder);
+        const html = surface(key, project?.url, !!file);
+        const dispatch = open(folder, file);
         if (sessions.size >= 16) sessions.delete(sessions.keys().next().value);
         sessions.set(key, dispatch);
         res.writeHead(200, { 'Content-Type': 'text/html;charset=utf-8' });
@@ -68,5 +69,5 @@ export async function serve(folder, project) {
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const folder = resolve(process.argv[2] || 'tmp/designer-screen');
-  console.log('Designer', folder, (await serve(folder)).url);
+  console.log('Designer', folder, (await serve(folder, undefined, process.argv[3])).url);
 }

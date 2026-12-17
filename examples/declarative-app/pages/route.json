@@ -32,7 +32,7 @@
                 "variant": "body",
                 "size": "md",
                 "weight": "normal",
-                "children": "Pick a destination and a meeting point for your group."
+                "children": "Choose a trail and a meeting point for your group."
               }
             }
           },
@@ -86,7 +86,7 @@
                   {
                     "fsds.Button": {
                       "props": {
-                        "variant": "secondary",
+                        "variant": "outline",
                         "children": "Back"
                       },
                       "goto": "home"
