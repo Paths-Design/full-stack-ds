@@ -38,3 +38,10 @@ contracts:
   - name: 'content-props'
     type: api
     path: 'packages/ds-contracts/prop-type.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "node scripts/release-package-check/verify.mjs --web at 3eb9c3884 passed installed content types under Bundler and NodeNext ESM/CJS. Plain data and empty object errors are required, including for Lit. Directives are wrapped in a template. See candidate-web.log. Raw run logs in /private/tmp/fsds-6291. Artifact verification checks the tracked source and commit."
+    recorded_at: "2026-12-17T19:28:10.641Z"
+    artifact_path: scripts/public-types-consumer/fixtures.mjs
+    commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab
