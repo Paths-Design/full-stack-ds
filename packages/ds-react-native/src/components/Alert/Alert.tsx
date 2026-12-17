@@ -70,6 +70,7 @@ export function Alert({
       <Button
         ariaLabel={dismissLabel}
         type="button"
+        variant="ghost"
         onClick={onDismiss}
       >
         <View

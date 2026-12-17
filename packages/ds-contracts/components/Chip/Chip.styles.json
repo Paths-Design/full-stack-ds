@@ -187,13 +187,15 @@
       ]
     },
     "box-model.min-height": {
-      "literal": "0",
+      "resolvesTo": "core.spacing.size.07",
+      "fallback": "24px",
       "platforms": [
         "web"
       ]
     },
     "box-model.min-width": {
-      "literal": "0",
+      "resolvesTo": "core.spacing.size.07",
+      "fallback": "24px",
       "platforms": [
         "web"
       ]
@@ -242,19 +244,19 @@
     },
     "box-model.min-height": {
       "resolvesTo": "chip.dismiss.size",
-      "fallback": "12px"
+      "fallback": "24px"
     },
     "box-model.min-width": {
       "resolvesTo": "chip.dismiss.size",
-      "fallback": "12px"
+      "fallback": "24px"
     },
     "box-model.width": {
       "resolvesTo": "chip.dismiss.size",
-      "fallback": "12px"
+      "fallback": "24px"
     },
     "box-model.height": {
       "resolvesTo": "chip.dismiss.size",
-      "fallback": "12px"
+      "fallback": "24px"
     }
   },
   "icon": {

@@ -59,7 +59,7 @@ const classes = $derived(
   {/if}
   {@render children?.()}
   {#if dismissible}
-  <Button class={'alert__dismiss'} type="button" onClick={onDismiss} ariaLabel={dismissLabel}>
+  <Button class={'alert__dismiss'} type="button" variant="ghost" onClick={onDismiss} ariaLabel={dismissLabel}>
     <span aria-hidden="true">×</span>
   </Button>
   {/if}
