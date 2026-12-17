@@ -2,6 +2,7 @@ id: DESIGNER-ROSTER-01
 title: 'Expose the FSDS contract roster in both Designer libraries'
 mode: feature
 lifecycle_state: active
+worktree: designer-cue
 created_at: '2026-12-17T01:56:02.810Z'
 updated_at: '2026-12-17T01:56:55.905Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
