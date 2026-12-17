@@ -5,7 +5,6 @@ import { type ReactNode, useMemo } from "react";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createAlertNoticeStyles } from "./AlertNotice.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -19,7 +18,7 @@ export interface AlertNoticeProps {
   level?: AlertNoticeLevel;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   icon?: ReactNode;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -30,14 +29,12 @@ export interface AlertNoticeProps {
 // @generated:end
 
 // @generated:start component
-const AlertNoticeMessages = { dismiss: "Dismiss" };
-
 export function AlertNotice({
   status,
   level,
   dismissible,
   onDismiss,
-  dismissLabel: dismissLabelProp,
+  dismissLabel,
   icon,
   children,
   style,
@@ -45,8 +42,6 @@ export function AlertNotice({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: AlertNoticeProps) {
-  const fsdsMessages = useFsdsMessages("AlertNotice", AlertNoticeMessages);
-  const dismissLabel = dismissLabelProp ?? fsdsMessages.dismiss;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createAlertNoticeStyles(fsdsTheme), [fsdsTheme]);
   const variantStyleForStatus = status !== undefined ? ({ "info": styles.root_variant_info, "success": styles.root_variant_success, "warning": styles.root_variant_warning, "error": styles.root_variant_error } as Record<string, ViewStyle | undefined>)[status] : undefined;

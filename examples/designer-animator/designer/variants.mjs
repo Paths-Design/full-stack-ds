@@ -43,7 +43,7 @@ export const components = {
     title: 'AlertNoticeTitle',
     flags: ['dismissible'],
     slot: { id: 'body', component: 'AlertNoticeBody', accepts: ['text', 'badge', 'button', 'frame'] },
-    defaults: { content: 'Changes pending', status: 'info', level: 'section', dismissible: true },
+    defaults: { content: 'Changes pending', status: 'info', level: 'section', dismissible: true, dismissLabel: 'Dismiss notice' },
   }),
   badge: register(badge, {
     defaults: { content: 'New', variant: 'tag', intent: 'info', size: 'md' },

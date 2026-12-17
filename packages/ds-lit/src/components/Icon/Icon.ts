@@ -124,7 +124,7 @@ export class IconElement extends LitElement {
   @property({ type: String }) name!: string;
   @property({ attribute: false }) size?: "sm" | "md" | "lg" | "xl" = "md";
   @property({ type: Boolean }) decorative?: boolean = true;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
 
   override connectedCallback(): void {

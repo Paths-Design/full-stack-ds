@@ -30,6 +30,9 @@ namespace FullStackDS
             Dismiss.name = "dismiss";
             Dismiss.AddToClassList("chip__dismiss");
             hierarchy.Add(Dismiss);
+            var node1 = new Label();
+            node1.text = "×";
+            Dismiss.Add(node1);
             Gap.Attach(this);
             Action.clicked += () => OnClick?.Invoke();
             Dismiss.clicked += () => OnDismiss?.Invoke();

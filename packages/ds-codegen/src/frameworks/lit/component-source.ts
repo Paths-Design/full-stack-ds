@@ -383,8 +383,8 @@ const LIT_SKIP_PROPS = new Set([
 // `"mixed"` strings at the DOM level). Declaring `@property() ariaLabel?:
 // string` produces TS2416 because `string | undefined` isn't assignable to
 // `string | null`. Emit ARIA props through the `override` path with
-// `string | null` and `reflect: true` so the attribute round-trips to the
-// DOM for assistive tech.
+// `string | null`. Reflect host-owned ARIA state. A forwarded accessible
+// name belongs to the rendered control alone.
 const ARIA_MIXIN_NAMES = new Set([
   "ariaActiveDescendant",
   "ariaAtomic",
@@ -1782,6 +1782,14 @@ function treeHasChildrenGuard(node: DomNodeIR): boolean {
   return node.children.some(treeHasChildrenGuard);
 }
 
+// Property writes must not name both the generic host and the inner control.
+// Keep the observed attribute so authored markup and attribute updates work.
+function forwardsAriaLabel(node: DomNodeIR): boolean {
+  const label = node.bindings["aria-label"] ?? node.bindings.ariaLabel;
+  return (label?.kind === "prop" && label.prop === "ariaLabel") ||
+    node.children.some(forwardsAriaLabel);
+}
+
 function generateDomTreeClassBody(ir: ComponentIR): string {
   if (!ir.dom) throw new Error("generateDomTreeClassBody requires ir.dom");
 
@@ -1939,7 +1947,9 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   const rename = litAliasRename(ir);
   for (const p of ir.styledProps) {
     if (LIT_DOM_SKIP_PROPS.has(p.name)) continue;
-    const decl = generateLitDomTreePropertyDecl(p, rename, ir.definedTypes);
+    const decl = generateLitDomTreePropertyDecl(
+      p, rename, ir.definedTypes, p.name === "ariaLabel" && forwardsAriaLabel(ir.dom),
+    );
     if (decl) {
       lines.push(decl);
       declared.add(p.name);
@@ -2454,6 +2464,7 @@ function generateLitDomTreePropertyDecl(
   },
   rename: { from: string; to: string } | null = null,
   definedTypes?: Record<string, ContractTypeDef>,
+  forwardedLabel = false,
 ): string | null {
   // Function-typed props (callbacks like `onDismiss?: () => void`) need to
   // exist on the Lit element class so renderLitBinding can reference
@@ -2484,7 +2495,10 @@ function generateLitDomTreePropertyDecl(
   }
   if (ARIA_MIXIN_NAMES.has(p.name)) {
     return [
-      `  @property({ attribute: '${ariaCamelToKebab(p.name)}', reflect: true })`,
+      // A property update supersedes any label supplied by markup. Lit
+      // suppresses the attribute callback during its own reflection, so
+      // clearing the stale host attribute keeps the new control name intact.
+      `  @property({ attribute: '${ariaCamelToKebab(p.name)}', reflect: true${forwardedLabel ? ", converter: { toAttribute: () => null }" : ""} })`,
       `  override ${p.name}: string | null = null;`,
     ].join("\n");
   }
@@ -2540,7 +2554,7 @@ interface LitRenderContext {
   preformatted?: boolean;
   classRecipe: string;
   channelByName: Map<string, NormalizedChannelIR>;
-  styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string }>;
+  styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string; required: boolean }>;
   isRoot: boolean;
   /** Slotted controls receive element references instead of shadow-scoped ids. */
   fieldConsumerPart?: string;
@@ -3186,7 +3200,14 @@ function renderLitDomNode(
         : matchingChannel
           ? `this.behavior.${matchingChannel.name}`
           : `this.${node.ifProp}`;
-      const condition = node.ifNegated ? `!${expr}` : expr;
+      let condition = node.ifNegated ? `!${expr}` : expr;
+      // A raw custom element can upgrade before its required properties are set.
+      // Keep conditional actions out of the tab order until they have a name.
+      const label = node.bindings["aria-label"] ?? node.bindings.ariaLabel;
+      if (node.events.click && label?.kind === "prop" && ctx.styledByName.get(label.prop)?.required) {
+        const name = renderLitBindingValue(label, ctx);
+        condition += ` && typeof ${name} === "string" && ${name}.trim()`;
+      }
       withIfGuard = `${pad}\${${condition} ? html\`${separator}${body}${separator}${pad}\` : nothing}`;
     }
   }
@@ -3427,8 +3448,16 @@ function renderLitBinding(
       // ternary preserves undefined so `ifDefined` can omit the attribute
       // when unset; with one, the default already absorbs undefined and the
       // guard-free form is emitted.
+      // ARIAMixin properties carry nullable strings, including the string
+      // "false". Preserve that three-way state through component references.
+      if (isAriaMixin && isBoolean && refBinding?.kind === "prop") {
+        return `.${refBinding.targetProp}=\${${rawAcc}}`;
+      }
       if (attr.startsWith("aria-")) {
         if (isBoolean) {
+          if (isAriaMixin && !hasDefault) {
+            return `${attr}=\${ifDefined(${rawAcc} == null ? undefined : (String(${rawAcc}) === 'true' ? 'true' : 'false'))}`;
+          }
           if (hasDefault) {
             return `${attr}=\${ifDefined(${acc} ? 'true' : 'false')}`;
           }

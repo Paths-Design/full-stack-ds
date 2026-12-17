@@ -651,6 +651,8 @@ describe("generateJetpackComposeComponentSource — referenced-action composite 
     // composite control's content parameter is required, so it passes a body.
     expect(src).toContain("if (dismissible) {");
     expect(src).toContain("accessibilityLabel = dismissLabel,");
+    expect(src).toContain('BasicText(text = "×", modifier = Modifier.clearAndSetSemantics { }');
+    expect(src).toContain("import androidx.compose.ui.semantics.clearAndSetSemantics");
     expect(src).toContain("onClick = { onDismiss?.invoke() },");
     // The node's HTML-authoring facts are structural, never arguments.
     expect(src).not.toContain("type = ChipType.Button,");

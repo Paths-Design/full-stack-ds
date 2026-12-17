@@ -5,7 +5,6 @@ import { type ReactNode, useMemo } from "react";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createChipStyles } from "./Chip.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 import { Button } from "../Button/Button";
 // @generated:end
 
@@ -29,7 +28,7 @@ export interface ChipProps {
   onClick?: () => void;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -39,8 +38,6 @@ export interface ChipProps {
 // @generated:end
 
 // @generated:start component
-const ChipMessages = { dismiss: "Remove" };
-
 export function Chip({
   type,
   variant,
@@ -53,15 +50,13 @@ export function Chip({
   onClick,
   dismissible,
   onDismiss,
-  dismissLabel: dismissLabelProp,
+  dismissLabel,
   children,
   style,
   testID,
   accessibilityLabel,
   accessibilityLabelledBy,
 }: ChipProps) {
-  const fsdsMessages = useFsdsMessages("Chip", ChipMessages);
-  const dismissLabel = dismissLabelProp ?? fsdsMessages.dismiss;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createChipStyles(fsdsTheme), [fsdsTheme]);
   const variantStyleForVariant = variant !== undefined ? ({ "selected": styles.root_variant_selected } as Record<string, ViewStyle | undefined>)[variant] : undefined;
@@ -104,7 +99,13 @@ export function Chip({
         type="button"
         variant="ghost"
         onClick={onDismiss}
-      />
+      >
+        <View
+          accessible={false}
+        >
+          <RNText>{"×"}</RNText>
+        </View>
+      </Button>
       ) : null}
     </View>
   );

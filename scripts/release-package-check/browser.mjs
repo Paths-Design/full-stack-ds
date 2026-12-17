@@ -1,3 +1,4 @@
+import { dismissalData, dismissalReact, dismissalVue, dismissalSvelteState, dismissalSvelte, dismissalAngularFields, dismissalAngular, dismissalLit, verifyDismissal } from "./dismissal.mjs";
 import { exerciseControls } from "./controls.mjs";
 import { rejectExcludedGeometry } from "./geometry.mjs";
 import assert from "node:assert/strict";
@@ -53,7 +54,9 @@ import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, Tabs
 import { FsdsMessagesProvider } from "@fsds/react/primitives";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalReact}
 ${citationReact}
 ${crumbsData}
 ${crumbsReact}
@@ -95,6 +98,7 @@ function App() {
   };
   const messages = useFsdsMessages("ReleaseProbe", { label: "Untranslated" });
   return React.createElement("main", null,
+    React.createElement(DismissalConsumer),
     React.createElement(CitationConsumer),
     React.createElement(CrumbsConsumer),
     React.createElement(PostcardConsumer),
@@ -160,7 +164,9 @@ import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, Tabs
 import { provideFsdsMessages } from "@fsds/vue";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalVue}
 ${citationVue}
 ${crumbsData}
 ${crumbsVue}
@@ -200,6 +206,7 @@ createApp({ setup() {
     linkEvents.value.push({ hash: location.hash, before, after: event.defaultPrevented });
   };
   return () => h("main", null, [
+    h(DismissalConsumer),
     h(CitationConsumer),
     h(CrumbsConsumer),
     h(PostcardConsumer),
@@ -264,7 +271,9 @@ const svelteApp = `<script lang="ts">
   import { setFsdsMessages } from "@fsds/svelte/primitives";
   ${markdownData}
   ${postcardData}
-  ${citationData}
+  ${dismissalData}
+${citationData}
+  ${dismissalSvelteState}
   ${citationSvelteState}
   ${crumbsData}
   ${crumbsSvelteState}
@@ -291,6 +300,7 @@ const svelteApp = `<script lang="ts">
   };
 </script>
 <main>
+  ${dismissalSvelte}
   ${citationSvelteTemplate}
   ${crumbsSvelteTemplate}
   <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
@@ -362,16 +372,18 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import { BlockquoteComponent, MarkdownComponent } from "@fsds/angular";
 import { BreadcrumbsComponent, BreadcrumbsItemComponent } from "@fsds/angular";
 import { ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, type PostcardStats, type LinkActivationEvent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent } from "@fsds/angular";
-import { ChipComponent, provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
+import { AlertComponent, AlertNoticeComponent, ChipComponent, provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
 ${crumbsData}
 const postcardCatalog = signal<FsdsMessageCatalog>({});
-@Component({ selector: "packed-consumer", standalone: true, imports: [ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
+@Component({ selector: "packed-consumer", standalone: true, imports: [AlertComponent, AlertNoticeComponent, ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
   <main>
     <ng-template #nodeIcon><svg data-packed-icon="true"><circle r="2" /></svg></ng-template>
     <fsds-chip id="content-chip" [icon]="nodeIcon" dismissLabel="إغلاق">Example</fsds-chip>
+    ${dismissalAngular}
     ${citationAngularTemplate}
     ${crumbsAngularTemplate}
     <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
@@ -442,6 +454,7 @@ class PackedConsumer {
   changeTitle = (v: string) => this.title.set(v);
   changeOpen = (v: boolean) => this.open.set(v);
   readonly markdownSource = markdownSource;
+  ${dismissalAngularFields}
   ${citationAngularFields}
   ${crumbsAngularFields}
   readonly postcardAuthor = signal(postcardAuthor);
@@ -485,7 +498,9 @@ import { ChipElement, ButtonElement, IconElement, NavTreeElement, LinksElement, 
 import { StackElement, setFsdsMessages } from "@fsds/lit/primitives";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalLit}
 ${citationLit}
 ${crumbsData}
 ${crumbsLit}
@@ -913,7 +928,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
     hydration = '<div id="hydration">' + result.stdout + '</div>';
   }
   for (const framework of frameworks) write(join(browserRoot, framework, "index.html"), `<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>:root { --fsds-button-design-root-background-fill: rgb(18, 52, 86); } body { margin: 32px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>body { margin: 32px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
 <body>${framework === "react" ? hydration : ""}${framework === "angular" ? "<packed-consumer></packed-consumer>" : '<div id="app"></div>'}<script type="module" src="${framework === "angular" ? "./compiled/main.js" : "./main.ts"}"></script></body></html>`);
   for (const [name, source] of Object.entries({ react, vue, lit })) write(join(browserRoot, name, "main.ts"), source);
   if (frameworks.includes("vue")) {
@@ -1313,6 +1328,14 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
         await tableBefore.dispose();
         await cellBefore.dispose();
         await page.mouse.move(0, 0);
+        // Exercise the public design override on this button only. Other
+        // consumers, including composed ghost buttons, use the package theme.
+        await button.evaluate(element => {
+          const owner = element.getRootNode().host ?? element;
+          owner.style.setProperty("--fsds-button-design-root-background-fill", "rgb(18, 52, 86)");
+        });
+        await page.mouse.move(0, 0);
+        await expect(button).toHaveCSS("background-color", "rgb(18, 52, 86)");
         observation.buttonStyle = await button.evaluate(element => { const style = getComputedStyle(element); return { display: style.display, background: style.backgroundColor, minHeight: style.minHeight }; });
         assert.deepEqual(observation.buttonStyle, { display: "inline-flex", background: "rgb(18, 52, 86)", minHeight: "48px" });
         observation.token = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fsds-core-color-datavis-viridis-1").trim());
@@ -1345,6 +1368,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
           observation.contentTemplate = "svg";
         }
         await verifyPostcard({ page, framework, evidence, expect, observation });
+        await verifyDismissal({ page, framework, evidence, expect, observation });
         await verifyBlockquote({ page, framework, evidence, expect, observation });
         await verifyBreadcrumbs({ page, framework, evidence, expect, observation });
         await verifyMarkdown({ page, framework, evidence, expect, observation });

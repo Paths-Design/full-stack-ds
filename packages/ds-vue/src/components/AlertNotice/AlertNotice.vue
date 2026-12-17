@@ -2,7 +2,6 @@
 // @generated:start imports
 import { computed } from "vue";
 const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -24,7 +23,7 @@ interface Props {
   level?: AlertNoticeLevel;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   icon?: import('vue').VNodeChild;
   class?: string;
   dataTestid?: string;
@@ -32,12 +31,9 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   dismissible: undefined,
 });
-const AlertNoticeMessages = { dismiss: "Dismiss" };
-const fsdsMessages = useFsdsMessages("AlertNotice", AlertNoticeMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { dismissLabel: "dismiss" });
 // @generated:end
 
 // @generated:start classes

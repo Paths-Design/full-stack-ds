@@ -46,7 +46,7 @@ export function TracePanel({
   if (!component) {
     return (
       <div className="trace-empty">
-        <AlertNotice status="info" level="inline" icon={<Icon name="info" size="sm" />}>
+        <AlertNotice dismissLabel="Dismiss" status="info" level="inline" icon={<Icon name="info" size="sm" />}>
           Select a component to inspect its contract.
         </AlertNotice>
       </div>
@@ -84,7 +84,7 @@ export function TracePanel({
           <Stack className="stack-gap-04" style={{ marginBottom: "var(--fsds-core-spacing-size-06)", fontSize: "var(--fsds-core-typography-ramp-2)" }}>
             <Tooltip placement="bottom">
               <Tooltip.Trigger asChild>
-                <Chip size="small" variant="selected" style={{ fontFamily: "var(--fsds-core-typography-font-family-mono)" }}>
+                <Chip dismissLabel="Remove" size="small" variant="selected" style={{ fontFamily: "var(--fsds-core-typography-font-family-mono)" }}>
                   {selection.hit.kind}
                 </Chip>
               </Tooltip.Trigger>

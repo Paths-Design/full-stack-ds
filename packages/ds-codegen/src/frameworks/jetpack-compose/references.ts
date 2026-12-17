@@ -87,11 +87,29 @@ export function referenceBindingExpr(ir: ComponentIR, expression: unknown): stri
 }
 
 /** Render a referenced node's projected children, or its required empty body. */
+// A decorative text child contributes pixels while its enclosing control
+// owns the accessible name. Other child shapes still need an explicit lowering.
+function decorativeLiteral(node: DomNodeIR): string | undefined {
+  const content = node.content;
+  if (node.tag === "span" && node.attrs["aria-hidden"] === "true" &&
+      !node.ifProp && !node.children.length && content && "kind" in content && content.kind === "literal" && typeof content.value === "string") {
+    return content.value;
+  }
+  return undefined;
+}
+
 export function referenceBodyLines(ir: ComponentIR, node: DomNodeIR, indent: string): string[] {
   const lines: string[] = [];
   const emitContent = (child: DomNodeIR): void => {
     if (child.tag === "children") {
       lines.push(`${indent}content()`);
+      return;
+    }
+    const literal = decorativeLiteral(child);
+    if (literal !== undefined) {
+      lines.push(
+        `${indent}androidx.compose.foundation.text.BasicText(text = ${kotlinStringLiteral(literal)}, modifier = Modifier.clearAndSetSemantics { }, style = androidx.compose.ui.text.TextStyle(color = LocalFsdsContentColor.current))`,
+      );
       return;
     }
     if (child.content && typeof child.content === "object") {
@@ -291,6 +309,7 @@ export function referenceParameterLines(ir: ComponentIR, node: DomNodeIR): strin
     if (prop.type.startsWith("(")) lines.push(`    ${kotlinParamName(name)}: (() -> Unit)? = null,`);
     else if (prop.type === "boolean") lines.push(`    ${kotlinParamName(name)}: Boolean = ${prop.defaultExpr ?? "false"},`);
     else if (kotlinStringDefault(ir, prop) !== null) lines.push(`    ${kotlinParamName(name)}: String = ${kotlinStringDefault(ir, prop)},`);
+    else if (prop.required) lines.push(`    ${kotlinParamName(name)}: String,`);
     else lines.push(`    ${kotlinParamName(name)}: String? = null,`);
   }
   return lines;
@@ -314,8 +333,10 @@ export function referenceNodes(ir: ComponentIR, role: string) {
  *  cross-component call expressible without the callee's signature. */
 export function referenceImports(ir: ComponentIR): string[] {
   const refs = new Map<string, Set<string>>();
+  let hasDecoration = false;
   const walk = (node: DomNodeIR): void => {
     if (node.componentRef) {
+      if (node.children.some(child => decorativeLiteral(child) !== undefined)) hasDecoration = true;
       const types = refs.get(node.componentRef) ?? new Set<string>();
       if (node.attrs?.variant) types.add(`${node.componentRef}Variant`);
       if (node.attrs?.size) types.add(`${node.componentRef}Size`);
@@ -327,7 +348,7 @@ export function referenceImports(ir: ComponentIR): string[] {
   const lines: string[] = [];
   // JSON.stringify puts no space before a key, so the boundary must not be
   // anchored on whitespace.
-  if (ir.dom && JSON.stringify(ir.dom).includes('"ariaHidden"')) {
+  if (hasDecoration || (ir.dom && JSON.stringify(ir.dom).includes('"ariaHidden"'))) {
     lines.push(`import androidx.compose.ui.semantics.clearAndSetSemantics`);
   }
   for (const ref of [...refs.keys()].sort()) {

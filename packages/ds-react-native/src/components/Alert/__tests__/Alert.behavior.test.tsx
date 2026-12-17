@@ -6,7 +6,7 @@ import { Alert } from "../Alert";
 function mountAlert(props: Record<string, unknown> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Alert testID="subject" {...props} />);
+    renderer = TestRenderer.create(<Alert testID="subject" dismissLabel="إغلاق" {...props} />);
   });
   return renderer!;
 }

@@ -1,6 +1,5 @@
 // @generated:start imports
 import { LitElement, html, css, nothing } from 'lit';
-import { FsdsMessagesController } from "../../primitives/messages.js";
 import { property } from 'lit/decorators.js';
 import '../Button/Button.js';
 // @generated:end
@@ -21,8 +20,6 @@ export type ChipSize = "small" | "medium" | "large";
 
 // @generated:start component
 type FsdsNodeContent = import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;
-
-const ChipMessages = { dismiss: "Remove" };
 
 export class ChipElement extends LitElement {
   static override styles = css`
@@ -92,7 +89,7 @@ export class ChipElement extends LitElement {
       --_fsds-chip-color-background-selected: var(--fsds-semantic-color-background-info-subtle, #95dafb);
       --_fsds-chip-color-foreground-selected: var(--fsds-semantic-color-foreground-on-info-subtle, #013ab0);
       --_fsds-chip-color-border-selected: var(--fsds-semantic-color-border-info, #034fd6);
-      --_fsds-chip-dismiss-size: var(--fsds-core-spacing-size-05, 12px);
+      --_fsds-chip-dismiss-size: var(--fsds-core-spacing-size-07, 24px);
       --_fsds-chip-dismiss-gap: var(--fsds-core-spacing-size-02, 2px);
     }
 
@@ -175,8 +172,8 @@ export class ChipElement extends LitElement {
       padding-block-end: var(--fsds-box-model-padding-block-end, 0);
       padding-inline-start: var(--fsds-box-model-padding-inline-start, 0);
       padding-inline-end: var(--fsds-box-model-padding-inline-end, 0);
-      min-height: var(--fsds-box-model-min-height, 0);
-      min-width: var(--fsds-box-model-min-width, 0);
+      min-height: var(--fsds-box-model-min-height, var(--fsds-core-spacing-size-07, 24px));
+      min-width: var(--fsds-box-model-min-width, var(--fsds-core-spacing-size-07, 24px));
       gap: var(--fsds-box-model-gap, var(--fsds-chip-size-gap, var(--_fsds-chip-size-gap, 2px)));
     }
 
@@ -190,10 +187,10 @@ export class ChipElement extends LitElement {
       padding-block-end: var(--fsds-box-model-padding-block-end, 0);
       padding-inline-start: var(--fsds-box-model-padding-inline-start, 0);
       padding-inline-end: var(--fsds-box-model-padding-inline-end, 0);
-      min-height: var(--fsds-box-model-min-height, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 12px)));
-      min-width: var(--fsds-box-model-min-width, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 12px)));
-      width: var(--fsds-box-model-width, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 12px)));
-      height: var(--fsds-box-model-height, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 12px)));
+      min-height: var(--fsds-box-model-min-height, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 24px)));
+      min-width: var(--fsds-box-model-min-width, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 24px)));
+      width: var(--fsds-box-model-width, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 24px)));
+      height: var(--fsds-box-model-height, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 24px)));
     }
 
     .chip__icon {
@@ -224,14 +221,12 @@ export class ChipElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "Chip", ChipMessages);
-
   @property({ type: String }) type?: ChipType;
   @property({ type: String }) variant?: ChipVariant;
   @property({ type: String }) size?: ChipSize;
   @property({ type: Boolean }) disabled?: boolean;
   @property({ attribute: false }) icon?: FsdsNodeContent;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
   @property({ attribute: 'aria-expanded', reflect: true })
   override ariaExpanded: string | null = null;
@@ -240,7 +235,7 @@ export class ChipElement extends LitElement {
   @property({ attribute: false }) onClick?: () => void;
   @property({ type: Boolean }) dismissible?: boolean;
   @property({ attribute: false }) onDismiss?: () => void;
-  @property({ type: String }) dismissLabel?: string;
+  @property({ type: String }) dismissLabel!: string;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -258,7 +253,7 @@ export class ChipElement extends LitElement {
 
   override render() {
     return html`<span class="${this.computeClasses()}" data-fsds-box="">
-  <fsds-button class=${'chip__action'} .variant=${"ghost"} @click=${this.onClick} .type=${this.type} ?disabled=${this.disabled ?? false} .ariaLabel=${this.ariaLabel ?? undefined} ?ariaExpanded=${this.ariaExpanded ?? false} ?ariaPressed=${this.ariaPressed ?? false}>
+  <fsds-button class=${'chip__action'} .variant=${"ghost"} @click=${this.onClick} .type=${this.type} ?disabled=${this.disabled ?? false} .ariaLabel=${this.ariaLabel ?? undefined} .ariaExpanded=${this.ariaExpanded} .ariaPressed=${this.ariaPressed}>
     ${this.icon ? html`
     <span class=${'chip__icon'} aria-hidden="true">${this.icon}</span>
     ` : nothing}
@@ -266,8 +261,10 @@ export class ChipElement extends LitElement {
       <slot></slot>
     </span>
   </fsds-button>
-  ${this.dismissible ? html`
-  <fsds-button class=${'chip__dismiss'} .type=${"button"} .variant=${"ghost"} @click=${this.onDismiss} ?disabled=${this.disabled ?? false} .ariaLabel=${(this.dismissLabel ?? this.fsdsMessages.value.dismiss)}></fsds-button>
+  ${this.dismissible && typeof this.dismissLabel === "string" && this.dismissLabel.trim() ? html`
+  <fsds-button class=${'chip__dismiss'} .type=${"button"} .variant=${"ghost"} @click=${this.onDismiss} ?disabled=${this.disabled ?? false} .ariaLabel=${this.dismissLabel}>
+    <span aria-hidden="true">×</span>
+  </fsds-button>
   ` : nothing}
 </span>`;
   }

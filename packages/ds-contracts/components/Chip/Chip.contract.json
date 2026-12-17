@@ -110,15 +110,16 @@
           },
           "events": {
             "click": "prop:onDismiss"
-          }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attrs": { "aria-hidden": "true" },
+              "content": "literal:×"
+            }
+          ]
         }
       ]
-    }
-  },
-  "messages": {
-    "dismiss": {
-      "defaultMessage": "Remove",
-      "description": "Accessible name of the button that removes the chip."
     }
   },
   "props": {
@@ -188,7 +189,7 @@
           "name": "dismissLabel",
           "propType": { "kind": "string" },
           "description": "Accessible label for the dismiss control.",
-          "defaultMessage": "dismiss"
+          "required": true
         }
       ]
     }

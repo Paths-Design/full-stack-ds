@@ -3,7 +3,6 @@
 import { computed } from "vue";
 const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;
 import Button from "../Button/Button.vue";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -34,22 +33,19 @@ interface Props {
   onClick?: () => void;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   class?: string;
   dataTestid?: string;
 }
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   disabled: undefined,
   ariaExpanded: undefined,
   ariaPressed: undefined,
   dismissible: undefined,
 });
-const ChipMessages = { dismiss: "Remove" };
-const fsdsMessages = useFsdsMessages("Chip", ChipMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { dismissLabel: "dismiss" });
 // @generated:end
 
 // @generated:start classes
@@ -77,6 +73,10 @@ const classNames = computed(() => [
         <slot />
       </span>
     </Button>
-    <Button v-if="props.dismissible" :class="'chip__dismiss'" type="button" variant="ghost" @click="props.onDismiss?.()" :disabled="props.disabled" :ariaLabel="props.dismissLabel" />
+    <Button v-if="props.dismissible" :class="'chip__dismiss'" type="button" variant="ghost" @click="props.onDismiss?.()" :disabled="props.disabled" :ariaLabel="props.dismissLabel">
+      <span aria-hidden="true">
+        ×
+      </span>
+    </Button>
   </span>
 </template>

@@ -19,10 +19,10 @@ import {FsdsMessagesProvider} from '@fsds/messages';
 import '@fsds/tokens.css';
 import '@fsds/controls/AlertNotice/AlertNotice.css';
 window.dismissCalls=[];
-const notice=(i,title,props={})=>h(Notice,{status:i?'warning':'success',level:'section',dismissible:true,onDismiss:()=>window.dismissCalls.push(i),...props},()=>[
+const notice=(i,title,props={})=>h(Notice,{status:i?'warning':'success',level:'section',dismissible:true,dismissLabel:'Fermer',onDismiss:()=>window.dismissCalls.push(i),...props},()=>[
   h(Title,null,()=>title),h(Body,null,()=> 'Your changes are visible.')
 ]);
-createApp({render:()=>h(FsdsMessagesProvider,{messages:{AlertNotice:{dismiss:'Fermer'}}},()=>h(Stack,{as:'article',variant:'vertical',style:{boxSizing:'border-box',width:'480px',padding:'16px',gap:'12px',alignItems:'stretch',fontFamily:'system-ui'}},()=>[
+createApp({render:()=>h(FsdsMessagesProvider,{messages:{AlertNotice:{dismiss:'Conflict'}}},()=>h(Stack,{as:'article',variant:'vertical',style:{boxSizing:'border-box',width:'480px',padding:'16px',gap:'12px',alignItems:'stretch',fontFamily:'system-ui'}},()=>[
   notice(0,'Saved'),notice(1,'Second title',{dismissLabel:'Cerrar'}),notice(2,'Permanent',{dismissible:false})
 ]))}).mount('#app');
 `;

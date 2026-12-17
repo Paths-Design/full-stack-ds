@@ -25,9 +25,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.fullstackds.components.button.Button
 import com.fullstackds.components.button.ButtonVariant
-import com.fullstackds.messages.LocalFsdsMessages
 import com.fullstackds.tokens.LocalFsdsContentColor
 import com.fullstackds.tokens.LocalFsdsTextStyle
 import com.fullstackds.tokens.LocalFsdsTheme
@@ -58,7 +58,7 @@ fun Chip(
     type: ChipType = ChipType.Button,
     disabled: Boolean = false,
     dismissible: Boolean = false,
-    dismissLabel: String = LocalFsdsMessages.current.string("Chip.dismiss", "Remove"),
+    dismissLabel: String,
     ariaLabel: String? = null,
     icon: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
@@ -122,6 +122,7 @@ fun Chip(
                     accessibilityLabel = dismissLabel,
                     onClick = { onDismiss?.invoke() },
                 ) {
+                androidx.compose.foundation.text.BasicText(text = "×", modifier = Modifier.clearAndSetSemantics { }, style = androidx.compose.ui.text.TextStyle(color = LocalFsdsContentColor.current))
                 }
             }
         }

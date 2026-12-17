@@ -36,7 +36,41 @@ import type { SelectProps as V } from "@fsds/vue";
 import type { SelectProps as S } from "@fsds/svelte";
 `;
 
+function dismissalCases(framework, suffix = "Props") {
+  return ["Alert", "AlertNotice", "Chip"].map(component => ({
+    name: `${framework}-${component}-required-dismiss-label`,
+    source: `
+import type { ${component}${suffix} as Public } from "@fsds/${framework}";
+type Props = ${suffix === "Props" ? "Public" : 'Pick<Public, "dismissible" | "dismissLabel">'};
+const localized: Props = { dismissible: true, dismissLabel: "إغلاق" };
+// @ts-expect-error A catalog cannot replace the direct label.
+const missing: Props = { dismissible: true };
+// @ts-expect-error A required property cannot admit undefined either.
+const cleared: Props = { dismissible: true, dismissLabel: undefined };
+void [localized, missing, cleared];`,
+  }));
+}
+
+function navListCase(framework, suffix = "Props") {
+  return {
+    name: framework + "-nav-list-orientation",
+    source: `
+import type { NavList${suffix} as Public, NavListOrientation } from "@fsds/${framework}";
+const horizontal: NavListOrientation = "horizontal";
+const vertical: Public["orientation"] = "vertical";
+const localized: Public["ariaLabel"] = "التنقل";
+// @ts-expect-error Only the declared orientations can be supplied.
+const invalid: Public["orientation"] = "diagonal";
+// @ts-expect-error The exported union must agree with the component input.
+const unknown: NavListOrientation = "diagonal";
+void [horizontal, vertical, localized, invalid, unknown];`,
+  };
+}
+
 export const webCases = [
+  ...[["react"], ["vue"], ["svelte"], ["angular", "Component"], ["lit", "Element"]].flatMap(
+    ([framework, suffix]) => [...dismissalCases(framework, suffix), navListCase(framework, suffix)],
+  ),
   ...["react", "vue", "svelte"].map(framework => ({
     name: framework + "-required-consumer-text",
     source: `
@@ -333,6 +367,8 @@ const s: S = { kind: "invalid", text: "text" };
 ];
 
 export const nativeCases = [
+  ...dismissalCases("react-native"),
+  navListCase("react-native"),
   {
     name: "breadcrumbs-localized-optional-separator",
     source: `import type { BreadcrumbsProps } from "@fsds/react-native";
