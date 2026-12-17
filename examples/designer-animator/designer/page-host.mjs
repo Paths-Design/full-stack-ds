@@ -373,6 +373,7 @@ export function pageSession(folder, file, guard = () => {}) {
   const state = () => ({
     ...draft,
     file,
+    pageSource: text,
     serial,
     selected,
     dirty: text !== base.sources[file] || shellText !== base.shell,

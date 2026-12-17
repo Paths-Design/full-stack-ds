@@ -381,6 +381,7 @@ defineExpose({ fit, zoomBy });
   touch-action: none;
   user-select: none;
   outline: none;
+  container-type: inline-size;
 }
 .flow-world,
 .flow-world article,
@@ -397,7 +398,7 @@ defineExpose({ fit, zoomBy });
   left: 12px;
   align-items: center;
   gap: 12px;
-  color: #c7cdd6;
+  color: var(--muted);
   font-size: 12px;
   pointer-events: none;
 }
@@ -405,6 +406,7 @@ defineExpose({ fit, zoomBy });
 .flow-head .button--primary {
   color: #102e46;
   background: #b4ddfb;
+  border-color: transparent;
   pointer-events: auto;
 }
 .flow-head {
@@ -415,7 +417,7 @@ defineExpose({ fit, zoomBy });
   gap: 12px;
   white-space: nowrap;
   font-size: 24px;
-  color: #d7e2f0;
+  color: var(--text);
 }
 .flow-head .button {
   font-size: 24px;

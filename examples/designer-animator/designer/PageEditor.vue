@@ -1,6 +1,6 @@
 <script setup>
 import { computed, h, nextTick, onMounted, ref, shallowRef, watch, onUnmounted } from 'vue';
-import { Button, Details, Dialog, Input, Label, Select, Stack, Text } from '@fsds/vue';
+import { Button, Checkbox, Details, Dialog, Input, Label, Select, Stack, Text } from '@fsds/vue';
 import FlowBoard from './FlowBoard.vue';
 import VariableInput from './VariableInput.vue';
 import InteractionPanel from './InteractionPanel.vue';
@@ -39,31 +39,68 @@ const prototype = ref(false),
   states = ref(false);
 const hand = ref(false),
   space = ref(false),
-  grid = ref(true),
+  light = ref(false),
+  grid = ref(false),
+  cursor = ref([0, 0]),
+  offset = ref({ x: 0, y: 0 }),
+  frameWidth = ref(0),
   zoom = ref(1),
   boardZoom = ref(1);
 const panning = computed(() => hand.value || space.value);
 const tools = { frame: 'Stack', text: 'Text', button: 'Button' };
 let pan;
+function deselect() {
+  selection.value = part.value = '';
+}
 function panStart(e) {
-  if (prototype.value || !(panning.value || e.button === 1)) return;
+  if (prototype.value) return;
+  if (!(panning.value || e.button === 1)) {
+    if (e.target === workspace.value && e.button === 0) deselect();
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
-  const el = workspace.value;
-  el.setPointerCapture(e.pointerId);
-  pan = { id: e.pointerId, x: e.clientX + el.scrollLeft, y: e.clientY + el.scrollTop };
+  workspace.value.setPointerCapture(e.pointerId);
+  pan = { id: e.pointerId, x: e.clientX - offset.value.x, y: e.clientY - offset.value.y };
 }
 function panMove(e) {
-  if (pan?.id !== e.pointerId) return;
-  workspace.value.scrollTo(pan.x - e.clientX, pan.y - e.clientY);
+  if (pan?.id === e.pointerId) offset.value = { x: e.clientX - pan.x, y: e.clientY - pan.y };
+  const rect = canvas.value?.getBoundingClientRect();
+  if (rect)
+    cursor.value = [
+      Math.round((e.clientX - rect.left) / zoom.value),
+      Math.round((e.clientY - rect.top) / zoom.value),
+    ];
 }
-function magnify(factor) {
+function centerPage() {
+  offset.value = { x: 0, y: 0 };
+  workspace.value?.scrollTo(0, 0);
+}
+function magnify(factor, anchor) {
   if (prototype.value) return board.value?.zoomBy(factor);
-  zoom.value = Math.max(0.15, Math.min(3, zoom.value * factor));
+  const rect = canvas.value.getBoundingClientRect();
+  const previous = zoom.value;
+  zoom.value = Math.max(0.1, Math.min(3, previous * factor));
+  if (anchor) {
+    const ratio = zoom.value / previous;
+    nextTick(() => {
+      if (!canvas.value) return;
+      const current = canvas.value.getBoundingClientRect();
+      offset.value = {
+        x: offset.value.x + anchor.clientX - current.left - (anchor.clientX - rect.left) * ratio,
+        y: offset.value.y + anchor.clientY - current.top - (anchor.clientY - rect.top) * ratio,
+      };
+    });
+  }
+}
+function wheel(event) {
+  if (prototype.value || !(event.ctrlKey || event.metaKey)) return;
+  event.preventDefault();
+  magnify(Math.exp(-event.deltaY * 0.005), event);
 }
 function fit() {
   if (prototype.value) return board.value?.fit();
-  const el = workspace.value;
+  const el = workspace.value.parentElement;
   zoom.value = Math.max(
     0.1,
     Math.min(
@@ -72,7 +109,7 @@ function fit() {
       (el.clientHeight - 120) / canvas.value.offsetHeight,
     ),
   );
-  nextTick(() => el.scrollTo(0, 0));
+  nextTick(centerPage);
 }
 function toggleFlow(show) {
   prototype.value = show;
@@ -108,18 +145,19 @@ function command(e) {
   else if (cmd && k === 'z') {
     const kind = e.shiftKey ? 'redo' : 'undo';
     if (doc.value[kind]) send({ kind });
-  } else if (cmd && k === 'd' && active.value.parent) send({ kind: 'duplicate', id: selection.value });
+  } else if (cmd && k === 'd' && active.value?.parent) send({ kind: 'duplicate', id: selection.value });
   else if (cmd) return;
   else if (k === ' ' && !e.target.closest('button')) space.value = true;
   else if (k === 'h' || k === 'v') hand.value = k === 'h';
   else if (k === 'escape') {
     hand.value = false;
     if (prototype.value) toggleFlow(false);
+    else if (!cue.value) deselect();
   } else if (k === '1') fit();
   else if (['+', '=', '-'].includes(k)) magnify(k === '-' ? 1 / 1.2 : 1.2);
   else if (
     ['delete', 'backspace'].includes(k) &&
-    active.value.parent &&
+    active.value?.parent &&
     !part.value &&
     !active.value.onlyChild
   )
@@ -129,6 +167,7 @@ function command(e) {
   e.preventDefault();
 }
 function release(e) {
+  if (e.type === 'blur') pan = undefined;
   if (e.type === 'blur' || e.key === ' ') space.value = false;
 }
 onMounted(() => {
@@ -203,13 +242,25 @@ const slotText = computed(() => {
     .map((f) => ({ ...f, value: active.value.edits?.values[f.key] ?? f.base ?? '' }));
 });
 const nativeSlot = computed(() => propertyRows.value.find((r) => r.native && r.key === part.value));
-const layers = computed(() =>
-  search(doc.value.layers, query.value, (l) => ({
-    name: l.label,
-    tags: [l.ref, l.frame, l.goto, l.action].filter(Boolean),
-    category: l.ref,
-  })),
-);
+const folded = ref(new Set());
+function fold(id) {
+  if (folded.value.has(id)) folded.value.delete(id);
+  else folded.value.add(id);
+}
+const layers = computed(() => {
+  if (query.value.trim())
+    return search(doc.value.layers, query.value, (l) => ({
+      name: l.label,
+      tags: [l.ref, l.frame, l.goto, l.action].filter(Boolean),
+      category: l.ref,
+    }));
+  let hiddenBelow = Infinity;
+  return doc.value.layers.filter((layer) => {
+    if (layer.depth > hiddenBelow) return false;
+    hiddenBelow = folded.value.has(layer.id) ? layer.depth : Infinity;
+    return true;
+  });
+});
 
 const tab = ref('Layers'),
   librarySearch = ref(''),
@@ -217,6 +268,7 @@ const tab = ref('Layers'),
 const find = (id) => doc.value?.layers.find((layer) => layer.id === id);
 const container = computed(() => {
   const layer = find(active.value?.field) ?? active.value;
+  if (!layer) return doc.value.layers[0];
   return layer?.direction ? layer : find(layer?.parent ?? layer?.branchParent);
 });
 const stacks = computed(() =>
@@ -272,14 +324,27 @@ const boxStyle = computed(() => {
 });
 const iconFor = (l) => library.find((item) => item.name === l.ref.split('.').at(-1))?.icon ?? 'frame';
 let observer;
-watch(canvas, (el) => {
-  observer?.disconnect();
-  if (!el) return;
-  observer = new ResizeObserver(() => {
-    dimensions.value = el.offsetWidth + ' × ' + el.offsetHeight;
-  });
-  observer.observe(el);
-});
+watch(
+  canvas,
+  (el) => {
+    observer?.disconnect();
+    if (!el) return;
+    const stage = workspace.value.parentElement;
+    const measure = () => {
+      // Zoom changes the view, never the responsive width of the authored page.
+      frameWidth.value = Math.min(
+        doc.value.layout.width,
+        Math.max(280, stage.clientWidth - (innerWidth <= 800 ? 20 : 40)),
+      );
+      dimensions.value = el.offsetWidth + ' × ' + el.offsetHeight;
+    };
+    measure();
+    observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    observer.observe(el);
+  },
+  { flush: 'post' },
+);
 onUnmounted(() => observer?.disconnect());
 
 const view = computed(() => ({
@@ -310,6 +375,7 @@ const Page = () => h('section', {}, [render(doc.value.tree)]);
 function pick(id, reveal = false) {
   if (!id) return;
   part.value = '';
+  for (const ancestor of folded.value) if (id.startsWith(ancestor + '/')) folded.value.delete(ancestor);
   selection.value = id;
 
   if (reveal)
@@ -353,6 +419,12 @@ function send(op) {
     message.value = '';
     failure.value = '';
     try {
+      if (op.kind === 'review' && !doc.value.dirty) {
+        // A clean document can be inspected without minting a save authorization.
+        review.value = undefined;
+        modal.value = true;
+        return;
+      }
       const result = await invoke({ ...op, serial: doc.value?.serial });
       if (op.kind === 'preview') {
         openPreview(result);
@@ -363,6 +435,8 @@ function send(op) {
         doc.value = result;
         if (['insert', 'move', 'undo', 'redo', 'discard', 'page', 'duplicate', 'delete'].includes(op.kind)) {
           treeVersion++;
+          folded.value.clear();
+          if (op.kind === 'page') centerPage();
           pick(result.selected ?? result.layers[0].id, true);
           query.value = '';
           if (op.kind === 'move') tab.value = 'Layers';
@@ -405,18 +479,17 @@ onMounted(() => send({ kind: 'read' }));
     class="page-studio"
     @pointerdown.capture="resetClick"
     @click.capture="click"
-    :class="{ dragging: cue }"
+    :class="{ dragging: cue, light, 'grid-on': grid && !preview }"
   >
     <Stack as="header" variant="horizontal" class="page-toolbar">
-      <b class="page-mark">DS</b><strong>Designer</strong>
-      <span v-if="doc" class="page-file">{{ doc.title }} / pages/{{ doc.file }}</span>
-      <span class="spacer" />
+      <b class="page-mark">DS</b><strong>{{ doc?.title || 'Designer' }}</strong>
+      <span v-if="doc" class="page-file">pages/{{ doc.file }}</span>
       <template v-if="preview">
+        <span class="spacer" />
         <span class="save-status">{{ doc.dirty ? 'Draft preview' : 'Preview' }} · {{ live.current }}</span>
         <Button size="small" variant="secondary" @click="backToEditing">Back to editing</Button>
       </template>
       <template v-else-if="doc">
-        <span class="save-status" :class="{ dirty: doc.dirty }">{{ doc.dirty ? 'Unsaved' : 'Saved' }}</span>
         <Button
           variant="ghost"
           size="small"
@@ -433,6 +506,8 @@ onMounted(() => send({ kind: 'read' }));
           @click="send({ kind: 'redo' })"
           ><Icon name="redo"
         /></Button>
+        <span class="save-status" :class="{ dirty: doc.dirty }">{{ doc.dirty ? 'Unsaved' : 'Saved' }}</span>
+        <span class="spacer" />
         <Button
           variant="ghost"
           size="small"
@@ -447,11 +522,22 @@ onMounted(() => send({ kind: 'read' }));
         <Button
           variant="ghost"
           size="small"
+          aria-label="Switch editor theme"
+          title="Switch editor theme"
+          :aria-pressed="light"
+          @click="light = !light"
+          ><Icon name="sun"
+        /></Button>
+        <Button
+          variant="ghost"
+          size="small"
           aria-label="Switch preview theme"
           @click="theme = theme === 'day' ? 'night' : 'day'"
           >{{ theme === 'day' ? 'Night' : 'Day' }}</Button
         >
-        <Button variant="secondary" size="small" @click="send({ kind: 'review' })">Review &amp; save</Button>
+        <Button variant="ghost" size="small" title="Review code and save" @click="send({ kind: 'review' })"
+          ><Icon name="code" />Review &amp; save</Button
+        >
         <Button ref="returnFocus" class="preview-launch" size="small" @click="send({ kind: 'preview' })"
           ><Icon name="play" />Preview</Button
         >
@@ -465,6 +551,10 @@ onMounted(() => send({ kind: 'read' }));
     </main>
     <template v-else-if="doc">
       <Stack as="aside" layout="block" class="page-sidebar page-layers">
+        <Stack class="page-panel-title">
+          <Text as="h2" weight="semibold">Layers &amp; Library</Text>
+          <small><Icon name="layers" />{{ doc.layers.length }} layers · Revision {{ doc.serial }}</small>
+        </Stack>
         <Stack class="page-tabs" variant="horizontal" role="group" aria-label="Assets">
           <Button
             variant="ghost"
@@ -499,30 +589,45 @@ onMounted(() => send({ kind: 'read' }));
           />
           <Stack as="nav" aria-label="Page layers">
             <template v-for="layer in layers" :key="layer.id">
-              <Button
-                variant="ghost"
-                size="small"
-                class="page-layer"
-                :data-row="layer.id"
-                :title="layer.ref + ' · ' + layer.label"
-                :style="{ paddingLeft: (query ? 6 : 6 + layer.depth * 12) + 'px' }"
-                :aria-pressed="selection === layer.id && !part"
-                @pointerdown="begin($event, moving(layer.id))"
-                @click="
-                  pick(layer.id, true);
-                  if (prototype) board?.fit(doc.file);
-                "
+              <Stack
+                class="page-tree-row"
+                variant="horizontal"
+                :style="{ paddingLeft: (query ? 0 : layer.depth * 10) + 'px' }"
               >
-                <Icon
-                  :name="layer.locked ? 'lock' : layer.design?.hidden ? 'hidden' : iconFor(layer)"
-                /><span>{{ layer.label }}</span>
-                <small
-                  v-if="layer.action || layer.goto || layer.label.includes('{')"
-                  class="bound"
-                  :title="layer.action || layer.goto || 'Data binding'"
-                  ><Icon name="code"
-                /></small>
-              </Button>
+                <Button
+                  v-if="layer.direction && !query"
+                  variant="ghost"
+                  size="small"
+                  class="page-fold"
+                  :aria-expanded="!folded.has(layer.id)"
+                  :aria-label="(folded.has(layer.id) ? 'Expand ' : 'Collapse ') + layer.label"
+                  @click="fold(layer.id)"
+                  ><Icon name="down"
+                /></Button>
+                <Button
+                  variant="ghost"
+                  size="small"
+                  class="page-layer"
+                  :data-row="layer.id"
+                  :title="layer.ref + ' · ' + layer.label"
+                  :aria-pressed="selection === layer.id && !part"
+                  @pointerdown="begin($event, moving(layer.id))"
+                  @click="
+                    pick(layer.id, true);
+                    if (prototype) board?.fit(doc.file);
+                  "
+                >
+                  <Icon
+                    :name="layer.locked ? 'lock' : layer.design?.hidden ? 'hidden' : iconFor(layer)"
+                  /><span>{{ layer.label }}</span>
+                  <small
+                    v-if="layer.action || layer.goto || layer.label.includes('{')"
+                    class="bound"
+                    :title="layer.action || layer.goto || 'Data binding'"
+                    ><Icon name="code"
+                  /></small>
+                </Button>
+              </Stack>
               <PartLayers
                 v-if="selection === layer.id"
                 :rows="propertyRows"
@@ -533,7 +638,6 @@ onMounted(() => send({ kind: 'read' }));
             </template>
             <p v-if="!layers.length">No matching layers</p>
           </Stack>
-          <footer>{{ doc.layers.length }} layers · Vue</footer>
         </template>
         <template v-else>
           <Stack
@@ -603,7 +707,9 @@ onMounted(() => send({ kind: 'read' }));
         <main
           class="page-workspace"
           ref="workspace"
-          :class="{ panning, overview: prototype, 'hide-grid': !grid }"
+          :class="{ panning, overview: prototype }"
+          @wheel="wheel"
+          @dblclick.self="fit"
           @pointerdown.capture="panStart"
           @pointermove="panMove"
           @lostpointercapture.self="pan = undefined"
@@ -627,14 +733,21 @@ onMounted(() => send({ kind: 'read' }));
             v-else
             class="canvas-frame"
             :style="{
-              maxWidth: doc.layout.width + 'px',
               zoom,
-              width: zoom === 1 ? 'auto' : doc.layout.width + 'px',
+              width: (frameWidth || doc.layout.width) + 'px',
+              translate: offset.x / zoom + 'px ' + offset.y / zoom + 'px',
             }"
           >
             <div class="canvas-title">
-              <Icon name="frame" /><span>{{ doc.title }} / {{ frameTitle }}</span
-              ><small>{{ dimensions }}</small>
+              <Button
+                variant="ghost"
+                size="small"
+                :aria-pressed="selection === doc.layers[0].id"
+                title="Select page Stack"
+                @click="pick(doc.layers[0].id)"
+                >{{ doc.title }} / {{ frameTitle }}</Button
+              >
+              <small>{{ dimensions }}</small>
             </div>
             <div
               class="page-paper"
@@ -650,7 +763,14 @@ onMounted(() => send({ kind: 'read' }));
             </div>
           </div>
         </main>
-        <Stack role="group" aria-label="Canvas tools" class="page-dock" variant="horizontal">
+      </div>
+      <div class="page-dock">
+        <Stack variant="horizontal" class="page-coords page-float" v-if="!prototype">
+          <Icon name="select" /><output aria-label="Canvas position" aria-live="off">{{
+            cursor.join(', ')
+          }}</output>
+        </Stack>
+        <Stack role="group" aria-label="Canvas tools" class="page-tools page-float" variant="horizontal">
           <Button
             variant="ghost"
             size="small"
@@ -681,18 +801,19 @@ onMounted(() => send({ kind: 'read' }));
               ><Icon :name="icon" /></Button
           ></template>
           <Button v-else size="small" variant="ghost" @click="board.fit(doc.file)">Focus page</Button>
-          <Button
-            variant="ghost"
-            size="small"
-            aria-label="Show grid"
-            :aria-pressed="grid"
-            @click="grid = !grid"
-            >⠿</Button
-          >
+        </Stack>
+        <Stack role="group" aria-label="Canvas zoom" class="page-zoom page-float" variant="horizontal">
           <Button variant="ghost" size="small" aria-label="Zoom out" @click="magnify(1 / 1.2)"
             ><Icon name="minus"
           /></Button>
-          <small>{{ Math.round((prototype ? boardZoom : zoom) * 100) }}%</small>
+          <Button
+            variant="ghost"
+            size="small"
+            aria-label="Actual size"
+            title="Actual size"
+            @click="prototype ? board.zoomBy(1 / boardZoom) : ((zoom = 1), centerPage())"
+            >{{ Math.round((prototype ? boardZoom : zoom) * 100) }}%</Button
+          >
           <Button variant="ghost" size="small" aria-label="Zoom in" @click="magnify(1.2)"
             ><Icon name="plus"
           /></Button>
@@ -896,10 +1017,24 @@ onMounted(() => send({ kind: 'read' }));
           >Discard changes</Button
         >
       </Stack>
+      <Stack v-else as="aside" layout="block" class="page-sidebar page-inspector">
+        <Text as="h2" weight="semibold">Properties</Text>
+        <div class="page-details">
+          <Text as="h2" weight="semibold">Canvas</Text>
+          <Stack variant="horizontal" class="page-grid-toggle">
+            <Checkbox aria-label="Show grid" :checked="grid" @change="grid = $event" />
+            <Text as="span">Show grid</Text>
+          </Stack>
+          <p>Select a layer to edit it here.</p>
+          <Button v-if="doc.dirty" size="small" variant="secondary" @click="discardDialog = true"
+            >Discard changes</Button
+          >
+        </div>
+      </Stack>
     </template>
     <PageStates
       v-if="states"
-      :active="active"
+      :active="active ?? doc.layers[0]"
       :tree="doc.tree"
       :rows="propertyRows"
       :part="part"
@@ -936,8 +1071,9 @@ onMounted(() => send({ kind: 'read' }));
       class="designer-dialog page-review"
       size="lg"
     >
-      <template #title>Review page changes</template>
+      <template #title>{{ review ? 'Review page changes' : 'Page JSON' }}</template>
       <p>pages/{{ doc?.file }}</p>
+      <pre v-if="!review" class="page-source">{{ doc?.pageSource }}</pre>
       <div class="change" v-for="(change, index) in review?.edits" :key="index">
         <code>{{ change.path }}</code>
         <del>{{ change.before }}</del
@@ -949,6 +1085,9 @@ onMounted(() => send({ kind: 'read' }));
         <h3>On save</h3>
         <pre>{{ review.source }}</pre>
       </Details>
+      <Details v-else-if="review" summary="Page JSON" variant="compact">
+        <pre>{{ doc?.pageSource }}</pre>
+      </Details>
       <Details v-if="review?.shellSource" summary="Compare shared tokens in app.json" variant="compact">
         <h3>On disk</h3>
         <pre>{{ review.shellOriginal }}</pre>
@@ -956,8 +1095,8 @@ onMounted(() => send({ kind: 'read' }));
         <pre>{{ review.shellSource }}</pre>
       </Details>
       <template #footer>
-        <Button variant="secondary" @click="modal = false">Cancel</Button>
-        <Button :disabled="pending" @click="send({ kind: 'apply', review: review.id })"
+        <Button variant="secondary" @click="modal = false">{{ review ? 'Cancel' : 'Done' }}</Button>
+        <Button v-if="review" :disabled="pending" @click="send({ kind: 'apply', review: review.id })"
           >Apply &amp; save</Button
         >
       </template>

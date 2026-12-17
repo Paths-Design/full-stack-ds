@@ -22,6 +22,10 @@ Open the printed loopback address. Designer starts on the populated [Trailbook h
 
 ### Edit and play a flow
 
+Select a layer to open Properties. Click the empty canvas for **Show grid** or select the frame title to return to the page Stack. Fold Stacks in Layers, or search to find a child across folded groups. The lower left readout gives the pointer position relative to the page in unscaled pixels. Pan with the hand, reset with the zoom percentage, or double-click the canvas background to fit.
+
+The sun changes the editor only. Day and Night change the sample on the canvas. Use **Library → Theme** to change the application's authored palette. With a clean page **Review & save** shows its source without offering a write. The Layers revision counts operations in this editor session.
+
 Use the same controls in the browser and the VS Code panel. Choose **Prototype** to see the published Vue pages. Each frame shows a page template. **Play flow** starts at the application's declared start page. **Preview** starts on the current page. Return with **Back to editing**. Drag the background to pan, zoom with the dock, and double-click a page to work on its layers.
 
 To add a second way into each hike, select **Details →** on the home canvas. Choose **Add Button here** in the dock. In **Properties**, choose **Insert variable**, type `Discover `, insert `{{name}}` and apply the template. In **Prototype**, drag the new button's pin onto the hike detail frame. The **Interaction** control also lets you select a destination by keyboard. Check the path and the authored name in Properties, then play from home and try two different rows. Save and inspect `pages/index.json`. The button should carry `"goto": "trail-{{id}}"`. A single edge represents every row generated from that source button.
