@@ -1,9 +1,10 @@
 id: NPM-OTP-KEYBOARD-01
 title: 'Realize segmented text keyboard behavior and direct labels'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: npm-otp-keyboard
 created_at: '2026-12-17T07:04:26.806Z'
-updated_at: '2026-12-17T07:04:26.806Z'
+updated_at: '2026-12-17T07:23:57.934Z'
 created_by_session: '01a282ce-cedd-7f40-b5a8-36348f4d0302'
 blast_radius:
   modules:
@@ -38,6 +39,13 @@ scope:
     - 'packages/ds-unity/Runtime/Components/OTP'
     - 'packages/ds-swiftui/Localization/FsdsComponents.xcstrings'
     - 'packages/ds-godot/verification/capability-inventory.json'
+    - src/views/SettingsView.tsx
+    - packages/ds-codegen/src/frameworks/native-message-reach.test.ts
+    - scripts/public-types-consumer/fixtures.mjs
+    - packages/ds-codegen/src/frameworks/emitter-parity.test.ts
+    - packages/ds-codegen/src/frameworks/unity/support-boundary.json
+    - docs/architecture/design/box-model-primitive.md
+    - docs/architecture/unity-target.md
   out: []
 invariants:
   - 'Segmented input follows accepted channel state and honors disabled and readonly'

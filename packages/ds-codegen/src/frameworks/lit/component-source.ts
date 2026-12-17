@@ -1694,6 +1694,8 @@ function generateDomTreeImports(ir: ComponentIR, usesNothing: boolean, usesRef: 
   // pagedSet whose panel wiring resolves elsewhere), and an unemitted use
   // leaves an unused import behind.
   if (usesRef) lines.push(`import { ref } from 'lit/directives/ref.js';`);
+  if (ir.fieldAssociation?.provides) lines.push(`import { provideField } from "../../primitives/field-association.js";`);
+  if (ir.fieldAssociation?.consumerPart) lines.push(`import { consumeField } from "../../primitives/field-association.js";`);
   if (ir.pagedSet) lines.push(`import { PagedSetController } from "../../primitives/controllers/PagingController.js";`);
   if (ir.dateGrid) lines.push(`import { DateGridController } from "../../primitives/controllers/DateGridController.js";`);
   if (ir.transfer) lines.push(`import { TransferListController } from "../../primitives/controllers/TransferListController.js";`);
@@ -1852,6 +1854,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     styledByName,
     isRoot: true,
     fieldAssociationControlSlug: ir.fieldAssociation?.provides?.controlSlug,
+    fieldConsumerPart: ir.fieldAssociation?.consumerPart,
     idRefGatedSlots: collectLitIdRefGatedSlots(ir),
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
@@ -1891,6 +1894,27 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   lines.push(`export class ${className} extends LitElement {`);
   lines.push(...litStaticStylesLine(ir));
   lines.push(``);
+  if (ir.fieldAssociation) {
+    lines.push("  constructor() {", "    super();");
+    const provider = ir.fieldAssociation.provides;
+    if (provider && ir.dom) {
+      const parts: DomNodeIR[] = [];
+      const collect = (node: DomNodeIR) => { parts.push(node); node.children.forEach(collect); };
+      collect(ir.dom);
+      const slot = (part?: DomNodeIR) => part?.children.find(n => n.slotName)?.slotName;
+      const label = slot(parts.find(n => n.idRefAttrs.some(a => a.attribute === "for" && a.refs.some(r => r.slug === provider.controlSlug))));
+      const control = slot(parts.find(n => n.part === provider.controlSlug));
+      if (!control || !label) throw new Error(`Missing field association slots in ${ir.name}`);
+      const descriptions = provider.describedBy.map(ref => {
+        const guard = litIdRefGuardExpr({ ...ref, slotGate: undefined });
+        const name = JSON.stringify(ref.slotGate ?? ref.slug);
+        return guard ? `...(${guard} ? [${name}] : [])` : name;
+      });
+      lines.push(`    provideField(this, ${JSON.stringify(control)}, ${JSON.stringify(label)}, () => [${descriptions.join(", ")}]);`);
+    }
+    if (ir.fieldAssociation.consumerPart) lines.push("    consumeField(this);");
+    lines.push("  }", "");
+  }
   // Resolved messages: the controller re-renders the host when the global
   // catalog changes; templates read `this.fsdsMessages.value.<key>`.
   if (ir.messages.length > 0) {
@@ -2509,14 +2533,8 @@ interface LitRenderContext {
   channelByName: Map<string, NormalizedChannelIR>;
   styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string }>;
   isRoot: boolean;
-  /**
-   * Field-association control slug when this component PROVIDES field
-   * association (FEAT-A11Y-LABEL-ID-ASSOCIATION-01). Lit cannot realize
-   * the mechanism at all — its components render into shadow roots and
-   * idrefs cannot cross the shadow boundary — so refs targeting this slug
-   * (the label's `for`) are SKIPPED rather than emitted as dangling
-   * references. Tracked as a platform limitation in the a11y rail ledger.
-   */
+  /** Slotted controls receive element references instead of shadow-scoped ids. */
+  fieldConsumerPart?: string;
   fieldAssociationControlSlug?: string;
   /**
    * Named slots whose presence gates a generated idref
@@ -2573,8 +2591,7 @@ interface LitRenderContext {
  * FEAT-A11Y-LABEL-ID-ASSOCIATION-01 — Lit lowering of generated
  * relationship idref lists. Ids are shadow-root-scoped literals
  * (`<cssPrefix>-<slug>`); when clauses gate with `this.` accessors;
- * slotGate is not lowerable (see LitRenderContext.fieldAssociationControlSlug
- * doc for the shadow-boundary story).
+ * Slotted controls receive direct references via the field controller.
  */
 /** Slot names whose presence gates any idref (excluding provider-routed refs Lit skips). */
 function collectLitIdRefGatedSlots(ir: ComponentIR): Set<string> {
@@ -2884,9 +2901,8 @@ function renderLitDomNode(
   // FEAT-A11Y-LABEL-ID-ASSOCIATION-01: generated ids on relationship
   // targets and lowered idref attributes on sources. Lit ids are
   // shadow-root-scoped, so plain literals suffice (no instance
-  // namespace). slotGate is not lowerable (slot contents are not
-  // statically knowable) and refs targeting a consumer-slotted control
-  // are skipped entirely — idrefs cannot cross the shadow boundary.
+  // namespace). Slotted controls use the field controller across roots.
+  if (node.part && node.part === ctx.fieldConsumerPart) attrs.push("data-fsds-field-control");
   if (node.generatedIdSlug !== undefined) {
     attrs.push(`id="${ctx.classRecipe}-${node.generatedIdSlug}"`);
   }

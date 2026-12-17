@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { consumeField } from "../../primitives/field-association.js";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
 import { property } from 'lit/decorators.js';
 import { InputBehavior } from './InputBehavior.js';
@@ -169,6 +170,11 @@ export class InputElement extends LitElement {
     }
   `;
 
+  constructor() {
+    super();
+    consumeField(this);
+  }
+
   @property({ type: String }) type?: string;
   @property({ type: String }) value?: string;
   @property({ type: String }) defaultValue?: string;
@@ -205,7 +211,7 @@ export class InputElement extends LitElement {
   }
 
   override render() {
-    return html`<input class="${this.computeClasses()}" @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setValue((e.currentTarget as HTMLInputElement).value), () => this.behavior.value)} type=${ifDefined(this.type)} .value=${this.behavior.value} ?disabled=${this.disabled ?? false} aria-invalid=${ifDefined(this.invalid === undefined ? undefined : (this.invalid ? 'true' : 'false'))} placeholder=${ifDefined(this.placeholder)} name=${ifDefined(this.name)} ?required=${this.required ?? false} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} data-fsds-box="" />`;
+    return html`<input class="${this.computeClasses()}" @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setValue((e.currentTarget as HTMLInputElement).value), () => this.behavior.value)} type=${ifDefined(this.type)} .value=${this.behavior.value} ?disabled=${this.disabled ?? false} aria-invalid=${ifDefined(this.invalid === undefined ? undefined : (this.invalid ? 'true' : 'false'))} placeholder=${ifDefined(this.placeholder)} name=${ifDefined(this.name)} ?required=${this.required ?? false} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} data-fsds-field-control data-fsds-box="" />`;
   }
 }
 
