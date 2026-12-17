@@ -188,7 +188,7 @@ function impact(base, next) {
   const nodeIds = [...new Set([...original.keys(), ...updated.keys()])].filter(
     (id) =>
       json(original.get(id)) !== json(updated.get(id)) ||
-      ['instances', 'html', 'locked'].some((key) =>
+      ['instances', 'edits', 'html', 'locked'].some((key) =>
         key === 'locked'
           ? before.locked.includes(id) !== after.locked.includes(id)
           : json(before[key]?.[id]) !== json(after[key]?.[id]),

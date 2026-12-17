@@ -30,6 +30,7 @@ export async function inspectChrome(d, out, target, step) {
             ? 'dismiss'
             : node.getAttribute('role') || node.localName,
           element: node.localName,
+          inputType: node.getAttribute('type'),
           component: node.dataset.fsdsComponent ?? null,
           owner: node.parentElement?.closest('[data-fsds-component]')?.dataset.fsdsComponent,
           labelComponent: node.labels?.[0]?.dataset.fsdsComponent,
@@ -45,6 +46,11 @@ export async function inspectChrome(d, out, target, step) {
     if (control.role === 'textarea') {
       assert.equal(control.component, null);
       assert.equal(control.labelComponent, 'label');
+    } else if (control.role === 'input' && control.inputType === 'checkbox') {
+      // FSDS Checkbox renders the owning label and a nested native input.
+      assert.equal(control.owner, 'checkbox');
+      assert.equal(control.labelComponent, 'checkbox');
+      assert.equal(control.classes, 'checkbox__input');
     } else if (control.role === 'combobox' || control.role === 'option') {
       assert.equal(control.owner, 'select');
     } else if (control.role === 'dialog' || control.role === 'dismiss') {

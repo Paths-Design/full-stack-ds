@@ -66,6 +66,22 @@ async function scenario(screen) {
     page.screenshot({ path: join(out, mode + '-' + label + '.png'), animations: 'disabled' });
   const pick = (name) => page.getByRole('button', { name, exact: true });
   const ids = new Map();
+  const inspector = page.locator('.contract-properties');
+  async function edit(action) {
+    const response = page.waitForResponse(
+      (r) => r.url() === host.url + '/editor' && r.request().postDataJSON().kind === 'property',
+    );
+    await action();
+    const data = await (await response).json();
+    assert(!data.error, data.error);
+    return data.state;
+  }
+  async function choose(label, value) {
+    await inspector.getByRole('combobox', { name: label, exact: true }).click();
+    await edit(() => inspector.locator('[role="option"][data-value="' + value + '"]').click());
+    await expect(inspector.getByLabel('Reset ' + label, { exact: true })).toBeVisible();
+  }
+  const description = 'Plan the trail together';
   const layer = (name) =>
     page.locator((screen ? '[data-node="' : '.page-paper [data-layer="') + ids.get(name) + '"]');
   async function check(name, loc, list) {
@@ -98,6 +114,29 @@ async function scenario(screen) {
       assert(state.dirty && state.selected);
       ids.set(name, state.selected);
       await check(name, layer(name), proof.inserted);
+      if (name === 'Card') {
+        await choose('Density', 'inset');
+        const toggle = inspector.getByRole('checkbox', { name: 'Interactive', exact: true });
+        await expect(toggle).toBeChecked();
+        await edit(() => toggle.locator('..').click());
+        await expect(toggle).not.toBeChecked();
+        await shot('properties');
+        if (!screen) await pick('Layers').click();
+        await page.locator('[data-part$="fsds.Card.description"]').click();
+        const input = inspector.getByLabel('Content', { exact: true });
+        await input.fill(description);
+        await edit(() => input.press('Enter'));
+        await expect(layer(name)).toContainText(description);
+        await shot('slot');
+        if (!screen) await pick('Library').click();
+      }
+      if (name === 'Tabs') await choose('Appearance', 'pills');
+      if (name === 'Progress') {
+        const value = inspector.getByLabel('Value', { exact: true });
+        await value.fill('72');
+        await edit(() => value.press('Enter'));
+        await expect(value).toHaveValue('72');
+      }
       if (name === 'Card' || name === 'Tabs') await shot(name);
     }
     assert.equal(new Set(ids.values()).size, entries.length);
@@ -109,6 +148,7 @@ async function scenario(screen) {
     ).toBeVisible();
     await page.reload();
     for (const name of names) await check(name, layer(name), proof.reopened);
+    await expect(layer('Card')).toContainText(description);
     let url;
     if (screen) {
       const result = spawnSync(process.execPath, [join(import.meta.dirname, 'check.mjs'), folder], {
@@ -157,6 +197,21 @@ async function scenario(screen) {
       await expect(surface).not.toBeVisible();
     }
     const tabs = page.locator(component('Tabs'));
+    // Carousel also renders Card for every slide. Scope to this exact inserted instance.
+    const compiledLayer = (name) => (screen ? layer(name) : children.nth(offset + names.indexOf(name)));
+    const card = compiledLayer('Card').locator(component('Card'));
+    await expect(card).toHaveClass(/card--inset/);
+    await expect(card).not.toHaveClass(/card--interactive/);
+    await expect(card).toContainText(description);
+    await expect(tabs).toHaveClass(/tabs--pills/);
+    const progress = compiledLayer('Progress').locator(component('Progress'));
+    await expect(progress).toHaveAttribute('aria-valuenow', '72');
+    proof.edited = {
+      card: await card.getAttribute('class'),
+      copy: await card.innerText(),
+      tabs: await tabs.getAttribute('class'),
+      value: await progress.getAttribute('aria-valuenow'),
+    };
     await tabs.getByRole('tab').nth(1).click();
     await expect(tabs.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
     proof.secondTab = await tabs.getByRole('tabpanel').innerText();

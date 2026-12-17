@@ -8,6 +8,9 @@ import Divider from '@fsds/controls/Divider/Divider.vue';
 import DraftInput from './DraftInput.vue';
 import Layer from './Layer.vue';
 import LibraryList from './LibraryList.vue';
+import { starters } from '../../declarative-app/starters.mjs';
+import PartLayers from './PartLayers.vue';
+import PropertyPanel from './PropertyPanel.vue';
 import StateSheet from './StateSheet.vue';
 import { ancestors, children, flows, locked } from './tree.mjs';
 import { search as ranked, describeLayer } from './search.mjs';
@@ -76,6 +79,8 @@ const layers = computed(() =>
 const frame = computed(() => layers.value[0]),
   active = computed(() => layers.value.find((l) => l.id === selected.value));
 const spec = computed(() => descriptor(active.value?.type));
+const part = ref('');
+const propertyRows = computed(() => starters[spec.value?.preset]?.rows);
 const displayName = (type) => (descriptor(type) ? 'FSDS ' + descriptor(type).name : type);
 const iconName = (type) => (descriptor(type) ? 'button' : type);
 const frozen = computed(() => isLocked(active.value));
@@ -343,6 +348,7 @@ function field(key, event) {
   if (value !== active.value[key]) patch({ [key]: value });
 }
 function select(id) {
+  part.value = '';
   selected.value = id;
   nextTick(measureSelection);
 }
@@ -897,57 +903,64 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
         </div>
         <div v-if="tab === 'Layers'" class="list">
           <p v-if="!rows.length" class="quiet">{{ search ? 'No matching layers' : 'No layers yet' }}</p>
-          <div
-            v-for="l in rows"
-            :key="l.id"
-            :data-layer="l.id"
-            class="row"
-            :style="{ '--indent': (search.trim() ? 0 : Math.min(6, trail(l).length) * 14) + 'px' }"
-            :class="[
-              { chosen: selected === l.id, dim: !isVisible(l) },
-              rowHint?.id === l.id ? 'target-' + rowHint.where : '',
-            ]"
-            :draggable="!!l.parentId && !isLocked(l) && !search.trim()"
-            @dragstart="rowStart($event, l)"
-            @dragover="rowOver($event, l)"
-            @drop.prevent="dropRow($event, l)"
-            @dragend="clearRow"
-          >
-            <Button
-              variant="ghost"
-              size="small"
-              v-if="accepts(l) && !search.trim()"
-              v-hint="'Toggle children'"
-              :aria-label="'Toggle ' + l.label"
-              :aria-expanded="!collapsed.has(l.id)"
-              @click="collapse(l.id)"
+          <template v-for="l in rows" :key="l.id">
+            <div
+              :data-layer="l.id"
+              class="row"
+              :style="{ '--indent': (search.trim() ? 0 : Math.min(6, trail(l).length) * 14) + 'px' }"
+              :class="[
+                { chosen: selected === l.id, dim: !isVisible(l) },
+                rowHint?.id === l.id ? 'target-' + rowHint.where : '',
+              ]"
+              :draggable="!!l.parentId && !isLocked(l) && !search.trim()"
+              @dragstart="rowStart($event, l)"
+              @dragover="rowOver($event, l)"
+              @drop.prevent="dropRow($event, l)"
+              @dragend="clearRow"
             >
-              <I :name="collapsed.has(l.id) ? 'right' : 'down'" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="small"
-              class="layer"
-              :class="{ child: !accepts(l) && !search.trim() }"
-              :aria-pressed="selected === l.id"
-              @click="select(l.id)"
-            >
-              <I :name="iconName(l.type)" />
-              <span class="label-text"
-                >{{ l.label
-                }}<small v-if="search.trim() && l.parentId">{{
-                  trail(l)
-                    .reverse()
-                    .map((a) => a.label)
-                    .join(' / ')
-                }}</small></span
+              <Button
+                variant="ghost"
+                size="small"
+                v-if="accepts(l) && !search.trim()"
+                v-hint="'Toggle children'"
+                :aria-label="'Toggle ' + l.label"
+                :aria-expanded="!collapsed.has(l.id)"
+                @click="collapse(l.id)"
               >
-            </Button>
-            <span v-if="flows(l)" class="axis" :title="l.direction">{{
-              l.direction === 'horizontal' ? '→' : '↓'
-            }}</span>
-            <I v-if="!isVisible(l)" name="hidden" /><I v-if="isLocked(l)" name="lock" />
-          </div>
+                <I :name="collapsed.has(l.id) ? 'right' : 'down'" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="small"
+                class="layer"
+                :class="{ child: !accepts(l) && !search.trim() }"
+                :aria-pressed="selected === l.id && !part"
+                @click="select(l.id)"
+              >
+                <I :name="iconName(l.type)" />
+                <span class="label-text"
+                  >{{ l.label
+                  }}<small v-if="search.trim() && l.parentId">{{
+                    trail(l)
+                      .reverse()
+                      .map((a) => a.label)
+                      .join(' / ')
+                  }}</small></span
+                >
+              </Button>
+              <span v-if="flows(l)" class="axis" :title="l.direction">{{
+                l.direction === 'horizontal' ? '→' : '↓'
+              }}</span>
+              <I v-if="!isVisible(l)" name="hidden" /><I v-if="isLocked(l)" name="lock" />
+            </div>
+            <PartLayers
+              v-if="l.id === selected && propertyRows"
+              :rows="propertyRows"
+              :selected="part"
+              :indent="10 + trail(l).length * 14"
+              @pick="part = $event"
+            />
+          </template>
         </div>
         <LibraryList
           v-else
@@ -1122,7 +1135,16 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
             </div>
             <div v-else class="block">
               <h3>{{ active.type === 'text' ? 'Typography' : 'Instance' }}</h3>
-              <p v-if="spec?.preset" class="note">FSDS {{ spec.name }} composition · Move as one layer.</p>
+              <PropertyPanel
+                v-if="spec?.preset"
+                :key="active.id"
+                :rows="propertyRows"
+                :edits="active.edits"
+                :selected="part"
+                :disabled="frozen"
+                @pick="part = $event"
+                @change="send({ kind: 'property', id: active.id, ...$event })"
+              />
               <label v-else class="field"
                 ><I :name="iconName(active.type)" /><DraftInput
                   ref="content"
@@ -1138,7 +1160,7 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
                   @change="field('size', $event)"
                 />px</label
               >
-              <div v-else class="instance-controls">
+              <div v-else-if="!spec?.preset" class="instance-controls">
                 <p v-if="doc.designerProtocol !== 1" role="status" class="note">{{ hostWarning }}</p>
                 <p class="note">Instance only · Definition is read-only</p>
                 <p v-if="spec.slot" class="note">Title above · Drop layers into {{ spec.slot.id }}</p>

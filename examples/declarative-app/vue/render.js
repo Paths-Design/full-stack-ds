@@ -1,6 +1,8 @@
 import { Stack, Text, Field, Input, Switch, Button, Divider } from "@fsds/vue";
 import { h } from "vue";
 import { Starter } from "./starter.js";
+import { starters } from "../starters.mjs";
+import { materialize } from "../properties.mjs";
 
 // The inspector can associate a rendered control with its authored template.
 export function renderer(state, session, attributes = () => ({})) {
@@ -8,14 +10,14 @@ export function renderer(state, session, attributes = () => ({})) {
     const [[type, body]] = Object.entries(node);
     if (body.usage === "starter") {
       const name = type.slice(5);
-      const instance = h(Starter, { name, key: name });
+      const instance = h(Starter, { name, edits:body.edits, key: name });
       // Keep the whole composition selectable as one Stack child. Controls
       // are interactive in the app, inert on the Designer editing surface.
       return h("div", { ...attributes(body), "data-usage": name },
         body.designerId ? [h("div", { inert: true }, [instance])] : [instance]);
     }
     const { children, ...rest } = body.props ?? {};
-    const props = { ...rest, ...attributes(body) };
+    const props = { ...rest, ...materialize(starters[type.slice(5)], body.edits, true), ...attributes(body) };
     const update = value => session.update(props.name, value);
     switch (type) {
       case "fsds.Stack":
@@ -35,7 +37,7 @@ export function renderer(state, session, attributes = () => ({})) {
         return h(Input, { ...props, value: state.value.values.get(props.name) ?? "", onChange: update });
       case "fsds.Switch":
         return h(Switch, {
-          ...attributes(body), name: props.name, checked: state.value.flags.get(props.name) ?? props.defaultChecked, onChange: update,
+          ...props, checked: state.value.flags.get(props.name) ?? props.defaultChecked, onChange: update,
         });
       case "fsds.Divider":
         return h(Divider,props);
