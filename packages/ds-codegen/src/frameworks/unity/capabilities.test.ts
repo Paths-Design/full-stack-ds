@@ -201,6 +201,8 @@ describe("Unity capability accounting", () => {
       "ledger List .list--variant-spaced > * (uss-selector)",
       "ledger NavList .nav-list--horizontal > .nav-list__list (uss-selector)",
       "ledger NavList .nav-list--vertical > .nav-list__list (uss-selector)",
+      "ledger NavList .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) (uss-selector)",
+      'ledger NavList .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) (uss-selector)',
       'ledger NavList .nav-list__item[aria-current="page"] (uss-selector)',
       "ledger NavTree .nav-tree__item > * (uss-selector)",
       "ledger NavTree .nav-tree__item > *:focus-visible (uss-selector)",
