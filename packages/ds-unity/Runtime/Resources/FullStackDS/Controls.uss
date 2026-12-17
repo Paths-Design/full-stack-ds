@@ -7109,7 +7109,7 @@
     --fsds-chip-color-background-selected: var(--fsds-semantic-color-background-info-subtle, #95dafb);
     --fsds-chip-color-foreground-selected: var(--fsds-semantic-color-foreground-on-info-subtle, #013ab0);
     --fsds-chip-color-border-selected: var(--fsds-semantic-color-border-info, #034fd6);
-    --fsds-chip-dismiss-size: var(--fsds-core-spacing-size-05, 12px);
+    --fsds-chip-dismiss-size: var(--fsds-core-spacing-size-07, 24px);
     --fsds-chip-dismiss-gap: var(--fsds-core-spacing-size-02, 2px);
 }
 
