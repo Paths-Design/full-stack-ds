@@ -13,3 +13,21 @@ The [capability contract](../../../docs/architecture/analytical-capability-contr
 7. Reconcile the separate graph and view-algebra investigations. Require the frozen subtraction, closure and combined quotient gates plus unseen OHLC, hierarchy, bin and graph cases. Transfer or preservation evidence alone cannot close the normal-form claim.
 
 Retain source revision, input digest, actual outputs, counterexamples and exit status for each replay. Record progress and remaining obligations in the existing local analytical roadmap. No single regional example establishes all task families or perceptual effectiveness.
+
+## Reproduce from the repository root
+
+Use Node 22.19 with the frozen workspace install. Create the parent directory once and supply a fresh destination on each run.
+
+```sh
+mkdir -p tmp/regional
+pnpm run e2e:analytical
+node scripts/analytical-inventory/regional/run.mjs packages/ds-tokens/node_modules/tsx/dist/loader.mjs tmp/regional/observation /Applications/Godot.app/Contents/MacOS/Godot
+```
+
+Omit the final executable argument to exercise just the analytical checks. The full run consumes the Playwright report from the preceding command. Retain its receipt, source manifest, patch and logs with the destination. Check their revision and working changes before attributing the browser observations to a candidate. The runner hashes the supplied report but cannot establish its freshness.
+
+Read `receipt.json` together with `replay.json`, `intact.json`, `claim.json` and `selection.json`. The intact loader must reproduce the unmodified run. The separate mutation processes must exit 1 with the predicted failed checks. A loader error or missing JSON cannot establish sensitivity. The in-memory changes remove the induced partition claim or omit the area candidate. Program declarations are deliberately independent of induced claims.
+
+Read `peers.json` for observed Chromium labels, navigation and bar geometry and headless Godot controls. A zero quantity has a label and zero width. Godot consumes selected carriers. Chromium accepts a homogeneous snapshot, with the product supplied as the lot. Comparing these observations establishes shared facts for the selected population. It cannot demonstrate a common interactive loader, speech, visual quality or automatic composite discovery.
+
+The regional adapter selects the day and joins products to units and warehouses to regions. A bound observation unit must agree with the declared measure. An unbound extra field supplies no evidence. The analytical lowerer can emit an area-only program while the inventory consumer requires readback. Endpoint projections preserve typed nodes and incidence, without an edge-ID or multigraph guarantee.

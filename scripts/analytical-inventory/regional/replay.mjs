@@ -44,6 +44,11 @@ observe("duplicate", [...one,one[0]], "refused");
 observe("suppressed", one.map(r => r.warehouse === "B" ? {...r,quantity:null,nullKind:"suppressed"} : r), "unproven");
 observe("missing", one.map(r => r.warehouse === "B" ? {warehouse:"B",product:"p",region:"East",unit:"items"} : r), "unproven");
 observe("capabilityLoss", two, "unsupported", {target:{...input.inventory,channels:[]}});
+observe("metricOnlyConsumer", two, "unsupported", {target:{...input.inventory,channels:["position","area"]}});
+check("inventory requires readback","Target lacks supported readback",raw.metricOnlyConsumer.reason);
+const textRows=observe("readbackConsumer", two, "selected", {target:{...input.inventory,channels:["position","text"]}});
+check("readback without metric",canonical(e.day2),canonical(textRows.map(r=>[r.key,r.value])));
+check("readback carries no metric",false,raw.readbackConsumer.metric);
 observe("unknownUnit", two.map(r=>({...r,unit:undefined})), "unproven");
 observe("invalidUnitBinding", two, "refused", {unitField:"warehouse"});
 observe("renamedUnit", two.map(({unit,...r})=>({...r, denomination:unit})), "selected",
@@ -69,9 +74,23 @@ for (const [name, channels, ids] of [
   const outputs = enumeration.retained.map(p=>lower(p,evaluateOperation(admitted,two)));
   raw[name] = { enumeration, programs, outputs };
   check(name+" support",true,enumeration.support.supported);
+  const universe = channels.flatMap(d=>channels.filter(m=>m!==d).map(m=>["cartesian",d,m].join("|")));
+  check(name+" rejected complement", universe.filter(id=>!ids.includes(id)).sort(),
+    enumeration.refused.map(({program:p})=>[p.coordinate,p.dimension,p.measure].join("|")).sort());
+  check(name+" unresolved",[],enumeration.undecided);
+  check(name+" population",{considered:universe.length,excluded:0,disposed:universe.length},enumeration.population);
+  check(name+" authority", ids.map(()=>[input.task,"zero","stock","quantity","sum",["product"],["warehouse"]]),
+    enumeration.retained.map(p=>[p.task,p.baseline,p.operation.relation,p.operation.field,p.operation.op,p.operation.along,p.operation.resultGrain]));
   check(name+" membership",ids,programs.map(p=>p.id));
   for (const id of ids) check(name+" "+id,e.programs[id],programs.find(p=>p.id===id)?.claims ?? null);
   check(name+" lowering",ids.map(id=>id.endsWith("|text")?"readback":"metric"),outputs.map(o=>o.kind));
+  for (const [i,id] of ids.entries()) {
+    const metric = id.endsWith("|area");
+    const output = outputs[i]?.output;
+    check(name+" output "+id,canonical(e.day2.map(([k,v])=>[k,metric?v*e.metricUnitsPerItem:v])),
+      canonical((output?.entries??[]).map(r=>[r.key,metric?r.extent:r.value])));
+    if (metric) check(name+" scale",{unitsPerValue:e.metricUnitsPerItem,baseline:"zero"},output?.scale??null);
+  }
 }
 raw.faults = controls(raw.both.programs);
 check("truncated",e.truncatedLength,inducedClaims({...raw.both.enumeration.retained[0],measure:"length",baseline:"truncated"},judgment.facts));
@@ -102,7 +121,8 @@ raw.nativeGraph = graph(x=>x);
 check("typed graph", "denoted",raw.nativeGraph.kind);
 if (raw.nativeGraph.kind === "denoted") {
   raw.representations = produceGraph(raw.nativeGraph.graph);
-  for (const [name, output] of Object.entries(raw.representations)) {
+  for (const name of ["relational","incidence"]) {
+    const output = raw.representations[name];
     const decoded = recoverGraph(JSON.parse(JSON.stringify(output)));
     check(name+" nodes",input.locations.map(([id])=>id),decoded.nodes);
     check(name+" endpoints",e.incidence.map(([,from,to])=>({from,to})),decoded.edges);
@@ -120,6 +140,11 @@ check("missing universe","unproven",raw.missingGraph.kind);
 check("all isolated",input.locations.map(([id])=>id),raw.emptyGraph.graph?.isolates.map(x=>JSON.parse(x))??null);
 for (const task of ["distribution","change-over-time","flow"]) {
   raw[task]=enumerate({structure,admitted,task,inventory:input.inventory});
+  if (!raw[task].support.supported) {
+    check(task+" unavailable has no analytical verdicts",[],[
+      ...raw[task].retained,...raw[task].refused,...raw[task].undecided
+    ]);
+  }
 }
 const hashes = Object.fromEntries(["oracle.mjs","replay.mjs"].map(file=>[file,
   createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
