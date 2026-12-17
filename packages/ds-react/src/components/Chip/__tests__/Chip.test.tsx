@@ -101,7 +101,7 @@ describe("Chip — composed action + dismiss Buttons", () => {
   it("renders the action as a button and forwards its click to onClick", () => {
     let clicked = 0;
     render(
-      <Chip onClick={() => { clicked += 1; }}>Filter</Chip>,
+      <Chip dismissLabel="Remove" onClick={() => { clicked += 1; }}>Filter</Chip>,
     );
     const action = screen.getByRole("button", { name: "Filter" });
     fireEvent.click(action);
@@ -141,7 +141,7 @@ describe("Chip — composed action + dismiss Buttons", () => {
   });
 
   it("does not render a dismiss control unless dismissible is set", () => {
-    render(<Chip onClick={() => {}}>Tag</Chip>);
+    render(<Chip dismissLabel="Remove" onClick={() => {}}>Tag</Chip>);
     // Only the action button exists.
     expect(screen.getAllByRole("button")).toHaveLength(1);
   });
