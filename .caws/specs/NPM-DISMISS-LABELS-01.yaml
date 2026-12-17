@@ -110,3 +110,11 @@ contracts:
   - name: 'dismissal'
     type: api
     path: 'packages/ds-contracts/components/Alert/Alert.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Installed public entry fixtures for Alert, AlertNotice and Chip require direct dismissLabel with omission and undefined negative cases in web Bundler and NodeNext ESM/CJS and React Native Bundler. Strict Angular template omission produced NG8008 for all three and supplied inputs compiled. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/main-final.log and main-final/strict-angular/omitted.log."
+    recorded_at: "2026-12-17T22:22:01.731Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
