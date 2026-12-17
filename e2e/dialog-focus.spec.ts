@@ -137,10 +137,11 @@ test.describe("Dialog opening focus", () => {
       await import(entry);
       document.getElementById("focus-launcher")!.onclick = () => {
         const host = document.createElement("fsds-dialog") as HTMLElement & {
-          open: boolean; initialFocus: string; onOpenChange: (open: boolean) => void;
+          open: boolean; closeLabel: string; initialFocus: string; onOpenChange: (open: boolean) => void;
         };
         const input = document.createElement("fsds-input") as HTMLElement & { name: string };
         input.name = "slotted-profile";
+        host.closeLabel = "Close dialog";
         host.initialFocus = 'input[name="slotted-profile"]';
         host.open = true;
         host.onOpenChange = open => { host.open = open; if (!open) host.remove(); };
