@@ -723,7 +723,7 @@ describe("generateJetpackComposeComponentSource — date-grid surface (CALENDAR-
     expect(src).toContain("defaultMonth: Date? = null,");
     expect(src).toContain("onMonthChange: ((Date) -> Unit)? = null,");
     expect(src).toContain("mode: CalendarMode = CalendarMode.Single,");
-    expect(src).toContain('locale: String = "en-US",');
+    expect(src).toContain('locale: String = "",');
     expect(src.match(/fun Calendar\(([^)]*)\)/)![1]!.trim().startsWith("modifier: Modifier = Modifier,")).toBe(true);
   });
 

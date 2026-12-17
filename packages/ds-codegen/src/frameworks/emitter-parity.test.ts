@@ -652,3 +652,20 @@ function makeDialogContract(): ComponentContract {
     a11y: { role: "dialog", labeling: ["aria-label", "aria-labelledby"] },
   };
 }
+
+
+describe("Calendar runtime locale", () => {
+  it("leaves locale optional without injecting English in every web emitter", () => {
+    const ir = corpusIR("Calendar");
+    for (const source of [
+      generateReactComponentSource(ir, "../../primitives"),
+      generateVueComponentSource(ir),
+      generateSvelteComponentSource(ir),
+      generateAngularComponentSource(ir),
+      generateLitComponentSource(ir),
+    ]) {
+      expect(source).toMatch(/locale\??(?:\(\))?: string/);
+      expect(source).not.toContain("en-US");
+    }
+  });
+});
