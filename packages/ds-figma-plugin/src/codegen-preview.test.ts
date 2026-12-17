@@ -45,7 +45,7 @@ describe("codegen-preview — per-target previews", () => {
   it("generates the react preview with prop syntax and defaults to react", () => {
     const [result] = generateCodePreviewsForDescriptor(descriptor);
     expect(result.title).toBe("React");
-    expect(result.code).toContain('import { Button } from "@full-stack-ds/react";');
+    expect(result.code).toContain('import { Button } from "@fsds/react";');
     expect(result.code).toContain('Size="sm"');
     expect(result.code).toContain('Intent="primary"');
   });

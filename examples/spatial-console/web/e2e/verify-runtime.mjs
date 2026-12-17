@@ -3,8 +3,8 @@
 // through the browser's own hit testing, landing on a DS control only if the
 // projected geometry the scene assigned puts it under the pointer.
 //
-//   pnpm --filter @full-stack-ds/example-spatial-console-web dev   (port 5188)
-//   pnpm --filter @full-stack-ds/example-spatial-console-web verify:runtime
+//   pnpm --filter @fsds/example-spatial-console-web dev   (port 5188)
+//   pnpm --filter @fsds/example-spatial-console-web verify:runtime
 //
 // Env: SPATIAL_URL (default http://localhost:5188/), CHROME_PATH (default the
 // macOS Google Chrome app), HEADED=1 to watch. Screenshots and a JSON report

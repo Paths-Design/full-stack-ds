@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.full-stack-ds.local/designer-animator/1/adapter.schema.json",
+  "title": "Versioned Vue component exposure",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "adapterId": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+    },
+    "targetId": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+    },
+    "definition": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/definitionRef"
+    },
+    "sourceRevision": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+    },
+    "component": {
+      "const": "Button"
+    },
+    "label": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+    },
+    "disabled": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+    },
+    "variant": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+    },
+    "leading": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "compose-instances",
+          "evaluate-translation",
+          "resolve-project-tokens",
+          "evaluate-discrete-visibility"
+        ]
+      }
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "interruption": {
+      "enum": [
+        "reverse-from-current",
+        "disabled"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "adapterId",
+    "targetId",
+    "definition",
+    "sourceRevision",
+    "component",
+    "label",
+    "disabled",
+    "variant",
+    "leading",
+    "capabilities",
+    "sources",
+    "interruption"
+  ]
+}

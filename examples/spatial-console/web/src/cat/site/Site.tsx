@@ -15,7 +15,7 @@ import {
   TextField,
   Toast,
   type ToastVariant,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 import type { SiteEventKind, SiteState, SiteStore } from "../site-store";
 import { DeviceKeyboard } from "./DeviceKeyboard";
 import { TREATS } from "./treats";

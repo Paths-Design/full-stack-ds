@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.full-stack-ds.local/designer-animator/1/visual-adapter.schema.json",
+  "title": "Explicit exposure of a visual definition at a selected root",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "plan": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/prototype-plan.schema.json"
+    },
+    "container": {
+      "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/definitionRef"
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "const": "Button"
+        },
+        "definition": {
+          "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/definitionRef"
+        },
+        "labelNodeId": {
+          "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+        },
+        "backgroundPaintId": {
+          "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+        },
+        "foregroundPaintId": {
+          "$ref": "https://schemas.full-stack-ds.local/document-model/0.3.0/common.schema.json#/$defs/id"
+        },
+        "variant": {
+          "const": "primary"
+        }
+      },
+      "required": [
+        "component",
+        "definition",
+        "labelNodeId",
+        "backgroundPaintId",
+        "foregroundPaintId",
+        "variant"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "plan",
+    "container",
+    "binding"
+  ]
+}

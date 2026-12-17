@@ -1,0 +1,12 @@
+{
+  "name": "@fsds/declarative-vue",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@fsds/tokens": "workspace:*",
+    "@fsds/vue": "workspace:*",
+    "vue": "^3.4.0"
+  },
+  "devDependencies": { "vite": "^8.0.8" }
+}

@@ -11,7 +11,7 @@ import {
   TextField,
   Toast,
   ToggleSwitch,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 import {
   DEFAULT_PREFS,
   NAV_GROUPS,

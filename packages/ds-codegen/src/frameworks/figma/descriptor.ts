@@ -3,7 +3,7 @@ import type { DesignBindingIR } from '../../design-properties.js';
 import type { BindingExpression, MotionIR } from '../../ir.js';
 import type { MessageIR } from '../../messages.js';
 export const FIGMA_COMPONENT_DESCRIPTOR_SCHEMA_VERSION = 1 as const;
-export const FIGMA_COMPONENT_DESCRIPTOR_SOURCE = "@full-stack-ds/codegen/frameworks/figma" as const;
+export const FIGMA_COMPONENT_DESCRIPTOR_SOURCE = "@fsds/codegen/frameworks/figma" as const;
 
 export type FigmaComponentDescriptorV1 = {
   schemaVersion: typeof FIGMA_COMPONENT_DESCRIPTOR_SCHEMA_VERSION;

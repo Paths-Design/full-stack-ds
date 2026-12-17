@@ -1,5 +1,5 @@
 /**
- * Barrel file generator for the `@full-stack-ds/svelte` package.
+ * Barrel file generator for the `@fsds/svelte` package.
  *
  * Svelte SFCs are imported with explicit `.svelte` suffixes. Compound
  * parts live alongside their parent SFC in the same component directory;

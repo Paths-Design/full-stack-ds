@@ -823,7 +823,7 @@ function emitBehaviorFile(ir: ComponentIR, _surface: SurfaceIR): string {
     `// custom-element classes (see ${name}.ts). This module re-exports`,
     `// substrate types in case integrators need to type their own`,
     `// wrappers against the contract. The substrate itself remains`,
-    `// internal to @full-stack-ds/lit.`,
+    `// internal to @fsds/lit.`,
     `export type { AnchoredSurfaceControllerOptions } from "../../primitives/surfaces/AnchoredSurfaceController.js";`,
     `export type {`,
     `  SurfaceOpenTrigger,`,

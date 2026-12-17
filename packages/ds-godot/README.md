@@ -56,7 +56,7 @@ The last family (Image, Postcard, Label, Avatar, ProfileFlag, ShowMore, Truncate
 From the repository root:
 
 ```sh
-pnpm --filter @full-stack-ds/codegen build
+pnpm --filter @fsds/codegen build
 node packages/ds-codegen/dist/cli.js --target=godot
 pnpm run test:godot
 node scripts/engine-comparison.mjs

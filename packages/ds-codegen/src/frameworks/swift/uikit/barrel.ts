@@ -1,5 +1,5 @@
 /**
- * Barrel for the (future) `@full-stack-ds/uikit` package — scaffold.
+ * Barrel for the (future) `@fsds/uikit` package — scaffold.
  *
  * UIKit modules don't use barrel files the way JS does. More likely
  * outputs:

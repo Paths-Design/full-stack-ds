@@ -1,4 +1,4 @@
-import { resolveIcon } from "@full-stack-ds/iconography";
+import { resolveIcon } from "@fsds/iconography";
 import { StyleSheet, View, type StyleProp, type TextStyle, type ViewProps } from "react-native";
 import Svg, { Path } from "react-native-svg";
 

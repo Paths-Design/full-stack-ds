@@ -83,7 +83,7 @@
  * silently skipped. This script never hardcodes a family list; a new target
  * joins this rail automatically and its gaps must be either realized or
  * ledgered. Build codegen first
- * (`pnpm exec turbo run build --filter=@full-stack-ds/codegen`).
+ * (`pnpm exec turbo run build --filter=@fsds/codegen`).
  *
  * -- Ledger semantics (two-directional failure) ------------------------------
  * known-gaps.json enumerates the PRE-EXISTING unrealized obligations, each
@@ -134,7 +134,7 @@ try {
   console.error(
     "FATAL: could not import compiled admission-descriptor registry from",
     DIST,
-    "\nBuild codegen first: pnpm exec turbo run build --filter=@full-stack-ds/codegen",
+    "\nBuild codegen first: pnpm exec turbo run build --filter=@fsds/codegen",
   );
   console.error(String(err));
   process.exit(2);

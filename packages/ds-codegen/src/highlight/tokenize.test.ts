@@ -24,7 +24,7 @@ const CASES: { language: string; code: string }[] = [
   },
   {
     language: "tsx",
-    code: 'import { Button } from "@full-stack-ds/react";\nexport function App() {\n  return <Button disabled={false} variant="primary">Save</Button>;\n}',
+    code: 'import { Button } from "@fsds/react";\nexport function App() {\n  return <Button disabled={false} variant="primary">Save</Button>;\n}',
   },
   {
     language: "jsx",
@@ -36,7 +36,7 @@ const CASES: { language: string; code: string }[] = [
   },
   {
     language: "json",
-    code: '{\n  "name": "@full-stack-ds/react",\n  "private": true,\n  "version": 1,\n  "tags": ["a", "b"],\n  "ratio": -0.5\n}',
+    code: '{\n  "name": "@fsds/react",\n  "private": true,\n  "version": 1,\n  "tags": ["a", "b"],\n  "ratio": -0.5\n}',
   },
   {
     language: "bash",
@@ -223,7 +223,7 @@ describe("tokenizeCode", () => {
     const tokens = tokenizeCode(CASES[4]!.code, "json");
     const find = (text: string) => tokens.find((token) => token.text === text);
     expect(find('"name"')?.kind).toBe("property");
-    expect(find('"@full-stack-ds/react"')?.kind).toBe("string");
+    expect(find('"@fsds/react"')?.kind).toBe("string");
     expect(find("true")?.kind).toBe("static");
     expect(find("1")?.kind).toBe("static");
     expect(find("-0.5")?.kind).toBe("static");

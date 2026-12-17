@@ -93,7 +93,7 @@ describe("attributeFrameworkArtifacts", () => {
       commands: [
         {
           check: "typecheck",
-          command: ["pnpm", "--filter", "@full-stack-ds/lit", "run", "typecheck"],
+          command: ["pnpm", "--filter", "@fsds/lit", "run", "typecheck"],
           scope: {
             packageRoot: "packages/ds-lit/",
             extensions: [".ts"],
@@ -102,7 +102,7 @@ describe("attributeFrameworkArtifacts", () => {
         },
         {
           check: "templateTypecheck",
-          command: ["pnpm", "--filter", "@full-stack-ds/lit", "run", "typecheck:templates"],
+          command: ["pnpm", "--filter", "@fsds/lit", "run", "typecheck:templates"],
           scope: {
             packageRoot: "packages/ds-lit/src/components/",
             extensions: [".ts"],
@@ -114,8 +114,8 @@ describe("attributeFrameworkArtifacts", () => {
       checks: { typecheck: "direct", templateTypecheck: "direct" },
     };
     const runs = [
-      makeRun("typecheck", "pnpm --filter @full-stack-ds/lit run typecheck"),
-      makeRun("templateTypecheck", "pnpm --filter @full-stack-ds/lit run typecheck:templates"),
+      makeRun("typecheck", "pnpm --filter @fsds/lit run typecheck"),
+      makeRun("templateTypecheck", "pnpm --filter @fsds/lit run typecheck:templates"),
     ];
     const result = attributeFrameworkArtifacts("lit", manifest, plan, runs);
     expect(result).toHaveLength(1);

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Card, CardContent, CardHeader, RadioGroup, Stack, Switch } from "@full-stack-ds/react";
-import "@full-stack-ds/react/styles.css";
+import { Button, Card, CardContent, CardHeader, RadioGroup, Stack, Switch } from "@fsds/react";
+import "@fsds/react/styles.css";
 import type { ColorTemp, Store } from "../store";
 
 const COLOR_OPTIONS: { value: ColorTemp; label: string }[] = [

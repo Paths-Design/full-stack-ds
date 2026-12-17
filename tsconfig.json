@@ -13,8 +13,8 @@
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
-      "@full-stack-ds/react": ["./packages/ds-react/src/index.ts"],
-      "@full-stack-ds/react/*": ["./packages/ds-react/src/*"]
+      "@fsds/react": ["./packages/ds-react/src/index.ts"],
+      "@fsds/react/*": ["./packages/ds-react/src/*"]
     },
     "forceConsistentCasingInFileNames": true
   },

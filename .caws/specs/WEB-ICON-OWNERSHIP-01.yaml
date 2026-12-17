@@ -1,0 +1,87 @@
+id: WEB-ICON-OWNERSHIP-01
+title: 'Admit only declared first-party icon geometry and migrate affected consumers'
+mode: fix
+lifecycle_state: active
+worktree: web-icons-owned
+created_at: '2026-12-14T15:04:01.603Z'
+updated_at: '2026-12-14T17:50:44.685Z'
+created_by_session: '01a27512-e7de-77b0-b20d-e14c18681a44'
+blast_radius:
+  modules:
+    - 'iconography'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-iconography'
+    - 'packages/ds-codegen/src/frameworks'
+    - 'packages/ds-codegen/src/validation/icon-refs.test.ts'
+    - 'packages/ds-swiftui'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/glyph'
+    - 'packages/ds-godot/addons/full_stack_ds/runtime/glyph_catalog.json'
+    - 'packages/ds-unity/Runtime/GlyphCatalog.generated.cs'
+    - 'examples/motion-lab'
+    - 'examples/game-pause-menu'
+    - 'examples/token-theming/spotify.tsx'
+    - 'scripts/attribution-guard.test.mjs'
+    - THIRD_PARTY_NOTICES
+    - packages/ds-react/THIRD_PARTY_NOTICES
+    - packages/ds-vue/THIRD_PARTY_NOTICES
+    - packages/ds-svelte/THIRD_PARTY_NOTICES
+    - packages/ds-angular/THIRD_PARTY_NOTICES
+    - packages/ds-lit/THIRD_PARTY_NOTICES
+    - packages/ds-react-native/THIRD_PARTY_NOTICES
+    - packages/ds-react/README.md
+    - packages/ds-vue/README.md
+    - packages/ds-svelte/README.md
+    - packages/ds-angular/README.md
+    - packages/ds-lit/README.md
+    - packages/ds-react-native/README.md
+    - docs/current-implementation-snapshot.md
+    - docs/research-program.md
+    - docs/architecture/design/box-model-primitive.md
+    - docs/architecture/design/component-design-bindings.md
+    - docs/architecture/localization.md
+    - docs/architecture/unity-target.md
+    - docs/specifications/admission-rail.md
+    - docs/specifications/governed-ci.md
+    - docs/specifications/manifest-schema.md
+  out: []
+invariants:
+  - 'Only admitted repository-owned glyph geometry enters generated catalogs; provenance metadata cannot self-admit unknown geometry'
+  - 'Framework semantics and missing-name resolver behavior remain unchanged'
+acceptance:
+  - id: A1
+    given: 'catalog contracts and separately admitted geometry'
+    when: 'validating missing or relabeled provenance, changed geometry, unknown icons and alias collisions'
+    then: 'validation refuses every hostile case and accepts admitted glyphs'
+  - id: A2
+    given: 'the six adapted source icons'
+    when: 'rebuilding runtime and generated catalogs'
+    then: 'excluded names and geometry are absent and retained owned glyphs resolve at authored sizes'
+  - id: A3
+    given: 'affected source consumers'
+    when: 'focused codegen and icon tests execute'
+    then: 'positive owned-icon behavior passes and missing names retain their documented result'
+observability:
+  - 'Captured validation and focused regression command logs under /private/tmp/fsds-web-icons'
+rollback:
+  - 'Revert the scoped implementation commit before any public release'
+non_functional: {}
+contracts:
+  - name: 'owned-icon-catalog'
+    type: behavior
+    path: 'packages/ds-iconography/build/ownership.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Candidate 76f6656a6. node --test packages/ds-iconography/build/ownership.test.mjs exited 0, 11 semantic and hostile-path cases; /private/tmp/fsds-web-icons/ownership-final.log. Declared repository provenance is bound to 23 reviewed-source inventory rows; independent original authorship is not established by these checks."
+    recorded_at: "2026-12-14T15:41:05.274Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Candidate 76f6656a6. Runtime tests resolve every admitted variant and reject six excluded names. node build/ledger-icons.mjs --check exited 0, 212 fresh/committed edges; /private/tmp/fsds-web-icons/ledger-check-final.log. Exact excluded names absent in six runtime/native catalogs per /private/tmp/fsds-web-icons/catalog-exclusion.json. This does not prove unknown renamed third-party provenance."
+    recorded_at: "2026-12-14T15:41:08.106Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Candidate 0f65b56e6, unchanged codegen/native inputs at 76f6656a6. Focused Vitest 6 files passed 43 cases; fixture parity 19 cases passed; Swift glyph suite 5 cases passed. Logs /private/tmp/fsds-web-icons/codegen-tests-rerun.log, game-parity-tests.log, swift-tests-rerun.log. Runtime inherited-name regression reproduced and fixed per unknown-name-regression.log. No engine window or native release qualification claimed."
+    recorded_at: "2026-12-14T15:41:10.910Z"

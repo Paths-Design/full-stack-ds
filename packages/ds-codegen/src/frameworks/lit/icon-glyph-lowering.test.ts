@@ -6,7 +6,7 @@ import { generateLitComponentSource } from "./component-source.js";
 // ICON-CATALOG-RUNTIME-DELIVERY-01 — Lit lowering.
 //
 // An `iconGlyph` directive on an svg node renders that node's viewBox and
-// <path> children from the `@full-stack-ds/iconography` catalog, looked up
+// <path> children from the `@fsds/iconography` catalog, looked up
 // at runtime by the bound name/size props. This fixture mirrors the real
 // Icon contract's dom shape (span root, svg child with iconGlyph +
 // authored static attrs) so the suite proves the Lit emitter reproduces
@@ -65,7 +65,7 @@ const src = generateLitComponentSource(ir);
 describe("ICON-CATALOG-RUNTIME-DELIVERY-01: Lit iconGlyph lowering", () => {
   it("imports resolveIcon from the committed iconography package root", () => {
     expect(src).toContain(
-      `import { resolveIcon } from "@full-stack-ds/iconography";`,
+      `import { resolveIcon } from "@fsds/iconography";`,
     );
   });
 
@@ -168,7 +168,7 @@ describe("ICON-CATALOG-RUNTIME-DELIVERY-01: Lit opt-in import injection", () => 
       props: { styled: { members: [{ name: "label", type: "string" }] } },
     };
     const plainSrc = generateLitComponentSource(buildComponentIR(plainContract));
-    expect(plainSrc).not.toContain("@full-stack-ds/iconography");
+    expect(plainSrc).not.toContain("@fsds/iconography");
     expect(plainSrc).not.toMatch(/import \{[^}]*\bsvg\b[^}]*\} from 'lit';/);
     expect(plainSrc).not.toContain("lit/directives/if-defined.js");
     // CODEGEN-EMIT-LINT-HYGIENE-01: no conditional hole in this body → the

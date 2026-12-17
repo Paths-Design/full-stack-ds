@@ -85,8 +85,8 @@ import {
   decodeQualifiedReadback,
 } from "./projection.js";
 import type { Composite, CompositePart, CompositeVerdict, Enumeration, OperationJudgment, AggregateAssertionDecl, Program, ResultFacts, Row, TargetInventory } from "./projection.js";
-import type { RelationalStructure, UnitDecl } from "./relation-model.js";
-import { COMPOSITION_DIAG, OBLIGATION, QUALIFIED_DIAG } from "./codes.js";
+import type { FieldDecl, RelationalStructure, UnitDecl } from "./relation-model.js";
+import { COMPOSITION_DIAG, DERIVATION_DIAG, DIAG, OBLIGATION, QUALIFIED_DIAG } from "./codes.js";
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const DOCTRINE = path.resolve(HERE, "../../../../docs/architecture/analytical-relation-doctrine.md");
@@ -238,7 +238,7 @@ describe("A2 — a relevant premise is carried, and an established contradiction
   it("refuses a composition over a measure whose KIND contradicts it", () => {
     const probe = compositionKindProbe();
     expect(probe["non-additive"].retained).toBe(0);
-    expect(probe["non-additive"].causes).toContain("REL_ADDITIVITY_SUM_SEMIADDITIVE");
+    expect(probe["non-additive"].refusedAtAdmission).toMatch(/REL_ADDITIVITY_SUM_SEMIADDITIVE/);
     expect(probe["ratio-measure"].retained).toBe(0);
     // A sum over a ratio-measure is itself illegal, so the perturbation is
     // refused at ADMISSION and there is no composition left to probe.
@@ -389,6 +389,122 @@ describe("A3 — recovery observed from two PRODUCED representations", () => {
     expect(metricProgram.measure).not.toBe("text");
     expect(metricConsumer(metricProgram, admitted, CONSUMER_POPULATION).channel).toBe(metricProgram.measure);
     expect(result.consumers.metric.channel).toBe(metricProgram.measure);
+  });
+});
+
+describe("aggregate group identity", () => {
+  it("recovers distinct numeric and textual keys from an admitted sum", () => {
+    expect(admitOperation(structure, admitted).kind).toBe("admitted");
+    const rows = [
+      { date: 1, on_hand: 3 },
+      { date: "1", on_hand: 11 },
+      { date: 1, on_hand: 5 },
+    ];
+    const expected = new Set([{ key: 1, value: 8 }, { key: "1", value: 11 }]);
+    const evaluated = evaluateOperation(admitted, rows);
+    expect(evaluated.total).toBe(19);
+    expect(evaluateOperation(admitted, [...rows].reverse())).toEqual(evaluated);
+    const outputs = produce(evaluated, METRIC_UNITS_PER_VALUE);
+    expect(new Set(recover(outputs.readback))).toEqual(expected);
+    expect(new Set(recover(outputs.metric))).toEqual(expected);
+  });
+
+  it("preserves compound boundaries in both evaluator outputs", () => {
+    const compoundStructure = withGrain(["date", "product", "lot"]);
+    compoundStructure.relations[admitted.relation] = {
+      ...compoundStructure.relations[admitted.relation],
+      fields: { ...compoundStructure.relations[admitted.relation].fields, lot: { transformation: "nominal" } },
+    };
+    const compound = bindOperation(compoundStructure, { relation: admitted.relation, field: admitted.field, op: "sum", along: ["lot"] });
+    // Compound bindings are executable here. Projection admission still requires one result column.
+    expect(() => admitOperation(compoundStructure, compound)).toThrow(/single result-grain column/);
+    const evaluated = evaluateOperation(compound, [
+      { date: "a|b", product: "c", lot: "first", on_hand: 3 },
+      { date: "a", product: "b|c", lot: "first", on_hand: 11 },
+      { date: "a|b", product: "c", lot: "second", on_hand: 5 },
+    ]);
+    const expected = new Set([{ key: ["a|b", "c"], value: 8 }, { key: ["a", "b|c"], value: 11 }]);
+    expect(evaluated.grain).toEqual(["date", "product"]);
+    expect(evaluated.total).toBe(19);
+    const outputs = produce(evaluated, METRIC_UNITS_PER_VALUE);
+    const recovered = recover(outputs.readback);
+    expect(new Set(recovered)).toEqual(expected);
+    expect(new Set(recover(outputs.metric))).toEqual(expected);
+
+    // Deliberately mutate each carrier's key to detect shared storage across boundaries.
+    (recovered[0].key as string[])[0] = "changed in recovery";
+    expect(new Set(recover(outputs.readback))).toEqual(expected);
+    (outputs.readback.entries[0].key as string[])[0] = "changed in output";
+    expect(new Set(evaluated.groups)).toEqual(expected);
+    expect(new Set(recover(outputs.metric))).toEqual(expected);
+  });
+
+  it("accepts empty text as a key and rejects missing, inherited or non-finite keys", () => {
+    const empty = { date: "", on_hand: 11 };
+    expect(evaluateOperation(admitted, [empty]).groups).toEqual([{ key: "", value: 11 }]);
+    expect(() => evaluateOperation(admitted, [empty, { on_hand: 3 }])).toThrow(/missing result-grain field date/);
+    const inherited: Row = Object.assign(Object.create({ date: "" }), { on_hand: 3 });
+    expect(() => evaluateOperation(admitted, [empty, inherited])).toThrow(/missing result-grain field date/);
+    expect(() => evaluateOperation(admitted, [empty, { date: NaN, on_hand: 3 }])).toThrow(/result-grain field date needs a string or finite number/);
+  });
+
+  it("rejects non-finite measures and overflow within or across groups", () => {
+    expect(() => evaluateOperation(admitted, [{ date: "a", on_hand: Infinity }])).toThrow(/numeric on_hand with a finite value/);
+    const first = { date: "a", on_hand: Number.MAX_VALUE };
+    expect(() => evaluateOperation(admitted, [first, { ...first }])).toThrow(/for group "a" is not finite/);
+    expect(() => evaluateOperation(admitted, [first, { ...first, date: "b" }])).toThrow(/total sum of on_hand is not finite/);
+  });
+});
+
+describe("source-grain displays and aggregate assertions", () => {
+  const sum = { kind: "aggregate", relation: "sample", field: "amount", op: "sum" } as const;
+  const fields = (amount: FieldDecl): RelationalStructure => ({
+    relations: { sample: { grain: ["day"], fields: { day: { transformation: "nominal" }, amount } } },
+  });
+  const guarded = [
+    ["directional non-additivity", { transformation: "ratio", additivity: { kind: "semi-additive", nonAdditiveAlong: ["day"] } }, DIAG.SUM_SEMIADDITIVE],
+    ["rate averaging", { transformation: "ratio", additivity: { kind: "ratio-measure" } }, DIAG.RATIO_MEASURE_AVERAGED],
+    ["distinct wholes", { transformation: "ratio", proportion: true, whole: { perRow: "day" } }, DIAG.PROPORTION_SUM_ACROSS_WHOLES],
+  ] as const satisfies ReadonlyArray<readonly [string, FieldDecl, string]>;
+
+  it.each(guarded)("preserves an observation with %s and refuses the corresponding sum", (_label, amount, code) => {
+    const source = fields(amount);
+    const observed = bindOperation(source, { ...sum, along: [] });
+    expect(judgeOperation(source, observed)).toMatchObject({ kind: "admitted", facts: { measure: { field: "amount" } } });
+    expect(judge(source, [{ ...sum, along: ["day"] }])).toMatchObject({
+      status: "illegal",
+      diagnostics: [{ code, subject: "sample.amount", assertion: "aggregate:sum(along=day)", engine: "additivity", evidenceClass: "schema" }],
+    });
+  });
+
+  it("reads declared joined observations and still refuses a sum over the fanned-out measure", () => {
+    const joined: RelationalStructure = {
+      relations: {
+        orders: { grain: ["day"], fields: { day: { transformation: "nominal" } } },
+        prices: { grain: ["sku"], fields: { sku: { transformation: "nominal" }, amount: { transformation: "ratio" } } },
+        sample: {
+          grain: ["day"],
+          fields: { day: { transformation: "nominal" }, amount: { transformation: "ratio" } },
+          derivedBy: { kind: "join", from: "orders", with: "prices", cardinality: "many-to-one" },
+        },
+      },
+    };
+    const observed = bindOperation(joined, { ...sum, along: [] });
+    expect(judgeOperation(joined, observed)).toMatchObject({ kind: "admitted" });
+    expect(judge(joined, [sum])).toMatchObject({
+      status: "illegal",
+      diagnostics: [{
+        code: DIAG.GRAIN_FANOUT, subject: "sample.amount", assertion: "aggregate:sum", engine: "additivity", evidenceClass: "schema",
+      }],
+    });
+    delete joined.relations.prices;
+    expect(judgeOperation(joined, observed)).toMatchObject({ kind: "refused", causes: [DERIVATION_DIAG.INPUT_MISSING] });
+  });
+
+  it("retains the comparability premise for source observations with per-row units", () => {
+    const source = fields({ transformation: "ratio", unit: { perRow: true } });
+    const observed = bindOperation(source, { ...sum, along: [] });
+    expect(judgeOperation(source, observed)).toMatchObject({ kind: "unproven", obligation: OBLIGATION.UNIT_COMMENSURABLE });
   });
 });
 
@@ -1006,7 +1122,38 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
 
     // A DECLARED CONTRADICTION empties the lawful set in BOTH, for the reason the
     // declaration gives — derived in the reference, not read off the enumerator.
-    const nonAdditive = composed({ kind: "non-additive" });
+    const blocked = composedStructure({ kind: "non-additive" });
+    const assertion = { kind: "aggregate", relation: "m", field: "level", op: "sum", along: ["item"] } as const;
+    const cause = "REL_ADDITIVITY_SUM_SEMIADDITIVE";
+    const subject = "m.level";
+    const provenance = { code: cause, subject, engine: "additivity", evidenceClass: "schema" };
+    expect(judge(blocked, [{ ...assertion, along: ["item"] }])).toMatchObject({
+      status: "illegal",
+      diagnostics: [{ ...provenance, assertion: "aggregate:sum(along=item)" }],
+      obligations: [],
+    });
+    expect(judge(blocked, [{ kind: "aggregate", relation: "m", field: "level", op: "sum" }])).toMatchObject({
+      status: "illegal",
+      diagnostics: [{ ...provenance, assertion: "aggregate:sum" }],
+      obligations: [],
+    });
+    expect(judge(blocked, [{ ...assertion, op: "min", along: ["item"] }]).status).toBe("admissible");
+    const execution = judgeOperation(blocked, bindOperation(blocked, assertion));
+    expect(execution).toMatchObject({ kind: "refused", causes: [cause] });
+    expect(() => composed({ kind: "non-additive" })).toThrow(/forbid/);
+    // Isolate the separate partition obligation at source grain. A rollup
+    // would already have failed before any channel could be considered.
+    const s = composedStructure({ kind: "non-additive" });
+    s.relations.m.grain = ["bucket"];
+    const op = bindOperation(s, { relation: "m", field: "level", op: "sum", along: [] });
+    const admission = admitOperation(s, op);
+    if (admission.kind !== "admitted") throw new Error(admission.reason);
+    expect(admission.facts.measure.field).toBe("level");
+    const rows = [{ bucket: 1, level: 5 }, { bucket: "1", level: 9 }];
+    const displayed = produce(evaluateOperation(op, rows), 2);
+    expect(new Set(recover(displayed.readback))).toEqual(new Set([{ key: 1, value: 5 }, { key: "1", value: 9 }]));
+    expect(() => evaluateOperation(op, [...rows, { bucket: 1, level: 7 }])).toThrow(/more than one observation for group 1/);
+    const nonAdditive = { s, op, facts: admission.facts };
     expect(partitionAdmitsSummation(nonAdditive.facts, "bucket")).toEqual({
       kind: "refused",
       cause: "REL_ADDITIVITY_SUM_SEMIADDITIVE",
@@ -1021,12 +1168,8 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
     // otherwise would overstate what this control establishes.
     expect(na.e.refused.some((r) => r.cause !== "REL_ADDITIVITY_SUM_SEMIADDITIVE")).toBe(true);
 
-    // A RATIO MEASURE NEVER REACHES PROJECTION. The ENGINE refuses the sum at
-    // ADMISSION, so this is an admission outcome and NOT a projection-narrowing
-    // result — counting it as one would credit the projection layer with a
-    // judgment it never made. The reference's own branch is exercised over an
-    // AUTHORED fact set describing such a result, so the derivation is covered
-    // by more than the path the enumerator happens to take.
+    // Admission refuses the ratio-measure rollup. The authored result facts
+    // also exercise the separate composition rule against summing its parts.
     const ratioStructure = composedStructure({ kind: "ratio-measure" });
     expect(() => composed({ kind: "ratio-measure" })).toThrow(/forbid/);
     const ratioFacts: ResultFacts = { ...additive.facts, measure: { ...additive.facts.measure, additivityKind: "ratio-measure" } };

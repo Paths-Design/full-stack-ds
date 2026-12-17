@@ -1,4 +1,4 @@
-import { Button } from "@full-stack-ds/react";
+import { Button } from "@fsds/react";
 import { useEffect, useRef } from "react";
 
 import type { GraphRenderNode } from "./docsGraphAdapter";

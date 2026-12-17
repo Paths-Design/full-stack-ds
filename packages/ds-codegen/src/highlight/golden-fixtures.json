@@ -191,7 +191,7 @@
     },
     {
       "language": "json",
-      "code": "{\n  \"name\": \"@full-stack-ds/react\",\n  \"private\": true,\n  \"version\": 1\n}",
+      "code": "{\n  \"name\": \"@fsds/react\",\n  \"private\": true,\n  \"version\": 1\n}",
       "expected": [
         {
           "kind": "punctuation",
@@ -215,7 +215,7 @@
         },
         {
           "kind": "string",
-          "text": "\"@full-stack-ds/react\""
+          "text": "\"@fsds/react\""
         },
         {
           "kind": "punctuation",

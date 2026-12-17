@@ -466,7 +466,7 @@ describe("validateComponentContrast", () => {
     const issues = validateComponentContrast(pairContract({ root: ROOT_BLOCK }));
     expect(issues).toHaveLength(1);
     expect(issues[0].pointer).toBe("/styles");
-    expect(issues[0].message).toContain("pnpm -F @full-stack-ds/tokens build");
+    expect(issues[0].message).toContain("pnpm -F @fsds/tokens build");
   });
 
   it("refuses to run when the ledger file is missing", () => {

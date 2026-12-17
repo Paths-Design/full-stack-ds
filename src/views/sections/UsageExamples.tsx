@@ -7,7 +7,7 @@ import type {
 import { type ReactNode, useId, useState } from "react";
 import { renderUsageTree } from "../../lib/render-usage";
 import { bundle } from "../../types/bundle";
-import { Card, Button, PortalTargetProvider, Stack  } from "@full-stack-ds/react";
+import { Card, Button, PortalTargetProvider, Stack  } from "@fsds/react";
 import {
   materialTokenRows,
   tokenOverridesToStyle,

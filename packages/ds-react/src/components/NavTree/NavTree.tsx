@@ -1,7 +1,7 @@
 // @generated:start imports
 import { type ReactNode } from "react";
 import { Stack } from "../../primitives";
-import { resolveIcon } from "@full-stack-ds/iconography";
+import { resolveIcon } from "@fsds/iconography";
 import "./NavTree.css";
 // @generated:end
 

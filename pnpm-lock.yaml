@@ -8,25 +8,25 @@ importers:
 
   .:
     dependencies:
-      '@full-stack-ds/angular':
+      '@fsds/angular':
         specifier: workspace:*
         version: link:packages/ds-angular
-      '@full-stack-ds/lit':
+      '@fsds/lit':
         specifier: workspace:*
         version: link:packages/ds-lit
-      '@full-stack-ds/react':
+      '@fsds/react':
         specifier: workspace:*
         version: link:packages/ds-react
-      '@full-stack-ds/react-native':
+      '@fsds/react-native':
         specifier: workspace:*
         version: link:packages/ds-react-native
-      '@full-stack-ds/svelte':
+      '@fsds/svelte':
         specifier: workspace:*
         version: link:packages/ds-svelte
-      '@full-stack-ds/tokens':
+      '@fsds/tokens':
         specifier: workspace:*
         version: link:packages/ds-tokens
-      '@full-stack-ds/vue':
+      '@fsds/vue':
         specifier: workspace:*
         version: link:packages/ds-vue
       '@testing-library/dom':
@@ -133,12 +133,47 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0(vitest@3.2.4(@types/node@25.7.0)(jsdom@27.4.0)(lightningcss@1.32.0)(terser@5.48.0)(tsx@4.22.3)(yaml@2.9.0))
 
+  examples/declarative-app/svelte:
+    dependencies:
+      '@fsds/svelte':
+        specifier: workspace:*
+        version: link:../../../packages/ds-svelte
+      '@fsds/tokens':
+        specifier: workspace:*
+        version: link:../../../packages/ds-tokens
+      svelte:
+        specifier: ^5.0.0
+        version: 5.55.5(@typescript-eslint/types@8.59.3)
+    devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.1.2
+        version: 7.1.2(svelte@5.55.5(@typescript-eslint/types@8.59.3))(vite@8.0.13(@types/node@25.7.0)(esbuild@0.28.0)(terser@5.48.0)(tsx@4.22.3)(yaml@2.9.0))
+      vite:
+        specifier: ^8.0.8
+        version: 8.0.13(@types/node@25.7.0)(esbuild@0.28.0)(terser@5.48.0)(tsx@4.22.3)(yaml@2.9.0)
+
+  examples/declarative-app/vue:
+    dependencies:
+      '@fsds/tokens':
+        specifier: workspace:*
+        version: link:../../../packages/ds-tokens
+      '@fsds/vue':
+        specifier: workspace:*
+        version: link:../../../packages/ds-vue
+      vue:
+        specifier: ^3.4.0
+        version: 3.5.34(typescript@6.0.3)
+    devDependencies:
+      vite:
+        specifier: ^8.0.8
+        version: 8.0.13(@types/node@25.7.0)(esbuild@0.28.0)(terser@5.48.0)(tsx@4.22.3)(yaml@2.9.0)
+
   examples/motion-lab/lit:
     dependencies:
-      '@full-stack-ds/lit':
+      '@fsds/lit':
         specifier: workspace:*
         version: link:../../../packages/ds-lit
-      '@full-stack-ds/tokens':
+      '@fsds/tokens':
         specifier: workspace:*
         version: link:../../../packages/ds-tokens
       gsap:
@@ -157,10 +192,10 @@ importers:
 
   examples/motion-lab/svelte:
     dependencies:
-      '@full-stack-ds/svelte':
+      '@fsds/svelte':
         specifier: workspace:*
         version: link:../../../packages/ds-svelte
-      '@full-stack-ds/tokens':
+      '@fsds/tokens':
         specifier: workspace:*
         version: link:../../../packages/ds-tokens
       gsap:
@@ -185,7 +220,7 @@ importers:
 
   examples/operations-dashboard/react:
     dependencies:
-      '@full-stack-ds/react':
+      '@fsds/react':
         specifier: workspace:*
         version: link:../../../packages/ds-react
       react:
@@ -216,7 +251,7 @@ importers:
 
   examples/settings/react:
     dependencies:
-      '@full-stack-ds/react':
+      '@fsds/react':
         specifier: workspace:*
         version: link:../../../packages/ds-react
       react:
@@ -244,7 +279,7 @@ importers:
 
   examples/settings/react-native:
     dependencies:
-      '@full-stack-ds/react-native':
+      '@fsds/react-native':
         specifier: workspace:*
         version: link:../../../packages/ds-react-native
       react:
@@ -263,7 +298,7 @@ importers:
 
   examples/settings/vue:
     dependencies:
-      '@full-stack-ds/vue':
+      '@fsds/vue':
         specifier: workspace:*
         version: link:../../../packages/ds-vue
       vue:
@@ -285,16 +320,16 @@ importers:
 
   examples/spatial-console/web:
     dependencies:
-      '@full-stack-ds/lit':
+      '@fsds/lit':
         specifier: workspace:*
         version: link:../../../packages/ds-lit
-      '@full-stack-ds/react':
+      '@fsds/react':
         specifier: workspace:*
         version: link:../../../packages/ds-react
-      '@full-stack-ds/tokens':
+      '@fsds/tokens':
         specifier: workspace:*
         version: link:../../../packages/ds-tokens
-      '@full-stack-ds/vue':
+      '@fsds/vue':
         specifier: workspace:*
         version: link:../../../packages/ds-vue
       lit:
@@ -346,7 +381,7 @@ importers:
 
   packages/ds-angular:
     dependencies:
-      '@full-stack-ds/iconography':
+      '@fsds/iconography':
         specifier: workspace:*
         version: link:../ds-iconography
     devDependencies:
@@ -419,10 +454,10 @@ importers:
 
   packages/ds-figma-plugin:
     dependencies:
-      '@full-stack-ds/svelte':
+      '@fsds/svelte':
         specifier: workspace:*
         version: link:../ds-svelte
-      '@full-stack-ds/tokens':
+      '@fsds/tokens':
         specifier: workspace:*
         version: link:../ds-tokens
       svelte:
@@ -453,7 +488,7 @@ importers:
 
   packages/ds-lit:
     dependencies:
-      '@full-stack-ds/iconography':
+      '@fsds/iconography':
         specifier: workspace:*
         version: link:../ds-iconography
     devDependencies:
@@ -481,7 +516,7 @@ importers:
 
   packages/ds-react:
     dependencies:
-      '@full-stack-ds/iconography':
+      '@fsds/iconography':
         specifier: workspace:*
         version: link:../ds-iconography
       react:
@@ -506,7 +541,7 @@ importers:
 
   packages/ds-react-native:
     dependencies:
-      '@full-stack-ds/iconography':
+      '@fsds/iconography':
         specifier: workspace:*
         version: link:../ds-iconography
       react:
@@ -540,7 +575,7 @@ importers:
 
   packages/ds-svelte:
     dependencies:
-      '@full-stack-ds/iconography':
+      '@fsds/iconography':
         specifier: workspace:*
         version: link:../ds-iconography
     devDependencies:
@@ -595,7 +630,7 @@ importers:
 
   packages/ds-vue:
     dependencies:
-      '@full-stack-ds/iconography':
+      '@fsds/iconography':
         specifier: workspace:*
         version: link:../ds-iconography
     devDependencies:

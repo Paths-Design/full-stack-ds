@@ -2,20 +2,20 @@
  * Shared icon-glyph lowering facts (ICON-CATALOG-RUNTIME-DELIVERY-01).
  *
  * A `DomNodeIR.iconGlyph` directive renders an svg's viewBox and `<path>`
- * children from the `@full-stack-ds/iconography` catalog, looked up at
+ * children from the `@fsds/iconography` catalog, looked up at
  * runtime by the bound name/size props. This module carries the facts every
  * framework emitter shares — the package specifier, the tree walk, the
  * path-record→attribute mapping, and the pixel-expression builder — so each
  * emitter's `component-source.ts` does last-mile syntax only.
  *
  * Import direction matters: emitters import the COMMITTED package-root
- * module (`@full-stack-ds/iconography`), never anything under the package's
+ * module (`@fsds/iconography`), never anything under the package's
  * gitignored `generated/` scratch tree.
  */
 import type { DomNodeIR, IconGlyphIR } from "../ir.js";
 
 /** The workspace package specifier generated components import from. */
-export const ICONOGRAPHY_MODULE = "@full-stack-ds/iconography";
+export const ICONOGRAPHY_MODULE = "@fsds/iconography";
 
 export interface IconGlyphNodeEntry {
   node: DomNodeIR;

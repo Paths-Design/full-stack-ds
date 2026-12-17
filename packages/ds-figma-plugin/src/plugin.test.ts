@@ -968,7 +968,7 @@ describe("Figma plugin: Dev Mode codegen handler (A3)", () => {
 
     expect(result).toHaveLength(1);
     expect(result[0].title).toBe("Svelte");
-    expect(result[0].code).toContain('import { Button } from "@full-stack-ds/svelte";');
+    expect(result[0].code).toContain('import { Button } from "@fsds/svelte";');
     expect(result[0].code).toContain('size="large"');
     expect(result[0].code).toContain('variant="destructive"');
   });

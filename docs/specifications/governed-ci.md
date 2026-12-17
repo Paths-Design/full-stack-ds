@@ -4,8 +4,8 @@ authority: spec
 status: implemented
 title: Governed CI and the rail operator workflow
 owner: "@darianrosebrook"
-updated: 2026-11-06
-verified_at_commit: 38201b4248ad04002db3f27c6475a2af37bcca1d
+updated: 2026-12-16
+verified_at_commit: a4abc7c8d456d39d29e3de22f449c996e317c7b9
 governs:
   - package.json
   - pnpm-lock.yaml
@@ -83,7 +83,7 @@ pnpm run generate:check \
        --framework=react-native
 ```
 
-This admits the generated RN package through package typecheck, lint, the package test script (`pnpm --filter @full-stack-ds/react-native run test`, whose render tests run against the Vitest-only native host shim aliased in `packages/ds-react-native/vitest.config.ts`), and required-mode manifest integrity scoped to the RN framework id. The lane does not prove simulator/device runtime behavior, native visual parity, platform accessibility parity, anchored collision handling, or compound-part emission.
+This admits the generated RN package through package typecheck, lint, the package test script (`pnpm --filter @fsds/react-native run test`, whose render tests run against the Vitest-only native host shim aliased in `packages/ds-react-native/vitest.config.ts`), and required-mode manifest integrity scoped to the RN framework id. The lane does not prove simulator/device runtime behavior, native visual parity, platform accessibility parity, anchored collision handling, or compound-part emission.
 
 `pnpm run governed:rail:react-native:changed` adds the same git-range projection as the web changed rail.
 
@@ -394,7 +394,7 @@ Two invalid use cases:
 | `node scripts/committed-tree-check.mjs pushed <tip>` | pre-push, before every gate | no — CI checks out the commit itself |
 | `pnpm test` + `pnpm run test:vue` | yes; pre-push runs both when the classifier selects tests | yes — gate job |
 | `pnpm run test:coverage` | yes | yes — coverage job: react, codegen, figma-plugin, tokens, showcase, vue, svelte, lit, angular and react-native suites under coverage thresholds |
-| `pnpm run test:frameworks` | yes | no — CI runs the Svelte, Lit and Angular suites only through `test:coverage`; the React Native suite also runs in the gate job as the rail's react-native runtime check (`pnpm --filter @full-stack-ds/react-native run test`) |
+| `pnpm run test:frameworks` | yes | no — CI runs the Svelte, Lit and Angular suites only through `test:coverage`; the React Native suite also runs in the gate job as the rail's react-native runtime check (`pnpm --filter @fsds/react-native run test`) |
 | `pnpm run test:package:angular` | yes — builds and installs Angular and iconography tarballs outside the workspace, checks strict AOT inputs and exercises the production consumer in Chromium; external peers use the pinned local store | no — separate package-consumer check, not part of the admission rail |
 | `pnpm run test:package:types` | yes — installs the six component-library tarballs, checks public type imports and invalid consumer inputs under Bundler and NodeNext resolution (React Native uses Bundler); external peers use the pinned local store | no — separate type-consumer check, not part of the admission rail |
 | `pnpm run test:package:release` | yes — builds and packs the component libraries, tokens, and iconography; checks payload licenses, exports, strict imports, installed web consumers in Chromium, and native Metro bundles for iOS and Android using pinned local peers | no — separate packaging check; does not publish, qualify peer-version ranges, or establish native device behavior |

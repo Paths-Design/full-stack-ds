@@ -1,5 +1,5 @@
 import type { ComponentBundle } from "../types/data";
-import { Card, Breadcrumbs, Stack  } from "@full-stack-ds/react";
+import { Card, Breadcrumbs, Stack  } from "@fsds/react";
 import { ComponentViewTabs } from "./ComponentViewTabs";
 import { TokensTable } from "./sections/TokensTable";
 

@@ -301,7 +301,7 @@ function generateImports(ir: ComponentIR): string {
     );
   }
   // Use a relative import to the primitives barrel rather than the
-  // package self-reference: tsup/tsc can't resolve `@full-stack-ds/lit/
+  // package self-reference: tsup/tsc can't resolve `@fsds/lit/
   // primitives` during the package's own DTS build, since the published
   // dist doesn't exist yet at that point.
   lines.push(
@@ -1732,7 +1732,7 @@ function generateDomTreeImports(ir: ComponentIR, usesNothing: boolean, usesRef: 
     lines.push(`import { SlotPresenceController } from '../../primitives/index.js';`);
   }
   // iconGlyph: import the catalog resolver from the committed package-root
-  // module of @full-stack-ds/iconography (ICON-CATALOG-RUNTIME-DELIVERY-01).
+  // module of @fsds/iconography (ICON-CATALOG-RUNTIME-DELIVERY-01).
   if (hasIconGlyph) {
     lines.push(`import { resolveIcon } from "${ICONOGRAPHY_MODULE}";`);
   }

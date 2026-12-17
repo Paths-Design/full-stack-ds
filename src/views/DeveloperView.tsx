@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { getPrefs } from "../prefs";
-import { Card, Breadcrumbs, Checkbox, Stack, Status, Tabs, TabsList, TabsTab  } from "@full-stack-ds/react";
+import { Card, Breadcrumbs, Checkbox, Stack, Status, Tabs, TabsList, TabsTab  } from "@fsds/react";
 import type { ComponentBundle, Framework } from "../types/data";
 import { bundle } from "../types/bundle";
 import {

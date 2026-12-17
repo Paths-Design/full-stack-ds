@@ -1,0 +1,61 @@
+id: REL-TRANSFER-01
+title: 'Verify unfamiliar analytical transfer, live population and residue under load'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Semantic rollup refusal, live inventory replacement, and calibrated native transfer verified within the measured preview envelope. Stage 2 and spoken feedback remain open.'
+created_at: '2026-12-11T22:37:59.974Z'
+updated_at: '2026-12-11T23:13:57.144Z'
+created_by_session: '01a266fe-4ea7-71a3-a012-cb181ca403cd'
+blast_radius:
+  modules:
+    - 'analytical projection and consumers'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory'
+    - 'scripts/analytical-composite-preview.ts'
+    - 'e2e/analytical-inventory.ts'
+    - 'e2e/analytical-composite.spec.ts'
+    - 'src/components/analytical'
+    - 'packages/ds-codegen/src/analytical'
+    - 'packages/ds-contracts/analytical-fixtures'
+    - 'docs/current-implementation-snapshot.md'
+  out: []
+invariants:
+  - 'No frozen oracle changes or target-specific interpretation. Reject analytical changes through style.'
+acceptance:
+  - id: A1
+    given: 'replacement populations and density'
+    when: 'consumed in preview'
+    then: 'shared claims survive residue and hostile style is rejected'
+  - id: A2
+    given: 'unfamiliar bounded measurement composition'
+    when: 'executed across capabilities in Godot'
+    then: 'native claims agree with independent expected values and lost support is explicit'
+  - id: A3
+    given: 'increasing workload'
+    when: 'profiled under a declared budget'
+    then: 'measurements and exceeded limits are explicit'
+non_functional: {}
+contracts:
+  - name: 'analytical'
+    type: behavior
+    path: 'docs/architecture/analytical-capability-contract.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "pnpm run e2e:analytical exit 0 on f11696eee, 30 Chromium cases, 2 controls rejected. /private/tmp/fsds-transfer/integrated/live-inventory-observations.json and superseded-stock-response.json preserve 9,17,25 and density invariance. Hostile styles refused. Semantic authority.json verifies non-additive sums illegal and source grain admitted."
+    recorded_at: "2026-12-11T23:13:54.897Z"
+    commit_sha: f11696eeec2d01c2bebf5bbaf15b116152243734
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "python3 scripts/analytical-inventory/godot/transfer_replay.py with --visible exit 0. /private/tmp/fsds-transfer/integrated/receipt.json and visible/observed.json: six bounded views, metric and readback passed, three mutations each exited 1. No general native claim."
+    recorded_at: "2026-12-11T23:13:55.467Z"
+    commit_sha: f11696eeec2d01c2bebf5bbaf15b116152243734
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "tsx scripts/analytical-inventory/transfer.ts /private/tmp/fsds-transfer/integrated exit 0. load.json 20 samples per size, 1024 observations 30.084 ms p95 and 1022593 bytes, below predeclared 250 ms and 8388608 bytes, local workload only."
+    recorded_at: "2026-12-11T23:13:56.163Z"
+    commit_sha: f11696eeec2d01c2bebf5bbaf15b116152243734

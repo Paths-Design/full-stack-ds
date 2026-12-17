@@ -1,6 +1,6 @@
 /**
  * Maps `fsds.<ContractName>` references in usage JSONL trees to the actual
- * React components exported from `@full-stack-ds/react`.
+ * React components exported from `@fsds/react`.
  *
  * The DS uses two compound-component patterns:
  *   1. Static-property — `Popover.Trigger`, `Popover.Content` (compound parts
@@ -11,7 +11,7 @@
  * For slot resolution we expose both as a single lookup so the renderer can
  * try `Card.Header`, then `CardHeader`, then fall back. See `resolveSlot`.
  */
-import * as DS from "@full-stack-ds/react";
+import * as DS from "@fsds/react";
 import type { ComponentType } from "react";
 
 type AnyComponent = ComponentType<Record<string, unknown>>;

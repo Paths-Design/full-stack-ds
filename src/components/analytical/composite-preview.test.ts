@@ -27,3 +27,25 @@ describe("expanded production qualification and selection", () => {
     ]);
   });
 });
+
+it("binds the requested host and discovers unfamiliar bounded members from the relation", async () => {
+  const { boundedComparison } = await import("../../../scripts/analytical-composite-preview.js");
+  const { RelationalStructure } = await import("../../../packages/ds-codegen/src/analytical/relation-model.js");
+  const measure = { transformation: "ratio", unit: { units: ["u"] } };
+  const member = { ...measure, bounds: { lower: "min", upper: "max" } };
+  const structure = RelationalStructure.parse({ relations: { sample: { grain: ["batch", "index"], fields: {
+    batch: { transformation: "nominal" }, index: { transformation: "nominal" },
+    min: measure, max: measure, p: member, q: member, r: member, spare: measure,
+  } } } });
+  const rows = [{ batch: "red", index: 1, min: 2, max: 9, p: 3, q: 5, r: 7, spare: 8 }];
+  const task = { relation: "sample", by: "batch", sum: "q" };
+  const input = boundedComparison(structure, rows, task);
+  expect(input.composite).toMatchObject({ host: { operation: { field: "q", along: ["index"] } } });
+  const selected = selectCompositeProgram(input, { kind: "metric" });
+  if (selected.kind !== "selected") throw new Error(selected.reason);
+  const layer = selected.program.carrier.judgment.parts.find(part => part.verdict.kind === "retained" && part.verdict.ranges?.length);
+  expect(layer?.verdict).toMatchObject({ ranges: [{ lower: "min", upper: "max", members: ["p", "q", "r"] }] });
+  expect(() => boundedComparison(structure, rows, { ...task, by: "spare" })).toThrow(/partition/);
+  structure.relations.sample.fields!.q.additivity = { kind: "non-additive" };
+  expect(() => boundedComparison(structure, rows, task)).toThrow(/forbid/);
+});

@@ -1,4 +1,4 @@
-# @full-stack-ds/tokens
+# @fsds/tokens
 
 Node 22.19 or later is required for Node tooling and Node package consumption. CSS and JSON assets retain their browser and native consumers' runtime requirements.
 
@@ -7,8 +7,8 @@ Design tokens as CSS custom properties and resolved DTCG JSON.
 ## Package consumption
 
 ```ts
-import '@full-stack-ds/tokens/tokens.css';
-import tokens from '@full-stack-ds/tokens/generated/resolved.tokens.json' with { type: 'json' };
+import '@fsds/tokens/tokens.css';
+import tokens from '@fsds/tokens/generated/resolved.tokens.json' with { type: 'json' };
 ```
 
 The stylesheet includes brand and density variants selected with `data-brand`
@@ -30,12 +30,12 @@ MIT, copyright DesignPaths, LLC. See LICENSE.
 - **Build pipeline** under `build/` — validates the shards against the W3C DTCG schema, composes the graph, and emits CSS.
 - **Generated artifacts** under `generated/` — `tokens.css` (the monolithic output consumers import; brand and density variants are inlined as layered `[data-brand]` / `[data-density]` blocks) and `resolved.tokens.json`. Both are committed and drift-gated by `tokens:build:check`; `composed.tokens.json` beside them is gitignored regenerable scratch. Regenerated; never edited.
 
-This package emits no component-scoped CSS. Component token files are emitted by `@full-stack-ds/codegen` into each web framework package (see "Relationship to other packages").
+This package emits no component-scoped CSS. Component token files are emitted by `@fsds/codegen` into each web framework package (see "Relationship to other packages").
 
 ## Build
 
 ```bash
-pnpm -F @full-stack-ds/tokens build
+pnpm -F @fsds/tokens build
 ```
 
 Equivalent: `tsx build/build.ts --prefix=fsds`.
@@ -56,6 +56,6 @@ The architecture is documented in the [repository token guide](https://github.co
 
 ## Relationship to other packages
 
-- `@full-stack-ds/contracts` declares per-component `resolvesTo` + `fallback` pairs; this package owns the global token graph those pairs resolve against.
-- `@full-stack-ds/codegen` emits each component's token CSS as a sibling file inside every web framework package: `packages/ds-{react,vue,svelte,angular,lit}/src/components/<Component>/<Component>.tokens.css`. The bytes are identical across those packages, and each generated `<Component>.css` `@import`s its sibling. Lit additionally inlines the resolved CSS into each element's `static styles` block at codegen time (shadow DOM cannot resolve sibling `@import`s); the shipped sibling files are the audit and documentation surface there.
+- `@fsds/contracts` declares per-component `resolvesTo` + `fallback` pairs; this package owns the global token graph those pairs resolve against.
+- `@fsds/codegen` emits each component's token CSS as a sibling file inside every web framework package: `packages/ds-{react,vue,svelte,angular,lit}/src/components/<Component>/<Component>.tokens.css`. The bytes are identical across those packages, and each generated `<Component>.css` `@import`s its sibling. Lit additionally inlines the resolved CSS into each element's `static styles` block at codegen time (shadow DOM cannot resolve sibling `@import`s); the shipped sibling files are the audit and documentation surface there.
 - The `contract-tokens` validator inside codegen byte-compares each web framework package's emitted `<Component>.tokens.css` against a fresh emit from the contract and fails on cross-framework asymmetry — fail-loud at build time.

@@ -21,7 +21,7 @@ runtime and emitter are a partial native realization under
 Run from the bound worktree with Godot installed:
 
 ```bash
-pnpm --filter @full-stack-ds/codegen build
+pnpm --filter @fsds/codegen build
 pnpm exec vitest run packages/ds-codegen/src/frameworks/godot/factory.test.ts
 node scripts/godot-sequence.mjs --render --mutations
 # Also build and run a fresh local macOS app using installed export templates:

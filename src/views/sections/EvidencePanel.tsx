@@ -1,4 +1,4 @@
-import { Icon, Progress, ShowMore, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@full-stack-ds/react";
+import { Icon, Progress, ShowMore, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@fsds/react";
 import type { ComponentBundle, Framework } from "../../types/data";
 import { bundle } from "../../types/bundle";
 import {

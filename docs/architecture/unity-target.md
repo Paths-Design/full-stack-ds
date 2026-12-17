@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Unity UI Toolkit pilot
 owner: "@darianrosebrook"
-updated: 2026-11-06
-verified_at_commit: 72dfa54d0
+updated: 2026-12-16
+verified_at_commit: 35da6f4522d6059fc336d0f8005318650b7813b5
 governs:
   - packages/ds-codegen/src/frameworks/unity/**
   - packages/ds-unity/Runtime/**
@@ -184,7 +184,7 @@ Consumer composition follows the contract's compound parts rather than runtime-i
 `UNITY-CAPABILITY-PLAYER-01` introduces reproducible source accounting:
 
 ```sh
-pnpm --filter @full-stack-ds/codegen build
+pnpm --filter @fsds/codegen build
 node packages/ds-codegen/dist/frameworks/unity/capabilities.js > tmp/unity-capabilities.json
 node scripts/unity-player.mjs
 ```

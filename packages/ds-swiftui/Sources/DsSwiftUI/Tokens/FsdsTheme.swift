@@ -1,5 +1,5 @@
 // FsdsTheme — hand-maintained token runtime for the generated DsSwiftUI
-// components (the SwiftUI analog of @full-stack-ds/react-native's
+// components (the SwiftUI analog of @fsds/react-native's
 // tokens/index.tsx). Generated components ship their token scopes as DATA
 // (`ComponentTokenScopes`) and resolve them at render time through whatever
 // theme the environment carries — so a consumer can override any slot by

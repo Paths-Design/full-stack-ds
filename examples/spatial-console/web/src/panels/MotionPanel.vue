@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, shallowRef } from "vue";
-import { Button, Card, CardContent, CardHeader, RadioGroup, Stack, ToggleSwitch } from "@full-stack-ds/vue";
+import { Button, Card, CardContent, CardHeader, RadioGroup, Stack, ToggleSwitch } from "@fsds/vue";
 import type { Shape, Speed, Store } from "../store";
 
 const props = defineProps<{ store: Store }>();

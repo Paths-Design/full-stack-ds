@@ -1,4 +1,4 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TabsList, TabsTab } from "@full-stack-ds/react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TabsList, TabsTab } from "@fsds/react";
 import { buildHref, type StandardsTab } from "../router";
 import { CodeViewer } from "../components/CodeViewer";
 

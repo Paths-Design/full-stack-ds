@@ -10,7 +10,7 @@ export const reactValidationPlan: FrameworkValidationPlan = {
   commands: [
     {
       check: "typecheck",
-      command: ["pnpm", "--filter", "@full-stack-ds/react", "run", "typecheck"],
+      command: ["pnpm", "--filter", "@fsds/react", "run", "typecheck"],
       scope: {
         packageRoot: "packages/ds-react/",
         extensions: [".ts", ".tsx"],

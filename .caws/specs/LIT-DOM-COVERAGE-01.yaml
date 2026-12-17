@@ -1,0 +1,38 @@
+id: LIT-DOM-COVERAGE-01
+title: 'Run the Lit fixture lifecycle test in its required DOM environment'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Lit lifecycle fixture executes under the codegen configuration and preserves cleanup assertions and existing coverage floors.'
+created_at: '2026-12-11T23:36:17.539Z'
+updated_at: '2026-12-11T23:43:02.032Z'
+created_by_session: '01a266fe-4ea7-71a3-a012-cb181ca403cd'
+blast_radius:
+  modules:
+    - 'Lit emitter fixture lifecycle test'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/lit/tests.test.ts'
+  out: []
+invariants:
+  - 'Preserve every cleanup and notification assertion, coverage floor and default Node environment.'
+acceptance:
+  - id: A1
+    given: 'codegen Vitest configuration'
+    when: 'the emitted Lit fixture lifecycle test executes'
+    then: 'it checks disconnection and listener cleanup after successful and rejected renders under jsdom'
+non_functional: {}
+contracts:
+  - name: 'lit-fixture'
+    type: behavior
+    path: 'packages/ds-codegen/src/frameworks/lit/tests.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Node-default config originally raised HTMLElement is not defined. jsdom test file passed success, rejected render, sentinel, listener and cleanup assertions. /private/tmp/fsds-lit-coverage/after.log and coverage.log 3980 passed with thresholds intact."
+    recorded_at: "2026-12-11T23:43:01.079Z"
+    command: "pnpm run test:coverage:codegen"
+    exit_code: 0
+    commit_sha: c99d43968198bb83d72902848bb2b6c7f90145b2

@@ -1,0 +1,54 @@
+id: TRAIL-AUTH-01
+title: 'Compile owner policies and synchronize authenticated clients across servers'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified compiled RLS permissions, two-user isolation and three clients across independent servers'
+created_at: '2026-12-15T23:25:39.397Z'
+updated_at: '2026-12-15T23:40:01.432Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Trailbook'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/declarative-app'
+  out: []
+invariants:
+  - 'Authenticated runtime uses only user scoped access and public client configuration'
+acceptance:
+  - id: A1
+    given: 'JSON permissions'
+    when: 'deploying to Supabase'
+    then: 'enforce owner and operation rules under RLS'
+  - id: A2
+    given: 'two Supabase Auth users'
+    when: 'reading or saving records directly and through both servers'
+    then: 'isolate owners and ancestors'
+  - id: A3
+    given: 'Vue Svelte and SwiftUI'
+    when: 'editing across two independent servers'
+    then: 'observe shared changes and reject stale saves'
+non_functional: {}
+contracts:
+  - name: 'auth'
+    type: behavior
+    path: 'examples/declarative-app/spec.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: policies.log grants.log verified Auth owner RLS and security invoker RPCs. final-live.log rolled back JSON deny restricted child creation and updates and allowed parent updates. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/auth
+    recorded_at: "2026-12-15T23:39:30.388Z"
+    commit_sha: d662d6c557413b16025d4fe3c11d001d54cdb804
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "final-live.log two confirmed Auth users direct filtered reads and rejected foreign writes and parent relationships, both servers returned 404 for foreign URLs. final-cleanup.log zero temporary users or records. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/auth"
+    recorded_at: "2026-12-15T23:39:31.377Z"
+    commit_sha: d662d6c557413b16025d4fe3c11d001d54cdb804
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "final-live.log node server/auth-fixtures.mjs exit 0, Vue 95054 restarted 98758, Svelte 95055 wrote during outage, SwiftUI reconnected and saved back, stale draft 409 and concurrent writes one winner. Evidence directory /Users/darianrosebrook/.codex/visualizations/2026/12/15/01a27b10-48a6-7ab2-893c-1df68fd4e7db/auth"
+    recorded_at: "2026-12-15T23:39:32.478Z"
+    commit_sha: d662d6c557413b16025d4fe3c11d001d54cdb804

@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { observe } from "./analytical-observer";
+import { testInventory } from "./analytical-inventory";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/#/scratch/analytical-fixtures");
   await expect(page.locator("[data-mark-row] svg").first()).toBeVisible();
 });
+
+testInventory();
 
 for (const name of ["Bounded observations", "Renamed and reordered", "Two ranges", "Different endpoints", "Distinct snapshots", "Nested sharing", "Bare layer"]) {
   test(`production consumer preserves ${name}`, async ({ page }, info) => {

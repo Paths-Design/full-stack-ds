@@ -1,0 +1,60 @@
+id: DESIGNER-HTML-01
+title: 'Author semantic HTML in Designer, recover clipped layers and adopt FSDS controls'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Replayed semantic output, clipped outline and badge recovery, mounted FSDS controls and VS Code publication on the merged example.'
+created_at: '2026-12-16T21:57:49.244Z'
+updated_at: '2026-12-16T22:19:08.303Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer visual editor and Vue adapter'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator/'
+  out: []
+invariants:
+  - 'Existing project files open without rewriting, clipping remains in output and node identity survives semantic edits'
+acceptance:
+  - id: A1
+    given: 'an existing Designer screen'
+    when: 'assigning semantic tags and publishing'
+    then: 'the saved source, preview, Vue and built application preserve allowed HTML semantics, identity and appearance'
+  - id: A2
+    given: 'a clipped layer with a negative horizontal position'
+    when: 'selecting it and dragging it into the frame'
+    then: 'the layer can be recovered with undo and redo while locks and preview clipping remain effective'
+  - id: A3
+    given: 'the Designer UI'
+    when: 'choosing tags and editing properties through real FSDS controls'
+    then: 'mounted controls work in the browser and VS Code and remaining native controls are documented'
+non_functional: {}
+contracts:
+  - name: 'Designer'
+    type: schema
+    path: 'packages/ds-contracts/document-model/document.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/designer-semantics/screen-SZeQc5/runtime.json, project/Design.vue, app.html and matching preview-frame.png / built-frame.png show article, small, h1, paragraph, both FSDS buttons, geometry and action. /private/tmp/designer-semantics/merged-tests.log includes rejected tags, ID retention and reset to untagged output."
+    recorded_at: "2026-12-16T22:18:42.475Z"
+    command: node examples/designer-animator/designer/scenario.mjs /private/tmp/designer-semantics
+    exit_code: 0
+    commit_sha: ef6488cb895e6754677ab35aa9a51ee719e83b5f
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/private/tmp/designer-semantics/recovery-ub3KFL/runtime.json, clipped.png and inside.png trace x=-274 to 40, locks, undo/redo, zoom, preview clipping and recovery of offscreen text after save."
+    recorded_at: "2026-12-16T22:18:43.169Z"
+    command: node examples/designer-animator/designer/recovery.mjs /private/tmp/designer-semantics
+    exit_code: 0
+    commit_sha: ef6488cb895e6754677ab35aa9a51ee719e83b5f
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/designer-semantics/merged-browser.log mounted button, checkbox, divider, input, select; /private/tmp/designer-semantics/ide-dXeo5V/semantics.png, screen/Design.vue, runtime.json and /private/tmp/designer-semantics/merged-ide.log record the VS Code heading edit, compiled consumer action and unsaved-buffer refusal. Native exceptions in examples/designer-animator/README.md."
+    recorded_at: "2026-12-16T22:18:43.931Z"
+    command: node examples/designer-animator/designer/ide.mjs /private/tmp/designer-semantics /private/tmp/designer-semantics/screen-SZeQc5/project
+    exit_code: 0
+    commit_sha: ef6488cb895e6754677ab35aa9a51ee719e83b5f

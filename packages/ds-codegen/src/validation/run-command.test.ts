@@ -91,7 +91,7 @@ describe("runValidationPlan", () => {
       command: [
         "node",
         "-e",
-        "console.error('> @full-stack-ds/svelte@0.1.0 typecheck'); console.error('real svelte error here'); console.error(' ELIFECYCLE  Command failed with exit code 1.'); process.exit(1)",
+        "console.error('> @fsds/svelte@0.1.0 typecheck'); console.error('real svelte error here'); console.error(' ELIFECYCLE  Command failed with exit code 1.'); process.exit(1)",
       ],
       checks: { typecheck: "direct" },
     };
@@ -99,7 +99,7 @@ describe("runValidationPlan", () => {
     expect(result.diagnostics).toContain("[typecheck] real svelte error here");
     expect(
       result.diagnostics.find((line) =>
-        line.includes("> @full-stack-ds/svelte"),
+        line.includes("> @fsds/svelte"),
       ),
     ).toBeUndefined();
     expect(

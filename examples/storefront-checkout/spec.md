@@ -1,6 +1,6 @@
 # Storefront → checkout — spec
 
-A storefront that leads into a multi-step checkout: a customer browses a small product catalog, selects options, builds a cart, applies a promo code, and walks a contact → shipping → payment → review → confirmation flow with real validation and recovery from bad input. Framework-agnostic. Every implementation under `examples/storefront-checkout/<framework>/` must satisfy this spec using only the public API of its corresponding `@full-stack-ds/<framework>` package.
+A storefront that leads into a multi-step checkout: a customer browses a small product catalog, selects options, builds a cart, applies a promo code, and walks a contact → shipping → payment → review → confirmation flow with real validation and recovery from bad input. Framework-agnostic. Every implementation under `examples/storefront-checkout/<framework>/` must satisfy this spec using only the public API of its corresponding `@fsds/<framework>` package.
 
 This is not an isolated checkout form. It is the whole arc: a browse surface with product cards and option selection, a cart that derives totals, and a stepper-driven checkout where each step gates progress on validation, errors are recoverable, and a final review confirms before a simulated commit. No backend; all state is in-memory.
 
@@ -16,7 +16,7 @@ This is not an isolated checkout form. It is the whole arc: a browse surface wit
 
 ## Primary claim
 
-Once the framework lanes exist, this app shape proves a bounded claim: **a storefront-to-checkout assembly — product browsing with option selection, a derived-total cart, promo/error messaging, a validated multi-step checkout with disabled/validating/pending states and invalid-input recovery, and a review/confirmation step — can be composed from the public exports of each `@full-stack-ds/<framework>` package, with identical consumer-facing semantics across React, Vue, Svelte, Angular, and Lit, without renderer-internal imports or local CSS substituting for package behavior.**
+Once the framework lanes exist, this app shape proves a bounded claim: **a storefront-to-checkout assembly — product browsing with option selection, a derived-total cart, promo/error messaging, a validated multi-step checkout with disabled/validating/pending states and invalid-input recovery, and a review/confirmation step — can be composed from the public exports of each `@fsds/<framework>` package, with identical consumer-facing semantics across React, Vue, Svelte, Angular, and Lit, without renderer-internal imports or local CSS substituting for package behavior.**
 
 The claim is bounded: it asserts *consumer-app composability and cross-framework semantic parity for this assembly*, not that the checkout is production-grade, secure, payment-compliant, accessible to a published standard, or visually polished.
 
@@ -115,7 +115,7 @@ App-local state only; no backend. Product, promo, and shipping data is served by
 
 ## Public package boundary
 
-Framework implementations may import **only** from public `@full-stack-ds/<framework>` package exports and that package's public CSS/style export (e.g. `import "@full-stack-ds/<framework>/styles.css"`). No reaching into `dist/` internals, generated internals, source files, non-exported package paths, or copying package code into the lane. Behavior primitives (focus trap, dismissal, validation) are consumed only insofar as a public component re-exports them; a lane must not import a renderer-internal hook directly. The fixtures, adapter, functional API, totals math, promo rules, validation rules, and the step machine are **lane-local app-layer code** — they live in the lane, not in any package, and are not part of the package boundary; component behavior, validation/error indication, and styling come from the package.
+Framework implementations may import **only** from public `@fsds/<framework>` package exports and that package's public CSS/style export (e.g. `import "@fsds/<framework>/styles.css"`). No reaching into `dist/` internals, generated internals, source files, non-exported package paths, or copying package code into the lane. Behavior primitives (focus trap, dismissal, validation) are consumed only insofar as a public component re-exports them; a lane must not import a renderer-internal hook directly. The fixtures, adapter, functional API, totals math, promo rules, validation rules, and the step machine are **lane-local app-layer code** — they live in the lane, not in any package, and are not part of the package boundary; component behavior, validation/error indication, and styling come from the package.
 
 ## Acceptance
 

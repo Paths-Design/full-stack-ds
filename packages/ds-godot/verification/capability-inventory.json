@@ -6,9 +6,9 @@
     "rules": 174,
     "corpusComponents": 55,
     "counts": {
-      "lowered": 8925,
+      "lowered": 8928,
       "pending": 16,
-      "refused": 8653
+      "refused": 8655
     },
     "deadRules": []
   },
@@ -104,10 +104,10 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "de95dde32f7a8cc65ff93fd493c1789a858f53d73317e3ef837a131b8a7a2da0",
+      "contractSha256": "920e5170a5f6edd6ae71b60673f8b9ad312427c60394dd6a222ca259826daa7b",
       "sidecarSha256": {
         "tokens": "7e72a82cf2c9d01f01ea8858c2807d85823d92dab695739cc5621e3f6117bf2c",
-        "styles": "e2e708cfab1b4da37b3d59d3c6814fba4dafd44d37ad8f35916e2378525d4384"
+        "styles": "41e30f7a3b1a1f65adb2dce170ccbde7861f87b185b8a1fb1478a85f67465699"
       },
       "receipt": {
         "operation": "anatomy",
@@ -118,7 +118,7 @@
           "icon"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 51
+        "nonClaimCount": 54
       },
       "variance": [
         {
@@ -140,11 +140,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 219,
+          "lowered": 222,
           "pending": 0,
-          "refused": 161
+          "refused": 163
         },
-        "digest": "28f424ac60bb529584c7a4a3497de13dfa4768e17c9af07f6a45e4c576f14bc6"
+        "digest": "e528f56d5c19965a1f37e54aa24fc2e0fc3b19dd836b1cdf7f708754b235b25a"
       }
     },
     {
@@ -950,7 +950,7 @@
       "emitted": true,
       "operation": "glyph",
       "diagnostic": null,
-      "contractSha256": "76e04bbbcbeea8a1d7effa911db9089f60718e85af123ae43b4c4868530b67e3",
+      "contractSha256": "3aeae2392bafa3d4b699203eee2a04e3aaf23b40b183a31247e68a709eb9577c",
       "sidecarSha256": {
         "tokens": "04e5c53fb06d7fca6b6af14e191567cd855453c6c4b81cf3153cf38f4d17d70d",
         "styles": "cdd8d1e3c3a388d265709170a8738f574cf9823d181e3b0916f78d14ba415e6c"
@@ -1245,7 +1245,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "fcf3c6893a0a6f7182a0701cf3e9d3584e2d3b4c321eb7328498ee4ebbd8288c",
+      "contractSha256": "e404b37646cf859906e5473e4d7af487467a0af5ac3f7f2fecc17387578955ed",
       "sidecarSha256": {
         "tokens": "27c324f09194c7f08d1886676adef3a86d3a9325e2891d22789b4e1aaa395fc8",
         "styles": "1b31e29d23fe54e9532d4fcd92b70fec0938fc49c8adf2ece544a9b1bfaea926"

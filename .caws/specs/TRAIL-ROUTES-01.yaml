@@ -1,0 +1,57 @@
+id: TRAIL-ROUTES-01
+title: 'File-routed server and offline Trailbook consumers'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified file routing, per-request data, web SSR and hydration, native delivery, offline behavior and rollback on the loopback fixture'
+created_at: '2026-12-15T21:27:09.155Z'
+updated_at: '2026-12-15T21:57:07.870Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Trailbook'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/declarative-app'
+    - 'pnpm-lock.yaml'
+    - packages/ds-vue/src/primitives/hooks/useScrollLock.ts
+    - packages/ds-vue/src/primitives/hooks/useDismissal.ts
+  out: []
+invariants:
+  - 'One authored tree per route and no generated page sources'
+acceptance:
+  - id: A1
+    given: 'file based templates'
+    when: 'requesting independent dynamic and static pages'
+    then: 'validate paths and resolve bounded authorized data and scoped aggregates'
+  - id: A2
+    given: 'published pages'
+    when: 'consuming on web and native'
+    then: 'demonstrate SSR, progressive navigation, partial hydration and native rendering of the resolved page'
+  - id: A3
+    given: 'changing definitions and API data'
+    when: 'exercising version transitions'
+    then: 'verify isolation failure recovery rollback and offline regressions'
+non_functional: {}
+contracts:
+  - name: 'routes'
+    type: behavior
+    path: 'examples/declarative-app/spec.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "node --test validation.mjs server/*.test.mjs in examples/declarative-app, 44 passed including static precedence, [route] move, direct filtered detail, no cross-principal data, one page of 25 rows from 100000, 56243 bytes"
+    recorded_at: "2026-12-15T21:56:44.804Z"
+    commit_sha: d1f39bc2d891db9902e9b361c5d2eef60f2b4612
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "node server/browser.mjs and node parity.mjs --server, Vue/Svelte no-JS pages, original controls retained, one change, two activated fields. SwiftUI --server-smoke rendered Mirror Tarn both modes with matching sampled bands. node server/dialog-probe.mjs clean SSR and Escape."
+    recorded_at: "2026-12-15T21:56:45.443Z"
+    commit_sha: d1f39bc2d891db9902e9b361c5d2eef60f2b4612
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "server/routes.test.mjs retained in-flight version through multiple releases, rejected invalid publication, exact rollback HTML. browser.mjs server replay changed template and data. node datasets.mjs, live-browser.mjs and parity.mjs covered duplicate empty default and offline reload. Isolated packaged JSON edit and rollback verified."
+    recorded_at: "2026-12-15T21:56:46.070Z"
+    commit_sha: d1f39bc2d891db9902e9b361c5d2eef60f2b4612

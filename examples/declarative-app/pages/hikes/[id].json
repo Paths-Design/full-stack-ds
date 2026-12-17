@@ -1,0 +1,119 @@
+{
+  "operation": "hikes.get",
+  "name": "trail-{{id}}",
+  "description": "Route overview",
+  "tree": {
+    "fsds.Stack": {
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "app.Panorama": {}
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "vertical",
+                "children": [
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "semibold",
+                        "children": "{{area}}   /   {{level}}"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "headline",
+                        "size": "xl",
+                        "weight": "semibold",
+                        "children": "{{name}}"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "body",
+                        "size": "md",
+                        "weight": "normal",
+                        "children": "{{distance}}  ·  ↑ {{gain}}  ·  {{duration}}"
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": "group"
+            }
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "vertical",
+                "children": [
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "semibold",
+                        "children": "ON THE TRAIL"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "body",
+                        "size": "md",
+                        "weight": "normal",
+                        "children": "{{description}}"
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": "sheet"
+            }
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "secondary",
+                        "children": "← All hikes"
+                      },
+                      "goto": "home"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "primary",
+                        "children": "Plan this hike"
+                      },
+                      "goto": "route",
+                      "set": {
+                        "route": "{{name}}"
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": "actions"
+            }
+          }
+        ]
+      },
+      "frame": "page"
+    }
+  }
+}

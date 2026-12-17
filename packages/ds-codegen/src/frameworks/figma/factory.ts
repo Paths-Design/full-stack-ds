@@ -171,5 +171,5 @@ export function toFigmaComponentDescriptor(ir: ComponentIR): FigmaComponentDescr
 }
 
 function generateComponentReadme(ir: ComponentIR): string {
-  return `# ${ir.name}\n\nGenerated Figma descriptor for ${ir.name}.\n\nThis file is emitted by \`@full-stack-ds/codegen --target=figma\` and is intended to be consumed by \`@full-stack-ds/figma-plugin\`.\n\nThe descriptor is a transfer artifact, not the source of truth. Edit the component contract instead.\n`;
+  return `# ${ir.name}\n\nGenerated Figma descriptor for ${ir.name}.\n\nThis file is emitted by \`@fsds/codegen --target=figma\` and is intended to be consumed by \`@fsds/figma-plugin\`.\n\nThe descriptor is a transfer artifact, not the source of truth. Edit the component contract instead.\n`;
 }

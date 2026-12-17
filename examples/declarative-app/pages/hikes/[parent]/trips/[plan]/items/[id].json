@@ -1,0 +1,116 @@
+{
+  "name": "edit-item",
+  "operation": "items.get",
+  "description": "Pack for your trip",
+  "tree": {
+    "fsds.Stack": {
+      "frame": "sheet",
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "caption",
+                "size": "sm",
+                "weight": "semibold",
+                "children": "{{account}}  ·  PACKING LIST"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "headline",
+                "size": "xl",
+                "weight": "semibold",
+                "children": "{{parentlabel}}"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "body",
+                "size": "md",
+                "weight": "normal",
+                "children": "Add one essential and mark it when packed."
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "item"
+              },
+              "slots": {
+                "label": "Item name",
+                "control": {
+                  "fsds.Input": {
+                    "props": {
+                      "name": "item",
+                      "placeholder": "Water bottle"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "ready"
+              },
+              "slots": {
+                "label": "In my pack",
+                "control": {
+                  "fsds.Switch": {
+                    "props": {
+                      "name": "ready",
+                      "defaultChecked": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Stack": {
+              "frame": "actions",
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "secondary",
+                        "children": "Packing list"
+                      },
+                      "goto": "packing",
+                      "params": {
+                        "parent": "{{parent}}",
+                        "plan": "{{plan}}"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "primary",
+                        "children": "Save item"
+                      },
+                      "action": "save"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

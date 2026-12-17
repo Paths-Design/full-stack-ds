@@ -36,7 +36,7 @@ import {
   TableRow,
   Toast,
   ToastItem,
-} from "@full-stack-ds/react";
+} from "@fsds/react";
 import type { Environment, Incident, Severity } from "../../src/api";
 import { ENVIRONMENTS, SEVERITIES, useDashboard } from "./useDashboard";
 import { formatAge, serviceStatusIntent, severityIntent } from "./format";

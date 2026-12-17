@@ -1,7 +1,7 @@
 // Token graph first, then the generated Lit elements (importing the package
 // registers every fsds-* custom element), then lane chrome.
-import "@full-stack-ds/tokens/tokens.css";
-import "@full-stack-ds/lit";
+import "@fsds/tokens/tokens.css";
+import "@fsds/lit";
 import "./app.css";
 
 import "./app.js";

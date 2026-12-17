@@ -1,0 +1,81 @@
+name: Web release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'fsds-iconography-v*'
+      - 'fsds-tokens-v*'
+      - 'fsds-react-v*'
+      - 'fsds-vue-v*'
+      - 'fsds-svelte-v*'
+      - 'fsds-angular-v*'
+      - 'fsds-lit-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/web-release/*.test.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run tokens:build
+      - run: pnpm run governed:rail
+      - run: node scripts/committed-tree-check.mjs generated
+      - run: pnpm run iconography:ledger:check
+      - run: pnpm test
+      - run: pnpm run test:frameworks
+      - run: node scripts/release-package-check/verify.mjs --web --candidate-dir "$RUNNER_TEMP/fsds-candidate"
+      - run: node scripts/web-release/cli.mjs verify "$RUNNER_TEMP/fsds-candidate/candidate.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fsds-web-candidate
+          path: ${{ runner.temp }}/fsds-candidate
+          retention-days: 30
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && vars.FSDS_WEB_RELEASE_ENABLED == 'true' && github.ref_protected == true
+    runs-on: ubuntu-latest
+    environment: Release
+    # Independent packages retain independent pending jobs.
+    concurrency:
+      group: fsds-web-${{ startsWith(github.ref_name, 'fsds-iconography-v') && 'iconography' || startsWith(github.ref_name, 'fsds-tokens-v') && 'tokens' || startsWith(github.ref_name, 'fsds-react-v') && 'react' || startsWith(github.ref_name, 'fsds-vue-v') && 'vue' || startsWith(github.ref_name, 'fsds-svelte-v') && 'svelte' || startsWith(github.ref_name, 'fsds-angular-v') && 'angular' || 'lit' }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FSDS_WEB_RELEASE_ENABLED: ${{ vars.FSDS_WEB_RELEASE_ENABLED }}
+      FSDS_WEB_CANDIDATE_RUN_ID: ${{ vars.FSDS_WEB_CANDIDATE_RUN_ID }}
+      FSDS_WEB_CANDIDATE_SHA256: ${{ vars.FSDS_WEB_CANDIDATE_SHA256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - run: npm install --global npm@11.21.3
+      - name: Fetch the approved candidate without rebuilding
+        run: |
+          test -n "$FSDS_WEB_CANDIDATE_RUN_ID"
+          test -n "$FSDS_WEB_CANDIDATE_SHA256"
+          gh run download "$FSDS_WEB_CANDIDATE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name fsds-web-candidate --dir "$RUNNER_TEMP/fsds-candidate"
+      - run: node scripts/web-release/cli.mjs publish "$RUNNER_TEMP/fsds-candidate/candidate.json" "$GITHUB_REF_NAME"

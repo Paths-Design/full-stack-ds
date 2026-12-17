@@ -1,0 +1,137 @@
+{
+  "name": "packing",
+  "operation": "items.list",
+  "description": "Packing list",
+  "tree": {
+    "fsds.Stack": {
+      "frame": "page",
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "app.Panorama": {}
+          },
+          {
+            "fsds.Stack": {
+              "frame": "group",
+              "props": {
+                "variant": "vertical",
+                "children": [
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "semibold",
+                        "children": "{{account}}  ·  SIGNED IN"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "headline",
+                        "size": "xl",
+                        "weight": "semibold",
+                        "children": "Packing list"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "body",
+                        "size": "md",
+                        "weight": "normal",
+                        "children": "Meeting at {{parentlabel}}"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$each": {
+              "fsds.Stack": {
+                "frame": "panel",
+                "props": {
+                  "variant": "horizontal",
+                  "children": [
+                    {
+                      "fsds.Stack": {
+                        "frame": "group",
+                        "props": {
+                          "variant": "vertical",
+                          "children": [
+                            {
+                              "fsds.Text": {
+                                "props": {
+                                  "variant": "caption",
+                                  "size": "sm",
+                                  "weight": "semibold",
+                                  "children": "{{ready}}"
+                                }
+                              }
+                            },
+                            {
+                              "fsds.Text": {
+                                "props": {
+                                  "variant": "body",
+                                  "size": "md",
+                                  "weight": "normal",
+                                  "children": "{{item}}"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "fsds.Button": {
+                        "props": {
+                          "variant": "primary",
+                          "children": "Edit item"
+                        },
+                        "goto": "edit-item",
+                        "params": {
+                          "parent": "{{parent}}",
+                          "plan": "{{plan}}",
+                          "id": "{{id}}"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "empty": {
+              "fsds.Text": {
+                "props": {
+                  "variant": "body",
+                  "size": "md",
+                  "weight": "normal",
+                  "children": "No items yet. Add the first thing you need."
+                }
+              }
+            }
+          },
+          {
+            "fsds.Button": {
+              "props": {
+                "variant": "secondary",
+                "children": "Back to trip"
+              },
+              "goto": "edit-plan",
+              "params": {
+                "parent": "{{parent}}",
+                "id": "{{plan}}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

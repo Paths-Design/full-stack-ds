@@ -71,7 +71,7 @@ describe("buildAngularShell", () => {
       // Workspace bare specifier preserved verbatim by the Angular compiler
       // (NavTree/Icon import resolveIcon) — the iframe resolves it only via
       // the importmap + vendor proxy.
-      "@full-stack-ds/iconography",
+      "@fsds/iconography",
     ]) {
       expect(html).toContain(`"${spec}":`);
     }

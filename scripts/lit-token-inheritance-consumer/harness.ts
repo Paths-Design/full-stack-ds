@@ -33,7 +33,7 @@ export async function prepareLitTokenConsumer() {
   writeFileSync(join(consumer, "package.json"), JSON.stringify({ name: "lit-token-consumer", private: true, type: "module" }));
   run("install", "npm", ["install", "--offline", "--ignore-scripts", "--legacy-peer-deps", "--package-lock=false", "--no-audit", "--no-fund", "--cache", join(evidence, "npm-cache"), ...tarballs], consumer);
   for (const name of ["iconography", "tokens", "lit"]) {
-    const directory = join(consumer, "node_modules/@full-stack-ds", name);
+    const directory = join(consumer, "node_modules/@fsds", name);
     assert.equal(realpathSync(directory), directory, "FSDS package must be a real tarball install");
   }
   const peerRequire = createRequire(join(repo, "packages/ds-lit/package.json"));
@@ -45,7 +45,7 @@ export async function prepareLitTokenConsumer() {
   const html = (entry: string) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Installed Lit token consumers</title><style>body{margin:16px;font:16px Arial,sans-serif}#proof{width:240px}#proof>h1{font-size:20px}#syntax-host{display:block;margin-top:16px}</style></head><body><section id="proof"><h1>اختبار الرموز</h1></section><script type="module" src="./${entry}"></script></body></html>`;
   writeFileSync(join(consumer, "index.html"), html("main.ts"));
   writeFileSync(join(consumer, "bare.html"), html("bare.ts"));
-  writeFileSync(join(consumer, "main.ts"), 'import "@full-stack-ds/tokens/tokens.css";\nimport "./app.ts";\n');
+  writeFileSync(join(consumer, "main.ts"), 'import "@fsds/tokens/tokens.css";\nimport "./app.ts";\n');
   writeFileSync(join(consumer, "bare.ts"), 'import "./app.ts";\n');
   const synthetic = buildComponentIR({ name: "SyntaxProbe", cssPrefix: "syntax-probe", layer: "primitive",
     anatomy: { parts: ["root", "child"] }, variants: { density: ["default", "compact"] },
@@ -69,7 +69,7 @@ export async function prepareLitTokenConsumer() {
   });
   writeFileSync(join(consumer, "synthetic.css"), emitLitInlineCss(synthetic) + "\n" + emitLitInlineCss(resetProbe));
   writeFileSync(join(consumer, "app.ts"), String.raw`
-import { CardElement, ButtonElement } from "@full-stack-ds/lit";
+import { CardElement, ButtonElement } from "@fsds/lit";
 import syntaxCss from "./synthetic.css?raw";
 const wrapper = document.getElementById("proof")!;
 const outer = new CardElement(), inner = new CardElement(), button = new ButtonElement();
@@ -117,7 +117,7 @@ document.body.dataset.ready = "true";
     if (chunk.type !== "chunk") continue;
     for (const id of Object.keys(chunk.modules)) {
       assert.ok(!id.includes("/packages/ds-lit/src/"), "Workspace component reached packed consumer");
-      if (id.includes("/node_modules/@full-stack-ds/")) assert.ok(id.startsWith(join(consumer, "node_modules/@full-stack-ds/")));
+      if (id.includes("/node_modules/@fsds/")) assert.ok(id.startsWith(join(consumer, "node_modules/@fsds/")));
       modules.add(id);
     }
   }

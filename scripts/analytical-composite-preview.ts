@@ -1,15 +1,98 @@
-import type { Plugin } from "vite";
+import { inventoryCases, tuesday } from "./analytical-inventory/cases.js";
+import type { Connect, Plugin } from "vite";
+import { compareSnapshot } from "../packages/ds-codegen/src/analytical/inventory.js";
+import type { InventoryCase } from "../packages/ds-codegen/src/analytical/inventory.js";
 import { RelationalStructure } from "../packages/ds-codegen/src/analytical/relation-model.js";
-import { bindOperation, EXPERIMENT_TARGET, qualifyRelation } from "../packages/ds-codegen/src/analytical/projection.js";
-import type { CompositeInput, LayerComposite } from "../packages/ds-codegen/src/analytical/projection.js";
+import { bindOperation, enumerate, EXPERIMENT_TARGET, qualifyRelation } from "../packages/ds-codegen/src/analytical/projection.js";
+import type { CompositeInput, LayerComposite, Row } from "../packages/ds-codegen/src/analytical/projection.js";
 import { lowerSelectedComposite, selectCompositeProgram, selectCompositeRealization } from "../packages/ds-codegen/src/analytical/composite-selection.js";
 import type { CompositeReadbackArtifact, CompositeMetricArtifact } from "../packages/ds-codegen/src/analytical/composite-artifacts.js";
 
 export interface CompositeWitness {
+  inventory?: ReturnType<typeof inventoryCases>;
   name: string; status: string; reason?: string;
   metricStatus?: string; metricReason?: string;
   readback?: CompositeReadbackArtifact; metric?: CompositeMetricArtifact;
 }
+
+export type InventoryDensity = "comfortable" | "compact";
+export type InventoryUpload = { kind: "selection"; result: InventoryCase; density?: InventoryDensity } | { kind: "refused"; reason: string };
+
+const inventoryPath = "/__fsds/inventory";
+const uploadLimit = 128 * 1024;
+const uploadFields = new Set(["population", "order", "filter", "capability", "style"]);
+const stockFields = new Set(["warehouse", "lot", "region", "quantity"]);
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+const text = (value: unknown): value is string => typeof value === "string" && value.length <= 128;
+const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+const key = (value: unknown) => text(value) || finite(value);
+
+function stockRows(value: unknown): value is Row[] {
+  return Array.isArray(value) && value.length <= 500 && value.every((row: unknown) => record(row)
+    && Object.keys(row).every(field => stockFields.has(field))
+    && (row.warehouse === undefined || key(row.warehouse)) && (row.lot === undefined || key(row.lot))
+    && (row.region === undefined || text(row.region)) && (row.quantity === undefined || finite(row.quantity)));
+}
+
+function analyzeUpload(input: unknown): InventoryUpload {
+  if (!record(input) || Object.keys(input).some(field => !uploadFields.has(field))) return { kind: "refused", reason: "Unexpected inventory file field" };
+  const { population, order, filter, capability, style } = input;
+  let density: InventoryDensity | undefined;
+  if (style !== undefined) {
+    if (!record(style) || Object.keys(style).some(field => field !== "density") || (style.density !== "compact" && style.density !== "comfortable")) {
+      return { kind: "refused", reason: "Style only accepts a compact or comfortable density" };
+    }
+    density = style.density;
+  }
+  if (population !== undefined && !stockRows(population)) return { kind: "refused", reason: "Expected at most 500 stock rows with warehouse, lot, region and quantity fields" };
+  if (order !== undefined && order !== "ascending" && order !== "descending") return { kind: "refused", reason: "Expected ascending or descending order" };
+  if (filter !== undefined && !text(filter)) return { kind: "refused", reason: "Expected a region name" };
+  if (capability !== undefined && capability !== "readback" && capability !== "metric") return { kind: "refused", reason: "Expected metric or readback capability" };
+  const target = capability === "readback" ? { ...tuesday.target, channels: ["position", "text"] as const } : tuesday.target;
+  return { kind: "selection", result: compareSnapshot({ ...tuesday, name: "Uploaded snapshot", population,
+    order: order ?? "descending", filter, target: { ...target, channels: [...target.channels] } }), density };
+}
+
+const liveInventory: Connect.NextHandleFunction = async (request, response) => {
+  const send = (status: number, result: InventoryUpload) => {
+    response.statusCode = status;
+    response.setHeader("Content-Type", "application/json; charset=utf-8");
+    response.setHeader("Cache-Control", "no-store");
+    response.end(JSON.stringify(result));
+  };
+  const refuse = (status: number, reason: string) => send(status, { kind: "refused", reason });
+  const protocol = "encrypted" in request.socket && request.socket.encrypted ? "https" : "http";
+  if (request.headers.origin && request.headers.origin !== `${protocol}://${request.headers.host}`) return refuse(403, "Inventory files require a same-origin request");
+  if (request.method !== "POST") return refuse(405, "Inventory upload requires POST");
+  if (request.headers["content-type"] !== "application/json") return refuse(415, "Inventory files must contain JSON");
+  if (Number(request.headers["content-length"]) > uploadLimit) return refuse(413, "Inventory files must be at most 128 KiB");
+  const chunks: Buffer[] = [];
+  let size = 0;
+  try {
+    for await (const chunk of request) {
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
+      size += bytes.length;
+      if (size > uploadLimit) return refuse(413, "Inventory files must be at most 128 KiB");
+      chunks.push(bytes);
+    }
+  } catch {
+    if (!response.destroyed) refuse(400, "Unable to read inventory file");
+    return;
+  }
+  let input: unknown;
+  try {
+    input = JSON.parse(Buffer.concat(chunks).toString());
+  } catch {
+    return refuse(400, "Inventory files must contain valid JSON");
+  }
+  try {
+    const result = analyzeUpload(input);
+    send(result.kind === "selection" ? 200 : 400, result);
+  } catch {
+    if (!response.destroyed) refuse(500, "Inventory analysis was unavailable");
+  }
+};
+
 // Repo-owned consumer witnesses, separate from the frozen analytical corpus.
 function request(names: string[], population: Array<Array<string | number>>): CompositeInput {
   const [site, day, lo, hi, a, b, label] = names;
@@ -20,13 +103,24 @@ function request(names: string[], population: Array<Array<string | number>>): Co
     [b]: { ...quantity, bounds: { lower: lo, upper: hi } }, [label]: { transformation: "nominal" },
   } } } });
   const rows = population.map(values => Object.fromEntries(names.map((field, i) => [field, values[i]])));
-  const q = qualifyRelation(structure, "observations", rows);
-  const host = { coordinate: "cartesian" as const, dimension: "position" as const, measure: "length" as const,
-    baseline: "zero" as const, task: "magnitude-comparison" as const, claims: [],
-    operation: bindOperation(structure, { relation: "observations", field: a, op: "sum", along: [day] }) };
-  return { structure, inventory: EXPERIMENT_TARGET, composite: { combinator: "embed", host, budget: ["position"], cellBaseline: "zero", part: { kind: "composite", composite: {
-    combinator: "facet", partition: site, policy: { position: "shared" }, parts: [{ kind: "composite", composite: {
-      combinator: "layer", sharing: { position: "shared" }, parts: [a, b].map(field => ({ kind: "qualified", result: q, field, channel: "position" })),
+  return boundedComparison(structure, rows, { relation: "observations", by: site, sum: a });
+}
+
+// This preview needs a zero-based length host and shared positional ranges.
+// The request supplies the analytical operation. Only a retained program can host it.
+export function boundedComparison(structure: RelationalStructure, rows: Record<string, number | string>[],
+  task: { relation: string; by: string; sum: string }): CompositeInput {
+  const { relation, by, sum } = task;
+  const q = qualifyRelation(structure, relation, rows);
+  const fields = Object.keys(q.fieldFacts).filter(field => q.fieldFacts[field].bounds);
+  if (!fields.length || !q.grain.includes(by)) throw new Error("Expected bounded fields and a declared partition");
+  const admitted = bindOperation(structure, { relation, field: sum, op: "sum", along: q.grain.filter(key => key !== by) });
+  const candidates = enumerate({ structure, admitted, task: "magnitude-comparison", inventory: EXPERIMENT_TARGET });
+  const host = candidates.retained.find(p => p.coordinate === "cartesian" && p.dimension === "position" && p.measure === "length");
+  if (!host) throw new Error("Shared positional comparison has no supported length host");
+  return { structure, inventory: EXPERIMENT_TARGET, composite: { combinator: "embed", host, budget: ["position"], cellBaseline: host.baseline, part: { kind: "composite", composite: {
+    combinator: "facet", partition: by, policy: { position: "shared" }, parts: [{ kind: "composite", composite: {
+      combinator: "layer", sharing: { position: "shared" }, parts: fields.map(field => ({ kind: "qualified", result: q, field, channel: "position" })),
     } }],
   } } } };
 }
@@ -85,7 +179,7 @@ export function compositeWitnesses(): CompositeWitness[] {
   const names = ["site", "day", "lo", "hi", "a", "b", "label"];
   const rows = [[1, 1, 5, 20, 10, 12, "first"], [1, 2, 6, 21, 11, 14, "second"], ["1", 1, 4, 19, 9, 13, "third"]];
   return [
-    witness("Bounded observations", request(names, rows)),
+    { ...witness("Bounded observations", request(names, rows)), inventory: inventoryCases() },
     witness("Renamed and reordered", request(["zone", "epoch", "floor", "roof", "first_value", "other_value", "caption"], [...rows].reverse())),
     ...expandedCompositeInputs().map(({ name, input }) => witness(name, input)),
     witness("Contradicted bounds", request(names, [[1, 1, 5, 20, 99, 12, "outside"]])),
@@ -98,6 +192,8 @@ export default function analyticalCompositePreview(): Plugin {
   const id = "virtual:fsds/analytical-composite";
   return { name: "fsds-analytical-composite", resolveId: value => value === id ? `\0${id}` : undefined,
     load: value => value === `\0${id}` ? `export default ${JSON.stringify(compositeWitnesses())};` : undefined,
+    configureServer(server) { server.middlewares.use(inventoryPath, liveInventory); },
+    configurePreviewServer(server) { server.middlewares.use(inventoryPath, liveInventory); },
     generateBundle(_options, bundle) {
       for (const output of Object.values(bundle)) {
         if (output.type !== "chunk") continue;

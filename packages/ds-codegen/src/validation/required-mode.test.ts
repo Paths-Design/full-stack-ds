@@ -237,7 +237,7 @@ describe("verifyManifestAgainstDisk", () => {
     );
     fs.writeFileSync(
       path.join(fx.workspaceRoot, "packages/ds-codegen/package.json"),
-      JSON.stringify({ name: "@full-stack-ds/codegen", version: "1.0.0" }),
+      JSON.stringify({ name: "@fsds/codegen", version: "1.0.0" }),
     );
   });
   afterEach(() => {
@@ -797,7 +797,7 @@ describe("verifyManifestAgainstDisk", () => {
     const m = fx.manifestFor([fooPath]);
     fs.writeFileSync(
       path.join(fx.workspaceRoot, "packages/ds-codegen/package.json"),
-      JSON.stringify({ name: "@full-stack-ds/codegen" }), // no version
+      JSON.stringify({ name: "@fsds/codegen" }), // no version
     );
     const out = verifyManifestAgainstDisk(
       { kind: "ok", manifest: m },

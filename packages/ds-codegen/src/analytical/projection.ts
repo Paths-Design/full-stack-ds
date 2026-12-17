@@ -34,7 +34,7 @@ import path from "node:path";
 import { RelationalStructure as RelationalStructureSchema } from "./relation-model.js";
 import type { AggregateOp, FieldDecl, RelationDecl, RelationalStructure, TemporalityDecl, Transformation, UnitDecl } from "./relation-model.js";
 import type { GraphResult } from "./graph-projection.js";
-import { judge } from "./engines.js";
+import { judge, judgeSourceGrainDisplay } from "./engines.js";
 import { codesOf, termsOf } from "./judgment.js";
 import { COMPOSITION_DIAG, DIAG, OBLIGATION, QUALIFIED_DIAG } from "./codes.js";
 import { CONTRACTS_DIR, loadOracle } from "./necessity.js";
@@ -117,7 +117,9 @@ export type BoundOperation = {
 /** A supplied row of the population a consumer is exercised over. */
 export type Row = Record<string, number | string>;
 
-export type GroupValue = { key: string; value: number };
+/** Single-column keys retain their scalar type. Compound keys follow the result grain's column order. */
+export type GroupKey = string | number | readonly (string | number)[];
+export type GroupValue = { key: GroupKey; value: number };
 export type OperationResult = { grain: string[]; groups: GroupValue[]; total: number };
 
 /** The admitted assertion, carried into the projection boundary. */
@@ -149,13 +151,13 @@ export type OperationAdmission =
   | { kind: "admitted"; facts: ResultFacts }
   | { kind: "unproven"; obligation: string; reason: string };
 
-/** The assertion an operation makes, in the analytical grammar's own terms. */
-export const assertionFor = (op: BoundOperation): AggregateAssertionDecl & { kind: "aggregate" } => ({
+/** The sum assertion made by an operation that collapses at least one dimension. */
+const sumAssertionFor = (op: BoundOperation): AggregateAssertionDecl & { kind: "aggregate" } => ({
   kind: "aggregate",
   relation: op.relation,
   field: op.field,
   op: op.op,
-  ...(op.along.length > 0 ? { along: [...op.along] } : {}),
+  along: [...op.along],
 });
 
 /**
@@ -205,7 +207,9 @@ export function judgeOperation(structure: RelationalStructure, op: BoundOperatio
   // The judgment, from the same engine that judges the corpus. An ILLEGAL
   // operation is refused with the corpus's own causes; an UNPROVEN one is
   // carried, because a missing premise is not a contradiction.
-  const judgment = judge(structure, [assertionFor(op) as never], evidence as never);
+  const judgment = op.along.length === 0
+    ? judgeSourceGrainDisplay(structure, op, evidence as never)
+    : judge(structure, [sumAssertionFor(op) as never], evidence as never);
   if (judgment.status === "illegal") {
     const causes = codesOf(judgment);
     return illegal(causes, `the analytical rules forbid it: ${causes.join(", ") || "no diagnostic named"}`);
@@ -254,8 +258,8 @@ function resultFactsOf(op: BoundOperation, rel: RelationDecl, field: FieldDecl, 
   };
 }
 
-/** The name the aggregate result carries, since it is not a declared column. */
-export const resultFieldName = (op: BoundOperation): string => `${op.op}(${op.field})`;
+/** The result names a declared column at source grain and an aggregate expression after rollup. */
+export const resultFieldName = (op: BoundOperation): string => op.along.length ? `${op.op}(${op.field})` : op.field;
 
 /** Structural identity of two bindings. A binding is a claim, so it compares by value. */
 export function matchesAdmitted(program: BoundOperation, admitted: BoundOperation): boolean {
@@ -279,15 +283,39 @@ export function evaluateOperation(op: BoundOperation, rows: readonly Row[]): Ope
   // evaluator cannot perform is refused. Reading `op` for grouping while
   // ignoring `op.op` would execute every named aggregate as a sum.
   if (op.op !== "sum") throw new Error(`the bounded evaluator performs sum, and this operation names ${op.op}`);
-  const sums = new Map<string, number>();
+  const atSourceGrain = op.along.length === 0;
+  const sums = new Map<string, GroupValue>();
   for (const row of rows) {
-    const key = op.resultGrain.map((g) => String(row[g] ?? "")).join("|");
+    const values = op.resultGrain.map((field) => {
+      if (!Object.prototype.hasOwnProperty.call(row, field)) throw new Error(`a supplied row is missing result-grain field ${field}`);
+      const value = row[field];
+      if (typeof value !== "string" && !Number.isFinite(value)) {
+        throw new Error(`result-grain field ${field} needs a string or finite number`);
+      }
+      return value === 0 ? 0 : value;
+    });
+    const key = values.length === 1 ? values[0] : values;
+    // JSON preserves the type and boundaries of these finite scalars and tuples.
+    const identity = JSON.stringify(key);
     const v = row[op.field];
-    if (typeof v !== "number") throw new Error(`a supplied row does not carry a numeric ${op.field}`);
-    sums.set(key, (sums.get(key) ?? 0) + v);
+    if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`a supplied row does not carry a numeric ${op.field} with a finite value`);
+    const previous = sums.get(identity);
+    if (atSourceGrain && previous) throw new Error(`a source-grain display has more than one observation for group ${identity}`);
+    const group = previous ?? { key, value: 0 };
+    group.value += v;
+    if (!Number.isFinite(group.value)) throw new Error(`the sum of ${op.field} for group ${identity} is not finite`);
+    sums.set(identity, group);
   }
-  const groups = [...sums.entries()].map(([key, value]) => ({ key, value })).sort((x, y) => x.key.localeCompare(y.key));
-  return { grain: op.resultGrain, groups, total: groups.reduce((n, g) => n + g.value, 0) };
+  const groups = [...sums.entries()]
+    .sort(([leftId, left], [rightId, right]) => {
+      const leftLabel = typeof left.key === "string" ? left.key : leftId;
+      const rightLabel = typeof right.key === "string" ? right.key : rightId;
+      return leftLabel.localeCompare(rightLabel) || (leftId < rightId ? -1 : leftId > rightId ? 1 : 0);
+    })
+    .map(([, group]) => group);
+  const total = groups.reduce((n, g) => n + g.value, 0);
+  if (!Number.isFinite(total)) throw new Error(`the total sum of ${op.field} is not finite`);
+  return { grain: op.resultGrain, groups, total };
 }
 
 /** A program is a point in the projection product space. */
@@ -1222,31 +1250,33 @@ export type ReadbackOutput = { kind: "readback"; entries: GroupValue[] };
 export type MetricOutput = {
   kind: "metric";
   scale: { unitsPerValue: number; baseline: BaselineDecl };
-  entries: Array<{ key: string; extent: number }>;
+  entries: Array<{ key: GroupKey; extent: number }>;
 };
 export type ProjectionOutputs = { readback: ReadbackOutput; metric: MetricOutput };
+
+const copyGroupKey = (key: GroupKey): GroupKey => typeof key === "string" || typeof key === "number" ? key : [...key];
 
 /** Produces both representations from ONE evaluated result. */
 export function produce(result: OperationResult, unitsPerValue: number, baseline: BaselineDecl = "zero"): ProjectionOutputs {
   if (!(unitsPerValue > 0)) throw new Error(`a metric representation needs a positive declared scale, and this one is ${unitsPerValue}`);
   return {
-    readback: { kind: "readback", entries: result.groups.map((g) => ({ key: g.key, value: g.value })) },
+    readback: { kind: "readback", entries: result.groups.map((g) => ({ key: copyGroupKey(g.key), value: g.value })) },
     metric: {
       kind: "metric",
       scale: { unitsPerValue, baseline },
-      entries: result.groups.map((g) => ({ key: g.key, extent: g.value * unitsPerValue })),
+      entries: result.groups.map((g) => ({ key: copyGroupKey(g.key), extent: g.value * unitsPerValue })),
     },
   };
 }
 
 /** Recovers group/values from the READBACK output ALONE. */
 export function decodeReadback(o: ReadbackOutput): GroupValue[] {
-  return o.entries.map((e) => ({ key: e.key, value: e.value }));
+  return o.entries.map((e) => ({ key: copyGroupKey(e.key), value: e.value }));
 }
 
 /** Recovers group/values from the METRIC output and its DECLARED SCALE alone. */
 export function decodeMetric(o: MetricOutput): GroupValue[] {
-  return o.entries.map((e) => ({ key: e.key, value: e.extent / o.scale.unitsPerValue }));
+  return o.entries.map((e) => ({ key: copyGroupKey(e.key), value: e.extent / o.scale.unitsPerValue }));
 }
 
 /** Dispatch by representation kind. Takes the output and nothing else. */

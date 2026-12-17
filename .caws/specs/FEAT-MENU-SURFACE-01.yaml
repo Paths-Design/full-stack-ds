@@ -1,0 +1,57 @@
+id: FEAT-MENU-SURFACE-01
+title: 'Realize the Menu presence surface and consume it through four nested-menu example surfaces'
+mode: feature
+lifecycle_state: active
+worktree: menu-surface
+created_at: '2026-11-10T16:31:55.934Z'
+updated_at: '2026-11-10T16:32:11.559Z'
+created_by_session: 'session-6ee73d1e-354d-4b3c-be74-47fda33ad5a2'
+blast_radius:
+  modules:
+    - 'Contract-authored Menu presence surface, its IR and emitter lowering across web and native targets, and the examples/menus consumer lanes'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/Menu'
+    - 'packages/ds-contracts/component.contract.schema.json'
+    - 'packages/ds-codegen/src'
+    - 'packages/ds-react/src'
+    - 'packages/ds-vue/src'
+    - 'packages/ds-svelte/src'
+    - 'packages/ds-angular/src'
+    - 'packages/ds-lit/src'
+    - 'packages/ds-react-native/src'
+    - 'examples/menus'
+    - 'examples/README.md'
+    - 'package.json'
+    - 'docs/architecture/presence-surfaces.md'
+    - 'docs/current-implementation-snapshot.md'
+    - 'docs'
+    - 'scripts'
+  out: []
+invariants:
+  - 'Menu semantics are declared by the contract and lowered generically; no emitter gains per-component or per-menu name lore'
+  - 'Existing Popover/Tooltip/Select generated output and behavior stay unchanged'
+acceptance:
+  - id: A1
+    given: 'a Menu contract with menu-surface semantics'
+    when: 'codegen runs for every rail-admitted target'
+    then: 'each generated package exposes the Menu surface and public behavior with no unreviewed drift'
+  - id: A2
+    given: 'the examples/menus React and Vue lanes'
+    when: 'a reviewer runs each lane build'
+    then: 'right-click, button, select/multi-select, combobox, and button-group triggers open a three-level nested menu with related mock options'
+  - id: A3
+    given: 'a clean candidate with the Menu component and example lanes'
+    when: 'generate:check, generate --target=all, tests, realization audits, and the governed rail run'
+    then: 'required gates pass and the landed bytes are committed'
+observability:
+  - 'Record browser interaction evidence for both example lanes outside the disposable worktree'
+rollback:
+  - 'Revert the Menu contract, codegen change, generated trees, and example lanes together'
+non_functional: {}
+contracts:
+  - name: 'menu-surface'
+    type: behavior
+    path: 'packages/ds-contracts/components/Menu/Menu.contract.json'

@@ -1,0 +1,60 @@
+body, h1, p { margin: 0; }
+body { font-family: system-ui, sans-serif; }
+main { outline: none; }
+[data-theme] {
+  --fsds-semantic-color-action-background-primary-default: var(--accent);
+  --fsds-semantic-color-action-background-primary-hover: var(--accent);
+  --fsds-semantic-color-action-background-primary-active: var(--accent);
+  --fsds-semantic-color-action-background-secondary-default: var(--surface);
+  --fsds-semantic-color-action-background-secondary-hover: var(--paper);
+  --fsds-semantic-color-action-background-secondary-active: var(--paper);
+  --fsds-semantic-color-foreground-primary: var(--ink);
+  --fsds-semantic-color-foreground-inverse: var(--contrast);
+  --fsds-semantic-color-border-default: var(--line);
+  --fsds-semantic-spacing-gap-stack: var(--trail-gap);
+  --fsds-button-design-root-shape-radius: var(--trail-controlRadius);
+  --fsds-semantic-color-background-primary: var(--surface);
+  --fsds-semantic-color-background-tertiary: var(--line);
+  --fsds-semantic-color-foreground-secondary: var(--muted);
+  --fsds-semantic-color-foreground-accent: var(--accent);
+  --fsds-semantic-color-foreground-on-brand: var(--contrast);
+  --fsds-semantic-color-foreground-placeholder: var(--muted);
+  --fsds-semantic-surface-border-subtle: var(--line);
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme="night"] { color-scheme: dark; }
+section {
+  max-width: var(--trail-width);
+  padding: var(--trail-inset);
+  box-sizing: border-box;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.trail-group { gap: var(--trail-tight); min-width: 0; }
+[data-usage] { min-width: 0; max-width: 100%; }
+[data-usage] img { max-width: 100%; height: auto; }
+.trail-panel, .trail-sheet { padding: var(--trail-padding); border-radius: var(--trail-radius); background: var(--surface); }
+.trail-panel, .trail-actions, .trail-bar { gap: var(--trail-inline); align-items: center; flex-wrap: wrap; }
+.trail-panel, .trail-bar { justify-content: space-between; }
+.trail-panel > .trail-group { flex: 1 1 190px; }
+.panorama { display: block; width: 100%; height: var(--trail-banner); object-fit: cover; border-radius: var(--trail-radius); }
+h1 { --fsds-core-typography-ramp-6: var(--trail-headline); line-height: 1.18; }
+p { line-height: 1.19; }
+p.text--caption { --fsds-semantic-color-foreground-primary: var(--muted); }
+@media (max-width: 480px) {
+  section { padding: min(14px,var(--trail-inset)); }
+  .trail-panel, .trail-sheet { padding: min(14px,var(--trail-padding)); }
+  .stack--horizontal { flex-wrap: wrap; }
+}
+.trail-bar > :first-child { margin-right: auto; }
+[role="status"] { margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+.FSDS-stack--horizontal { flex-wrap: wrap; }
+
+[data-theme] p.text--body.text--md { font-size: var(--trail-body,16px); }
+[data-theme] p.text--caption { font-size: var(--trail-caption,14px); }
+[data-theme] a:not(.button) { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme] *, [role="dialog"] *, .toast { transition: none !important; animation: none !important; }
+}
