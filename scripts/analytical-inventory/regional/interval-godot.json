@@ -1,0 +1,22 @@
+{
+  "basis": "interval-programs.json ca22e372a3aa724ef20ee780b51a5c6b1ff935636089d1b75aa3bf371d5fbf64 and interval-peers.json 1e31682be5c419a86ffdf4ce77611543ef2ccaa29458f65011fa113717f3b9ca",
+  "profile": "Use selected programs without reanalysis. Observe Godot Control bounds after layout. Coordinates are relative to the plot origin, y from bottom. Text is complete with explicit units.",
+  "cases": {
+    "original": ["original", "original"],
+    "readback": [null, "original"],
+    "metric": ["original", null],
+    "noExtent": [null, null, "No selected projection"],
+    "missingLowerer": [null, null, "metric unavailable"],
+    "reversedClosure": ["reversedClosure", "reversedClosure"],
+    "emptyInterior": ["emptyInterior", "emptyInterior"],
+    "equalWidthsCount": ["equalWidthsCount", "equalWidths"],
+    "exchanged": ["original", "exchanged"],
+    "earlier": ["original", "earlier"],
+    "residue": ["original", "original"],
+    "replaced": [null, null, "No selected projection"]
+  },
+  "header": ["Interval", "Count (locations)", "Density", "Members"],
+  "residue": "Increase vertical separation between rows by 8 Godot units. Positions change, metric, reachable row sequence, membership and labels stay invariant.",
+  "controls": ["Translate the first rectangle upward by eight units retaining its area", "Exchange member cells only, retaining counts and density", "Hide the table while strings remain present"],
+  "nonclaims": ["rendered pixels", "speech", "transport authentication"]
+}
