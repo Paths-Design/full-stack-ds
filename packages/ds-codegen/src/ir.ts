@@ -900,7 +900,12 @@ export type KeyboardActionOp =
   | "roving-next"
   | "roving-prev"
   | "roving-first"
-  | "roving-last";
+  | "roving-last"
+  | "active-next"
+  | "active-prev"
+  | "active-first"
+  | "active-last"
+  | "active-select";
 
 /**
  * One realized keyboard interaction (FEAT-A11Y-COMPOSITE-KEYBOARD-01),
@@ -5437,6 +5442,15 @@ export function buildKeyboardActions(
         }
         break;
       }
+      case "active-next":
+      case "active-prev":
+      case "active-first":
+      case "active-last":
+      case "active-select":
+        if (!parts.some(p => p.details?.focusable === "roving") || !contract.relationships?.some(r => r.from === when && r.attribute === "aria-controls")) {
+          throw new Error(`Contract "${contract.name}": active descendant navigation requires a controlled list and roving options.`);
+        }
+        break;
       case "roving-next":
       case "roving-prev":
       case "roving-first":
@@ -5675,6 +5689,7 @@ export function resolveRovingItemPartName(
  * item set. `undefined` when the contract declares no roving item set.
  */
 export function resolveRovingItemSelector(ir: ComponentIR): string | undefined {
+  if (ir.keyboardActions.some(a => a.op.startsWith("active-"))) return undefined;
   const itemPart = resolveRovingItemPartName(ir);
   if (!itemPart) return undefined;
   const node = findDomNodeByPart(ir.dom, itemPart);

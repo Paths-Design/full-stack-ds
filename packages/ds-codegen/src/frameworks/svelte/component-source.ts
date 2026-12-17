@@ -1227,6 +1227,7 @@ export function generateSvelteCompoundStateParts(
 export function generateSvelteCompoundPartSource(
   cssPrefix: string,
   part: {
+    details?: import("../../ir.js").PartIR["details"];
     name: string;
     semanticElement?: string;
     isExplicitSubcomponent?: true;
@@ -1297,6 +1298,7 @@ export function generateSvelteCompoundPartSource(
     `<script lang="ts">`,
     `// @generated:start imports`,
     `import { Stack } from "../../primitives/index.js";`,
+    ...(part.details?.interactive ? ['import type { HTMLAttributes } from "svelte/elements";'] : []),
     `// @generated:end`,
     ``,
     `// @custom:start imports`,
@@ -1304,13 +1306,13 @@ export function generateSvelteCompoundPartSource(
     `// @custom:end`,
     ``,
     `// @generated:start props`,
-    `interface Props {`,
+    `interface Props${part.details?.interactive ? ' extends HTMLAttributes<HTMLElement>' : ''} {`,
     `  class?: string;`,
     `  "data-testid"?: string;`,
     `  children?: import('svelte').Snippet;`,
     `}`,
     ``,
-    `let { class: className, "data-testid": dataTestid, children }: Props = $props();`,
+    `let { class: className, "data-testid": dataTestid, children${part.details?.interactive ? ", ...rest" : ""} }: Props = $props();`,
     `// @generated:end`,
     ``,
     `// @generated:start classes`,
@@ -1322,7 +1324,7 @@ export function generateSvelteCompoundPartSource(
     `// @custom:end`,
     `</script>`,
     ``,
-    `<Stack${asAttr}${variantAttr} class={classes} data-testid={dataTestid}>`,
+    `<Stack${part.details?.interactive ? " {...rest}" : ""}${asAttr}${variantAttr}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class={classes} data-testid={dataTestid}>`,
     `  {@render children?.()}`,
     `</Stack>`,
     ``,

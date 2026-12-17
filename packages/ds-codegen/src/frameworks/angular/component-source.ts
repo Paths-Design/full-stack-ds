@@ -1149,6 +1149,7 @@ export function generateAngularCompoundStateParts(
 function generateCompoundPartComponent(
   ir: ComponentIR,
   part: {
+    details?: import("../../ir.js").PartIR["details"];
     name: string;
     semanticElement?: string;
     isExplicitSubcomponent?: true;
@@ -1225,7 +1226,7 @@ function generateCompoundPartComponent(
       : "";
   const variantAttr =
     part.layoutVariant === "horizontal" ? ` variant="horizontal"` : "";
-  const template = `<fsds-stack${asAttr}${variantAttr} [ngClass]="classes()"><ng-content /></fsds-stack>`;
+  const template = `<fsds-stack${asAttr}${variantAttr}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} [ngClass]="classes()"><ng-content /></fsds-stack>`;
 
   return [
     `@Component({`,

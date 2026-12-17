@@ -1,3 +1,4 @@
+import { activeDescendantBody } from "../../active-descendant-source.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -634,6 +635,13 @@ function emitKeyboardHandlers(
     const ident = `handle${capitalize(part)}Keydown`;
     const keyGuard = (keys: string[]): string =>
       keys.map((k) => `event.key === ${JSON.stringify(k)}`).join(" || ");
+
+    if (actions.every(a => a.op.startsWith("active-"))) {
+      lines.push(`  const ${ident} = (event: ReactKeyboardEvent<HTMLElement>): void => {`);
+      lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line.replace("event.isComposing", "event.nativeEvent.isComposing")));
+      lines.push("  };");
+      continue;
+    }
 
     if (actions.some((a) => a.op === "select")) {
       emitSelectKeydownHandler(lines, ir, bindings, part, ident, keyGuard);

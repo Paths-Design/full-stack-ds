@@ -672,7 +672,12 @@ export type KeyboardBehavior =
   | "roving-next"
   | "roving-prev"
   | "roving-first"
-  | "roving-last";
+  | "roving-last"
+  | "active-next"
+  | "active-prev"
+  | "active-first"
+  | "active-last"
+  | "active-select";
 
 export interface ContractFocus {
   description?: string;
