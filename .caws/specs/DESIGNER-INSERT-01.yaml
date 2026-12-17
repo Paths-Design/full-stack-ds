@@ -34,3 +34,12 @@ non_functional: {}
 contracts:
   - name: 'library-insertion'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Both editors inserted, reopened and compiled 55 FSDS compositions offline. Activated all 5 overlays and Tabs. page-6.log verifies inspection. /private/tmp/fsds-full-insertion/insert-kL7LPo/insertion.json"
+    recorded_at: "2026-12-17T04:10:08.216Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-full-insertion
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: a541197eba591d43311e8070ee65b4b035c0d2a2
