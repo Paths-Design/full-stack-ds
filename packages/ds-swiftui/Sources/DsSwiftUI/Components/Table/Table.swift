@@ -31,12 +31,10 @@ enum TableNativeTextRules {
 /// Emitted through the static-content path: passive div root with a single consumer content region.
 /// SwiftUI reserves the `Table` type name; this target exports it as `FsdsTable`.
 public struct FsdsTable<Content: View>: View {
-    @Environment(\.fsdsMessages) private var fsdsMessages
     private var fsdsScopes: FsdsComponentTokenScopes {
         TableTokens.scopes
     }
-    private let contentLabelProp: String?
-    private var `contentLabel`: String { contentLabelProp ?? fsdsMessages.string("Table.content", default: "Table content") }
+    private let `contentLabel`: String
     private let content: Content
     @Environment(\.fsdsTheme) private var fsdsTheme
     private var nativeTextStyle: FsdsResolvedNativeTextStyle {
@@ -49,10 +47,10 @@ public struct FsdsTable<Content: View>: View {
     }
 
     public init(
-        `contentLabel`: String? = nil,
+        `contentLabel`: String,
         @ViewBuilder content: () -> Content
     ) {
-        self.contentLabelProp = `contentLabel`
+        self.`contentLabel` = `contentLabel`
         self.content = content()
     }
 

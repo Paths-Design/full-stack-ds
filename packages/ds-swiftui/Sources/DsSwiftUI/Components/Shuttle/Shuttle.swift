@@ -27,7 +27,10 @@ enum ShuttleTokens {
 /// A dual-listbox transfer: the options outside the selection channel, and the selection itself.
 /// A tap marks an item (the isSelected trait); add and remove move the marked items.
 public struct Shuttle: View {
-    @Environment(\.fsdsMessages) private var fsdsMessages
+    private let `removeLabel`: String
+    private let `addLabel`: String
+    private let `selectedLabel`: String
+    private let `availableLabel`: String
     private var fsdsScopes: FsdsComponentTokenScopes {
         ShuttleTokens.scopes
     }
@@ -39,12 +42,20 @@ public struct Shuttle: View {
     @Environment(\.fsdsTheme) private var fsdsTheme
 
     public init(
+        `removeLabel`: String,
+        `addLabel`: String,
+        `selectedLabel`: String,
+        `availableLabel`: String,
         options: [String] = ["alpha", "beta", "gamma", "delta", "epsilon"],
         selection: Binding<[String]>? = nil,
         defaultSelection: [String] = [],
         onSelectionChange: (([String]) -> Void)? = nil,
         accessibilityLabel: String? = nil
     ) {
+        self.`removeLabel` = `removeLabel`
+        self.`addLabel` = `addLabel`
+        self.`selectedLabel` = `selectedLabel`
+        self.`availableLabel` = `availableLabel`
         self.options = options
         self._selection = ControllableState(controlled: selection, defaultValue: defaultSelection, onChange: onSelectionChange)
         self.accessibilityLabel = accessibilityLabel
@@ -112,14 +123,14 @@ public struct Shuttle: View {
 
     public var body: some View {
         HStack(alignment: .top, spacing: gap) {
-            list(available, marked: $markedAvailable, label: fsdsMessages.string("Shuttle.availableLabel", default: "Available"))
+            list(available, marked: $markedAvailable, label: `availableLabel`)
             VStack(spacing: 8) {
-                Button(fsdsMessages.string("Shuttle.add", default: "Add")) { add() }
+                Button(`addLabel`) { add() }
                     .disabled(FsdsTransferList.adding(markedAvailable, options: options, value: selection.value) == nil)
-                Button(fsdsMessages.string("Shuttle.remove", default: "Remove")) { remove() }
+                Button(`removeLabel`) { remove() }
                     .disabled(FsdsTransferList.removing(markedSelected, value: selection.value) == nil)
             }
-            list(selected, marked: $markedSelected, label: fsdsMessages.string("Shuttle.selectedLabel", default: "Selected"))
+            list(selected, marked: $markedSelected, label: `selectedLabel`)
         }
         .padding(padding)
         .background(background)

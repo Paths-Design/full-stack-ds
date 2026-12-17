@@ -44,7 +44,7 @@ enum DialogTokens {
 
 /// Emitted through the centered-modal surface path: presented as a sheet whose native dismissal drives the openness channel through onOpenChange. Independent platform-dismissal policy flags are omitted.
 public struct Dialog<Header: View, Title: View, BodyContent: View, Footer: View>: View {
-    @Environment(\.fsdsMessages) private var fsdsMessages
+    private let `closeLabel`: String
     private var fsdsScopes: FsdsComponentTokenScopes {
         DialogTokens.scopes
     }
@@ -57,6 +57,7 @@ public struct Dialog<Header: View, Title: View, BodyContent: View, Footer: View>
     @Environment(\.fsdsTheme) private var fsdsTheme
 
     public init(
+        `closeLabel`: String,
         open: Binding<Bool>? = nil,
         defaultOpen: Bool = false,
         onOpenChange: ((Bool) -> Void)? = nil,
@@ -66,6 +67,7 @@ public struct Dialog<Header: View, Title: View, BodyContent: View, Footer: View>
         @ViewBuilder bodyContent: () -> BodyContent = { EmptyView() },
         @ViewBuilder footer: () -> Footer = { EmptyView() }
     ) {
+        self.`closeLabel` = `closeLabel`
         self._open = ControllableState(controlled: open, defaultValue: defaultOpen, onChange: onOpenChange)
         self.dismissible = dismissible
         self.header = header()
@@ -114,7 +116,7 @@ public struct Dialog<Header: View, Title: View, BodyContent: View, Footer: View>
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(SwiftUI.Text(fsdsMessages.string("Dialog.close", default: "Close dialog")))
+                .accessibilityLabel(SwiftUI.Text(`closeLabel`))
             }
         }
             .padding(.vertical, blockPadding)

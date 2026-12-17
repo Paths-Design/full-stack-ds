@@ -34,13 +34,13 @@ public enum ImageRadius: String, CaseIterable {
 /// Emitted through the media-leaf path: src drives an AsyncImage; alt lowers through the conditional a11y helper.
 public struct Image: View {
     private let src: String
-    private let alt: String?
+    private let alt: String
     private let width: CGFloat?
     private let height: CGFloat?
 
     public init(
         src: String,
-        alt: String? = nil,
+        alt: String,
         width: CGFloat? = nil,
         height: CGFloat? = nil
     ) {

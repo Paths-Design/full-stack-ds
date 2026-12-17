@@ -25,18 +25,6 @@
         }
       }
     },
-    "Breadcrumbs.navigationLabel": {
-      "comment": "Accessible name of the breadcrumb navigation landmark.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Breadcrumb"
-          }
-        }
-      }
-    },
     "Calendar.nextMonth": {
       "comment": "Accessible name of the button that shows the next month.",
       "extractionState": "manual",
@@ -44,7 +32,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next month"
+            "value": ""
           }
         }
       }
@@ -56,7 +44,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previous month"
+            "value": ""
           }
         }
       }
@@ -68,7 +56,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose slide"
+            "value": ""
           }
         }
       }
@@ -80,7 +68,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next slide"
+            "value": ""
           }
         }
       }
@@ -92,19 +80,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previous slide"
-          }
-        }
-      }
-    },
-    "Carousel.regionLabel": {
-      "comment": "Accessible name of the carousel region when the consumer supplies none.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Featured content"
+            "value": ""
           }
         }
       }
@@ -116,7 +92,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "carousel"
+            "value": ""
           }
         }
       }
@@ -128,7 +104,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start slide rotation"
+            "value": ""
           }
         }
       }
@@ -140,7 +116,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stop slide rotation"
+            "value": ""
           }
         }
       }
@@ -152,7 +128,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{index} of {count}"
+            "value": ""
           }
         }
       }
@@ -164,7 +140,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "slide"
+            "value": ""
           }
         }
       }
@@ -181,54 +157,6 @@
         }
       }
     },
-    "Command.dialogLabel": {
-      "comment": "Accessible name of the command palette.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Command palette"
-          }
-        }
-      }
-    },
-    "Command.emptyResults": {
-      "comment": "Text shown when no command matches the search.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No results found."
-          }
-        }
-      }
-    },
-    "Command.searchLabel": {
-      "comment": "Accessible name of the command search field.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search commands"
-          }
-        }
-      }
-    },
-    "Command.searchPlaceholder": {
-      "comment": "Placeholder text of the command search field.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search..."
-          }
-        }
-      }
-    },
     "Dialog.close": {
       "comment": "Accessible name of the button that closes the dialog.",
       "extractionState": "manual",
@@ -236,43 +164,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close dialog"
-          }
-        }
-      }
-    },
-    "PageNavigator.commit": {
-      "comment": "Text and accessible name of the button that applies the typed page number.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Go"
-          }
-        }
-      }
-    },
-    "PageNavigator.groupLabel": {
-      "comment": "Accessible name of the navigator group.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Page navigation"
-          }
-        }
-      }
-    },
-    "PageNavigator.nextPage": {
-      "comment": "Accessible name of the button that moves to the next page.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next page"
+            "value": ""
           }
         }
       }
@@ -284,43 +176,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "of {count}"
-          }
-        }
-      }
-    },
-    "PageNavigator.pageLabel": {
-      "comment": "Accessible name of the page number field.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Current page"
-          }
-        }
-      }
-    },
-    "PageNavigator.previousPage": {
-      "comment": "Accessible name of the button that moves to the previous page.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Previous page"
-          }
-        }
-      }
-    },
-    "Pagination.navigationLabel": {
-      "comment": "Accessible name of the page choices.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose page"
+            "value": ""
           }
         }
       }
@@ -332,7 +188,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Likes: {count}"
+            "value": ""
           }
         }
       }
@@ -344,7 +200,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Post by {name}"
+            "value": ""
           }
         }
       }
@@ -356,7 +212,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Replies: {count}"
+            "value": ""
           }
         }
       }
@@ -368,7 +224,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reposts: {count}"
+            "value": ""
           }
         }
       }
@@ -380,31 +236,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close sheet"
-          }
-        }
-      }
-    },
-    "ShowMore.showLess": {
-      "comment": "Text of the toggle while the content is expanded.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show less"
-          }
-        }
-      }
-    },
-    "ShowMore.showMore": {
-      "comment": "Text of the toggle while the content is collapsed.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show more"
+            "value": ""
           }
         }
       }
@@ -416,7 +248,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add"
+            "value": ""
           }
         }
       }
@@ -428,7 +260,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Available"
+            "value": ""
           }
         }
       }
@@ -440,7 +272,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove"
+            "value": ""
           }
         }
       }
@@ -452,19 +284,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selected"
-          }
-        }
-      }
-    },
-    "Table.content": {
-      "comment": "Accessible name of the region containing the table, including its scrollable viewport on the web.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Table content"
+            "value": ""
           }
         }
       }
@@ -476,7 +296,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dismiss"
+            "value": ""
           }
         }
       }
@@ -488,43 +308,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notifications"
-          }
-        }
-      }
-    },
-    "Truncate.collapse": {
-      "comment": "Text of the toggle while the full text is shown.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show less"
-          }
-        }
-      }
-    },
-    "Truncate.expand": {
-      "comment": "Text of the toggle while the text is clamped.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show more"
-          }
-        }
-      }
-    },
-    "Walkthrough.next": {
-      "comment": "Text and accessible name of the next-step button when the consumer supplies none.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next"
+            "value": ""
           }
         }
       }
@@ -536,7 +320,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previous"
+            "value": ""
           }
         }
       }
@@ -548,7 +332,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previous step"
+            "value": ""
           }
         }
       }
@@ -560,7 +344,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skip"
+            "value": ""
           }
         }
       }
@@ -572,19 +356,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skip tour"
-          }
-        }
-      }
-    },
-    "Walkthrough.tourLabel": {
-      "comment": "Accessible name of the tour region when the consumer supplies none.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feature tour"
+            "value": ""
           }
         }
       }
