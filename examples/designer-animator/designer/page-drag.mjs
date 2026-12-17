@@ -10,6 +10,7 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
     blockClick = false;
   function detach() {
     cancelAnimationFrame(animation);
+    window.removeEventListener('resize', refresh);
     window.removeEventListener('pointermove', move, true);
     window.removeEventListener('pointerup', end, true);
     window.removeEventListener('pointercancel', cancel, true);
@@ -46,6 +47,7 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
       serial: doc.value.serial,
       label: op.component ?? item.label,
     };
+    window.addEventListener('resize', refresh);
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', end, true);
     window.addEventListener('pointercancel', cancel, true);
@@ -63,7 +65,12 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
     e.preventDefault();
     gesture.x = e.clientX;
     gesture.y = e.clientY;
-    cue.value = hit(gesture);
+    refresh();
+  }
+  // The webview can reflow while the pointer is stationary. Drop feedback
+  // must use the same current geometry as the pointerup hit test.
+  function refresh() {
+    if (gesture?.active) cue.value = hit(gesture);
   }
   function scroll() {
     if (!gesture?.active) return;
@@ -74,7 +81,7 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
       const speed = y < r.top + 36 ? -9 : y > r.bottom - 36 ? 9 : 0;
       if (speed) {
         pane.scrollTop += speed;
-        cue.value = hit(gesture);
+        refresh();
       }
     }
     animation = requestAnimationFrame(scroll);

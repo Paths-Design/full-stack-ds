@@ -35,20 +35,32 @@ export async function editStructure(d, w, out) {
   async function drag(source, name, cancel = false, target = sheet) {
     await source.scrollIntoViewIfNeeded();
     await target.scrollIntoViewIfNeeded();
-    const a = await source.boundingBox(),
-      b = await target.boundingBox();
-    assert(a && b);
+    const a = await source.boundingBox();
+    assert(a);
     await w.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
     await w.mouse.down();
     const vertical = target === sheet;
-    await w.mouse.move(
-      b.x + (vertical ? b.width / 2 : b.width - 6),
-      b.y + (vertical ? b.height - 9 : b.height / 2),
-      { steps: 18 },
-    );
-    await expect(d.locator('.drop-bar')).toBeVisible();
-    await expect(d.locator('.drag-cue.invalid')).toHaveCount(0);
+    async function aim(steps) {
+      const b = await target.boundingBox();
+      assert(b);
+      await w.mouse.move(
+        b.x + (vertical ? b.width / 2 : b.width - 6),
+        b.y + (vertical ? b.height - 9 : b.height / 2),
+        { steps },
+      );
+      await expect(d.locator('.drop-bar')).toBeVisible();
+      await expect(d.locator('.drag-cue.invalid')).toHaveCount(0);
+    }
+    await aim(18);
     await shot(name);
+    // A workbench resize during capture can move the intended Stack away.
+    // Steer to its live bounds before releasing and verify the actual target.
+    await aim(1);
+    const outline = await d.locator('.drop-box').boundingBox();
+    const live = await target.boundingBox();
+    assert(outline && live);
+    for (const edge of ['x', 'y', 'width', 'height'])
+      assert(Math.abs(outline[edge] - live[edge]) < 1, name + ' drop target drifted at ' + edge);
     if (cancel) await w.keyboard.press('Escape');
     await w.mouse.up();
     await expect(d.locator('.drag-cue')).toHaveCount(0);
