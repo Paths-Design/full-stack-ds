@@ -1,0 +1,39 @@
+id: REL-INTERVAL-GODOT-01
+title: 'Observe selected interval projections in Godot under capability loss'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-17T22:07:45.062Z'
+updated_at: '2026-12-17T22:07:45.062Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/godot/interval_view.gd'
+    - 'scripts/analytical-inventory/godot/interval_verify.gd'
+    - 'scripts/analytical-inventory/regional/interval-godot.mjs'
+    - 'scripts/analytical-inventory/regional/interval-godot.json'
+    - 'scripts/analytical-inventory/regional/interval-godot.md'
+  out: []
+invariants:
+  - 'Godot consumes the exact lowered selections with no rebinning, no target specific judgment and no invented fallback'
+acceptance:
+  - id: A1
+    given: 'the same admitted interval outputs as Chromium'
+    when: 'replacing the displayed selection in headless Godot'
+    then: 'observe frozen extents, typed rows, scale and order without stale controls'
+  - id: A2
+    given: 'no extent, a missing lowerer and separately retained peers'
+    when: 'presenting each disposition'
+    then: 'preserve the lawful peer or explicit refusal without inventing a substitute'
+  - id: A3
+    given: 'hostile baseline, membership and target residue changes'
+    when: 'comparing observed controls against frozen facts'
+    then: 'detect the semantic changes and isolate presentation differences'
+non_functional: {}
+contracts:
+  - name: 'interval-godot'
+    type: behavior
