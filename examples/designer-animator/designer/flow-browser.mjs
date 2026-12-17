@@ -55,6 +55,19 @@ async function design(d, window) {
   };
   const headline = canvas.getByText('Find a day hike', { exact: true });
   await expect(headline).toBeVisible();
+  // Keep space for the native stepper as well as the value in narrow webviews.
+  report.fields = await d.locator('.layer-design input[type="number"]').evaluateAll((inputs) =>
+    inputs.map((input) => {
+      const style = getComputedStyle(input);
+      const context = document.createElement('canvas').getContext('2d');
+      context.font = style.font;
+      const value = input.value || input.placeholder;
+      const space = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return { value, space, needed: Math.ceil(context.measureText(value).width) + 16 };
+    }),
+  );
+  assert.deepEqual(report.fields.map((field) => field.value), ['100', 'Auto', 'Auto', 'Auto']);
+  for (const field of report.fields) assert(field.space >= field.needed, JSON.stringify(field));
   await snap('editor');
   await press('Zoom out');
   await expect(d.locator('.page-dock')).toContainText('83%');

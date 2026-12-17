@@ -215,10 +215,22 @@ const choices = (values) =>
 .design-row {
   gap: 7px;
   align-items: end;
+  flex-wrap: wrap;
 }
 .design-row > * {
   min-width: 0;
   flex: 1;
+}
+.design-row > label {
+  flex: 1 1 70px;
+}
+.design-row > .layer-toggle {
+  flex: 0 0 40px;
+}
+.design-row :deep(input[type='number']) {
+  min-width: 0;
+  padding-inline: 5px;
+  font-variant-numeric: tabular-nums;
 }
 .design-size {
   gap: 5px;

@@ -139,6 +139,23 @@ test('lost capture cancels before a late release', async (t) => {
   assert.equal(f.submitted.length, 0);
 });
 
+test('window blur mid-drag ignores continued movement and release until a fresh press', async (t) => {
+  const f = await fixture(t);
+  f.begin();
+  f.move();
+  assert(f.captures.has(1));
+  f.dispatch('blur');
+  f.move();
+  f.dispatch('pointerup');
+  assert.equal(f.drag.cue.value, null);
+  assert.equal(f.captures.size, 0);
+  assert.equal(f.submitted.length, 0);
+  f.begin();
+  f.move();
+  f.dispatch('pointerup');
+  assert.deepEqual(f.submitted, [{ kind: 'move', id: 'item', parent: 'target', index: 0 }]);
+});
+
 test('stationary feedback follows Stack reflow without resize or scroll', async (t) => {
   const f = await fixture(t);
   f.begin();
