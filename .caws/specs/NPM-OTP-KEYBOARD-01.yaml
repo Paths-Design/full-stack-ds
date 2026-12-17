@@ -67,3 +67,7 @@ evidence:
     status: pass
     evidence_ref: "b587e04cc pnpm exec playwright test e2e/otp-keyboard.spec.ts e2e/lit-field-association.spec.ts --workers=2 exit 0. All five web targets advance and navigate. Installed React consumer confirmed 3 then 37 then 3 and focus indexes 2 then 0 in /private/tmp/fsds-6291/installed-otp.log"
     recorded_at: "2026-12-17T07:41:46.631Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Same run covers controlled refusal disabled readOnly holes and synthetic IME composition. /private/tmp/fsds-6291/combined-browser.log and combined-pack.log exit 0. Governed rail root framework tests typecheck lint and generated tree pass.
+    recorded_at: "2026-12-17T07:41:47.203Z"
