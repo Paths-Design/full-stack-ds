@@ -30,10 +30,10 @@ mkdirSync(resolve(destination));
 const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();
 const save=(name,body)=>writeFileSync(path(name),JSON.stringify(body,null,2));
 const cases=[];
-for(const name of [...Object.keys(expected.cases),"shift","swap","hidden"]) {
+for(const name of [...Object.keys(expected.cases),"shift","swap","hidden","stale"]) {
   let outputs;
   if(name==="missingLowerer")outputs=[report.controls.missingLowerer];
-  else if(name==="replaced")outputs=report.cases.noExtent.outputs.map(x=>x.output);
+  else if(name==="replaced"||name==="stale")outputs=report.cases.noExtent.outputs.map(x=>x.output);
   else if(name==="equalWidthsCount")outputs=report.scenarios.equalWidths.filter(x=>x.quantity!=="density").map(x=>x.output);
   else if(report.cases[name])outputs=report.cases[name].outputs.map(x=>x.output);
   else if(report.collisions[name])outputs=Object.values(report.collisions[name].outputs);
@@ -90,6 +90,7 @@ for(const [name,[plot,readback,status]] of Object.entries(expected.cases)){
   if(status)check(name+" shared status",status===peer.text);
 }
 const {original,residue,swap,shift,hidden}=observed;
+check("stale control distinguishable",!same(observed.replaced,observed.stale));
 check("spacing",original.positions.length===4&&residue.positions.length===4&&residue.positions.every((y,i)=>y-residue.positions[0]===original.positions[i]-original.positions[0]+8*i));
 check("baseline",same(shift.bars[0],[0,48,60,-8,"[0, 2) items"])&&!metric(shift,"original")&&table(shift,"original"));
 check("membership",!table(swap,"original")&&table(swap,"exchanged")&&metric(swap,"original"));

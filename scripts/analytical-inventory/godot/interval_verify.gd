@@ -56,6 +56,11 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		match item.name:
+			"stale":
+				var stale := ColorRect.new()
+				stale.name = "PreviousMark"
+				stale.custom_minimum_size = Vector2(48, 60)
+				view.add_child(stale)
 			"shift":
 				view.get_node("Plot").get_child(0).position.y -= 8
 			"swap":
@@ -68,6 +73,8 @@ func _run() -> void:
 				view.get_node("Table").hide()
 		await process_frame
 		report.observed[item.name] = _observe(view)
+		if item.name == "stale":
+			print("Stale control visible: ", view.get_node("PreviousMark").is_visible_in_tree(), " bounds ", view.get_node("PreviousMark").get_global_rect())
 	var file := FileAccess.open(args[1], FileAccess.WRITE)
 	if file == null:
 		quit(2)
