@@ -251,6 +251,21 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
       assert.equal(facts.direction, "column", framework + ": outer horizontal orientation must not override inner " + facts.id);
       assert.ok(facts.itemTops[0] < facts.itemTops[1], framework + ": inner " + facts.id + " items stay vertically stacked");
     }
+    if (framework === "lit") {
+      const host = viewport.locator("fsds-nav-list");
+      const nav = viewport.getByRole("navigation");
+      const duplicate = ax.nodes.some(n => !n.ignored && n.role?.value === "generic" && n.name?.value === LABEL);
+      assert.equal(duplicate, false, "the supplied property names just the navigation landmark");
+      await host.evaluate(el => el.setAttribute("aria-label", "القائمة"));
+      await expect(nav).toHaveAccessibleName("القائمة");
+      await host.evaluate(el => { el.ariaLabel = "案内"; });
+      await expect(nav).toHaveAccessibleName("案内");
+      assert.equal(await host.getAttribute("aria-label"), null, "a property update clears the obsolete host label");
+      await host.evaluate(el => { el.ariaLabel = null; });
+      await expect(nav).toHaveAccessibleName("");
+      await host.evaluate((el, name) => { el.ariaLabel = name; }, LABEL);
+      await expect(nav).toHaveAccessibleName(LABEL);
+    }
     writeFileSync(join(evidence, `browser-navlist-${framework}-AX.json`), JSON.stringify(ax, null, 2));
   } finally {
     await cdp.detach();
