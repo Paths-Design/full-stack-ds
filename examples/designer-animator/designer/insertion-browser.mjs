@@ -130,6 +130,7 @@ async function scenario(screen) {
     }
   }
   const samples = new Map();
+  const typography = new Map();
   const source = (name) => {
     const fields = bindingFields(name);
     const colors = fields.filter((f) => f.valueType === 'color');
@@ -145,8 +146,7 @@ async function scenario(screen) {
     const fill = colors.find((f) => f.cssProperty === 'background-color' && /^[a-zA-Z]+$/.test(f.state));
     return fill ?? colors[0] ?? fields[0];
   };
-  async function sample(name, id) {
-    const f = source(name);
+  async function sample(name, id, f = source(name), target = samples) {
     assert(f, name);
     const path = f.valueType === 'color' ? 'accent' : 'gap';
     const row = page.locator('[data-binding="' + f.slot + '"]');
@@ -163,7 +163,7 @@ async function scenario(screen) {
     assert.deepEqual(binding, referenceBinding(f.valueType, path), name);
     const dimension =
       binding.valueType === 'dimension' ? (screen ? state.appearance : state).layout[path] + 'px' : undefined;
-    samples.set(name, { ...f, binding, dimension });
+    target.set(name, { ...f, binding, dimension });
   }
   const description = 'Plan the trail together';
   const layer = (name) =>
@@ -208,6 +208,12 @@ async function scenario(screen) {
           await page.locator('[data-row="' + control.id + '"]').click();
         }
         await sample(name, control?.id ?? state.selected);
+        if (!screen && name === 'Text') {
+          // Trailbook supplies the body size. The instance must still be able to override it.
+          const size = bindingFields(name).find((f) => f.state === '--md' && f.cssProperty === 'font-size');
+          assert(size);
+          await sample(name, state.selected, size, typography);
+        }
         if (control) {
           await page.locator('[data-row="' + state.selected + '"]').click();
           await pick('Library').click();
@@ -335,6 +341,11 @@ async function scenario(screen) {
       const record = { theme };
       proof.bindings.push(record);
       record.roster = await observeBindings(page, samples, compiled, expected);
+      if (!screen) {
+        [record.typography] = await observeBindings(page, typography, compiled, expected);
+        write(mode + '-observations.json', proof.bindings);
+        assert.equal(record.typography.consumer?.probe, '37px', JSON.stringify(record.typography));
+      }
       write(mode + '-observations.json', proof.bindings);
       for (const name of ['Button', 'Card']) {
         record[name] = await measure(

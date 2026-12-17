@@ -233,7 +233,10 @@ function send(op) {
         } else if (op.kind === 'read') pick(result.layers[0].id);
         if (op.kind === 'apply') {
           modal.value = false;
-          message.value = 'Saved to pages/' + result.file;
+          message.value =
+            review.value?.shellSource && review.value?.source === review.value?.original
+              ? 'Saved to app.json'
+              : 'Saved to pages/' + result.file;
         }
         if (op.kind === 'discard') message.value = 'Changes discarded';
       }
@@ -597,7 +600,14 @@ onMounted(() => send({ kind: 'read' }));
           <p>
             {{ active.direction === 'horizontal' ? 'Row →' : 'Column ↓' }} · {{ active.frame || 'Stack' }}
           </p>
-          <Button variant="secondary" size="small" class="parent-link" @click="tab = 'Library'"
+          <Button
+            variant="secondary"
+            size="small"
+            class="parent-link"
+            @click="
+              libraryTheme = false;
+              tab = 'Library';
+            "
             ><Icon name="plus" /> Add component</Button
           >
         </div>

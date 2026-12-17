@@ -52,6 +52,25 @@ try {
   await shot('home');
   await click('Library');
   await click('Theme');
+  await click('Night');
+  await click('Edit Control Radius');
+  const radius = page.getByLabel('Control Radius value', { exact: true });
+  await radius.fill('0');
+  await expect(button('Apply')).toBeDisabled();
+  await radius.fill('27');
+  await click('Apply');
+  await expect(button('Edit Control Radius')).toContainText('27 px');
+  await click('Preview');
+  const first = button('Details →').first();
+  await expect(first).toHaveCSS('background-color', 'rgb(181, 223, 174)');
+  await expect(first).toHaveCSS('border-top-left-radius', '27px');
+  report.nightRadius = await first.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+  await click('Day / Night');
+  await expect(first).toHaveCSS('border-top-left-radius', '27px');
+  await click('Back to editing');
+  await click('Undo');
+  await expect(page.locator('.save-status')).toHaveText('Saved');
+  await click('Day');
   await click('Edit Accent');
   await page.getByLabel('Accent value', { exact: true }).fill(accent);
   await shot('theme');
@@ -83,6 +102,9 @@ try {
   await expect(page.getByRole('dialog')).toContainText('app.json / themes/day/accent');
   await click('Apply & save');
   await expect(page.locator('.save-status')).toHaveText('Saved');
+  await expect(page.getByText('Saved to app.json', { exact: true })).toBeVisible();
+  await click('Add component');
+  await expect(page.getByLabel('Search library', { exact: true })).toBeVisible();
   const after = disk();
   assert.deepEqual(
     Object.keys(after).filter((key) => before[key] !== after[key]),
