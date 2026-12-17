@@ -2,7 +2,6 @@ id: DESIGNER-STRUCTURE-01
 title: 'Author library insertions and Stack moves in VS Code on the Vue app canvas'
 mode: feature
 lifecycle_state: active
-worktree: designer-structure
 created_at: '2026-12-17T01:09:16.548Z'
 updated_at: '2026-12-17T01:09:32.011Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
