@@ -165,7 +165,7 @@ export class NavListElement extends LitElement {
   `;
 
   @property({ type: String }) orientation?: NavListOrientation = "vertical";
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
 
   override connectedCallback(): void {

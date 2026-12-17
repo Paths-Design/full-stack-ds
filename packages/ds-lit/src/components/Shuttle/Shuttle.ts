@@ -172,7 +172,7 @@ export class ShuttleElement extends LitElement {
     }
   `;
 
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
   @property({ attribute: false }) options?: string[] = [];
   @property({ attribute: false }) value?: string[];
