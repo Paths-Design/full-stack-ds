@@ -5,7 +5,7 @@ import { read, validate, examples } from '../schema.mjs';
 import { resolveTokens } from '../tokens/index.mjs';
 
 import { ancestors, children, locked, preorder, flows } from './tree.mjs';
-import { checkButton } from './variants.mjs';
+import { components, descriptor, accepts, checkInstance } from './variants.mjs';
 import { elementFor } from './elements.mjs';
 
 const profiles = validate('default-profile', read(new URL('defaults.json', examples)));
@@ -65,22 +65,71 @@ const defaults = {
     distribution: 'start',
   },
   text: { label: 'Text', content: 'New text', size: 28, fill: 'ink' },
-  button: {
-    label: 'Button',
-    content: 'Continue',
-    disabled: false,
-    fill: 'accent',
-    variant: 'primary',
-    size: 'medium',
-  },
+  ...Object.fromEntries(Object.entries(components).map(([type, spec]) => [type, spec.defaults])),
 };
+// Use the same versioned document definition and graph checks for each registration.
+// The original Button definition is also consumed by the paper and motion examples.
+const definitions = new Map();
+for (const [type, spec] of Object.entries(components)) {
+  const rootDefaults = {
+    [xKey]: dimension(0),
+    [yKey]: dimension(0),
+    'appearance.visible': literal('boolean', true),
+    'appearance.opacity': literal('number', 1),
+  };
+  const definition = spec.legacy
+    ? button
+    : validate('definition', {
+        schemaVersion: '0.3.0',
+        id: spec.id,
+        version: 'designer-1',
+        label: spec.name,
+        parameters: [{ key: 'content' }, ...spec.fields].map(({ key, options }) => {
+          const value = spec.defaults[key];
+          return {
+            id: key,
+            label: key,
+            valueType: typeof value,
+            defaultBinding: literal(typeof value, value),
+            ...(options ? { options } : {}),
+          };
+        }),
+        parts: [
+          {
+            id: 'root',
+            properties: Object.entries(rootDefaults).map(([property, defaultBinding]) => ({
+              property,
+              valueType: defaultBinding.valueType,
+              defaultBinding,
+              animatable: true,
+              consumerId: type + '.root.' + property,
+            })),
+          },
+        ],
+        slots: spec.slot
+          ? [
+              {
+                id: spec.slot.id,
+                allowedNodeKinds: [
+                  ...new Set(spec.slot.accepts.map((t) => (descriptor(t) ? 'component-instance' : t))),
+                ],
+                minItems: 0,
+                maxItems: 149,
+                fallback: { kind: 'empty' },
+              },
+            ]
+          : [],
+      });
+  check(definition.id === spec.id && !definitions.has(spec.id), 'Invalid definition mapping');
+  definitions.set(spec.id, definition);
+}
 export function blank() {
   return encode({ title: 'Untitled', revision: 0, colors: palette, layers: [] });
 }
 
 // The small view is disposable. Re-encoding must preserve the entire admitted source,
 // including every edge, binding and identity. Unsupported input never opens for edit.
-function encode({ title, revision, colors, layers }) {
+function encode({ title, revision, colors, layers, target }) {
   check(layers.length <= 150, 'This screen supports up to 150 layers');
   const tokens = Object.fromEntries(
     Object.keys(palette).map((k) => [k, { $type: 'color', $value: color(colors[k]) }]),
@@ -92,21 +141,25 @@ function encode({ title, revision, colors, layers }) {
   const nodes = layers.map((l, i) => {
     check(/^node\.[0-9a-f-]{36}$/.test(l.id), 'Unexpected layer ID');
     check(
-      i === 0 ? l.type === 'frame' && l.parentId === undefined : byId.get(l.parentId)?.type === 'frame',
+      i === 0 ? l.type === 'frame' && l.parentId === undefined : accepts(byId.get(l.parentId), l.type),
       'Expected one root frame',
     );
     const tag = elementFor(l.type, l.element);
     if (tag !== elementFor(l.type)) html[l.id] = tag;
-    const kind = l.type === 'button' ? 'component-instance' : l.type;
+    const spec = descriptor(l.type);
+    const kind = spec ? 'component-instance' : l.type;
     const properties = {
       [xKey]: dimension(numeric(l.x, -10000, 10000)),
       [yKey]: dimension(numeric(l.y, -10000, 10000)),
       'appearance.opacity': literal('number', numeric(l.opacity, 0, 100) / 100),
       'appearance.visible': literal('boolean', bool(l.visible)),
     };
-    const paint = Object.hasOwn(palette, l.fill)
-      ? { kind: 'token', valueType: 'color', sourceId: 'project.palette', path: l.fill }
-      : literal('color', { ...color(l.fill), alpha: 1 });
+    const paint =
+      !l.fill && spec && !spec.paintVariant
+        ? null
+        : Object.hasOwn(palette, l.fill)
+          ? { kind: 'token', valueType: 'color', sourceId: 'project.palette', path: l.fill }
+          : literal('color', { ...color(l.fill), alpha: 1 });
     const n = {
       id: l.id,
       label: name(l.label),
@@ -114,11 +167,12 @@ function encode({ title, revision, colors, layers }) {
       defaultProfileRef: { sourceId: profiles.id, profileId: 'defaults.' + kind },
       properties,
       children: [],
-      fills: [{ id: 'paint.' + l.id, enabled: true, kind: 'solid', color: paint }],
+      ...(paint ? { fills: [{ id: 'paint.' + l.id, enabled: true, kind: 'solid', color: paint }] } : {}),
     };
     if (flows(byId.get(l.parentId))) {
       const mode = l.type === 'frame' ? 'fixed' : 'intrinsic';
-      n.layoutItem = { widthMode: mode, heightMode: mode, shrink: 0 };
+      n.layoutItem = { widthMode: l.widthMode ?? mode, heightMode: mode, shrink: 0 };
+      if (l.widthMode === 'fixed' && spec) n.layoutItem.fixedWidth = numeric(l.fixedWidth, 1, 4096);
     }
     if (l.type === 'frame') {
       properties['sizing.width'] = dimension(numeric(l.width, 80, 4096));
@@ -141,16 +195,28 @@ function encode({ title, revision, colors, layers }) {
       properties[sizeKey] = dimension(numeric(l.size, 8, 240));
       n.content = name(l.content, 500);
     } else {
-      checkButton(l);
-      if (l.variant !== 'primary' || l.size !== 'medium')
-        instances[l.id] = { variant: l.variant, size: l.size };
-      n.definitionRef = { sourceId: 'project.components', definitionId: button.id, version: button.version };
-      n.parameterBindings = {
-        label: literal('string', name(l.content, 120)),
-        disabled: literal('boolean', bool(l.disabled)),
-      };
+      checkInstance(l);
+      const def = definitions.get(spec.id);
+      n.definitionRef = { sourceId: 'project.components', definitionId: def.id, version: def.version };
+      const text = name(l.content, 120);
+      if (spec.legacy) {
+        if (l.variant !== 'primary' || l.size !== 'medium')
+          instances[l.id] = { variant: l.variant, size: l.size };
+        n.parameterBindings = {
+          label: literal('string', text),
+          disabled: literal('boolean', bool(l.disabled)),
+        };
+      } else {
+        n.parameterBindings = Object.fromEntries(
+          def.parameters
+            .filter((p) => l[p.id] !== p.defaultBinding.value)
+            .map((p) => [p.id, literal(p.valueType, l[p.id])]),
+        );
+      }
       n.partOverrides = [];
-      n.slotBindings = [];
+      n.slotBindings = spec.slot
+        ? [{ slotId: spec.slot.id, nodeIds: children(layers, l.id).map((c) => c.id) }]
+        : [];
     }
     return n;
   });
@@ -178,6 +244,9 @@ function encode({ title, revision, colors, layers }) {
   };
   return {
     format: 'fsds.designer/1',
+    ...(target === 'vue-package' || layers.some((l) => descriptor(l.type) && !descriptor(l.type).legacy)
+      ? { target: 'vue-package' }
+      : {}),
     title: name(title),
     document,
     tokens,
@@ -192,7 +261,7 @@ export function project(source) {
   check(doc.nodes.length <= 150, 'Too many layers');
   const context = {
     profiles: new Map([[profiles.id, index(profiles.profiles)]]),
-    definitions: new Map([['project.components', index([button])]]),
+    definitions: new Map([['project.components', definitions]]),
     tokens: new Map([['project.palette', resolveTokens(source.tokens)]]),
   };
   const colors = Object.fromEntries(
@@ -200,14 +269,21 @@ export function project(source) {
   );
   const owners = new Map();
   for (const node of doc.nodes)
-    for (const { nodeId } of node.children) {
+    for (const nodeId of [
+      ...node.children.map((edge) => edge.nodeId),
+      ...(node.slotBindings ?? []).flatMap((b) => b.nodeIds),
+    ]) {
       check(!owners.has(nodeId), 'Unsupported duplicate child');
       owners.set(nodeId, node.id);
     }
   const layers = doc.nodes.map((n) => {
     const p = n.properties,
-      paint = n.fills[0].color;
-    const type = n.kind === 'component-instance' ? 'button' : n.kind;
+      paint = n.fills?.[0]?.color;
+    const type =
+      n.kind === 'component-instance'
+        ? Object.keys(components).find((t) => components[t].id === n.definitionRef.definitionId)
+        : n.kind;
+    check(type, 'Unsupported definition');
     const l = {
       id: n.id,
       parentId: owners.get(n.id),
@@ -219,8 +295,18 @@ export function project(source) {
       opacity: Math.round(p['appearance.opacity'].value * 100),
       x: p[xKey].value.value,
       y: p[yKey].value.value,
-      fill: paint.kind === 'token' ? paint.path : hex(paint.value),
-      color: hex(value(paint, context, 'color')),
+      ...(paint
+        ? {
+            fill: paint.kind === 'token' ? paint.path : hex(paint.value),
+            color: hex(value(paint, context, 'color')),
+          }
+        : {}),
+      ...(descriptor(type) && n.layoutItem
+        ? {
+            widthMode: n.layoutItem.widthMode,
+            ...(n.layoutItem.fixedWidth ? { fixedWidth: n.layoutItem.fixedWidth } : {}),
+          }
+        : {}),
     };
     if (l.type === 'frame')
       return {
@@ -234,6 +320,17 @@ export function project(source) {
         radius: n.corners.radius.value.value,
       };
     if (l.type === 'text') return { ...l, content: n.content, size: p[sizeKey].value.value };
+    const spec = descriptor(type);
+    if (!spec.legacy)
+      return {
+        ...spec.defaults,
+        ...l,
+        ...Object.fromEntries(
+          definitions
+            .get(spec.id)
+            .parameters.map((p) => [p.id, (n.parameterBindings[p.id] ?? p.defaultBinding).value]),
+        ),
+      };
     return {
       ...l,
       variant: source.instances?.[n.id]?.variant ?? 'primary',
@@ -242,7 +339,13 @@ export function project(source) {
       disabled: n.parameterBindings.disabled.value,
     };
   });
-  const result = { title: source.title, revision: doc.revision, layers, colors };
+  const result = {
+    ...(source.target ? { target: source.target } : {}),
+    title: source.title,
+    revision: doc.revision,
+    layers,
+    colors,
+  };
   check(
     same(encode(result), source),
     'Unsupported source or binding. Open the original without rewriting it.',
@@ -261,9 +364,9 @@ export function edit(source, op) {
     target = layers.find((l) => l.id === op.id);
   const parent = layers.find((l) => l.id === target?.parentId);
   const contains = (a, b) => a === b || ancestors(layers, b).includes(a);
-  function destination(id) {
+  function destination(id, type) {
     const frame = layers.find((l) => l.id === id);
-    check(frame?.type === 'frame' && !locked(layers, frame), 'Choose an unlocked frame');
+    check(accepts(frame, type) && !locked(layers, frame), 'Choose an unlocked frame or compatible slot');
     return frame;
   }
   let selection = target?.id;
@@ -277,7 +380,7 @@ export function edit(source, op) {
     const container =
       op.type === 'frame' && op.parentId === undefined
         ? null
-        : destination(op.parentId === undefined ? frame?.id : op.parentId);
+        : destination(op.parentId === undefined ? frame?.id : op.parentId, op.type);
     check(container || !frame, 'Choose a parent frame');
     selection = newId();
     const l = {
@@ -298,6 +401,7 @@ export function edit(source, op) {
     }
     if (op.type === 'frame' && op.width !== undefined)
       Object.assign(l, { width: op.width, height: op.height });
+    if (descriptor(l.type)?.slot && flows(container)) l.widthMode = 'fill';
     layers.push(l);
   } else {
     check(target, 'Select a layer');
@@ -342,7 +446,7 @@ export function edit(source, op) {
         target.direction = 'freeform';
       } else if (op.kind === 'move') {
         check(parent, 'Cannot move the root into another frame');
-        const dest = destination(op.parentId);
+        const dest = destination(op.parentId, target.type);
         check(!contains(target, dest), 'Cannot create a cycle');
         check(!layers.some((l) => l.locked && contains(target, l)), 'Unlock descendants first');
         const before =
@@ -359,6 +463,19 @@ export function edit(source, op) {
         check(!flows(parent), 'Stack controls position');
         target.x += numeric(op.dx, -10, 10);
         target.y += numeric(op.dy, -10, 10);
+      } else if (op.kind === 'sizing') {
+        check(descriptor(target.type) && flows(parent), 'Select a Stack component');
+        check(['fixed', 'intrinsic', 'fill'].includes(op.mode), 'Invalid width mode');
+        target.widthMode = op.mode;
+        if (op.mode === 'fixed') target.fixedWidth = numeric(op.width, 1, 4096);
+        else delete target.fixedWidth;
+      } else if (op.kind === 'reset') {
+        const spec = descriptor(target.type);
+        check(
+          spec && (op.key === 'content' || spec.fields.some((f) => f.key === op.key)),
+          'Invalid instance property',
+        );
+        target[op.key] = spec.defaults[op.key];
       } else if (op.kind === 'patch') {
         for (const [key, v] of Object.entries(op.changes)) {
           if (key === 'direction' && v === 'freeform' && flows(target))
@@ -367,7 +484,8 @@ export function edit(source, op) {
           if (['gap', 'padding', 'distribution'].includes(key))
             check(flows({ ...target, ...op.changes }), 'Select a Stack direction first');
           check(
-            Object.hasOwn(target, key) && !['id', 'type', 'locked', 'color', 'parentId'].includes(key),
+            Object.hasOwn(target, key) &&
+              !['id', 'type', 'locked', 'color', 'parentId', 'widthMode', 'fixedWidth'].includes(key),
             'Unsupported edit ' + key,
           );
           target[key] = v;

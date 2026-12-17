@@ -25,6 +25,31 @@ body {
   color-scheme: dark;
   user-select: none;
 }
+.studio .project-link {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 7px 9px;
+  white-space: nowrap;
+  border-radius: 7px;
+}
+.studio .project-link:hover {
+  background: var(--hover);
+}
+@media (max-width: 950px) {
+  .studio .bar .project-link {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+}
+.studio .project-view {
+  position: absolute;
+  inset: 46px 0 0;
+  border: 0;
+  width: 100%;
+  height: calc(100% - 46px);
+  display: block;
+  background: white;
+}
 .studio.light {
   --canvas: #ededee;
   --panel: #fff;
@@ -120,17 +145,14 @@ body {
 .studio svg {
   flex: none;
 }
-.studio h2,
-.studio h3,
-.studio p {
+.studio :is(.panel, .intro, dialog) :is(h2, h3, p) {
   margin: 0;
 }
-.studio h2,
-.studio h3 {
+.studio :is(.panel, .intro, dialog) :is(h2, h3) {
   font-size: 13px;
   font-weight: 600;
 }
-.studio small,
+.studio :is(.panel, .intro, dialog) small,
 .meta,
 .quiet,
 .status {
@@ -205,16 +227,14 @@ body {
   color: var(--ink);
   overflow: hidden;
 }
-aside.panel,
-.palette {
+aside.panel {
   top: calc(46px + var(--gap));
   width: var(--side);
   max-height: calc(100% - 142px);
   overflow: auto;
   scrollbar-width: thin;
 }
-.layers,
-.palette {
+.layers {
   left: var(--gap);
 }
 .properties {
@@ -309,8 +329,7 @@ aside.panel,
   text-transform: capitalize;
 }
 .palette {
-  top: 343px;
-  max-height: calc(100% - 420px);
+  border-top: 1px solid var(--line);
 }
 .palette label {
   text-transform: capitalize;
@@ -604,9 +623,6 @@ dialog.review {
   .studio button.chip {
     padding: 5px;
   }
-  .panel.palette {
-    top: 325px;
-  }
 }
 @media (max-width: 760px) {
   .coords {
@@ -690,6 +706,8 @@ dialog.review {
   flex: none;
 }
 .studio .element-field code {
+  line-height: 18px;
+  min-height: 18px;
   font-size: 11px;
   color: var(--muted);
 }
@@ -1017,4 +1035,60 @@ dialog.review {
   .samples-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.studio .property-line {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 12px;
+}
+.studio .property-line > span {
+  padding-top: 9px;
+  color: var(--muted);
+}
+.studio .property-line .select {
+  min-width: 0;
+  flex: 1;
+}
+.studio .property-line button[aria-label^='Reset'] {
+  padding: 6px;
+}
+.studio .property-line .line {
+  flex: 1;
+}
+.studio .property-line .line .checkbox {
+  width: auto;
+}
+.studio .impact {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  max-height: 74px;
+  overflow: auto;
+}
+.studio .property-samples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.studio .property-samples small {
+  display: block;
+  margin-bottom: 6px;
+}
+.studio .property-samples .alert-notice__title {
+  margin: 0;
+  font-size: 14px;
+  color: inherit;
+}
+.studio .property-samples .alert-notice {
+  overflow-wrap: anywhere;
+}
+.studio .sample-board h4 {
+  margin: 0.5rem 0;
+  text-transform: capitalize;
+}
+.surface:not(.preview) .alert-notice__dismiss {
+  pointer-events: none;
 }

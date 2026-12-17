@@ -1,11 +1,23 @@
 <script setup>
 import Stack from '@fsds/Stack.vue';
-import Button from '@fsds/Button.vue';
+import { computed } from 'vue';
+import { views, instanceProps } from './web.mjs';
+import { descriptor } from './variants.mjs';
 import { elementFor } from './elements.mjs';
-import { style } from './emit.mjs';
+import { style, stretches } from './emit.mjs';
 import { children, flows } from './tree.mjs';
-defineProps({ layer: Object, parent: Object, layers: Array, preview: Boolean });
-defineEmits(['activate']);
+const props = defineProps({ layer: Object, parent: Object, layers: Array, preview: Boolean });
+const emit = defineEmits(['activate']);
+const spec = computed(() => descriptor(props.layer.type));
+const listeners = computed(() =>
+  spec.value?.action
+    ? {
+        [spec.value.action]: () => {
+          if (props.preview) emit('activate', props.layer.id);
+        },
+      }
+    : {},
+);
 </script>
 
 <template>
@@ -48,14 +60,29 @@ defineEmits(['activate']);
       layer.offset ? { transform: 'translate(' + layer.offset[0] + 'px,' + layer.offset[1] + 'px)' } : null,
     ]"
   >
-    <Button
-      :tabindex="preview ? undefined : -1"
-      :variant="layer.variant"
-      :size="layer.size"
-      :disabled="layer.disabled"
-      @click="$emit('activate', layer.id)"
-      >{{ layer.content }}</Button
+    <component
+      :is="views[spec.name]"
+      v-bind="instanceProps(spec, layer)"
+      v-on="listeners"
+      :style="stretches(layer) ? { width: '100%' } : undefined"
+      :tabindex="!preview && spec.action && !spec.slot ? -1 : undefined"
     >
+      <template v-if="spec.slot">
+        <component :is="views[spec.title]">{{ layer.content }}</component>
+        <component v-if="children(layers, layer.id).length" :is="views[spec.slot.component]">
+          <Layer
+            v-for="child in children(layers, layer.id)"
+            :key="child.id"
+            :layer="child"
+            :parent="layer"
+            :layers="layers"
+            :preview="preview"
+            @activate="emit('activate', $event)"
+          />
+        </component>
+      </template>
+      <template v-else>{{ layer.content }}</template>
+    </component>
   </div>
 </template>
 <style scoped>

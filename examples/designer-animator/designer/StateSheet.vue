@@ -3,9 +3,12 @@ import { ref, computed } from 'vue';
 import Button from '@fsds/Button.vue';
 import Input from '@fsds/controls/Input/Input.vue';
 import Stack from '@fsds/Stack.vue';
-import { variants } from './variants.mjs';
+import { descriptor, variants } from './variants.mjs';
 import { style } from './emit.mjs';
-const props = defineProps({ layer: Object });
+import { views, instanceProps } from './web.mjs';
+const props = defineProps({ layer: Object, layers: Array });
+const spec = computed(() => descriptor(props.layer?.type));
+const sampleAction = ref('');
 defineEmits(['close']);
 const button = computed(() =>
   props.layer?.type === 'button'
@@ -77,6 +80,28 @@ const samples = [
       </div>
       <Input aria-label="Read only example" value="Read only" readonly />
     </Stack>
+    <template v-if="spec && !spec.legacy">
+      <h3>{{ spec.name }} · {{ layer.content }}</h3>
+      <p role="status" v-if="sampleAction">{{ sampleAction }}</p>
+      <template v-for="f in spec.fields" :key="f.key">
+        <h4>{{ f.key }}</h4>
+        <div class="property-samples">
+          <div v-for="value in f.options ?? [false, true]" :key="String(value)">
+            <small>{{ value }}</small>
+            <component
+              :is="views[spec.name]"
+              v-bind="{ ...instanceProps(spec, layer), [f.key]: value }"
+              v-on="
+                spec.action ? { [spec.action]: () => (sampleAction = 'Dismiss requested · ' + value) } : {}
+              "
+            >
+              <component v-if="spec.title" :is="views[spec.title]">{{ layer.content }}</component>
+              <template v-else>{{ layer.content }}</template>
+            </component>
+          </div>
+        </div>
+      </template>
+    </template>
     <h3>Button variants</h3>
     <div class="specimens">
       <div v-for="variant in variants.variant" :key="variant" :style="paint(variant)">

@@ -10,7 +10,7 @@ import Layer from './Layer.vue';
 import StateSheet from './StateSheet.vue';
 import { ancestors, children, flows, locked } from './tree.mjs';
 import { search as ranked, describeLayer } from './search.mjs';
-import { variants } from './variants.mjs';
+import { components, descriptor, accepts, canPaint } from './variants.mjs';
 import { elements } from './elements.mjs';
 import I from './Icon.vue';
 
@@ -23,6 +23,7 @@ const doc = shallowRef({ layers: [], colors: {} }),
   tab = ref('Layers'),
   search = ref(''),
   preview = ref(false),
+  projectOpen = ref(false),
   light = ref(false),
   grid = ref(false),
   collapsed = ref(new Set()),
@@ -72,6 +73,9 @@ const layers = computed(() =>
 );
 const frame = computed(() => layers.value[0]),
   active = computed(() => layers.value.find((l) => l.id === selected.value));
+const spec = computed(() => descriptor(active.value?.type));
+const displayName = (type) => (descriptor(type) ? 'FSDS ' + descriptor(type).name : type);
+const iconName = (type) => (descriptor(type) ? 'button' : type);
 const frozen = computed(() => isLocked(active.value));
 const inFlow = computed(() => flows(currentParent.value));
 const dimensions = computed(() => [
@@ -133,14 +137,14 @@ const rows = computed(() =>
     : layers.value.filter((l) => !trail(l).some((a) => collapsed.value.has(a.id))),
 );
 const library = computed(() =>
-  ranked(['frame', 'text', 'button'], libraryQuery.value, (kind) => ({
-    name: kind,
-    tags: {
-      frame: ['Stack', 'layout', 'container'],
-      button: ['FSDS', 'action'],
-      text: ['heading', 'paragraph'],
-    }[kind],
-    category: kind === 'button' ? 'component' : 'layer',
+  ranked(['frame', 'text', ...Object.keys(components)], libraryQuery.value, (kind) => ({
+    name: descriptor(kind)?.name ?? kind,
+    tags: descriptor(kind)
+      ? ['FSDS', descriptor(kind).action ?? '', kind]
+      : kind === 'frame'
+        ? ['Stack', 'layout', 'container']
+        : ['heading', 'paragraph'],
+    category: descriptor(kind) ? 'component' : 'layer',
   })),
 );
 function collapse(id) {
@@ -181,7 +185,7 @@ const currentParent = computed(() => find(active.value?.parentId));
 const siblings = computed(() => children(layers.value, active.value?.parentId));
 const position = computed(() => siblings.value.indexOf(active.value));
 const canContain = (dest, l) =>
-  dest?.type === 'frame' && dest.id !== l?.id && !trail(dest).some((a) => a.id === l?.id);
+  accepts(dest, l?.type) && dest.id !== l?.id && !trail(dest).some((a) => a.id === l?.id);
 const parentOptions = computed(() =>
   layers.value
     .filter((l) => canContain(l, active.value) && !isLocked(l))
@@ -211,12 +215,12 @@ function hint(dest, beforeId) {
   const rect = transform(b);
   if (!flows(dest)) return { rect };
   const next = boxFor(find(beforeId));
-  const vertical = dest.direction === 'vertical';
+  const vertical = dest.direction !== 'horizontal';
   const last = children(layers.value, dest.id)
     .filter((l) => l.id !== selected.value && l.visible)
     .at(-1);
   const prev = boxFor(last);
-  const start = dest.padding;
+  const start = dest.padding ?? 0;
   const marker = vertical
     ? {
         x: b.x + start,
@@ -257,7 +261,7 @@ function rowOver(e, l) {
   if (!moving || moving === l) return;
   const rect = e.currentTarget.getBoundingClientRect();
   const ratio = (e.clientY - rect.top) / rect.height;
-  const inside = l.type === 'frame' && (!l.parentId || (ratio >= 0.25 && ratio <= 0.75));
+  const inside = accepts(l) && (!l.parentId || (ratio >= 0.25 && ratio <= 0.75));
   const dest = inside ? l : find(l.parentId);
   if (!canContain(dest, moving) || isLocked(dest)) return;
   const rest = children(layers.value, dest.id).filter((child) => child !== moving);
@@ -280,6 +284,9 @@ function dropRow(e, l) {
   if (h) moveTo(find(rowDrag.value), find(h.parentId), h.beforeId);
   clearRow();
 }
+function discardChanges() {
+  if (confirm('Discard this session’s changes and clear undo history?')) send({ kind: 'discard' });
+}
 let waiting = Promise.resolve();
 function send(op) {
   waiting = waiting
@@ -300,6 +307,10 @@ function send(op) {
       if (op.kind === 'apply') {
         overlay.value.close();
         message.value = 'Saved to project';
+      } else if (op.kind === 'discard') {
+        overlay.value.close();
+        select(result.layers[0]?.id);
+        message.value = 'Changes discarded';
       } else message.value = '';
       if (['undo', 'redo', 'insert', 'duplicate', 'move', 'remove'].includes(op.kind))
         select(result.selected);
@@ -364,7 +375,8 @@ function canInsert(type) {
 async function insert(type, where, container) {
   if (!canInsert(type)) return;
   const f =
-    container ?? (active.value?.type === 'frame' ? active.value : (currentParent.value ?? frame.value));
+    container ??
+    [active.value, ...(active.value ? trail(active.value) : []), frame.value].find((l) => accepts(l, type));
   if (f && (!isVisible(f) || isLocked(f))) {
     notice.value = 'Select a visible, unlocked frame';
     return;
@@ -375,13 +387,13 @@ async function insert(type, where, container) {
     (!f
       ? { x: 0, y: 0 }
       : {
-          x: Math.min(40, f.width - 70),
-          y: Math.min(f.height - 40, 32 + children(layers.value, f.id).length * 52),
+          x: Math.min(40, (f.width ?? 110) - 70),
+          y: Math.min((f.height ?? 80) - 40, 32 + children(layers.value, f.id).length * 52),
         });
   if (type === 'frame' && f && at.width === undefined)
     Object.assign(at, {
-      width: Math.max(80, Math.min(240, f.width - 48)),
-      height: Math.max(80, Math.min(160, f.height - 48)),
+      width: Math.max(80, Math.min(240, (f.width ?? 288) - 48)),
+      height: Math.max(80, Math.min(160, (f.height ?? 208) - 48)),
     });
   await send({ kind: 'insert', parentId: f?.id, type, ...at });
   if (!f && !where) fit();
@@ -552,9 +564,10 @@ function focusContent() {
 }
 function togglePreview() {
   preview.value = !preview.value;
+  if (!preview.value) projectOpen.value = false;
   message.value = '';
   tool.value = 'select';
-  nextTick(fit);
+  if (!projectOpen.value) nextTick(fit);
 }
 function key(e) {
   if (states.value?.open || overlay.value?.open || e.isComposing) return;
@@ -637,8 +650,13 @@ onMounted(async () => {
   });
   await send({ kind: 'read' });
   fit();
-  select(frame.value?.id);
+  const linked = find(locationHash());
+  select(linked?.id ?? frame.value?.id);
 });
+function locationHash() {
+  return window.location.hash.slice(1);
+}
+const browserHost = typeof window.acquireVsCodeApi !== 'function';
 </script>
 <template>
   <div class="studio" :class="{ light }">
@@ -681,6 +699,24 @@ onMounted(async () => {
         >
         <div class="grow"></div>
         <Button
+          v-if="doc.projectUrl"
+          variant="ghost"
+          size="small"
+          @click="
+            projectOpen = true;
+            togglePreview();
+          "
+          >Saved project</Button
+        >
+        <a
+          v-if="browserHost && !doc.dirty && selected"
+          class="project-link"
+          :href="'/animator?node=' + selected + '&revision=' + doc.revision"
+          target="_blank"
+          rel="noopener"
+          >Animator ↗</a
+        >
+        <Button
           variant="ghost"
           size="small"
           v-hint="'Inspect component states'"
@@ -708,13 +744,27 @@ onMounted(async () => {
         </Button>
       </template>
       <div v-else class="grow status">
-        {{ doc.dirty ? 'Unsaved preview' : 'Preview · revision ' + doc.revision }}
+        {{
+          projectOpen
+            ? 'Project runtime · saved files'
+            : doc.dirty
+              ? 'Unsaved preview'
+              : 'Preview · revision ' + doc.revision
+        }}
       </div>
       <Button variant="ghost" size="small" class="primary" v-hint="'Preview'" @click="togglePreview">
         <I :name="preview ? 'close' : 'play'" />{{ preview ? 'Back to editing' : 'Preview' }}
       </Button>
     </header>
+    <iframe
+      v-if="projectOpen"
+      title="Saved project"
+      class="project-view"
+      sandbox="allow-scripts allow-same-origin"
+      :src="doc.projectUrl"
+    ></iframe>
     <main
+      v-show="!projectOpen"
       class="surface"
       ref="surface"
       :class="{
@@ -854,7 +904,7 @@ onMounted(async () => {
             <Button
               variant="ghost"
               size="small"
-              v-if="l.type === 'frame' && !search.trim()"
+              v-if="accepts(l) && !search.trim()"
               v-hint="'Toggle children'"
               :aria-label="'Toggle ' + l.label"
               :aria-expanded="!collapsed.has(l.id)"
@@ -866,11 +916,11 @@ onMounted(async () => {
               variant="ghost"
               size="small"
               class="layer"
-              :class="{ child: l.type !== 'frame' && !search.trim() }"
+              :class="{ child: !accepts(l) && !search.trim() }"
               :aria-pressed="selected === l.id"
               @click="select(l.id)"
             >
-              <I :name="l.type" />
+              <I :name="iconName(l.type)" />
               <span class="label-text"
                 >{{ l.label
                 }}<small v-if="search.trim() && l.parentId">{{
@@ -897,16 +947,35 @@ onMounted(async () => {
             :disabled="!canInsert(kind)"
             @click="insert(kind)"
           >
-            <I :name="kind" />{{ kind === 'button' ? 'FSDS Button' : kind }}
+            <I :name="iconName(kind)" />{{ displayName(kind) }}
             <span class="grow"></span>
             <I name="plus" />
           </Button>
+        </div>
+        <div v-if="tab === 'Library'" class="palette block">
+          <h3>Project colors</h3>
+          <label v-for="(v, k) in doc.colors" :key="k" class="field"
+            ><input
+              type="color"
+              :value="v"
+              :aria-label="'Pick ' + k"
+              @change="send({ kind: 'token', key: k, value: $event.target.value })" />{{ k
+            }}<DraftInput
+              :aria-label="'Token ' + k"
+              :value="v"
+              @commit="
+                (e) => {
+                  send({ kind: 'token', key: k, value: e.target.value });
+                  e.target.value = v;
+                }
+              "
+          /></label>
         </div>
       </aside>
       <aside class="panel properties">
         <div class="block">
           <h2>Properties</h2>
-          <small>{{ active?.type === 'button' ? 'FSDS Button' : active?.type || 'Canvas' }}</small>
+          <small>{{ displayName(active?.type) || 'Canvas' }}</small>
         </div>
         <template v-if="active">
           <div class="block">
@@ -957,7 +1026,7 @@ onMounted(async () => {
             <div class="block element-field">
               <h3>HTML element</h3>
               <p v-if="!active.element">Restart the Designer host to edit HTML.</p>
-              <code v-else-if="active.type === 'button'">&lt;button&gt; · FSDS Button</code>
+              <code v-else-if="spec">&lt;{{ active.element }}&gt; · {{ displayName(active.type) }}</code>
               <Select
                 v-else
                 :key="active.id"
@@ -1039,9 +1108,9 @@ onMounted(async () => {
             <div v-else class="block">
               <h3>{{ active.type === 'text' ? 'Typography' : 'Instance' }}</h3>
               <label class="field"
-                ><I :name="active.type" /><DraftInput
+                ><I :name="iconName(active.type)" /><DraftInput
                   ref="content"
-                  aria-label="Content"
+                  :aria-label="spec?.contentLabel ?? 'Content'"
                   :value="active.content"
                   @commit="field('content', $event)"
               /></label>
@@ -1054,25 +1123,46 @@ onMounted(async () => {
                 />px</label
               >
               <div v-else class="instance-controls">
-                <template v-for="k in ['variant', 'size']" :key="active.id + k">
-                  <Select
-                    size="sm"
-                    :trigger-label="'Button ' + k"
-                    :default-open="false"
-                    :disabled="frozen"
-                    :options="options(variants[k])"
-                    :value="active[k]"
-                    @change="patch({ [k]: $event })"
-                  />
-                </template>
-                <div class="line">
-                  <Checkbox
-                    aria-label="Disabled"
-                    :disabled="frozen"
-                    :checked="active.disabled"
-                    @change="patch({ disabled: $event })"
-                  />Disabled
+                <p class="note">Instance only · Definition is read-only</p>
+                <p v-if="spec.slot" class="note">Title above · Drop layers into {{ spec.slot.id }}</p>
+                <div v-for="f in spec.fields" :key="active.id + f.key" class="property-line">
+                  <template v-if="f.options">
+                    <span>{{ options([f.key])[0].label }}</span>
+                    <Select
+                      size="sm"
+                      :trigger-label="spec.name + ' ' + f.key"
+                      :default-open="false"
+                      :disabled="frozen"
+                      :options="options(f.options)"
+                      :value="active[f.key]"
+                      @change="patch({ [f.key]: $event })"
+                    />
+                  </template>
+                  <div v-else class="line">
+                    <Checkbox
+                      :aria-label="options([f.key])[0].label"
+                      :disabled="frozen"
+                      :checked="active[f.key]"
+                      @change="patch({ [f.key]: $event })"
+                    />{{ options([f.key])[0].label }}
+                  </div>
+                  <Button
+                    v-if="active[f.key] !== spec.defaults[f.key]"
+                    size="small"
+                    variant="ghost"
+                    :aria-label="'Reset ' + f.key"
+                    v-hint="'Reset ' + f.key"
+                    @click="send({ kind: 'reset', id: active.id, key: f.key })"
+                    ><I name="undo"
+                  /></Button>
                 </div>
+                <Button
+                  v-if="active.content !== spec.defaults.content"
+                  size="small"
+                  variant="ghost"
+                  @click="send({ kind: 'reset', id: active.id, key: 'content' })"
+                  >Reset {{ spec.contentLabel.toLowerCase() }}</Button
+                >
               </div>
             </div>
             <div class="block">
@@ -1080,7 +1170,44 @@ onMounted(async () => {
                 <h3 class="grow">Layout</h3>
                 <small>px</small>
               </div>
-              <p v-if="inFlow" class="note">Positioned by Stack · {{ measure[0] }} × {{ measure[1] }} px</p>
+              <template v-if="inFlow && spec">
+                <div class="tabs" role="group" aria-label="Width rule">
+                  <Button
+                    v-for="(label, mode) in { fixed: 'Fixed', intrinsic: 'Hug', fill: 'Fill' }"
+                    :key="mode"
+                    variant="ghost"
+                    size="small"
+                    :aria-label="label + ' width'"
+                    :class="{ chosen: active.widthMode === mode }"
+                    :aria-pressed="active.widthMode === mode"
+                    @click="
+                      active.widthMode !== mode &&
+                      send({ kind: 'sizing', id: active.id, mode, width: Math.max(1, measure[0]) })
+                    "
+                    >{{ label }}</Button
+                  >
+                </div>
+                <label v-if="active.widthMode === 'fixed'" class="field"
+                  >Width<input
+                    aria-label="Fixed width value"
+                    type="number"
+                    min="1"
+                    v-field-value="active.fixedWidth"
+                    @change="
+                      send({
+                        kind: 'sizing',
+                        id: active.id,
+                        mode: 'fixed',
+                        width: $event.target.valueAsNumber,
+                      })
+                    "
+                  />px</label
+                >
+                <p class="note">Resolved · {{ measure[0] }} × {{ measure[1] }} px</p>
+              </template>
+              <p v-else-if="inFlow" class="note">
+                Positioned by Stack · {{ measure[0] }} × {{ measure[1] }} px
+              </p>
               <p v-if="overflow || clipped" class="warning" role="status">Content extends past the frame</p>
               <div class="grid">
                 <label v-for="k in dimensions" :key="k" class="field"
@@ -1141,7 +1268,7 @@ onMounted(async () => {
                 >
               </div>
             </div>
-            <div class="block" v-if="active.type !== 'button' || active.variant === 'primary'">
+            <div class="block" v-if="canPaint(active)">
               <h3>{{ active.type === 'text' ? 'Text color' : 'Fill' }}</h3>
               <div class="paint-field">
                 <i class="swatch" :style="{ background: active.color }"></i>
@@ -1171,7 +1298,7 @@ onMounted(async () => {
               </Button>
             </div>
             <div class="block" v-else>
-              <small>Color from FSDS · {{ active.variant }}</small>
+              <small>Color from FSDS · {{ active.status ?? active.intent ?? active.variant }}</small>
             </div>
             <div class="block line">
               <Button
@@ -1203,25 +1330,6 @@ onMounted(async () => {
           <p class="quiet">Select a layer to edit it here.</p>
         </div>
       </aside>
-      <div v-if="tab === 'Library'" class="panel palette block">
-        <h3>Project colors</h3>
-        <label v-for="(v, k) in doc.colors" :key="k" class="field"
-          ><input
-            type="color"
-            :value="v"
-            :aria-label="'Pick ' + k"
-            @change="send({ kind: 'token', key: k, value: $event.target.value })" />{{ k
-          }}<DraftInput
-            :aria-label="'Token ' + k"
-            :value="v"
-            @commit="
-              (e) => {
-                send({ kind: 'token', key: k, value: e.target.value });
-                e.target.value = v;
-              }
-            "
-        /></label>
-      </div>
       <div class="tools panel" role="group" aria-label="Creation tools">
         <Button
           variant="ghost"
@@ -1275,7 +1383,7 @@ onMounted(async () => {
       }}
     </div>
     <dialog class="sheet" ref="states" @close="inspecting = false" aria-label="Component states">
-      <StateSheet v-if="inspecting" :layer="active" @close="states.close()" />
+      <StateSheet v-if="inspecting" :layer="active" :layers="layers" @close="states.close()" />
     </dialog>
     <dialog ref="overlay" class="panel review">
       <div v-if="review">
@@ -1301,6 +1409,15 @@ onMounted(async () => {
               {{ name === 'Source' ? 'design.json' : 'Design.vue · ' + name }}
             </Button>
           </div>
+          <p v-if="review.impact" class="impact">
+            Composition · {{ review.impact.files.join(' + ') || 'No changes' }} ·
+            {{ review.impact.instanceIds.length }} affected instances<span
+              v-if="review.impact.tokenPaths.length"
+            >
+              · Palette / {{ review.impact.tokenPaths.join(', ') }}</span
+            ><br />{{ review.impact.nodeIds.map((id) => find(id)?.label ?? id).join(', ')
+            }}<br v-if="review.impact.instanceIds.length" />{{ review.impact.instanceIds.join(' · ') }}
+          </p>
           <pre>{{
             codeTab === 'Source' ? review.json : codeTab === 'After' ? review.after : review.before
           }}</pre>
@@ -1309,6 +1426,7 @@ onMounted(async () => {
           <span class="grow">{{
             doc.dirty ? 'Replace design.json and Design.vue' : 'No unsaved changes'
           }}</span
+          ><Button v-if="doc.dirty" variant="ghost" size="small" @click="discardChanges">Discard edits</Button
           ><Button variant="ghost" size="small" @click="overlay.close()">Cancel</Button
           ><Button
             variant="ghost"

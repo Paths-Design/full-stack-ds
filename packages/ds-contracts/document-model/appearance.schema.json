@@ -235,8 +235,14 @@
         "widthMode": {
           "enum": [
             "fixed",
-            "intrinsic"
+            "intrinsic",
+            "fill"
           ]
+        },
+        "fixedWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
         },
         "heightMode": {
           "enum": [
@@ -252,7 +258,9 @@
         "widthMode",
         "heightMode",
         "shrink"
-      ]
+      ],
+      "if": { "properties": { "fixedWidth": true }, "required": ["fixedWidth"] },
+      "then": { "properties": { "widthMode": { "const": "fixed" } } }
     },
     "textStyle": {
       "type": "object",

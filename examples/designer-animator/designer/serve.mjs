@@ -2,10 +2,11 @@ import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { animator } from '../animator.mjs';
 import { session } from './host.mjs';
 import { surface, answer } from './surface.mjs';
 
-export async function serve(folder) {
+export async function serve(folder, project) {
   const sessions = new Map();
   let host;
   const app = createServer(async (req, res) => {
@@ -18,9 +19,18 @@ export async function serve(folder) {
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     try {
       if (req.headers.host !== host) return refuse(403);
+      if (req.method === 'GET' && req.url.startsWith('/animator?')) {
+        const html = animator(folder, new URL(req.url, 'http://' + host).searchParams);
+        res.writeHead(200, {
+          'Content-Type': 'text/html;charset=utf-8',
+          'Content-Security-Policy':
+            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        });
+        return res.end(html);
+      }
       if (req.method === 'GET' && req.url === '/') {
         const key = randomUUID();
-        const html = surface(key);
+        const html = surface(key, project?.url);
         const dispatch = session(folder);
         if (sessions.size >= 16) sessions.delete(sessions.keys().next().value);
         sessions.set(key, dispatch);
@@ -43,7 +53,9 @@ export async function serve(folder) {
         body += chunk;
         if (body.length > 8192) return refuse(413);
       }
-      const response = answer(dispatch, JSON.parse(body));
+      const operation = JSON.parse(body);
+      const response = answer(dispatch, operation);
+      if (project && response.state) response.state.projectUrl = project.url;
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(response));
     } catch (error) {
