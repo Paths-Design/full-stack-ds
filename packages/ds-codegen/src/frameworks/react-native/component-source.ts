@@ -2379,7 +2379,7 @@ function isSupportedBindingForComponent(name: string, component: string): boolea
   // DOM tab order is omitted by the native renderer and consumes no prop.
   if (name === "tabindex" || name === "tabIndex") return false;
   if (name === "cite") return false;
-  if (name === "aria-describedby") return false;
+  if (name === "aria-describedby" || name === "aria-roledescription") return false;
   if (name === "name" || name === "required" || name === "aria-invalid") return false;
   if (name === "htmlFor" || name === "form") return false;
   if (name === "type") return component === "TextInput";

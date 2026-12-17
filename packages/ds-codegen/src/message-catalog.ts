@@ -17,7 +17,7 @@ export function collectCorpusMessages(contractsRoot: string): MessageIR[] {
 }
 
 /**
- * An Xcode String Catalog (source language `en`) naming every key with its
+ * An Xcode String Catalog (source language `en`) naming each catalog-backed key with its
  * contract default and translator description. A host app adds a copy to its
  * own target and translates it; the generated views read the resulting
  * `FsdsComponents` table from the app bundle. Placeholders keep the contract
@@ -26,6 +26,7 @@ export function collectCorpusMessages(contractsRoot: string): MessageIR[] {
 export function generateXcstrings(messages: MessageIR[]): string {
   const strings: Record<string, unknown> = {};
   for (const message of messages) {
+    if (message.sourceProp) continue;
     const params = message.params.length > 0 ? ` Placeholders: ${message.params.map((p) => `{${p}}`).join(", ")}.` : "";
     strings[message.catalogKey] = {
       comment: `${message.description}${params}`,

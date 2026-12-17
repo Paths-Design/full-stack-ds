@@ -84,7 +84,7 @@ function App() {
   const [tableCount, setTableCount] = React.useState(0);
   const [sort, setSort] = React.useState<"ascending" | "descending">("ascending");
   const [responsive, setResponsive] = React.useState<boolean | undefined>();
-  const [contentLabel, setContentLabel] = React.useState<string | undefined>();
+  const [contentLabel, setContentLabel] = React.useState("Table content");
   const [linkDisabled, setLinkDisabled] = React.useState<boolean | undefined>();
   const [cancelLink, setCancelLink] = React.useState(false);
   const [linkEvents, setLinkEvents] = React.useState<object[]>([]);
@@ -112,7 +112,7 @@ function App() {
       h(TabsTab, { value: "overview" }, "Overview"), h(TabsTab, { value: "updates" }, "Updates")),
       h(TabsPanel, { value: "overview" }, "Overview content"), h(TabsPanel, { value: "updates" }, "Release details")),
     h("button", { id: "open-release", onClick: () => setOpen(true) }, "Preview"),
-    h(Dialog, { open, onOpenChange: setOpen, ariaLabel: "Release preview" }, h("button", null, "Inside")),
+    h(Dialog, { closeLabel: "Close dialog", open, onOpenChange: setOpen, ariaLabel: "Release preview" }, h("button", null, "Inside")),
     React.createElement("ul", null, React.createElement(NavTree, { label: "Completed", icon: "check" })),
     React.createElement(Icon, { name: "check", size: "lg", decorative: false, ariaLabel: "Packed check" }),
     React.createElement("button", { id: "toggle-disabled", onClick: () => setDisabled(value => !value) }, "Toggle disabled"),
@@ -190,7 +190,7 @@ createApp({ setup() {
   const tableCount = ref(0);
   const sort = ref<"ascending" | "descending">("ascending");
   const responsive = ref<boolean | undefined>();
-  const contentLabel = ref<string | undefined>();
+  const contentLabel = ref("Table content");
   const linkDisabled = ref<boolean | undefined>();
   const cancelLink = ref(false);
   const linkEvents = ref<object[]>([]);
@@ -218,7 +218,7 @@ createApp({ setup() {
       h(TabsTab, { value: "overview" }, () => "Overview"), h(TabsTab, { value: "updates" }, () => "Updates")]),
       h(TabsPanel, { value: "overview" }, () => "Overview content"), h(TabsPanel, { value: "updates" }, () => "Release details")]),
     h("button", { id: "open-release", onClick: () => open.value = true }, "Preview"),
-    h(Dialog, { open: open.value, onOpenChange: v => open.value = v, ariaLabel: "Release preview" }, () => h("button", "Inside")),
+    h(Dialog, { closeLabel: "Close dialog", open: open.value, onOpenChange: v => open.value = v, ariaLabel: "Release preview" }, () => h("button", "Inside")),
     h("ul", [h(NavTree, { label: "Completed", icon: "check" })]),
     h(Icon, { name: "check", size: "lg", decorative: false, ariaLabel: "Packed check" }),
     h("button", { id: "toggle-disabled", onClick: () => { disabled.value = !disabled.value; } }, "Toggle disabled"),
@@ -280,7 +280,7 @@ const svelteApp = `<script lang="ts">
   let tableCount = $state(0);
   let sort = $state<"ascending" | "descending">("ascending");
   let responsive = $state<boolean | undefined>();
-  let contentLabel = $state<string | undefined>();
+  let contentLabel = $state("Table content");
   let linkDisabled = $state<boolean | undefined>();
   let cancelLink = $state(false);
   let linkEvents = $state<object[]>([]);
@@ -318,7 +318,7 @@ const svelteApp = `<script lang="ts">
   <Tabs defaultValue="overview"><TabsList><TabsTab value="overview">Overview</TabsTab><TabsTab value="updates">Updates</TabsTab></TabsList>
     <TabsPanel value="overview">Overview content</TabsPanel><TabsPanel value="updates">Release details</TabsPanel></Tabs>
   <button id="open-release" onclick={() => open = true}>Preview</button>
-  <Dialog {open} onOpenChange={v => open = v} ariaLabel="Release preview"><button>Inside</button></Dialog>
+  <Dialog closeLabel="Close dialog" {open} onOpenChange={v => open = v} ariaLabel="Release preview"><button>Inside</button></Dialog>
   <ul><NavTree label="Completed" icon="check" /></ul>
   <Icon name="check" size="lg" decorative={false} ariaLabel="Packed check" />
   <button id="toggle-disabled" onclick={() => { disabled = !disabled; }}>Toggle disabled</button>
@@ -397,7 +397,7 @@ const postcardCatalog = signal<FsdsMessageCatalog>({});
     <fsds-tabs defaultValue="overview"><fsds-tabs-list><fsds-tabs-tab value="overview">Overview</fsds-tabs-tab><fsds-tabs-tab value="updates">Updates</fsds-tabs-tab></fsds-tabs-list>
     <fsds-tabs-panel value="overview">Overview content</fsds-tabs-panel><fsds-tabs-panel value="updates">Release details</fsds-tabs-panel></fsds-tabs>
     <button id="open-release" (click)="open.set(true)">Preview</button>
-    <fsds-dialog [open]="open()" [onOpenChange]="changeOpen" ariaLabel="Release preview"><button>Inside</button></fsds-dialog>
+    <fsds-dialog closeLabel="Close dialog" [open]="open()" [onOpenChange]="changeOpen" ariaLabel="Release preview"><button>Inside</button></fsds-dialog>
     <ul><fsds-nav-tree label="Completed" icon="check"></fsds-nav-tree></ul>
     <fsds-icon name="check" size="lg" [decorative]="false" ariaLabel="Packed check" />
     <button id="toggle-disabled" (click)="disabled.set(!disabled())">Toggle disabled</button>
@@ -457,7 +457,7 @@ class PackedConsumer {
   readonly tableCount = signal(0);
   readonly sort = signal<"ascending" | "descending">("ascending");
   readonly responsive = signal<boolean | undefined>(undefined);
-  readonly contentLabel = signal<string | undefined>(undefined);
+  readonly contentLabel = signal("Table content");
   readonly linkDisabled = signal<boolean | undefined>(undefined);
   readonly cancelLink = signal(false);
   readonly linkEvents = signal<object[]>([]);
@@ -513,7 +513,7 @@ const feed = controlProbe.querySelector("fsds-switch")!, field = controlProbe.qu
 Object.assign(feed, { checked: false, onChange: v => { feed.checked = v; controlProbe.querySelector("#packed-state")!.textContent = v ? "on" : "off"; } });
 Object.assign(field, { value: "", onChange: v => { field.value = v; controlProbe.querySelector("#packed-title")!.textContent = v; } });
 Object.assign(controlProbe.querySelector("fsds-tabs")!, { defaultValue: "overview" });
-Object.assign(dialog, { open: false, onOpenChange: v => dialog.open = v });
+Object.assign(dialog, { closeLabel: "Close dialog", open: false, onOpenChange: v => dialog.open = v });
 controlProbe.querySelector("#open-release")!.addEventListener("click", () => dialog.open = true);
 document.getElementById("app")!.append(controlProbe);
 const tree = new NavTreeElement();
@@ -603,6 +603,7 @@ linkConsumer.append(linkControls[0], linkControls[1], linkOutput, linkControls[2
 document.getElementById("app")!.append(linkConsumer);
 const table = new TableElement();
 table.ariaLabel = "Packed table";
+table.contentLabel = "Table content";
 table.style.setProperty("--fsds-core-spacing-size-03", "11px");
 const tableCount = document.createElement("output");
 tableCount.id = "table-count";
