@@ -1,9 +1,10 @@
 id: DESIGNER-CANVAS-PAGES-01
 title: 'Arrange persistent Designer flow frames and author linked Trailbook pages'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: designer-canvas-pages
 created_at: '2026-12-17T23:52:32.907Z'
-updated_at: '2026-12-17T23:52:32.907Z'
+updated_at: '2026-12-17T23:53:24.197Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
