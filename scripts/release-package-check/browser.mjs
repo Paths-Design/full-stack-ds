@@ -950,7 +950,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
     hydration = '<div id="hydration">' + result.stdout + '</div>';
   }
   for (const framework of frameworks) write(join(browserRoot, framework, "index.html"), `<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>body { margin: 32px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>body { margin: 32px; } #navlist-consumer > button, #dismiss-consumer > button { min-height: 24px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
 <body>${framework === "react" ? hydration : ""}${framework === "angular" ? "<packed-consumer></packed-consumer>" : '<div id="app"></div>'}<script type="module" src="${framework === "angular" ? "./compiled/main.js" : "./main.ts"}"></script></body></html>`);
   for (const [name, source] of Object.entries({ react, vue, lit })) write(join(browserRoot, name, "main.ts"), source);
   if (frameworks.includes("vue")) {
