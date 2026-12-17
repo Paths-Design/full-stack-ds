@@ -50,3 +50,11 @@ evidence:
     exit_code: 0
     artifact_path: packages/ds-codegen/src/analytical/interval-view.test.ts
     commit_sha: "6fa3dac49bdaecbcd4aaae18489a5d08fba61bf5"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/interval-main.json typed bins and empty interior, missingClosure prediction contradicted by required declaration diagnostic"
+    recorded_at: "2026-12-17T22:00:57.189Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/distribution.mjs --derivation-only
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/interval-view.json
+    commit_sha: "6fa3dac49bdaecbcd4aaae18489a5d08fba61bf5"
