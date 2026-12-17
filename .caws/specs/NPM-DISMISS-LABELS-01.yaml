@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-dismiss-labels
 created_at: '2026-12-17T06:45:18.773Z'
-updated_at: '2026-12-17T19:46:20.779Z'
+updated_at: '2026-12-17T19:54:48.205Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -73,6 +73,8 @@ scope:
     - packages/ds-codegen/src/frameworks/swift/swiftui/component-source.test.ts
     - packages/ds-codegen/src/frameworks/jetpack-compose/references.ts
     - packages/ds-codegen/src/frameworks/lit/component-source.ts
+    - examples/designer-animator/designer/dismiss.mjs
+    - examples/designer-animator/designer/variants.mjs
   out: []
   support:
     - scripts/release-package-check/browser.mjs
