@@ -22,7 +22,7 @@ export function webSession(notify, starters) {
     const page = app.pages.find(page => page.name === current) ?? app.pages.find(page => page.name === app.start);
     current = page.name;
     document.title = app.title;
-    notify({ current, mode, status, style, tree: page.tree, values, flags,
+    notify({ current, mode, status, style, palette, layout: app.layout, tree: page.tree, values, flags,
       scene: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(app.artwork[mode]) });
   }
 

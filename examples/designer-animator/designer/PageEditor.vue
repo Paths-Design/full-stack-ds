@@ -10,6 +10,7 @@ import LibraryList from './LibraryList.vue';
 import Icon from './Icon.vue';
 import { starters } from '../../declarative-app/starters.mjs';
 import PartLayers from './PartLayers.vue';
+import BindingPanel from './BindingPanel.vue';
 import PropertyPanel from './PropertyPanel.vue';
 
 const doc = shallowRef(),
@@ -124,6 +125,8 @@ watch(canvas, (el) => {
 onUnmounted(() => observer?.disconnect());
 
 const view = computed(() => ({
+  palette: doc.value.themes[theme.value],
+  layout: doc.value.layout,
   values: new Map(),
   flags: new Map(),
   scene: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(doc.value.artwork[theme.value]),
@@ -167,7 +170,10 @@ function send(op) {
     version = treeVersion;
   queue = queue.then(async () => {
     if (attempt !== lastFailure) return;
-    if (version !== treeVersion && ['insert', 'move', 'patch', 'property'].includes(op.kind)) {
+    if (
+      version !== treeVersion &&
+      ['insert', 'move', 'patch', 'property', 'binding', 'shared'].includes(op.kind)
+    ) {
       failure.value = 'The layout changed. Select the layer and try again.';
       lastFailure++;
       return;
@@ -436,6 +442,22 @@ onMounted(() => send({ kind: 'read' }));
             </div>
           </template>
         </div>
+        <div
+          v-if="!part && ['fsds.Button', 'fsds.Card', 'fsds.Dialog'].includes(active.ref)"
+          class="page-details"
+        >
+          <BindingPanel
+            :key="active.id"
+            :name="active.ref.slice(5)"
+            :bindings="active.bindings"
+            :mode="theme"
+            :themes="doc.themes"
+            :layout="doc.layout"
+            :disabled="pending"
+            scope="app"
+            @change="send({ id: active.id, ...$event })"
+          />
+        </div>
         <div class="page-details" v-if="active.goto || active.action || active.name">
           <Text as="h2" weight="semibold">Behavior</Text>
           <p v-if="active.goto">
@@ -538,6 +560,12 @@ onMounted(() => send({ kind: 'read' }));
         <pre>{{ review.original }}</pre>
         <h3>On save</h3>
         <pre>{{ review.source }}</pre>
+      </Details>
+      <Details v-if="review?.shellSource" summary="Compare shared tokens in app.json" variant="compact">
+        <h3>On disk</h3>
+        <pre>{{ review.shellOriginal }}</pre>
+        <h3>On save</h3>
+        <pre>{{ review.shellSource }}</pre>
       </Details>
       <template #footer>
         <Button variant="secondary" @click="modal = false">Cancel</Button>

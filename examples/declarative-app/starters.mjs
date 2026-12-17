@@ -2,6 +2,8 @@
 // JSON data, and can reference a starter by name without supplying its props.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { analyzeCssTokenConsumption } from '../../packages/ds-codegen/src/css-token-consumption.ts';
 import { projectProperties } from './properties.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +27,53 @@ const examples = {
   RadioGroup: 'brand-choice',
 };
 const paths = [];
+const { require: load } = createRequire(resolve(root, '../ds-tokens/package.json'))('tsx/cjs/api');
+const { buildDesignBindings } = load('../../packages/ds-codegen/src/design-properties.ts', import.meta.url);
+const labels = {
+  'background.fill': 'Fill',
+  'foreground.color': 'Text color',
+  'border.color': 'Border color',
+  'shape.radius': 'Corner radius',
+  'spacing.gap': 'Gap',
+  'spacing.padding': 'Padding',
+  'border.width': 'Border width',
+  'focus.color': 'Focus ring',
+};
+function designFields(contract) {
+  const { name } = contract;
+  if (!['Button', 'Card', 'Dialog'].includes(name)) return [];
+  const source = resolve(root, 'components', name, name + '.styles.json');
+  const css = resolve(root, '../ds-vue/src/components', name, name + '.css');
+  paths.push(source, css);
+  const reads = analyzeCssTokenConsumption([readFileSync(css, 'utf8')]).roots;
+  const bindings = buildDesignBindings({ ...contract, styles: JSON.parse(readFileSync(source, 'utf8')) });
+  const fields = [];
+  for (const b of bindings) {
+    const section = b.selectorKey;
+    const state = ['root', 'modal', 'title', 'footer', 'header', 'content', 'actions'].includes(section)
+      ? 'rest'
+      : section === '.card--interactive:hover'
+        ? 'hover'
+        : section;
+    if (!['rest', 'hover', 'focus', 'active', 'disabled'].includes(state) || !reads.has(b.cssVar)) continue;
+    if (!Object.hasOwn(labels, b.property) || !['color', 'dimension'].includes(b.valueType)) continue;
+    const prefix =
+      state === 'rest' && !['root', 'modal'].includes(section)
+        ? section[0].toUpperCase() + section.slice(1) + ' '
+        : '';
+    fields.push({
+      slot: b.slot,
+      label: prefix + labels[b.property],
+      state,
+      cssVar: b.cssVar,
+      valueType: b.valueType,
+      fallback: b.defaultValue,
+      resolvesTo: b.resolvesTo,
+    });
+  }
+  if (!fields.length) throw Error('Missing Vue design consumers for ' + name);
+  return fields;
+}
 function starter(entry) {
   const usage = findComponentUsage(entry);
   const name = entry.name;
@@ -78,6 +127,7 @@ export const starters = Object.fromEntries(
   entries.map((entry) => {
     const [name, tree] = starter(entry);
     const model = projectProperties(name, tree, contracts);
+    model.design = designFields(contracts[name]);
     // Reject old array addresses if a new catalog reorders or replaces parts.
     model.definition = createHash('sha256').update(JSON.stringify(tree)).digest('hex');
     return [name, model];

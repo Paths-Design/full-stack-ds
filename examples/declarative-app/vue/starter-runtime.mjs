@@ -1,3 +1,30 @@
+// The saved Vue screen also embeds this adapter. Dialog teleports to body,
+// so its rule targets its own class instead of relying on Stack inheritance.
+// readStyle only returns contract variable names and validated hex or px.
+export function bindSurface(vue, fsds, name, readStyle) {
+  if (name !== 'Button' && name !== 'Card' && name !== 'Dialog') return fsds;
+  const surface = vue.defineComponent({
+    inheritAttrs: false,
+    setup(_, { attrs, slots }) {
+      const id = 'fsds-design-' + vue.useId().replace(/[^a-zA-Z0-9_-]/g, '-');
+      return () => {
+        const style = readStyle();
+        if (name !== 'Dialog') {
+          // Native page Buttons and Button usage recipes share these slots.
+          const props = { ...attrs, class: typeof attrs.class === 'string' ? attrs.class : undefined, style };
+          return name === 'Button' ? vue.h(fsds.Button, props, slots) : vue.h(fsds.Card, props, slots);
+        }
+        const rules = Object.entries(style ?? {}).map(([key, value]) => key + ':' + value).join(';');
+        return [
+          vue.h(fsds.Dialog, { ...attrs, class: id }, slots),
+          rules ? vue.h('style', '.' + id + '{' + rules + '}') : null,
+        ];
+      };
+    },
+  });
+  return { ...fsds, [name]: surface };
+}
+
 // Also embedded in the standalone Vue export. Keep this factory self-contained.
 export function createStarter(vue, fsds, starters) {
   /** @typedef {{ [ref: string]: { props?: Record<string, unknown> & { steps?: {title:string, description:string}[], defaultMonth?: string | Date }, slots?: Record<string, unknown> } }} Tree */
