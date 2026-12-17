@@ -228,7 +228,7 @@ export class ChipElement extends LitElement {
   @property({ type: String }) variant?: ChipVariant;
   @property({ type: String }) size?: ChipSize;
   @property({ type: Boolean }) disabled?: boolean;
-  @property({ attribute: false }) icon?: unknown;
+  @property({ attribute: false }) icon?: import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<import('lit').TemplateResult | Node | string | number | boolean | null | undefined>;
   @property({ attribute: 'aria-label', reflect: true })
   override ariaLabel: string | null = null;
   @property({ attribute: 'aria-expanded', reflect: true })

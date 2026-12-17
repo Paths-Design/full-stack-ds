@@ -212,7 +212,7 @@ export class AlertElement extends LitElement {
   @property({ type: Boolean }) dismissible?: boolean;
   @property({ attribute: false }) onDismiss?: () => void;
   @property({ type: String }) dismissLabel?: string;
-  @property({ attribute: false }) icon?: unknown;
+  @property({ attribute: false }) icon?: import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<import('lit').TemplateResult | Node | string | number | boolean | null | undefined>;
 
   override connectedCallback(): void {
     super.connectedCallback();

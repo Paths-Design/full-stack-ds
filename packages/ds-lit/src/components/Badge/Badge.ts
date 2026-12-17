@@ -199,7 +199,7 @@ export class BadgeElement extends LitElement {
   @property({ type: String }) variant?: BadgeVariant;
   @property({ type: String }) intent?: BadgeIntent;
   @property({ type: String }) size?: BadgeSize;
-  @property({ attribute: false }) icon?: unknown;
+  @property({ attribute: false }) icon?: import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<import('lit').TemplateResult | Node | string | number | boolean | null | undefined>;
   @property({ type: Boolean }) showStatusIcon?: boolean;
 
   override connectedCallback(): void {
