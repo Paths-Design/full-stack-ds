@@ -555,7 +555,7 @@ namespace FullStackDS.Tests
             Assert.That(header.childCount, Is.EqualTo(1));
             Assert.That(typeof(FullStackDS.Card).GetProperty("Interactive"), Is.Null);
         }
-        [Test] public void NavListComposesItsListAndItems()
+        [UnityTest] public IEnumerator NavListComposesItsListAndItems()
         {
             var nav = Mount(new FullStackDS.NavList());
             var list = new FullStackDS.NavListList();
@@ -567,7 +567,20 @@ namespace FullStackDS.Tests
             Assert.That(list.ClassListContains("nav-list__list"), Is.True);
             Assert.That(item.ClassListContains("nav-list__item"), Is.True);
             Assert.That(item.childCount, Is.EqualTo(1));
-            Assert.That(typeof(FullStackDS.NavList).GetProperty("Orientation"), Is.Null);
+            Assert.That(nav.Orientation, Is.EqualTo("vertical"));
+            var nested = new FullStackDS.NavList();
+            var inner = new FullStackDS.NavListList();
+            nested.Add(inner);
+            item.Add(nested);
+            nav.Orientation = "horizontal";
+            yield return null; yield return null;
+            Assert.That(list.resolvedStyle.flexDirection, Is.EqualTo(FlexDirection.Row));
+            Assert.That(inner.resolvedStyle.flexDirection, Is.EqualTo(FlexDirection.Column));
+            nav.Orientation = "vertical";
+            nested.Orientation = "horizontal";
+            yield return null; yield return null;
+            Assert.That(list.resolvedStyle.flexDirection, Is.EqualTo(FlexDirection.Column));
+            Assert.That(inner.resolvedStyle.flexDirection, Is.EqualTo(FlexDirection.Row));
             Assert.That(typeof(FullStackDS.NavList).GetProperty("AriaLabel"), Is.Null);
         }
         [Test] public void SkeletonCarriesPlaceholderAxesWithoutIterationOrStateApi()
