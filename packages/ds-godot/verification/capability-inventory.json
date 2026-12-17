@@ -6,7 +6,7 @@
     "rules": 174,
     "corpusComponents": 55,
     "counts": {
-      "lowered": 9013,
+      "lowered": 9016,
       "pending": 16,
       "refused": 8622
     },
@@ -55,7 +55,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "1ff125fb22831d5105bac429934085ff845dde216c6f46a168dcd2b90eb5fcb9",
+      "contractSha256": "cbe8119a3d86de5e3728297c914b0dab0043d15171fb6abdb3e900cde3dcd737",
       "sidecarSha256": {
         "tokens": "029a9e15d7620f2cb90bd1f2613421857e71e891f24847af2a7ee3aa30054b08",
         "styles": "588a440971285c69cdcdaeeaecf9a95600e3e3ed94b7cdf2a817d1896b116289"
@@ -91,11 +91,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 182,
+          "lowered": 183,
           "pending": 0,
           "refused": 137
         },
-        "digest": "e506f2270c0ccfd85eea7df72509c23dc3986a6961e8ec883e32d8d4784f06d0"
+        "digest": "012cfbab71c3df600881aef5c052298b2d155adca1d69f064402fdcfa6e52064"
       }
     },
     {
@@ -545,8 +545,8 @@
       "diagnostic": null,
       "contractSha256": "92d56d7dfce249bb600d339f1d2ea4c1dc16a6a0b789944029b6c69cbc88e94c",
       "sidecarSha256": {
-        "tokens": "9880b9da1d5e46ac9bd6f8f5a1f7f1c51a80535c953948fb09ad882526d8680c",
-        "styles": "202e4e2f969ca2e4bb46c900a3254a9cd3a9bb0ebdef2f72fa35ff077a1768d8"
+        "tokens": "fa52b55315879b6d9181b283a1bc08e430aede615b7c28cd582b410a5710e148",
+        "styles": "342a0be2a2366a7a9c89ac581a3c3a5d727ff8ffe72cd740147fdb16ef4b38a0"
       },
       "receipt": {
         "operation": "anatomy",
@@ -602,11 +602,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 241,
+          "lowered": 243,
           "pending": 0,
           "refused": 156
         },
-        "digest": "116708344148560ed9d356a443e5da1f94960ff9f2a9b5b5dc1630d7c326d8fe"
+        "digest": "1b9428919c2089024a27493be58987f14db6b4d85d6c36e8bee0c63bb4c9172c"
       }
     },
     {
