@@ -1,0 +1,82 @@
+id: NPM-DISMISS-LABELS-01
+title: 'Require explicit dismissal labels for Alert, AlertNotice and Chip'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T06:45:18.773Z'
+updated_at: '2026-12-17T06:45:18.773Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Contract-driven dismissal labels and generated public props'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/native-message-reach.test.ts'
+    - 'packages/ds-codegen/src/frameworks/jetpack-compose/emitters/composites.ts'
+    - 'packages/ds-codegen/src/frameworks/swift/swiftui/component-source.ts'
+    - 'packages/ds-swiftui/Localization/FsdsComponents.xcstrings'
+    - 'packages/ds-godot/verification/capability-inventory.json'
+    - 'scripts/public-types-consumer/fixtures.mjs'
+    - 'src/views/Home.tsx'
+    - 'src/views/sections/A2UIDescriptorPanel.tsx'
+    - 'examples/operations-dashboard/react/src/App.tsx'
+    - 'src/layout/TracePanel.tsx'
+    - 'examples/spatial-console/web/src/cat/site/Site.tsx'
+    - 'src/runtime/demos.ts'
+    - 'packages/ds-contracts/components/Alert'
+    - 'packages/ds-react/src/components/Alert'
+    - 'packages/ds-vue/src/components/Alert'
+    - 'packages/ds-svelte/src/components/Alert'
+    - 'packages/ds-angular/src/components/Alert'
+    - 'packages/ds-lit/src/components/Alert'
+    - 'packages/ds-react-native/src/components/Alert'
+    - 'packages/ds-figma-plugin/src/generated/components/Alert'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Alert'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Alert'
+    - 'packages/ds-gpui/src/components/Alert'
+    - 'packages/ds-godot/addons/full_stack_ds/components/Alert'
+    - 'packages/ds-unity/Runtime/Components/Alert'
+    - 'packages/ds-contracts/components/AlertNotice'
+    - 'packages/ds-react/src/components/AlertNotice'
+    - 'packages/ds-vue/src/components/AlertNotice'
+    - 'packages/ds-svelte/src/components/AlertNotice'
+    - 'packages/ds-angular/src/components/AlertNotice'
+    - 'packages/ds-lit/src/components/AlertNotice'
+    - 'packages/ds-react-native/src/components/AlertNotice'
+    - 'packages/ds-figma-plugin/src/generated/components/AlertNotice'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/AlertNotice'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/AlertNotice'
+    - 'packages/ds-gpui/src/components/AlertNotice'
+    - 'packages/ds-godot/addons/full_stack_ds/components/AlertNotice'
+    - 'packages/ds-unity/Runtime/Components/AlertNotice'
+    - 'packages/ds-contracts/components/Chip'
+    - 'packages/ds-react/src/components/Chip'
+    - 'packages/ds-vue/src/components/Chip'
+    - 'packages/ds-svelte/src/components/Chip'
+    - 'packages/ds-angular/src/components/Chip'
+    - 'packages/ds-lit/src/components/Chip'
+    - 'packages/ds-react-native/src/components/Chip'
+    - 'packages/ds-figma-plugin/src/generated/components/Chip'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Chip'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Chip'
+    - 'packages/ds-gpui/src/components/Chip'
+    - 'packages/ds-godot/addons/full_stack_ds/components/Chip'
+    - 'packages/ds-unity/Runtime/Components/Chip'
+  out: []
+invariants:
+  - 'No provider can make a required direct dismissal label optional'
+acceptance:
+  - id: A1
+    given: 'typed consumers of Alert AlertNotice and Chip'
+    when: 'dismissLabel is omitted or supplied'
+    then: 'the published prop types reject omission and accept localized text'
+  - id: A2
+    given: 'a localized dismissible control'
+    when: 'rendered and activated'
+    then: 'its accessible name is supplied by the caller and dismissal fires'
+non_functional: {}
+contracts:
+  - name: 'dismissal'
+    type: api
+    path: 'packages/ds-contracts/components/Alert/Alert.contract.json'
