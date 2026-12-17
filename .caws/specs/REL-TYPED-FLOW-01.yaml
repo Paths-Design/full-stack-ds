@@ -43,3 +43,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/regional/conservation.json
     commit_sha: bb5d786800430c49dc5dc328d1b0d5d1595e78dd
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/typed-flow-gates.tar.gz has 1134 analytical tests including holdout, conserved baseline and rechecked authority. Integrated bb5d78680 reports 166 erasures, 130 verdicts, 22 closures and 0 illegal quotient images over 218 specimens. integrated-recheck.json confirms balance, obligation and B leak."
+    recorded_at: "2026-12-17T20:29:33.182Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    commit_sha: bd8033dd8dde6ea9e37abf6519117018857524a5
