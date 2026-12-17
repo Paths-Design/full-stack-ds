@@ -2,8 +2,24 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { Evidence, RelationalStructure } from "../../../packages/ds-codegen/src/analytical/relation-model.ts";
-import { checkDerivations } from "../../../packages/ds-codegen/src/analytical/derivation.ts";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+
+const observer = fileURLToPath(new URL("../../../",import.meta.url));
+const engine = process.argv[2] ? resolve(process.argv[2]) : observer;
+const source = file=>pathToFileURL(resolve(engine,"packages/ds-codegen/src/analytical",file));
+function identity(cwd) {
+  const git = (...args)=>execFileSync("git",args,{cwd,encoding:"utf8"}).trim();
+  return {cwd,revision:git("rev-parse","HEAD"),changes:git("status","--short")};
+}
+const provenance = {
+  observer:identity(observer),engine:identity(engine),
+  sources:["relation-model.ts","derivation.ts"].map(file=>({
+    path:source(file).href,sha256:createHash("sha256").update(readFileSync(source(file))).digest("hex")
+  }))
+};
+const { Evidence, RelationalStructure } = await import(source("relation-model.ts").href);
+const { checkDerivations } = await import(source("derivation.ts").href);
 
 const bytes = readFileSync(new URL("./conservation.json",import.meta.url));
 const digest = createHash("sha256").update(bytes).digest("hex");
@@ -29,5 +45,5 @@ const cases = JSON.parse(bytes).cases.map(({name,rows,imbalances,obligation})=>{
       }));
   return {name,rows,imbalances,expected,actual,findings,pass};
 });
-console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),digest,structure,cases},null,2));
+console.log(JSON.stringify({provenance,digest,structure,cases},null,2));
 if(cases.some(c=>!c.pass)) process.exitCode=1;

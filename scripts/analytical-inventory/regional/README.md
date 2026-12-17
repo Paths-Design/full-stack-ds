@@ -30,6 +30,8 @@ Run the separate conservation probe with `node --import ./packages/ds-tokens/nod
 
 Read `receipt.json` together with `replay.json`, `intact.json`, `claim.json` and `selection.json`. The intact loader must reproduce the unmodified run. The separate mutation processes must exit 1 with the predicted failed checks. A loader error or missing JSON cannot establish sensitivity. The in-memory changes remove the induced partition claim or omit the area candidate. Program declarations are deliberately independent of induced claims.
 
+The conservation probe defaults to its own checkout. For a pre-integration comparison, append the path of a trusted candidate checkout to that command. Inspect both Git identities, working changes and imported source hashes in `provenance`. Replay without the argument after integration.
+
 Read `peers.json` for observed Chromium labels, navigation and bar geometry and headless Godot controls. A zero quantity has a label and zero width. Godot consumes selected carriers. Chromium accepts a homogeneous snapshot, with the product supplied as the lot. Comparing these observations establishes shared facts for the selected population. It cannot demonstrate a common interactive loader, speech, visual quality or automatic composite discovery.
 
 The regional adapter selects the day and joins products to units and warehouses to regions. A bound observation unit must agree with the declared measure. An unbound extra field supplies no evidence. The analytical lowerer can emit an area-only program while the inventory consumer requires readback. Endpoint projections preserve typed nodes and incidence, without an edge-ID or multigraph guarantee.
