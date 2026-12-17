@@ -2128,7 +2128,22 @@ function renderSvelteDomNode(
   }
 
   if (node.receivesNaming) attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
-  for (const [key, expr] of Object.entries(node.bindings)) {
+  const fieldBindings = { ...node.bindings };
+  if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
+    fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
+    if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
+  }
+  for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "value" && node.segmentedText) {
+      const update = node.events.input;
+      if (update?.kind === "channelUpdate") {
+        const index = renderSvelteBindingValue(update.operands[0]!, ctx);
+        const current = renderSvelteBindingValue(expr, ctx);
+        const segment = `(${current} ?? '').charAt(${index}).trim()`;
+        attrs.push(`value={${segment}}`);
+        continue;
+      }
+    }
     if (node.receivesNaming && (key === "aria-label" || key === "aria-describedby") && expr.kind === "prop") {
       const native = key === "aria-label" ? "controlLabel" : "controlDescribedBy";
       attrs.push(`${key}={${native} ?? ${expr.prop}}`);
@@ -2842,6 +2857,8 @@ function renderSvelteBinding(
       const body = composeChannelUpdateExpression(expr.op, {
         current: `${ctx.hookVar}.${ch.name}`,
         setter: `${ctx.hookVar}.${setter}`,
+        event: "e",
+        eventTarget: "(e.currentTarget as HTMLInputElement)",
         eventValue: "(e.currentTarget as HTMLInputElement).value",
         operands: operands as string[],
       });

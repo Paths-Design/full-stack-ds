@@ -90,16 +90,6 @@
     "commit": "input",
     "update": "channel:value.onChange:setCharAt(iter:index)"
   },
-  "messages": {
-    "groupLabel": {
-      "defaultMessage": "One-time password",
-      "description": "Accessible name of the group of code fields."
-    },
-    "fieldLabel": {
-      "defaultMessage": "One-time password digit",
-      "description": "Accessible name of each code field."
-    }
-  },
   "props": {
     "designed": {
       "members": [
@@ -157,13 +147,13 @@
           "name": "label",
           "propType": { "kind": "string" },
           "description": "Accessible label for the OTP group.",
-          "defaultMessage": "groupLabel"
+          "required": true
         },
         {
           "name": "fieldLabel",
           "propType": { "kind": "string" },
           "description": "Accessible label applied to each one-character OTP field.",
-          "defaultMessage": "fieldLabel"
+          "required": true
         },
         {
           "name": "ariaDescribedby",

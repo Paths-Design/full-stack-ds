@@ -37,6 +37,15 @@ import type { SelectProps as S } from "@fsds/svelte";
 `;
 
 export const webCases = [
+  ...["react", "vue", "svelte"].flatMap(framework =>
+    [null, "label", "fieldLabel"].map(missing => ({
+      name: `${framework}-otp-${missing ?? "localized"}`,
+      ...(missing ? { error: framework === "vue" ? 2322 : 2741, count: 1, fragment: `Property '${missing}' is missing` } : {}),
+      source: `
+import type { OTPProps } from "@fsds/${framework}";
+const props: OTPProps = { ${missing === "label" ? "" : 'label: "رمز",'} ${missing === "fieldLabel" ? "" : 'fieldLabel: "رقم",'} };`,
+    }))),
+
   ...[null, "triggerLabel", "searchLabel"].map(missing => ({
     name: `select-provider-${missing ?? "localized"}`,
     ...(missing ? { error: 2769, count: 1, fragment: `Property '${missing}' is missing` } : {}),

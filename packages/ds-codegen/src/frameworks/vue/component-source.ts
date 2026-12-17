@@ -2384,7 +2384,22 @@ function renderVueDomNode(
   }
 
   if (node.receivesNaming) attrs.push(':id="props.id"', ':aria-labelledby="props.ariaLabelledby"');
-  for (const [key, expr] of Object.entries(node.bindings)) {
+  const fieldBindings = { ...node.bindings };
+  if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
+    fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
+    if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
+  }
+  for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "value" && node.segmentedText) {
+      const update = node.events.input;
+      if (update?.kind === "channelUpdate") {
+        const index = renderVueBindingValue(update.operands[0]!, ctx);
+        const current = renderVueBindingValue(expr, ctx);
+        const segment = `(${current} ?? '').charAt(${index}).trim()`;
+        attrs.push(`:value="${segment}"`);
+        continue;
+      }
+    }
     if (node.receivesNaming && key === "aria-label" && expr.kind === "prop") {
       attrs.push(`:aria-label="props.ariaLabel ?? props.${expr.prop}"`);
       continue;
@@ -3002,6 +3017,8 @@ function renderVueBinding(
       const body = composeChannelUpdateExpression(expr.op, {
         current: `behavior.${ch.name}.value`,
         setter,
+        event: "e",
+        eventTarget: "(e.target as HTMLInputElement)",
         eventValue: "(e.target as HTMLInputElement).value",
         operands: operands as string[],
       });

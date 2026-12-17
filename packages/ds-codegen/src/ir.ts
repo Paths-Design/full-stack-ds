@@ -943,6 +943,7 @@ export interface DomNodeIR {
   nativeTextChannel?: string;
   /** Accepted string selection for a native radio change request. */
   nativeRadioChannel?: string;
+  segmentedText?: boolean;
   /** Normalized host activation; emitters only lower framework syntax. */
   activation?: ActivationIR;
   /** An ARIA-disabled anchor retains discovery while suppressing native navigation.
@@ -4688,6 +4689,8 @@ export interface ChannelUpdateAccessors {
    * payload (e.g. `e.target.value`, `(event.target as HTMLInputElement).value`).
    */
   eventValue?: string;
+  event?: string;
+  eventTarget?: string;
   /** Rendered operand accessors, one per operation operand (in order). */
   operands: string[];
 }
@@ -4739,6 +4742,28 @@ export function composeChannelUpdateExpression(
   // `{}`/`${}` delimiters where single quotes are equally valid.
   if (op === "setCharAt") {
     const index = operands[0];
+    if (acc.event && acc.eventTarget) {
+      const e = acc.event;
+      return `{
+        const target = ${acc.eventTarget};
+        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+        const current = String(${current} ?? '');
+        const key = 'key' in ${e} ? ${e}.key : '';
+        if (target.disabled) return;
+        if (${e}.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          ${e}.preventDefault();
+          fields[${index} + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+          return;
+        }
+        if (target.readOnly) { target.value = current.charAt(${index}).trim(); return; }
+        if (${e}.type === 'keydown' && key !== 'Backspace') return;
+        if (${e}.type === 'keydown') ${e}.preventDefault();
+        const char = ${e}.type === 'keydown' ? '' : target.value.slice(-1);
+        target.value = current.charAt(${index}).trim();
+        ${setter}((current.padEnd(${index}, ' ').slice(0, ${index}) + (char || ' ') + current.slice(${index} + 1)).trimEnd());
+        if (${e}.type === 'keydown' || char) fields[${index} + (${e}.type === 'keydown' ? -1 : 1)]?.focus();
+      }`;
+    }
     const raw = acc.eventValue ?? "''";
     // Last character of the payload; empty string clears the position.
     const char = `String(${raw} ?? '').slice(-1)`;
@@ -5313,6 +5338,10 @@ export function buildCompositeControlIR(
     );
   }
   target.node.events[event] = update;
+  if (control.interactionModel === "segmented-text") {
+    target.node.segmentedText = true;
+    target.node.events.keydown = update;
+  }
 
   const checked = target.node.bindings.checked;
   const isAcceptedSelection = (binding: BindingExpression) =>

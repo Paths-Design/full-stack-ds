@@ -2843,7 +2843,22 @@ function renderLitDomNode(
   const litRefBindingByAttr = new Map(
     (node.componentInstance?.bindings ?? []).map((b) => [b.sourceAttr, b]),
   );
-  for (const [key, expr] of Object.entries(node.bindings)) {
+  const fieldBindings = { ...node.bindings };
+  if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
+    fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
+    if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
+  }
+  for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "value" && node.segmentedText) {
+      const update = node.events.input;
+      if (update?.kind === "channelUpdate") {
+        const index = renderLitBindingValue(update.operands[0]!, ctx);
+        const current = renderLitBindingValue(expr, ctx);
+        const segment = `(${current} ?? '').charAt(${index}).trim()`;
+        attrs.push(`.value=\${${segment}}`);
+        continue;
+      }
+    }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderLitBindingValue(node.disabledActivation.disabled, ctx);
       attrs.push(`href=\${ifDefined(isActivationDisabled(${disabled}) ? undefined : ${renderLitBindingValue(expr, ctx)})}`);
@@ -3529,6 +3544,8 @@ function renderLitBinding(
       const body = composeChannelUpdateExpression(expr.op, {
         current: `this.behavior.${ch.name}`,
         setter,
+        event: "e",
+        eventTarget: "(e.target as HTMLInputElement)",
         eventValue: "(e.target as HTMLInputElement).value",
         operands: operands as string[],
       });
