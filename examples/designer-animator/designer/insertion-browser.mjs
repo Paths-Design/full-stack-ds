@@ -7,6 +7,8 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { bindingFields, referenceBinding } from '../../declarative-app/bindings.mjs';
+import { observeBindings } from './observe-bindings.mjs';
 import { root } from '../../declarative-app/routes.mjs';
 import { readCatalog } from './catalog-build.mjs';
 import { initialize, session } from './host.mjs';
@@ -127,6 +129,42 @@ async function scenario(screen) {
       await expect(fill.getByRole('button', { name: 'Reset Fill' })).toBeVisible();
     }
   }
+  const samples = new Map();
+  const source = (name) => {
+    const fields = bindingFields(name);
+    const colors = fields.filter((f) => f.valueType === 'color');
+    // The starter's actual variant determines the visible consumer. These
+    // are fixture expectations, independent of Designer's projection.
+    const variant = {
+      AlertNotice: screen ? '.alert-notice--info' : '.alert-notice--success',
+      Skeleton: 'shape',
+      Stat: '--up',
+      Tabs: '--pills __tab--active',
+    }[name];
+    if (variant) return colors.find((f) => f.state === variant);
+    const fill = colors.find((f) => f.cssProperty === 'background-color' && /^[a-zA-Z]+$/.test(f.state));
+    return fill ?? colors[0] ?? fields[0];
+  };
+  async function sample(name, id) {
+    const f = source(name);
+    assert(f, name);
+    const path = f.valueType === 'color' ? 'accent' : 'gap';
+    const row = page.locator('[data-binding="' + f.slot + '"]');
+    if (!(await row.count())) {
+      await page.getByRole('combobox', { name: 'Appearance state' }).click();
+      await page.locator('.design-bindings').getByRole('option', { name: f.stateLabel, exact: true }).click();
+    }
+    await row.getByRole('combobox').click();
+    const state = await edit(
+      () => row.locator('[role="option"][data-value="' + path + '"]').click(),
+      'binding',
+    );
+    const binding = state.layers.find((l) => l.id === id).bindings[f.slot];
+    assert.deepEqual(binding, referenceBinding(f.valueType, path), name);
+    const dimension =
+      binding.valueType === 'dimension' ? (screen ? state.appearance : state).layout[path] + 'px' : undefined;
+    samples.set(name, { ...f, binding, dimension });
+  }
   const description = 'Plan the trail together';
   const layer = (name) =>
     page.locator((screen ? '[data-node="' : '.page-paper [data-layer="') + ids.get(name) + '"]');
@@ -162,6 +200,20 @@ async function scenario(screen) {
       ids.set(name, state.selected);
       await check(name, layer(name), proof.inserted);
       if (tokens.includes(name)) await bind(name);
+      else {
+        // A native form control is inserted as a labeled Field. Select its child.
+        const control = state.layers.find((l) => l.field === state.selected && l.ref === 'fsds.' + name);
+        if (control) {
+          await pick('Layers').click();
+          await page.locator('[data-row="' + control.id + '"]').click();
+        }
+        await sample(name, control?.id ?? state.selected);
+        if (control) {
+          await page.locator('[data-row="' + state.selected + '"]').click();
+          await pick('Library').click();
+        }
+      }
+      write(mode + '-samples.json', Object.fromEntries(samples));
       if (name === 'Card') {
         await choose('Density', 'inset');
         const toggle = inspector.getByRole('checkbox', { name: 'Interactive', exact: true });
@@ -171,6 +223,27 @@ async function scenario(screen) {
         await shot('properties');
         if (!screen) await pick('Layers').click();
         await page.locator('[data-part$="fsds.Card.description"]').click();
+        const selected = page.locator('[data-part$="fsds.Card.description"]');
+        await expect(selected).toHaveAttribute('aria-pressed', 'true');
+        await selected.press('Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(selected).toBeFocused();
+        proof.selection = await selected.evaluate((el) => {
+          const css = getComputedStyle(el);
+          return {
+            shadow: css.boxShadow,
+            border: css.borderInlineStartWidth,
+            radius: css.borderRadius,
+            background: css.backgroundColor,
+            focus: css.outline,
+            focused: el.matches(':focus-visible'),
+          };
+        });
+        await shot('slot-focus');
+        assert.equal(proof.selection.shadow, 'none');
+        assert.equal(proof.selection.border, '0px');
+        assert(proof.selection.focused && proof.selection.focus.includes('solid'));
+        assert.notEqual(proof.selection.background, 'rgba(0, 0, 0, 0)');
         const input = inspector.getByLabel('Content', { exact: true });
         await input.fill(description);
         await edit(() => input.press('Enter'));
@@ -261,6 +334,8 @@ async function scenario(screen) {
     const observe = async (theme, expected) => {
       const record = { theme };
       proof.bindings.push(record);
+      record.roster = await observeBindings(page, samples, compiled, expected);
+      write(mode + '-observations.json', proof.bindings);
       for (const name of ['Button', 'Card']) {
         record[name] = await measure(
           compiled(name)
@@ -298,6 +373,15 @@ async function scenario(screen) {
     if (screen) await page.emulateMedia({ colorScheme: 'light' });
     else await pick('Day / Night').click();
     await observe('day', 'rgb(112, 66, 175)');
+    for (const record of proof.bindings) {
+      const failures = record.roster.filter((r) => !r.consumer);
+      assert.deepEqual(
+        failures.map((r) => r.name),
+        [],
+        mode + ' ' + record.theme + ' ' + JSON.stringify(failures.map((r) => r.name)),
+      );
+      assert.equal(record.roster.length + tokens.length, entries.length);
+    }
     for (const name of overlays) {
       const panel = page.locator(component(name));
       await pick('Open ' + name).click();

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { analyzeCssTokenConsumption } from '../../packages/ds-codegen/src/css-token-consumption.ts';
+import { tokenKeys } from './binding-values.mjs';
 import { projectProperties } from './properties.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,40 +40,55 @@ const labels = {
   'border.width': 'Border width',
   'focus.color': 'Focus ring',
 };
-function designFields(contract) {
+// The design IR owns slot identity. Each selector stays independently
+// addressable, including variants, child parts and compound state selectors.
+const words = (value) =>
+  value
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/[-._]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^./, (letter) => letter.toUpperCase());
+
+export function designFields(contract, css) {
+  const reads = analyzeCssTokenConsumption([css]).roots;
+  return buildDesignBindings(contract)
+    .filter((b) => tokenKeys(b.valueType).length && reads.has(b.cssVar))
+    .map((b) => {
+      const state = b.selectorKey === 'root' ? 'rest' : b.selectorKey;
+      // Hashed design slots are stable addresses, never user-facing names.
+      const prefix = b.slot.split('.')[0];
+      const qualifier = state
+        .replaceAll('.' + prefix + '__', ' ')
+        .replaceAll('.' + prefix + '--', ' ')
+        .replaceAll('.' + prefix + '[', '[')
+        .replaceAll('::', ' ')
+        .replaceAll(':', ' ')
+        .replace(/\[([\w-]+)="([^"]+)"\]/g, ' $1 $2 ')
+        .replace(/\s+/g, ' ');
+      return {
+        slot: b.slot,
+        label: labels[b.property] ?? words(b.cssProperty),
+        state,
+        stateLabel: state === 'rest' ? 'Rest' : words(qualifier),
+        cssVar: b.cssVar,
+        cssProperty: b.cssProperty,
+        valueType: b.valueType,
+        fallback: b.defaultValue,
+        resolvesTo: b.resolvesTo,
+      };
+    });
+}
+
+function readDesign(contract) {
   const { name } = contract;
-  if (!['Button', 'Card', 'Dialog'].includes(name)) return [];
   const source = resolve(root, 'components', name, name + '.styles.json');
   const css = resolve(root, '../ds-vue/src/components', name, name + '.css');
   paths.push(source, css);
-  const reads = analyzeCssTokenConsumption([readFileSync(css, 'utf8')]).roots;
-  const bindings = buildDesignBindings({ ...contract, styles: JSON.parse(readFileSync(source, 'utf8')) });
-  const fields = [];
-  for (const b of bindings) {
-    const section = b.selectorKey;
-    const state = ['root', 'modal', 'title', 'footer', 'header', 'content', 'actions'].includes(section)
-      ? 'rest'
-      : section === '.card--interactive:hover'
-        ? 'hover'
-        : section;
-    if (!['rest', 'hover', 'focus', 'active', 'disabled'].includes(state) || !reads.has(b.cssVar)) continue;
-    if (!Object.hasOwn(labels, b.property) || !['color', 'dimension'].includes(b.valueType)) continue;
-    const prefix =
-      state === 'rest' && !['root', 'modal'].includes(section)
-        ? section[0].toUpperCase() + section.slice(1) + ' '
-        : '';
-    fields.push({
-      slot: b.slot,
-      label: prefix + labels[b.property],
-      state,
-      cssVar: b.cssVar,
-      valueType: b.valueType,
-      fallback: b.defaultValue,
-      resolvesTo: b.resolvesTo,
-    });
-  }
-  if (!fields.length) throw Error('Missing Vue design consumers for ' + name);
-  return fields;
+  return designFields(
+    { ...contract, styles: JSON.parse(readFileSync(source, 'utf8')) },
+    readFileSync(css, 'utf8'),
+  );
 }
 function starter(entry) {
   const usage = findComponentUsage(entry);
@@ -127,7 +143,7 @@ export const starters = Object.fromEntries(
   entries.map((entry) => {
     const [name, tree] = starter(entry);
     const model = projectProperties(name, tree, contracts);
-    model.design = designFields(contracts[name]);
+    model.design = readDesign(contracts[name]);
     // Reject old array addresses if a new catalog reorders or replaces parts.
     model.definition = createHash('sha256').update(JSON.stringify(tree)).digest('hex');
     return [name, model];

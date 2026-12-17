@@ -54,7 +54,7 @@ p.text--caption { --fsds-semantic-color-foreground-primary: var(--muted); }
 
 [data-theme] p.text--body.text--md { font-size: var(--trail-body,16px); }
 [data-theme] p.text--caption { font-size: var(--trail-caption,14px); }
-[data-theme] a:not(.button) { color: var(--accent); }
+[data-theme] a:not(.button, [data-fsds-component]) { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   [data-theme] *, [role="dialog"] *, .toast { transition: none !important; animation: none !important; }
 }

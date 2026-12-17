@@ -99,5 +99,6 @@ test('state fields come from consumed CSS and remain separate from rest', () => 
       '--fsds-button-design-hover-background-fill': '#abcdef',
     },
   );
-  assert.deepEqual(bindingFields('Text'), []);
+  assert(bindingFields('Text').some((f) => f.cssProperty === 'color'));
+  assert.deepEqual(bindingFields('Missing'), []);
 });

@@ -68,8 +68,8 @@ function validatePages(app, resolved = false, starters) {
       const props = body.props;
       if (!controlName && !resolved && usageName(ref, body, starters)) return;
       if (Object.hasOwn(body,"bindings")) {
-        assert(!resolved && starters && ref === "fsds.Button", "unsupported bindings for " + ref);
-        validateBindings(starters.Button, body.bindings);
+        assert(!resolved && starters && ref.startsWith("fsds.") && Object.hasOwn(starters,ref.slice(5)), "unsupported bindings for " + ref);
+        validateBindings(starters[ref.slice(5)], body.bindings);
         body = {...body};
         delete body.bindings;
       }

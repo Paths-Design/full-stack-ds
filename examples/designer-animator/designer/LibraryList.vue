@@ -118,6 +118,7 @@ watch(matches, () => {
       <p v-if="!matches.length" class="empty">No matching items. Try a different search or filter.</p>
     </div>
     <Dialog
+      close-label="Close dialog"
       class="designer-dialog contract-dialog"
       :open="!!inspected"
       :close-on-escape="!choosingExample"
