@@ -2161,6 +2161,10 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   if (collectReactNamedSlots(ir).length > 0) {
     destructured.push("slots");
   }
+  if (ir.namingControl) {
+    destructured.push('id: controlId', '"aria-label": controlLabel',
+      '"aria-labelledby": controlLabelledBy', '"aria-describedby": controlDescribedBy');
+  }
   destructured.push("...rest");
 
   // Build the hook call. The hook returns `{ <name>: <value>, set<Name>: ... }`
@@ -2987,6 +2991,9 @@ function renderReactDomNode(
     attrs.push("tabIndex={-1}");
   }
 
+  if (node.receivesNaming) {
+    attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
+  }
   for (const [key, expr] of Object.entries(node.bindings)) {
     if (key === "href" && node.disabledActivation) {
       const disabled = renderReactBinding("aria-disabled", node.disabledActivation.disabled, ctx);
@@ -3014,6 +3021,11 @@ function renderReactDomNode(
       continue;
     }
     const jsxKey = jsxAttrName(key);
+    if (node.receivesNaming && (key === "aria-label" || key === "aria-describedby")) {
+      const native = key === "aria-label" ? "controlLabel" : "controlDescribedBy";
+      attrs.push(`${key}={${native} ?? ${valueExpr}}`);
+      continue;
+    }
     // React's DOM types model aria-checked as Booleanish (`boolean | "true"
     // | "false"`) — a known gap against the real ARIA spec, which also
     // allows the tri-state "mixed" value. A conditional binding whose

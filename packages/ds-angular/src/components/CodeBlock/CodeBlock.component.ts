@@ -49,8 +49,8 @@ export class CodeBlockTokenComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CodeBlockComponent {
-  @Input() code!: string;
-  @Input() language!: CodeBlockLanguage;
+  @Input({ required: true }) code!: string;
+  @Input({ required: true }) language!: CodeBlockLanguage;
   @Input() highlight?: boolean = true;
   @Input() tokens?: CodeBlockToken[];
   @Input() showLineNumbers?: boolean = false;

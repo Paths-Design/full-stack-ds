@@ -53,7 +53,7 @@ let nextInstanceId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldComponent {
-  @Input() name!: string;
+  @Input({ required: true }) name!: string;
   @Input() id?: string;
   @Input() required?: boolean;
   @Input() disabled?: boolean;

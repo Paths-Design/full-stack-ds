@@ -29,7 +29,7 @@ struct FilterRail: View {
                 FsdsField(label: {
                     Text("Environment")
                 }, control: {
-                    Select(options: environmentOptions, selection: environmentSelection)
+                    Select(options: environmentOptions, selection: environmentSelection, triggerLabel: "Environment")
                 })
 
                 severityGroup

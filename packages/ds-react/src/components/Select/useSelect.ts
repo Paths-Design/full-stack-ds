@@ -46,7 +46,7 @@ export interface UseSelectResult {
 export function useSelect(options: UseSelectOptions = {}): UseSelectResult {
   const [selection, setSelection] = useControllableState<string | string[]>({
     controlled: options.value,
-    defaultValue: options.defaultValue ?? "beta",
+    defaultValue: options.defaultValue ?? undefined as never,
     onChange: (value) => { options.onChange?.(value); if (!options.multiple) { anchorToggle.setOpen(false); requestAnimationFrame(() => { anchorToggle.anchorRef.current?.focus(); }); } },
   });
 

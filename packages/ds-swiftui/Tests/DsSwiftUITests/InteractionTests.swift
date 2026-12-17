@@ -279,7 +279,7 @@ final class InteractionTests: XCTestCase {
     func testSelectExposesPressableControl() throws {
         try requireAXButtons()
         guard let presses = try pressAllButtons(
-            Select(options: [SelectOption(value: "a", label: "Alpha")])
+            Select(options: [SelectOption(value: "a", label: "Alpha")], triggerLabel: "Option")
         ) else {
             throw XCTSkip("AX tree empty under this runner (visible skip)")
         }

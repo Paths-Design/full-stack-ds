@@ -850,6 +850,7 @@ function emitSelectionControl(ir: ComponentIR): string {
         `exports it as \`${exportName}\`.`,
     );
   }
+  const nameProp = ir.namingControl?.labelProp;
   // The trigger shows the placeholder when no option matches the selection.
   const placeholder = hasConventionalProp(ir, "placeholder")
     ? swiftStringProp(ir, "placeholder", INDENT)
@@ -861,6 +862,7 @@ function emitSelectionControl(ir: ComponentIR): string {
   lines.push(`${INDENT}@ControllableState private var open: ControllableValue<Bool>`);
   if (hasSize) lines.push(`${INDENT}private let size: ${sizeType}`);
   if (hasDisabled) lines.push(`${INDENT}private let disabled: Bool`);
+  if (nameProp) lines.push(`${INDENT}private let controlName: String`);
   if (placeholder) lines.push(placeholder.stored);
   lines.push("");
   lines.push(`${INDENT}public init(`);
@@ -876,6 +878,7 @@ function emitSelectionControl(ir: ComponentIR): string {
   params.push("open: Binding<Bool>? = nil,");
   params.push("defaultOpen: Bool = false,");
   params.push("onOpenChange: ((Bool) -> Void)? = nil,");
+  if (nameProp) params.push(`${nameProp}: String,`);
   if (placeholder) params.push(placeholder.param);
   if (hasSize) params.push("size: " + sizeType + " = .md,");
   if (hasDisabled) params.push("disabled: Bool = false");
@@ -894,6 +897,7 @@ function emitSelectionControl(ir: ComponentIR): string {
   lines.push(`${INDENT}${INDENT}self._open = ControllableState(controlled: open, defaultValue: defaultOpen, onChange: onOpenChange)`);
   if (hasSize) lines.push(`${INDENT}${INDENT}self.size = size`);
   if (hasDisabled) lines.push(`${INDENT}${INDENT}self.disabled = disabled`);
+  if (nameProp) lines.push(`${INDENT}${INDENT}self.controlName = ${nameProp}`);
   if (placeholder) lines.push(placeholder.assign);
   lines.push(`${INDENT}}`);
   lines.push("");
@@ -928,6 +932,10 @@ function emitSelectionControl(ir: ComponentIR): string {
   lines.push(`${INDENT}${INDENT}${INDENT}${INDENT}SwiftUI.Image(systemName: "chevron.up.and.down")`);
   lines.push(`${INDENT}${INDENT}${INDENT}}`);
   lines.push(`${INDENT}${INDENT}}`);
+  if (nameProp) {
+    lines.push(`${INDENT}${INDENT}.accessibilityLabel(SwiftUI.Text(controlName))`);
+    lines.push(`${INDENT}${INDENT}.accessibilityValue(SwiftUI.Text(triggerLabel))`);
+  }
   if (hasDisabled) lines.push(`${INDENT}${INDENT}.disabled(disabled)`);
   lines.push(`${INDENT}}`);
   lines.push(`}`);

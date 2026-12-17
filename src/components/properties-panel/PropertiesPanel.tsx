@@ -80,6 +80,7 @@ function PropControl({
           onChange={onChange}
           defaultOpen={false}
           triggerLabel={control.label}
+          searchLabel={`Search ${control.label}`}
           placeholder="Choose an option"
           size="sm"
         />

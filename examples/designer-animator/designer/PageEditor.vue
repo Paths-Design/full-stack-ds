@@ -426,6 +426,7 @@ onMounted(() => send({ kind: 'read' }));
               <span>{{ f.label }}</span>
               <Select
                 :trigger-label="f.label"
+                :search-label="`Search ${f.label}`"
                 :options="f.options.map((value) => ({ label: value, value }))"
                 :value="f.value"
                 :default-open="false"
@@ -454,6 +455,7 @@ onMounted(() => send({ kind: 'read' }));
             ><Text as="span">Parent Stack</Text>
             <Select
               trigger-label="Parent Stack"
+              search-label="Search parent stacks"
               size="sm"
               :default-open="false"
               :value="active.parent"

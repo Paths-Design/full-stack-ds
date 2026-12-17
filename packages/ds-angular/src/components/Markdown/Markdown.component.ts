@@ -99,7 +99,7 @@ export class MarkdownBlockRendererComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MarkdownComponent {
-  @Input() content!: string;
+  @Input({ required: true }) content!: string;
   @Input() class?: string;
 
   get markdownBlocks(): MarkdownBlock[] {

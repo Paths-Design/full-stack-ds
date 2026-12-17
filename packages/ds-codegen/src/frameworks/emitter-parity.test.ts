@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ComponentContract } from "../contract.js";
 import { buildComponentIR } from "../ir.js";
-import { corpusIR } from "./corpus-fixtures.js";
+import { corpusIR, loadCorpusContract } from "./corpus-fixtures.js";
 import { generateReactComponentSource } from "./react/component-source.js";
 import { generateVueComponentSource } from "./vue/component-source.js";
 import { generateSvelteComponentSource } from "./svelte/component-source.js";
@@ -259,22 +259,40 @@ describe("nested interactive labels remain contract-owned", () => {
     expect(svelteIcon?.contents).toContain('<Stack as="span"');
   });
 
-  it("Select names its nested trigger through a consumer-overridable prop", () => {
+  it("keeps the control identity through a layout wrapper", () => {
+    const contract = loadCorpusContract("Select");
+    if (!contract.anatomy || Array.isArray(contract.anatomy)) throw Error("Expected anatomy");
+    const dom = contract.anatomy.dom!;
+    const children = dom.children!;
+    dom.children = [{ tag: "div", children }];
+    const ir = buildComponentIR(contract);
+    expect(ir.namingControl).toEqual({ part: "trigger", labelProp: "triggerLabel", descriptionProp: "ariaDescribedby" });
+    expect(generateReactComponentSource(ir, "../../primitives")).toContain("id={controlId}");
+    expect(generateVueComponentSource(ir)).toContain(':aria-labelledby="props.ariaLabelledby"');
+    expect(generateSvelteComponentSource(ir)).toContain("aria-describedby={controlDescribedBy ?? ariaDescribedby}");
+  });
+
+  it("Select names its nested trigger through a required direct prop", () => {
     const ir = corpusIR("Select");
     const react = generateReactComponentSource(ir, "../../primitives");
     const vue = generateVueComponentSource(ir);
 
-    expect(react).toContain(`triggerLabel?: string;`);
-    expect(react).toContain(`triggerLabel: "Select an option"`);
-    expect(react).toContain(`const triggerLabel = triggerLabelProp ?? fsdsMessages.triggerLabel;`);
-    expect(react).toContain(`aria-label={triggerLabel}`);
+    expect(react).toContain(`triggerLabel: string;`);
+    expect(react).toContain(`searchLabel: string;`);
+    expect(react).not.toContain("Select an option");
+    expect(react).toContain("aria-describedby={controlDescribedBy ?? ariaDescribedby}");
+    const angular = generateAngularComponentSource(ir);
+    expect(angular).toContain("@Input({ required: true }) triggerLabel!: string;");
+    expect(angular).toContain("@Input({ required: true }) searchLabel!: string;");
+    expect(angular).toContain("@Input() placeholder?: string;");
+    expect(react).toContain(`aria-label={controlLabel ?? triggerLabel}`);
     expect(
       react
         .split("\n")
         .find((line) => line.includes(`<button className="select__trigger"`)),
     ).toContain(`aria-expanded={open}`);
-    expect(propsInterface(vue)).toContain(`triggerLabel?: string;`);
-    expect(vue).toContain(`:aria-label="props.triggerLabel"`);
+    expect(propsInterface(vue)).toContain(`triggerLabel: string;`);
+    expect(vue).toContain(`:aria-label="props.ariaLabel ?? props.triggerLabel"`);
     expect(
       vue
         .split("\n")

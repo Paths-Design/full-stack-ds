@@ -51,6 +51,7 @@ function blur(field, event) {
         size="sm"
         :default-open="false"
         :trigger-label="f.label"
+        :search-label="`Search ${f.label}`"
         :disabled="disabled"
         :value="f.value"
         :options="f.options.map((value) => ({ label: value, value }))"

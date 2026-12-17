@@ -34,6 +34,7 @@
             "aria-haspopup",
             "aria-controls",
             "aria-expanded",
+            "aria-describedby",
             "aria-label"
           ]
         }
@@ -104,6 +105,7 @@
           "bindings": {
             "disabled": "prop:disabled",
             "aria-label": "prop:triggerLabel",
+            "aria-describedby": "prop:ariaDescribedby",
             "aria-expanded": "channel:open.value"
           },
           "events": {
@@ -191,20 +193,6 @@
     "commit": "activation",
     "update": "channel:selection.onChange:toggleMembership(iter:item.value, prop:multiple)"
   },
-  "messages": {
-    "triggerLabel": {
-      "defaultMessage": "Select an option",
-      "description": "Accessible name of the trigger while no value is selected."
-    },
-    "placeholder": {
-      "defaultMessage": "Select an option",
-      "description": "Text shown in the trigger while no value is selected."
-    },
-    "searchLabel": {
-      "defaultMessage": "Search options",
-      "description": "Accessible name of the option search field."
-    }
-  },
   "props": {
     "designed": {
       "members": [
@@ -218,21 +206,7 @@
             }
           },
           "description": "Available options.",
-          "required": true,
-          "default": [
-            {
-              "value": "alpha",
-              "label": "Alpha"
-            },
-            {
-              "value": "beta",
-              "label": "Beta"
-            },
-            {
-              "value": "gamma",
-              "label": "Gamma"
-            }
-          ]
+          "required": true
         },
         {
           "name": "value",
@@ -268,8 +242,7 @@
               }
             ]
           },
-          "description": "Default selected value(s) for uncontrolled usage.",
-          "default": "beta"
+          "description": "Default selected value(s) for uncontrolled usage."
         },
         {
           "name": "onChange",
@@ -353,7 +326,7 @@
             "kind": "string"
           },
           "description": "Accessible name for the button that opens the option list.",
-          "defaultMessage": "triggerLabel"
+          "required": true
         },
         {
           "name": "size",
@@ -408,8 +381,7 @@
           "propType": {
             "kind": "string"
           },
-          "description": "Visible prompt when no selected value matches an option.",
-          "defaultMessage": "placeholder"
+          "description": "Visible prompt when no selected value matches an option."
         },
         {
           "name": "searchLabel",
@@ -417,7 +389,14 @@
             "kind": "string"
           },
           "description": "Accessible name for the search text control.",
-          "defaultMessage": "searchLabel"
+          "required": true
+        },
+        {
+          "name": "ariaDescribedby",
+          "propType": {
+            "kind": "string"
+          },
+          "description": "Space-separated IDs of descriptions for the combobox trigger."
         }
       ]
     }

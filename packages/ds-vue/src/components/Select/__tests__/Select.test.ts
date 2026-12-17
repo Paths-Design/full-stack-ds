@@ -17,59 +17,59 @@ const componentAxeOptions = {
 
 describe("Select — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("select");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true }, attrs: { "data-testid": "select", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true }, attrs: { "data-testid": "select", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("select");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="select"]').exists()).toBe(true);
   });
 
   it("applies size=sm variant class", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true, "size": "sm" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "size": "sm" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("select--sm");
   });
 
   it("applies size=md variant class", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true, "size": "md" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "size": "md" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("select--md");
   });
 
   it("applies size=lg variant class", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true, "size": "lg" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "size": "lg" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("select--lg");
   });
 
   it("applies position=bottom variant class", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true, "position": "bottom" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "position": "bottom" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("select--bottom");
   });
 
   it("applies position=top variant class", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true, "position": "top" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "position": "top" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("select--top");
   });
 
   it("applies position=auto variant class", () => {
-    const wrapper = mount(Select as Component, { props: { "open": true, "position": "auto" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "position": "auto" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("select--auto");
   });
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    mount(Select as Component, { props: { "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "select" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Select as Component, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "select" }, slots: { "default": "content" }, attachTo: document.body });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
@@ -77,7 +77,7 @@ describe("Select — unit", () => {
 
 describe("Select — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(Select as Component, { props: { "open": true, "triggerLabel": "Test Select" }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
+    const wrapper = mount(Select as Component, { props: { "options": [], "triggerLabel": "Test Select", "searchLabel": "placeholder", "open": true }, attrs: { "data-testid": "select" }, slots: { "default": "content" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
@@ -85,6 +85,24 @@ describe("Select — accessibility", () => {
 // @generated:end
 
 // @custom:start tests
+const selectInputs = {
+  triggerLabel: "都市",
+  searchLabel: "検索",
+  options: ["Alpha", "Beta", "Gamma"].map(label => ({ value: label.toLowerCase(), label })),
+};
+
+it("routes native naming attributes to the focusable combobox", () => {
+  const attrs = { id: "city", "aria-label": "المدينة", "aria-describedby": "hint" };
+  const wrapper = mount(Select as Component, { props: selectInputs, attrs });
+  const host = wrapper.element;
+  const trigger = host.querySelector('[role="combobox"]')!;
+  for (const [key, value] of Object.entries(attrs)) {
+    expect(trigger.getAttribute(key)).toBe(value);
+    expect(host.hasAttribute(key)).toBe(false);
+  }
+});
+
+
 import SelectContent from "../SelectContent.vue";
 import SelectOption from "../SelectOption.vue";
 import SelectTrigger from "../SelectTrigger.vue";
@@ -99,7 +117,7 @@ import { afterEach } from "vitest";
 describe("Select — uncontrolled defaultOpen first-render", () => {
   it("renders the listbox content on first mount with defaultOpen=true", () => {
     const wrapper = mount(Select as Component, {
-      props: { defaultOpen: true },
+      props: { ...selectInputs, defaultOpen: true },
     });
     // The `v-if="behavior.open.value"` guard must be open on first
     // render. The listbox content carries class `select__content`.
@@ -108,7 +126,7 @@ describe("Select — uncontrolled defaultOpen first-render", () => {
 
   it("reports aria-expanded='true' on first mount with defaultOpen=true", () => {
     const wrapper = mount(Select as Component, {
-      props: { defaultOpen: true },
+      props: { ...selectInputs, defaultOpen: true },
     });
     // The combobox is the trigger: its aria-expanded reads `behavior.open.value`,
     // and the wrapper carries no combobox state of its own.
@@ -116,9 +134,9 @@ describe("Select — uncontrolled defaultOpen first-render", () => {
     expect(wrapper.attributes("aria-expanded")).toBeUndefined();
   });
 
-  it("renders three default options on first mount with defaultOpen=true", () => {
+  it("renders three supplied options on first mount with defaultOpen=true", () => {
     const wrapper = mount(Select as Component, {
-      props: { defaultOpen: true },
+      props: { ...selectInputs, defaultOpen: true },
     });
     const options = wrapper.findAll(".select__option");
     expect(options).toHaveLength(3);
@@ -126,7 +144,7 @@ describe("Select — uncontrolled defaultOpen first-render", () => {
 
   it("marks the option matching defaultValue as aria-selected='true'", () => {
     const wrapper = mount(Select as Component, {
-      props: { defaultOpen: true, defaultValue: "beta" },
+      props: { ...selectInputs, defaultOpen: true, defaultValue: "beta" },
     });
     const options = wrapper.findAll(".select__option");
     const selected = options.map((o) => o.attributes("aria-selected"));
@@ -145,7 +163,7 @@ describe("Select — option selection (FEAT-BINDING-CALL-WITH-ARG-01)", () => {
   it("clicking option N calls onChange with that option's value", async () => {
     const onChange = vi.fn();
     const wrapper = mount(Select as Component, {
-      props: { defaultOpen: true, onChange },
+      props: { ...selectInputs, defaultOpen: true, onChange },
     });
     const options = wrapper.findAll(".select__option");
     expect(options).toHaveLength(3);
@@ -161,7 +179,7 @@ describe("Select — option selection (FEAT-BINDING-CALL-WITH-ARG-01)", () => {
     const onChange = vi.fn();
     const wrapper = mount(Select as Component, {
       // Controlled selection standing at "beta".
-      props: { open: true, value: "beta", onChange },
+      props: { ...selectInputs, open: true, value: "beta", onChange },
     });
     await wrapper.findAll(".select__option")[0].trigger("click"); // Alpha
     expect(onChange).toHaveBeenCalledWith("alpha");
@@ -175,7 +193,7 @@ describe("Select — multiple-mode toggle (channelUpdate toggleMembership)", () 
   it("in multiple mode, clicking an absent option adds it to the array", async () => {
     const onChange = vi.fn();
     const wrapper = mount(Select as Component, {
-      props: { open: true, multiple: true, value: ["alpha"], onChange },
+      props: { ...selectInputs, open: true, multiple: true, value: ["alpha"], onChange },
     });
     await wrapper.findAll(".select__option")[2].trigger("click"); // Gamma
     expect(onChange).toHaveBeenLastCalledWith(["alpha", "gamma"]);
@@ -184,7 +202,7 @@ describe("Select — multiple-mode toggle (channelUpdate toggleMembership)", () 
   it("in multiple mode, clicking a present option removes it from the array", async () => {
     const onChange = vi.fn();
     const wrapper = mount(Select as Component, {
-      props: { open: true, multiple: true, value: ["alpha", "beta"], onChange },
+      props: { ...selectInputs, open: true, multiple: true, value: ["alpha", "beta"], onChange },
     });
     await wrapper.findAll(".select__option")[0].trigger("click"); // Alpha (present)
     expect(onChange).toHaveBeenLastCalledWith(["beta"]);
@@ -193,7 +211,7 @@ describe("Select — multiple-mode toggle (channelUpdate toggleMembership)", () 
   it("single mode is unchanged: clicking replaces with the scalar value", async () => {
     const onChange = vi.fn();
     const wrapper = mount(Select as Component, {
-      props: { open: true, value: "alpha", onChange },
+      props: { ...selectInputs, open: true, value: "alpha", onChange },
     });
     await wrapper.findAll(".select__option")[1].trigger("click"); // Beta
     expect(onChange).toHaveBeenLastCalledWith("beta");
@@ -245,7 +263,7 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
   const mountOpen = (props: Record<string, unknown> = {}) => {
     mounted = mount(Select as Component, {
       attachTo: document.body,
-      props: { defaultOpen: true, ...props },
+      props: { ...selectInputs, defaultOpen: true, ...props },
     });
     return mounted;
   };
@@ -253,7 +271,7 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
   it("ArrowDown on the closed trigger opens the panel and moves focus into the listbox", async () => {
     mounted = mount(Select as Component, {
       attachTo: document.body,
-      props: { defaultOpen: false },
+      props: { ...selectInputs, defaultOpen: false },
     });
     const wrapper = mounted;
     await wrapper.find("button").trigger("keydown", { key: "ArrowDown" });

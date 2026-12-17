@@ -46,6 +46,18 @@ function makeBundle(overrides: Partial<ComponentBundle> = {}): ComponentBundle {
 }
 
 describe("buildReactDemo", () => {
+  it("keeps Select example content local and leaves the preview uncontrolled", () => {
+    const props = { options: [{ label: "都市", value: "city" }], triggerLabel: "都市", searchLabel: "検索", defaultValue: "city" };
+    const bundle = makeBundle({ name: "Select", usage: [
+      { name: "default", tree: { "fsds.Select": { props: { ...props, open: true, searchable: true } } } },
+    ] });
+    const preview = defaultPropsFromContract(bundle);
+    expect(preview).toMatchObject(props);
+    expect(preview.options).not.toBe(props.options);
+    expect(preview).not.toHaveProperty("open");
+    expect(preview).not.toHaveProperty("searchable");
+  });
+
   it("consumes build-side required alias samples without sharing mutable fixture objects", () => {
     const payload = { author: { name: "Example", handle: "Example", avatar: "Example" }, stats: { likes: 0, replies: 0, reposts: 0 } };
     const bundle = makeBundle({

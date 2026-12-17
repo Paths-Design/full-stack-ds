@@ -56,7 +56,7 @@ const ICON_GLYPH_SIZE_HINTS: Record<string, number> = { "sm": 16, "md": 20 };
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavTreeComponent {
-  @Input() label!: string;
+  @Input({ required: true }) label!: string;
   @Input() href?: string;
   @Input() icon?: string;
   @Input() iconSize?: NavTreeIconSize = "sm";

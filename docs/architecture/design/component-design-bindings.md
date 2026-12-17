@@ -5,7 +5,7 @@ status: implemented
 title: Component design property bindings
 owner: "@darianrosebrook"
 updated: 2026-12-16
-verified_at_commit: 35da6f4522d6059fc336d0f8005318650b7813b5
+verified_at_commit: bc939ed09f04bdf20137a5dea1d01255028fb7ac
 governs:
   - packages/ds-codegen/src/design-properties.ts
   - packages/ds-codegen/src/validation/component-design-policy.ts

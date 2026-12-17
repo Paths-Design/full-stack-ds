@@ -64,10 +64,10 @@ const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}",
 export class PostcardComponent {
   protected readonly fsdsMessages = injectFsdsMessages("Postcard", PostcardMessages);
   protected readonly formatFsdsMessage = formatFsdsMessage;
-  @Input() postId!: string;
-  @Input() author!: PostcardAuthor;
-  @Input() timestamp!: string;
-  @Input() stats!: PostcardStats;
+  @Input({ required: true }) postId!: string;
+  @Input({ required: true }) author!: PostcardAuthor;
+  @Input({ required: true }) timestamp!: string;
+  @Input({ required: true }) stats!: PostcardStats;
   @Input() embed?: PostcardEmbed;
   @Input() class?: string;
   @Input() type?: string;

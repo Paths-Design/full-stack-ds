@@ -27,13 +27,13 @@ public struct SelectOption: Identifiable {
 
 /// Emitted through the selection-control path: the union channel lowers to SelectionState (mode-gated replace/toggle — the channelUpdate grammar); Menu realizes the combobox substrate; the channelCall binding is a Menu item action.
 public struct Select: View {
-    @Environment(\.fsdsMessages) private var fsdsMessages
     private let options: [SelectOption]
     @ControllableSelection private var selection: SelectionState
     @ControllableState private var open: ControllableValue<Bool>
     private let size: SelectSize
     private let disabled: Bool
-    private let placeholderProp: String?
+    private let controlName: String
+    private let placeholder: String?
 
     public init(
         options: [SelectOption] = [],
@@ -46,6 +46,7 @@ public struct Select: View {
         open: Binding<Bool>? = nil,
         defaultOpen: Bool = false,
         onOpenChange: ((Bool) -> Void)? = nil,
+        triggerLabel: String,
         placeholder: String? = nil,
         size: SelectSize = .md,
         disabled: Bool = false
@@ -62,13 +63,13 @@ public struct Select: View {
         self._open = ControllableState(controlled: open, defaultValue: defaultOpen, onChange: onOpenChange)
         self.size = size
         self.disabled = disabled
-        self.placeholderProp = placeholder
+        self.controlName = triggerLabel
+        self.placeholder = placeholder
     }
 
-    private var placeholder: String { placeholderProp ?? fsdsMessages.string("Select.placeholder", default: "Select an option") }
     private var triggerLabel: String {
         let labels = options.filter { selection.isSelected($0.value) }.map(\.label)
-        return labels.isEmpty ? placeholder : (selection.multiple ? labels.joined(separator: ", ") : labels[0])
+        return labels.isEmpty ? (placeholder ?? "") : (selection.multiple ? labels.joined(separator: ", ") : labels[0])
     }
 
     public var body: some View {
@@ -90,6 +91,8 @@ public struct Select: View {
                 SwiftUI.Image(systemName: "chevron.up.and.down")
             }
         }
+        .accessibilityLabel(SwiftUI.Text(controlName))
+        .accessibilityValue(SwiftUI.Text(triggerLabel))
         .disabled(disabled)
     }
 }

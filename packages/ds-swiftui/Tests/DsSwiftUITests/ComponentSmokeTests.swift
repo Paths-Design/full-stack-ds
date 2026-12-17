@@ -41,7 +41,7 @@ final class ComponentSmokeTests: XCTestCase {
         cases.append(("Spinner", { AnyView(Spinner()) }))
         cases.append(("Icon", { AnyView(Icon(name: "check")) }))
         cases.append(("Toast", { AnyView(Toast(open: .constant(false), title: { SwiftUI.Text("t") })) }))
-        cases.append(("Select", { AnyView(Select(options: [SelectOption(value: "a", label: "A")])) }))
+        cases.append(("Select", { AnyView(Select(options: [SelectOption(value: "a", label: "A")], triggerLabel: "Option")) }))
         cases.append(("Alert", { AnyView(Alert { SwiftUI.Text("body") }) }))
         cases.append(("Badge", { AnyView(Badge { SwiftUI.Text("b") }) }))
         cases.append(("OTP", { AnyView(OTP()) }))
@@ -95,7 +95,8 @@ final class ComponentSmokeTests: XCTestCase {
         let select = Select(
             options: [SelectOption(value: "a", label: "A")],
             multipleSelection: Binding(get: { multi }, set: { multi = $0 }),
-            multiple: true
+            multiple: true,
+            triggerLabel: "Options"
         )
         let host = NSHostingController(rootView: AnyView(select))
         _ = host.view.fittingSize

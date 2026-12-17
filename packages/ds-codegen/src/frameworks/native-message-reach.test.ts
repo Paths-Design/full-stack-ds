@@ -26,8 +26,6 @@ const UNRENDERED = [
   "compose Command.searchLabel",
   "compose OTP.fieldLabel",
   "compose OTP.groupLabel",
-  "compose Select.searchLabel",
-  "compose Select.triggerLabel",
   "compose Sheet.close",
   "compose Toast.dismiss",
   "compose Toast.regionLabel",
@@ -44,8 +42,6 @@ const UNRENDERED = [
   "swiftui Command.searchLabel",
   "swiftui OTP.fieldLabel",
   "swiftui OTP.groupLabel",
-  "swiftui Select.searchLabel",
-  "swiftui Select.triggerLabel",
   "swiftui Sheet.close",
   "swiftui Toast.dismiss",
   "swiftui Toast.regionLabel",
@@ -97,9 +93,9 @@ describe("native message reach", () => {
   });
 
   it("a resolved key is a catalog lookup carrying the contract default", () => {
-    const swift = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.swiftui, "Select"))!;
-    const kotlin = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.compose, "Select"))!;
-    expect(swift).toContain('placeholderProp ?? fsdsMessages.string("Select.placeholder", default: "Select an option")');
-    expect(kotlin).toContain('placeholder: String = LocalFsdsMessages.current.string("Select.placeholder", "Select an option"),');
+    const swift = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.swiftui, "Command"))!;
+    const kotlin = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.compose, "Command"))!;
+    expect(swift).toContain('placeholderProp ?? fsdsMessages.string("Command.searchPlaceholder", default: "Search...")');
+    expect(kotlin).toContain('placeholder: String = LocalFsdsMessages.current.string("Command.searchPlaceholder", "Search..."),');
   });
 });

@@ -7,23 +7,31 @@ import { SelectComponent } from "../Select.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(SelectComponent);
+  fixture.componentInstance["options"] = [] as never;
+  fixture.componentInstance["triggerLabel"] = "placeholder" as never;
+  fixture.componentInstance["searchLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Select — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [SelectComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(SelectComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("select");
   });
 
   it("toggles the open channel from the trigger click", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     const seen: boolean[] = [];
     fixture.componentInstance.onOpenChange = (v: boolean) => seen.push(v);
     fixture.detectChanges();
@@ -33,37 +41,37 @@ describe("Select — unit", () => {
   });
 
   it("applies size=sm variant class", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "sm";
     expect(classTokens(fixture.componentInstance)).toContain("select--sm");
   });
 
   it("applies size=md variant class", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "md";
     expect(classTokens(fixture.componentInstance)).toContain("select--md");
   });
 
   it("applies size=lg variant class", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "lg";
     expect(classTokens(fixture.componentInstance)).toContain("select--lg");
   });
 
   it("applies position=bottom variant class", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     fixture.componentInstance.position = "bottom";
     expect(classTokens(fixture.componentInstance)).toContain("select--bottom");
   });
 
   it("applies position=top variant class", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     fixture.componentInstance.position = "top";
     expect(classTokens(fixture.componentInstance)).toContain("select--top");
   });
 
   it("applies position=auto variant class", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     fixture.componentInstance.position = "auto";
     expect(classTokens(fixture.componentInstance)).toContain("select--auto");
   });
@@ -75,7 +83,7 @@ describe("Select — Escape dismissal", () => {
   });
 
   it("closes on Escape key", () => {
-    const fixture = TestBed.createComponent(SelectComponent);
+    const fixture = createFixture();
     const onOpenChangeSpy = jest.fn();
     fixture.componentInstance.open = true;
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
@@ -92,11 +100,13 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [SelectComponent],
-  template: "<fsds-select [open]=\"open\" [triggerLabel]=\"triggerLabel\"></fsds-select>",
+  template: "<fsds-select [options]=\"options\" [triggerLabel]=\"triggerLabel\" [searchLabel]=\"searchLabel\" [open]=\"open\"></fsds-select>",
 })
 class SelectAxeHost {
-  readonly open = true;
+  readonly options = [];
   readonly triggerLabel = "Test Select";
+  readonly searchLabel = "placeholder";
+  readonly open = true;
 }
 
 describe("Select — accessibility", () => {
@@ -118,6 +128,12 @@ function classTokens(component: { classes: () => string }): string[] {
 // @generated:end
 
 // @custom:start tests
+const selectInputs = {
+  triggerLabel: "都市",
+  searchLabel: "検索",
+  options: ["Alpha", "Beta", "Gamma"].map(label => ({ value: label.toLowerCase(), label })),
+};
+
 
 describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", () => {
   const pressKey = (element: Element, key: string): void => {
@@ -130,6 +146,7 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
   const mountOpen = (setup?: (c: SelectComponent) => void) => {
     TestBed.configureTestingModule({ imports: [SelectComponent] });
     const fixture = TestBed.createComponent(SelectComponent);
+    Object.assign(fixture.componentInstance, selectInputs, { defaultOpen: false });
     fixture.componentInstance.defaultOpen = true;
     setup?.(fixture.componentInstance);
     fixture.detectChanges();
@@ -139,6 +156,7 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
   it("ArrowDown on the closed trigger opens the panel and moves focus into the listbox", async () => {
     TestBed.configureTestingModule({ imports: [SelectComponent] });
     const fixture = TestBed.createComponent(SelectComponent);
+    Object.assign(fixture.componentInstance, selectInputs, { defaultOpen: false });
     fixture.detectChanges();
     const trigger = fixture.nativeElement.querySelector("button") as HTMLElement;
     pressKey(trigger, "ArrowDown");

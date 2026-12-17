@@ -8,7 +8,6 @@ export type SelectSize = "sm" | "md" | "lg";
 <script lang="ts">
 // @generated:start imports
 import { useSelect } from "./useSelect.svelte.js";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -25,7 +24,11 @@ import { useFsdsMessages } from "../../primitives/messages.js";
 
 // @generated:start props
 interface Props {
-  options?: SelectOption[];
+  "id"?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  options: SelectOption[];
   value?: string | string[];
   defaultValue?: string | string[];
   onChange?: (value: string | string[]) => void;
@@ -34,23 +37,19 @@ interface Props {
   onOpenChange?: (open: boolean) => void;
   multiple?: boolean;
   disabled?: boolean;
-  triggerLabel?: string;
+  triggerLabel: string;
   size?: SelectSize;
   filterFn?: (option: SelectOption, searchTerm: string) => boolean;
   searchable?: boolean;
   empty?: boolean;
   placeholder?: string;
-  searchLabel?: string;
+  searchLabel: string;
+  ariaDescribedby?: string;
   position?: string;
   class?: string;
 }
 
-let { options = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"},{"value":"gamma","label":"Gamma"}], value, defaultValue = "beta", onChange, open, defaultOpen = true, onOpenChange, multiple, disabled, triggerLabel: triggerLabelProp, size = "md", filterFn, searchable, empty, placeholder: placeholderProp, searchLabel: searchLabelProp, position, class: className }: Props = $props();
-const SelectMessages = { triggerLabel: "Select an option", placeholder: "Select an option", searchLabel: "Search options" };
-const fsdsMessages = useFsdsMessages("Select", SelectMessages);
-const triggerLabel = $derived(triggerLabelProp ?? fsdsMessages.current.triggerLabel);
-const placeholder = $derived(placeholderProp ?? fsdsMessages.current.placeholder);
-const searchLabel = $derived(searchLabelProp ?? fsdsMessages.current.searchLabel);
+let { options, value, defaultValue, onChange, open, defaultOpen = true, onOpenChange, multiple, disabled, triggerLabel, size = "md", filterFn, searchable, empty, placeholder, searchLabel, ariaDescribedby, position, id: controlId, "aria-label": controlLabel, "aria-labelledby": controlLabelledBy, "aria-describedby": controlDescribedBy, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -88,7 +87,7 @@ const instanceId = $props.id();
 </script>
 
 <div class={classes} data-fsds-component="select" data-fsds-box="">
-  <button class={'select__trigger'} bind:this={behavior.anchorRef.el} type="button" role="combobox" aria-haspopup="listbox" onclick={() => behavior.setOpen(!behavior.open)} onkeydown={behavior.handleTriggerKeydown} disabled={disabled} aria-label={triggerLabel} aria-expanded={behavior.open} aria-controls={behavior.open ? `${instanceId}-content` : undefined}>
+  <button class={'select__trigger'} bind:this={behavior.anchorRef.el} type="button" role="combobox" aria-haspopup="listbox" onclick={() => behavior.setOpen(!behavior.open)} onkeydown={behavior.handleTriggerKeydown} id={controlId} aria-labelledby={controlLabelledBy} disabled={disabled} aria-label={controlLabel ?? triggerLabel} aria-describedby={controlDescribedBy ?? ariaDescribedby} aria-expanded={behavior.open} aria-controls={behavior.open ? `${instanceId}-content` : undefined}>
     <span class={'select__text'}>{((options || []).filter(option => (Array.isArray(behavior.selection) ? behavior.selection : [behavior.selection]).includes(option.value)).map(option => option.label).join(', ') || placeholder)}</span>
   </button>
   {#if behavior.open}

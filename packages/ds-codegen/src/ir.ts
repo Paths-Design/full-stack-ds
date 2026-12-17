@@ -937,6 +937,8 @@ export interface KeyboardActionIR {
  * its idiomatic representation.
  */
 export interface DomNodeIR {
+  /** Native identity and ARIA naming attributes target this node. */
+  receivesNaming?: boolean;
   /** Accepted string channel directly bound to this native value host. */
   nativeTextChannel?: string;
   /** Accepted string selection for a native radio change request. */
@@ -1929,6 +1931,8 @@ export interface ComponentIR {
    * templates with attribute/event bindings. When absent (most contracts
    * today), emitters fall back to existing single-root output.
    */
+  /** The unique nested host of the contract's named combobox. */
+  namingControl?: { part: string; labelProp: string; descriptionProp: string };
   dom: DomNodeIR | undefined;
 
   /**
@@ -2142,6 +2146,7 @@ export function buildComponentIR(
   const surface = buildSurfaceIR(contract, parts);
   const textOverflow = buildTextOverflowIR(contract);
   const dom = buildDomTree(contract);
+  const namingControl = resolveNamingControl(contract, dom);
   const pagedSet = buildPagedSetIR(contract, behavior.normalizedChannels, dom);
   const formControl = buildFormControlIR(
     contract,
@@ -2319,6 +2324,7 @@ export function buildComponentIR(
     keyboardActions,
     textOverflow,
     dom,
+    ...(namingControl ? { namingControl } : {}),
     fieldAssociation,
     generateTests: contract.codegen?.tests !== false,
   };
@@ -3484,6 +3490,28 @@ function validateDomA11yObligations(
 // ---------------------------------------------------------------------------
 // DOM tree
 // ---------------------------------------------------------------------------
+
+// Resolve the authored role across layout wrappers. Repeated controls and
+// ambiguous ownership cannot receive a single consumer-supplied identity.
+function resolveNamingControl(contract: ComponentContract, root?: DomNodeIR): ComponentIR["namingControl"] {
+  if (!root || contract.a11y?.role !== "combobox") return;
+  const candidates: DomNodeIR[] = [];
+  function visit(node: DomNodeIR) {
+    if (node.iteration) return;
+    if (node.attrs.role === contract.a11y?.role) candidates.push(node);
+    node.children.forEach(visit);
+  }
+  visit(root);
+  const host = candidates[0];
+  if (candidates.length !== 1 || !host?.part || host === root) return;
+  const label = host.bindings["aria-label"];
+  const description = host.bindings["aria-describedby"];
+  if (label?.kind !== "prop" || description?.kind !== "prop" || label.path?.length || description.path?.length) return;
+  if (["id", "aria-label", "aria-labelledby", "aria-describedby"].some(key => key in root.attrs || key in root.bindings)
+    || ["id", "aria-labelledby"].some(key => key in host.attrs || key in host.bindings)) return;
+  host.receivesNaming = true;
+  return { part: host.part, labelProp: label.prop, descriptionProp: description.prop };
+}
 
 /**
  * Parse the contract's optional `anatomy.dom` block into a `DomNodeIR` tree.

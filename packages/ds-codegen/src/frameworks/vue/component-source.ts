@@ -181,6 +181,11 @@ export function generateVueComponentSource(ir: ComponentIR): string {
 function generatePropsInterface(ir: ComponentIR): string {
   const propNames = new Set(ir.styledProps.map((p) => p.name));
   const lines: string[] = [`interface Props {`];
+  if (ir.namingControl) {
+    for (const name of ["id", "ariaLabel", "ariaLabelledby", "ariaDescribedby"]) {
+      if (!propNames.has(name)) lines.push(`  ${name}?: string;`);
+    }
+  }
   for (const p of ir.styledProps) {
     if (VUE_SKIP_PROPS.has(p.name)) continue;
     // A prop with a `defaultExpr` is effectively optional at the
@@ -2378,7 +2383,12 @@ function renderVueDomNode(
     attrs.push(`tabindex="-1"`);
   }
 
+  if (node.receivesNaming) attrs.push(':id="props.id"', ':aria-labelledby="props.ariaLabelledby"');
   for (const [key, expr] of Object.entries(node.bindings)) {
+    if (node.receivesNaming && key === "aria-label" && expr.kind === "prop") {
+      attrs.push(`:aria-label="props.ariaLabel ?? props.${expr.prop}"`);
+      continue;
+    }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderVueBindingValue(node.disabledActivation.disabled, ctx);
       attrs.push(`:href="isActivationDisabled(${disabled}) ? undefined : ${renderVueBindingValue(expr, ctx)}"`);
