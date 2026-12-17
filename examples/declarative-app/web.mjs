@@ -92,6 +92,7 @@ export function webSession(notify, starters, preview) {
   }
 
   function activate(body) {
+    if (body.action === "none") return;
     if (body.action === "open") return open();
     if (body.action === "theme") mode = mode === "day" ? "night" : "day";
     else if (body.action) {

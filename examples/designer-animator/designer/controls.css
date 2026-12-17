@@ -16,7 +16,7 @@
     13px/1.5 system-ui,
     sans-serif;
 }
-body:has(.studio.light) .designer-dialog {
+body:has(.studio.light, .page-studio.light) .designer-dialog {
   --panel: white;
   --line: #dededf;
   --text: #1b1b20;

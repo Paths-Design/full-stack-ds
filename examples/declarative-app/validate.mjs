@@ -1,6 +1,7 @@
 import { panorama } from "./panorama.mjs";
 import { project } from "./collection.mjs";
-import { validateEdits } from "./properties.mjs";
+import { validateDesign } from "./layer-design.mjs";
+import { fieldsFor, validateEdits } from "./properties.mjs";
 import { validateBindings } from "./binding-values.mjs";
 
 // Portable across Node, browsers and the embedded JavaScriptCore context.
@@ -31,7 +32,17 @@ export function usageName(ref, body, starters) {
   assert(ref.startsWith("fsds.") && starters && Object.hasOwn(starters, name),
     "unsupported usage " + ref + " for this target");
   shape(body, "usage" + (Object.hasOwn(body, "edits") ? " edits" : "") +
-    (Object.hasOwn(body, "bindings") ? " bindings" : ""), ref);
+    (Object.hasOwn(body, "bindings") ? " bindings" : "") +
+    (Object.hasOwn(body, "design") ? " design" : "") +
+    (Object.hasOwn(body, "variables") ? " variables" : ""), ref);
+  if (Object.hasOwn(body, "design")) validateDesign(ref, body.design);
+  if (Object.hasOwn(body, "variables")) {
+    const keys = body.variables;
+    const fields = fieldsFor(starters[name], false);
+    assert(Array.isArray(keys) && keys.length && new Set(keys).size === keys.length &&
+      keys.every(key => Object.hasOwn(body.edits?.values ?? {}, key) &&
+        fields.some(f => f.key === key && f.kind === "text")), "Unknown slot variable");
+  }
   if (Object.hasOwn(body,"bindings")) validateBindings(starters[name],body.bindings);
   assert.equal(body.usage, "starter", "unsupported usage for " + ref);
   if (Object.hasOwn(body,"edits")) validateEdits(starters[name], body.edits);
@@ -67,6 +78,12 @@ function validatePages(app, resolved = false, starters) {
       const here = path + "." + ref;
       const props = body.props;
       if (!controlName && !resolved && usageName(ref, body, starters)) return;
+      if (Object.hasOwn(body,"design")) {
+        assert(!resolved && starters, "unsupported layer design for " + ref);
+        validateDesign(ref, body.design);
+        body = {...body};
+        delete body.design;
+      }
       if (Object.hasOwn(body,"bindings")) {
         assert(!resolved && starters && ref.startsWith("fsds.") && Object.hasOwn(starters,ref.slice(5)), "unsupported bindings for " + ref);
         validateBindings(starters[ref.slice(5)], body.bindings);
@@ -113,7 +130,7 @@ function validatePages(app, resolved = false, starters) {
             assert(typeof body.href === "string" && /^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?(?:\?[a-zA-Z0-9%+&_.=*-]+)?$/.test(body.href), here);
           } else if (Object.hasOwn(body, "action")) {
             shape(body, "props action", here);
-            choice(body.action, ["theme", "open", "filter", "sort", "reset"], here);
+            choice(body.action, ["theme", "open", "filter", "sort", "reset", ...(starters ? ["none"] : [])], here);
           } else if (Object.hasOwn(body, "set")) {
             shape(body, "props goto set", here);
             assert(body.set && typeof body.set === "object" && !Array.isArray(body.set) && Object.keys(body.set).length, here);
@@ -226,6 +243,22 @@ export function validateFeedback(value) {
 const colors = "paper surface ink muted accent contrast line sky sun far mid near pine";
 
 // Bind strings once. Values are never re-parsed as markup or template expressions.
+// Recipe text is literal unless a specific, admitted text field is opted in.
+function resolveMembers(value, resolve) {
+  const result = Object.fromEntries(Object.entries(value).map(([key, child]) =>
+    [key, ["edits", "bindings", "variables", "design"].includes(key) ? child : resolve(child)]));
+  if (Object.hasOwn(value, "variables") && value.usage === "starter") {
+    const values = {...value.edits?.values};
+    assert(Array.isArray(value.variables), "Invalid slot variables");
+    for (const key of value.variables) {
+      assert(typeof key === "string" && Object.hasOwn(values,key) && typeof values[key] === "string", "Unknown slot variable");
+      values[key] = resolve(values[key]);
+    }
+    result.edits = {...value.edits, values};
+  }
+  return result;
+}
+
 export function bind(template, item) {
   if (Array.isArray(template)) return template.map(child => bind(child, item));
   if (typeof template === "string") {
@@ -237,7 +270,7 @@ export function bind(template, item) {
     });
   }
   if (!template || typeof template !== "object") return template;
-  return Object.fromEntries(Object.entries(template).map(([key, value]) => [key, key==="edits" || key==="bindings" ? value : bind(value, item)]));
+  return resolveMembers(template, value => bind(value, item));
 }
 
 function expand(source, items, query) {
@@ -261,7 +294,7 @@ export function bindList(pages, rows, bindings) {
     });
     if (typeof value === "string") return bind(value, bindings);
     if (!value || typeof value !== "object") return value;
-    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, key==="edits" || key==="bindings" ? child : walk(child)]));
+    return resolveMembers(value, walk);
   }
   return walk(pages);
 }

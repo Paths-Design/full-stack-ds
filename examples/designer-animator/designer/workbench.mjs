@@ -12,6 +12,9 @@ export async function workbench(out, folder, selector, run, file = '') {
     join(profile, 'User', 'settings.json'),
     JSON.stringify({
       'workbench.startupEditor': 'none',
+      // Fixtures live inside a checkout. Don't prompt to open the enclosing
+      // repository over the webview's controls in this disposable profile.
+      'git.openRepositoryInParentFolders': 'never',
       'telemetry.telemetryLevel': 'off',
       'update.mode': 'none',
       'chat.disableAIFeatures': true,

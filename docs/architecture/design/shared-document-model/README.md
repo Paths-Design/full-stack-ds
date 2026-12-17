@@ -42,6 +42,17 @@ Read [visual authoring](visual-authoring.md), [Button-to-Banner expected states]
 
 The JSONL is authoritative for page edits. The manifest's dependency selection is authoritative for interpretation, so a page revision alone cannot reproduce a render: its project/dependency context must also be identified. Multi-file atomic saves and dependency snapshot custody remain open. Do not claim that a Git commit alone solves these concerns.
 
+### Editing an application flow
+
+The [Trailbook editor](../../../../examples/designer-animator/README.md) uses the project’s existing page files as its document. Keep authoring identity, preview identity and layout separate.
+
+- The [router](../../../../examples/declarative-app/routes.mjs) discovers files and admits the routes. The [page host](../../../../examples/designer-animator/designer/page-host.mjs) projects each editable template once, starting traversal at the declared application entry. Dynamic rows can share one source path. A pointer must identify both the file and the authored child before a change is admissible. Child paths are local to a tree revision and can shift on a splice.
+- A wire edits the source Button’s navigation member. Its target is a published page name, which can be a template such as `trail-{{id}}`. Bind the ID at execution for each record. Preserve any field assignment on the source. Reject a broken or unreachable graph before recording the edit. Board coordinates, measured pins and sample text belong to the view.
+- The [binder](../../../../examples/declarative-app/validate.mjs) expands native templates once. Starter overrides are literal unless the source lists the admitted text field in `variables`. Resolve only those fields in the enclosing data scope. Keep token references, the recipe digest and the layout vocabulary separate from data substitution. The [layout adapter](../../../../examples/declarative-app/layer-design.mjs) admits a closed set of values for the Vue target. Lock and name are authoring controls. Visibility, semantic elements and layout affect the output.
+- Drag feedback and drop use the same live client coordinates. Recompute geometry after scroll or reflow, and end capture on cancellation. Validate the resulting change against the source revision, including scope and ancestry. A moved subtree must keep its original expressions and behavior. A screenshot of the drop indicator cannot establish that.
+
+The [flow replay](../../../../examples/designer-animator/designer/flow-browser.mjs) exercises the authored edge and a rebuilt offline client. The [workbench replay](../../../../examples/designer-animator/designer/structure-ide.mjs) compares moves with an independently constructed source tree. These cover application JSON. The scratch workspace log and motion schemas below have separate acceptance criteria.
+
 ## Candidate schemas and examples
 
 The [schema directory](../../../../packages/ds-contracts/document-model/) contains `common`, `project`, `default-profile`, `definition`, `visual-node`, `motion`, `edit-operation`, `document`, `page-record`, `prototype-plan`, `paper-expectations`, `appearance`, `authoring-token`, `definition-source`, `extraction-correspondence`, `project-change`, `visual-expectations`, and `design-ledger` schemas using JSON Schema Draft 2020-12. Version `0.3.0` identifies this candidate, not a supported migration policy. Objects reject unknown core fields; future extensions require a deliberate versioned contract.
