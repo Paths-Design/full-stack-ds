@@ -186,13 +186,16 @@ export function validateFeedback(value) {
   shape(value.saved,"fsds.Toast","saved");
   const toast = value.saved["fsds.Toast"];
   shape(toast,"props","Toast");
-  shape(toast.props,"open variant title","Toast");
+  shape(toast.props,"open variant title regionLabel dismissLabel","Toast");
+  text(toast.props.regionLabel,"Toast.regionLabel");
+  text(toast.props.dismissLabel,"Toast.dismissLabel");
   assert(toast.props.open === true && toast.props.variant === "success","Toast");
   text(toast.props.title,"Toast.title");
   shape(value.dialog,"fsds.Dialog","conflict");
   const dialog = value.dialog["fsds.Dialog"];
   shape(dialog,"props slots","Dialog");
-  shape(dialog.props,"open size dismissible children","Dialog.props");
+  shape(dialog.props,"open size dismissible children closeLabel","Dialog.props");
+  text(dialog.props.closeLabel,"Dialog.closeLabel");
   assert(dialog.props.open === true && dialog.props.dismissible === true && dialog.props.size === "md","Dialog.props");
   shape(dialog.slots,"title footer","Dialog.slots");
   text(dialog.slots.title,"Dialog.title");

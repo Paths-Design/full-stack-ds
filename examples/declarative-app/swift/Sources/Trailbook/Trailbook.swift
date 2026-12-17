@@ -477,7 +477,7 @@ struct ConflictSheet: View {
             let props = dialog["props"] as! Object
             let slots = dialog["slots"] as! Object
             let text = (props["children"] as! Object)["fsds.Text"] as! Object
-            DsSwiftUI.Dialog(defaultOpen: props["open"] as! Bool,
+            DsSwiftUI.Dialog(closeLabel: props["closeLabel"] as! String, defaultOpen: props["open"] as! Bool,
                 onOpenChange: { if !$0 { session.conflictOpen = false } },
                 dismissible: props["dismissible"] as! Bool,
                 title: { SwiftUI.Text(verbatim: slots["title"] as! String).font(.headline) },

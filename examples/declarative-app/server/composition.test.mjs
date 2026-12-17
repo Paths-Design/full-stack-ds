@@ -35,6 +35,22 @@ test("publishing identifies invalid props, slots and missing adapters at their s
   }
 });
 
+test("feedback requires direct labels for every dialog and toast control",()=>{
+  const input=feedbackFor(discover().records.feedback);
+  validateFeedback(input);
+  for (const [section,ref,key] of [
+    ["dialog","fsds.Dialog","closeLabel"],
+    ["saved","fsds.Toast","regionLabel"],
+    ["saved","fsds.Toast","dismissLabel"],
+  ]) {
+    const feedback=structuredClone(input);
+    delete feedback[section][ref].props[key];
+    assert.throws(()=>validateFeedback(feedback),/Dialog.props|Toast/);
+    feedback[section][ref].props[key]=false;
+    assert.throws(()=>validateFeedback(feedback),new RegExp(key));
+  }
+});
+
 test("dialog defaults follow the usage example and unsafe action changes are refused",()=>{
   const authored=discover().records.feedback;
   const copy=structuredClone(registry);
