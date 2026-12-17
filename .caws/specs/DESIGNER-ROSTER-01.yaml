@@ -38,3 +38,12 @@ contracts:
   - name: 'roster'
     type: behavior
     path: 'packages/ds-codegen/src/contracts-fs.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Listed once each in screen and page. Both catalog records contain 55 contracts with 123 usage trees inspected, category and fuzzy searches. VS Code lists the same 55. /private/tmp/designer-roster-1216/inspect-caXw5j/page-catalog.json and screen-catalog.json, /private/tmp/designer-roster-1216/page-ide-VcyX9v/vscode-catalog.json"
+    recorded_at: "2026-12-17T03:14:57.380Z"
+    command: node examples/designer-animator/designer/page-browser.mjs /private/tmp/designer-roster-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/library-browser.mjs
+    commit_sha: d60bd09c75fdb441c04043f92555636061da21b1
