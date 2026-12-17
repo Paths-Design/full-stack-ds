@@ -1,6 +1,11 @@
 <script setup>
 import { computed, h, nextTick, onMounted, ref, shallowRef, watch, onUnmounted } from 'vue';
 import { Button, Details, Dialog, Input, Label, Select, Stack, Text } from '@fsds/vue';
+import FlowBoard from './FlowBoard.vue';
+import VariableInput from './VariableInput.vue';
+import InteractionPanel from './InteractionPanel.vue';
+import LayerDesign from './LayerDesign.vue';
+import PageStates from './PageStates.vue';
 import ThemeLibrary from './ThemeLibrary.vue';
 import { webSession } from '../../declarative-app/web.mjs';
 import { appView, renderer } from '../../declarative-app/vue/render.js';
@@ -25,8 +30,117 @@ const message = ref(''),
   review = ref(),
   modal = ref(false),
   canvas = ref();
-const active = computed(() => doc.value.layers.find((l) => l.id === selection.value));
+const active = computed(() => doc.value?.layers.find((l) => l.id === selection.value));
+watch(selection, () => document.querySelector('.page-inspector')?.scrollTo(0, 0));
 const part = ref('');
+const prototype = ref(false),
+  board = ref(),
+  workspace = ref(),
+  states = ref(false);
+const hand = ref(false),
+  space = ref(false),
+  grid = ref(true),
+  zoom = ref(1),
+  boardZoom = ref(1);
+const panning = computed(() => hand.value || space.value);
+const tools = { frame: 'Stack', text: 'Text', button: 'Button' };
+let pan;
+function panStart(e) {
+  if (prototype.value || !(panning.value || e.button === 1)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const el = workspace.value;
+  el.setPointerCapture(e.pointerId);
+  pan = { id: e.pointerId, x: e.clientX + el.scrollLeft, y: e.clientY + el.scrollTop };
+}
+function panMove(e) {
+  if (pan?.id !== e.pointerId) return;
+  workspace.value.scrollTo(pan.x - e.clientX, pan.y - e.clientY);
+}
+function magnify(factor) {
+  if (prototype.value) return board.value?.zoomBy(factor);
+  zoom.value = Math.max(0.15, Math.min(3, zoom.value * factor));
+}
+function fit() {
+  if (prototype.value) return board.value?.fit();
+  const el = workspace.value;
+  zoom.value = Math.max(
+    0.1,
+    Math.min(
+      1,
+      (el.clientWidth - 48) / canvas.value.offsetWidth,
+      (el.clientHeight - 120) / canvas.value.offsetHeight,
+    ),
+  );
+  nextTick(() => el.scrollTo(0, 0));
+}
+function toggleFlow(show) {
+  prototype.value = show;
+  nextTick(() => document.querySelector('.page-inspector')?.scrollTo(0, 0));
+  hand.value = false;
+  failure.value = message.value = '';
+}
+async function selectFrame({ file, id, destination }, edit = false) {
+  if (file !== doc.value.file) {
+    await send({ kind: 'page', file });
+    if (doc.value.file !== file) return;
+  }
+  pick(id ?? doc.value.layers[0].id);
+  if (destination) await send({ kind: 'link', id, destination });
+  if (edit) toggleFlow(false);
+}
+function command(e) {
+  if (
+    !doc.value ||
+    preview.value ||
+    modal.value ||
+    discardDialog.value ||
+    states.value ||
+    e.target.closest(
+      'textarea,input,select,[contenteditable=true],[role=listbox],[role=combobox],[role=dialog]',
+    )
+  )
+    return;
+  const k = e.key.toLowerCase(),
+    cmd = e.metaKey || e.ctrlKey;
+  if (e.altKey) return;
+  if (cmd && k === 's') send({ kind: 'review' });
+  else if (cmd && k === 'z') {
+    const kind = e.shiftKey ? 'redo' : 'undo';
+    if (doc.value[kind]) send({ kind });
+  } else if (cmd && k === 'd' && active.value.parent) send({ kind: 'duplicate', id: selection.value });
+  else if (cmd) return;
+  else if (k === ' ' && !e.target.closest('button')) space.value = true;
+  else if (k === 'h' || k === 'v') hand.value = k === 'h';
+  else if (k === 'escape') {
+    hand.value = false;
+    if (prototype.value) toggleFlow(false);
+  } else if (k === '1') fit();
+  else if (['+', '=', '-'].includes(k)) magnify(k === '-' ? 1 / 1.2 : 1.2);
+  else if (
+    ['delete', 'backspace'].includes(k) &&
+    active.value.parent &&
+    !part.value &&
+    !active.value.onlyChild
+  )
+    send({ kind: 'delete', id: selection.value });
+  else if (['f', 't', 'b'].includes(k)) insert({ f: 'Stack', t: 'Text', b: 'Button' }[k]);
+  else return;
+  e.preventDefault();
+}
+function release(e) {
+  if (e.type === 'blur' || e.key === ' ') space.value = false;
+}
+onMounted(() => {
+  window.addEventListener('keydown', command);
+  window.addEventListener('keyup', release);
+  window.addEventListener('blur', release);
+});
+onUnmounted(() => {
+  window.removeEventListener('keydown', command);
+  window.removeEventListener('keyup', release);
+  window.removeEventListener('blur', release);
+});
 const libraryTheme = ref(false);
 const preview = shallowRef();
 const live = shallowRef();
@@ -81,6 +195,13 @@ const propertyRows = computed(() => {
     }));
   return [root, ...slots];
 });
+const slotText = computed(() => {
+  if (!active.value?.usage) return [];
+  const row = propertyRows.value.find((r) => r.key === part.value) ?? propertyRows.value[0];
+  return row.fields
+    .filter((f) => f.kind === 'text')
+    .map((f) => ({ ...f, value: active.value.edits?.values[f.key] ?? f.base ?? '' }));
+});
 const nativeSlot = computed(() => propertyRows.value.find((r) => r.native && r.key === part.value));
 const layers = computed(() =>
   search(doc.value.layers, query.value, (l) => ({
@@ -115,6 +236,8 @@ function structural(op) {
 }
 function insert(component) {
   const parent = container.value;
+  if (prototype.value) toggleFlow(false);
+  hand.value = false;
   if (parent) structural({ kind: 'insert', component, parent: parent.id, index: parent.count });
 }
 function reposition(parent, index) {
@@ -125,7 +248,15 @@ function moving(id) {
   if (!layer) return;
   return { kind: 'move', id: layer.field ?? id };
 }
-const { cue, begin, click, resetClick } = usePageDrag({
+function begin(event, operation) {
+  if (!prototype.value && !panning.value && !pending.value) startDrag(event, operation);
+}
+const {
+  cue,
+  begin: startDrag,
+  click,
+  resetClick,
+} = usePageDrag({
   doc,
   canvas,
   find,
@@ -134,15 +265,7 @@ const { cue, begin, click, resetClick } = usePageDrag({
     failure.value = text;
   },
 });
-function heading(node) {
-  const text = node['fsds.Text']?.props;
-  if (text?.variant === 'headline') return text.children;
-  for (const child of node['fsds.Stack']?.props.children ?? []) {
-    const value = heading(child);
-    if (value) return value;
-  }
-}
-const frameTitle = computed(() => heading(doc.value.tree) ?? doc.value.name);
+const frameTitle = computed(() => doc.value.flow.frames.find((f) => f.file === doc.value.file).title);
 const boxStyle = computed(() => {
   const r = cue.value?.box;
   if (r) return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' };
@@ -188,8 +311,9 @@ function pick(id, reveal = false) {
   if (!id) return;
   part.value = '';
   selection.value = id;
+
   if (reveal)
-    nextTick(() => canvas.value.querySelector('[data-picked]')?.scrollIntoView({ block: 'nearest' }));
+    nextTick(() => canvas.value?.querySelector('[data-picked]')?.scrollIntoView({ block: 'nearest' }));
 }
 function inspect(event) {
   event.preventDefault();
@@ -207,7 +331,19 @@ function send(op) {
     if (attempt !== lastFailure) return;
     if (
       version !== treeVersion &&
-      ['insert', 'move', 'patch', 'property', 'binding', 'shared'].includes(op.kind)
+      [
+        'insert',
+        'move',
+        'patch',
+        'property',
+        'binding',
+        'shared',
+        'duplicate',
+        'delete',
+        'variable',
+        'link',
+        'design',
+      ].includes(op.kind)
     ) {
       failure.value = 'The layout changed. Select the layer and try again.';
       lastFailure++;
@@ -225,7 +361,7 @@ function send(op) {
         modal.value = true;
       } else {
         doc.value = result;
-        if (['insert', 'move', 'undo', 'redo', 'discard', 'page'].includes(op.kind)) {
+        if (['insert', 'move', 'undo', 'redo', 'discard', 'page', 'duplicate', 'delete'].includes(op.kind)) {
           treeVersion++;
           pick(result.selected ?? result.layers[0].id, true);
           query.value = '';
@@ -259,6 +395,7 @@ function changed(event) {
   patch(layer, key, event.target.value);
   event.target.value = doc.value.layers.find((l) => l.id === layer).fields.find((f) => f.key === key).value;
 }
+const applyVariable = (key, value) => send({ kind: 'variable', key, value, id: selection.value });
 const discardDialog = ref(false);
 onMounted(() => send({ kind: 'read' }));
 </script>
@@ -296,6 +433,17 @@ onMounted(() => send({ kind: 'read' }));
           @click="send({ kind: 'redo' })"
           ><Icon name="redo"
         /></Button>
+        <Button
+          variant="ghost"
+          size="small"
+          aria-label="Component states"
+          title="Component states"
+          @click="states = true"
+          ><Icon name="button" /><span class="toolbar-word">States</span></Button
+        >
+        <Button variant="ghost" size="small" :aria-pressed="prototype" @click="toggleFlow(!prototype)">{{
+          prototype ? 'Design' : 'Prototype'
+        }}</Button>
         <Button
           variant="ghost"
           size="small"
@@ -360,9 +508,14 @@ onMounted(() => send({ kind: 'read' }));
                 :style="{ paddingLeft: (query ? 6 : 6 + layer.depth * 12) + 'px' }"
                 :aria-pressed="selection === layer.id && !part"
                 @pointerdown="begin($event, moving(layer.id))"
-                @click="pick(layer.id, true)"
+                @click="
+                  pick(layer.id, true);
+                  if (prototype) board?.fit(doc.file);
+                "
               >
-                <Icon :name="iconFor(layer)" /><span>{{ layer.label }}</span>
+                <Icon
+                  :name="layer.locked ? 'lock' : layer.design?.hidden ? 'hidden' : iconFor(layer)"
+                /><span>{{ layer.label }}</span>
                 <small
                   v-if="layer.action || layer.goto || layer.label.includes('{')"
                   class="bound"
@@ -446,26 +599,108 @@ onMounted(() => send({ kind: 'read' }));
           </template>
         </template>
       </Stack>
-      <main class="page-workspace">
-        <div class="canvas-frame" :style="{ maxWidth: doc.layout.width + 'px' }">
-          <div class="canvas-title">
-            <Icon name="frame" /><span>{{ doc.title }} / {{ frameTitle }}</span
-            ><small>{{ dimensions }}</small>
-          </div>
+      <div class="page-stage">
+        <main
+          class="page-workspace"
+          ref="workspace"
+          :class="{ panning, overview: prototype, 'hide-grid': !grid }"
+          @pointerdown.capture="panStart"
+          @pointermove="panMove"
+          @lostpointercapture.self="pan = undefined"
+        >
+          <FlowBoard
+            v-if="prototype"
+            ref="board"
+            :doc="doc"
+            :theme="theme"
+            :selection="selection"
+            :hand="panning"
+            :view="view"
+            :paint="style"
+            @pick="selectFrame"
+            @connect="selectFrame"
+            @open="selectFrame({ file: $event }, true)"
+            @play="send({ kind: 'preview', root: true })"
+            @zoom="boardZoom = $event"
+          />
           <div
-            class="page-paper"
-            ref="canvas"
-            :style="style"
-            :data-theme="theme"
-            @click.capture.stop="inspect"
-            @pointerdown.capture.prevent="
-              begin($event, moving($event.target.closest('[data-layer]')?.dataset.layer))
-            "
+            v-else
+            class="canvas-frame"
+            :style="{
+              maxWidth: doc.layout.width + 'px',
+              zoom,
+              width: zoom === 1 ? 'auto' : doc.layout.width + 'px',
+            }"
           >
-            <Page />
+            <div class="canvas-title">
+              <Icon name="frame" /><span>{{ doc.title }} / {{ frameTitle }}</span
+              ><small>{{ dimensions }}</small>
+            </div>
+            <div
+              class="page-paper"
+              ref="canvas"
+              :style="style"
+              :data-theme="theme"
+              @click.capture.stop="inspect"
+              @pointerdown.capture.prevent="
+                begin($event, moving($event.target.closest('[data-layer]')?.dataset.layer))
+              "
+            >
+              <Page />
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+        <Stack role="group" aria-label="Canvas tools" class="page-dock" variant="horizontal">
+          <Button
+            variant="ghost"
+            size="small"
+            title="Select (V)"
+            aria-label="Select tool"
+            :aria-pressed="!panning"
+            @click="hand = false"
+            ><Icon name="select"
+          /></Button>
+          <Button
+            variant="ghost"
+            size="small"
+            title="Pan (H)"
+            aria-label="Pan tool"
+            :aria-pressed="panning"
+            @click="hand = true"
+            ><Icon name="hand"
+          /></Button>
+          <template v-if="!prototype"
+            ><Button
+              v-for="(component, icon) in tools"
+              :key="icon"
+              variant="ghost"
+              size="small"
+              :title="'Add ' + component + ' to ' + container?.label"
+              :aria-label="'Add ' + component + ' here'"
+              @click="insert(component)"
+              ><Icon :name="icon" /></Button
+          ></template>
+          <Button v-else size="small" variant="ghost" @click="board.fit(doc.file)">Focus page</Button>
+          <Button
+            variant="ghost"
+            size="small"
+            aria-label="Show grid"
+            :aria-pressed="grid"
+            @click="grid = !grid"
+            >⠿</Button
+          >
+          <Button variant="ghost" size="small" aria-label="Zoom out" @click="magnify(1 / 1.2)"
+            ><Icon name="minus"
+          /></Button>
+          <small>{{ Math.round((prototype ? boardZoom : zoom) * 100) }}%</small>
+          <Button variant="ghost" size="small" aria-label="Zoom in" @click="magnify(1.2)"
+            ><Icon name="plus"
+          /></Button>
+          <Button variant="ghost" size="small" aria-label="Fit canvas" @click="fit"
+            ><Icon name="fit"
+          /></Button>
+        </Stack>
+      </div>
       <div v-if="cue" class="drag-cue" :class="{ invalid: cue.problem }" aria-hidden="true">
         <span v-if="cue.box" class="drop-box" :style="boxStyle" />
         <span v-if="cue.line" class="drop-bar" :style="cue.line" />
@@ -484,6 +719,14 @@ onMounted(() => send({ kind: 'read' }));
           <p v-if="active.repeat">Repeated template · All records</p>
           <p v-if="active.empty">Empty collection template</p>
         </div>
+        <InteractionPanel
+          v-if="active.linkable"
+          :layer="active"
+          :doc="doc"
+          :disabled="active.locked || pending"
+          @change="send({ kind: 'link', id: active.id, ...$event })"
+          @show="toggleFlow(true)"
+        />
         <div
           v-if="!nativeSlot && propertyRows.length && (propertyRows[0].fields.length || active.usage)"
           class="page-details"
@@ -491,10 +734,19 @@ onMounted(() => send({ kind: 'read' }));
           <PropertyPanel
             :key="active.id"
             :rows="propertyRows"
+            :disabled="active.locked"
             :edits="active.edits"
             :selected="part"
             @pick="part = $event"
             @change="send({ kind: 'property', id: active.id, ...$event })"
+          />
+          <VariableInput
+            v-for="field in slotText"
+            :key="active.id + field.key"
+            :field="field"
+            :names="active.available"
+            :disabled="active.locked || pending"
+            @apply="applyVariable(field.key, $event)"
           />
         </div>
         <div v-if="active.fields.length" :key="active.id" class="page-details">
@@ -502,22 +754,32 @@ onMounted(() => send({ kind: 'read' }));
             >↑ {{ active.ref.slice(5) }}</Button
           >
           <template v-for="f in active.fields.filter((f) => !nativeSlot || f.key === part)" :key="f.key">
-            <Label v-if="!f.options"
-              >{{ f.label }}
-              <textarea
-                rows="3"
-                :aria-label="f.label"
-                :value="f.value"
-                :data-layer="active.id"
-                :data-key="f.key"
-                @change="changed"
-                @keydown.enter.exact.prevent="$event.target.blur()"
-              ></textarea>
-            </Label>
+            <template v-if="!f.options"
+              ><Label
+                >{{ f.label }}
+                <textarea
+                  rows="3"
+                  :aria-label="f.label"
+                  :value="f.value"
+                  :data-layer="active.id"
+                  :disabled="active.locked"
+                  :data-key="f.key"
+                  @change="changed"
+                  @keydown.enter.exact.prevent="$event.target.blur()"
+                ></textarea>
+              </Label>
+              <VariableInput
+                :field="f"
+                :names="active.available"
+                :disabled="active.locked || pending"
+                @apply="applyVariable(f.key, $event)"
+              />
+            </template>
             <div v-else class="page-row">
               <span>{{ f.label }}</span>
               <Select
                 :trigger-label="f.label"
+                :disabled="active.locked"
                 :search-label="`Search ${f.label}`"
                 :options="f.options.map((value) => ({ label: value, value }))"
                 :value="f.value"
@@ -536,22 +798,14 @@ onMounted(() => send({ kind: 'read' }));
             :mode="theme"
             :themes="doc.themes"
             :layout="doc.layout"
-            :disabled="pending"
+            :disabled="pending || active.locked"
             scope="app"
             @change="send({ id: active.id, ...$event })"
           />
         </div>
-        <div class="page-details" v-if="active.goto || active.action || active.name">
-          <Text as="h2" weight="semibold">Behavior</Text>
-          <p v-if="active.goto">
-            Navigate to <b>{{ active.goto }}</b>
-          </p>
-          <p v-if="active.action">Action · {{ active.action }}</p>
-          <p v-if="active.name">Field · {{ active.name }}</p>
-          <p v-for="(value, key) in active.set" :key="key">Set {{ key }} to {{ value }}</p>
-          <p>Managed in JSON</p>
-        </div>
-        <div v-if="active.parent" class="page-details page-order">
+        <p v-if="active.name">Field · {{ active.name }}</p>
+
+        <div v-if="active.parent" class="page-details page-order" :inert="active.locked || undefined">
           <Stack variant="horizontal" class="page-row">
             <Text as="h2" weight="semibold">Reading order</Text>
             <small>{{ indexLabel }}</small>
@@ -594,7 +848,9 @@ onMounted(() => send({ kind: 'read' }));
         </div>
         <div v-if="active.direction" class="page-details">
           <Stack variant="horizontal" class="page-row">
-            <Text as="h2" weight="semibold">Auto layout</Text>
+            <Text as="h2" weight="semibold">{{
+              active.design?.layout === 'free' ? 'Free layout' : 'Auto layout'
+            }}</Text>
             <small>{{ active.count }} items</small>
           </Stack>
           <p>
@@ -611,12 +867,47 @@ onMounted(() => send({ kind: 'read' }));
             ><Icon name="plus" /> Add component</Button
           >
         </div>
+        <LayerDesign
+          :key="active.id"
+          :layer="active"
+          :pending="pending"
+          :locked="active.ancestorLocked"
+          :free-parent="find(active.parent)?.design?.layout === 'free'"
+          @change="send({ kind: 'design', id: active.id, ...$event })"
+        />
+        <Stack v-if="active.parent" class="page-details page-step" variant="horizontal">
+          <Button
+            variant="secondary"
+            size="small"
+            :disabled="active.locked"
+            @click="send({ kind: 'duplicate', id: active.id })"
+            >Duplicate</Button
+          >
+          <Button
+            variant="ghost"
+            size="small"
+            :disabled="active.locked || active.onlyChild"
+            @click="send({ kind: 'delete', id: active.id })"
+            >Delete</Button
+          ></Stack
+        >
         <footer>Source · pages/{{ doc.file }}</footer>
         <Button v-if="doc.dirty" size="small" variant="secondary" @click="discardDialog = true"
           >Discard changes</Button
         >
       </Stack>
     </template>
+    <PageStates
+      v-if="states"
+      :active="active"
+      :tree="doc.tree"
+      :rows="propertyRows"
+      :part="part"
+      :view="view"
+      :mode="theme"
+      :paint="style"
+      @close="states = false"
+    />
     <Dialog
       close-label="Close dialog"
       :open="discardDialog"

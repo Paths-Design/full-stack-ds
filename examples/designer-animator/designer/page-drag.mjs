@@ -14,12 +14,19 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
     window.removeEventListener('pointermove', move, true);
     window.removeEventListener('pointerup', end, true);
     window.removeEventListener('pointercancel', cancel, true);
+    document.documentElement.removeEventListener('lostpointercapture', lostCapture);
     window.removeEventListener('keydown', escape, true);
     window.removeEventListener('blur', cancel);
+    const pointer = gesture?.pointer;
     cue.value = null;
     gesture = null;
+    if (pointer !== undefined && document.documentElement.hasPointerCapture(pointer))
+      document.documentElement.releasePointerCapture(pointer);
   }
   onUnmounted(detach);
+  function lostCapture(event) {
+    if (event.target === document.documentElement && gesture?.pointer === event.pointerId) cancel();
+  }
   function cancel() {
     if (gesture?.active) blockClick = true;
     detach();
@@ -36,6 +43,7 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
   function begin(event, op) {
     if (event.button !== 0 || !event.isPrimary) return;
     if (!op) return;
+    detach();
     document.activeElement?.blur();
     const item = find(op.id);
     if (op.kind === 'move' && !item?.parent) return;
@@ -51,11 +59,12 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', end, true);
     window.addEventListener('pointercancel', cancel, true);
+    document.documentElement.addEventListener('lostpointercapture', lostCapture);
     window.addEventListener('keydown', escape, true);
     window.addEventListener('blur', cancel);
   }
   function move(e) {
-    if (e.pointerId !== gesture.pointer) return;
+    if (!gesture || e.pointerId !== gesture.pointer) return;
     if (!gesture.active) {
       if (Math.hypot(gesture.x - e.clientX, gesture.y - e.clientY) < 5) return;
       gesture.active = true;
@@ -79,15 +88,14 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
     if (pane) {
       const r = pane.getBoundingClientRect();
       const speed = y < r.top + 36 ? -9 : y > r.bottom - 36 ? 9 : 0;
-      if (speed) {
-        pane.scrollTop += speed;
-        refresh();
-      }
+      if (speed) pane.scrollTop += speed;
     }
+    // Reflow can move the intended Stack without scrolling or resizing the window.
+    refresh();
     animation = requestAnimationFrame(scroll);
   }
   function end(e) {
-    if (e.pointerId !== gesture.pointer) return;
+    if (!gesture || e.pointerId !== gesture.pointer) return;
     const drop = gesture.active && hit({ ...gesture, x: e.clientX, y: e.clientY });
     if (drop) blockClick = true;
     detach();
@@ -118,7 +126,7 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
         after = fraction >= 0.5;
         index = layer.index + Number(after);
       }
-    } else if (canvas.value.contains(hit)) {
+    } else if (canvas.value?.contains(hit)) {
       const stack = hit.closest('[data-stack]');
       if (!stack) return result;
       target = find(stack.dataset.layer);
@@ -131,6 +139,7 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
         const layer = find(child.dataset.layer);
         if ((layer?.parent ?? layer?.branchParent) !== target.id) continue;
         const r = child.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
         const dx = Math.max(r.left - x, 0, x - r.right),
           dy = Math.max(r.top - y, 0, y - r.bottom);
         const d = dx * dx + dy * dy;
