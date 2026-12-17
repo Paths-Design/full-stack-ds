@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateOwnership } from "./ownership.mjs";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const iconsRoot = path.join(packageRoot, "icons");
@@ -17,6 +18,7 @@ const VALID_RULES = new Set(["nonzero", "evenodd"]);
 
 const iconContracts = loadIconContracts();
 const issues = validateIconContracts(iconContracts);
+issues.push(...validateOwnership(iconContracts, JSON.parse(fs.readFileSync(path.join(packageRoot, "ownership.json"), "utf8"))));
 if (issues.length > 0) {
   for (const issue of issues) {
     console.error(`INVALID ${issue.file}: ${issue.message}`);
@@ -236,8 +238,8 @@ function writeIndexModule(contracts) {
   moduleLines.push(
     ...[
       "export function resolveIcon(name, sizePx) {",
+      "  if (!Object.hasOwn(icons, name)) return undefined;",
       "  const glyph = icons[name];",
-      "  if (!glyph) return undefined;",
       "  const authored = Object.keys(glyph.sizes)",
       "    .map(Number)",
       "    .sort((a, b) => a - b);",

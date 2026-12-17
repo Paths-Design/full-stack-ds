@@ -4,7 +4,7 @@
   "title": "Full-Stack DS Icon Contract",
   "description": "Defines a stable icon identity, metadata, and size-specific governed vector payloads. Emitters lower this contract to target-specific icon artifacts.",
   "type": "object",
-  "required": ["name", "namespace", "category", "tags", "variants"],
+  "required": ["name", "namespace", "category", "tags", "variants", "provenance"],
   "additionalProperties": false,
   "properties": {
     "$schema": {
@@ -96,6 +96,7 @@
     },
     "provenance": {
       "type": "object",
+      "required": ["source", "license"],
       "additionalProperties": false,
       "properties": {
         "source": { "type": "string" },

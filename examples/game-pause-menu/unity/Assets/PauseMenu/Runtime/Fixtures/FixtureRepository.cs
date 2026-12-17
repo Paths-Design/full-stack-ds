@@ -96,8 +96,8 @@ namespace GamePauseMenu
         }
 
         /// <summary>The fixture carries the iconography catalog's PascalCase authoring name,
-        /// for example <c>CircleDot</c>; the generated Icon component resolves the catalog's
-        /// kebab-case key <c>circle-dot</c>.</summary>
+        /// for example <c>Circle</c>; the generated Icon component resolves the catalog's
+        /// kebab-case key <c>circle</c>.</summary>
         /// <summary>The parity ability-card art renders a portable two-letter code: the first two
         /// alphanumeric characters of the ability name, uppercased (THERMAL SHIELD -> TH).</summary>
         public static string IconCode(string sourceName)
