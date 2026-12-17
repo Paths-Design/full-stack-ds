@@ -733,9 +733,9 @@
         "Info": "IN",
         "Placeholder": "PL",
         "Home": "HO",
-        "Baseline": "BL",
-        "Alarm": "AL",
-        "CircleDot": "CD",
+        "Minimize": "BL",
+        "TriangleAlert": "AL",
+        "Circle": "CD",
         "ChevronRight": "CR",
         "User": "US"
       }

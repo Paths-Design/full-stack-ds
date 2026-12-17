@@ -95,11 +95,11 @@ export class GlyphLoopStationElement extends MotionStationElement {
         <code class="token-readout">${this.readout ?? nothing}</code>
         <div class="stage glyph-stage">
           <figure class="glyph-figure">
-            <fsds-icon .name=${"arrow-up-down"} .size=${"lg"}></fsds-icon>
+            <fsds-icon .name=${"arrow-up"} .size=${"lg"}></fsds-icon>
             <figcaption>whole-glyph loop</figcaption>
           </figure>
           <figure class="glyph-figure">
-            <fsds-icon .name=${"circle-dot"} .size=${"lg"}></fsds-icon>
+            <fsds-icon .name=${"circle"} .size=${"lg"}></fsds-icon>
             <figcaption>per-path staggered reveal</figcaption>
           </figure>
         </div>
