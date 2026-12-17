@@ -130,16 +130,28 @@ export class NavListElement extends LitElement {
       color: var(--fsds-nav-list-design-condition-6eb1fb141fc8-foreground-color, var(--fsds-nav-list-color-foreground-hover, var(--_fsds-nav-list-color-foreground-hover, #141414)));
     }
 
-    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+    .nav-list__item:focus-visible {
       outline-style: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-style, var(--fsds-semantic-focus-ring-style, solid));
       outline-width: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
       outline-color: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
       outline-offset: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset, -2px);
     }
 
-    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+      outline-style: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-style, var(--fsds-semantic-focus-ring-style, solid));
+      outline-width: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
+      outline-color: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
+      outline-offset: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-offset, -2px);
+    }
+
+    .nav-list__item[aria-current="page"] {
       background-color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
       color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
+    }
+
+    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+      background-color: var(--fsds-nav-list-design-condition-ba44f8b60e53-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
+      color: var(--fsds-nav-list-design-condition-ba44f8b60e53-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
     }
     }
 
@@ -293,16 +305,28 @@ export class NavListListElement extends LitElement {
       color: var(--fsds-nav-list-design-condition-6eb1fb141fc8-foreground-color, var(--fsds-nav-list-color-foreground-hover, var(--_fsds-nav-list-color-foreground-hover, #141414)));
     }
 
-    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+    .nav-list__item:focus-visible {
       outline-style: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-style, var(--fsds-semantic-focus-ring-style, solid));
       outline-width: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
       outline-color: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
       outline-offset: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset, -2px);
     }
 
-    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+      outline-style: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-style, var(--fsds-semantic-focus-ring-style, solid));
+      outline-width: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
+      outline-color: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
+      outline-offset: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-offset, -2px);
+    }
+
+    .nav-list__item[aria-current="page"] {
       background-color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
       color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
+    }
+
+    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+      background-color: var(--fsds-nav-list-design-condition-ba44f8b60e53-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
+      color: var(--fsds-nav-list-design-condition-ba44f8b60e53-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
     }
     }
 
@@ -435,16 +459,28 @@ export class NavListItemElement extends LitElement {
       color: var(--fsds-nav-list-design-condition-6eb1fb141fc8-foreground-color, var(--fsds-nav-list-color-foreground-hover, var(--_fsds-nav-list-color-foreground-hover, #141414)));
     }
 
-    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+    .nav-list__item:focus-visible {
       outline-style: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-style, var(--fsds-semantic-focus-ring-style, solid));
       outline-width: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
       outline-color: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
       outline-offset: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset, -2px);
     }
 
-    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+      outline-style: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-style, var(--fsds-semantic-focus-ring-style, solid));
+      outline-width: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
+      outline-color: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
+      outline-offset: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-offset, -2px);
+    }
+
+    .nav-list__item[aria-current="page"] {
       background-color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
       color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
+    }
+
+    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+      background-color: var(--fsds-nav-list-design-condition-ba44f8b60e53-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
+      color: var(--fsds-nav-list-design-condition-ba44f8b60e53-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
     }
     }
 

@@ -202,6 +202,69 @@
       "slot": "nav-list.design.condition-d48c60eed8cf.focus.style",
       "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-style",
       "cssProperty": "outline-style",
+      "selectorKey": ".nav-list__item:focus-visible",
+      "part": null,
+      "defaultValue": "solid",
+      "resolvesTo": "semantic.focus.ring.style",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".nav-list__item:focus-visible"
+    },
+    {
+      "property": "focus.width",
+      "group": "focus",
+      "valueType": "dimension",
+      "slot": "nav-list.design.condition-d48c60eed8cf.focus.width",
+      "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-width",
+      "cssProperty": "outline-width",
+      "selectorKey": ".nav-list__item:focus-visible",
+      "part": null,
+      "defaultValue": "2px",
+      "resolvesTo": "semantic.focus.ring.width",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".nav-list__item:focus-visible"
+    },
+    {
+      "property": "focus.color",
+      "group": "focus",
+      "valueType": "color",
+      "slot": "nav-list.design.condition-d48c60eed8cf.focus.color",
+      "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-color",
+      "cssProperty": "outline-color",
+      "selectorKey": ".nav-list__item:focus-visible",
+      "part": null,
+      "defaultValue": "#0566fe",
+      "resolvesTo": "nav-list.color.outline.focus",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".nav-list__item:focus-visible"
+    },
+    {
+      "property": "focus.offset",
+      "group": "focus",
+      "valueType": "dimension",
+      "slot": "nav-list.design.condition-d48c60eed8cf.focus.offset",
+      "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset",
+      "cssProperty": "outline-offset",
+      "selectorKey": ".nav-list__item:focus-visible",
+      "part": null,
+      "defaultValue": "-2px",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".nav-list__item:focus-visible"
+    },
+    {
+      "property": "focus.style",
+      "group": "focus",
+      "valueType": "enum",
+      "slot": "nav-list.design.condition-2d0cdb3f2011.focus.style",
+      "cssVar": "--fsds-nav-list-design-condition-2d0cdb3f2011-focus-style",
+      "cssProperty": "outline-style",
       "selectorKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
       "part": null,
       "defaultValue": "solid",
@@ -215,8 +278,8 @@
       "property": "focus.width",
       "group": "focus",
       "valueType": "dimension",
-      "slot": "nav-list.design.condition-d48c60eed8cf.focus.width",
-      "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-width",
+      "slot": "nav-list.design.condition-2d0cdb3f2011.focus.width",
+      "cssVar": "--fsds-nav-list-design-condition-2d0cdb3f2011-focus-width",
       "cssProperty": "outline-width",
       "selectorKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
       "part": null,
@@ -231,8 +294,8 @@
       "property": "focus.color",
       "group": "focus",
       "valueType": "color",
-      "slot": "nav-list.design.condition-d48c60eed8cf.focus.color",
-      "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-color",
+      "slot": "nav-list.design.condition-2d0cdb3f2011.focus.color",
+      "cssVar": "--fsds-nav-list-design-condition-2d0cdb3f2011-focus-color",
       "cssProperty": "outline-color",
       "selectorKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
       "part": null,
@@ -247,8 +310,8 @@
       "property": "focus.offset",
       "group": "focus",
       "valueType": "dimension",
-      "slot": "nav-list.design.condition-d48c60eed8cf.focus.offset",
-      "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset",
+      "slot": "nav-list.design.condition-2d0cdb3f2011.focus.offset",
+      "cssVar": "--fsds-nav-list-design-condition-2d0cdb3f2011-focus-offset",
       "cssProperty": "outline-offset",
       "selectorKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
       "part": null,
@@ -265,6 +328,37 @@
       "slot": "nav-list.design.condition-64c35a3ee9a3.background.fill",
       "cssVar": "--fsds-nav-list-design-condition-64c35a3ee9a3-background-fill",
       "cssProperty": "background-color",
+      "selectorKey": ".nav-list__item[aria-current=\"page\"]",
+      "part": null,
+      "defaultValue": "color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, 0.08) * 100%), transparent)",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".nav-list__item[aria-current=\"page\"]"
+    },
+    {
+      "property": "foreground.color",
+      "group": "foreground",
+      "valueType": "color",
+      "slot": "nav-list.design.condition-64c35a3ee9a3.foreground.color",
+      "cssVar": "--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color",
+      "cssProperty": "color",
+      "selectorKey": ".nav-list__item[aria-current=\"page\"]",
+      "part": null,
+      "defaultValue": "#141414",
+      "resolvesTo": "nav-list.color.foreground.current",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".nav-list__item[aria-current=\"page\"]"
+    },
+    {
+      "property": "background.fill",
+      "group": "background",
+      "valueType": "color",
+      "slot": "nav-list.design.condition-ba44f8b60e53.background.fill",
+      "cssVar": "--fsds-nav-list-design-condition-ba44f8b60e53-background-fill",
+      "cssProperty": "background-color",
       "selectorKey": ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])",
       "part": null,
       "defaultValue": "color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, 0.08) * 100%), transparent)",
@@ -277,8 +371,8 @@
       "property": "foreground.color",
       "group": "foreground",
       "valueType": "color",
-      "slot": "nav-list.design.condition-64c35a3ee9a3.foreground.color",
-      "cssVar": "--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color",
+      "slot": "nav-list.design.condition-ba44f8b60e53.foreground.color",
+      "cssVar": "--fsds-nav-list-design-condition-ba44f8b60e53-foreground-color",
       "cssProperty": "color",
       "selectorKey": ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])",
       "part": null,
@@ -441,12 +535,28 @@
         }
       },
       {
+        "selector": ".nav-list__item:focus-visible",
+        "declarations": {
+          "outline-style": "var(--fsds-semantic-focus-ring-style, solid)",
+          "outline-width": "var(--fsds-semantic-focus-ring-width, 2px)",
+          "outline-color": "var(--fsds-nav-list-color-outline-focus, #0566fe)",
+          "outline-offset": "-2px"
+        }
+      },
+      {
         "selector": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
         "declarations": {
           "outline-style": "var(--fsds-semantic-focus-ring-style, solid)",
           "outline-width": "var(--fsds-semantic-focus-ring-width, 2px)",
           "outline-color": "var(--fsds-nav-list-color-outline-focus, #0566fe)",
           "outline-offset": "-2px"
+        }
+      },
+      {
+        "selector": ".nav-list__item[aria-current=\"page\"]",
+        "declarations": {
+          "background-color": "color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, 0.08) * 100%), transparent)",
+          "color": "var(--fsds-nav-list-color-foreground-current, #141414)"
         }
       },
       {

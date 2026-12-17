@@ -666,6 +666,7 @@ function generateCompoundPartClass(
   // whose semantic element is `li` has its host standing in for the list
   // item inside the consumer's list — same host-role compensation. Stamped
   // in connectedCallback, not the constructor (custom-elements spec).
+  const hostOwnsItemRole = renderedTag === "li" && part.details?.aria?.role === "listitem";
   const hostRoleLines =
     renderedTag === "li" || part.details?.interactive && part.details.aria?.role
       ? [
@@ -684,7 +685,7 @@ function generateCompoundPartClass(
     ``,
     ...hostRoleLines,
     `  override render() {`,
-    `    return html\`<fsds-stack${asAttr}${variantAttr}${renderedTag !== "li" && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
+    `    return html\`<fsds-stack${asAttr}${variantAttr}${!hostOwnsItemRole && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
     `}`,
     ``,
