@@ -685,6 +685,11 @@ describe("cli main — emitter emitTargetAssets seam", () => {
         sha256: sha256(fs.readFileSync(path.join(process.cwd(), helperPath))),
       });
     }
+    const nativeHelperPath = "packages/ds-codegen/src/native-style-rules.ts";
+    expect(manifest.emitterSourceSets["react-native"].sources.filter(source => source.path === nativeHelperPath)).toEqual([{
+      path: nativeHelperPath,
+      sha256: sha256(fs.readFileSync(path.join(process.cwd(), nativeHelperPath))),
+    }]);
     const rel = path.relative(process.cwd(), root).split(path.sep).join("/");
     expect(manifest.groups.filter((g) => g.component === "(target-assets)")).toEqual([
       {

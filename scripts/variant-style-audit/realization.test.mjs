@@ -13,8 +13,9 @@
  *     while Spinner.size + Spinner.thickness stay realized;
  *   - a fully-realized component (Button: `.button--primary` etc. scope vars in
  *     tokens.css) is NOT flagged (false-positive control);
- *   - a behavioral axis (Calendar `mode`, NavList `orientation`) has no styling
- *     intent and is NOT flagged (behavioral false-positive control).
+ *   - behavioral axes remain censused even without styling intent;
+ *   - NavList orientation has consuming layout selectors, with a missing-sheet
+ *     control that must recover its horizontal gap.
  *
  * VARIANT-CLASS-NAMESPACE-COLLISION-01 also locks here:
  *   - collision detection: List's variant/marker/spacing/size axes are tainted
@@ -146,7 +147,7 @@ check("Button has no realization gaps (variants scope vars in tokens.css)", () =
 // happen to carry a `range` segment. A discriminator that misfires on its own
 // canonical example is not one a gate should have been admitting on.
 console.log("\nbehavioral axes are CENSUSED with a disposition, not excluded:");
-for (const [c, d] of [["Calendar", "mode"], ["NavList", "orientation"], ["OTP", "mode"]]) {
+for (const [c, d] of [["Calendar", "mode"], ["OTP", "mode"]]) {
   check(`${c}.${d} non-default values are censused and carry a disposition`, () => {
     const x = dim(c, d);
     assert.ok(x, `no ${c}.${d} axis`);
@@ -162,6 +163,15 @@ for (const [c, d] of [["Calendar", "mode"], ["NavList", "orientation"], ["OTP", 
     }
   });
 }
+
+check("NavList orientation is realized and removing its sheet restores the horizontal gap", () => {
+  const x = dim("NavList", "orientation");
+  assert.ok(x, "NavList.orientation is censused");
+  assert.deepEqual(x.gaps, []);
+  assert.ok(x.realizedCount >= 1, "horizontal has a consuming layout selector");
+  const missing = classify("NavList", { target: "web", css: "" }).dims.find(axis => axis.dim === "orientation");
+  assert.deepEqual(missing.gaps, ["horizontal"]);
+});
 
 check("the axis DEFAULT is never a gap — the base rule realizes it", () => {
   // The one false-positive control that survives: dropping it would flood the
