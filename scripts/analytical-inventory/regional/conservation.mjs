@@ -1,0 +1,26 @@
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { isDeepStrictEqual } from "node:util";
+import { Evidence, RelationalStructure } from "../../../packages/ds-codegen/src/analytical/relation-model.ts";
+import { checkDerivations } from "../../../packages/ds-codegen/src/analytical/derivation.ts";
+
+const bytes = readFileSync(new URL("./conservation.json",import.meta.url));
+const digest = createHash("sha256").update(bytes).digest("hex");
+if (digest !== "541433c10beb2c00b4175656a3bb8b0d6b45d8fbdf5d33dc00fb6750a4ed7b79")
+  throw new Error("Conservation predictions differ from 3badcf554");
+const key = {transformation:"nominal",key:true};
+const edges = {grain:["src","dst"],fields:{src:key,dst:key,qty:{transformation:"ratio"}}};
+const structure = RelationalStructure.parse({relations:{edges,flow:{...edges,derivedBy:{
+  kind:"graph",from:"edges",edgeFrom:"src",edgeTo:"dst",value:"qty",requiresConservation:true
+}}}});
+const cases = JSON.parse(bytes).cases.map(({name,rows,imbalances,obligation})=>{
+  const evidence = Evidence.parse({rows:{edges:rows.map(([src,dst,qty])=>({src,dst,qty:qty===null?{null:"absent"}:qty}))}});
+  const findings = checkDerivations(structure,evidence);
+  const expected = obligation ? [obligation] : imbalances.map(()=>"REL_FLOW_NOT_CONSERVED");
+  const actual = findings.map(f=>f.code??f.term);
+  const pass = isDeepStrictEqual(expected,actual) && new Set(findings.map(f=>f.subject)).size===expected.length;
+  return {name,rows,imbalances,expected,actual,findings,pass};
+});
+console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),digest,structure,cases},null,2));
+if(cases.some(c=>!c.pass)) process.exitCode=1;
