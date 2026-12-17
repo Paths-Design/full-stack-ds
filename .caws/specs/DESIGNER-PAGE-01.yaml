@@ -35,3 +35,12 @@ contracts:
   - name: 'pages'
     type: behavior
     path: 'examples/declarative-app/routes.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Legacy inspection issued only read and compatible content patch. Current Button accepted content, variant, size and disabled resets. See /private/tmp/designer-page-1216/inspect-m8p1IT/events.json and compat/repro.log for the isolated old reducer."
+    recorded_at: "2026-12-17T00:59:56.924Z"
+    command: node examples/designer-animator/designer/page-browser.mjs /private/tmp/designer-page-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-browser.mjs
+    commit_sha: "3e73a87d3d0adf5676ddcac20b9870695cd8b778"
