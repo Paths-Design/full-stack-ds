@@ -1,9 +1,11 @@
 id: DESIGNER-INSERT-01
 title: 'Insert every FSDS contract in both Designer libraries and preserve real Vue instances on rebuild'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Both Designer libraries insert the FSDS roster and the saved Vue consumers pass strict screen admission and offline behavior replay.'
 created_at: '2026-12-17T03:24:28.696Z'
-updated_at: '2026-12-17T03:27:01.268Z'
+updated_at: '2026-12-17T04:10:35.680Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
