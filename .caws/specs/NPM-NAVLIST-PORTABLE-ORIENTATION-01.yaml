@@ -1,10 +1,11 @@
 id: NPM-NAVLIST-PORTABLE-ORIENTATION-01
 title: 'Realize NavList orientation on its rendered list across npm frameworks'
 mode: fix
-lifecycle_state: active
-worktree: navlist-portable-orientation
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'NavList tip 525a51cf1 landed through the consumer merge with RTL, keyboard and native render coverage. Retain the clean prior chat checkout until a safe saved-directory handoff.'
 created_at: '2026-11-08T14:20:59.085Z'
-updated_at: '2026-12-17T19:54:46.028Z'
+updated_at: '2026-12-17T22:23:22.434Z'
 created_by_session: '01a1657d-8f2b-7202-8d26-b1d0cec2342d'
 blast_radius:
   modules:
