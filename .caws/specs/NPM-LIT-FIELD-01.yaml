@@ -46,3 +46,7 @@ evidence:
     status: pass
     evidence_ref: "f4e7ebc79 pnpm exec playwright test e2e/lit-field-association.spec.ts --workers=1 exit 0. Chromium AX names and active help to error on Input Checkbox Switch. /private/tmp/fsds-6291/field-exp.log"
     recorded_at: "2026-12-17T07:34:10.669Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Same three Playwright scenarios verified explicit naming and description references and replacement cleanup. Lit typecheck and suite exit 0. /private/tmp/fsds-6291/field-exp-unit.log
+    recorded_at: "2026-12-17T07:34:11.287Z"
