@@ -154,8 +154,12 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
         viewport: await viewport.evaluate(el => ({ width: el.getBoundingClientRect().width, direction: getComputedStyle(el).direction, language: el.lang })),
         list: await list.evaluate(el => ({ tag: el.tagName, direction: getComputedStyle(el).flexDirection })),
         items: await viewport.locator("a[id^=navlist-link-]").evaluateAll(links => links.map(el => {
-          const item = el.parentElement, bounds = el.getBoundingClientRect();
-          return { text: el.textContent.trim(), current: el.getAttribute("aria-current"), tag: item.tagName, top: bounds.top, left: bounds.left, width: bounds.width, height: bounds.height };
+          // Inline text boxes move with font metrics across Arabic and Japanese.
+          // Measure the projected layout item as well as the actual link.
+          const item = el.assignedSlot?.parentElement ?? el.parentElement;
+          const itemTop = item.getBoundingClientRect().top;
+          const bounds = el.getBoundingClientRect();
+          return { text: el.textContent.trim(), current: el.getAttribute("aria-current"), tag: item.tagName, itemTop, top: bounds.top, left: bounds.left, width: bounds.width, height: bounds.height };
         })),
         sameFirstNode: await viewport.locator("#navlist-link-0").evaluate((el, previous) => el === previous, first),
       };
@@ -169,7 +173,9 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
       assert.equal(facts.items[1].current, "page");
       assert.equal(facts.sameFirstNode, true, framework + ": orientation updates preserve the mounted link");
       if (direction === "row") {
-        assert.ok(Math.abs(facts.items[0].top - facts.items[1].top) <= 1, framework + ": row items share a baseline band");
+        const [first, second] = facts.items;
+        assert.ok(Math.abs(first.itemTop - second.itemTop) <= 1, framework + ": row item boxes align");
+        assert.ok(Math.max(first.top, second.top) < Math.min(first.top + first.height, second.top + second.height), framework + ": visible links share a row");
         assert.ok(facts.items[0].left > facts.items[1].left, framework + ": inherited RTL places first row item on the right");
       } else assert.ok(facts.items[0].top < facts.items[1].top, framework + ": column items occupy successive rows");
       await viewport.screenshot({ path: join(evidence, `packed-navlist-${framework}-${stage}-rtl-240.png`) });
