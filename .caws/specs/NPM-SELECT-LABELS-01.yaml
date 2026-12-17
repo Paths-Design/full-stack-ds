@@ -79,3 +79,8 @@ contracts:
   - name: 'select'
     type: api
     path: 'packages/ds-contracts/components/Select/Select.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "55a5ab2f0 node scripts/public-types-consumer/verify.mjs exit 0, 135 cases. /private/tmp/fsds-6291/provider.log shows direct label omissions rejected on React/Vue/Svelte and inside a React provider in bundler and both NodeNext modes. Raw Lit markup is not typechecked by this fixture."
+    recorded_at: "2026-12-17T06:27:10.247Z"
