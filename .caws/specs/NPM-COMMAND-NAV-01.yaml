@@ -46,3 +46,9 @@ evidence:
     recorded_at: "2026-12-17T19:28:05.294Z"
     artifact_path: e2e/command-keyboard.spec.ts
     commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "pnpm exec vitest run passed the independent cursors, composition, disabled and empty mutation cases. Chromium verified removal and disabling before a subsequent key, plus actual slotted Lit options and accessibility-tree cleanup. See candidate-runtime.log and stable-browser.log. Raw run logs in /private/tmp/fsds-6291. Artifact verification checks the tracked source and commit."
+    recorded_at: "2026-12-17T19:28:08.318Z"
+    artifact_path: packages/ds-codegen/src/active-descendant-source.test.ts
+    commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab
