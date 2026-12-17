@@ -32,6 +32,12 @@ acceptance:
     given: 'nested selected rows'
     when: 'inspecting Layers'
     then: 'rounded selections have no leading border and remain identifiable with keyboard focus'
+  - id: A4
+    given: 'a new Designer session'
+    when: 'launching Trailbook, editing a shared token in Library and previewing the draft'
+    then: >-
+      load authored content by default and run Vue interactions without publishing,
+      then save, reopen and document the model and proof boundaries
 non_functional: {}
 contracts:
   - name: 'roster-bindings'
