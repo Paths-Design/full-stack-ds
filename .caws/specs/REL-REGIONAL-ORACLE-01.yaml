@@ -38,3 +38,8 @@ non_functional: {}
 contracts:
   - name: 'regional'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: git merge-base --is-ancestor verified 588ee8311 before 89682cae3 before ac4ecf82d. git diff --exit-code 588ee8311 e007b5d47 -- scripts/analytical-inventory/regional/experiment.json exited 0. Further frozen cases at 3badcf554 and 7c273603e.
+    recorded_at: "2026-12-17T19:40:14.618Z"
