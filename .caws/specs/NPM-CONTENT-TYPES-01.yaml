@@ -2,7 +2,6 @@ id: NPM-CONTENT-TYPES-01
 title: 'Type and render portable node props idiomatically in web consumers'
 mode: fix
 lifecycle_state: active
-worktree: npm-content-types
 created_at: '2026-12-17T16:10:43.220Z'
 updated_at: '2026-12-17T17:26:51.313Z'
 created_by_session: '01a284c3-3e59-7022-861e-351377459bb8'
