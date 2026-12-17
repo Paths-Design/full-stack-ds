@@ -65,6 +65,9 @@ export function usePageDrag({ doc, canvas, find, submit, fail }) {
   }
   function move(e) {
     if (!gesture || e.pointerId !== gesture.pointer) return;
+    // The workbench can resume forwarding hover without delivering pointerup,
+    // including before the movement threshold has established capture.
+    if (!(e.buttons & 1)) return cancel();
     if (!gesture.active) {
       if (Math.hypot(gesture.x - e.clientX, gesture.y - e.clientY) < 5) return;
       gesture.active = true;

@@ -128,6 +128,26 @@ test('Escape releases capture and cancels the drop before another gesture', asyn
   assert.equal(f.submitted.length, 1);
 });
 
+test('hover without a release cannot start or continue a stale drag', async (t) => {
+  const f = await fixture(t);
+  for (const captured of [false, true]) {
+    f.begin();
+    if (captured) f.move();
+    assert.equal(f.captures.has(1), captured);
+    f.dispatch('pointermove', { buttons: 0 });
+    assert.equal(f.drag.cue.value, null);
+    assert.equal(f.captures.size, 0);
+    assert.equal(f.frames.size, 0);
+    f.move();
+    f.dispatch('pointerup');
+    assert.equal(f.submitted.length, 0);
+  }
+  f.begin();
+  f.move();
+  f.dispatch('pointerup');
+  assert.deepEqual(f.submitted, [{ kind: 'move', id: 'item', parent: 'target', index: 0 }]);
+});
+
 test('lost capture cancels before a late release', async (t) => {
   const f = await fixture(t);
   f.begin();
