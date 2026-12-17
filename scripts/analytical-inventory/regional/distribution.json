@@ -1,0 +1,36 @@
+{
+  "source": "experiment.json",
+  "population": "Day 2. One observation per warehouse after adding disjoint item lots. Include zero. Cover every warehouse exactly once.",
+  "task": "distribution",
+  "measure": "items",
+  "area": "warehouse count",
+  "height": "warehouses per item",
+  "heightFormat": "[numerator,denominator]",
+  "inputs": {
+    "original": {"cuts":[0,2,6,9],"closure":"left-closed"},
+    "padded": {"cuts":[-1,2,6,9],"closure":"left-closed"},
+    "reversedClosure": {"cuts":[-1,2,6,9],"closure":"right-closed"},
+    "emptyInterior": {"cuts":[0,2,3,6,9],"closure":"left-closed"},
+    "uncoveredZero": {"cuts":[0,2,6,9],"closure":"right-closed"},
+    "missingClosure": {"cuts":[0,2,6,9]},
+    "missingCuts": {"closure":"left-closed"},
+    "zeroWidth": {"cuts":[0,2,2,9],"closure":"left-closed"}
+  },
+  "expected": {
+    "original": {"members":[["B"],["I"],[1,"number 1"]],"counts":[1,1,2],"heights":[[1,2],[1,4],[2,3]]},
+    "padded": {"members":[["B"],["I"],[1,"number 1"]],"counts":[1,1,2],"heights":[[1,3],[1,4],[2,3]]},
+    "reversedClosure": {"members":[["B","I"],["number 1"],[1]],"counts":[2,1,1],"heights":[[2,3],[1,4],[1,3]]},
+    "emptyInterior": {"members":[["B"],["I"],[],[1,"number 1"]],"counts":[1,1,0,2],"heights":[[1,2],[1,1],[0,1],[2,3]]},
+    "uncoveredZero": "refused",
+    "missingClosure": "unproven",
+    "missingCuts": "unproven",
+    "zeroWidth": "refused"
+  },
+  "controls": [
+    "Reordering observations must preserve typed membership within every bin.",
+    "The integral of density over the covered intervals is four warehouses. Counts as heights on the original cuts give area twelve and must fail.",
+    "The padded pair changes only closure. Moving either boundary observation to the wrong bin must fail even when total area stays four.",
+    "A missing warehouse observation cannot justify an empty interval. Rendering requires conformance of the whole observation population.",
+    "A consumer unable to represent interval widths must decline the area projection. An unavailable constructor is distinct from zero lawful programs."
+  ]
+}
