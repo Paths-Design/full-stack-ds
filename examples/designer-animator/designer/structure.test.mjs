@@ -45,6 +45,18 @@ test('every starter exposes contract controls or editable content and patches on
   assert.equal(JSON.stringify(starters), untouched);
 });
 
+test('decorative image alt can be empty, distinct from reset or whitespace', () => {
+  const key = 'fsds.Image/props/alt';
+  const edits = changeProperty(starters.Image, undefined, { key, value: '' });
+  assert.equal(materialize(starters.Image, edits)['fsds.Image'].props.alt, '');
+  assert.equal(changeProperty(starters.Image, edits, { key, reset: true }), undefined);
+  assert.throws(() => changeProperty(starters.Image, undefined, { key, value: '  ' }), /Unsupported/);
+  assert.throws(
+    () => changeProperty(starters.Dialog, undefined, { key: 'fsds.Dialog/slots/title', value: '' }),
+    /Unsupported/,
+  );
+});
+
 test('Vue edits survive moves without changing other instances, contracts, raw bindings or actions', (t) => {
   const s = fixture(t, 'hikes/[id].json');
   const parent = rootLayer(s).id;
@@ -94,9 +106,8 @@ test('Vue edits survive moves without changing other instances, contracts, raw b
   assert.throws(() => readSource(s.dir), /unsupported usage/);
   const saved = s.disk();
   saved.tree['fsds.Stack'].props.children.pop();
-  const node = saved.tree['fsds.Stack'].props.children
-    .find((n) => n['fsds.Stack']?.frame === 'sheet')
-    ['fsds.Stack'].props.children.shift();
+  const sheet = saved.tree['fsds.Stack'].props.children.find((n) => n['fsds.Stack']?.frame === 'sheet');
+  const node = sheet['fsds.Stack'].props.children.shift();
   assert.deepEqual(saved, before);
   s.unchanged();
   for (const forged of [

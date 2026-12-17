@@ -92,7 +92,8 @@ function properties(contract, props, prefix, native) {
       (copy.has(key) || (contract.name === 'Avatar' && key === 'name')) &&
       (type === 'string' || typeof base === 'string')
     ) {
-      fields.push({ ...field, kind: 'text', base });
+      const allowEmpty = contract.name === 'Image' && key === 'alt';
+      fields.push({ ...field, kind: 'text', base, allowEmpty });
     }
   }
   return fields;
@@ -229,7 +230,7 @@ export function validateEdits(spec, edits, native = false) {
         (f.kind === 'choice'
           ? f.options.includes(value)
           : f.kind === 'text'
-            ? typeof value === 'string' && value.trim() && value.length <= 4096
+            ? typeof value === 'string' && (value.trim() || (f.allowEmpty && value === '')) && value.length <= 4096
             : f.kind === 'boolean'
               ? typeof value === 'boolean'
               : Number.isSafeInteger(value) && value >= f.min && value <= f.max),

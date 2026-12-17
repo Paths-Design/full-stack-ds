@@ -19,7 +19,7 @@ function blur(field, event) {
   const input = event.target;
   const next = field.kind === 'number' && input.value !== '' ? Number(input.value) : input.value;
   input.value = field.value ?? '';
-  if (next === '' && field.base === undefined) {
+  if (next === '' && field.base === undefined && !field.allowEmpty) {
     if (field.changed) emit('change', { key: field.key, reset: true });
   } else commit(field, next);
 }
@@ -75,6 +75,7 @@ function blur(field, event) {
         @keydown.enter.prevent="$event.target.blur()"
       />
       <Label v-else>
+        <Text v-if="f.allowEmpty" as="small">Leave empty for a decorative image.</Text>
         <textarea
           :aria-label="f.label"
           :disabled="disabled"

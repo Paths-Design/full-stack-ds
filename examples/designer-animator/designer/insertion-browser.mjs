@@ -131,6 +131,13 @@ async function scenario(screen) {
         if (!screen) await pick('Library').click();
       }
       if (name === 'Tabs') await choose('Appearance', 'pills');
+      if (name === 'Image') {
+        const alt = inspector.getByLabel('Alt', { exact: true });
+        await expect(alt).not.toHaveValue('');
+        await alt.fill('');
+        await edit(() => alt.press('Enter'));
+        await expect(inspector.getByLabel('Reset Alt', { exact: true })).toBeVisible();
+      }
       if (name === 'Progress') {
         const value = inspector.getByLabel('Value', { exact: true });
         await value.fill('72');
@@ -206,7 +213,10 @@ async function scenario(screen) {
     await expect(tabs).toHaveClass(/tabs--pills/);
     const progress = compiledLayer('Progress').locator(component('Progress'));
     await expect(progress).toHaveAttribute('aria-valuenow', '72');
+    const image = compiledLayer('Image').locator('img');
+    await expect(image).toHaveAttribute('alt', '');
     proof.edited = {
+      alt: await image.getAttribute('alt'),
       card: await card.getAttribute('class'),
       copy: await card.innerText(),
       tabs: await tabs.getAttribute('class'),
