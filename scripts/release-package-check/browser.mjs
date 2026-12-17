@@ -353,14 +353,16 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import { BlockquoteComponent, MarkdownComponent } from "@fsds/angular";
 import { BreadcrumbsComponent, BreadcrumbsItemComponent } from "@fsds/angular";
 import { ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, type PostcardStats, type LinkActivationEvent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent } from "@fsds/angular";
-import { provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
+import { ChipComponent, provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
 ${markdownData}
 ${postcardData}
 ${citationData}
 ${crumbsData}
 const postcardCatalog = signal<FsdsMessageCatalog>({});
-@Component({ selector: "packed-consumer", standalone: true, imports: [BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
+@Component({ selector: "packed-consumer", standalone: true, imports: [ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
   <main>
+    <ng-template #nodeIcon><svg data-packed-icon="true"><circle r="2" /></svg></ng-template>
+    <fsds-chip id="content-chip" [icon]="nodeIcon" dismissLabel="إغلاق">Example</fsds-chip>
     ${citationAngularTemplate}
     ${crumbsAngularTemplate}
     <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
@@ -467,7 +469,9 @@ bootstrapApplication(PackedConsumer, { providers: [provideZonelessChangeDetectio
 const lit = `${imports("lit")}
 import { BlockquoteElement, MarkdownElement } from "@fsds/lit";
 import { BreadcrumbsElement, BreadcrumbsItemElement } from "@fsds/lit";
-import { ButtonElement, IconElement, NavTreeElement, LinksElement, PostcardElement, type PostcardStats, type LinkActivationEvent, StackElement as RootStack, TableElement, tableCaption, tableHead, tableBody, tableFooter, tableRow, tableHeaderCell, tableCell } from "@fsds/lit";
+import { until } from "lit/directives/until.js";
+import { html } from "lit";
+import { ChipElement, ButtonElement, IconElement, NavTreeElement, LinksElement, PostcardElement, type PostcardStats, type LinkActivationEvent, StackElement as RootStack, TableElement, tableCaption, tableHead, tableBody, tableFooter, tableRow, tableHeaderCell, tableCell } from "@fsds/lit";
 import { StackElement, setFsdsMessages } from "@fsds/lit/primitives";
 ${markdownData}
 ${postcardData}
@@ -528,6 +532,11 @@ postcardConsumer.id = "postcard-consumer";
 const postcardViewport = document.createElement("div");
 Object.assign(postcardViewport, { id: "postcard-viewport", dir: "ltr", lang: "en" });
 postcardViewport.style.width = "320px";
+const contentChip = new ChipElement();
+contentChip.id = "content-chip";
+contentChip.dismissLabel = "إغلاق";
+contentChip.icon = [[until(Promise.resolve(html\`<svg data-packed-icon="true"><circle r="2"></circle></svg>\`))]];
+document.body.append(contentChip);
 const postcard = new PostcardElement();
 Object.assign(postcard, { postId: "packed-post", author: postcardAuthor, timestamp: "2026-11-01T19:45:47.123456+00:00", stats: initialPostcardStats });
 const postcardBody = document.createElement("p");
@@ -1319,6 +1328,11 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
         await button.click();
         await expect(count).toHaveText("2");
         observation.activation = { enabledCounts: [0, 1, 2], disabledCount: 1 };
+        if (framework === "angular" || framework === "lit") {
+          await expect(page.locator("#content-chip svg[data-packed-icon]")).toHaveCount(1);
+          await expect(page.locator("#content-chip")).not.toContainText("[object Object]");
+          observation.contentTemplate = "svg";
+        }
         await verifyPostcard({ page, framework, evidence, expect, observation });
         await verifyBlockquote({ page, framework, evidence, expect, observation });
         await verifyBreadcrumbs({ page, framework, evidence, expect, observation });

@@ -2421,11 +2421,12 @@ function renderVueDomNode(
     }
     if (key === "textContent" || key === "children") {
       if (!node.content) {
-        const interpolated = renderVueTextContent(expr, ctx);
-        const source = contentBindingOrTransformSource(node.content)!;
-      if (source.kind === "prop" && ctx.nodeProps?.has(source.prop)) {
-        textChildren.push(`<FsdsNodeContent :value="props.${source.prop}" />`);
-      } else if (interpolated !== null) textChildren.push(interpolated);
+        if (expr.kind === "prop" && !expr.path?.length && ctx.nodeProps?.has(expr.prop)) {
+          textChildren.push(`<FsdsNodeContent :value="props.${expr.prop}" />`);
+        } else {
+          const interpolated = renderVueTextContent(expr, ctx);
+          if (interpolated !== null) textChildren.push(interpolated);
+        }
       }
       continue;
     }

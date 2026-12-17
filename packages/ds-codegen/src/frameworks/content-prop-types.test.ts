@@ -20,6 +20,16 @@ describe("framework content props", () => {
     expect(source).toContain('<FsdsNodeContent :value="props.decoration" />');
     expect(source).not.toContain("{{ props.decoration }}");
   });
+  it.each(["textContent", "children"])("lowers Vue %s from its binding when there is no content node", key => {
+    const bound = structuredClone(ir);
+    const node = bound.dom!.children[0]!;
+    delete node.content;
+    node.bindings[key] = { kind: "prop", prop: "decoration" };
+    expect(generateVueComponentSource(bound)).toContain('<FsdsNodeContent :value="props.decoration" />');
+    node.bindings[key] = { kind: "literal", value: "literal label" };
+    expect(generateVueComponentSource(bound)).toContain("literal label");
+  });
+
   it("renders Svelte snippets with the render directive", () => {
     const source = generateSvelteComponentSource(ir);
     expect(source).toContain("decoration?: import('svelte').Snippet");
@@ -34,7 +44,9 @@ describe("framework content props", () => {
   });
   it("types Lit templates and DOM nodes without arbitrary objects", () => {
     const source = generateLitComponentSource(ir);
-    expect(source).toContain("decoration?: import('lit').TemplateResult | Node");
+    expect(source).toContain("decoration?: FsdsNodeContent");
+    expect(source).toContain("import('lit').TemplateResult | Node | import('lit/directive.js').DirectiveResult");
+    expect(source).toContain("Iterable<FsdsNodeContent>");
     expect(source).not.toContain("decoration?: unknown");
     expect(source).toContain("${this.decoration}");
   });

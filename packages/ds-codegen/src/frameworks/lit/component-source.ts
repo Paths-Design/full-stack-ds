@@ -144,7 +144,7 @@ function litType(typeStr: string): string {
 function lowerLitPropType(pt: PropTypeIR): string {
   switch (pt.kind) {
     case "node":
-      return "import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<import('lit').TemplateResult | Node | string | number | boolean | null | undefined>";
+      return "FsdsNodeContent";
     case "ref":
       return litType(pt.to);
     case "fallback":
@@ -1890,6 +1890,9 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
 
   const lines: string[] = [];
   lines.push(...iconGlyphHintsLines);
+  if (ir.styledProps.some(prop => prop.propType.kind === "node")) {
+    lines.push(`type FsdsNodeContent = import('lit').TemplateResult | Node | import('lit/directive.js').DirectiveResult | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;`, "");
+  }
   if (ir.messages.length > 0) {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }

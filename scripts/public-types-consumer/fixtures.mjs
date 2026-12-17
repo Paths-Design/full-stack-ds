@@ -37,6 +37,30 @@ import type { SelectProps as S } from "@fsds/svelte";
 `;
 
 export const webCases = [
+  {
+    name: "framework-content-inputs",
+    source: `
+import type { ChipProps as VueChip } from "@fsds/vue";
+import type { ChipProps as SvelteChip } from "@fsds/svelte";
+import type { ChipElement } from "@fsds/lit";
+import type { ChipComponent } from "@fsds/angular";
+declare const vueIcon: import("vue").VNode;
+declare const snippet: import("svelte").Snippet;
+declare const template: import("@angular/core").TemplateRef<unknown>;
+declare const litIcon: import("lit").TemplateResult;
+declare const directive: ReturnType<typeof import("lit/directives/until.js").until>;
+const nested: ChipElement["icon"] = [[directive], [litIcon]];
+const valid: [VueChip["icon"], SvelteChip["icon"], ChipComponent["icon"], ChipElement["icon"]] = [vueIcon, snippet, template, litIcon];
+const object = { unexpected: true };
+// @ts-expect-error object data is not a VNode
+const vueBad: VueChip["icon"] = object;
+// @ts-expect-error object data is not a Snippet
+const svelteBad: SvelteChip["icon"] = object;
+// @ts-expect-error object data is not a template reference
+const angularBad: ChipComponent["icon"] = object;
+// @ts-expect-error object data is not a Lit child
+const litBad: ChipElement["icon"] = object;`,
+  },
   ...["react", "vue", "svelte"].flatMap(framework =>
     [null, "label", "fieldLabel"].map(missing => ({
       name: `${framework}-otp-${missing ?? "localized"}`,
