@@ -580,7 +580,7 @@ describe("M2 — soundness, bounded completeness and the anti-lookup controls", 
     // the enumerator returns.
     const unsupported = runTask(EXPERIMENT_TARGET, "distribution");
     expect(unsupported.support.supported).toBe(false);
-    expect(unsupported.support.supported === false && unsupported.support.obligation).toBe("invariant:declared-closure");
+    expect(unsupported.support.supported === false && unsupported.support.obligation).toBe("invariant:distribution-on-graph");
     expect(unsupported.population.considered, "no candidate space was searched").toBe(0);
     expect(unsupported.retained).toEqual([]);
     expect(
@@ -599,7 +599,8 @@ describe("M2 — soundness, bounded completeness and the anti-lookup controls", 
     // The task table still says what it says; the point is that the enumerator
     // no longer speaks in its place.
     const notEnumerated = Object.entries(TASK_INVARIANTS).filter(([, v]) => "notEnumerated" in (v as object)).map(([k]) => k);
-    expect(notEnumerated.length).toBe(7);
+    expect(notEnumerated.sort()).toEqual(["change-over-time", "correlation", "flow", "lookup-rollup", "ranking", "trend"]);
+    expect(IMPLEMENTED_TASKS.interval).toContain("distribution");
     expect(notEnumerated).not.toContain("topology");
   });
 

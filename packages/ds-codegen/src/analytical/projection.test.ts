@@ -247,7 +247,7 @@ describe("A2 — a relevant premise is carried, and an established contradiction
 
   it("reports a task it does not implement as UNSUPPORTED, not as a task whose candidates all failed", () => {
     const notImplemented = (Object.entries(TASK_INVARIANTS) as Array<[string, unknown]>).filter(([, v]) => "notEnumerated" in (v as object));
-    expect(notImplemented.length).toBe(7);
+    expect(notImplemented.map(([task]) => task).sort()).toEqual(["change-over-time", "correlation", "flow", "lookup-rollup", "ranking", "trend"]);
     expect(Object.keys(TASK_INVARIANTS)).toContain("topology");
     for (const [task, v] of notImplemented) {
       const e = enumerate({ structure, admitted, task: task as never, inventory: EXPERIMENT_TARGET });
@@ -710,7 +710,7 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
     // long list of violated premises.
     expect(relationProgramUncertified(bad, facts, "distribution", EXPERIMENT_TARGET)).toEqual([
       "the program declares the magnitude-comparison task and this check is about distribution",
-      "the relation path does not implement the distribution task (invariant:declared-closure)",
+      "the relation path does not implement the distribution task (invariant:distribution-on-relation)",
     ]);
   });
 

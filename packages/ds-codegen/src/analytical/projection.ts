@@ -78,6 +78,15 @@ export type Task =
 
 /** The invariant a projection serving the task must preserve. */
 export type Claim =
+  | "interval-extent"
+  | "declared-closure"
+  | "frequency-recoverable"
+  | "area-proportional-to-frequency"
+  | "density-comparable"
+  | "count-comparable"
+  | "typed-membership"
+  | "exact-count"
+  | "density-recoverable"
   | "ratio-comparability"
   | "difference-comparability"
   | "value-recoverable"
@@ -443,14 +452,14 @@ export const CAPACITY: Record<Channel, Capacity> = {
 
 /**
  * The invariants each task must preserve, from the doctrine's task table. The
- * eight entries this experiment does not implement are marked rather than
+ * entries without a constructor carry an obligation rather than being
  * silently absent, so their absence is a recorded obligation and not a gap
  * that reads as "no preconditions".
  */
 export const TASK_INVARIANTS: Record<Task, { requires: Claim[] } | { notEnumerated: string }> = {
   "magnitude-comparison": { requires: ["ratio-comparability"] },
   composition: { requires: ["partition-membership", "aggregate-magnitude"] },
-  distribution: { notEnumerated: "invariant:declared-closure" },
+  distribution: { requires: ["interval-extent", "declared-closure", "frequency-recoverable"] },
   "change-over-time": { notEnumerated: "invariant:interpolation-policy" },
   correlation: { notEnumerated: "invariant:position-non-meaningful" },
   ranking: { notEnumerated: "invariant:shared-ordering" },
@@ -472,9 +481,9 @@ export const TASK_INVARIANTS: Record<Task, { requires: Claim[] } | { notEnumerat
  * is therefore decided per (result kind, task) and never inferred from the task
  * table alone.
  */
-export type ResultKind = "relation" | "graph";
+export type ResultKind = "relation" | "graph" | "interval";
 
-export const RESULT_KINDS: readonly ResultKind[] = ["relation", "graph"];
+export const RESULT_KINDS: readonly ResultKind[] = ["relation", "graph", "interval"];
 
 /**
  * The tasks each result kind actually implements. This is the ONLY place that
@@ -484,6 +493,7 @@ export const RESULT_KINDS: readonly ResultKind[] = ["relation", "graph"];
 export const IMPLEMENTED_TASKS: Record<ResultKind, readonly Task[]> = {
   relation: ["magnitude-comparison", "composition"],
   graph: ["topology"],
+  interval: ["distribution"],
 };
 
 /**
@@ -1975,7 +1985,7 @@ export const NON_CLAIMS = [
   "This result is CONDITIONAL on the basis named above and holds only for the declared candidate universe. It does not close stage 2, complete stage 3, establish rendered or navigational behaviour, or settle the cross-substrate thesis, which the doctrine places at stages 4 and 6.",
   "Passing the precommitted controls is evidence against particular template-selection explanations. It is NOT proof that a more elaborate lookup implementation could not mimic this finite test set; generalization is pressured later by unfamiliar recombinations, not declared here.",
   "The stage-2 subtraction stays open at its existing unresolved count. No coordinate is adjudicated, ratified or retired by this experiment.",
-  "Only two of the doctrine's ten tasks have their preconditions implemented; the other eight are recorded in TASK_INVARIANTS with the invariant they would need, and no candidate is admitted for them.",
+  "This experiment admits only the tasks implemented for relation results. Graph and interval results have separate candidate spaces. IMPLEMENTED_TASKS records support by result kind.",
   "The precommit's third distinctness limb names projection FAMILY (visual / tabular / textual / navigational) beside coordinate space and channel assignment. This experiment has no separate family axis: the coordinate space stands in for it, so two programs both in `tabular` are not told apart by family. The distinctness count is therefore over coordinate, channel and baseline, and a family-level claim is NOT established here.",
   "A program is a projection TOPOLOGY - coordinate, the channel each task-bearing variable is assigned to, and the baseline - not an encoded artifact. Marks, scales, axes, label placement and emission are downstream of it and are not enumerated, so nothing here establishes that any program can be realized.",
   "Residue is enumerated per target family at stage 5; this experiment retains the realization-specific residue it observes but does not claim the stage-5 enumeration.",
