@@ -99,6 +99,44 @@ async function observeInventory(root: Locator, rows: StockRow[], metric = true) 
 }
 
 export function testInventory() {
+  test("regional stock preserves equal-value keys in text, marks and focus", async ({ page }, info) => {
+    const root = page.getByRole("region", { name: "Stock inventory", exact: true });
+    await root.getByText("Analyze a stock file", { exact: true }).click();
+    const population = [
+      { warehouse: 1, region: "West", lot: "p", quantity: 4 },
+      { warehouse: 1, region: "West", lot: "q", quantity: 2 },
+      { warehouse: "number 1", region: "West", lot: "p", quantity: 6 },
+      { warehouse: "B", region: "East", lot: "p", quantity: 0 },
+      { warehouse: "I", region: "East", lot: "p", quantity: 2 },
+    ];
+    const upload = await uploadInventory(page, root, { population });
+    expect(upload.status).toBe(200);
+    const expected = ["West / number 1: 6 items", 'West / "number 1": 6 items', "East / I: 2 items", "East / B: 0 items"];
+    const text = root.getByRole("region", { name: "Inventory text" }).getByRole("listitem");
+    await expect(text).toHaveText(expected);
+    const marks = root.locator("[data-inventory-mark]");
+    const names = await marks.evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label")));
+    expect(names).toEqual(expected);
+    const buttons = root.getByRole("toolbar").getByRole("button");
+    await buttons.first().focus();
+    const navigation = [];
+    for (const [i, value] of expected.entries()) {
+      await expect(buttons.nth(i)).toBeFocused();
+      await expect(root.getByRole("status")).toHaveText(value);
+      navigation.push([await buttons.nth(i).innerText(), await root.getByRole("status").innerText()]);
+      await page.keyboard.press("ArrowRight");
+    }
+    await expect(buttons.first()).toBeFocused();
+    const geometry = await marks.evaluateAll(nodes => nodes.map(n => {
+      const { width, height, left } = n.getBoundingClientRect();
+      return { width, height, left };
+    }));
+    await info.attach("regional-inventory", { contentType: "application/json",
+      body: JSON.stringify({ upload, names, navigation, geometry, text: await text.allInnerTexts() }, null, 2) });
+    expect(geometry.map(g => g.width)).toEqual([12, 12, 4, 0]);
+    expect(geometry.every(g => g.height > 0 && g.height === geometry[0].height && g.left === geometry[0].left)).toBe(true);
+  });
+
   test("stock inventory realizes external files and isolates presentation choices", async ({ page }, info) => {
     const root = page.getByRole("region", { name: "Stock inventory", exact: true });
     const scenario = root.getByRole("group", { name: "Scenario" });

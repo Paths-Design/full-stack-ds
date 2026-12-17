@@ -12,9 +12,9 @@ const nominal = { transformation: "nominal" };
 const key = { ...nominal, key: true };
 const count = { transformation: "ratio", unit: { units: ["items"] }, additivity: { kind: "additive" } };
 const relation = (grain, fields) => RelationalStructure.parse({ relations: { stock: { grain, fields } } });
-const structure = relation(["warehouse","product"], { warehouse: key, region: nominal, product: nominal, quantity: count });
+const structure = relation(["warehouse","product"], { warehouse: key, region: nominal, product: nominal, quantity: count, unit: nominal });
 const request = { name: "regional", structure, relation: "stock", by: "warehouse", parent: "region",
-  measure: "quantity", order: "descending", task: input.task, target: input.inventory };
+  measure: "quantity", unitField: "unit", order: "descending", task: input.task, target: input.inventory };
 const parents = new Map(input.locations);
 const units = new Map(input.products);
 function snapshot(day) {
@@ -41,9 +41,13 @@ observe("absent", undefined, "unproven");
 observe("empty", [], "empty");
 observe("duplicate", [...one,one[0]], "refused");
 observe("suppressed", one.map(r => r.warehouse === "B" ? {...r,quantity:null,nullKind:"suppressed"} : r), "unproven");
-observe("missing", one.map(r => r.warehouse === "B" ? {warehouse:"B",product:"p",region:"East"} : r), "unproven");
+observe("missing", one.map(r => r.warehouse === "B" ? {warehouse:"B",product:"p",region:"East",unit:"items"} : r), "unproven");
 observe("capabilityLoss", two, "unsupported", {target:{...input.inventory,channels:[]}});
-// Deliberately expose whether the homogeneous snapshot API notices a contradictory product unit.
+observe("unknownUnit", two.map(r=>({...r,unit:undefined})), "unproven");
+observe("invalidUnitBinding", two, "refused", {unitField:"warehouse"});
+observe("renamedUnit", two.map(({unit,...r})=>({...r, denomination:unit})), "selected",
+  {unitField:"denomination",structure:relation(["warehouse","product"],{warehouse:key,region:nominal,product:nominal,quantity:count,denomination:nominal})});
+check("renamed unit preserves results",raw.day2.rows,raw.renamedUnit.rows);
 observe("mixedUnit", [...two,{ warehouse:"B", region:"East", product:"m", quantity:1, unit:units.get("m") }], "refused");
 
 const sum = (s, along) => bindOperation(s, { relation:"stock", field:"quantity", op:"sum", along });
