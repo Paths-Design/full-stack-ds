@@ -47,3 +47,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/library-browser.mjs
     commit_sha: d60bd09c75fdb441c04043f92555636061da21b1
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Unsupported page operations and standalone Dialog rejected without draft changes. Browsing issued no operations, see /private/tmp/designer-roster-1216/cue-unit.log and /private/tmp/designer-roster-1216/inspect-caXw5j/events.json, browser-cue.log."
+    recorded_at: "2026-12-17T03:14:59.275Z"
+    command: "node --test examples/designer-animator/designer/*.test.mjs examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs"
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/library.test.mjs
+    commit_sha: d60bd09c75fdb441c04043f92555636061da21b1
