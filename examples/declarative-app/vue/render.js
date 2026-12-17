@@ -1,5 +1,6 @@
 import { Stack, Text, Field, Input, Switch, Button, Divider } from "@fsds/vue";
 import { h } from "vue";
+import { bindingStyle } from "../bindings.mjs";
 import { Starter } from "./starter.js";
 import { starters } from "../starters.mjs";
 import { materialize } from "../properties.mjs";
@@ -8,9 +9,10 @@ import { materialize } from "../properties.mjs";
 export function renderer(state, session, attributes = () => ({})) {
   function render(node) {
     const [[type, body]] = Object.entries(node);
+    const appearance = bindingStyle(type.slice(5), body.bindings, state.value.palette, state.value.layout);
     if (body.usage === "starter") {
       const name = type.slice(5);
-      const instance = h(Starter, { name, edits:body.edits, key: name });
+      const instance = h(Starter, { name, edits: body.edits, appearance, key: name });
       // Keep the whole composition selectable as one Stack child. Controls
       // are interactive in the app, inert on the Designer editing surface.
       return h("div", { ...attributes(body), "data-usage": name },
@@ -27,7 +29,7 @@ export function renderer(state, session, attributes = () => ({})) {
       case "fsds.Text":
         return h(Text, { ...props, as: props.variant === "headline" ? "h1" : "p" }, () => children);
       case "fsds.Button":
-        return h(Button, { ...props, onClick: () => session.activate(body) }, () => children);
+        return h(Button, { ...props, style: appearance, onClick: () => session.activate(body) }, () => children);
       case "fsds.Field":
         return h(Field, props, {
           label: () => body.slots.label,

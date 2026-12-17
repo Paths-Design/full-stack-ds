@@ -4,7 +4,7 @@ authority: architecture
 status: implemented
 title: Design Token Architecture
 owner: "@darianrosebrook"
-updated: 2026-09-11
+updated: 2026-12-17
 verified_at_commit: 75af15dca077ee9c48029d915f9b62cd206eed91
 governs:
   - packages/ds-tokens/src/**/*.tokens.json
@@ -210,16 +210,16 @@ Two limits on the brand layer, both incident-derived:
   cascade makes the brand win and no contrast gate can see it, because both sides
   are individually legible.
 
-### What the absence of a token restricts
+### What the absence of an exposed slot restricts
 
-Absence of a token for a design decision restricts three things:
+A design slot can expose a literal fallback without introducing a named project token. When a decision has neither an exposed slot nor a public token, the consequences reach several consumers.
 
 1. **What a designer can express in the editor.** The properties panel derives its
-   controls from the token surface. No token, no control, drop to code.
+   controls from consumed slots and typed design bindings.
 2. **What survives the Figma round-trip.** The descriptor target emits from IR
    facts; a decision with no token is lost or frozen as a literal, silently.
-3. **What can vary per brand or theme.** With no token the value is a literal in a
-   `styles.json` and cannot be re-pointed, so the axis is frozen system-wide.
+3. **What can vary per brand or theme.** A literal with no exposed address requires
+   a style contract change before a brand can override it.
 
 It does **not** restrict the rendered result — the literal can always be
 hardcoded. Absence never blocks shipping a look; it removes that look from
@@ -259,6 +259,23 @@ native number/color semantics; Select provides labeled choices and keyboard
 selection. Collapsed sections hide their controls; callers and tests open a
 section before editing. The production AST guard requires zero hand-authored
 control sites.
+
+### Authoring a component binding
+
+An editor needs **two independent addresses**. The destination is a typed design slot on one component, part and state. The source is a project token or an explicit literal. Store the slot, the binding kind and the typed source. A resolved color is evidence about one theme at one moment. Saving it as the reference would silently detach the instance on the next theme change.
+
+| User intent | Authoritative edit | Expected effect |
+| --- | --- | --- |
+| Inherit | Delete the instance entry | The current definition and cascade decide the value |
+| Link | Store a compatible source ID and path on the instance | Theme changes resolve the same reference again |
+| Customize | Store a typed literal on the instance | The value stays fixed across themes |
+| Edit shared | Change the referenced project leaf | All readers of that leaf see the change, including readers outside the selected page |
+
+Keep state in the destination. Editing the hover fill must leave the rest fill alone. The selected preview state and open inspector section belong to the editor. They never become authored interaction props. Treat a missing slot, type mismatch or unknown path as an error before publication. A reset should reveal the current default, so copying the old default into the document is incorrect.
+
+The [Designer example](../../examples/designer-animator/README.md#edit-component-appearance) projects [design bindings](../../packages/ds-codegen/src/design-properties.ts) against the committed **Vue** CSS in its [catalog](../../examples/declarative-app/starters.mjs). It stores project-local color and dimension bindings separately from component props and usage edits. The [page host](../../examples/designer-animator/designer/page-host.mjs) reviews page changes and shared app changes together. The [screen adapter](../../examples/designer-animator/designer/model.mjs) owns the screen envelope around the shared document. These formats describe the Vue experiment. Adding an editor field confers no support on another target, the base document schema or the token build.
+
+When extending the catalog, first identify the consuming property and target. Then follow the [runtime check](design/component-token-consumption.md#proving-an-editable-slot) through a fresh build. Keep the contract responsible for the slot, the project responsible for its value, and the renderer responsible for reaching the correct element.
 
 ## Load-bearing decisions
 

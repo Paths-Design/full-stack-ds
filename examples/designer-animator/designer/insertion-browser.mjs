@@ -67,9 +67,9 @@ async function scenario(screen) {
   const pick = (name) => page.getByRole('button', { name, exact: true });
   const ids = new Map();
   const inspector = page.locator('.contract-properties');
-  async function edit(action) {
+  async function edit(action, kind = 'property') {
     const response = page.waitForResponse(
-      (r) => r.url() === host.url + '/editor' && r.request().postDataJSON().kind === 'property',
+      (r) => r.url() === host.url + '/editor' && r.request().postDataJSON().kind === kind,
     );
     await action();
     const data = await (await response).json();
@@ -80,6 +80,52 @@ async function scenario(screen) {
     await inspector.getByRole('combobox', { name: label, exact: true }).click();
     await edit(() => inspector.locator('[role="option"][data-value="' + value + '"]').click());
     await expect(inspector.getByLabel('Reset ' + label, { exact: true })).toBeVisible();
+  }
+  const selectedColor = '#7042AF';
+  const tokens = ['Button', 'Card', 'Dialog'];
+  const design = (name) => name.toLowerCase() + '.design.' + (name === 'Dialog' ? 'modal' : 'root');
+  const field = (name, property) => page.locator('[data-binding="' + design(name) + '.' + property + '"]');
+  async function bind(name) {
+    const fill = field(name, 'background.fill'),
+      radius = field(name, 'shape.radius');
+    const option = (row, value) => row.locator('[role="option"][data-value="' + value + '"]');
+    await fill.getByRole('combobox').click();
+    await edit(() => option(fill, 'accent').click(), 'binding');
+    // Bind foreground separately. Changing background must not infer a text color.
+    const text = field(name, 'foreground.color');
+    await text.getByRole('combobox').click();
+    await edit(() => option(text, 'paper').click(), 'binding');
+    const reset = fill.getByRole('button', { name: 'Reset Fill' });
+    await expect(reset).toBeVisible();
+    await edit(() => reset.click(), 'binding');
+    await expect(reset).toHaveCount(0);
+    await fill.getByRole('combobox').click();
+    await edit(() => option(fill, 'accent').click(), 'binding');
+    await radius.getByRole('combobox').click();
+    await option(radius, 'custom').click();
+    await radius.getByLabel('Corner radius value', { exact: true }).fill('17');
+    await edit(() => radius.getByRole('button', { name: 'Apply Corner radius' }).click(), 'binding');
+    if (name === 'Card') {
+      await fill.getByRole('button', { name: 'Edit shared token for Fill' }).click();
+      await fill.getByLabel('Shared Fill value', { exact: true }).fill(selectedColor);
+      await shot('shared');
+      await edit(() => fill.getByRole('button', { name: 'Save shared token for Fill' }).click(), 'shared');
+      await expect(fill).toContainText(selectedColor, { ignoreCase: true });
+    }
+    await expect(radius).toContainText('17 px');
+    if (name === 'Button') {
+      const state = page.getByRole('combobox', { name: 'Appearance state' });
+      await state.click();
+      await page.locator('.design-bindings [role="option"][data-value="hover"]').click();
+      const hover = page.locator('[data-binding="button.design.hover.background.fill"]');
+      await hover.getByRole('combobox').click();
+      await option(hover, 'custom').click();
+      await hover.getByLabel('Fill value', { exact: true }).fill('#B34722');
+      await edit(() => hover.getByRole('button', { name: 'Apply Fill' }).click(), 'binding');
+      await state.click();
+      await page.locator('.design-bindings [role="option"][data-value="rest"]').click();
+      await expect(fill.getByRole('button', { name: 'Reset Fill' })).toBeVisible();
+    }
   }
   const description = 'Plan the trail together';
   const layer = (name) =>
@@ -101,6 +147,7 @@ async function scenario(screen) {
   }
   try {
     await page.goto(host.url);
+    if (screen) await pick('Switch theme').click();
     if (!screen) await pick('Add component').click();
     for (const name of names) {
       if (screen) await pick('Library').click();
@@ -114,6 +161,7 @@ async function scenario(screen) {
       assert(state.dirty && state.selected);
       ids.set(name, state.selected);
       await check(name, layer(name), proof.inserted);
+      if (tokens.includes(name)) await bind(name);
       if (name === 'Card') {
         await choose('Density', 'inset');
         const toggle = inspector.getByRole('checkbox', { name: 'Interactive', exact: true });
@@ -184,10 +232,12 @@ async function scenario(screen) {
       });
       write('build.json', { exit: result.status, stdout: result.stdout, stderr: result.stderr });
       assert.equal(result.status, 0, result.stderr);
+      copyFileSync(join(folder, 'app.json'), join(out, 'app.json'));
       copyFileSync(join(folder, 'pages', file), join(out, file));
       copyFileSync(join(folder, 'dist/Trailbook.html'), join(out, 'Trailbook.html'));
       url = pathToFileURL(join(out, 'Trailbook.html')).href;
     }
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.context().setOffline(true);
     await page.goto(url);
     if (!screen) await pick('Plan a hike').click();
@@ -196,6 +246,58 @@ async function scenario(screen) {
     assert(offset >= 0);
     for (const [i, name] of names.entries())
       await check(name, screen ? layer(name) : children.nth(offset + i), proof.compiled);
+    const compiled = (name) => (screen ? layer(name) : children.nth(offset + names.indexOf(name)));
+    const measure = async (target, expected) => {
+      await page.mouse.move(0, 0);
+      await expect(target).toHaveCSS('background-color', expected);
+      await expect(target).toHaveCSS('border-top-left-radius', '17px');
+      return target.evaluate((el) => ({
+        fill: getComputedStyle(el).backgroundColor,
+        radius: getComputedStyle(el).borderTopLeftRadius,
+        html: el.outerHTML.slice(0, 270),
+      }));
+    };
+    proof.bindings = [];
+    const observe = async (theme, expected) => {
+      const record = { theme };
+      proof.bindings.push(record);
+      for (const name of ['Button', 'Card']) {
+        record[name] = await measure(
+          compiled(name)
+            .locator('xpath=descendant-or-self::*[@data-fsds-component="' + componentId(name) + '"]')
+            .first(),
+          expected,
+        );
+      }
+      const button = compiled('Button')
+        .getByRole('button')
+        .or(compiled('Button').and(page.getByRole('button')))
+        .first();
+      await button.hover();
+      await expect(button).toHaveCSS('background-color', 'rgb(179, 71, 34)');
+      record.hover = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+      await page.mouse.move(0, 0);
+      await expect(button).toHaveCSS('background-color', expected);
+      await pick('Open Dialog').click();
+      const dialog = page.locator(component('Dialog')).getByRole('dialog');
+      record.Dialog = await measure(dialog, expected);
+      await shot('bindings-' + theme);
+      if (screen && theme === 'night') {
+        await page.emulateMedia({ colorScheme: 'light' });
+        await expect(dialog).toHaveCSS('background-color', 'rgb(112, 66, 175)');
+        await page.emulateMedia({ colorScheme: 'dark' });
+        record.liveDialog = await measure(dialog, expected);
+      }
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
+    };
+    await observe('day', 'rgb(112, 66, 175)');
+    if (screen) await page.emulateMedia({ colorScheme: 'dark' });
+    else await pick('Day / Night').click();
+    await observe('night', screen ? 'rgb(145, 205, 180)' : 'rgb(181, 223, 174)');
+    if (screen) await page.emulateMedia({ colorScheme: 'light' });
+    else await pick('Day / Night').click();
+    await observe('day', 'rgb(112, 66, 175)');
     for (const name of overlays) {
       const panel = page.locator(component(name));
       await pick('Open ' + name).click();

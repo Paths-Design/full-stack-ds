@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, shallowRef, nextTick, onMounted } from 'vue';
+import { provide, computed, ref, shallowRef, nextTick, onMounted } from 'vue';
 import Button from '@fsds/Button.vue';
 import Select from '@fsds/controls/Select/Select.vue';
 import Input from '@fsds/controls/Input/Input.vue';
@@ -10,6 +10,7 @@ import Layer from './Layer.vue';
 import LibraryList from './LibraryList.vue';
 import { starters } from '../../declarative-app/starters.mjs';
 import PartLayers from './PartLayers.vue';
+import BindingPanel from './BindingPanel.vue';
 import PropertyPanel from './PropertyPanel.vue';
 import StateSheet from './StateSheet.vue';
 import { ancestors, children, flows, locked } from './tree.mjs';
@@ -80,6 +81,14 @@ const frame = computed(() => layers.value[0]),
   active = computed(() => layers.value.find((l) => l.id === selected.value));
 const spec = computed(() => descriptor(active.value?.type));
 const part = ref('');
+const bindingMode = computed(() => (light.value ? 'day' : 'night'));
+provide(
+  'appearance',
+  computed(() => ({
+    palette: doc.value.appearance?.themes[bindingMode.value],
+    layout: doc.value.appearance?.layout,
+  })),
+);
 const propertyRows = computed(() => starters[spec.value?.preset]?.rows);
 const displayName = (type) => (descriptor(type) ? 'FSDS ' + descriptor(type).name : type);
 const iconName = (type) => (descriptor(type) ? 'button' : type);
@@ -1152,6 +1161,18 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
                   :value="active.content"
                   @commit="field('content', $event)"
               /></label>
+              <BindingPanel
+                v-if="doc.appearance && !part && starters[spec?.name]?.design?.length"
+                :key="active.id"
+                :name="spec.name"
+                :bindings="active.bindings"
+                :mode="bindingMode"
+                :themes="doc.appearance.themes"
+                :layout="doc.appearance.layout"
+                :disabled="frozen"
+                scope="screen"
+                @change="send({ id: active.id, ...$event })"
+              />
               <label v-if="active.type === 'text'" class="field"
                 >Size<input
                   aria-label="Font size"

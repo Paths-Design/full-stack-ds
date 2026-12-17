@@ -200,7 +200,7 @@ function impact(base, next) {
   const nodeIds = [...new Set([...original.keys(), ...updated.keys()])].filter(
     (id) =>
       json(original.get(id)) !== json(updated.get(id)) ||
-      ['instances', 'edits', 'html', 'locked'].some((key) =>
+      ['instances', 'edits', 'bindings', 'html', 'locked'].some((key) =>
         key === 'locked'
           ? before.locked.includes(id) !== after.locked.includes(id)
           : json(before[key]?.[id]) !== json(after[key]?.[id]),
@@ -209,6 +209,27 @@ function impact(base, next) {
   const tokenPaths = [...new Set([...Object.keys(before.tokens), ...Object.keys(after.tokens)])].filter(
     (path) => json(before.tokens[path]) !== json(after.tokens[path]),
   );
+  const previous = project(before).appearance,
+    current = project(after).appearance;
+  for (const [scope, a, b] of [
+    ['night', previous.themes.night, current.themes.night],
+    ['layout', previous.layout, current.layout],
+  ]) {
+    for (const key of Object.keys(b)) if (a[key] !== b[key]) tokenPaths.push(scope + '.' + key);
+  }
+  for (const [id, fields] of Object.entries(after.bindings ?? {})) {
+    if (
+      !nodeIds.includes(id) &&
+      Object.values(fields).some(
+        (b) =>
+          b.kind === 'token' &&
+          (b.sourceId === 'project.layout'
+            ? tokenPaths.includes('layout.' + b.path)
+            : tokenPaths.includes(b.path) || tokenPaths.includes('night.' + b.path)),
+      )
+    )
+      nodeIds.push(id);
+  }
   // A shared color can change the emitted component without changing its node record.
   const bindings = [...updated.values()]
     .filter((node) =>

@@ -24,7 +24,11 @@ exports.run = async () => {
   console.log('Opened Designer in VS Code', vscode.version);
   const flag = resolve(out, 'end');
   const marker = resolve(out, 'check-buffer');
-  for (let i = 0; i < 600 && !existsSync(flag); i++) {
+  // Keep the isolated extension host alive for the complete UI replay.
+  // The workbench signals completion in finally. A lost driver must fail.
+  const deadline = Date.now() + 5 * 60_000;
+  while (!existsSync(flag)) {
+    if (Date.now() > deadline) throw Error('Designer workbench did not finish the replay');
     if (page && existsSync(resolve(out, 'check-saved')) && !existsSync(resolve(out, 'buffer.json'))) {
       const doc = await vscode.workspace.openTextDocument(uri);
       await vscode.window.showTextDocument(doc);

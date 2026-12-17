@@ -1,7 +1,8 @@
 <script setup>
 import Stack from '@fsds/Stack.vue';
 import { Starter } from '../../declarative-app/vue/starter.js';
-import { computed } from 'vue';
+import { bindingStyle } from '../../declarative-app/bindings.mjs';
+import { inject, computed } from 'vue';
 import { views, instanceProps } from './web.mjs';
 import { descriptor } from './variants.mjs';
 import { elementFor } from './elements.mjs';
@@ -10,6 +11,12 @@ import { children, flows } from './tree.mjs';
 const props = defineProps({ layer: Object, parent: Object, layers: Array, preview: Boolean });
 const emit = defineEmits(['activate']);
 const spec = computed(() => descriptor(props.layer.type));
+const theme = inject('appearance');
+const appearance = computed(() =>
+  props.layer.bindings
+    ? bindingStyle(spec.value.name, props.layer.bindings, theme.value.palette, theme.value.layout)
+    : undefined,
+);
 const listeners = computed(() =>
   spec.value?.action
     ? {
@@ -62,14 +69,14 @@ const listeners = computed(() =>
     ]"
   >
     <div v-if="spec.preset" :inert="!preview" :data-usage="spec.preset">
-      <Starter :name="spec.preset" :edits="layer.edits" />
+      <Starter :name="spec.preset" :edits="layer.edits" :appearance="appearance" />
     </div>
     <component
       v-else
       :is="views[spec.name]"
       v-bind="instanceProps(spec, layer)"
       v-on="listeners"
-      :style="stretches(layer) ? { width: '100%' } : undefined"
+      :style="[stretches(layer) ? { width: '100%' } : undefined, appearance]"
       :tabindex="!preview && spec.action && !spec.slot ? -1 : undefined"
     >
       <template v-if="spec.slot">
