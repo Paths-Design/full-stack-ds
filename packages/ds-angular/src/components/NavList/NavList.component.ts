@@ -60,19 +60,16 @@ export class NavListListComponent {
 }
 
 @Component({
-  selector: "fsds-nav-list-item",
+  selector: "li[fsdsNavListItem], fsds-nav-list-item",
   standalone: true,
-  imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="li" role="listitem" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<ng-content />`,
+  host: { "[class]": "classes()", "role": "listitem", "[attr.data-testid]": "dataTestid" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavListItemComponent {
   @Input() class?: string;
   @Input() dataTestid?: string;
-
-  classes(): string {
-    return ["nav-list__item", this.class].filter(Boolean).join(" ");
-  }
+  classes(): string { return ["nav-list__item", this.class].filter(Boolean).join(" "); }
 }
 // @generated:end
 
