@@ -5,7 +5,7 @@ status: active
 title: Dual-listbox transfer
 owner: "@darianrosebrook"
 updated: 2026-12-17
-verified_at_commit: 300b1e8be15f7d3043d7fa52a8905736f251ff25
+verified_at_commit: 3eb9c38848ee9fbdeb8c8629fe5534cc14eb98bc
 governs:
   - packages/ds-codegen/src/transfer.ts
   - packages/ds-codegen/src/transfer/transfer-list.ts
