@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-native-text
 created_at: '2026-12-17T16:13:34.144Z'
-updated_at: '2026-12-17T16:14:28.790Z'
+updated_at: '2026-12-17T16:38:17.557Z'
 created_by_session: '01a284c5-cf07-7d81-9904-9a54272239fc'
 blast_radius:
   modules:
@@ -17,6 +17,7 @@ scope:
     - 'packages/ds-swiftui'
     - 'packages/ds-jetpack-compose'
     - 'examples'
+    - packages/ds-codegen/src/native-metadata-text.test.ts
   out: []
 invariants:
   - 'Required direct native labels cannot be omitted via catalog defaults'
