@@ -43,3 +43,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/insertion-browser.mjs
     commit_sha: a541197eba591d43311e8070ee65b4b035c0d2a2
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "94 tests including roster move, disk reopen, hostile insert, locks, stale serial and behavior preservation. Matching rendered replay in insert-kL7LPo. /private/tmp/fsds-full-insertion/unit-6.log"
+    recorded_at: "2026-12-17T04:10:09.021Z"
+    command: "node --test examples/designer-animator/designer/*.test.mjs examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs"
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/roster-insertion.test.mjs
+    commit_sha: a541197eba591d43311e8070ee65b4b035c0d2a2
