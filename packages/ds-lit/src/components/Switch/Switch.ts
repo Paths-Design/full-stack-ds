@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { consumeField } from "../../primitives/field-association.js";
 import { property } from 'lit/decorators.js';
 import { SwitchBehavior } from './SwitchBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -272,6 +273,11 @@ export class SwitchElement extends LitElement {
     }
   `;
 
+  constructor() {
+    super();
+    consumeField(this);
+  }
+
   @property({ type: Boolean }) checked?: boolean;
   @property({ type: Boolean }) defaultChecked?: boolean;
   @property({ attribute: false }) onChange?: (checked: boolean) => void;
@@ -309,7 +315,7 @@ export class SwitchElement extends LitElement {
 
   override render() {
     return html`<label class="${this.computeClasses()}" data-fsds-box="">
-  <input class=${'switch__input'} type="checkbox" role="switch" @change=${(e: Event) => this.handleCheckedChange(e)} ?checked=${this.behavior.checked} ?disabled=${this.disabled ?? false} name=${ifDefined(this.name)} value=${ifDefined(this.value)} />
+  <input class=${'switch__input'} type="checkbox" role="switch" @change=${(e: Event) => this.handleCheckedChange(e)} ?checked=${this.behavior.checked} ?disabled=${this.disabled ?? false} name=${ifDefined(this.name)} value=${ifDefined(this.value)} data-fsds-field-control />
   <span class=${'switch__track'} aria-hidden="true">
     <span class=${'switch__thumb'}></span>
   </span>

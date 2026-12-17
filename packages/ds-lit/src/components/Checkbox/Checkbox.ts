@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { consumeField } from "../../primitives/field-association.js";
 import { property } from 'lit/decorators.js';
 import { CheckboxBehavior } from './CheckboxBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -188,6 +189,11 @@ export class CheckboxElement extends LitElement {
     }
   `;
 
+  constructor() {
+    super();
+    consumeField(this);
+  }
+
   @property({ type: String }) size?: CheckboxSize = "md";
   @property({ type: Boolean }) checked?: boolean;
   @property({ type: Boolean }) defaultChecked?: boolean;
@@ -229,7 +235,7 @@ export class CheckboxElement extends LitElement {
 
   override render() {
     return html`<label class="${this.computeClasses()}" data-fsds-box="">
-  <input class=${'checkbox__input'} type="checkbox" @change=${(e: Event) => this.handleCheckedChange(e)} ?checked=${this.behavior.checked} ?disabled=${this.disabled ?? false} name=${ifDefined(this.name)} value=${ifDefined(this.value)} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} aria-checked=${(this.indeterminate ? "mixed" : this.behavior.checked)} .indeterminate=${this.indeterminate ?? false} />
+  <input class=${'checkbox__input'} type="checkbox" @change=${(e: Event) => this.handleCheckedChange(e)} ?checked=${this.behavior.checked} ?disabled=${this.disabled ?? false} name=${ifDefined(this.name)} value=${ifDefined(this.value)} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} aria-checked=${(this.indeterminate ? "mixed" : this.behavior.checked)} data-fsds-field-control .indeterminate=${this.indeterminate ?? false} />
   <span class=${'checkbox__indicator'} aria-hidden="true"></span>
 </label>`;
   }
