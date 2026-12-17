@@ -26,7 +26,7 @@ async function admin(method, path, data) {
   if (!res.ok) throw Error("Fixture " + method + " returned " + res.status);
   if (method !== "DELETE") return res.json();
 }
-try {
+async function exercise() {
   const logins = [];
   for (const suffix of ["a","b"]) {
     const email = "trailbook-" + run + "-" + suffix + "@example.com";
@@ -83,7 +83,8 @@ try {
   child.stdin.end(JSON.stringify(logins));
   const [status] = await done;
   if (status !== 0) throw Error("Auth scenario failed");
-} finally {
+}
+async function cleanup() {
   const results = await Promise.allSettled(created.map(async id => {
     const user = await admin("GET","/"+id);
     if (user.app_metadata?.trailbook_fixture !== run) throw Error("Unrecognized fixture");
@@ -92,3 +93,15 @@ try {
   console.log("Removed",results.filter(r => r.status === "fulfilled").length,"of",created.length,"disposable users");
   if (results.some(r => r.status === "rejected")) throw Error("Check fixture cleanup for run " + run);
 }
+
+// Preserve the scenario failure even if disposable user cleanup also fails.
+const failures = [];
+for (const phase of [exercise, cleanup]) {
+  try {
+    await phase();
+  } catch (error) {
+    failures.push(error);
+  }
+}
+if (failures.length === 1) throw failures[0];
+if (failures.length) throw new AggregateError(failures, "Auth scenario and cleanup failed");

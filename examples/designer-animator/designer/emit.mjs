@@ -2,6 +2,7 @@ import { children, flows } from './tree.mjs';
 import { checkInstance, descriptor, canPaint } from './variants.mjs';
 import { elementFor } from './elements.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
+import { materialize } from '../../declarative-app/properties.mjs';
 import { createStarter } from '../../declarative-app/vue/starter-runtime.mjs';
 
 // Both renderers use the same physical units. No user text is inserted as markup,
@@ -87,6 +88,15 @@ export function emit(view) {
   const copy = Object.fromEntries(layers.map((l) => [l.id, l.content]));
   const names = new Set();
   const presets = new Set(view.layers.map((l) => descriptor(l.type)?.preset).filter(Boolean));
+  const customized = new Map();
+  for (const layer of layers)
+    if (layer.edits) {
+      const name = descriptor(layer.type).preset;
+      customized.set(layer.id, {
+        tag: 'Instance' + customized.size,
+        tree: { [name]: materialize(starters[name], layer.edits) },
+      });
+    }
   for (const l of view.layers) {
     const spec = descriptor(l.type);
     if (l.type === 'frame' && flows(l)) names.add('Stack');
@@ -115,14 +125,28 @@ export function emit(view) {
       ? [
           "import * as Vue from 'vue'",
           "import * as FSDS from '@fsds/vue'",
-          'const Starter = (' +
-            createStarter.toString() +
-            ')(Vue, FSDS, ' +
-            JSON.stringify(Object.fromEntries([...presets].map((name) => [name, starters[name]]))).replaceAll(
-              '<',
-              '\\u003c',
-            ) +
+          ...(customized.size
+            ? [
+                "/** @type {(vue: typeof Vue, fsds: typeof FSDS, starters: Record<string, Record<string, object>>) => import('vue').Component} */",
+                'const makeStarter = ' + createStarter.toString(),
+              ]
+            : []),
+          'const Starter = ' +
+            (customized.size ? 'makeStarter' : '(' + createStarter.toString() + ')') +
+            '(Vue, FSDS, ' +
+            JSON.stringify(
+              Object.fromEntries([...presets].map((name) => [name, starters[name].tree])),
+            ).replaceAll('<', '\\u003c') +
             ')',
+          ...Array.from(
+            customized.values(),
+            ({ tag, tree }) =>
+              'const ' +
+              tag +
+              ' = makeStarter(Vue, FSDS, ' +
+              JSON.stringify(tree).replaceAll('<', '\\u003c') +
+              ')',
+          ),
         ]
       : []),
     "defineEmits(['action'])",
@@ -164,7 +188,10 @@ export function emit(view) {
         indent + '  <' + spec.name + props + event + (stretches(l) ? ' style="width: 100%"' : '') + '>';
       const close = '</' + spec.name + '>';
       out.push(indent + '<div ' + a + '>');
-      if (spec.preset) out.push(indent + '  <Starter name="' + spec.preset + '" />');
+      if (spec.preset)
+        out.push(
+          indent + '  <' + (customized.get(l.id)?.tag ?? 'Starter') + ' name="' + spec.preset + '" />',
+        );
       else if (spec.slot) {
         out.push(open, indent + '    <' + spec.title + '>' + text + '</' + spec.title + '>');
         const items = children(layers, l.id);

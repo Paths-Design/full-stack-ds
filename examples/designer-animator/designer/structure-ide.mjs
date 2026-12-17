@@ -4,6 +4,7 @@ import { inspectChrome, inspectLibrary } from './library-browser.mjs';
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { join } from 'node:path';
+import { starters } from '../../declarative-app/starters.mjs';
 
 export function expectedStructure(original) {
   const doc = JSON.parse(original);
@@ -18,7 +19,19 @@ export function expectedStructure(original) {
   actions.push({
     'fsds.Button': { props: { variant: 'outline', children: 'Switch theme' }, action: 'theme' },
   });
-  sheet.push({ 'fsds.Dialog': { usage: 'starter' } });
+  sheet.push({
+    'fsds.Dialog': {
+      usage: 'starter',
+      edits: {
+        definition: starters.Dialog.definition,
+        values: {
+          'fsds.Dialog/props/size': 'lg',
+          'fsds.Dialog/slots/title': 'Trail briefing',
+          'fsds.Dialog/slots/footer/fsds.Button/props/children': 'Back to trail',
+        },
+      },
+    },
+  });
   return doc;
 }
 
@@ -97,6 +110,25 @@ export async function editStructure(d, w, out) {
   await d.getByLabel('Search library', { exact: true }).fill('dialgo');
   await drag(d.getByRole('button', { name: 'Insert Dialog', exact: true }), 'insert-dialog');
   await expect(d.locator('.page-inspector')).toContainText('fsds.Dialog');
+  const properties = d.locator('.contract-properties');
+  await properties.getByRole('combobox', { name: 'Size', exact: true }).click();
+  await properties.locator('[role="option"][data-value="lg"]').click();
+  await expect(properties.getByLabel('Reset Size', { exact: true })).toBeVisible();
+  await d.getByRole('button', { name: 'Layers', exact: true }).click();
+  for (const [slot, label, copy] of [
+    ['title', 'Title', 'Trail briefing'],
+    ['footer', 'Content', 'Back to trail'],
+  ]) {
+    await d
+      .locator('[data-part^="fsds.Dialog/slots/' + slot + '"]')
+      .first()
+      .click();
+    const field = properties.getByLabel(label, { exact: true });
+    await field.fill(copy);
+    await field.press('Enter');
+    await expect(field).toHaveValue(copy);
+  }
+  await shot('properties');
   await checkStructure(d);
   await plan.click();
   await d.getByRole('button', { name: 'Review & save' }).click();
@@ -107,6 +139,9 @@ export async function editStructure(d, w, out) {
     'Insert Button',
     'Move Switch theme',
     'Insert Dialog',
+    'fsds.Dialog / fsds.Dialog/props/size',
+    'fsds.Dialog / fsds.Dialog/slots/title',
+    'fsds.Dialog / fsds.Dialog/slots/footer/fsds.Button/props/children',
   ]);
   await expect(d.getByText('Compare page JSON')).toBeVisible();
   await inspectChrome(d, out, 'vscode', 'review');

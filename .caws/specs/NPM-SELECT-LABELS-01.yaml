@@ -1,9 +1,10 @@
 id: NPM-SELECT-LABELS-01
 title: 'Require consumer labels on Select and forward control descriptions'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: npm-select-labels
 created_at: '2026-12-17T05:32:48.486Z'
-updated_at: '2026-12-17T05:32:48.486Z'
+updated_at: '2026-12-17T06:05:38.502Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -23,6 +24,37 @@ scope:
     - 'scripts/public-types-consumer/fixtures.mjs'
     - 'src/views'
     - 'packages/ds-codegen/src/frameworks/react/component-source.ts'
+    - packages/ds-godot/addons/full_stack_ds/components/Select
+    - packages/ds-gpui/src/components/Select
+    - packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Select
+    - packages/ds-swiftui/Sources/DsSwiftUI/Components/Select
+    - packages/ds-unity/Runtime/Components/Select
+    - packages/ds-godot/verification/capability-inventory.json
+    - packages/ds-swiftui/Localization/FsdsComponents.xcstrings
+    - src/components/shared-controls.test.tsx
+    - src/components/properties-panel/PropertiesPanel.tsx
+    - examples/operations-dashboard/react/src/App.tsx
+    - packages/ds-codegen/src/frameworks/emitter-parity.test.ts
+    - packages/ds-codegen/src/frameworks/native-message-reach.test.ts
+    - src/runtime/demos.ts
+    - packages/ds-jetpack-compose/library/src/test/kotlin/com/fullstackds/components/semantics/RoleSemanticsTest.kt
+    - src/runtime/demos.test.ts
+    - examples/designer-animator/designer/PageEditor.vue
+    - packages/ds-codegen/src/frameworks/angular/component-source.ts
+    - packages/ds-angular/src/components
+    - e2e/input-styling.spec.ts
+    - examples/designer-animator/designer/PropertyPanel.vue
+    - packages/ds-codegen/src/ir.ts
+    - packages/ds-codegen/src/frameworks/vue/component-source.ts
+    - packages/ds-codegen/src/frameworks/svelte/component-source.ts
+    - packages/ds-codegen/src/frameworks/unity/support-boundary.json
+    - packages/ds-codegen/src/frameworks/swift/swiftui/component-source.ts
+    - packages/ds-codegen/src/frameworks/jetpack-compose/emitters/controls.ts
+    - packages/ds-swiftui/Tests
+    - packages/ds-codegen/src/frameworks/jetpack-compose/component-source.test.ts
+    - packages/ds-codegen/src/frameworks/swift/swiftui/component-source.test.ts
+    - examples/operations-dashboard/swift/Sources/OperationsDashboard/FilterRail.swift
+    - examples/operations-dashboard/compose/src/main/kotlin/com/fullstackds/examples/operationsdashboard/ui/OperationsDashboardApp.kt
   out: []
 invariants:
   - 'Accessible names come from direct props even with a provider'

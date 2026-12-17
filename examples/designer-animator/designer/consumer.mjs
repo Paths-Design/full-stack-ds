@@ -138,12 +138,13 @@ export async function exercise(folder, out, edited = false, reverse = false, str
           assert.deepEqual(order[4], ['BUTTON', 'Plan this hike']);
           assert.equal(order[5][1], 'Open Dialog');
           await sheet.getByRole('button', { name: 'Open Dialog' }).click();
-          const dialog = page.getByRole('dialog', { name: 'Review details' });
+          const dialog = page.getByRole('dialog', { name: 'Trail briefing' });
           await expect(dialog).toBeVisible();
+          await expect(page.locator('[data-fsds-component="dialog"]')).toHaveClass(/dialog--lg/);
           await expect(dialog).toContainText('Review the details before continuing.');
           (proof.dialogs ??= []).push({ name: item.name, text: await dialog.innerText() });
           if (!i) await shot('dialog');
-          await dialog.getByRole('button', { name: 'Done' }).click();
+          await dialog.getByRole('button', { name: 'Back to trail' }).click();
           await expect(dialog).not.toBeVisible();
         }
         (proof.structure ??= []).push({ name: item.name, order });

@@ -8,6 +8,9 @@ import { library, dropProblem } from './structure.mjs';
 import { usePageDrag } from './page-drag.mjs';
 import LibraryList from './LibraryList.vue';
 import Icon from './Icon.vue';
+import { starters } from '../../declarative-app/starters.mjs';
+import PartLayers from './PartLayers.vue';
+import PropertyPanel from './PropertyPanel.vue';
 
 const doc = shallowRef(),
   selection = ref(''),
@@ -20,6 +23,29 @@ const message = ref(''),
   modal = ref(false),
   canvas = ref();
 const active = computed(() => doc.value.layers.find((l) => l.id === selection.value));
+const part = ref('');
+const propertyRows = computed(() => {
+  const layer = active.value;
+  if (!layer) return [];
+  const name = layer.ref.slice(5);
+  const spec = starters[name];
+  if (!spec) return [];
+  if (layer.usage) return spec.rows;
+  const root = { key: '', label: name, component: name, fields: spec.native };
+  // These slots already have portable source fields and edit in place.
+  const slots = layer.fields
+    .filter((f) => ['label', 'children'].includes(f.key))
+    .map((f) => ({
+      key: f.key,
+      component: 'Text',
+      label: f.label,
+      depth: 1,
+      fields: [],
+      native: true,
+    }));
+  return [root, ...slots];
+});
+const nativeSlot = computed(() => propertyRows.value.find((r) => r.native && r.key === part.value));
 const layers = computed(() =>
   search(doc.value.layers, query.value, (l) => ({
     name: l.label,
@@ -122,6 +148,7 @@ const render = renderer(view, { activate() {}, update() {} }, (body) =>
 const Page = () => h('section', {}, [render(doc.value.tree)]);
 function pick(id, reveal = false) {
   if (!id) return;
+  part.value = '';
   selection.value = id;
   if (reveal)
     nextTick(() => canvas.value.querySelector('[data-picked]')?.scrollIntoView({ block: 'nearest' }));
@@ -140,7 +167,7 @@ function send(op) {
     version = treeVersion;
   queue = queue.then(async () => {
     if (attempt !== lastFailure) return;
-    if (version !== treeVersion && ['insert', 'move', 'patch'].includes(op.kind)) {
+    if (version !== treeVersion && ['insert', 'move', 'patch', 'property'].includes(op.kind)) {
       failure.value = 'The layout changed. Select the layer and try again.';
       lastFailure++;
       return;
@@ -255,27 +282,34 @@ onMounted(() => send({ kind: 'read' }));
             aria-label="Search layers"
           />
           <Stack as="nav" aria-label="Page layers">
-            <Button
-              variant="ghost"
-              size="small"
-              v-for="layer in layers"
-              :key="layer.id"
-              class="page-layer"
-              :data-row="layer.id"
-              :title="layer.ref + ' · ' + layer.label"
-              :style="{ paddingLeft: (query ? 6 : 6 + layer.depth * 12) + 'px' }"
-              :aria-pressed="selection === layer.id"
-              @pointerdown="begin($event, moving(layer.id))"
-              @click="pick(layer.id, true)"
-            >
-              <Icon :name="iconFor(layer)" /><span>{{ layer.label }}</span>
-              <small
-                v-if="layer.action || layer.goto || layer.label.includes('{')"
-                class="bound"
-                :title="layer.action || layer.goto || 'Data binding'"
-                ><Icon name="code"
-              /></small>
-            </Button>
+            <template v-for="layer in layers" :key="layer.id">
+              <Button
+                variant="ghost"
+                size="small"
+                class="page-layer"
+                :data-row="layer.id"
+                :title="layer.ref + ' · ' + layer.label"
+                :style="{ paddingLeft: (query ? 6 : 6 + layer.depth * 12) + 'px' }"
+                :aria-pressed="selection === layer.id && !part"
+                @pointerdown="begin($event, moving(layer.id))"
+                @click="pick(layer.id, true)"
+              >
+                <Icon :name="iconFor(layer)" /><span>{{ layer.label }}</span>
+                <small
+                  v-if="layer.action || layer.goto || layer.label.includes('{')"
+                  class="bound"
+                  :title="layer.action || layer.goto || 'Data binding'"
+                  ><Icon name="code"
+                /></small>
+              </Button>
+              <PartLayers
+                v-if="selection === layer.id"
+                :rows="propertyRows"
+                :selected="part"
+                :indent="12 + layer.depth * 12"
+                @pick="part = $event"
+              />
+            </template>
             <p v-if="!layers.length">No matching layers</p>
           </Stack>
           <footer>{{ doc.layers.length }} layers · Vue</footer>
@@ -351,13 +385,31 @@ onMounted(() => send({ kind: 'read' }));
         <Text as="h2" weight="semibold">Properties</Text>
         <div class="page-details">
           <strong>{{ active.ref }}</strong>
-          <p v-if="active.usage">Vue starter · Move as one layer. Requires the Vue build.</p>
+          <p v-if="active.usage || active.edits">
+            Vue instance · {{ active.edits ? 'Customized' : 'Default' }}
+          </p>
           <p v-if="active.frame">Layout · {{ active.frame }}</p>
           <p v-if="active.repeat">Repeated template · All records</p>
           <p v-if="active.empty">Empty collection template</p>
         </div>
+        <div
+          v-if="!nativeSlot && propertyRows.length && (propertyRows[0].fields.length || active.usage)"
+          class="page-details"
+        >
+          <PropertyPanel
+            :key="active.id"
+            :rows="propertyRows"
+            :edits="active.edits"
+            :selected="part"
+            @pick="part = $event"
+            @change="send({ kind: 'property', id: active.id, ...$event })"
+          />
+        </div>
         <div v-if="active.fields.length" :key="active.id" class="page-details">
-          <template v-for="f in active.fields" :key="f.key">
+          <Button v-if="nativeSlot" size="small" variant="secondary" @click="part = ''"
+            >↑ {{ active.ref.slice(5) }}</Button
+          >
+          <template v-for="f in active.fields.filter((f) => !nativeSlot || f.key === part)" :key="f.key">
             <Label v-if="!f.options"
               >{{ f.label }}
               <textarea
