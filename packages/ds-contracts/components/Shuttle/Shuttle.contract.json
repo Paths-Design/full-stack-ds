@@ -238,6 +238,38 @@
             "returns": { "kind": "void" }
           },
           "description": "Called when items move between the two lists; the new value reflects the right-hand list contents."
+        },
+        {
+          "name": "availableLabel",
+          "propType": {
+            "kind": "string"
+          },
+          "required": true,
+          "description": "Accessible name of the list of items that can be added."
+        },
+        {
+          "name": "selectedLabel",
+          "propType": {
+            "kind": "string"
+          },
+          "required": true,
+          "description": "Accessible name of the list of items already added."
+        },
+        {
+          "name": "addLabel",
+          "propType": {
+            "kind": "string"
+          },
+          "required": true,
+          "description": "Button that moves the marked available items to the selected list."
+        },
+        {
+          "name": "removeLabel",
+          "propType": {
+            "kind": "string"
+          },
+          "required": true,
+          "description": "Button that moves the marked selected items back to the available list."
         }
       ]
     }
@@ -305,19 +337,19 @@
   },
   "messages": {
     "availableLabel": {
-      "defaultMessage": "Available",
+      "sourceProp": "availableLabel",
       "description": "Accessible name of the list of items that can be added."
     },
     "selectedLabel": {
-      "defaultMessage": "Selected",
+      "sourceProp": "selectedLabel",
       "description": "Accessible name of the list of items already added."
     },
     "add": {
-      "defaultMessage": "Add",
+      "sourceProp": "addLabel",
       "description": "Button that moves the marked available items to the selected list."
     },
     "remove": {
-      "defaultMessage": "Remove",
+      "sourceProp": "removeLabel",
       "description": "Button that moves the marked selected items back to the available list."
     }
   },

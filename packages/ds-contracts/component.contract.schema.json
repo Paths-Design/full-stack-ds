@@ -482,7 +482,7 @@
     },
     "messages": {
       "type": "object",
-      "description": "Translatable strings this component owns, keyed by component-local message key. Each runtime family resolves `<Component>.<key>` through its message catalog and falls back to `defaultMessage`. Referenced by `message:<key>` bindings, prop `defaultMessage`, and sequence labels; every declared message must be referenced.",
+      "description": "Translatable strings this component owns, keyed by component-local message key. A required sourceProp supplies consumer text. Catalog messages declare defaultMessage instead. Referenced by `message:<key>` bindings, prop `defaultMessage`, and sequence labels; every declared message must be referenced.",
       "minProperties": 1,
       "propertyNames": {
         "$ref": "#/$defs/messageKey"
@@ -677,10 +677,18 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "defaultMessage",
         "description"
       ],
+      "oneOf": [
+        { "required": ["defaultMessage"] },
+        { "required": ["sourceProp"] }
+      ],
       "properties": {
+        "sourceProp": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*$",
+          "description": "Required string prop supplying the translated text or template, including any declared placeholders."
+        },
         "defaultMessage": {
           "type": "string",
           "minLength": 1,

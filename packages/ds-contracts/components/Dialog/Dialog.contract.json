@@ -160,7 +160,7 @@
   },
   "messages": {
     "close": {
-      "defaultMessage": "Close dialog",
+      "sourceProp": "closeLabel",
       "description": "Accessible name of the button that closes the dialog."
     }
   },
@@ -237,6 +237,12 @@
           "name": "ariaDescribedby",
           "type": "string",
           "description": "Additional consumer-owned IDs that describe the dialog."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button that closes the dialog."
         }
       ]
     }

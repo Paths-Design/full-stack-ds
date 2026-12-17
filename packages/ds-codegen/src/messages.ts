@@ -12,6 +12,8 @@ import type { SequenceIR } from "./sequence.js";
 export interface MessageIR {
   key: string;
   catalogKey: string;
+  /** Direct input for consumer-authored messages. Catalog fallback is inapplicable. */
+  sourceProp?: string;
   defaultMessage: string;
   description: string;
   /** Placeholder names, in declaration order; each appears as `{name}`. */
@@ -34,7 +36,8 @@ export function buildMessages(contract: ComponentContract): MessageIR[] {
   return Object.entries(contract.messages ?? {}).map(([key, message]: [string, ContractMessage]) => ({
     key,
     catalogKey: messageCatalogKey(contract.name, key),
-    defaultMessage: message.defaultMessage,
+    ...(message.sourceProp ? { sourceProp: message.sourceProp } : {}),
+    defaultMessage: message.defaultMessage ?? "",
     description: message.description,
     params: message.params ?? [],
   }));
@@ -160,6 +163,13 @@ export function validateMessages(
     const placeholders = messagePlaceholders(message.defaultMessage).sort();
     const declared = [...message.params].sort();
     if (new Set(message.params).size !== message.params.length) fail(`message '${message.key}' declares a param twice`);
+    if (message.sourceProp) {
+      const source = props.find((prop) => prop.name === message.sourceProp);
+      if (!source?.required || source.type !== "string" || source.defaultExpr !== undefined || source.defaultMessage) {
+        fail(`message '${message.key}' requires an explicit string prop '${message.sourceProp}' without a default`);
+      }
+      continue;
+    }
     if (placeholders.join(",") !== declared.join(",")) {
       fail(`message '${message.key}' placeholders {${placeholders.join("}, {")}} do not match params [${declared.join(", ")}]`);
     }

@@ -221,29 +221,21 @@
     }
   },
   "messages": {
-    "tourLabel": {
-      "defaultMessage": "Feature tour",
-      "description": "Accessible name of the tour region when the consumer supplies none."
-    },
     "skip": {
-      "defaultMessage": "Skip",
+      "sourceProp": "skipText",
       "description": "Text of the button that ends the tour."
     },
     "skipTour": {
-      "defaultMessage": "Skip tour",
+      "sourceProp": "skipLabel",
       "description": "Accessible name of the button that ends the tour."
     },
     "previous": {
-      "defaultMessage": "Previous",
+      "sourceProp": "previousText",
       "description": "Text of the button that returns to the previous step."
     },
     "previousStep": {
-      "defaultMessage": "Previous step",
+      "sourceProp": "previousStepLabel",
       "description": "Accessible name of the button that returns to the previous step."
-    },
-    "next": {
-      "defaultMessage": "Next",
-      "description": "Text and accessible name of the next-step button when the consumer supplies none."
     }
   },
   "props": {
@@ -305,7 +297,7 @@
           "name": "label",
           "type": "string",
           "description": "Accessible label for the walkthrough region.",
-          "defaultMessage": "tourLabel"
+          "required": true
         },
         {
           "name": "storageKey",
@@ -349,13 +341,37 @@
         {
           "name": "nextLabel",
           "type": "string",
-          "defaultMessage": "next",
+          "required": true,
           "description": "Visible label for the next-step action, such as Finish on the final step."
         },
         {
           "name": "progressLabel",
           "type": "string",
           "description": "Visible progress text supplied by the consumer, such as 1 of 3."
+        },
+        {
+          "name": "skipText",
+          "type": "string",
+          "required": true,
+          "description": "Text of the button that ends the tour."
+        },
+        {
+          "name": "skipLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button that ends the tour."
+        },
+        {
+          "name": "previousText",
+          "type": "string",
+          "required": true,
+          "description": "Text of the button that returns to the previous step."
+        },
+        {
+          "name": "previousStepLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button that returns to the previous step."
         }
       ]
     }

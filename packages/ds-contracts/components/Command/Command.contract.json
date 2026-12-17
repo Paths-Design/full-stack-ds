@@ -243,24 +243,6 @@
       ]
     }
   },
-  "messages": {
-    "searchPlaceholder": {
-      "defaultMessage": "Search...",
-      "description": "Placeholder text of the command search field."
-    },
-    "searchLabel": {
-      "defaultMessage": "Search commands",
-      "description": "Accessible name of the command search field."
-    },
-    "emptyResults": {
-      "defaultMessage": "No results found.",
-      "description": "Text shown when no command matches the search."
-    },
-    "dialogLabel": {
-      "defaultMessage": "Command palette",
-      "description": "Accessible name of the command palette."
-    }
-  },
   "props": {
     "styled": {
       "description": "Props for the <Command> component.",
@@ -299,25 +281,25 @@
           "name": "placeholder",
           "type": "string",
           "description": "Placeholder text for the search input.",
-          "defaultMessage": "searchPlaceholder"
+          "required": true
         },
         {
           "name": "searchLabel",
           "type": "string",
           "description": "Accessible label for the command search input.",
-          "defaultMessage": "searchLabel"
+          "required": true
         },
         {
           "name": "emptyMessage",
           "type": "string",
           "description": "Message shown when no items match the current search.",
-          "defaultMessage": "emptyResults"
+          "required": true
         },
         {
           "name": "label",
           "type": "string",
           "description": "Accessible label for the command palette dialog.",
-          "defaultMessage": "dialogLabel"
+          "required": true
         },
         {
           "name": "shouldFilter",

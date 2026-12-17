@@ -279,11 +279,11 @@
   },
   "messages": {
     "previousMonth": {
-      "defaultMessage": "Previous month",
+      "sourceProp": "previousMonthLabel",
       "description": "Accessible name of the button that shows the previous month."
     },
     "nextMonth": {
-      "defaultMessage": "Next month",
+      "sourceProp": "nextMonthLabel",
       "description": "Accessible name of the button that shows the next month."
     }
   },
@@ -404,6 +404,22 @@
           "propType": { "kind": "boolean" },
           "description": "When true, selecting a date closes the popup. Wired to behavior.dismissalTriggers.select.enabledBy.",
           "default": true
+        },
+        {
+          "name": "previousMonthLabel",
+          "propType": {
+            "kind": "string"
+          },
+          "required": true,
+          "description": "Accessible name of the button that shows the previous month."
+        },
+        {
+          "name": "nextMonthLabel",
+          "propType": {
+            "kind": "string"
+          },
+          "required": true,
+          "description": "Accessible name of the button that shows the next month."
         }
       ]
     }
