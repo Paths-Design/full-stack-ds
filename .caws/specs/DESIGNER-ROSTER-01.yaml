@@ -1,9 +1,11 @@
 id: DESIGNER-ROSTER-01
 title: 'Expose the FSDS contract roster in both Designer libraries'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Both libraries expose the contract catalog and use FSDS Vue controls with verified inspection, resize feedback and structural save and rebuild in VS Code.'
 created_at: '2026-12-17T01:56:02.810Z'
-updated_at: '2026-12-17T01:56:55.905Z'
+updated_at: '2026-12-17T03:15:47.034Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
