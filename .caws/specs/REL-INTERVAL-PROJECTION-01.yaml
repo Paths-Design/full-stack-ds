@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: interval-projection
 created_at: '2026-12-17T21:17:27.493Z'
-updated_at: '2026-12-17T21:49:25.500Z'
+updated_at: '2026-12-17T22:01:29.007Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -25,6 +25,10 @@ scope:
     - packages/ds-contracts/analytical-fixtures/projection-experiment.json
     - docs/architecture/analytical-interval-projection.md
     - scripts/analytical-inventory/regional/interval-peers.json
+    - packages/ds-codegen/src/analytical/authority.ts
+    - packages/ds-codegen/src/analytical/interval-view.ts
+    - scripts/analytical-inventory/regional/distribution.mjs
+    - scripts/analytical-inventory/regional/README.md
   out: []
 invariants:
   - 'Frozen 49589e01a predictions precede projection work and remain independent of production rules. Scalar and graph tasks retain their distinct unsupported standing.'
