@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-component-consumers
 created_at: '2026-12-17T20:09:58.997Z'
-updated_at: '2026-12-17T20:35:23.186Z'
+updated_at: '2026-12-17T21:00:32.883Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -60,6 +60,8 @@ scope:
     - packages/ds-vue/src/components/NavList/NavListItem.vue
     - scripts/variant-style-audit/known-unrealized.json
     - scripts/variant-style-audit/realization.test.mjs
+    - packages/ds-codegen/src/frameworks/angular/component-source.ts
+    - docs/architecture/design/component-token-naming.md
 invariants:
   - 'Preserve both independently committed component contracts and require direct labels'
 acceptance:
