@@ -1,42 +1,5 @@
 {
   "sourceLanguage": "en",
-  "strings": {
-    "Alert.dismiss": {
-      "comment": "Accessible name of the button that dismisses the alert.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dismiss"
-          }
-        }
-      }
-    },
-    "AlertNotice.dismiss": {
-      "comment": "Accessible name of the button that dismisses the notice.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dismiss"
-          }
-        }
-      }
-    },
-    "Chip.dismiss": {
-      "comment": "Accessible name of the button that removes the chip.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove"
-          }
-        }
-      }
-    }
-  },
+  "strings": {},
   "version": "1.0"
 }

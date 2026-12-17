@@ -2,7 +2,6 @@
 import { type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import { Button } from "../Button/Button";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Alert.css";
 // @generated:end
 
@@ -26,7 +25,7 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "childr
   level?: AlertLevel;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   icon?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -75,8 +74,6 @@ export function AlertTitle({
 // @generated:end
 
 // @generated:start component
-const AlertMessages = { dismiss: "Dismiss" };
-
 export function Alert({
   intent,
   level,
@@ -85,12 +82,10 @@ export function Alert({
   children,
   dismissible,
   onDismiss,
-  dismissLabel: dismissLabelProp,
+  dismissLabel,
   icon,
   ...rest
 }: AlertProps) {
-  const fsdsMessages = useFsdsMessages("Alert", AlertMessages);
-  const dismissLabel = dismissLabelProp ?? fsdsMessages.dismiss;
   const classNames = [
     "alert",
     intent && `alert--${intent}`,
@@ -109,7 +104,11 @@ export function Alert({
     ) : null}
     {children}
     {dismissible ? (
-      <Button className="alert__dismiss" type="button" onClick={onDismiss} ariaLabel={dismissLabel} />
+      <Button className="alert__dismiss" type="button" variant="ghost" onClick={onDismiss} ariaLabel={dismissLabel}>
+        <span aria-hidden="true">
+          {"×"}
+        </span>
+      </Button>
     ) : null}
   </Stack>
   );

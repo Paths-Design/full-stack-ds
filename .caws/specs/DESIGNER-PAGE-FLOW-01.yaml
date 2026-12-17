@@ -1,10 +1,11 @@
 id: DESIGNER-PAGE-FLOW-01
 title: 'Author root-linked application frames and reliable Stack moves in Designer'
 mode: feature
-lifecycle_state: active
-worktree: designer-page-flow
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified floating Trailbook editors, scoped variables, linked page navigation and Stack moves through saved JSON, VS Code reopen and Vue rebuild.'
 created_at: '2026-12-17T20:05:18.170Z'
-updated_at: '2026-12-17T20:06:16.588Z'
+updated_at: '2026-12-17T21:32:33.509Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
@@ -41,3 +42,36 @@ contracts:
   - name: 'frame-flow'
     type: behavior
     path: 'examples/designer-animator/designer/page-host.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Independent VS Code traces in /private/tmp/fsds-page-flow-proof/page-ide-NMdA7M and page-ide-HcP9Ot show the cue follows reflow, Escape leaves Saved, and moved expressions and assignments survive save, fresh reopening and offline Vue rebuild. after-detail.json SHA256 82702a4d. See also drag.test.mjs for interrupted pointer events."
+    recorded_at: "2026-12-17T21:30:07.464Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/fsds-page-flow-proof --structure
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/structure-ide.mjs
+    commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "ws2-web and ws2-ide exit 0. Page source and clean state, collapse, opacity blur, undo, grid, pan, coordinate readout, separate zoom controls, States, Preview, Library Theme and frame switching in page-flow-Ddicxe and page-flow-ufITq6 under /private/tmp/fsds-page-flow-proof. Theme save and offline colors in trailbook-lkpFhe/observations.json."
+    recorded_at: "2026-12-17T21:30:08.882Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-page-flow-proof --ide
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/PageEditor.vue
+    commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "The flow replay cancels and connects the repeated source pin, removes it and restores it with undo. Play flow follows index to Mirror Tarn and assigns the route. The authored JSON preserves goto trail-{{id}} and the web and extension offline builds share SHA256 90f297b5. See /private/tmp/fsds-page-flow-proof/page-flow-Ddicxe/observations.json."
+    recorded_at: "2026-12-17T21:30:10.906Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-page-flow-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/FlowBoard.vue
+    commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "Scope tests reject invalid data names and separate literal, record, empty and aggregate data. Browser and VS Code pick Discover {{name}} and reopen the saved page. Offline fern, mirror and copper resolve to separate names and assigned input values. See /private/tmp/fsds-page-flow-proof/page-flow-ufITq6/observations.json and final-designer.log."
+    recorded_at: "2026-12-17T21:30:12.753Z"
+    command: node --test examples/designer-animator/designer/page-host.test.mjs examples/designer-animator/designer/drag.test.mjs
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-host.test.mjs
+    commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"

@@ -1284,13 +1284,15 @@ struct PressProofHarnessApp: App {
                 switch model.phase {
                 case .chipActionOnly:
                     Chip(
-                        onClick: { model.counters.chipClicks += 1 }
+                        onClick: { model.counters.chipClicks += 1 },
+                        dismissLabel: "Remove"
                     ) { SwiftUI.Text("chip") }
                 case .chipDismissible:
                     Chip(
                         dismissible: true,
                         onClick: { model.counters.chipClicks += 1 },
-                        onDismiss: { model.counters.chipDismisses += 1 }
+                        onDismiss: { model.counters.chipDismisses += 1 },
+                        dismissLabel: "Remove"
                     ) { SwiftUI.Text("x") }
                 case .walkthroughCold:
                     Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 0, stepCount: 3, onStepChange: { model.counters.steps.append($0) }, onComplete: { model.counters.completes += 1 }, onSkip: { model.counters.skips += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })

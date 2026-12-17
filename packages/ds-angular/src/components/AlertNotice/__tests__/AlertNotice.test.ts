@@ -7,59 +7,65 @@ import { AlertNoticeComponent } from "../AlertNotice.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(AlertNoticeComponent);
+  fixture.componentInstance["dismissLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("AlertNotice — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [AlertNoticeComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(AlertNoticeComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("alert-notice");
   });
 
   it("applies status=info variant class", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     fixture.componentInstance.status = "info";
     expect(classTokens(fixture.componentInstance)).toContain("alert-notice--info");
   });
 
   it("applies status=success variant class", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     fixture.componentInstance.status = "success";
     expect(classTokens(fixture.componentInstance)).toContain("alert-notice--success");
   });
 
   it("applies status=warning variant class", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     fixture.componentInstance.status = "warning";
     expect(classTokens(fixture.componentInstance)).toContain("alert-notice--warning");
   });
 
   it("applies status=error variant class", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     fixture.componentInstance.status = "error";
     expect(classTokens(fixture.componentInstance)).toContain("alert-notice--error");
   });
 
   it("applies level=page variant class", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     fixture.componentInstance.level = "page";
     expect(classTokens(fixture.componentInstance)).toContain("alert-notice--page");
   });
 
   it("applies level=section variant class", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     fixture.componentInstance.level = "section";
     expect(classTokens(fixture.componentInstance)).toContain("alert-notice--section");
   });
 
   it("applies level=inline variant class", () => {
-    const fixture = TestBed.createComponent(AlertNoticeComponent);
+    const fixture = createFixture();
     fixture.componentInstance.level = "inline";
     expect(classTokens(fixture.componentInstance)).toContain("alert-notice--inline");
   });

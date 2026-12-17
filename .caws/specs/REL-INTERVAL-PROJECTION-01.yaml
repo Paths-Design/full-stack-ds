@@ -1,9 +1,10 @@
 id: REL-INTERVAL-PROJECTION-01
 title: 'Enumerate and realize qualified interval programs with independent measurements'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: interval-projection
 created_at: '2026-12-17T21:17:27.493Z'
-updated_at: '2026-12-17T21:17:27.493Z'
+updated_at: '2026-12-17T21:49:25.500Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -21,6 +22,9 @@ scope:
     - 'scripts/analytical-inventory/regional/interval-browser.mjs'
     - 'scripts/analytical-inventory/regional/interval-replay.mjs'
     - 'scripts/analytical-inventory/regional/interval-render.ts'
+    - packages/ds-contracts/analytical-fixtures/projection-experiment.json
+    - docs/architecture/analytical-interval-projection.md
+    - scripts/analytical-inventory/regional/interval-peers.json
   out: []
 invariants:
   - 'Frozen 49589e01a predictions precede projection work and remain independent of production rules. Scalar and graph tasks retain their distinct unsupported standing.'

@@ -4,6 +4,7 @@ import { inspectChrome, inspectLibrary } from './library-browser.mjs';
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { join } from 'node:path';
+import { writeFileSync } from 'node:fs';
 import { starters } from '../../declarative-app/starters.mjs';
 
 export function expectedStructure(original) {
@@ -54,37 +55,150 @@ export async function editStructure(d, w, out) {
   await search.fill('divder');
   const divider = d.getByRole('button', { name: 'Insert Divider' });
   async function drag(source, name, cancel = false, target = sheet) {
-    await source.scrollIntoViewIfNeeded();
+    await d.locator('body').evaluate(() => {
+      window.__designerDragTrace = [];
+      if (window.__designerTraceInstalled) return;
+      window.__designerTraceInstalled = true;
+      for (const type of [
+        'pointerdown',
+        'pointermove',
+        'pointerup',
+        'pointercancel',
+        'gotpointercapture',
+        'lostpointercapture',
+        'blur',
+      ]) {
+        window.addEventListener(
+          type,
+          (event) => {
+            const hit = document.elementFromPoint(event.clientX ?? -1, event.clientY ?? -1);
+            window.__designerDragTrace.push({
+              type,
+              time: performance.now(),
+              x: event.clientX,
+              y: event.clientY,
+              pointerId: event.pointerId,
+              buttons: event.buttons,
+              layer: hit?.closest('[data-layer]')?.dataset.layer,
+              row: hit?.closest('[data-row]')?.dataset.row,
+              component: hit?.closest('[data-component]')?.dataset.component,
+              target: event.target?.tagName,
+              capture: document.documentElement.hasPointerCapture?.(event.pointerId),
+              cue: document.querySelector('.drag-item')?.textContent,
+            });
+          },
+          true,
+        );
+      }
+    });
     await target.scrollIntoViewIfNeeded();
+    await source.scrollIntoViewIfNeeded();
     const a = await source.boundingBox();
     assert(a);
-    await w.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-    await w.mouse.down();
-    const vertical = target === sheet;
-    async function aim(steps) {
-      const b = await target.boundingBox();
-      assert(b);
-      await w.mouse.move(
-        b.x + (vertical ? b.width / 2 : b.width - 6),
-        b.y + (vertical ? b.height - 9 : b.height / 2),
-        { steps },
-      );
-      await expect(d.locator('.drop-bar')).toBeVisible();
-      await expect(d.locator('.drag-cue.invalid')).toHaveCount(0);
+    const start = await source.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      let left = Math.max(0, rect.left),
+        top = Math.max(0, rect.top);
+      let right = Math.min(innerWidth, rect.right),
+        bottom = Math.min(innerHeight, rect.bottom);
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent),
+          r = parent.getBoundingClientRect();
+        if (/(auto|scroll|hidden|clip)/.test(style.overflowX)) {
+          left = Math.max(left, r.left);
+          right = Math.min(right, r.right);
+        }
+        if (/(auto|scroll|hidden|clip)/.test(style.overflowY)) {
+          top = Math.max(top, r.top);
+          bottom = Math.min(bottom, r.bottom);
+        }
+      }
+      const x = (left + right) / 2,
+        y = (top + bottom) / 2;
+      const hit = document.elementFromPoint(x, y);
+      return {
+        x: x - rect.left,
+        y: y - rect.top,
+        visible: left < right && top < bottom && (el === hit || el.contains(hit)),
+        layer: el.closest('[data-layer]')?.dataset.layer,
+        component: el.closest('[data-component]')?.dataset.component,
+        hit: hit?.closest('[data-layer]')?.dataset.layer,
+      };
+    });
+    assert(start.visible, name + ' source is clipped or covered ' + JSON.stringify(start));
+    let trace;
+    try {
+      await w.mouse.move(a.x + start.x, a.y + start.y);
+      await w.mouse.down();
+      const vertical = target === sheet;
+      async function aim(steps) {
+        const b = await target.boundingBox();
+        assert(b);
+        await w.mouse.move(
+          b.x + (vertical ? b.width / 2 : b.width - 6),
+          b.y + (vertical ? b.height - 9 : b.height / 2),
+          { steps },
+        );
+        await expect(d.locator('.drop-bar')).toBeVisible();
+        await expect(d.locator('.drag-cue.invalid')).toHaveCount(0);
+      }
+      await aim(18);
+      if (cancel) {
+        // Change layout while the pointer is stationary, without a window resize.
+        const geometry = await target.evaluate(async (el) => {
+          const pane = el.closest('.page-workspace');
+          const before = pane.style.paddingTop;
+          const measure = () => ({
+            stack: el.getBoundingClientRect().top,
+            cue: document.querySelector('.drop-box')?.getBoundingClientRect().top,
+          });
+          const settle = () =>
+            new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+          const initial = measure();
+          try {
+            pane.style.paddingTop = parseFloat(getComputedStyle(pane).paddingTop) + 14 + 'px';
+            await settle();
+            return { initial, shifted: measure() };
+          } finally {
+            pane.style.paddingTop = before;
+            await settle();
+          }
+        });
+        writeFileSync(join(out, 'reflow.json'), JSON.stringify(geometry, null, 2));
+        assert(Math.abs(geometry.initial.stack - geometry.shifted.stack) > 5, 'The Stack must actually move');
+        assert(
+          Math.abs(geometry.shifted.stack - geometry.shifted.cue) < 1,
+          'Stationary cue must track the Stack',
+        );
+      }
+      await shot(name);
+      // A workbench resize during capture can move the intended Stack away.
+      // Steer to its live bounds before releasing and verify the actual target.
+      await aim(1);
+      const outline = await d.locator('.drop-box').boundingBox();
+      const live = await target.boundingBox();
+      assert(outline && live);
+      for (const edge of ['x', 'y', 'width', 'height'])
+        assert(Math.abs(outline[edge] - live[edge]) < 1, name + ' drop target drifted at ' + edge);
+      if (cancel) await w.keyboard.press('Escape');
+      await w.mouse.up();
+      await expect(d.locator('.drag-cue')).toHaveCount(0);
+    } finally {
+      trace = await d.locator('body').evaluate(() => window.__designerDragTrace);
+      writeFileSync(join(out, name + '-events.json'), JSON.stringify({ start, events: trace }, null, 2));
     }
-    await aim(18);
-    await shot(name);
-    // A workbench resize during capture can move the intended Stack away.
-    // Steer to its live bounds before releasing and verify the actual target.
-    await aim(1);
-    const outline = await d.locator('.drop-box').boundingBox();
-    const live = await target.boundingBox();
-    assert(outline && live);
-    for (const edge of ['x', 'y', 'width', 'height'])
-      assert(Math.abs(outline[edge] - live[edge]) < 1, name + ' drop target drifted at ' + edge);
-    if (cancel) await w.keyboard.press('Escape');
-    await w.mouse.up();
-    await expect(d.locator('.drag-cue')).toHaveCount(0);
+    const down = trace.find((event) => event.type === 'pointerdown');
+    assert(down && (start.layer || start.component), 'Identify the actual drag source');
+    assert.equal(down.component, start.component, name + ' started on a different component');
+    assert(
+      trace.some((event) => event.type === 'gotpointercapture' && event.pointerId === down.pointerId),
+      'Missing capture',
+    );
+    assert.equal(down.layer, start.layer, name + ' started on a different layer');
+    assert(
+      trace.some((event) => event.type === 'pointerup'),
+      name + ' missed pointer release',
+    );
   }
   await drag(divider, 'cancel-drag', true);
   await expect(d.locator('.save-status')).toHaveText('Saved');

@@ -7,12 +7,14 @@ namespace FullStackDS
     [UxmlElement]
     public partial class NavList : VisualElement
     {
+        [UxmlAttribute] public string Orientation { get => Variants.Get(this, "nav-list", "vertical", "horizontal"); set { Variants.Set(this, "nav-list", value, "vertical", "horizontal"); } }
         public NavList()
         {
             name = "root";
             AddToClassList("nav-list");
             Gap.Attach(this);
             Theme.AddStyleSheet(this);
+            Orientation = "vertical";
         }
     }
 

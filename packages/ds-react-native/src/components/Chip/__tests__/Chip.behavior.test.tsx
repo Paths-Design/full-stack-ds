@@ -6,7 +6,7 @@ import { Chip } from "../Chip";
 function mountChip(props: Record<string, unknown> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Chip testID="subject" {...props} />);
+    renderer = TestRenderer.create(<Chip testID="subject" dismissLabel="إغلاق" {...props} />);
   });
   return renderer!;
 }

@@ -372,6 +372,14 @@ describe("Unity USS projection: fixed-root rem typography", () => {
 });
 
 describe("Unity USS projection: selectors", () => {
+  it("scopes passive direct compound variants to their owning host", () => {
+    const sheet = fs.readFileSync(committedSheet, "utf8");
+    for (const axis of ["horizontal", "vertical"]) {
+      expect(sheet).toContain(`.nav-list--${axis} > .nav-list__list {`);
+      expect(sheet).not.toContain(`.nav-list--${axis} .nav-list__list {`);
+    }
+  });
+
   it("lowers variant, state and pseudo predicates in variant, state, pseudo order", () => {
     const { uss } = sheetOf(knobWith({
       hover: { opacity: web("0.9") },

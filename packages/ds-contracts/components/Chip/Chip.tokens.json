@@ -85,8 +85,8 @@
     "layer": "semantic"
   },
   "chip.dismiss.size": {
-    "resolvesTo": "core.spacing.size.05",
-    "fallback": "12px",
+    "resolvesTo": "core.spacing.size.07",
+    "fallback": "24px",
     "layer": "core"
   },
   "chip.dismiss.gap": {

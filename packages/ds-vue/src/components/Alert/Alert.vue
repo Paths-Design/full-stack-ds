@@ -3,7 +3,6 @@
 import { computed } from "vue";
 const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;
 import Button from "../Button/Button.vue";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -25,7 +24,7 @@ interface Props {
   level?: AlertLevel;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   icon?: import('vue').VNodeChild;
   class?: string;
   dataTestid?: string;
@@ -33,12 +32,9 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   dismissible: undefined,
 });
-const AlertMessages = { dismiss: "Dismiss" };
-const fsdsMessages = useFsdsMessages("Alert", AlertMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { dismissLabel: "dismiss" });
 // @generated:end
 
 // @generated:start classes
@@ -61,6 +57,10 @@ const classNames = computed(() => [
       <FsdsNodeContent :value="props.icon" />
     </span>
     <slot />
-    <Button v-if="props.dismissible" :class="'alert__dismiss'" type="button" @click="props.onDismiss?.()" :ariaLabel="props.dismissLabel" />
+    <Button v-if="props.dismissible" :class="'alert__dismiss'" type="button" variant="ghost" @click="props.onDismiss?.()" :ariaLabel="props.dismissLabel">
+      <span aria-hidden="true">
+        ×
+      </span>
+    </Button>
   </div>
 </template>

@@ -107,6 +107,14 @@ export class NavListElement extends LitElement {
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
     }
 
+    .nav-list--vertical > .nav-list__list {
+      flex-direction: column;
+    }
+
+    .nav-list--horizontal > .nav-list__list {
+      flex-direction: row;
+    }
+
     .nav-list__item {
       display: block;
       color: var(--fsds-nav-list-design-item-foreground-color, var(--fsds-nav-list-color-foreground-default, var(--_fsds-nav-list-color-foreground-default, #474647)));
@@ -129,9 +137,21 @@ export class NavListElement extends LitElement {
       outline-offset: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset, -2px);
     }
 
+    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+      outline-style: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-style, var(--fsds-semantic-focus-ring-style, solid));
+      outline-width: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
+      outline-color: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
+      outline-offset: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-offset, -2px);
+    }
+
     .nav-list__item[aria-current="page"] {
       background-color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
       color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
+    }
+
+    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+      background-color: var(--fsds-nav-list-design-condition-ba44f8b60e53-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
+      color: var(--fsds-nav-list-design-condition-ba44f8b60e53-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
     }
     }
 
@@ -145,7 +165,7 @@ export class NavListElement extends LitElement {
   `;
 
   @property({ type: String }) orientation?: NavListOrientation = "vertical";
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
 
   override connectedCallback(): void {
@@ -262,6 +282,14 @@ export class NavListListElement extends LitElement {
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
     }
 
+    .nav-list--vertical > .nav-list__list {
+      flex-direction: column;
+    }
+
+    .nav-list--horizontal > .nav-list__list {
+      flex-direction: row;
+    }
+
     .nav-list__item {
       display: block;
       color: var(--fsds-nav-list-design-item-foreground-color, var(--fsds-nav-list-color-foreground-default, var(--_fsds-nav-list-color-foreground-default, #474647)));
@@ -284,9 +312,21 @@ export class NavListListElement extends LitElement {
       outline-offset: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset, -2px);
     }
 
+    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+      outline-style: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-style, var(--fsds-semantic-focus-ring-style, solid));
+      outline-width: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
+      outline-color: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
+      outline-offset: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-offset, -2px);
+    }
+
     .nav-list__item[aria-current="page"] {
       background-color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
       color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
+    }
+
+    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+      background-color: var(--fsds-nav-list-design-condition-ba44f8b60e53-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
+      color: var(--fsds-nav-list-design-condition-ba44f8b60e53-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
     }
     }
 
@@ -396,6 +436,14 @@ export class NavListItemElement extends LitElement {
       padding: var(--fsds-nav-list-design-list-spacing-padding, 0);
     }
 
+    .nav-list--vertical > .nav-list__list {
+      flex-direction: column;
+    }
+
+    .nav-list--horizontal > .nav-list__list {
+      flex-direction: row;
+    }
+
     .nav-list__item {
       display: block;
       color: var(--fsds-nav-list-design-item-foreground-color, var(--fsds-nav-list-color-foreground-default, var(--_fsds-nav-list-color-foreground-default, #474647)));
@@ -418,9 +466,21 @@ export class NavListItemElement extends LitElement {
       outline-offset: var(--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset, -2px);
     }
 
+    .nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible) {
+      outline-style: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-style, var(--fsds-semantic-focus-ring-style, solid));
+      outline-width: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
+      outline-color: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-color, var(--fsds-nav-list-color-outline-focus, var(--_fsds-nav-list-color-outline-focus, #0566fe)));
+      outline-offset: var(--fsds-nav-list-design-condition-2d0cdb3f2011-focus-offset, -2px);
+    }
+
     .nav-list__item[aria-current="page"] {
       background-color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
       color: var(--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
+    }
+
+    .nav-list__item > [href][aria-current="page"], .nav-list__item > ::slotted(a[aria-current="page"]) {
+      background-color: var(--fsds-nav-list-design-condition-ba44f8b60e53-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, var(--_fsds-nav-list-state-layer-selected, 0.08)) * 100%), transparent));
+      color: var(--fsds-nav-list-design-condition-ba44f8b60e53-foreground-color, var(--fsds-nav-list-color-foreground-current, var(--_fsds-nav-list-color-foreground-current, #141414)));
     }
     }
 

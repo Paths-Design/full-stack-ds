@@ -4,8 +4,8 @@ authority: architecture
 status: implemented
 title: Component token state and variant naming
 owner: "@darianrosebrook"
-updated: 2026-10-27
-verified_at_commit: 4612d2e31
+updated: 2026-12-17
+verified_at_commit: 0ba41a27d8daad146fc1d3f0933f720446c31d71
 governs:
   - packages/ds-contracts/components/**/*.tokens.json
   - packages/ds-codegen/src/component-token-naming.ts

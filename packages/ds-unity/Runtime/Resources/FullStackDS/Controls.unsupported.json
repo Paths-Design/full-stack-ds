@@ -8140,6 +8140,38 @@
     },
     {
       "component": "NavList",
+      "sourceKey": ".nav-list--horizontal > .nav-list__list",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "NavList",
+      "sourceKey": ".nav-list--vertical > .nav-list__list",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "NavList",
+      "sourceKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "NavList",
+      "sourceKey": ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "NavList",
       "sourceKey": ".nav-list__item:focus-visible",
       "part": "item",
       "property": "outline-offset",

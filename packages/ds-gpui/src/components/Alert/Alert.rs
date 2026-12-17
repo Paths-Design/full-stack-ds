@@ -64,7 +64,7 @@ impl Render for Alert{fn render(&mut self,window:&mut Window,cx:&mut Context<Sel
  self.focused=self.focus_handle.as_ref().map(|handle|handle.is_focused(window)).unwrap_or(false);
 
  let style_state=StyleState{variants:&variants,checked:false,disabled:false,indeterminate:false,hovered:self.hovered,active:self.active,focused:self.focused};
- let ref_dismiss=self.ref_dismiss.get_or_insert_with(||cx.new(|_|crate::components::Button::default())).clone();
+ let ref_dismiss=self.ref_dismiss.get_or_insert_with(||cx.new(|_|crate::components::Button::default().variant("ghost"))).clone();
  let ref_dismiss__set_aria_label=self.dismiss_label.clone();
  ref_dismiss.update(cx,|child,cx|{child.set_aria_label(ref_dismiss__set_aria_label,cx);});
  let ref_dismiss__set_on_click=self.on_dismiss.clone();

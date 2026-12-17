@@ -79,7 +79,7 @@ export function createResource(url, collection, timeoutMs = 2000) {
   };
 }
 
-export async function startAPI(items, collection, { authorize = () => true } = {}) {
+export async function startAPI(items, collection, { authorize } = {}) {
   validateItems(items, collection);
   const records = structuredClone(items);
   const rules = structuredClone(collection);
@@ -100,8 +100,13 @@ export async function startAPI(items, collection, { authorize = () => true } = {
       const params = paramsFor(operation, raw, rules);
       const principal = decodeURIComponent(request.headers["x-trail-principal"] ?? "");
       if (principal.length > 1024) throw fail(400, "Invalid principal");
-      const allowed = [];
-      for (const item of records) if (await authorize(principal, structuredClone(item))) allowed.push(item);
+      // Public fixtures already have a private snapshot. Only an installed
+      // policy needs a defensive copy per record, per principal and request.
+      let allowed = records;
+      if (authorize !== undefined) {
+        allowed = [];
+        for (const item of records) if (await authorize(principal, structuredClone(item))) allowed.push(item);
+      }
       let result;
       if (operation === collection.resource + ".get") {
         result = allowed.find(item => item.id === params.id);

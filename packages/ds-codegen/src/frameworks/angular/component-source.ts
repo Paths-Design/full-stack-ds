@@ -1162,7 +1162,13 @@ function generateCompoundPartComponent(
   const className = `${subName}Component`;
   const cssClass = `${ir.cssPrefix}__${part.name}`;
 
-  if (part.isProjectedCollectionItem && part.nativeTag === "li") {
+  // A projected list item must be the immediate child of its list. Angular
+  // keeps the component host, so putting the role on a nested Stack leaves
+  // the list with a generic child and puts item semantics one level too deep.
+  const explicitListItem = part.isExplicitSubcomponent &&
+    (part.nativeTag ?? part.semanticElement) === "li" &&
+    part.details?.aria?.role === "listitem";
+  if (explicitListItem || (part.isProjectedCollectionItem && part.nativeTag === "li")) {
     return [
       `@Component({`,
       `  selector: "li[fsds${subName}], fsds-${toKebab(subName)}",`,

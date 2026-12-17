@@ -17,63 +17,63 @@ const componentAxeOptions = {
 
 describe("AlertNotice — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(AlertNotice as Component, { props: {}, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: {}, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: {}, attrs: { "data-testid": "alert-notice", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder" }, attrs: { "data-testid": "alert-notice", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(AlertNotice as Component, { props: {}, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="alert-notice"]').exists()).toBe(true);
   });
 
   it("has the correct ARIA role", () => {
-    const wrapper = mount(AlertNotice as Component, { props: {}, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.attributes("role")).toBe("alert");
   });
 
   it("applies status=info variant class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: { "status": "info" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder", "status": "info" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice--info");
   });
 
   it("applies status=success variant class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: { "status": "success" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder", "status": "success" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice--success");
   });
 
   it("applies status=warning variant class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: { "status": "warning" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder", "status": "warning" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice--warning");
   });
 
   it("applies status=error variant class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: { "status": "error" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder", "status": "error" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice--error");
   });
 
   it("applies level=page variant class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: { "level": "page" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder", "level": "page" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice--page");
   });
 
   it("applies level=section variant class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: { "level": "section" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder", "level": "section" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice--section");
   });
 
   it("applies level=inline variant class", () => {
-    const wrapper = mount(AlertNotice as Component, { props: { "level": "inline" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
+    const wrapper = mount(AlertNotice as Component, { props: { "dismissLabel": "placeholder", "level": "inline" }, attrs: { "data-testid": "alert-notice" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("alert-notice--inline");
   });
 });

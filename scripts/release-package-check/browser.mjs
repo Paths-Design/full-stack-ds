@@ -1,3 +1,4 @@
+import { dismissalData, dismissalReact, dismissalVue, dismissalSvelteState, dismissalSvelte, dismissalAngularFields, dismissalAngular, dismissalLit, verifyDismissal } from "./dismissal.mjs";
 import { exerciseControls } from "./controls.mjs";
 import { rejectExcludedGeometry } from "./geometry.mjs";
 import assert from "node:assert/strict";
@@ -8,6 +9,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { crumbsData, crumbsReact, crumbsVue, crumbsSvelteState, crumbsSvelteTemplate, crumbsAngularFields, crumbsAngularTemplate, crumbsLit, verifyBreadcrumbs } from "./breadcrumbs.mjs";
 import { citationData, citationReact, citationVue, citationSvelteState, citationSvelteTemplate, citationAngularTemplate, citationAngularFields, citationLit, verifyBlockquote } from "./blockquote.mjs";
+import { navListData, navListReact, navListVue, navListSvelteState, navListSvelteTemplate, navListAngularFields, navListAngularTemplate, navListLit, verifyNavList } from "./navlist.mjs";
 
 const WEB = ["react", "vue", "svelte", "angular", "lit"];
 const MARKDOWN_HEADING = "دليل 日本語";
@@ -46,6 +48,7 @@ const expandedPostcardCatalog = { Postcard: { likes: "Anzahl der Gefällt-mir-Ma
 `;
 const react = `${imports("react")}
 import * as React from "react";
+import { NavList, NavListItem, type NavListOrientation } from "@fsds/react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { Blockquote, Markdown } from "@fsds/react";
 import { Breadcrumbs, BreadcrumbsItem } from "@fsds/react";
@@ -53,10 +56,14 @@ import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, Tabs
 import { FsdsMessagesProvider } from "@fsds/react/primitives";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalReact}
 ${citationReact}
 ${crumbsData}
 ${crumbsReact}
+${navListData}
+${navListReact}
 function PostcardConsumer() {
   const [author, setAuthor] = React.useState(postcardAuthor);
   const [stats, setStats] = React.useState(initialPostcardStats);
@@ -95,8 +102,11 @@ function App() {
   };
   const messages = useFsdsMessages("ReleaseProbe", { label: "Untranslated" });
   return React.createElement("main", null,
+    React.createElement(DismissalConsumer),
     React.createElement(CitationConsumer),
     React.createElement(CrumbsConsumer),
+    React.createElement(NavListConsumer),
+    React.createElement(NavListNestedConsumer),
     React.createElement(PostcardConsumer),
     React.createElement("section", { id: "markdown-consumer", lang: "ar", dir: "rtl", style: { width: "240px" } },
       React.createElement("button", { id: "before-markdown" }, "Before Markdown"),
@@ -154,16 +164,21 @@ createRoot(document.getElementById("app")!).render(React.createElement(FsdsMessa
 `;
 const vue = `${imports("vue")}
 import { createApp, h, ref } from "vue";
+import { NavList, NavListItem, type NavListOrientation } from "@fsds/vue";
 import { Blockquote, Markdown } from "@fsds/vue";
 import { Breadcrumbs, BreadcrumbsItem } from "@fsds/vue";
 import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, TabsPanel, Dialog, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@fsds/vue";
 import { provideFsdsMessages } from "@fsds/vue";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalVue}
 ${citationVue}
 ${crumbsData}
 ${crumbsVue}
+${navListData}
+${navListVue}
 const PostcardConsumer = { setup() {
   const author = ref(postcardAuthor);
   const stats = ref(initialPostcardStats);
@@ -200,8 +215,11 @@ createApp({ setup() {
     linkEvents.value.push({ hash: location.hash, before, after: event.defaultPrevented });
   };
   return () => h("main", null, [
+    h(DismissalConsumer),
     h(CitationConsumer),
     h(CrumbsConsumer),
+    h(NavListConsumer),
+    h(NavListNestedConsumer),
     h(PostcardConsumer),
     h("section", { id: "markdown-consumer", lang: "ar", dir: "rtl", style: "width:240px" }, [
       h("button", { id: "before-markdown" }, "Before Markdown"),
@@ -258,16 +276,21 @@ createApp({ setup() {
 } }).mount("#app");
 `;
 const svelteApp = `<script lang="ts">
+  import { NavList, NavListItem, type NavListOrientation } from "@fsds/svelte";
   import { Blockquote, Markdown } from "@fsds/svelte";
   import { Breadcrumbs, BreadcrumbsItem } from "@fsds/svelte";
   import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, TabsPanel, Dialog, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@fsds/svelte";
   import { setFsdsMessages } from "@fsds/svelte/primitives";
   ${markdownData}
   ${postcardData}
-  ${citationData}
+  ${dismissalData}
+${citationData}
+  ${dismissalSvelteState}
   ${citationSvelteState}
   ${crumbsData}
   ${crumbsSvelteState}
+  ${navListData}
+  ${navListSvelteState}
   let postcardCurrentAuthor = $state(postcardAuthor);
   let postcardStats = $state(initialPostcardStats);
   let postcardCatalog = $state({});
@@ -291,8 +314,10 @@ const svelteApp = `<script lang="ts">
   };
 </script>
 <main>
+  ${dismissalSvelte}
   ${citationSvelteTemplate}
   ${crumbsSvelteTemplate}
+  ${navListSvelteTemplate}
   <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
     <button id="before-markdown">Before Markdown</button>
     <Markdown content={markdownSource} />
@@ -359,21 +384,26 @@ const svelteApp = `<script lang="ts">
 const angular = `${imports("angular")}
 import { Component, enableProdMode, provideZonelessChangeDetection, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
+import { NavListComponent, NavListItemComponent, type NavListOrientation } from "@fsds/angular";
 import { BlockquoteComponent, MarkdownComponent } from "@fsds/angular";
 import { BreadcrumbsComponent, BreadcrumbsItemComponent } from "@fsds/angular";
 import { ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, type PostcardStats, type LinkActivationEvent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent } from "@fsds/angular";
-import { ChipComponent, provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
+import { AlertComponent, AlertNoticeComponent, ChipComponent, provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
 ${crumbsData}
+${navListData}
 const postcardCatalog = signal<FsdsMessageCatalog>({});
-@Component({ selector: "packed-consumer", standalone: true, imports: [ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
+@Component({ selector: "packed-consumer", standalone: true, imports: [NavListComponent, NavListItemComponent, AlertComponent, AlertNoticeComponent, ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
   <main>
     <ng-template #nodeIcon><svg data-packed-icon="true"><circle r="2" /></svg></ng-template>
     <fsds-chip id="content-chip" [icon]="nodeIcon" dismissLabel="إغلاق">Example</fsds-chip>
+    ${dismissalAngular}
     ${citationAngularTemplate}
     ${crumbsAngularTemplate}
+    ${navListAngularTemplate}
     <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
       <button id="before-markdown">Before Markdown</button>
       <fsds-markdown [content]="markdownSource" />
@@ -442,8 +472,10 @@ class PackedConsumer {
   changeTitle = (v: string) => this.title.set(v);
   changeOpen = (v: boolean) => this.open.set(v);
   readonly markdownSource = markdownSource;
+  ${dismissalAngularFields}
   ${citationAngularFields}
   ${crumbsAngularFields}
+  ${navListAngularFields}
   readonly postcardAuthor = signal(postcardAuthor);
   readonly postText = () => postcardText(postcardCatalog());
   readonly postcardStats = signal<PostcardStats>(initialPostcardStats);
@@ -477,6 +509,7 @@ enableProdMode();
 bootstrapApplication(PackedConsumer, { providers: [provideZonelessChangeDetection(), provideFsdsMessages(postcardCatalog)] }).catch(error => { console.error(error); throw error; });
 `;
 const lit = `${imports("lit")}
+import { NavListElement, NavListItemElement, type NavListOrientation } from "@fsds/lit";
 import { BlockquoteElement, MarkdownElement } from "@fsds/lit";
 import { BreadcrumbsElement, BreadcrumbsItemElement } from "@fsds/lit";
 import { until } from "lit/directives/until.js";
@@ -485,10 +518,14 @@ import { ChipElement, ButtonElement, IconElement, NavTreeElement, LinksElement, 
 import { StackElement, setFsdsMessages } from "@fsds/lit/primitives";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalLit}
 ${citationLit}
 ${crumbsData}
 ${crumbsLit}
+${navListData}
+${navListLit}
 const markdownConsumer = document.createElement("section");
 Object.assign(markdownConsumer, { id: "markdown-consumer", lang: "ar", dir: "rtl" });
 markdownConsumer.style.width = "240px";
@@ -913,7 +950,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
     hydration = '<div id="hydration">' + result.stdout + '</div>';
   }
   for (const framework of frameworks) write(join(browserRoot, framework, "index.html"), `<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>:root { --fsds-button-design-root-background-fill: rgb(18, 52, 86); } body { margin: 32px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>body { margin: 32px; } #navlist-consumer > button, #dismiss-consumer > button { min-height: 24px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
 <body>${framework === "react" ? hydration : ""}${framework === "angular" ? "<packed-consumer></packed-consumer>" : '<div id="app"></div>'}<script type="module" src="${framework === "angular" ? "./compiled/main.js" : "./main.ts"}"></script></body></html>`);
   for (const [name, source] of Object.entries({ react, vue, lit })) write(join(browserRoot, name, "main.ts"), source);
   if (frameworks.includes("vue")) {
@@ -1313,6 +1350,14 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
         await tableBefore.dispose();
         await cellBefore.dispose();
         await page.mouse.move(0, 0);
+        // Exercise the public design override on this button only. Other
+        // consumers, including composed ghost buttons, use the package theme.
+        await button.evaluate(element => {
+          const owner = element.getRootNode().host ?? element;
+          owner.style.setProperty("--fsds-button-design-root-background-fill", "rgb(18, 52, 86)");
+        });
+        await page.mouse.move(0, 0);
+        await expect(button).toHaveCSS("background-color", "rgb(18, 52, 86)");
         observation.buttonStyle = await button.evaluate(element => { const style = getComputedStyle(element); return { display: style.display, background: style.backgroundColor, minHeight: style.minHeight }; });
         assert.deepEqual(observation.buttonStyle, { display: "inline-flex", background: "rgb(18, 52, 86)", minHeight: "48px" });
         observation.token = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fsds-core-color-datavis-viridis-1").trim());
@@ -1345,8 +1390,10 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
           observation.contentTemplate = "svg";
         }
         await verifyPostcard({ page, framework, evidence, expect, observation });
+        await verifyDismissal({ page, framework, evidence, expect, observation });
         await verifyBlockquote({ page, framework, evidence, expect, observation });
         await verifyBreadcrumbs({ page, framework, evidence, expect, observation });
+        await verifyNavList({ page, framework, evidence, expect, observation });
         await verifyMarkdown({ page, framework, evidence, expect, observation });
         if (framework === "vue") await expect(page.getByRole("button", { name: "SFC action" })).toBeVisible();
         await exerciseControls(page, expect);
@@ -1356,7 +1403,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
         observation.passed = true;
         await page.screenshot({ path: join(evidence, "browser-" + framework + ".png") });
         observations.push(observation);
-        console.log(`Installed ${framework}: Button, Icon, Links activation/focus/navigation, Table metadata, Postcard engagement/messages/narrow RTL, Blockquote metadata, Breadcrumbs navigation, Markdown inert-protocol/local-fragment/RTL facts, tokens and styles verified`);
+        console.log(`Installed ${framework}: Button, Icon, Alert/AlertNotice/Chip dismissal, Links activation/focus/navigation, Table metadata, Postcard engagement/messages/narrow RTL, Blockquote metadata, Breadcrumbs navigation, NavList orientation/RTL updates, Markdown inert-protocol/local-fragment/RTL facts, tokens and styles verified`);
       } catch (error) { observation.error = error.stack ?? String(error); throw error; }
       finally { observation.failures = failures; writeFileSync(join(evidence, `browser-${framework}.json`), JSON.stringify(observation, null, 2)); await page.close(); }
     }

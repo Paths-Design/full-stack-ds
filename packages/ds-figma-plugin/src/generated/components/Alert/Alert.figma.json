@@ -90,11 +90,10 @@
       "name": "dismissLabel",
       "safeName": "dismissLabel",
       "type": "string",
-      "required": false,
-      "description": "Accessible label for the dismiss control. Defaults to \"Dismiss\".",
-      "defaultExpr": "\"Dismiss\"",
-      "nodeKind": null,
-      "defaultMessage": "dismiss"
+      "required": true,
+      "description": "Accessible label for the dismiss control.",
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "icon",
@@ -104,15 +103,6 @@
       "description": "Optional icon node rendered before the alert content",
       "defaultExpr": null,
       "nodeKind": "node-ref"
-    }
-  ],
-  "messages": [
-    {
-      "key": "dismiss",
-      "catalogKey": "Alert.dismiss",
-      "defaultMessage": "Dismiss",
-      "description": "Accessible name of the button that dismisses the alert.",
-      "params": []
     }
   ],
   "designBindings": [

@@ -416,9 +416,7 @@
     "intent",
     "level"
   ],
-  "defaults": {
-    "dismissLabel": "\"Dismiss\""
-  },
+  "defaults": {},
   "excludedProps": [
     "dismissible",
     "onDismiss",
@@ -430,11 +428,13 @@
     "icon: attributes (aria-hidden) not projected natively",
     "icon: render guard (if icon) not lowered; host always emitted",
     "icon: content binding (prop:icon) not projected; host text is unbound",
-    "dismiss: attributes (type) not projected natively",
+    "dismiss: attributes (type, variant) not projected natively",
     "dismiss: attribute bindings (ariaLabel) not projected natively",
     "dismiss: event bindings (click) are not wired natively",
     "dismiss: render guard (if dismissible) not lowered; host always emitted",
     "dismiss: referenced Button component instance is not composed; an empty part host is emitted",
+    "dismiss: attributes (aria-hidden) not projected natively",
+    "dismiss: literal text is not projected; the PanelContainer host renders no text",
     "structure.padding: host root has no padded panel to inset its children",
     "structure.padding-block: host root has no padded panel to inset its children",
     "structure.padding-block-start: no Godot anatomy style mapping",
@@ -473,7 +473,6 @@
     "layout: generated part hosts are Godot containers; CSS flow geometry and authored child order are not parity-guaranteed",
     "root accessibility role and labeling: native projection unverified",
     "reduced motion: native preference handling unverified",
-    "messages: 1 translatable message(s) render as contract defaults; no native message catalog",
     "compound part body: by-reference subcomponent region; no scene host emitted",
     "compound part title: by-reference subcomponent region; no scene host emitted",
     "part dismiss: declared interactive/focusable; native activation and focus unlowered",

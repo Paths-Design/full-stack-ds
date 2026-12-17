@@ -22,6 +22,8 @@ export const library = [
 ];
 
 export function dropProblem(op, layer, parent) {
+  if (parent?.locked) return 'Unlock the destination first.';
+  if (layer?.locked) return 'Unlock the layer first.';
   if (parent?.ref !== 'fsds.Stack') return 'Choose a Stack as the destination.';
   if (!Number.isInteger(op.index) || op.index < 0 || op.index > parent.count)
     return 'Invalid Stack position.';

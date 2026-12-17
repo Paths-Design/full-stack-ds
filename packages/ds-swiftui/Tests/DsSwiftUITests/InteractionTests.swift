@@ -112,7 +112,7 @@ final class InteractionTests: XCTestCase {
         try requireAXButtons()
         var clicks = 0
         guard let presses = try pressAllButtons(
-            Chip(onClick: { clicks += 1 }) { SwiftUI.Text("chip") }
+            Chip(onClick: { clicks += 1 }, dismissLabel: "Remove") { SwiftUI.Text("chip") }
         ) else {
             throw XCTSkip("AX tree empty under this runner — press→callback proof requires an AX-capable host (visible skip, not a pass)")
         }
@@ -125,7 +125,7 @@ final class InteractionTests: XCTestCase {
         var clicks = 0
         var dismisses = 0
         guard let presses = try pressAllButtons(
-            Chip(dismissible: true, onClick: { clicks += 1 }, onDismiss: { dismisses += 1 }) {
+            Chip(dismissible: true, onClick: { clicks += 1 }, onDismiss: { dismisses += 1 }, dismissLabel: "Remove") {
                 SwiftUI.Text("x")
             }
         ) else {
@@ -137,7 +137,7 @@ final class InteractionTests: XCTestCase {
 
         var offDismisses = 0
         guard let offPresses = try pressAllButtons(
-            Chip(dismissible: false, onDismiss: { offDismisses += 1 }) { SwiftUI.Text("y") }
+            Chip(dismissible: false, onDismiss: { offDismisses += 1 }, dismissLabel: "Remove") { SwiftUI.Text("y") }
         ) else {
             throw XCTSkip("AX tree empty under this runner (visible skip)")
         }

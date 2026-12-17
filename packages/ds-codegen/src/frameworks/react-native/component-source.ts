@@ -852,6 +852,7 @@ function collectRuntimeUsage(ir: ComponentIR): RuntimeUsage {
       }
       usage.props.add(fact.axisSafeName);
     }
+    for (const fact of partVariantStyleFacts(ir)) usage.props.add(fact.axisSafeName);
     if (loweredStateKeys(ir).includes("disabled")) {
       addPropIfPresent(ir, usage, "disabled");
     }
@@ -2031,10 +2032,16 @@ function emitNodeProps(
   const dynamicStyle = dynamicStyleEntries.length > 0
     ? `, { ${dynamicStyleEntries.join(", ")} }`
     : "";
+  const partVariants = !isRootNode && component === "View"
+    ? partVariantStyleFacts(ir)
+      .filter(fact => fact.part === node.part)
+      .map(fact => `, ${fact.axisSafeName} === ${JSON.stringify(fact.value)} ? styles.${fact.styleKey} : undefined`)
+      .join("")
+    : "";
   const fillWidthBinding = nativeFillWidthBinding(node);
   if (fillWidthBinding) {
     const fillExpr = bindingExpr(fillWidthBinding.value, ir);
-    props.push(`${pad}style={[styles.${styleKey}, { width: \`\${Math.max(0, Math.min(100, Number(${fillExpr} ?? 0)))}%\` }]}`);
+    props.push(`${pad}style={[styles.${styleKey}${partVariants}, { width: \`\${Math.max(0, Math.min(100, Number(${fillExpr} ?? 0)))}%\` }]}`);
   } else if (isRootNode) {
     const variantConsts = rootVariantStyleConstNames(ir)
       .map((name) => `, ${name}`)
@@ -2061,18 +2068,18 @@ function emitNodeProps(
     }
   } else if (dynamicStyleEntries.length > 0) {
     props.push(
-      `${pad}style={[styles.${styleKey}${dynamicStyle}${selectionStyleAppendix(node, ir)}]}`,
+      `${pad}style={[styles.${styleKey}${partVariants}${dynamicStyle}${selectionStyleAppendix(node, ir)}]}`,
     );
   } else if (emPartSizeConsts(node, ir).length > 0) {
     const consts = emPartSizeConsts(node, ir)
       .map((name) => `, ${name}`)
       .join("");
     props.push(
-      `${pad}style={[styles.${styleKey}${consts}${selectionStyleAppendix(node, ir)}]}`,
+      `${pad}style={[styles.${styleKey}${partVariants}${consts}${selectionStyleAppendix(node, ir)}]}`,
     );
-  } else if (selectionStyleAppendix(node, ir)) {
+  } else if (partVariants || selectionStyleAppendix(node, ir)) {
     props.push(
-      `${pad}style={[styles.${styleKey}${selectionStyleAppendix(node, ir)}]}`,
+      `${pad}style={[styles.${styleKey}${partVariants}${selectionStyleAppendix(node, ir)}]}`,
     );
   } else if (node.part !== undefined) {
     // A partless node has no style of its own, as it has no class on the web;
@@ -2767,6 +2774,9 @@ function generateReactNativeStylesFile(ir: ComponentIR): string {
         );
       }
     }
+    for (const fact of partVariantStyleFacts(ir)) {
+      extraStyles.set(fact.styleKey, styleObjectLiteral(fact.entries));
+    }
     const selection = selectionLowering(ir);
     if (selection) {
       extraStyles.set(selection.styleKey, styleObjectLiteral(selection.entries));
@@ -3087,6 +3097,66 @@ export interface VariantStyleFact {
   textStyleKey: string;
   viewEntries: JoinedStyleEntry[];
   textEntries: JoinedStyleEntry[];
+}
+
+interface PartVariantStyleFact {
+  part: string;
+  axisSafeName: string;
+  value: string;
+  styleKey: string;
+  entries: JoinedStyleEntry[];
+}
+
+// Source fact: normalized native style rules and locally rendered host capabilities.
+// Applies by: named View part, one value-variant predicate, literal layout enum.
+// Replace with shared native layout lowering when it admits these same part facts.
+function partVariantStyleFacts(ir: ComponentIR): PartVariantStyleFact[] {
+  if (!ir.dom || isCompoundSelectionContainer(ir) || nativeHighlightTransform(ir) ||
+      rnAnchoredSurface(ir) || usesNativeToggle(ir) || isCheckboxControl(ir)) return [];
+  const parts = new Set<string>();
+  const visit = (node: DomNodeIR): void => {
+    if (node.componentInstance || node.iconGlyph || node.tag === "children" || node.tag === "slot" ||
+        ir.motion.countdown?.target.name === node.part && node.part !== undefined) return;
+    if (node.tag === "label" && node.children.some(child =>
+      child.tag === "input" && child.attrs.type === "radio" && child.bindings.checked)) return;
+    const component = rnComponentForNodeInIr(ir, node);
+    if (node !== ir.dom && node.part && node.part !== "root" && component === "View" &&
+        node.part !== surfaceOverlayPartName(ir)) parts.add(node.part);
+    if (VOID_RN_COMPONENTS.has(component) || node.content || node.projectedCollection ||
+        ir.motion.sequence && [ir.motion.sequence.viewport, ir.motion.sequence.rotation].includes(node.part ?? "")) return;
+    for (const child of node.children) visit(child);
+  };
+  visit(ir.dom);
+  const out: PartVariantStyleFact[] = [];
+  const directions = new Set(["row", "column", "row-reverse", "column-reverse"]);
+  for (const [index, rule] of (ir.nativeStyleRules?.rules ?? []).entries()) {
+    if (!parts.has(rule.part) || !ir.parts.some(part => part.name === rule.part) ||
+        rule.pseudo || rule.predicates.length !== 1) continue;
+    const predicate = rule.predicates[0]!;
+    if (predicate.kind !== "variant") continue;
+    const axis = ir.classRecipe.valueModifiers.find(modifier => modifier.propName === predicate.axis);
+    if (!axis || !ir.variants[predicate.axis]?.includes(predicate.value)) continue;
+    const entries: JoinedStyleEntry[] = [];
+    for (const declaration of rule.declarations) {
+      // Dynamic tokens need enum validation, not a frozen fallback. Design
+      // bindings are web-editable; native retains the authored literal default.
+      if (declaration.property !== "flex-direction" || declaration.token) continue;
+      const value = declaration.value.trim();
+      if (!directions.has(value)) continue;
+      const ios = declaration.platforms === undefined || declaration.platforms.includes("ios");
+      const android = declaration.platforms === undefined || declaration.platforms.includes("android");
+      if (!ios && !android) continue;
+      const literal = JSON.stringify(value);
+      const expr = ios && android ? literal : `Platform.select({ ${ios ? "ios" : "android"}: ${literal} })`;
+      entries.push({ rnProp: "flexDirection", layer: "view", tokenName: declaration.property,
+        expr: `(${expr} as ViewStyle["flexDirection"])`, rawValue: value, isLiteral: true });
+    }
+    if (entries.length === 0) continue;
+    let styleKey = `partVariant_${index}_${styleKeyForPart(rule.part)}`;
+    while (ir.parts.some(part => styleKeyForPart(part.name) === styleKey)) styleKey += "_";
+    out.push({ part: rule.part, axisSafeName: axis.safeName, value: predicate.value, styleKey, entries });
+  }
+  return out;
 }
 
 export function variantStyleFacts(ir: ComponentIR): VariantStyleFact[] {

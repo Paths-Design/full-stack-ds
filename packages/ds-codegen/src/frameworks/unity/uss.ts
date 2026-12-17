@@ -796,7 +796,12 @@ export function lowerSelector(ctx: Context, rule: NativeStyleRuleIR): Lowered | 
   const ordered = [...owners.keys()].sort((a, b) => (isAncestor(ctx, a, b) ? -1 : isAncestor(ctx, b, a) ? 1 : 0));
   for (const owner of ordered) segments.push(`${ctx.selectorOf.get(owner)}${owners.get(owner)!.join("")}`);
   segments.push(`${target}${own.join("")}`);
-  return { selector: segments.join(" "), carriers, hostQualified: hostQualified || ordered.some(o => !ctx.floating.has(o)) };
+  // A passive compound can contain another instance. Scope a direct part's
+  // variant to its own host so an ancestor cannot override the nested value.
+  const direct = lowering.behavior === "Passive" && hostVariant.length > 0 && !ordered.length
+    && ctx.ir.compoundParts.some(part => part.name === rule.part)
+    && ctx.ir.dom?.children.some(child => child.part === rule.part);
+  return { selector: segments.join(direct ? " > " : " "), carriers, hostQualified: hostQualified || ordered.some(o => !ctx.floating.has(o)) };
 }
 
 const isDefinition = (declaration: NativeStyleDeclarationIR): boolean => declaration.property.includes(".");

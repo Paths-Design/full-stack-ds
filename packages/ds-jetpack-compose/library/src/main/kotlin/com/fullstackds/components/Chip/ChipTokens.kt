@@ -119,13 +119,13 @@ val chipTokenScopes: ComponentTokenScopes = mapOf(
             name = "box-model.min-height",
             cssVar = "--fsds-box-model-min-height",
             ref = "chip.dismiss.size",
-            fallback = "12px",
+            fallback = "24px",
         ),
         "box-model.min-width" to ComponentTokenDefinition(
             name = "box-model.min-width",
             cssVar = "--fsds-box-model-min-width",
             ref = "chip.dismiss.size",
-            fallback = "12px",
+            fallback = "24px",
         ),
     ),
     "variant_selected" to mapOf(

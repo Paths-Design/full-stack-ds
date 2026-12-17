@@ -152,8 +152,8 @@
         },
         {
           "property": "chip.dismiss.size",
-          "value": "12px",
-          "token": "core.spacing.size.05"
+          "value": "24px",
+          "token": "core.spacing.size.07"
         },
         {
           "property": "chip.dismiss.gap",
@@ -411,9 +411,7 @@
     "variant",
     "size"
   ],
-  "defaults": {
-    "dismissLabel": "\"Remove\""
-  },
+  "defaults": {},
   "excludedProps": [
     "type",
     "disabled",
@@ -440,6 +438,8 @@
     "dismiss: event bindings (click) are not wired natively",
     "dismiss: render guard (if dismissible) not lowered; host always emitted",
     "dismiss: referenced Button component instance is not composed; an empty part host is emitted",
+    "dismiss: attributes (aria-hidden) not projected natively",
+    "dismiss: literal text is not projected; the PanelContainer host renders no text",
     "structure.padding: host root has no padded panel to inset its children",
     "structure.padding-block: host root has no padded panel to inset its children",
     "structure.padding-block-start: no Godot anatomy style mapping",
@@ -480,7 +480,6 @@
     "root accessibility role and labeling: native projection unverified",
     "a11y.keyboard: 1 declared keyboard interaction(s) have no native mapping",
     "reduced motion: native preference handling unverified",
-    "messages: 1 translatable message(s) render as contract defaults; no native message catalog",
     "part action: declared interactive/focusable; native activation and focus unlowered",
     "part dismiss: declared interactive/focusable; native activation and focus unlowered",
     "type: bound to the type attribute; native attribute projection unverified",

@@ -18,7 +18,7 @@ const NATIVE_ROOTS = {
  * semantics slice. The ledger only shrinks: an entry whose key starts
  * resolving must be removed.
  */
-const UNRENDERED = ["compose AlertNotice.dismiss", "compose Sheet.close", "compose Toast.dismiss", "compose Toast.regionLabel", "swiftui Alert.dismiss", "swiftui AlertNotice.dismiss", "swiftui Carousel.roleDescription", "swiftui Carousel.slidePosition", "swiftui Carousel.slideRoleDescription", "swiftui Sheet.close", "swiftui Toast.dismiss", "swiftui Toast.regionLabel"];
+const UNRENDERED = ["compose Sheet.close", "compose Toast.dismiss", "compose Toast.regionLabel", "swiftui Carousel.roleDescription", "swiftui Carousel.slidePosition", "swiftui Carousel.slideRoleDescription", "swiftui Sheet.close", "swiftui Toast.dismiss", "swiftui Toast.regionLabel"];
 
 function committedSource(dir: string): string | null {
   if (!fs.existsSync(dir)) return null;
