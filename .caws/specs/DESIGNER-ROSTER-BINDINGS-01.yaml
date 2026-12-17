@@ -67,3 +67,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/insertion-browser.mjs
     commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "/private/tmp/fsds-roster-proof/ mainDemo.log, trailbook-qG9Shb/observations.json and live.json. VS Code with no selected page and browser open a populated home, draft preview navigates and assigns Fern Hollow, shared 27px radius survives day/night, Accent-only app.json save and offline rebuild retain rgb(113,66,158) by day. Contributor workflow and tokens architecture documented."
+    recorded_at: "2026-12-17T19:40:56.945Z"
+    command: node examples/designer-animator/designer/trailbook-browser.mjs /private/tmp/fsds-roster-proof --ide
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/trailbook-browser.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
