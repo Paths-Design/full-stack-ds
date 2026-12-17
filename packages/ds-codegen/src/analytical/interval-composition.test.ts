@@ -44,8 +44,22 @@ it("rechecks the requested task, admission and both axes during lowering",()=>{
   }
   expect(lower(structuredClone(pair),target,"compare",metric,common,scales).kind).toBe("unavailable");
   expect(lower(pair,target,"compare",metric,common,[]).kind).toBe("unavailable");
-  expect(lower(pair,target,"total-change",table,[],[]).kind).toBe("unavailable");
+  expect(lower(pair,target,"total-change",table,[],[])).toEqual({kind:"unavailable",reason:"exact-total-change"});
   expect(lower(pair,{...target,channels:["text"]},"compare",metric,common,scales).kind).toBe("unavailable");
+});
+
+it("distinguishes actual within-bin ambiguity from a missing total-change operator",()=>{
+  expect(lower(pair,target,"compare",table,[],[])).toMatchObject({loss:["exact-total-change"]});
+  for (const closure of ["left-closed","right-closed"] as const) {
+    const panels=[1,2].map(at=>{
+      const v=source(at);
+      // The two wide outer empty intervals must not count as ambiguity.
+      v.intervals={closure,cuts:[-8,...Array.from({length:10},(_,i)=>i-(closure==="right-closed"?1:0)),20]};
+      return deriveIntervals(v);
+    });
+    expect(lower(panels,target,"compare",table,[],[])).toMatchObject({kind:"facet",loss:[]});
+    expect(search(panels,target,"total-change")).toMatchObject({status:"enumerated",unmet:"exact-total-change"});
+  }
 });
 
 it("does not certify the same population from equal bins and totals",()=>{

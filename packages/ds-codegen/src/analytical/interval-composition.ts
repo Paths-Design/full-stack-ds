@@ -13,6 +13,7 @@ type Decision = {
 type Search = {
   operands: Operand["kind"][];
   status: "enumerated" | "unsupported" | "refused" | "unproven" | "empty";
+  unmet?: "exact-total-change";
   reason?: string;
   decisions: Decision[];
 };
@@ -82,13 +83,35 @@ export function discoverIntervalFacets(
       decisions.push({atom, policy, claims, accepted});
     }
   }
-  return {status:"enumerated",operands,decisions};
+  // This universe presents frequencies. It contains no program that
+  // explicitly computes a difference of the underlying sums.
+  return task === "total-change"
+    ? {status:"enumerated",operands,decisions,unmet:"exact-total-change"}
+    : {status:"enumerated",operands,decisions};
+}
+
+// Recovery from the bins alone, assuming only the admitted nonnegative
+// integral measurement domain. An occupied interval with two possible
+// integers permits distinct totals unless even the minimum exhausts the
+// exact-integer budget. Empty intervals cannot create this ambiguity.
+function ambiguousSum(panel: IntervalResult): boolean {
+  let minimum = 0;
+  let variable = false;
+  for (const bin of panel.bins) {
+    if (!bin.count) continue;
+    const left = panel.closure === "left-closed";
+    const least = Math.max(0, left ? Math.ceil(bin.lower) : Math.floor(bin.lower) + 1);
+    minimum += bin.count * least;
+    if (left ? least + 1 < bin.upper : least + 1 <= bin.upper) variable = true;
+  }
+  return variable && minimum < Number.MAX_SAFE_INTEGER;
 }
 
 type Output = {kind:"unavailable";reason:string} | {
   kind:"facet";
   partition:string;
   claims:string[];
+  loss: "exact-total-change"[];
   panels:{at: string | number; output: Exclude<IntervalOutput,{kind:"unavailable"}>}[];
 };
 
@@ -100,7 +123,7 @@ export function realizeIntervalFacet(
   const search = discoverIntervalFacets(parts,target,task);
   const selected = search.decisions.find(d => d.accepted && d.atom === atom &&
     d.policy.length === policy.length && d.policy.every((value,i) => value === policy[i]));
-  if (!selected) return none(search.reason ?? "Selection not admitted");
+  if (!selected) return none(search.reason ?? search.unmet ?? "Selection not admitted");
   const panels: Extract<Output,{kind:"facet"}>["panels"] = [];
   let partition = "";
   if (selected.policy.length && scales.length !== parts.length) return none("Missing scales");
@@ -116,5 +139,6 @@ export function realizeIntervalFacet(
     if (output.kind === "unavailable") return output;
     panels.push({at:part.binds.source.at,output});
   }
-  return {kind:"facet",partition,claims:selected.claims,panels};
+  const ambiguous = parts.some(part => part.kind === "qualified" && ambiguousSum(part));
+  return {kind:"facet",partition,claims:selected.claims,panels,loss:ambiguous ? ["exact-total-change"] : []};
 }

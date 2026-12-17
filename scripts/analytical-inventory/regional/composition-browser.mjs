@@ -41,7 +41,7 @@ try {
   ul{padding:0;list-style:none;line-height:1.6}
   table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px solid #ddd;text-align:left;padding:10px 4px}
   tr:focus{outline:2px solid #387bb3}
-  </style><h1>Inventory distributions</h1><main></main></html>`);
+  </style><h1>Inventory distributions</h1><p id="loss"></p><main></main></html>`);
   await page.addScriptTag({type:"module",content:js+"\nwindow.renderIntervals=renderIntervals;"});
   await page.waitForFunction(()=>typeof window.renderIntervals==="function");
   // Present the two selected peers together only when every partition agrees.
@@ -49,6 +49,9 @@ try {
     await page.evaluate(peers=>{
       const main=document.querySelector("main");
       main.replaceChildren();
+      const notice=document.getElementById("loss");
+      notice.textContent=peers.some(p=>p.loss.includes("exact-total-change"))?
+        "These intervals do not establish the exact change in total stock.":"";
       if(!peers.length)return;
       const [first]=peers;
       if(peers.some(p=>p.kind!=="facet"||p.partition!==first.partition||p.panels.length!==first.panels.length))
@@ -103,6 +106,10 @@ try {
   for(const name of ["original","reverseOrder","typedSnapshots","unfamiliar"]){
     await show(report.cases[name].outputs);
     const panels=result.captures[name]=await capture();
+    const notice=await page.locator("#loss").innerText();
+    result.lossText??={};
+    result.lossText[name]=notice;
+    check(name+" visible loss",notice==="These intervals do not establish the exact change in total stock."&&await page.locator("#loss").isVisible());
     check(name,matches(name,panels));
     await page.screenshot({path:join(dir,name+".png"),fullPage:true});
   }
@@ -118,7 +125,7 @@ try {
   }
   await show([]);
   result.afterClear=await page.locator("main").innerHTML();
-  check("stale panels",result.afterClear==="");
+  check("stale panels",result.afterClear===""&&await page.locator("#loss").innerText()==="");
 } finally {
   await browser.close();
   writeFileSync(join(dir,"observations.json"),JSON.stringify(result,null,2));
