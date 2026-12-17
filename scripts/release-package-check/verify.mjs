@@ -8,7 +8,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { publicSurface } from "./api.mjs";
 import { assertReleasePayload } from "./payload.mjs";
+import { registryChecks, writeCandidate } from "./matrix.mjs";
+import { integrity } from "./registry.mjs";
 import { verifyBrowsers } from "./browser.mjs";
 import { mixedRuntimeFixture, runtimeFixture } from "./runtime.mjs";
 import { verifyNativeBundles } from "./native.mjs";
@@ -37,16 +40,35 @@ if (process.argv.includes("--watch-only")) {
 }
 
 // The build and payload helpers are exercised before the expensive consumer checks.
-run("module-build-unit", process.execPath, ["--test", join(repo, "scripts/emit-commonjs-facades.test.mjs"), join(repo, "scripts/release-package-check/payload.test.mjs")], repo);
+run("module-build-unit", process.execPath, ["--test", join(repo, "scripts/emit-commonjs-facades.test.mjs"), join(repo, "scripts/release-package-check/payload.test.mjs"), join(repo, "packages/ds-iconography/build/ownership.test.mjs")], repo);
 
 // Pack runs each package's prepack build before checking its emitted payload.
-const names = ["iconography", "tokens", "react", "vue", "svelte", "angular", "lit", "react-native"];
+const web = process.argv.includes("--web");
+const destination = process.argv.indexOf("--candidate-dir");
+if (destination !== -1) assert.ok(web && process.argv[destination + 1], "candidate requires --web and a directory");
+const initialCommit = destination === -1 ? null : run("revision", "git", ["rev-parse", "HEAD"], repo).trim();
+if (initialCommit) assert.equal(run("tree", "git", ["status", "--porcelain"], repo), "", "dirty candidate before qualification");
+const names = ["iconography", "tokens", "react", "vue", "svelte", "angular", "lit"];
+if (!web) names.push("react-native");
 const sources = Object.fromEntries(names.map(name => [name, JSON.parse(readFileSync(join(repo, `packages/ds-${name}/package.json`), "utf8"))]));
 const licenseText = readFileSync(join(repo, "LICENSE"), "utf8");
 const noticeText = readFileSync(join(repo, "THIRD_PARTY_NOTICES"), "utf8");
 const ledger = JSON.parse(readFileSync(join(repo, "packages/ds-iconography/emission-ledger.json"), "utf8"));
 const iconOutputs = new Map(ledger.rows.flatMap(row => row.attachments.map(item => [item.relPath.replace("packages/ds-iconography/", ""), item.ref])));
-const iconInputs = [...new Set(ledger.rows.flatMap(row => row.observation_members.filter(item => item.role === "contract").map(item => item.relPath.replace("packages/ds-iconography/", ""))))];
+const runtimeOutputs = ["index.mjs", "index.d.ts"];
+for (const file of runtimeOutputs) assert.ok(iconOutputs.has(file), "Missing ledger binding for " + file);
+// SHA-256 of sorted JSON archive paths. Only bundler content hashes are normalized.
+// Inspect list-<package>.log and review every changed path before updating.
+const inventory = {
+  tokens: "ad190476dd73a610b5b369f526d109a4edfaa0c3868665b06b8394180c52ecc0",
+  react: "8c0e05c49a57eecdd15e58a3776104a0ce1f16ca640ab34b556cdd15ab6447d1",
+  vue: "e6176318b02ede6162e2ef4bb6994e4088501a58f9e01fe27f3bc5b17c9a8c61",
+  svelte: "3c36ca42c816931070eafb8d55054fc5efaa784c3378739a2d28a6cbdda72b5a",
+  angular: "6f97d951365f8e6d8561114dbd55e8839b69c98000257f1fb2e0bbd4d461949b",
+  lit: "90ddecb6d2cc9be3341adb870e4f54b612060f165511f890f598a0d9b950ba7d",
+  "react-native": "dc1bf00ba097f1e65eb770a4b76c0e50269f5232578b824674ff082fb998c75f",
+  iconography: ["index.mjs", "index.d.ts", "README.md", "LICENSE", "THIRD_PARTY_NOTICES", "package.json"],
+};
 const tarballs = [];
 const payloads = [];
 for (const name of names) {
@@ -73,14 +95,11 @@ for (const name of names) {
   const expected = {
     name: source.name, version: source.version, directory: `packages/ds-${name}`, licenseText,
     ...(name === "tokens" ? {} : { noticeText }),
-    dependencies: name === "tokens" || name === "iconography" ? {} : { "@full-stack-ds/iconography": sources.iconography.version },
-    requiredExports: Object.keys(source.exports),
-    requiredFiles: name === "iconography" ? [...iconOutputs.keys(), ...iconInputs] :
+    dependencies: name === "tokens" || name === "iconography" ? {} : { "@fsds/iconography": sources.iconography.version },
+    requiredExports: Object.keys(source.exports), exports: source.exports, peerDependencies: source.peerDependencies, inventory: inventory[name],
+    requiredFiles: name === "iconography" ? runtimeOutputs :
       ["react", "lit"].includes(name) ? ["dist/index.d.cts", "dist/primitives/index.d.cts"] : [],
-    wildcardWitnesses: name === "iconography" ? {
-      "./icons/*": iconInputs.map(path => path.slice(6)),
-      "./generated/*": [...iconOutputs.keys()].filter(path => path.startsWith("generated/")).map(path => path.slice(10)),
-    } : {},
+    wildcardWitnesses: {},
   };
   const checked = assertReleasePayload({ manifest, files, expected });
   if (["react", "vue", "lit"].includes(name)) {
@@ -110,15 +129,17 @@ for (const name of names) {
     }
     writeFileSync(join(evidence, "declarations-" + name + ".json"), JSON.stringify({ entries: [...visited].sort(), passed: true }, null, 2));
   }
-  if (name === "iconography") for (const [path, hash] of iconOutputs) assert.equal("sha256:" + createHash("sha256").update(files.get(path)).digest("hex"), hash, "Packed icon output differs from committed ledger: " + path);
-  payloads.push({ ...checked, sha256: createHash("sha256").update(readFileSync(tarball)).digest("hex"), files: [...files.keys()].sort() });
+  if (name === "iconography") for (const file of runtimeOutputs) {
+    assert.equal("sha256:" + createHash("sha256").update(files.get(file)).digest("hex"), iconOutputs.get(file), "Packed icon runtime differs from ledger: " + file);
+  }
+  payloads.push({ ...checked, integrity: integrity(readFileSync(tarball)), sha256: createHash("sha256").update(readFileSync(tarball)).digest("hex"), files: [...files.keys()].sort() });
   console.log(name + ": packed exports, notices, and file inventory verified");
 }
 writeFileSync(join(evidence, "payloads.json"), JSON.stringify(payloads, null, 2));
 writeFileSync(join(consumer, "package.json"), JSON.stringify({ name: "release-packages-consumer", private: true, version: "1.0.0", type: "module" }));
 run("install", "npm", ["install", "--ignore-scripts", "--legacy-peer-deps", "--offline", "--package-lock=false", "--no-audit", "--no-fund", "--cache", join(evidence, "npm-cache"), ...tarballs], consumer);
 for (const name of names) {
-  const installed = join(consumer, "node_modules/@full-stack-ds", name);
+  const installed = join(consumer, "node_modules/@fsds", name);
   assert.equal(realpathSync(installed), installed, name + " must be installed from tarball");
 }
 const peers = [
@@ -128,6 +149,7 @@ const peers = [
   ["react-native", "react-native"], ["react-native-svg", "react-native"],
 ];
 for (const [name, framework] of peers) {
+  if (web && framework === "react-native") continue;
   const resolver = createRequire(join(repo, `packages/ds-${framework}/package.json`));
   const source = resolver.resolve.paths(name)?.map(directory => join(directory, name)).find(directory => existsSync(join(directory, "package.json")) && JSON.parse(readFileSync(join(directory, "package.json"), "utf8")).name === name);
   assert.ok(source, "Missing pinned peer " + name);
@@ -136,12 +158,24 @@ for (const [name, framework] of peers) {
   symlinkSync(realpathSync(source), destination, "dir");
 }
 
+const api = publicSurface(consumer, names.filter(name => name !== "react-native" && name !== "tokens"));
+writeFileSync(join(evidence, "api.json"), JSON.stringify(api, null, 2));
+// Public declaration names grouped by entry. Compare api.json before changing
+// the baseline. The type fixtures separately check representative signatures.
+assert.equal(createHash("sha256").update(JSON.stringify(api)).digest("hex"),
+  "8ac7e4a374ccad3bd328665118aac4c7a236e0ac79169a1a99944e35f2c9b3e6", "Public API drift. Inspect " + join(evidence, "api.json"));
+for (const id of ["react", "vue", "svelte", "angular", "lit"]) {
+  const suffix = id === "angular" ? "Component" : id === "lit" ? "Element" : "";
+  for (const component of ["Button", "Dialog", "Switch", "Tabs", "TabsList", "TabsTab", "TabsPanel", "TextField", "Icon", "NavTree"]) {
+    assert.ok(api[id + "/."].includes(component + suffix), id + " missing " + component + suffix);
+  }
+}
 const css = ["tokens/tokens.css", "react/styles.css", "react/primitives/styles.css", "vue/styles.css", "svelte/styles.css", "angular/styles.css"];
-const valid = css.map(path => `import "@full-stack-ds/${path}";`).join("\n") + '\nimport tokens from "@full-stack-ds/tokens/generated/resolved.tokens.json" with { type: "json" };\nconst value: string = tokens.core.color.datavis.viridis["1"].$value;\nvoid value;\n';
+const valid = css.map(path => `import "@fsds/${path}";`).join("\n") + '\nimport tokens from "@fsds/tokens/generated/resolved.tokens.json" with { type: "json" };\nconst value: string = tokens.core.color.datavis.viridis["1"].$value;\nvoid value;\n';
 for (const mode of ["Bundler", "NodeNext"]) for (const invalid of [false, true]) {
   const label = "styles-json-" + mode + (invalid ? "-invalid" : "-valid");
   const file = join(consumer, label + ".mts");
-  writeFileSync(file, valid + (invalid ? 'import "@full-stack-ds/react/not-a-real-stylesheet.css";\n' : ""));
+  writeFileSync(file, valid + (invalid ? 'import "@fsds/react/not-a-real-stylesheet.css";\n' : ""));
   const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram([file], { noEmit: true, strict: true, skipLibCheck: false, noUncheckedSideEffectImports: true, resolveJsonModule: true, types: [], target: ts.ScriptTarget.ES2022, module: mode === "Bundler" ? ts.ModuleKind.ESNext : ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind[mode] }));
   const messages = diagnostics.map(diagnostic => ({ code: diagnostic.code, message: ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n") }));
   writeFileSync(join(evidence, label + ".json"), JSON.stringify(messages, null, 2));
@@ -158,24 +192,40 @@ const modes = [
   { id: "nodenext-esm", extension: "mts", module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext },
   { id: "nodenext-cjs", extension: "cts", module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext },
 ];
-function checkPublicTypes(group, mode, fixture) {
-  const label = [group, mode.id, fixture.name].join("-");
-  const file = join(consumer, label + "." + mode.extension);
-  writeFileSync(file, fixture.source);
-  // Native declarations use the native ES library, without browser DOM globals.
-  const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram([file], { noEmit: true, strict: true, skipLibCheck: false, ...(group === "native" ? { lib: ["lib.es2022.d.ts"] } : {}), target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, types: [], module: mode.module, moduleResolution: mode.moduleResolution }));
-  const messages = diagnostics.map(diagnostic => ({ code: diagnostic.code, file: diagnostic.file?.fileName, start: diagnostic.start, message: ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n") }));
-  writeFileSync(join(evidence, label + ".json"), JSON.stringify(messages, null, 2));
-  if (fixture.error) {
-    const allowed = Array.isArray(fixture.error) ? fixture.error : [fixture.error];
-    assert.equal(messages.length, fixture.count ?? 1, label + ": diagnostic count");
-    assert.ok(messages.every(message => allowed.includes(message.code)), label + ": wrong diagnostic " + JSON.stringify(messages));
-    assert.ok(messages.some(message => message.message.includes(fixture.fragment)), label + ": missing intended coordinate");
-  } else assert.deepEqual(messages, [], label);
-  console.log(label + ": " + (fixture.error ? "rejected intended public type error" : "accepted"));
+function checkPublicTypes(group, mode, fixtures) {
+  const cases = fixtures.map(fixture => {
+    const label = [group, mode.id, fixture.name].join("-");
+    const file = join(consumer, label + "." + mode.extension);
+    writeFileSync(file, fixture.source);
+    return { fixture, label, file };
+  });
+  // Modules share one declaration graph. Keep every diagnostic and reject
+  // any outside a fixture, including failures in installed declarations.
+  const inputs = new Map(cases.map(row => [row.file, []]));
+  assert.equal(inputs.size, fixtures.length, "duplicate fixture");
+  const program = ts.createProgram([...inputs.keys()], { noEmit: true, strict: true, skipLibCheck: false, ...(group === "native" ? { lib: ["lib.es2022.d.ts"] } : {}), target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, types: [], module: mode.module, moduleResolution: mode.moduleResolution });
+  for (const file of inputs.keys()) assert.ok(ts.isExternalModule(program.getSourceFile(file)), "Type fixture must be a module: " + file);
+  const external = [];
+  for (const diagnostic of ts.getPreEmitDiagnostics(program)) {
+    const file = diagnostic.file?.fileName;
+    (inputs.get(file) ?? external).push({ code: diagnostic.code, file, start: diagnostic.start, message: ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n") });
+  }
+  writeFileSync(join(evidence, group + "-" + mode.id + "-external.json"), JSON.stringify(external, null, 2));
+  assert.deepEqual(external, [], "unexpected diagnostics outside consumer fixtures: " + JSON.stringify(external.slice(0, 2)));
+  for (const { file, fixture, label } of cases) {
+    const messages = inputs.get(file);
+    writeFileSync(join(evidence, label + ".json"), JSON.stringify(messages, null, 2));
+    if (fixture.error) {
+      const allowed = Array.isArray(fixture.error) ? fixture.error : [fixture.error];
+      assert.equal(messages.length, fixture.count ?? 1, label + ": diagnostic count");
+      assert.ok(messages.every(message => allowed.includes(message.code)), label + ": wrong diagnostic " + JSON.stringify(messages));
+      assert.ok(messages.some(message => message.message.includes(fixture.fragment)), label + ": missing intended coordinate");
+    } else assert.deepEqual(messages, [], label);
+    console.log(label + ": " + (fixture.error ? "rejected intended public type error" : "accepted"));
+  }
 }
-for (const mode of modes) for (const fixture of webCases) checkPublicTypes("web", mode, fixture);
-for (const fixture of nativeCases) checkPublicTypes("native", modes[0], fixture);
+for (const mode of modes) checkPublicTypes("web", mode, webCases);
+if (!web) checkPublicTypes("native", modes[0], nativeCases);
 
 // Framework-specific compilation follows the Node entry checks.
 for (const format of ["esm", "cjs"]) {
@@ -189,6 +239,12 @@ for (const first of ["esm", "cjs"]) {
   run("runtime-mixed-" + first, process.execPath, [file], consumer);
 }
 await verifyBrowsers({ repo, consumer, evidence });
-await verifyNativeBundles({ repo, consumer, evidence });
-await verifyPackageWatch({ repo, evidence });
-console.log("Release payload verified against pinned local peers; no registry publication or native-device qualification: " + evidence);
+if (web) {
+  const result = await registryChecks({ repo, evidence, tarballs });
+  for (const [i, archive] of result.archives.entries()) assert.equal(integrity(archive.bytes), payloads[i].integrity, "Archive changed after qualification");
+  if (destination !== -1) writeCandidate({ ...result, initialCommit, repo, target: resolve(process.argv[destination + 1]), evidence });
+} else {
+  await verifyNativeBundles({ repo, consumer, evidence });
+  await verifyPackageWatch({ repo, evidence });
+}
+console.log("Release checks completed without public publication: " + evidence);

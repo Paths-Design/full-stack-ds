@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
-import { Button, Icon } from "@full-stack-ds/react-native";
-import { Stack } from "@full-stack-ds/react-native/primitives";
-import { FsdsThemeProvider } from "@full-stack-ds/react-native/tokens";
+import { Button, Icon } from "@fsds/react-native";
+import { Stack } from "@fsds/react-native/primitives";
+import { FsdsThemeProvider } from "@fsds/react-native/tokens";
 
 const theme = { tokens: { "semantic.color.action.background.primary.default": "#123456" } };
 
@@ -18,7 +18,7 @@ export default function App() {
           <Text style={styles.heading}>Packed native consumer</Text>
           <Text style={styles.body}>日本語: こんにちは</Text>
           <Text style={styles.body}>العربية: مرحباً</Text>
-          <Icon name="alarm" size="lg" decorative={false} ariaLabel="Packed alarm icon" />
+          <Icon name="check" size="lg" decorative={false} ariaLabel="Packed check icon" />
           <Text style={styles.count} testID="native-count" accessibilityLiveRegion="polite">Count: {count}</Text>
           <Button variant="primary" size="large" disabled={disabled} ariaLabel="Increment count"
             testID="increment-count" onClick={() => setCount(value => value + 1)}>Increment count</Button>

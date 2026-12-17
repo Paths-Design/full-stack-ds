@@ -1,3 +1,5 @@
+import { exerciseControls } from "./controls.mjs";
+import { rejectExcludedGeometry } from "./geometry.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
@@ -23,7 +25,7 @@ const MARKDOWN_SOURCE = [
   MARKDOWN_LITERAL,
 ].join("\n\n");
 const markdownData = `const markdownSource = ${JSON.stringify(MARKDOWN_SOURCE)};\n`;
-const imports = framework => 'import "@full-stack-ds/tokens/tokens.css";\n' + (framework === "lit" ? "" : `import "@full-stack-ds/${framework}/styles.css";\n`);
+const imports = framework => 'import "@fsds/tokens/tokens.css";\n' + (framework === "lit" ? "" : `import "@fsds/${framework}/styles.css";\n`);
 const postcardData = `
 const postcardAuthor = { name: "ليلى 山田", handle: "@layla.yamada", avatar: "avatar.png" };
 const expandedPostcardAuthor = { name: "ليلى التصميم — Internationalization 日本語", handle: "@internationalization.design.systems.日本語", avatar: "avatar.png" };
@@ -35,11 +37,11 @@ const expandedPostcardCatalog = { Postcard: { likes: "Anzahl der Gefällt-mir-Ma
 `;
 const react = `${imports("react")}
 import * as React from "react";
-import { createRoot } from "react-dom/client";
-import { Blockquote, Markdown } from "@full-stack-ds/react";
-import { Breadcrumbs, BreadcrumbsItem } from "@full-stack-ds/react";
-import { Button, Icon, Links, Postcard, type PostcardStats, type LinkActivationEvent, useFsdsMessages, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@full-stack-ds/react";
-import { FsdsMessagesProvider } from "@full-stack-ds/react/primitives";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { Blockquote, Markdown } from "@fsds/react";
+import { Breadcrumbs, BreadcrumbsItem } from "@fsds/react";
+import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, TabsPanel, Dialog, Links, Postcard, type PostcardStats, type LinkActivationEvent, useFsdsMessages, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@fsds/react";
+import { FsdsMessagesProvider } from "@fsds/react/primitives";
 ${markdownData}
 ${postcardData}
 ${citationData}
@@ -64,6 +66,10 @@ function PostcardConsumer() {
         React.createElement("p", { id: "postcard-body" }, "مرحبا 日本語 — Packed post body stays available.")))));
 }
 function App() {
+  const [enabled, setEnabled] = React.useState(false);
+  const [title, setTitle] = React.useState("");
+  const [open, setOpen] = React.useState(false);
+  const h = React.createElement;
   const [count, setCount] = React.useState(0);
   const [disabled, setDisabled] = React.useState(false);
   const [tableCount, setTableCount] = React.useState(0);
@@ -89,7 +95,17 @@ function App() {
       React.createElement("button", { id: "after-markdown" }, "After Markdown"),
       React.createElement("span", { id: "packed-markdown-approved" }, "وجهة 日本語")),
     React.createElement(Button, { variant: "primary", size: "large", ariaLabel: "Packed action", disabled, onClick: () => setCount(value => value + 1) }, "Packed action"),
-    React.createElement(Icon, { name: "alarm", size: "lg", decorative: false, ariaLabel: "Packed alarm" }),
+    h(Switch, { checked: enabled, onChange: setEnabled }, "Receive updates"),
+    h("output", { id: "packed-state" }, enabled ? "on" : "off"),
+    h(TextField, { slots: { label: "Release title" }, invalid: true, value: title, onChange: setTitle }),
+    h("output", { id: "packed-title" }, title),
+    h(Tabs, { defaultValue: "overview" }, h(TabsList, null,
+      h(TabsTab, { value: "overview" }, "Overview"), h(TabsTab, { value: "updates" }, "Updates")),
+      h(TabsPanel, { value: "overview" }, "Overview content"), h(TabsPanel, { value: "updates" }, "Release details")),
+    h("button", { id: "open-release", onClick: () => setOpen(true) }, "Preview"),
+    h(Dialog, { open, onOpenChange: setOpen, ariaLabel: "Release preview" }, h("button", null, "Inside")),
+    React.createElement("ul", null, React.createElement(NavTree, { label: "Completed", icon: "check" })),
+    React.createElement(Icon, { name: "check", size: "lg", decorative: false, ariaLabel: "Packed check" }),
     React.createElement("button", { id: "toggle-disabled", onClick: () => setDisabled(value => !value) }, "Toggle disabled"),
     React.createElement("output", { id: "click-count" }, String(count)),
     React.createElement("output", { id: "translated-message" }, messages.label),
@@ -120,14 +136,19 @@ function App() {
         React.createElement(TableCell, { headers: "header-group header-seats row-team-a", lang: "ar", dir: "rtl", title: "المقاعد" }, "١٢ ", React.createElement("button", { onClick: () => setTableCount(value => value + 1) }, "تعديل")))),
       React.createElement(TableFooter, null, React.createElement(TableRow, null, React.createElement(TableCell, { colSpan: 2 }, "One team"))))));
 }
+const container = document.getElementById("hydration")!;
+const original = container.firstElementChild;
+hydrateRoot(container, React.createElement(Button, { onClick: () => {
+  container.dataset.reused = String(original === container.firstElementChild);
+} }, "Hydrate"), { onRecoverableError: error => console.error(error) });
 createRoot(document.getElementById("app")!).render(React.createElement(FsdsMessagesProvider, { messages: { ReleaseProbe: { label: "Prêt à publier" } } }, React.createElement(App)));
 `;
 const vue = `${imports("vue")}
 import { createApp, h, ref } from "vue";
-import { Blockquote, Markdown } from "@full-stack-ds/vue";
-import { Breadcrumbs, BreadcrumbsItem } from "@full-stack-ds/vue";
-import { Button, Icon, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@full-stack-ds/vue";
-import { provideFsdsMessages } from "@full-stack-ds/vue";
+import { Blockquote, Markdown } from "@fsds/vue";
+import { Breadcrumbs, BreadcrumbsItem } from "@fsds/vue";
+import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, TabsPanel, Dialog, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@fsds/vue";
+import { provideFsdsMessages } from "@fsds/vue";
 ${markdownData}
 ${postcardData}
 ${citationData}
@@ -154,6 +175,7 @@ const PostcardConsumer = { setup() {
   ]);
 } };
 createApp({ setup() {
+  const enabled = ref(false), title = ref(""), open = ref(false);
   const count = ref(0);
   const disabled = ref(false);
   const tableCount = ref(0);
@@ -179,7 +201,17 @@ createApp({ setup() {
       h("span", { id: "packed-markdown-approved" }, "وجهة 日本語"),
     ]),
     h(Button, { variant: "primary", size: "large", ariaLabel: "Packed action", disabled: disabled.value, onClick: () => { count.value += 1; } }, { default: () => "Packed action" }),
-    h(Icon, { name: "alarm", size: "lg", decorative: false, ariaLabel: "Packed alarm" }),
+    h(Switch, { checked: enabled.value, onChange: v => enabled.value = v }, () => "Receive updates"),
+    h("output", { id: "packed-state" }, enabled.value ? "on" : "off"),
+    h(TextField, { invalid: true, value: title.value, onChange: v => title.value = v }, { label: () => "Release title" }),
+    h("output", { id: "packed-title" }, title.value),
+    h(Tabs, { defaultValue: "overview" }, () => [h(TabsList, null, () => [
+      h(TabsTab, { value: "overview" }, () => "Overview"), h(TabsTab, { value: "updates" }, () => "Updates")]),
+      h(TabsPanel, { value: "overview" }, () => "Overview content"), h(TabsPanel, { value: "updates" }, () => "Release details")]),
+    h("button", { id: "open-release", onClick: () => open.value = true }, "Preview"),
+    h(Dialog, { open: open.value, onOpenChange: v => open.value = v, ariaLabel: "Release preview" }, () => h("button", "Inside")),
+    h("ul", [h(NavTree, { label: "Completed", icon: "check" })]),
+    h(Icon, { name: "check", size: "lg", decorative: false, ariaLabel: "Packed check" }),
     h("button", { id: "toggle-disabled", onClick: () => { disabled.value = !disabled.value; } }, "Toggle disabled"),
     h("output", { id: "click-count" }, String(count.value)),
     h("output", { id: "table-count" }, String(tableCount.value)),
@@ -217,10 +249,10 @@ createApp({ setup() {
 } }).mount("#app");
 `;
 const svelteApp = `<script lang="ts">
-  import { Blockquote, Markdown } from "@full-stack-ds/svelte";
-  import { Breadcrumbs, BreadcrumbsItem } from "@full-stack-ds/svelte";
-  import { Button, Icon, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@full-stack-ds/svelte";
-  import { setFsdsMessages } from "@full-stack-ds/svelte/primitives";
+  import { Blockquote, Markdown } from "@fsds/svelte";
+  import { Breadcrumbs, BreadcrumbsItem } from "@fsds/svelte";
+  import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, TabsPanel, Dialog, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@fsds/svelte";
+  import { setFsdsMessages } from "@fsds/svelte/primitives";
   ${markdownData}
   ${postcardData}
   ${citationData}
@@ -233,6 +265,7 @@ const svelteApp = `<script lang="ts">
   let postcardDirection = $state("ltr");
   let postcardLanguage = $state("en");
   setFsdsMessages(() => postcardCatalog);
+  let enabled = $state(false), title = $state(""), open = $state(false);
   let count = $state(0);
   let disabled = $state(false);
   let tableCount = $state(0);
@@ -269,7 +302,16 @@ const svelteApp = `<script lang="ts">
     </div>
   </section>
   <Button variant="primary" size="large" ariaLabel="Packed action" {disabled} onClick={() => { count += 1; }}>Packed action</Button>
-  <Icon name="alarm" size="lg" decorative={false} ariaLabel="Packed alarm" />
+  <Switch checked={enabled} onChange={v => enabled = v}>Receive updates</Switch>
+  <output id="packed-state">{enabled ? "on" : "off"}</output>
+  <TextField invalid value={title} onChange={v => title = v}>{#snippet label()}Release title{/snippet}</TextField>
+  <output id="packed-title">{title}</output>
+  <Tabs defaultValue="overview"><TabsList><TabsTab value="overview">Overview</TabsTab><TabsTab value="updates">Updates</TabsTab></TabsList>
+    <TabsPanel value="overview">Overview content</TabsPanel><TabsPanel value="updates">Release details</TabsPanel></Tabs>
+  <button id="open-release" onclick={() => open = true}>Preview</button>
+  <Dialog {open} onOpenChange={v => open = v} ariaLabel="Release preview"><button>Inside</button></Dialog>
+  <ul><NavTree label="Completed" icon="check" /></ul>
+  <Icon name="check" size="lg" decorative={false} ariaLabel="Packed check" />
   <button id="toggle-disabled" onclick={() => { disabled = !disabled; }}>Toggle disabled</button>
   <output id="click-count">{count}</output>
   <output id="table-count">{tableCount}</output>
@@ -308,16 +350,16 @@ const svelteApp = `<script lang="ts">
 const angular = `${imports("angular")}
 import { Component, enableProdMode, provideZonelessChangeDetection, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
-import { BlockquoteComponent, MarkdownComponent } from "@full-stack-ds/angular";
-import { BreadcrumbsComponent, BreadcrumbsItemComponent } from "@full-stack-ds/angular";
-import { ButtonComponent, IconComponent, LinksComponent, PostcardComponent, type PostcardStats, type LinkActivationEvent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent } from "@full-stack-ds/angular";
-import { provideFsdsMessages, type FsdsMessageCatalog } from "@full-stack-ds/angular";
+import { BlockquoteComponent, MarkdownComponent } from "@fsds/angular";
+import { BreadcrumbsComponent, BreadcrumbsItemComponent } from "@fsds/angular";
+import { ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, type PostcardStats, type LinkActivationEvent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent } from "@fsds/angular";
+import { provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
 ${markdownData}
 ${postcardData}
 ${citationData}
 ${crumbsData}
 const postcardCatalog = signal<FsdsMessageCatalog>({});
-@Component({ selector: "packed-consumer", standalone: true, imports: [BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
+@Component({ selector: "packed-consumer", standalone: true, imports: [BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
   <main>
     ${citationAngularTemplate}
     ${crumbsAngularTemplate}
@@ -339,7 +381,16 @@ const postcardCatalog = signal<FsdsMessageCatalog>({});
       </div>
     </section>
     <fsds-button variant="primary" size="large" ariaLabel="Packed action" [disabled]="disabled()" [onClick]="activate">Packed action</fsds-button>
-    <fsds-icon name="alarm" size="lg" [decorative]="false" ariaLabel="Packed alarm" />
+    <fsds-switch [checked]="enabled()" [onChange]="toggleFeed">Receive updates</fsds-switch>
+    <output id="packed-state">{{enabled() ? "on" : "off"}}</output>
+    <fsds-text-field [invalid]="true" [value]="title()" [onChange]="changeTitle"><span slot="label">Release title</span></fsds-text-field>
+    <output id="packed-title">{{title()}}</output>
+    <fsds-tabs defaultValue="overview"><fsds-tabs-list><fsds-tabs-tab value="overview">Overview</fsds-tabs-tab><fsds-tabs-tab value="updates">Updates</fsds-tabs-tab></fsds-tabs-list>
+    <fsds-tabs-panel value="overview">Overview content</fsds-tabs-panel><fsds-tabs-panel value="updates">Release details</fsds-tabs-panel></fsds-tabs>
+    <button id="open-release" (click)="open.set(true)">Preview</button>
+    <fsds-dialog [open]="open()" [onOpenChange]="changeOpen" ariaLabel="Release preview"><button>Inside</button></fsds-dialog>
+    <ul><fsds-nav-tree label="Completed" icon="check"></fsds-nav-tree></ul>
+    <fsds-icon name="check" size="lg" [decorative]="false" ariaLabel="Packed check" />
     <button id="toggle-disabled" (click)="disabled.set(!disabled())">Toggle disabled</button>
     <output id="click-count">{{ count() }}</output>
     <output id="table-count">{{ tableCount() }}</output>
@@ -375,6 +426,10 @@ const postcardCatalog = signal<FsdsMessageCatalog>({});
     </fsds-table></section>
   </main>\` })
 class PackedConsumer {
+  enabled = signal(false); title = signal(""); open = signal(false);
+  toggleFeed = (v: boolean) => this.enabled.set(v);
+  changeTitle = (v: string) => this.title.set(v);
+  changeOpen = (v: boolean) => this.open.set(v);
   readonly markdownSource = markdownSource;
   ${citationAngularFields}
   ${crumbsAngularFields}
@@ -410,10 +465,10 @@ enableProdMode();
 bootstrapApplication(PackedConsumer, { providers: [provideZonelessChangeDetection(), provideFsdsMessages(postcardCatalog)] }).catch(error => { console.error(error); throw error; });
 `;
 const lit = `${imports("lit")}
-import { BlockquoteElement, MarkdownElement } from "@full-stack-ds/lit";
-import { BreadcrumbsElement, BreadcrumbsItemElement } from "@full-stack-ds/lit";
-import { ButtonElement, IconElement, LinksElement, PostcardElement, type PostcardStats, type LinkActivationEvent, StackElement as RootStack, TableElement, tableCaption, tableHead, tableBody, tableFooter, tableRow, tableHeaderCell, tableCell } from "@full-stack-ds/lit";
-import { StackElement, setFsdsMessages } from "@full-stack-ds/lit/primitives";
+import { BlockquoteElement, MarkdownElement } from "@fsds/lit";
+import { BreadcrumbsElement, BreadcrumbsItemElement } from "@fsds/lit";
+import { ButtonElement, IconElement, NavTreeElement, LinksElement, PostcardElement, type PostcardStats, type LinkActivationEvent, StackElement as RootStack, TableElement, tableCaption, tableHead, tableBody, tableFooter, tableRow, tableHeaderCell, tableCell } from "@fsds/lit";
+import { StackElement, setFsdsMessages } from "@fsds/lit/primitives";
 ${markdownData}
 ${postcardData}
 ${citationData}
@@ -438,8 +493,26 @@ const stack = new StackElement();
 stack.id = "packed-stack";
 const button = new ButtonElement();
 Object.assign(button, { variant: "primary", size: "large", ariaLabel: "Packed action", disabled: false, textContent: "Packed action" });
+const controlProbe = document.createElement("section");
+controlProbe.innerHTML = '<fsds-switch>Receive updates</fsds-switch><output id="packed-state">off</output>' +
+  '<fsds-text-field invalid><span slot="label">Release title</span></fsds-text-field><output id="packed-title"></output>' +
+  '<fsds-tabs><fsds-tabs-list><fsds-tabs-tab value="overview">Overview</fsds-tabs-tab><fsds-tabs-tab value="updates">Updates</fsds-tabs-tab></fsds-tabs-list>' +
+  '<fsds-tabs-panel value="overview">Overview content</fsds-tabs-panel><fsds-tabs-panel value="updates">Release details</fsds-tabs-panel></fsds-tabs>' +
+  '<button id="open-release">Preview</button><fsds-dialog aria-label="Release preview"><button>Inside</button></fsds-dialog>';
+const feed = controlProbe.querySelector("fsds-switch")!, field = controlProbe.querySelector("fsds-text-field")!, dialog = controlProbe.querySelector("fsds-dialog")!;
+Object.assign(feed, { checked: false, onChange: v => { feed.checked = v; controlProbe.querySelector("#packed-state")!.textContent = v ? "on" : "off"; } });
+Object.assign(field, { value: "", onChange: v => { field.value = v; controlProbe.querySelector("#packed-title")!.textContent = v; } });
+Object.assign(controlProbe.querySelector("fsds-tabs")!, { defaultValue: "overview" });
+Object.assign(dialog, { open: false, onOpenChange: v => dialog.open = v });
+controlProbe.querySelector("#open-release")!.addEventListener("click", () => dialog.open = true);
+document.getElementById("app")!.append(controlProbe);
+const tree = new NavTreeElement();
+Object.assign(tree, { label: "Completed", icon: "check" });
+const treeContainer = document.createElement("ul");
+treeContainer.append(tree);
+document.getElementById("app")!.append(treeContainer);
 const icon = new IconElement();
-Object.assign(icon, { name: "alarm", size: "lg", decorative: false, ariaLabel: "Packed alarm" });
+Object.assign(icon, { name: "check", size: "lg", decorative: false, ariaLabel: "Packed check" });
 const count = document.createElement("output");
 count.id = "click-count";
 count.textContent = "0";
@@ -771,19 +844,26 @@ async function verifyPostcard({ page, framework, evidence, expect, observation }
 }
 
 /** FSDS packages are installed tarballs; external tools/peers use the pinned store. */
-export async function verifyBrowsers({ repo, consumer, evidence }) {
+export async function verifyBrowsers({ repo, consumer, evidence, framework: selected }) {
+  const frameworks = selected ? [selected] : WEB;
+  const needsAngular = frameworks.includes("angular");
   const rootRequire = createRequire(join(repo, "package.json"));
   const angularRequire = createRequire(join(repo, "packages/ds-angular/package.json"));
-  const svelteRequire = createRequire(join(repo, "packages/ds-svelte/package.json"));
+  const svelteRequire = selected === "svelte" ? createRequire(join(consumer, "package.json")) : createRequire(join(repo, "packages/ds-svelte/package.json"));
   const compilerRoot = dirname(angularRequire.resolve("@angular/compiler-cli/package.json"));
   const compilerRequire = createRequire(join(compilerRoot, "package.json"));
-  const { build, preview } = await import(pathToFileURL(rootRequire.resolve("vite")).href);
-  const { svelte } = await import(pathToFileURL(svelteRequire.resolve("@sveltejs/vite-plugin-svelte")).href);
+  // Resolve ESM-only plugins from the app, so compiler and runtime share its peer.
+  const localTools = join(consumer, "svelte-tools.mjs");
+  if (selected === "svelte") writeFileSync(localTools, 'export { build, preview } from "vite"; export { svelte } from "@sveltejs/vite-plugin-svelte";');
+  const { build, preview, svelte } = selected === "svelte" ? await import(pathToFileURL(localTools).href) : {
+    ...await import(pathToFileURL(rootRequire.resolve("vite")).href),
+    ...await import(pathToFileURL(svelteRequire.resolve("@sveltejs/vite-plugin-svelte")).href),
+  };
   const { chromium, expect } = rootRequire("@playwright/test");
   const { transformAsync } = compilerRequire("@babel/core");
   const { default: linker } = await import(pathToFileURL(angularRequire.resolve("@angular/compiler-cli/linker/babel")).href);
   const peerEvidence = [];
-  for (const [name, resolver] of [["@angular/platform-browser", angularRequire], ["tslib", compilerRequire]]) {
+  if (!selected) for (const [name, resolver] of [["@angular/platform-browser", angularRequire], ["tslib", compilerRequire]]) {
     const source = realpathSync(dirname(resolver.resolve(name + "/package.json")));
     const destination = join(consumer, "node_modules", name);
     mkdirSync(dirname(destination), { recursive: true });
@@ -791,18 +871,46 @@ export async function verifyBrowsers({ repo, consumer, evidence }) {
     assert.equal(realpathSync(destination), source);
   }
   for (const name of ["react", "react-dom", "vue", "svelte", "lit", "@angular/core", "@angular/common", "@angular/platform-browser", "rxjs", "tslib"]) {
+    if (selected && !existsSync(join(consumer, "node_modules", name))) continue;
     const directory = realpathSync(join(consumer, "node_modules", name));
+    if (selected) assert.equal(directory, join(consumer, "node_modules", name));
     peerEvidence.push({ name, directory, version: JSON.parse(readFileSync(join(directory, "package.json"), "utf8")).version });
   }
   writeFileSync(join(evidence, "browser-peers.json"), JSON.stringify(peerEvidence, null, 2));
   const browserRoot = join(consumer, "browser");
   const write = (file, contents) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, contents); };
-  for (const framework of WEB) write(join(browserRoot, framework, "index.html"), `<!doctype html>
+  let hydration = "";
+  if (frameworks.includes("react")) {
+    const fixture = join(consumer, "ssr.mjs");
+    writeFileSync(fixture, `import React from "react";
+import { renderToString } from "react-dom/server";
+import { Button } from "@fsds/react";
+process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate"))); `);
+    const result = spawnSync(process.execPath, [fixture], { cwd: consumer, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /<button[^>]*>.*Hydrate/);
+    writeFileSync(join(evidence, "ssr.html"), result.stdout);
+    hydration = '<div id="hydration">' + result.stdout + '</div>';
+  }
+  for (const framework of frameworks) write(join(browserRoot, framework, "index.html"), `<!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>:root { --fsds-button-design-root-background-fill: rgb(18, 52, 86); } body { margin: 32px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
-<body>${framework === "angular" ? "<packed-consumer></packed-consumer>" : '<div id="app"></div>'}<script type="module" src="${framework === "angular" ? "./compiled/main.js" : "./main.ts"}"></script></body></html>`);
+<body>${framework === "react" ? hydration : ""}${framework === "angular" ? "<packed-consumer></packed-consumer>" : '<div id="app"></div>'}<script type="module" src="${framework === "angular" ? "./compiled/main.js" : "./main.ts"}"></script></body></html>`);
   for (const [name, source] of Object.entries({ react, vue, lit })) write(join(browserRoot, name, "main.ts"), source);
+  if (frameworks.includes("vue")) {
+    const source = '<template><Button>SFC action</Button></template>';
+    const filename = join(browserRoot, "vue/Action.vue");
+    write(filename, source);
+    const { parse, compileTemplate } = createRequire(join(consumer, "package.json"))("vue/compiler-sfc");
+    const { descriptor, errors } = parse(source, { filename });
+    assert.deepEqual(errors, []);
+    const template = compileTemplate({ source: descriptor.template.content, filename, id: "action" });
+    assert.deepEqual(template.errors, []);
+    write(filename + ".js", template.code);
+    write(join(browserRoot, "vue/main.ts"), vue + '\nimport { render } from "./Action.vue.js";\ncreateApp({ components: { Button }, render }).mount(document.body.appendChild(document.createElement("aside")));');
+  }
   write(join(browserRoot, "svelte/App.svelte"), svelteApp);
   write(join(browserRoot, "svelte/main.ts"), imports("svelte") + 'import { mount } from "svelte";\nimport App from "./App.svelte";\nmount(App, { target: document.getElementById("app")! });\n');
+  if (needsAngular) {
   const angularRoot = join(browserRoot, "angular");
   write(join(angularRoot, "src/main.ts"), angular);
   write(join(angularRoot, "tsconfig.json"), JSON.stringify({
@@ -816,17 +924,20 @@ export async function verifyBrowsers({ repo, consumer, evidence }) {
   writeFileSync(join(evidence, "browser-angular-aot.log"), `command: ${process.execPath} ${args.join(" ")}\ncwd: ${angularRoot}\nexit: ${compiled.status}\n${compiled.stdout ?? ""}\n${compiled.stderr ?? ""}`);
   if (compiled.error) throw compiled.error;
   assert.equal(compiled.status, 0, "Installed Angular consumer must compile with full AOT");
+  }
   const installedRequire = createRequire(join(consumer, "package.json"));
-  const { resolveIcon } = await import(pathToFileURL(installedRequire.resolve("@full-stack-ds/iconography")).href);
-  const expectedIcon = resolveIcon("alarm", 24);
-  assert.ok(expectedIcon && expectedIcon.paths.length > 0);
-  const tokenCSS = readFileSync(installedRequire.resolve("@full-stack-ds/tokens/tokens.css"), "utf8");
+  const { resolveIcon } = await import(pathToFileURL(installedRequire.resolve("@fsds/iconography")).href);
+  const expectedIcon = resolveIcon("check", 24);
+  assert.ok(expectedIcon, "Missing required Check icon");
+  assert.equal(expectedIcon.viewBox, "0 0 24 24");
+  assert.deepEqual(expectedIcon.paths.map(path => path.d), ["M5 12.5L9.5 17L19 6.5"]);
+  const tokenCSS = readFileSync(installedRequire.resolve("@fsds/tokens/tokens.css"), "utf8");
   const expectedToken = tokenCSS.match(/--fsds-core-color-datavis-viridis-1:\s*([^;]+);/)?.[1].trim();
   assert.equal(expectedToken, "#440154");
   let linkedModules = 0;
   const outputs = await build({
     configFile: false, root: browserRoot, logLevel: "warn",
-    plugins: [svelte({ configFile: false }), { name: "installed-angular-standard-linker", enforce: "pre",
+    plugins: [frameworks.includes("svelte") && svelte({ configFile: false }), { name: "installed-angular-standard-linker", enforce: "pre",
       async transform(code, id) {
         if (!/\.[cm]?js$/.test(id) || !code.includes("ɵɵngDeclare")) return null;
         const result = await transformAsync(code, { filename: id, configFile: false, babelrc: false, plugins: [[linker, { linkerJitMode: false }]] });
@@ -837,30 +948,32 @@ export async function verifyBrowsers({ repo, consumer, evidence }) {
     }],
     resolve: { dedupe: ["react", "react-dom", "vue", "svelte", "lit", "@angular/core", "@angular/common", "@angular/platform-browser", "rxjs"] },
     build: { outDir: "dist", emptyOutDir: true, minify: true, sourcemap: true, write: true,
-      rollupOptions: { input: Object.fromEntries(WEB.map(name => [name, join(browserRoot, name, "index.html")])) },
+      rollupOptions: { input: Object.fromEntries(frameworks.map(name => [name, join(browserRoot, name, "index.html")])) },
     },
   });
-  assert.ok(linkedModules > 0, "Angular partial declarations must pass through the linker");
+  if (needsAngular) assert.ok(linkedModules > 0, "Angular partial declarations must pass through the linker");
   const moduleIDs = new Set();
   for (const output of Array.isArray(outputs) ? outputs : [outputs]) for (const chunk of output.output) {
+    rejectExcludedGeometry(chunk.fileName, chunk.type === "chunk" ? chunk.code : Buffer.from(chunk.source));
     if (chunk.type !== "chunk") continue;
     assert.ok(!chunk.code.includes("ɵɵngDeclare"), "Unlinked partial declaration in browser bundle");
     for (const id of Object.keys(chunk.modules)) {
       moduleIDs.add(id);
       assert.ok(!id.includes("/@angular/compiler/"), "Browser bundle contains Angular JIT compiler");
       assert.ok(!/\/packages\/ds-(?:react|vue|svelte|angular|lit|tokens|iconography)\//.test(id), "Workspace FSDS implementation reached bundle: " + id);
-      if (id.includes("/node_modules/@full-stack-ds/")) assert.ok(id.startsWith(consumer + "/node_modules/@full-stack-ds/"), "FSDS module escaped installed consumer: " + id);
-      if (id.includes("/node_modules/@full-stack-ds/")) assert.ok(!/\.cjs(?:$|\?)/.test(id), "ESM browser consumer acquired a CommonJS FSDS implementation: " + id);
+      if (id.includes("/node_modules/@fsds/")) assert.ok(id.startsWith(consumer + "/node_modules/@fsds/"), "FSDS module escaped installed consumer: " + id);
+      if (id.includes("/node_modules/@fsds/")) assert.ok(!/\.cjs(?:$|\?)/.test(id), "ESM browser consumer acquired a CommonJS FSDS implementation: " + id);
     }
   }
   writeFileSync(join(evidence, "browser-bundle-modules.json"), JSON.stringify({ linkedModules, modules: [...moduleIDs].sort() }, null, 2));
-  const port = Number(process.env.FSDS_RELEASE_PACKAGE_PORT ?? 5194);
-  const server = await preview({ configFile: false, root: browserRoot, logLevel: "warn", build: { outDir: "dist" }, preview: { host: "127.0.0.1", port, strictPort: true } });
+  const requestedPort = Number(process.env.FSDS_RELEASE_PACKAGE_PORT ?? 0);
+  const server = await preview({ configFile: false, root: browserRoot, logLevel: "warn", build: { outDir: "dist" }, preview: { host: "127.0.0.1", port: requestedPort, strictPort: true } });
+  const port = server.httpServer.address().port;
   let browser;
   const observations = [];
   try {
     browser = await chromium.launch();
-    for (const framework of WEB) {
+    for (const framework of frameworks) {
       const page = await browser.newPage();
       const failures = [];
       const observation = { framework };
@@ -875,6 +988,11 @@ export async function verifyBrowsers({ repo, consumer, evidence }) {
         const toggle = page.locator("#toggle-disabled");
         await expect(button).toBeVisible();
         await expect(count).toHaveText("0");
+        if (framework === "react") {
+          await page.locator("#hydration button").click();
+          await expect(page.locator("#hydration")).toHaveAttribute("data-reused", "true");
+          observation.hydrated = true;
+        }
         if (framework === "react") await expect(page.locator("#translated-message")).toHaveText("Prêt à publier");
         if (framework === "lit") {
           await expect(page.locator("#packed-stack")).toBeVisible();
@@ -1179,9 +1297,13 @@ export async function verifyBrowsers({ repo, consumer, evidence }) {
         assert.deepEqual(observation.buttonStyle, { display: "inline-flex", background: "rgb(18, 52, 86)", minHeight: "48px" });
         observation.token = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fsds-core-color-datavis-viridis-1").trim());
         assert.equal(observation.token, expectedToken, framework + ": installed tokens must reach document");
-        const icon = page.getByRole("img", { name: "Packed alarm", exact: true });
+        const treeGlyph = page.locator('.nav-tree__icon[aria-hidden="true"] svg[data-fsds-icon="check"]');
+        await expect(treeGlyph).toBeVisible();
+        await expect(treeGlyph).toHaveAttribute("viewBox", "0 0 16 16");
+        await expect(treeGlyph.locator("path")).toHaveAttribute("d", "M3.5 8.5L6.5 11.5L12.5 4.5");
+        const icon = page.getByRole("img", { name: "Packed check", exact: true });
         await expect(icon).toBeVisible();
-        const svg = icon.locator('svg[data-fsds-icon="alarm"]');
+        const svg = icon.locator('svg[data-fsds-icon="check"]');
         await expect(svg).toHaveCount(1);
         observation.icon = await svg.evaluate(element => ({ viewBox: element.getAttribute("viewBox"), width: element.getAttribute("width"), height: element.getAttribute("height"), paths: [...element.querySelectorAll("path")].map(path => path.getAttribute("d")) }));
         assert.deepEqual(observation.icon, { viewBox: expectedIcon.viewBox, width: "24", height: "24", paths: expectedIcon.paths.map(path => path.d) });
@@ -1201,9 +1323,13 @@ export async function verifyBrowsers({ repo, consumer, evidence }) {
         await verifyBlockquote({ page, framework, evidence, expect, observation });
         await verifyBreadcrumbs({ page, framework, evidence, expect, observation });
         await verifyMarkdown({ page, framework, evidence, expect, observation });
+        if (framework === "vue") await expect(page.getByRole("button", { name: "SFC action" })).toBeVisible();
+        await exerciseControls(page, expect);
+        observation.controls = ["switch", "text-field", "tabs", "dialog"];
         await page.screenshot({ path: join(evidence, `packed-${framework}.png`), fullPage: true });
         assert.deepEqual(failures, [], framework + ": browser failures");
         observation.passed = true;
+        await page.screenshot({ path: join(evidence, "browser-" + framework + ".png") });
         observations.push(observation);
         console.log(`Installed ${framework}: Button, Icon, Links activation/focus/navigation, Table metadata, Postcard engagement/messages/narrow RTL, Blockquote metadata, Breadcrumbs navigation, Markdown inert-protocol/local-fragment/RTL facts, tokens and styles verified`);
       } catch (error) { observation.error = error.stack ?? String(error); throw error; }
@@ -1213,6 +1339,6 @@ export async function verifyBrowsers({ repo, consumer, evidence }) {
     await browser?.close();
     await new Promise((resolveClose, reject) => server.httpServer.close(error => error ? reject(error) : resolveClose()));
   }
-  assert.equal(observations.length, WEB.length);
+  assert.equal(observations.length, frameworks.length);
   return observations;
 }

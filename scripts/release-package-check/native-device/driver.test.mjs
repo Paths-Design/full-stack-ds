@@ -104,14 +104,14 @@ test("Android randomized install paths are admitted only for the selected base A
   for (const output of ["package:" + path + "\npackage:" + path, "package:" + path.replace("com.fsdspackedconsumer-", "com.other-"), "package:" + path.replace("~~LzXcrJDrtrcDeahRlWc3lQ==", ".."), "package:" + path.replace("/data/app/", "/sdcard/"), "package:" + path.replace("base.apk", "split.apk"), "package:" + path + ";echo bad", ""]) assert.throws(() => installedBasePath(output, applicationId));
 });
 const host = "/isolated/consumer";
-const required = ["node_modules/@full-stack-ds/react-native/dist/index.js", "node_modules/@full-stack-ds/react-native/dist/primitives/index.js", "node_modules/@full-stack-ds/react-native/dist/tokens/index.js", "node_modules/@full-stack-ds/iconography/index.mjs", "node_modules/react-native/index.js", "node_modules/react-native-svg/src/index.ts"];
+const required = ["node_modules/@fsds/react-native/dist/index.js", "node_modules/@fsds/react-native/dist/primitives/index.js", "node_modules/@fsds/react-native/dist/tokens/index.js", "node_modules/@fsds/iconography/index.mjs", "node_modules/react-native/index.js", "node_modules/react-native-svg/src/index.ts"];
 const map = sources => ({ version: 3, sources });
 test("raw map requires each public entry and real native peers", () => {
   assert.deepEqual(inspectMap(map(required), host), required.map(path => join(host, path)));
   for (const missing of required) assert.throws(() => inspectMap(map(required.filter(path => path !== missing)), host), /absent/);
 });
 test("raw map refuses workspace, mocks and escaped installed modules", () => {
-  for (const source of ["/workspace/packages/ds-react-native/src/index.ts", "/workspace/packages/ds-iconography/index.mjs", "node_modules/react-native/__mocks__/index.js", "test-react-native.tsx", "/other/node_modules/@full-stack-ds/react-native/dist/index.js"]) assert.throws(() => inspectMap(map([...required, source]), host));
+  for (const source of ["/workspace/packages/ds-react-native/src/index.ts", "/workspace/packages/ds-iconography/index.mjs", "node_modules/react-native/__mocks__/index.js", "test-react-native.tsx", "/other/node_modules/@fsds/react-native/dist/index.js"]) assert.throws(() => inspectMap(map([...required, source]), host));
   assert.throws(() => inspectMap({ version: 3, sources: [] }, host));
   assert.throws(() => inspectMap({ ...map(required), sections: [] }, host));
 });
@@ -121,7 +121,7 @@ test("raw map validates sourceRoot and normalized traversal paths", () => {
   for (const [sourceRoot, source] of [
     ["/workspace/packages/ds-react-native", "src/index.ts"],
     ["/workspace/packages/ds-iconography", "index.mjs"],
-    ["/other/node_modules/@full-stack-ds/react-native", "dist/index.js"],
+    ["/other/node_modules/@fsds/react-native", "dist/index.js"],
     ["https://example.com", "index.js"],
     ["node_modules/react-native/__mocks__", "index.js"],
     ["", "node_modules/react-native/src/../../../packages/ds-react-native/src/index.ts"],

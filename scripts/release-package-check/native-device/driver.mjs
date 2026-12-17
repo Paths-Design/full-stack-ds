@@ -97,12 +97,12 @@ function runner(config, stage) {
 function payloads(config) {
   const rows = json(join(config.release, "payloads.json"));
   return packageNames.map(short => {
-    const name = "@full-stack-ds/" + short, matches = rows.filter(row => row.name === name);
+    const name = "@fsds/" + short, matches = rows.filter(row => row.name === name);
     assert.equal(matches.length, 1, `Missing or duplicate payload: ${name}`);
     const row = matches[0];
     assert.match(row.version, /^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/);
     assert.ok(Array.isArray(row.files) && row.files.length > 0);
-    const archive = join(config.release, "tarballs", `full-stack-ds-${short}-${row.version}.tgz`);
+    const archive = join(config.release, "tarballs", `fsds-${short}-${row.version}.tgz`);
     assertFileHash(archive, row.sha256);
     return { ...row, short, archive };
   });
@@ -126,7 +126,7 @@ function installed(config, rows) {
   }
   const reactPath = join(config.host, "node_modules/react/package.json"), packageFiles = {};
   for (const row of rows) {
-    const root = join(config.host, "node_modules/@full-stack-ds", row.short);
+    const root = join(config.host, "node_modules/@fsds", row.short);
     assert.equal(realpathSync(root), root, `${row.name} must be physically installed`);
     const manifest = json(join(root, "package.json")), inventory = files(root);
     assert.equal(manifest.name, row.name);
@@ -137,7 +137,7 @@ function installed(config, rows) {
     if (row.short === "react-native") {
       assert.equal(realpathSync(require.resolve("react/package.json")), reactPath);
       for (const name of ["react-native", "react-native-svg"]) assert.equal(realpathSync(require.resolve(name + "/package.json")), join(config.host, "node_modules", name, "package.json"));
-      assert.equal(realpathSync(require.resolve("@full-stack-ds/iconography")), join(config.host, "node_modules/@full-stack-ds/iconography/index.mjs"));
+      assert.equal(realpathSync(require.resolve("@fsds/iconography")), join(config.host, "node_modules/@fsds/iconography/index.mjs"));
       for (const key of [".", "./primitives", "./tokens"]) assert.match(manifest.exports[key]["react-native"], /^\.\/dist\/.+\.js$/);
     }
   }
@@ -205,8 +205,8 @@ export function inspectMap(map, host) {
     assert.ok(!/(?:^|\/)(?:__tests__|__mocks__)(?:\/|$)|(?:^|\/)test-react-native(?:-svg)?\.tsx$/.test(text), `Mock/test source reached release bundle: ${text}`);
     return text;
   });
-  const prefix = slash(join(host, "node_modules/@full-stack-ds")) + "/";
-  for (const file of sources.filter(file => file.includes("/node_modules/@full-stack-ds/"))) assert.ok(file.startsWith(prefix), `FSDS source escaped installed host: ${file}`);
+  const prefix = slash(join(host, "node_modules/@fsds")) + "/";
+  for (const file of sources.filter(file => file.includes("/node_modules/@fsds/"))) assert.ok(file.startsWith(prefix), `FSDS source escaped installed host: ${file}`);
   for (const entry of ["react-native/dist/index.js", "react-native/dist/primitives/index.js", "react-native/dist/tokens/index.js", "iconography/index.mjs"]) assert.ok(sources.includes(prefix + entry), `Required public entry absent: ${entry}`);
   for (const name of ["react-native", "react-native-svg"]) assert.ok(sources.some(file => file.startsWith(slash(join(host, "node_modules", name)) + "/")), `Actual ${name} absent from release map`);
   return sources;
@@ -237,7 +237,7 @@ function prepare(config, run) {
     // A manifest SHA identifies an archive but cannot establish its source.
     // Rebuild through the package's real prepack and compare every shipped byte.
     run("source-pack", "pnpm", ["pack", "--pack-destination", repacked], join(config.repo, "packages/ds-" + row.short));
-    const rebuilt = unpack(config, run, join(repacked, `full-stack-ds-${row.short}-${row.version}.tgz`), join(config.evidence, "source-" + row.short));
+    const rebuilt = unpack(config, run, join(repacked, `fsds-${row.short}-${row.version}.tgz`), join(config.evidence, "source-" + row.short));
     const selected = unpack(config, run, row.archive, join(config.evidence, "unpacked-" + row.short));
     assertPackedSource(selected, rebuilt);
   }
@@ -280,7 +280,7 @@ function prepare(config, run) {
   writeFileSync(join(config.host, "android/fsds-toolchain.init.gradle"), `gradle.beforeSettings { settings ->\n  settings.pluginManagement.resolutionStrategy.eachPlugin { details ->\n    if (details.requested.id.id == "org.gradle.toolchains.foojay-resolver-convention") {\n      println("FSDS toolchain: Foojay " + details.requested.version + " -> 1.0.0")\n      details.useVersion("1.0.0")\n    }\n  }\n}\n`);
   run("install", "corepack", ["pnpm", "install", "--ignore-workspace", "--node-linker=hoisted", "--ignore-scripts"]);
   for (const row of rows) {
-    assert.deepEqual(files(join(config.host, "node_modules/@full-stack-ds", row.short)), files(join(config.evidence, "unpacked-" + row.short, "package")), `Installed ${row.name} differs from its archive`);
+    assert.deepEqual(files(join(config.host, "node_modules/@fsds", row.short)), files(join(config.evidence, "unpacked-" + row.short, "package")), `Installed ${row.name} differs from its archive`);
   }
   run("host-typecheck", join(config.host, "node_modules/.bin/tsc"), ["--noEmit"]);
   const current = inputs(config, run);

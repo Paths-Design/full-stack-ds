@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
+import { rejectExcludedGeometry } from "./geometry.mjs";
 import assert from "node:assert/strict";
 
-const PACKAGES = new Set(["react", "vue", "svelte", "angular", "lit", "react-native", "tokens", "iconography"].map(name => `@full-stack-ds/${name}`));
+const PACKAGES = new Set(["react", "vue", "svelte", "angular", "lit", "react-native", "tokens", "iconography"].map(name => `@fsds/${name}`));
 const text = value => Buffer.isBuffer(value) ? value.toString("utf8") : value;
 const normalized = value => text(value).replace(/\r\n/g, "\n").trimEnd();
 const requireThat = (condition, code, message) => assert.ok(condition, `${code}: ${message}`);
@@ -37,6 +39,7 @@ export function assertReleasePayload({ manifest, files, expected }) {
   for (const [name, value] of entries) {
     requireThat(safePath(name), "PAYLOAD_PATH", `unsafe archive file ${name}`);
     requireThat(typeof value === "string" || Buffer.isBuffer(value), "PAYLOAD_BYTES", `missing file bytes for ${name}`);
+    rejectExcludedGeometry(name, value);
     requireThat(!leaked.test(name), "PAYLOAD_LEAK", `test, mock, fixture, or scratch file packed: ${name}`);
   }
   requireThat(entries.has("package.json"), "PACKAGE_MANIFEST", "packed manifest bytes missing");
@@ -93,6 +96,20 @@ export function assertReleasePayload({ manifest, files, expected }) {
   for (const field of ["main", "module", "types", "svelte"]) if (manifest[field] !== undefined) {
     requireThat(typeof manifest[field] === "string", "EXPORT_PATH", `${field} must be a path string`);
     requireTarget(manifest[field].startsWith("./") ? manifest[field] : `./${manifest[field]}`);
+  }
+  for (const field of ["dependencies", "optionalDependencies", "peerDependencies"]) {
+    assert.deepEqual(manifest[field] ?? {}, expected[field] ?? {}, "DEPENDENCY_SET: unexpected " + field);
+  }
+  requireThat(!manifest.bundleDependencies && !manifest.bundledDependencies, "DEPENDENCY_SET", "bundled dependencies prohibited");
+  assert.deepEqual(Object.keys(exportMap).sort(), [...expected.requiredExports].sort(), "EXPORT_SET: unexpected subpath");
+  if (expected.exports) assert.deepEqual(manifest.exports, expected.exports, "EXPORT_SET: changed target");
+  const inventory = [...entries.keys()].sort();
+  if (Array.isArray(expected.inventory)) {
+    assert.deepEqual(inventory, [...expected.inventory].sort(), "PAYLOAD_INVENTORY: unexpected archive contents");
+  } else {
+    const paths = inventory.map(file => file.replace(/(chunk|messages)-[a-zA-Z0-9_-]{8}\./g, "$1-HASH.")).sort();
+    const digest = createHash("sha256").update(JSON.stringify(paths)).digest("hex");
+    requireThat(digest === expected.inventory, "PAYLOAD_INVENTORY", manifest.name + " path set differs: " + digest);
   }
   return { name: manifest.name, version: manifest.version, files: entries.size, referencedFiles: referenced.size };
 }
