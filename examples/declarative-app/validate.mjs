@@ -62,16 +62,16 @@ function validatePages(app, resolved = false) {
             choice(body.frame, props.variant === "horizontal" ? ["bar", "panel", "actions"] : ["page", "sheet", "group"], here);
           } else shape(body, "props", here);
           shape(props, "variant children", here);
-          choice(props.variant, ["horizontal", "vertical"], here);
+          choice(props.variant, presentation[ref].variant, here);
           assert(Array.isArray(props.children) && props.children.length, here);
           props.children.forEach((child, i) => visit(child, here + "[" + i + "]"));
           break;
         case "fsds.Text":
           shape(body, "props", here);
           shape(props, "variant size weight children", here);
-          choice(props.variant, ["headline", "body", "caption"], here);
-          choice(props.size, ["xl", "md", "sm"], here);
-          choice(props.weight, ["semibold", "normal"], here);
+          choice(props.variant, presentation[ref].variant, here);
+          choice(props.size, presentation[ref].size, here);
+          choice(props.weight, presentation[ref].weight, here);
           text(props.children, here);
           break;
         case "fsds.Button":
@@ -151,6 +151,12 @@ function validatePages(app, resolved = false) {
 
 
 const buttonVariants = ["primary","secondary","tertiary","ghost","destructive","outline"];
+// One vocabulary for the portable validator and the page inspector.
+export const presentation = {
+  "fsds.Text": { variant: ["headline","body","caption"], size: ["xl","md","sm"], weight: ["semibold","normal"] },
+  "fsds.Button": { variant: buttonVariants },
+  "fsds.Stack": { variant: ["horizontal","vertical"] },
+};
 
 export function validateFeedback(value) {
   shape(value,"pending dirty updated stale retry failed invalid saved dialog","feedback");

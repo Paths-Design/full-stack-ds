@@ -2,6 +2,26 @@
 
 This experiment executes a bounded subset of the [shared document model](../../docs/architecture/design/shared-document-model/README.md). Two independently authored histories exercise the same schema corpus and Vue compiler. The selected page revision and upstream design sources own the result. An HTML build is disposable.
 
+## Edit a Trailbook page in VS Code
+
+From the repository root with Node 22 and the frozen workspace install, build the Vue components and Designer. Open a single trusted local workspace. Use a new development window so the extension host and inspector come from the same checkout.
+
+```sh
+D=examples/designer-animator/designer
+pnpm --filter @fsds/vue build
+node "$D/build.mjs"
+code --new-window --extensionDevelopmentPath="$PWD/$D/extension" "$PWD/examples/declarative-app" "$PWD/examples/declarative-app/pages/route.json"
+```
+
+Run **FSDS: Open Designer** with a page active, or invoke it from the page’s Explorer menu. From the app folder or repository root, the command also offers a page picker when no page is active. Use **Review & save** then **Apply & save** inside Designer. Closing the panel discards its in-memory draft. Rebuild from the repository root with `pnpm --filter @fsds/declarative-vue build` and open `examples/declarative-app/dist/Trailbook.html`. Choose **Plan a hike** to see the route page. The optional loopback version runs with `node "$D/serve.mjs" examples/declarative-app route.json`.
+
+- The [page host](designer/page-host.mjs) discovers the public templates through the app router. Edit literal text, field labels, placeholders and the available presentation choices. The layer list includes repeated and empty branches. Repeated edits affect every record. Leave interpolation names and order intact.
+- The canvas uses the [Vue renderer](../declarative-app/vue/render.js) with selection in place of activation. Header, navigation, state assignments, data operations, field identity, server-only pages and component structure stay in JSON. Inspect behavior in the built app. An empty dataset uses sample values for detail preview.
+- A save patches reviewed string spans in the selected source. No initialization, generated page files or extra design document are required. Keep a single writer. Save other JSON buffers first. If the project changes, reconcile the draft with disk and reopen. Another window’s unsaved buffers and simultaneous external writes during replacement remain outside the check.
+- In a standalone screen with an outdated host warning, use **Code & save** for changes you want to keep before restarting that host and reopening the same project. Never initialize over an existing screen.
+
+Run `node --test "$D"/*.test.mjs`, `node "$D/page-browser.mjs"` and `node "$D/page-ide.mjs"` after building Designer. The IDE replay uses the macOS Code executable or `DESIGNER_CODE`, disposable profiles and an app fixture under ignored `tmp/`. It toggles between the two expected route copy and Back variant pairs to exercise a real change on each run. The scripts print the artifact directories. The IDE capture includes the inputs, build logs, compiled HTML, browser observations and VS Code screenshots for the edited page.
+
 ## Designer MVP
 
 The goal is to take a single screen from a blank canvas to reviewed Vue code in a local project. Designer and Animator are separate applications. Designer owns visual edits to a bounded [shared document](../../packages/ds-contracts/document-model/document.schema.json) snapshot. It refuses other page shapes, including motion and unrecognized fields. The sequence study below exercises the motion side separately.
@@ -143,6 +163,9 @@ This is the running list for the example. Each row names a check and its boundar
 
 | Outcome | Executed check and observation | Remaining gap and smallest next check |
 | --- | --- | --- |
+| Vue page save | [VS Code replay](designer/page-ide.mjs) edits a route paragraph and the Back variant, reviews both changes and checks all other source bytes. Reopen in a fresh profile and refuse a save over a dirty JSON buffer. [Host tests](designer/page-host.test.mjs) check stale reviews, source conflicts, escaped literals and dynamic template bindings. | Check cross-window editing with competing writers before supporting concurrent saves. |
+| Rebuilt behavior | [Offline consumer](designer/consumer.mjs) compares the navigation, planner, collection, theme, record replacement and reload states on both builds. The embedded digest must match the discovered source. | Extend the source edit scenario to a private authenticated page before claiming server-side authoring support. |
+| Host compatibility | [Inspector replay](designer/page-browser.mjs) exercises a legacy response shape, current Button resets and public page previews. | Reopen the actual user session on a current host after saving its draft. No automatic migration of an in-memory session. |
 | Instance composition and slots | [Notice replay](designer/notice.mjs) starts blank. It inserts two independent Notices, edits Saved, leaves Changes pending at its default, moves a Badge between bodies, undoes, checks ordered slot IDs, discards a draft and reopens. [Model checks](designer/instances.test.mjs) cover duplicate identity, missing slots, unknown bindings, cycles, locked ancestors and resets. | Drag the same hierarchy across more component boundaries before admitting more slots. Title is a parameter and body holds layers. |
 | Responsive sizing and variants | [Notice replay](designer/notice.mjs) measures each alert at 448 → 288 → 448 px with a 12 px gap. It compares preview and offline article PNG bytes, accessibility structure and focus order. [Property replay](designer/matrix.mjs) compiles each mapped choice, measures the rendered control and checks classes, native disabled state or dismissal presence. | The same replay resizes a mixed row and checks equal Fill widths beside a Fixed and a Hug sibling. Exercise RTL and long translated labels. A class cannot establish the intended styling in every theme. |
 | Dismissal and ownership | [Dismissal replay](designer/dismiss.mjs) checks localized label geometry, keyboard focus, pointer and callback isolation. [Review tests](designer/persistence.test.mjs) verify instance IDs, palette dependents, owned files and discard isolation. | Compare other framework runtimes. Upstream component edits require a separate contract change and regeneration. |

@@ -112,6 +112,7 @@ export function session(folder, guard = () => {}, options = {}) {
     future = [];
   const state = () => ({
     ...project(source),
+    designerProtocol: 1,
     folder: dir,
     serial,
     selected,
