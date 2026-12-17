@@ -21,6 +21,7 @@ import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.fullstackds.components.button.Button
+import com.fullstackds.components.button.ButtonVariant
 // @generated:end
 
 // @generated:start component
@@ -75,6 +76,7 @@ fun Alert(
             content()
             if (dismissible) {
                 Button(
+                    variant = ButtonVariant.Ghost,
                     accessibilityLabel = dismissLabel,
                     onClick = { onDismiss?.invoke() },
                 ) {

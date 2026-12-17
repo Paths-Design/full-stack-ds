@@ -428,7 +428,7 @@
     "icon: attributes (aria-hidden) not projected natively",
     "icon: render guard (if icon) not lowered; host always emitted",
     "icon: content binding (prop:icon) not projected; host text is unbound",
-    "dismiss: attributes (type) not projected natively",
+    "dismiss: attributes (type, variant) not projected natively",
     "dismiss: attribute bindings (ariaLabel) not projected natively",
     "dismiss: event bindings (click) are not wired natively",
     "dismiss: render guard (if dismissible) not lowered; host always emitted",

@@ -89,7 +89,7 @@ export class ChipElement extends LitElement {
       --_fsds-chip-color-background-selected: var(--fsds-semantic-color-background-info-subtle, #95dafb);
       --_fsds-chip-color-foreground-selected: var(--fsds-semantic-color-foreground-on-info-subtle, #013ab0);
       --_fsds-chip-color-border-selected: var(--fsds-semantic-color-border-info, #034fd6);
-      --_fsds-chip-dismiss-size: var(--fsds-core-spacing-size-05, 12px);
+      --_fsds-chip-dismiss-size: var(--fsds-core-spacing-size-07, 24px);
       --_fsds-chip-dismiss-gap: var(--fsds-core-spacing-size-02, 2px);
     }
 
@@ -172,8 +172,8 @@ export class ChipElement extends LitElement {
       padding-block-end: var(--fsds-box-model-padding-block-end, 0);
       padding-inline-start: var(--fsds-box-model-padding-inline-start, 0);
       padding-inline-end: var(--fsds-box-model-padding-inline-end, 0);
-      min-height: var(--fsds-box-model-min-height, 0);
-      min-width: var(--fsds-box-model-min-width, 0);
+      min-height: var(--fsds-box-model-min-height, var(--fsds-core-spacing-size-07, 24px));
+      min-width: var(--fsds-box-model-min-width, var(--fsds-core-spacing-size-07, 24px));
       gap: var(--fsds-box-model-gap, var(--fsds-chip-size-gap, var(--_fsds-chip-size-gap, 2px)));
     }
 
@@ -187,10 +187,10 @@ export class ChipElement extends LitElement {
       padding-block-end: var(--fsds-box-model-padding-block-end, 0);
       padding-inline-start: var(--fsds-box-model-padding-inline-start, 0);
       padding-inline-end: var(--fsds-box-model-padding-inline-end, 0);
-      min-height: var(--fsds-box-model-min-height, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 12px)));
-      min-width: var(--fsds-box-model-min-width, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 12px)));
-      width: var(--fsds-box-model-width, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 12px)));
-      height: var(--fsds-box-model-height, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 12px)));
+      min-height: var(--fsds-box-model-min-height, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 24px)));
+      min-width: var(--fsds-box-model-min-width, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 24px)));
+      width: var(--fsds-box-model-width, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 24px)));
+      height: var(--fsds-box-model-height, var(--fsds-chip-dismiss-size, var(--_fsds-chip-dismiss-size, 24px)));
     }
 
     .chip__icon {

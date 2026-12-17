@@ -928,7 +928,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
     hydration = '<div id="hydration">' + result.stdout + '</div>';
   }
   for (const framework of frameworks) write(join(browserRoot, framework, "index.html"), `<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>:root { --fsds-button-design-root-background-fill: rgb(18, 52, 86); } body { margin: 32px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Installed ${framework} consumer</title><style>body { margin: 32px; } [data-fsds-component="table"] { --fsds-core-spacing-size-03: 11px; } #table-viewport { width: 240px; max-width: 100%; } #postcard-viewport { font-family: Arial, sans-serif; font-size: 16px; }</style></head>
 <body>${framework === "react" ? hydration : ""}${framework === "angular" ? "<packed-consumer></packed-consumer>" : '<div id="app"></div>'}<script type="module" src="${framework === "angular" ? "./compiled/main.js" : "./main.ts"}"></script></body></html>`);
   for (const [name, source] of Object.entries({ react, vue, lit })) write(join(browserRoot, name, "main.ts"), source);
   if (frameworks.includes("vue")) {
@@ -1328,6 +1328,14 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
         await tableBefore.dispose();
         await cellBefore.dispose();
         await page.mouse.move(0, 0);
+        // Exercise the public design override on this button only. Other
+        // consumers, including composed ghost buttons, use the package theme.
+        await button.evaluate(element => {
+          const owner = element.getRootNode().host ?? element;
+          owner.style.setProperty("--fsds-button-design-root-background-fill", "rgb(18, 52, 86)");
+        });
+        await page.mouse.move(0, 0);
+        await expect(button).toHaveCSS("background-color", "rgb(18, 52, 86)");
         observation.buttonStyle = await button.evaluate(element => { const style = getComputedStyle(element); return { display: style.display, background: style.backgroundColor, minHeight: style.minHeight }; });
         assert.deepEqual(observation.buttonStyle, { display: "inline-flex", background: "rgb(18, 52, 86)", minHeight: "48px" });
         observation.token = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fsds-core-color-datavis-viridis-1").trim());

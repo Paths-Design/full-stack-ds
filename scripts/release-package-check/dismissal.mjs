@@ -107,10 +107,16 @@ export async function verifyDismissal({ page, framework, evidence, expect, obser
   const facts = observation.dismissal = { controls: [], rawMarkup: [] };
   const button = (id, name) => area.locator("#" + id).getByRole("button", { name, exact: true });
   const count = id => area.locator("#" + id + "-count");
+  await page.mouse.move(0, 0);
   for (const id of ids) {
     const target = button(id, initial);
     await expect(target).toBeVisible();
     await expect(target).toHaveAttribute("type", "button");
+    if (id === "dismiss-alert") {
+      await expect(target).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    }
+    const bounds = await target.boundingBox();
+    assert.ok(bounds && bounds.width >= 24 && bounds.height >= 24, framework + ": usable dismissal target for " + id + " " + JSON.stringify(bounds));
     const visibleText = await target.evaluate(el => {
       const host = el.getRootNode().host;
       return (host?.localName === "fsds-button" ? host : el).textContent.trim();
@@ -123,7 +129,15 @@ export async function verifyDismissal({ page, framework, evidence, expect, obser
     await expect(count(id)).toHaveText("1");
     await page.keyboard.press("Space");
     await expect(count(id)).toHaveText("2");
-    facts.controls.push({ id, name: initial, keyboardActivations: 2 });
+    facts.controls.push({ id, name: initial, keyboardActivations: 2, width: bounds.width, height: bounds.height });
+  }
+  await page.mouse.move(0, 0);
+  const chipButtons = area.locator("#dismiss-chip").getByRole("button");
+  await expect(chipButtons).toHaveCount(2);
+  for (const control of await chipButtons.all()) {
+    const bounds = await control.boundingBox();
+    assert.ok(bounds && bounds.width >= 24 && bounds.height >= 24, framework + ": usable Chip action");
+    await expect(control).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   }
   const disabled = button("disabled-chip", "حذف");
   await expect(disabled).toBeDisabled();

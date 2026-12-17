@@ -152,8 +152,8 @@
         },
         {
           "property": "chip.dismiss.size",
-          "value": "12px",
-          "token": "core.spacing.size.05"
+          "value": "24px",
+          "token": "core.spacing.size.07"
         },
         {
           "property": "chip.dismiss.gap",

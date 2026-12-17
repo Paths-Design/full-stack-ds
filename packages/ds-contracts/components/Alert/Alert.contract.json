@@ -71,7 +71,8 @@
           "part": "dismiss",
           "if": "dismissible",
           "attrs": {
-            "type": "button"
+            "type": "button",
+            "variant": "ghost"
           },
           "bindings": {
             "ariaLabel": "prop:dismissLabel"
