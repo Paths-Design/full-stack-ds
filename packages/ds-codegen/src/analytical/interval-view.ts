@@ -48,6 +48,8 @@ export type IntervalResult = {
   unit: string;
   densityUnit: { numerator: string; denominator: string };
   groups: { key: Key; value: number; parent: string }[];
+  /** Canonical typed pairs from the independently supplied coverage witness. */
+  contributions: [Key, Key][];
   total: number;
   bins: Bin[];
 };
@@ -154,6 +156,7 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
     }
   }
   const required = new Set<string>();
+  const contributions = new Map<string, [Key, Key]>();
   const covered = new Set<Key>();
   for (const row of rows[r.relation] ?? []) {
     const entity = row[r.entity], part = row[r.part];
@@ -164,6 +167,7 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
       return refuse("Unknown roster part");
     if (unit && denominations.has(part) && denominations.get(part) !== unit) return refuse("Incompatible part unit");
     required.add(pair(entity, part));
+    contributions.set(pair(entity, part), [entity, part]);
     covered.add(entity);
   }
   for (const id of parents.keys()) if (!covered.has(id)) gaps.add("Incomplete roster");
@@ -207,6 +211,7 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
     if (!Number.isFinite(bin.density)) return refuse("Unrepresentable density");
   }
   const qualified: IntervalResult = { kind: "qualified", grain: ["lower", "upper"], binds, closure, unit,
+    contributions: [...contributions.keys()].sort().map(id => contributions.get(id)!),
     densityUnit: { numerator: e.relation, denominator: unit }, groups, total: result.total, bins };
   lock(qualified);
   issued.add(qualified);

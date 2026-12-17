@@ -26,6 +26,9 @@ describe("interval grain and complete bound populations", () => {
       [0,2,["B"],1,1/2], [2,6,["I"],1,1/4], [6,9,[1,"number 1"],2,2/3],
     ]);
     expect(result.groups).toContainEqual({ key:1, parent:"West", value:8 });
+    expect(result.contributions).toHaveLength(5);
+    expect(result.contributions).toContainEqual([1,"q"]);
+    expect(Reflect.set(result.contributions[0],1,"other")).toBe(false);
     for (const rows of Object.values(f.rows)) rows.reverse();
     expect(run(f)).toEqual(result);
     f.binds.source.at = 1;
