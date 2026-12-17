@@ -34,3 +34,12 @@ non_functional: {}
 contracts:
   - name: 'conservation'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Clean main replay /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/integrated-recheck.json. Frozen counterflow yields numeric 1 in 3 out 2 and string 1 in 2 out 3, disconnected endpoints clear. Old failures in /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/old.json."
+    recorded_at: "2026-12-17T20:29:27.366Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/conservation.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/regional/conservation.json
+    commit_sha: bb5d786800430c49dc5dc328d1b0d5d1595e78dd
