@@ -65,3 +65,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/FlowBoard.vue
     commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "Scope tests reject invalid data names and separate literal, record, empty and aggregate data. Browser and VS Code pick Discover {{name}} and reopen the saved page. Offline fern, mirror and copper resolve to separate names and assigned input values. See /private/tmp/fsds-page-flow-proof/page-flow-ufITq6/observations.json and final-designer.log."
+    recorded_at: "2026-12-17T21:30:12.753Z"
+    command: node --test examples/designer-animator/designer/page-host.test.mjs examples/designer-animator/designer/drag.test.mjs
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-host.test.mjs
+    commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"
