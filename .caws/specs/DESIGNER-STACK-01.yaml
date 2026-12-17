@@ -1,0 +1,76 @@
+id: DESIGNER-STACK-01
+title: 'Author nested frames, Stack auto layout, reading order and component states in Designer'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified authored Stack hierarchy, keyboard order, instance variants, state inspection and fuzzy search through the integrated Designer and Vue consumer.'
+created_at: '2026-12-16T22:52:43.418Z'
+updated_at: '2026-12-16T23:15:23.473Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer editor, model and Vue projection'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator/'
+  out: []
+invariants:
+  - 'Stable layer IDs, ordered child references, authored semantics and legacy projects survive edits. Inspection state stays out of generated output.'
+acceptance:
+  - id: A1
+    given: 'a saved screen'
+    when: 'creating nested frames and moving or reordering layers'
+    then: 'references and locks are enforced, history restores the tree and saved HTML follows the same order'
+  - id: A2
+    given: 'nested frames'
+    when: 'choosing auto layout and previewing or compiling'
+    then: 'the Vue Stack primitive applies the selected direction and spacing with matching semantic hierarchy and reading order'
+  - id: A3
+    given: 'a Designer user inspecting variants and UI states'
+    when: 'using the inspector and reading the handoff comparison'
+    then: 'supported variants render in the consumer, previews remain separate from source and unimplemented states are explicit'
+  - id: A4
+    given: 'the supplied icon catalog ranking algorithm and searchable layers and library'
+    when: 'typing spelling variants, tags and category text'
+    then: >-
+      ranking follows name-only fuzzy matching, finds hidden descendants and leaves
+      document order unchanged
+non_functional: {}
+contracts:
+  - name: 'Designer'
+    type: schema
+    path: 'packages/ds-contracts/document-model/document.schema.json'
+  - name: 'Stack'
+    type: schema
+    path: 'packages/ds-contracts/primitives/Stack.primitive.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/designer-stack/layout-KxxE4u/runtime.json records nested parents, cross-frame moves, tab order and action; saved design.json and Design.vue in /private/tmp/designer-stack/layout-KxxE4u/project. /private/tmp/designer-stack/merged-tests.log includes locks, cycles, duplicate subtrees and invalid positions."
+    recorded_at: "2026-12-16T23:14:51.458Z"
+    command: node examples/designer-animator/designer/layout.mjs /private/tmp/designer-stack
+    exit_code: 0
+    commit_sha: "002b6073c4ea9668649d298927b665752847a92c"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/private/tmp/designer-stack/browser-types.log includes Stack.vue; /private/tmp/designer-stack/merged-layout.log records equal Preview and compiled frame, /private/tmp/designer-stack/layout-KxxE4u/runtime.json checks gap, padding, directions and parent IDs. /private/tmp/designer-stack/merged-ide.log covers VS Code."
+    recorded_at: "2026-12-16T23:14:52.201Z"
+    command: node examples/designer-animator/designer/check.mjs /private/tmp/designer-stack/layout-KxxE4u/project
+    exit_code: 0
+    commit_sha: "002b6073c4ea9668649d298927b665752847a92c"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/designer-stack/layout-KxxE4u/states.png and /private/tmp/designer-stack/layout-KxxE4u/runtime.json exercise Button variants, pointer and keyboard states, read-only input and data examples without publishing the sample edit. Original handoff gaps in examples/designer-animator/README.md."
+    recorded_at: "2026-12-16T23:14:52.990Z"
+    command: node examples/designer-animator/designer/layout.mjs /private/tmp/designer-stack
+    exit_code: 0
+    commit_sha: "002b6073c4ea9668649d298927b665752847a92c"
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "/private/tmp/designer-stack/search.json includes 720 exact score comparisons against user source, /private/tmp/designer-stack/layout-KxxE4u/search.png and layout.mjs cover misspellings in a collapsed frame and Library. /private/tmp/designer-stack/merged-tests.log exercises spelling restrictions and ties."
+    recorded_at: "2026-12-16T23:14:53.822Z"
+    command: node examples/designer-animator/designer/layout.mjs /private/tmp/designer-stack
+    exit_code: 0
+    commit_sha: "002b6073c4ea9668649d298927b665752847a92c"

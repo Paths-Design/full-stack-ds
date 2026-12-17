@@ -12,6 +12,8 @@ Read this as a proving-ground portfolio, not a demo gallery. Every app shape mus
 
 ## Current Status
 
+[Trailbook](declarative-app/spec.md) builds an offline Vue app and a macOS SwiftUI executable from shared JSON usage trees. Its local experiment covers navigation and session state.
+
 | App shape | Implementations | Standing | Primary claim |
 |---|---|---|---|
 | `settings/` | `react/`, `vue/`, `react-native/`, `swift/`, `compose/` | scaffolded evidence lanes | A small forms, overlay, and layout consumer app can build against public package exports. The Vue lane is build/typecheck consumer evidence; the RN lane is typecheck-only consumer evidence; generated RN package admission lives in the default rail. The Swift lane is compile-only consumer evidence over the generated `ds-swiftui` package (macOS CI job; locally runnable for visual checks) realizing the Switch rows, the Stack primitive, FsdsButton actions, Card section chrome, FsdsField form rows, Input text controls, the Dialog confirmation modal, and the Tooltip hint today — the full settings-spec component set, with unrealized regions composed from plain SwiftUI and ledgered as non-claims in the lane README. The Compose lane (`FEAT-EXAMPLES-COMPOSE-SETTINGS-001`) is compile-only consumer evidence over the generated `ds-jetpack-compose` package via Gradle composite build — the Preferences rows through the generated `Switch`, unrealized regions plain Compose, CI-compiled in the `native-compile-rail` job's settings-lane step, locally runnable via `./gradlew run`. |

@@ -1,0 +1,75 @@
+id: DESIGNER-ROSTER-01
+title: 'Expose the FSDS contract roster in both Designer libraries'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Both libraries expose the contract catalog and use FSDS Vue controls with verified inspection, resize feedback and structural save and rebuild in VS Code.'
+created_at: '2026-12-17T01:56:02.810Z'
+updated_at: '2026-12-17T03:15:47.034Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer Library and Vue page designer'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator/'
+  out: []
+invariants:
+  - 'Full contract discovery never bypasses the insertion rules of a document target or changes the authored source by browsing.'
+acceptance:
+  - id: A1
+    given: 'the FSDS contract corpus'
+    when: 'opening Library for a Vue page or standalone screen'
+    then: 'show every component exactly once with searchable metadata and distinguish insertion support'
+  - id: A2
+    given: 'an unsupported component'
+    when: 'inspecting the component or attempting insertion'
+    then: 'provide useful contract details without emitting a document edit and reject unsupported operations at the host'
+  - id: A3
+    given: 'an admitted item in Designer'
+    when: 'searching and inserting, dragging, saving and rebuilding in VS Code'
+    then: 'retain valid authored JSON and existing application behavior'
+  - id: A4
+    given: 'the Vue page editor and shared Library'
+    when: 'using navigation, search, Add component, component details, order and review controls'
+    then: 'compose the example with FSDS Vue components and verify mounted controls in the browser and VS Code'
+non_functional: {}
+contracts:
+  - name: 'roster'
+    type: behavior
+    path: 'packages/ds-codegen/src/contracts-fs.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Listed once each in screen and page. Both catalog records contain 55 contracts with 123 usage trees inspected, category and fuzzy searches. VS Code lists the same 55. /private/tmp/designer-roster-1216/inspect-caXw5j/page-catalog.json and screen-catalog.json, /private/tmp/designer-roster-1216/page-ide-VcyX9v/vscode-catalog.json"
+    recorded_at: "2026-12-17T03:14:57.380Z"
+    command: node examples/designer-animator/designer/page-browser.mjs /private/tmp/designer-roster-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/library-browser.mjs
+    commit_sha: d60bd09c75fdb441c04043f92555636061da21b1
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Unsupported page operations and standalone Dialog rejected without draft changes. Browsing issued no operations, see /private/tmp/designer-roster-1216/cue-unit.log and /private/tmp/designer-roster-1216/inspect-caXw5j/events.json, browser-cue.log."
+    recorded_at: "2026-12-17T03:14:59.275Z"
+    command: "node --test examples/designer-animator/designer/*.test.mjs examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs"
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/library.test.mjs
+    commit_sha: d60bd09c75fdb441c04043f92555636061da21b1
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "VS Code searched, dragged, saved only the hikes detail template, re-opened, and refused a dirty buffer. Stationary drag cue aligned in inspect-caXw5j/resize.json. Rebuilt Vue retained bindings and behavior including inserted theme action. /private/tmp/designer-roster-1216/page-ide-VcyX9v/after-behavior.json and ide-cue.log"
+    recorded_at: "2026-12-17T03:15:01.297Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/designer-roster-1216 --structure
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/structure-ide.mjs
+    commit_sha: d60bd09c75fdb441c04043f92555636061da21b1
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "FSDS Button on Add component with Stack sidebar and native textarea labelled separately. Select, Dialog, nested Escape with focus return and Details exercised. /private/tmp/designer-roster-1216/page-ide-VcyX9v/vscode-layers-controls.json and vscode-review-controls.json, /private/tmp/designer-roster-1216/inspect-caXw5j/page-order-controls.json"
+    recorded_at: "2026-12-17T03:15:03.516Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/designer-roster-1216 --structure
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/library-browser.mjs
+    commit_sha: d60bd09c75fdb441c04043f92555636061da21b1

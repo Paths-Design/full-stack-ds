@@ -1,0 +1,98 @@
+{
+  "account": {
+    "name": "Avery Chen",
+    "home": "my-plans",
+    "label": "My trips"
+  },
+  "resources": {
+    "trips": {
+      "parent": "hikes",
+      "parentLabel": "name",
+      "edit": "edit-plan",
+      "createLabel": "Schedule a trip",
+      "fields": {
+        "date": {
+          "type": "date",
+          "default": ""
+        },
+        "meeting": {
+          "type": "text",
+          "max": 100,
+          "default": ""
+        },
+        "packed": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "parentParam": "parent",
+      "list": "my-plans",
+      "permissions": {
+        "read": "owner",
+        "create": "owner",
+        "update": "owner"
+      }
+    },
+    "items": {
+      "parent": "trips",
+      "parentParam": "plan",
+      "parentLabel": "meeting",
+      "permissions": {
+        "read": "owner",
+        "create": "owner",
+        "update": "owner"
+      },
+      "edit": "edit-item",
+      "list": "packing",
+      "listLabel": "Packing list",
+      "createLabel": "Add item",
+      "fields": {
+        "item": {
+          "type": "text",
+          "default": "",
+          "max": 80
+        },
+        "ready": {
+          "labels": {
+            "true": "PACKED",
+            "false": "TO PACK"
+          },
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  },
+  "feedback": {
+    "pending": "Saving…",
+    "dirty": "Unsaved changes",
+    "updated": "Updated",
+    "stale": "Updated elsewhere. Your edits are still here. Save to review the conflict.",
+    "retry": "Unable to sync. Retrying…",
+    "failed": "Save failed. Your edits are still here.",
+    "invalid": "Check the highlighted field.",
+    "saved": {
+      "fsds.Toast": {
+        "props": {
+          "open": true,
+          "variant": "success",
+          "title": "Saved"
+        }
+      }
+    },
+    "dialog": {
+      "example": "default",
+      "title": "Choose which version to keep",
+      "message": "Updated elsewhere. Loading the saved version discards your unsaved changes. Close to keep editing your draft.",
+      "confirm": "Load saved version",
+      "action": "reload"
+    }
+  },
+  "progress": {
+    "packing": {
+      "position": 2,
+      "field": "ready",
+      "label": "Items packed"
+    }
+  }
+}

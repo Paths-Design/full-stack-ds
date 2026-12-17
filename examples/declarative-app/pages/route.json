@@ -1,0 +1,167 @@
+{
+  "name": "route",
+  "description": "Pick a destination and a meeting point for your group.",
+  "tree": {
+    "fsds.Stack": {
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "app.Panorama": {}
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "semibold",
+                        "children": "01    Route"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "normal",
+                        "children": "02    Pack"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "normal",
+                        "children": "03    Review"
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": "bar"
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "headline",
+                "size": "xl",
+                "weight": "semibold",
+                "children": "Where are you headed?"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "body",
+                "size": "md",
+                "weight": "normal",
+                "children": "Choose a trail and a meeting point for your group."
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "route"
+              },
+              "slots": {
+                "label": "Trail or destination",
+                "control": {
+                  "fsds.Input": {
+                    "props": {
+                      "name": "route",
+                      "placeholder": "e.g. Heather Lake"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "vertical",
+                "children": [
+                  {
+                    "fsds.Field": {
+                      "props": {
+                        "name": "time"
+                      },
+                      "slots": {
+                        "label": "Meet at",
+                        "control": {
+                          "fsds.Input": {
+                            "props": {
+                              "name": "time",
+                              "placeholder": "e.g. South trailhead at 8 am"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "normal",
+                        "children": "Include the trailhead and departure time so everyone knows where to meet."
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": "group"
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "outline",
+                        "children": "Back"
+                      },
+                      "goto": "home"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "primary",
+                        "children": "Check your pack"
+                      },
+                      "goto": "pack"
+                    }
+                  }
+                ]
+              },
+              "frame": "actions"
+            }
+          }
+        ]
+      },
+      "frame": "sheet"
+    }
+  }
+}

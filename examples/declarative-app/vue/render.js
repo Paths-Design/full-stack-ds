@@ -1,0 +1,49 @@
+import { Stack, Text, Field, Input, Switch, Button, Divider } from "@fsds/vue";
+import { h } from "vue";
+import { Starter } from "./starter.js";
+import { starters } from "../starters.mjs";
+import { materialize } from "../properties.mjs";
+
+// The inspector can associate a rendered control with its authored template.
+export function renderer(state, session, attributes = () => ({})) {
+  function render(node) {
+    const [[type, body]] = Object.entries(node);
+    if (body.usage === "starter") {
+      const name = type.slice(5);
+      const instance = h(Starter, { name, edits:body.edits, key: name });
+      // Keep the whole composition selectable as one Stack child. Controls
+      // are interactive in the app, inert on the Designer editing surface.
+      return h("div", { ...attributes(body), "data-usage": name },
+        body.designerId ? [h("div", { inert: true }, [instance])] : [instance]);
+    }
+    const { children, ...rest } = body.props ?? {};
+    const props = { ...rest, ...materialize(starters[type.slice(5)], body.edits, true), ...attributes(body) };
+    const update = value => session.update(props.name, value);
+    switch (type) {
+      case "fsds.Stack":
+        return h(Stack, { ...props, className: body.frame ? "trail-" + body.frame : undefined }, () => children.map(render));
+      case "app.Panorama":
+        return h("img", { ...props, class: "panorama", alt: "", src: state.value.scene });
+      case "fsds.Text":
+        return h(Text, { ...props, as: props.variant === "headline" ? "h1" : "p" }, () => children);
+      case "fsds.Button":
+        return h(Button, { ...props, onClick: () => session.activate(body) }, () => children);
+      case "fsds.Field":
+        return h(Field, props, {
+          label: () => body.slots.label,
+          control: () => render(body.slots.control),
+        });
+      case "fsds.Input":
+        return h(Input, { ...props, value: state.value.values.get(props.name) ?? "", onChange: update });
+      case "fsds.Switch":
+        return h(Switch, {
+          ...props, checked: state.value.flags.get(props.name) ?? props.defaultChecked, onChange: update,
+        });
+      case "fsds.Divider":
+        return h(Divider,props);
+      default:
+        throw Error("Unsupported component " + type);
+    }
+  }
+  return render;
+}

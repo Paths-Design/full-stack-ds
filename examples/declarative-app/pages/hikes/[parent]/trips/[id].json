@@ -1,0 +1,130 @@
+{
+  "name": "edit-plan",
+  "operation": "trips.get",
+  "description": "Plan your trip",
+  "tree": {
+    "fsds.Stack": {
+      "frame": "sheet",
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "caption",
+                "size": "sm",
+                "weight": "semibold",
+                "children": "{{account}}  ·  MY TRIPS"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "headline",
+                "size": "xl",
+                "weight": "semibold",
+                "children": "{{parentlabel}}"
+              }
+            }
+          },
+          {
+            "fsds.Text": {
+              "props": {
+                "variant": "body",
+                "size": "md",
+                "weight": "normal",
+                "children": "Set a date and meeting point for this hike."
+              }
+            }
+          },
+          {
+            "fsds.Divider": {}
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "date"
+              },
+              "slots": {
+                "label": "Trip date",
+                "control": {
+                  "fsds.Input": {
+                    "props": {
+                      "name": "date",
+                      "placeholder": "YYYY-MM-DD"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "meeting"
+              },
+              "slots": {
+                "label": "Meeting point",
+                "control": {
+                  "fsds.Input": {
+                    "props": {
+                      "name": "meeting",
+                      "placeholder": "Trailhead at 8:30 am"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Field": {
+              "props": {
+                "name": "packed"
+              },
+              "slots": {
+                "label": "Pack ready",
+                "control": {
+                  "fsds.Switch": {
+                    "props": {
+                      "name": "packed",
+                      "defaultChecked": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "fsds.Stack": {
+              "frame": "actions",
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "secondary",
+                        "children": "My trips"
+                      },
+                      "goto": "my-plans"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "primary",
+                        "children": "Save trip"
+                      },
+                      "action": "save"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

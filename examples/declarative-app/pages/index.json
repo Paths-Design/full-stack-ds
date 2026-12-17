@@ -1,0 +1,184 @@
+{
+  "operation": "hikes.list",
+  "name": "home",
+  "description": "Compare the effort and time for each day hike.",
+  "tree": {
+    "fsds.Stack": {
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "app.Panorama": {}
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "vertical",
+                "children": [
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "headline",
+                        "size": "xl",
+                        "weight": "semibold",
+                        "children": "Find a day hike"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "body",
+                        "size": "md",
+                        "weight": "normal",
+                        "children": "{{shown}} of {{total}} hikes  ·  Areas: {{areas}}"
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": "group"
+            }
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "children": "{{facet}}: {{filter}}",
+                        "variant": "secondary"
+                      },
+                      "action": "filter"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "children": "Sort: {{sort}}",
+                        "variant": "secondary"
+                      },
+                      "action": "sort"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "children": "Reset",
+                        "variant": "secondary"
+                      },
+                      "action": "reset"
+                    }
+                  }
+                ]
+              },
+              "frame": "actions"
+            }
+          },
+          {
+            "$each": {
+              "fsds.Stack": {
+                "props": {
+                  "variant": "horizontal",
+                  "children": [
+                    {
+                      "fsds.Stack": {
+                        "props": {
+                          "variant": "vertical",
+                          "children": [
+                            {
+                              "fsds.Text": {
+                                "props": {
+                                  "variant": "caption",
+                                  "size": "sm",
+                                  "weight": "semibold",
+                                  "children": "{{level}}"
+                                }
+                              }
+                            },
+                            {
+                              "fsds.Text": {
+                                "props": {
+                                  "variant": "body",
+                                  "size": "xl",
+                                  "weight": "semibold",
+                                  "children": "{{name}}"
+                                }
+                              }
+                            },
+                            {
+                              "fsds.Text": {
+                                "props": {
+                                  "variant": "body",
+                                  "size": "sm",
+                                  "weight": "normal",
+                                  "children": "{{distance}}  ·  ↑ {{gain}}  ·  {{duration}}"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "frame": "group"
+                      }
+                    },
+                    {
+                      "fsds.Button": {
+                        "props": {
+                          "variant": "primary",
+                          "children": "Details →"
+                        },
+                        "goto": "trail-{{id}}"
+                      }
+                    }
+                  ]
+                },
+                "frame": "panel"
+              }
+            },
+            "empty": {
+              "fsds.Text": {
+                "props": {
+                  "variant": "body",
+                  "size": "md",
+                  "weight": "normal",
+                  "children": "No hikes yet. Plan your own route below."
+                }
+              }
+            }
+          },
+          {
+            "fsds.Stack": {
+              "props": {
+                "variant": "horizontal",
+                "children": [
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "secondary",
+                        "children": "Plan a hike"
+                      },
+                      "goto": "route"
+                    }
+                  },
+                  {
+                    "fsds.Button": {
+                      "props": {
+                        "variant": "secondary",
+                        "children": "Open checklist"
+                      },
+                      "goto": "pack"
+                    }
+                  }
+                ]
+              },
+              "frame": "actions"
+            }
+          }
+        ]
+      },
+      "frame": "page"
+    }
+  }
+}

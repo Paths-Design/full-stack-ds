@@ -1,0 +1,17 @@
+[data-fsds-component='alert-notice'] {
+  --fsds-alert-notice-color-background-success: #ead8ff;
+}
+body {
+  margin: 24px;
+  font-family: Georgia, serif;
+  background: #f3eafa;
+}
+[data-fsds-component='alert-notice'] {
+  font-family: Georgia, serif;
+  border-width: 3px;
+}
+#application-action {
+  display: block;
+  margin-top: 20px;
+  font: 14px monospace;
+}

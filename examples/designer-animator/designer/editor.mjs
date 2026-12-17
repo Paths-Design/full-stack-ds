@@ -1,0 +1,13 @@
+import { createApp } from 'vue';
+import '@fsds/tokens.css';
+import '@fsds/vue/styles.css';
+import '@fsds/Button.css';
+import '@fsds/controls/Select/Select.css';
+import '@fsds/controls/Input/Input.css';
+import '@fsds/controls/Checkbox/Checkbox.css';
+import '@fsds/controls/Divider/Divider.css';
+import '@fsds/controls/Dialog/Dialog.css';
+import '@fsds/controls/Icon/Icon.css';
+import './editor.css';
+import App from './Editor.vue';
+createApp(App).mount('#app');

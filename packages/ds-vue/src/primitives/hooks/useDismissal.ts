@@ -23,6 +23,7 @@ export interface UseDismissalOptions {
  * Consumer supplies `onDismiss`; this primitive does not own state.
  */
 export function useDismissal(options: UseDismissalOptions): void {
+  if (typeof document === "undefined") return;
   const {
     open,
     onDismiss,

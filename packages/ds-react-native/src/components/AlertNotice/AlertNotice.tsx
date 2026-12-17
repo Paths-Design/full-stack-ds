@@ -76,7 +76,9 @@ export function AlertNotice({
         accessibilityLabel={dismissLabel}
         onPress={() => onDismiss?.()}
         accessibilityRole="button"
-      />
+      >
+        <RNText style={[styles.rootText, textVariantStyleForStatus, textVariantStyleForLevel]}>{dismissLabel}</RNText>
+      </Pressable>
       ) : null}
     </View>
   );

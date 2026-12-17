@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Component message catalogs
 owner: "@darianrosebrook"
-updated: 2026-12-14
-verified_at_commit: a4fd3425c50d98610e282883f4b488159124b2d5
+updated: 2026-12-16
+verified_at_commit: a4abc7c8d456d39d29e3de22f449c996e317c7b9
 governs:
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-codegen/src/messages.ts

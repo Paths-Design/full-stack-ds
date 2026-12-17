@@ -1,0 +1,64 @@
+id: DESIGNER-PAGE-01
+title: 'Edit declarative Vue pages in VS Code and preserve behavior across rebuilds'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'VS Code saved reviewed Vue page fields with exact source and buffer checks, rebuilt behavior matched and legacy component controls rejected unsupported edits.'
+created_at: '2026-12-17T00:30:25.827Z'
+updated_at: '2026-12-17T01:00:35.115Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer extension and declarative Vue application'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator/'
+    - 'examples/declarative-app/'
+  out: []
+invariants:
+  - 'Only reviewed, validated authored fields in the selected page may change. Preserve actions, bindings, workspace boundaries and old sessions.'
+acceptance:
+  - id: A1
+    given: 'a component inspector'
+    when: 'the host is outdated or current'
+    then: 'avoid unknown edits and verify supported component operations'
+  - id: A2
+    given: 'a trusted declarative project'
+    when: 'editing and saving a page in VS Code'
+    then: 'review and persist only the authored fields and refuse conflicts and unsupported actions'
+  - id: A3
+    given: 'a saved page'
+    when: 'reopening and rebuilding the real Vue app'
+    then: 'the edit survives and the original behavior remains observable'
+non_functional: {}
+contracts:
+  - name: 'pages'
+    type: behavior
+    path: 'examples/declarative-app/routes.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Legacy inspection issued only read and compatible content patch. Current Button accepted content, variant, size and disabled resets. See /private/tmp/designer-page-1216/inspect-m8p1IT/events.json and compat/repro.log for the isolated old reducer."
+    recorded_at: "2026-12-17T00:59:56.924Z"
+    command: node examples/designer-animator/designer/page-browser.mjs /private/tmp/designer-page-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-browser.mjs
+    commit_sha: "3e73a87d3d0adf5676ddcac20b9870695cd8b778"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "VS Code 1.151 saved two reviewed string spans, verified exact open JSON buffer, changed only pages/route.json among 30 fixture files, rejected a second apply over a dirty editor. /private/tmp/designer-page-1216/page-ide-x5OMlW/edit/buffer.json and conflict.png, candidate-units.log for redirected, stale and linked input checks."
+    recorded_at: "2026-12-17T00:59:57.677Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/designer-page-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-ide.mjs
+    commit_sha: "3e73a87d3d0adf5676ddcac20b9870695cd8b778"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Fresh profile reopened changed page. Before and after real Vue builds matched the pristine observations for navigation, filters, ordering, three details, planner, themes, reload and dataset changes. /private/tmp/designer-page-1216/comparison.log and page-ide-x5OMlW/after-behavior.json."
+    recorded_at: "2026-12-17T00:59:58.507Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/designer-page-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-ide.mjs
+    commit_sha: "3e73a87d3d0adf5676ddcac20b9870695cd8b778"

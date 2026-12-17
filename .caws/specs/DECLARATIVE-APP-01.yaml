@@ -1,0 +1,47 @@
+id: DECLARATIVE-APP-01
+title: 'Compile shared usage trees into Vue and SwiftUI applications'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Vue and macOS SwiftUI embedded shared JSON and passed live navigation and form checks.'
+created_at: '2026-12-15T19:10:03.826Z'
+updated_at: '2026-12-15T19:34:30.038Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'examples'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/declarative-app'
+    - 'examples/README.md'
+    - 'pnpm-lock.yaml'
+  out: []
+invariants:
+  - 'Page content and composition live exclusively in shared JSON'
+acceptance:
+  - id: A1
+    given: 'shared usage trees'
+    when: 'building both targets'
+    then: 'Vue and native SwiftUI apps compile from identical JSON without editable generated pages'
+  - id: A2
+    given: 'app navigation and controls'
+    when: 'exercising builds and invalid documents'
+    then: 'demonstrate page transitions, state changes and rejection of unsupported inputs and document grammar limits'
+non_functional: {}
+contracts:
+  - name: 'app'
+    type: behavior
+    path: 'examples/declarative-app/spec.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "3ba78ee57 bash build.sh and codesign verification passed. Single offline HTML and linked SwiftUI app share app.json SHA256 c83dcffbdbf575e758d8d424161945ffd5db71a1902c0bcf8de3933478075e2d. Title-only probe changed both to daf0b6f2 and restored both. No generated page source. Merged path diff empty."
+    recorded_at: "2026-12-15T19:33:58.390Z"
+    commit_sha: "33ea70a32b54a36cba749da54b3a7012fe767352"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "node --test validation.mjs rejects invalid navigation, bindings, callbacks and shapes. node browser.mjs passed offline. Live macOS window carried Heather Lake, 08:30, Water and snacks on to review and Snow Lake edit back. spec.md explains goto and session keys. Rail, root and framework suites passed. Separate doc metadata and freshness gates remain red on main."
+    recorded_at: "2026-12-15T19:33:59.627Z"
+    commit_sha: "33ea70a32b54a36cba749da54b3a7012fe767352"

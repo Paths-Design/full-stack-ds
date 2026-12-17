@@ -108,7 +108,9 @@ export function AlertNotice({
     ) : null}
     {children}
     {dismissible ? (
-      <button className="alert-notice__dismiss" type="button" onClick={onDismiss} aria-label={dismissLabel} />
+      <button className="alert-notice__dismiss" type="button" onClick={onDismiss} aria-label={dismissLabel}>
+        {dismissLabel}
+      </button>
     ) : null}
   </Stack>
   );

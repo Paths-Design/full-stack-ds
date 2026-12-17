@@ -1,9 +1,11 @@
 id: WEB-SCOPE-01
 title: 'Migrate workspace package identities to fsds'
 mode: refactor
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Namespace and public declarations merged with source citations and manually inspected runtime evidence; root retains combined release qualification'
 created_at: '2026-12-14T15:04:26.809Z'
-updated_at: '2026-12-14T15:09:43.246Z'
+updated_at: '2026-12-14T17:45:35.017Z'
 created_by_session: '01a27513-96fa-72e1-92d4-2c6f6d72a305'
 blast_radius:
   modules:
@@ -60,22 +62,16 @@ contracts:
 evidence:
   - criterion_id: A1
     status: pass
-    evidence_ref: Source51e666e27 merged as d6997d4d3. Pinned pnpm10.14 frozen offline install exit0 and isolated Svelte/Vitest resolution exit0. Raw artifacts /private/tmp/fsds-web-01a272ac/scope/install-migrated.log and isolation-check.log. Lockfile renames preserve resolutions.
-    recorded_at: "2026-12-14T17:27:41.125Z"
-    command: pnpm install --frozen-lockfile --offline
-    exit_code: 0
-    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/install-migrated.log"
+    evidence_ref: "Structured commit citation establishes source identity only. Manually executed pinned pnpm10.14 frozen offline install exit0 and isolation check exit0. Inspected untracked raw logs /private/tmp/fsds-web-01a272ac/scope/install-migrated.log and isolation-check.log; preserved copies tmp/web-scope-evidence/. Lockfile changes are namespace substitutions with unchanged resolution records."
+    recorded_at: "2026-12-14T17:45:20.945Z"
     commit_sha: "51e666e27"
   - criterion_id: A2
     status: pass
-    evidence_ref: "Source51e666e27. Root/codegen/all framework typechecks exit0, generate semantic check55/55 exit0, full rail exit0 before Angular repair and post-repair Angular required rail exit0. Live old-scope scan excludes historical CAWS and root-owned release suite. Raw logs /private/tmp/fsds-web-01a272ac/scope/. Initial aggregate tests failed on sandbox IPC/ps, two refreshed Godot hashes and Vue/Svelte deadlines; unchanged focused replays passed. No single all-green aggregate run claimed."
-    recorded_at: "2026-12-14T17:27:45.491Z"
-    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/angular-rail.log"
+    evidence_ref: "Structured commit citation establishes source identity only. Manually executed all typechecks, semantic55/55, docs checks and full rail exit0 before Angular repair, followed by regeneration and Angular required admission exit0. Raw logs /private/tmp/fsds-web-01a272ac/scope/. Initial root and framework failures were preserved and targeted replays passed after sandbox access, two Godot hash refreshes and unchanged deadline retries. No single all-green aggregate run claimed. Old scope absent outside historical CAWS and delegated release suite."
+    recorded_at: "2026-12-14T17:45:26.626Z"
     commit_sha: "51e666e27"
   - criterion_id: A3
     status: pass
-    evidence_ref: "Angular actual-emitter barrel/factory tests5/5 and strict ngc exit0, required Angular rail exit0. Vue declaration tests6/6; repacked archive offline installed in scratch /private/tmp/fsds-vue-minimum-F2XSqu with Vue3.5.0 retained. Root checkPeerTypes exit0 in Bundler and NodeNext, each only intended separator number-to-string TS2322. Archive SRI sha512-vFsJ0NJ3uQAVwblU6QZ2aX7AUDOmjVN7NYILn4TEmMiVEz8oZDEcrDMl8ZZRLi8diMfmRul7LuwxuHbTOXhcGQ==. Raw /private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json."
-    recorded_at: "2026-12-14T17:27:49.645Z"
-    exit_code: 0
-    artifact_path: "/private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json"
+    evidence_ref: "Structured commit citation establishes source identity only. Manually verified Vue declaration6/6, packed minimum-peer scratch /private/tmp/fsds-vue-minimum-F2XSqu install exit0 and both strict modes only intended TS2322. Raw JSON /private/tmp/fsds-web-01a272ac/scope/vue-minimum-evidence.json. Inspected installed Angular21.2.13 strict AOT exit0 and browser passed=true failures=[] controls tabs at fsds-release-packages-XExlYZ/angular-21.2.13; same Angular source460603a4a, subsequent helper branch applies only to Vue. Root retains post-merge combined cohort replay."
+    recorded_at: "2026-12-14T17:45:32.125Z"
     commit_sha: "51e666e27"

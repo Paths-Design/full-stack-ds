@@ -1,0 +1,39 @@
+id: DESIGNER-STEPS-01
+title: 'Keep Designer walkthrough properties connected to the active Vue step'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Both Vue apps retain Walkthrough overrides and step navigation after a rebuild.'
+created_at: '2026-12-17T05:57:22.924Z'
+updated_at: '2026-12-17T06:11:15.254Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer and declarative Vue'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator'
+    - 'examples/declarative-app'
+  out: []
+invariants:
+  - 'Preserve authored JSON and previously exported screen integrity'
+acceptance:
+  - id: A1
+    given: 'inserted Walkthrough'
+    when: 'its slot content and navigation are edited'
+    then: 'both rebuilt Vue consumers use the edited values and maintain step boundaries'
+non_functional: {}
+contracts:
+  - name: 'walkthrough-edits'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Saved titles and labels visible in both rebuilt apps, previous bounded at first step, Next and Previous observed. /private/tmp/fsds-properties/insert-hTEHtQ/insertion.json, step-reopen.log and page-ide-db51kt/after-behavior.json."
+    recorded_at: "2026-12-17T06:11:12.131Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-properties
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: "499b5858913d1ea507dac0a88637c9247dea0e80"

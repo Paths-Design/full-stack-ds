@@ -4,8 +4,8 @@ authority: architecture
 status: implemented
 title: Component design property bindings
 owner: "@darianrosebrook"
-updated: 2026-12-14
-verified_at_commit: a4fd3425c50d98610e282883f4b488159124b2d5
+updated: 2026-12-16
+verified_at_commit: 35da6f4522d6059fc336d0f8005318650b7813b5
 governs:
   - packages/ds-codegen/src/design-properties.ts
   - packages/ds-codegen/src/validation/component-design-policy.ts

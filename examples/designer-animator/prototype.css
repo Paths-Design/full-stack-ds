@@ -1,0 +1,55 @@
+body {
+  margin: 0;
+  background: #eff1f5;
+  color: #171a22;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+#app {
+  display: grid;
+  height: 100dvh;
+  grid-template-rows: auto 1fr auto;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 24px;
+  background: white;
+}
+section {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+}
+.frame {
+  box-shadow: 0 6px 32px #21233512;
+  background: white;
+  overflow: hidden;
+}
+.frame:not(.flow) > * {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+footer input {
+  flex: 1;
+}
+footer button {
+  border: 0;
+  border-radius: 6px;
+  background: #1738a8;
+  color: white;
+  padding: 9px 22px;
+}
+footer output {
+  font-variant-numeric: tabular-nums;
+  min-width: 175px;
+  text-align: right;
+}
+
+#app:has(> section:only-child) {
+  grid-template-rows: 1fr;
+}

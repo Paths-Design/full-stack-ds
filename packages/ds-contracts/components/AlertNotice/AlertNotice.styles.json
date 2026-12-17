@@ -164,6 +164,8 @@
     }
   },
   "dismiss": {
+    "min-width": { "literal": "24px", "platforms": ["web"] },
+    "min-height": { "literal": "24px", "platforms": ["web"] },
     "display": {
       "literal": "inline-flex",
       "platforms": [

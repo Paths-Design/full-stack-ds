@@ -1,10 +1,11 @@
 id: WEB-RELEASE-TAG-01
 title: 'Explicit web release tags and immutable candidate verification'
 mode: feature
-lifecycle_state: active
-worktree: web-release-tags
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified local archive and tag tooling with 35 Node22 checks and passing required generation gates while public release stays disabled and integrated cohort qualification remains assigned to the coordinator.'
 created_at: '2026-12-14T15:04:36.395Z'
-updated_at: '2026-12-14T15:14:15.031Z'
+updated_at: '2026-12-14T18:07:40.688Z'
 created_by_session: '01a27513-375a-7912-b1f5-05cf06315fee'
 blast_radius:
   modules:
@@ -52,3 +53,19 @@ contracts:
   - name: 'release-state-machine'
     type: contract-test
     path: 'scripts/web-release/release.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Node 22.19.0 node --test scripts/web-release/*.test.mjs exited 0 with 35 passing cases on candidate 355e71b03. Archive identity, digest, dependency, path and bound-evidence hostile cases passed. Raw log /private/tmp/fsds-tag-release/node22-final-tests.log. Candidate files equal merge cd501e37f by git diff --exit-code exit 0."
+    recorded_at: "2026-12-14T18:05:23.004Z"
+    commit_sha: "355e71b03df621001539df60df038a96a1765168"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Node 22.19.0 node --test scripts/web-release/*.test.mjs exited 0 with 35 passing cases. Controlled CLI and registry adapters verified exact archive publication to holding tag, dependency integrity rejection, ambiguous upload reconciliation, delayed visibility, unchanged retry and newer-channel GitHub repair. Raw log /private/tmp/fsds-tag-release/node22-final-tests.log and controlled receipt /private/tmp/fsds-tag-release/cli-observation.json. No live publication exercised."
+    recorded_at: "2026-12-14T18:05:29.047Z"
+    commit_sha: "355e71b03df621001539df60df038a96a1765168"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Node 22.19.0 node --test scripts/web-release/*.test.mjs exited 0 with 35 passing cases. Workflow source and controlled authorization checks reject branch events, foreign repository, unprotected or moved tags, wrong SHA, disabled publication and unapproved manifest digest. Local all-seven archive rehearsal passed without Git tags or network commands. Raw log /private/tmp/fsds-tag-release/node22-final-tests.log. Live GitHub/npm configuration and integrated cohort qualification remain separately owned."
+    recorded_at: "2026-12-14T18:05:35.348Z"
+    commit_sha: "355e71b03df621001539df60df038a96a1765168"

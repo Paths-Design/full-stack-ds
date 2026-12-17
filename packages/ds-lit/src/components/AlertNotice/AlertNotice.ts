@@ -163,6 +163,8 @@ export class AlertNoticeElement extends LitElement {
     }
 
     .alert-notice__dismiss {
+      min-width: 24px;
+      min-height: 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -247,7 +249,7 @@ export class AlertNoticeElement extends LitElement {
   ` : nothing}
   <slot></slot>
   ${this.dismissible ? html`
-  <button class=${'alert-notice__dismiss'} type="button" @click=${this.onDismiss} aria-label=${ifDefined((this.dismissLabel ?? this.fsdsMessages.value.dismiss))}></button>
+  <button class=${'alert-notice__dismiss'} type="button" @click=${this.onDismiss} aria-label=${ifDefined((this.dismissLabel ?? this.fsdsMessages.value.dismiss))}>${(this.dismissLabel ?? this.fsdsMessages.value.dismiss)}</button>
   ` : nothing}
 </div>`;
   }
@@ -398,6 +400,8 @@ export class AlertNoticeBodyElement extends LitElement {
     }
 
     .alert-notice__dismiss {
+      min-width: 24px;
+      min-height: 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -602,6 +606,8 @@ export class AlertNoticeTitleElement extends LitElement {
     }
 
     .alert-notice__dismiss {
+      min-width: 24px;
+      min-height: 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;

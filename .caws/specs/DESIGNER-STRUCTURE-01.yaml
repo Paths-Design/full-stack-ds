@@ -1,0 +1,64 @@
+id: DESIGNER-STRUCTURE-01
+title: 'Author library insertions and Stack moves in VS Code on the Vue app canvas'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified VS Code Library inserts and Stack moves with original Vue bindings, rebuilt interactions, guarded JSON saves and detailed frames.'
+created_at: '2026-12-17T01:09:16.548Z'
+updated_at: '2026-12-17T01:41:47.007Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer page host, webview, Trailbook example'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator/'
+    - 'examples/declarative-app/'
+  out: []
+invariants:
+  - 'Structural edits retain authored bindings, actions, navigation and complete Field slots, scoped to the chosen page and reviewed with conflict checks.'
+acceptance:
+  - id: A1
+    given: 'a public page in Designer'
+    when: 'dragging from the library or moving an existing child between Stacks'
+    then: 'show and commit a valid ordered tree, support undo and reject unsafe operations'
+  - id: A2
+    given: 'the actual Vue example opened in VS Code'
+    when: 'reviewing and saving a structural edit and reopening and rebuilding'
+    then: 'persist only the requested JSON changes with original bindings, navigation and behavior'
+  - id: A3
+    given: 'the example canvas'
+    when: 'opening the revised app and exercising the screen fixture'
+    then: 'show a detailed app frame and meaningful names instead of a test label'
+non_functional: {}
+contracts:
+  - name: 'usage-tree'
+    type: behavior
+    path: 'examples/declarative-app/validate.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/designer-structure-1216/ 87 checks passed in editor-checks.log. main-page.log and inspect-mBoexQ show drag and keyboard Field moves, labeled controls and rejected repeat escape. Host tests reject invalid drops, cycles, stale approvals and source conflicts. VS Code replay proves insertions, two-axis moves, cancellation and undo/redo. fields-vscode.log and form-TEJJPm/values.json record a second VS Code Field move plus Input and Switch, retained values through navigation and reset on reload."
+    recorded_at: "2026-12-17T01:41:16.029Z"
+    command: "node --test examples/designer-animator/designer/*.test.mjs examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs"
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/structure.test.mjs
+    commit_sha: "4d201485539c53febc8b4eb5bcc159c26c4f7714"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/private/tmp/designer-structure-1216/ VS Code 1.151.0 in main-ide.log saved only pages/hikes/[id].json of 30 inputs, reopened and refused dirty buffers. page-ide-nE58VN and main-ide-comparison.json show raw bindings and buffer match, rebuilt rows, theme button, per-record assignments, 14 collection, 15 navigation, 5 state and 3 replacement observations matching pristine."
+    recorded_at: "2026-12-17T01:41:16.808Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/designer-structure-1216 --structure
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-ide.mjs
+    commit_sha: "4d201485539c53febc8b4eb5bcc159c26c4f7714"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/designer-structure-1216/ main-page.log and inspect-mBoexQ/route-day.png show 19 layers, panorama, steps, nested fields and measured frame. main-screen.log and ide-8y87Lr/screen/design.json record Coastal trail guide. page-ide-nE58VN/reopened.png shows Trailbook / Fern Hollow."
+    recorded_at: "2026-12-17T01:41:17.612Z"
+    command: node examples/designer-animator/designer/page-browser.mjs /private/tmp/designer-structure-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-browser.mjs
+    commit_sha: "4d201485539c53febc8b4eb5bcc159c26c4f7714"
