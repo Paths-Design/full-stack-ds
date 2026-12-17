@@ -1,3 +1,4 @@
+import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
 import { dateGridBindingExpression, dateGridOptions, dateGridValueType } from "../../date-grid.js";
@@ -381,6 +382,7 @@ export function generateReactComponentSource(
       runtimeHooks.add("useRef");
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
+    if (ir.collectionFilter) runtimeHooks.add("useState");
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
       runtimeHooks.add("useEffect");
@@ -1070,63 +1072,51 @@ function generateCompoundStateSubcomponents(ir: ComponentIR): string {
   lines.push(``);
   lines.push(`  const handleKeyDown = useCallback(`);
   lines.push(`    (e: KeyboardEvent<HTMLDivElement>) => {`);
-  lines.push(`      const tabs = ctx.registeredTabs;`);
-  lines.push(`      if (tabs.length === 0) return;`);
-  // Arrows move on from the focused tab, which manual activation leaves
-  // apart from the selected one.
-  lines.push(`      const focused = (e.target as Element | null)?.closest?.('[role="tab"]')?.getAttribute("data-value");`);
-  lines.push(`      const currentIndex = tabs.indexOf(focused && tabs.includes(focused) ? focused : ctx.${channelName});`);
+  lines.push(`      const list = e.currentTarget as HTMLElement;`);
+  lines.push(`      const origin = (e.target as Element | null)?.closest?.('[role="tab"]');`);
+  lines.push(`      // Each list owns its rendered tabs; nested lists handle their own events.`);
+  lines.push(`      if (!origin || origin.closest('[role="tablist"]') !== list) return;`);
+  lines.push(`      const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter((tab) => {`);
+  lines.push(`        if (tab.closest('[role="tablist"]') !== list || tab.matches(':disabled, [disabled], [aria-disabled="true"]')) return false;`);
+  lines.push(`        for (let node: HTMLElement | null = tab; node; node = node.parentElement) {`);
+  lines.push(`          if (node.hidden || node.hasAttribute('inert')) return false;`);
+  lines.push(`          const style = getComputedStyle(node);`);
+  lines.push(`          if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;`);
+  lines.push(`        }`);
+  lines.push(`        return true;`);
+  lines.push(`      });`);
+  lines.push(`      const currentIndex = tabs.indexOf(origin as HTMLElement);`);
+  lines.push(`      if (currentIndex < 0) return;`);
   lines.push(`      const isHorizontal = ctx.${orientation} !== "vertical";`);
-  // A horizontal list follows the inline direction: the arrow pointing toward
-  // the inline end moves to the next tab.
-  lines.push(`      const rtl = isRtl(e.currentTarget);`);
+  lines.push(`      const rtl = isRtl(list);`);
   lines.push(`      const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";`);
   lines.push(`      const towardStart = rtl ? e.key === "ArrowRight" : e.key === "ArrowLeft";`);
   lines.push(`      let nextIndex = currentIndex;`);
-  lines.push(`      if (`);
-  lines.push(`        (isHorizontal && towardEnd) ||`);
-  lines.push(`        (!isHorizontal && e.key === "ArrowDown")`);
-  lines.push(`      ) {`);
-  lines.push(`        e.preventDefault();`);
-  lines.push(`        nextIndex = ctx.loop`);
-  lines.push(`          ? (currentIndex + 1) % tabs.length`);
-  lines.push(`          : Math.min(currentIndex + 1, tabs.length - 1);`);
-  lines.push(`      } else if (`);
-  lines.push(`        (isHorizontal && towardStart) ||`);
-  lines.push(`        (!isHorizontal && e.key === "ArrowUp")`);
-  lines.push(`      ) {`);
-  lines.push(`        e.preventDefault();`);
-  lines.push(`        nextIndex = ctx.loop`);
-  lines.push(`          ? (currentIndex - 1 + tabs.length) % tabs.length`);
-  lines.push(`          : Math.max(currentIndex - 1, 0);`);
+  lines.push(`      if ((isHorizontal && towardEnd) || (!isHorizontal && e.key === "ArrowDown")) {`);
+  lines.push(`        nextIndex = ctx.loop ? (currentIndex + 1) % tabs.length : Math.min(currentIndex + 1, tabs.length - 1);`);
+  lines.push(`      } else if ((isHorizontal && towardStart) || (!isHorizontal && e.key === "ArrowUp")) {`);
+  lines.push(`        nextIndex = ctx.loop ? (currentIndex - 1 + tabs.length) % tabs.length : Math.max(currentIndex - 1, 0);`);
   lines.push(`      } else if (e.key === "Home") {`);
-  lines.push(`        e.preventDefault();`);
   lines.push(`        nextIndex = 0;`);
   lines.push(`      } else if (e.key === "End") {`);
-  lines.push(`        e.preventDefault();`);
   lines.push(`        nextIndex = tabs.length - 1;`);
   lines.push(`      } else if (e.key === "Enter" || e.key === " ") {`);
   lines.push(`        if (ctx.activationMode === "manual") {`);
   lines.push(`          e.preventDefault();`);
-  lines.push(`          const focusedBtn = listRef.current?.querySelector<HTMLButtonElement>("[role=\\"tab\\"]:focus");`);
-  lines.push(`          if (focusedBtn) {`);
-  lines.push(`            const val = focusedBtn.getAttribute("data-value");`);
-  lines.push(`            if (val) ctx.${setterName}(val);`);
-  lines.push(`          }`);
+  lines.push(`          const value = tabs[currentIndex].getAttribute("data-value");`);
+  lines.push(`          if (value !== null) ctx.${setterName}(value);`);
   lines.push(`        }`);
   lines.push(`        return;`);
   lines.push(`      } else {`);
   lines.push(`        return;`);
   lines.push(`      }`);
-  lines.push(`      const targetValue = tabs[nextIndex];`);
-  lines.push(`      if (ctx.activationMode === "automatic") {`);
+  lines.push(`      e.preventDefault();`);
+  lines.push(`      const target = tabs[nextIndex];`);
+  lines.push(`      const targetValue = target.getAttribute("data-value");`);
+  lines.push(`      if (ctx.activationMode === "automatic" && targetValue !== null) {`);
   lines.push(`        ctx.${setterName}(targetValue);`);
   lines.push(`      }`);
-  lines.push(`      // Move focus to the target tab button`);
-  lines.push(`      const btn = listRef.current?.querySelector<HTMLButtonElement>(`);
-  lines.push(`        \`[role="tab"][data-value="\${targetValue}"]\`,`);
-  lines.push(`      );`);
-  lines.push(`      btn?.focus();`);
+  lines.push(`      target.focus();`);
   lines.push(`    },`);
   lines.push(`    [ctx],`);
   lines.push(`  );`);
@@ -2319,6 +2309,10 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  const pagedSet = usePagedSet({ index: ${page.channel}, items: ${page.itemsProp},`,
       `    count: ${page.countProp ?? "undefined"}, disabled: ${page.disabledProp ?? "false"}, onIndexChange: set${capitalize(page.channel)} });`);
   }
+  if (ir.collectionFilter) {
+    lines.push(`  const [collectionQuery, setCollectionQuery] = useState("");`,
+      `  const visibleItems = ${collectionFilterExpression(ir.collectionFilter, "", "collectionQuery")};`);
+  }
   if (ir.dateGrid) lines.push(`  const dateGrid = useDateGrid(${dateGridOptions(ir.dateGrid, (prop) => prop.includes("-") ? toCamelCase(prop) : prop, (channel) => channel, (channel) => `set${capitalize(channel)}`)});`);
   if (ir.transfer) lines.push(`  const transfer = useTransferList(${transferOptions(ir.transfer, (prop) => prop.includes("-") ? toCamelCase(prop) : prop, (channel) => channel, (channel) => `set${capitalize(channel)}`)});`);
   // Ephemeral-surface auto-dismiss: the presence budget flows from the
@@ -2819,6 +2813,7 @@ function renderReactDomNode(
 
   // Build attribute list. Order: static attrs, then bound attrs, then class, then root-only data-testid + ...rest.
   const attrs: string[] = [];
+  if (node.collectionQueryInput) attrs.push('value={collectionQuery} onChange={event => setCollectionQuery(event.currentTarget.value)}');
   const classParts: string[] = [];
 
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -3383,7 +3378,7 @@ function renderReactDomNode(
     // to whatever the destructured local is.
     // A nested iteration's `iter:item.<path>` source names the ENCLOSING
     // iteration's item, so it renders in the scope outside this node.
-    const sourceExpr = renderReactBinding("__iter_source__", source, outerCtx);
+    const sourceExpr = node.iteration.filter ? "visibleItems" : renderReactBinding("__iter_source__", source, outerCtx);
     if (sourceExpr === null) {
       // Should never fire — `parseIterate` only accepts `prop:` and
       // `channel:X.value`, both of which the value renderer handles.

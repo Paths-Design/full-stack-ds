@@ -186,7 +186,7 @@
       "safeName": "filterFn",
       "type": "(option: SelectOption, searchTerm: string) => boolean",
       "required": false,
-      "description": "Custom filter function for search.",
+      "description": "Tests each option against the unmodified nonblank search text. Without a predicate, search matches a case-insensitive substring of the label. Blank text shows every option.",
       "defaultExpr": null,
       "nodeKind": null
     },

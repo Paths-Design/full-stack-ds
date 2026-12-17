@@ -1,3 +1,4 @@
+import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
@@ -1222,64 +1223,51 @@ export function generateVueCompoundStateParts(
     `const listRef = ref<HTMLElement | null>(null);`,
     ``,
     `function handleKeyDown(e: KeyboardEvent): void {`,
-    `  const tabs = ctx.registeredTabs.value;`,
-    `  if (tabs.length === 0) return;`,
-    `  // Arrows move on from the focused tab, which manual activation leaves`,
-    `  // apart from the selected one.`,
-    `  const focused = (e.target as Element | null)?.closest?.('[role="tab"]')?.getAttribute("data-value");`,
-    `  const currentIndex = tabs.indexOf(focused && tabs.includes(focused) ? focused : ctx.${channelName}.value);`,
+    `  const list = e.currentTarget as HTMLElement;`,
+    `  const origin = (e.target as Element | null)?.closest?.('[role="tab"]');`,
+    `  // Each list owns its rendered tabs; nested lists handle their own events.`,
+    `  if (!origin || origin.closest('[role="tablist"]') !== list) return;`,
+    `  const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter((tab) => {`,
+    `    if (tab.closest('[role="tablist"]') !== list || tab.matches(':disabled, [disabled], [aria-disabled="true"]')) return false;`,
+    `    for (let node: HTMLElement | null = tab; node; node = node.parentElement) {`,
+    `      if (node.hidden || node.hasAttribute('inert')) return false;`,
+    `      const style = getComputedStyle(node);`,
+    `      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;`,
+    `    }`,
+    `    return true;`,
+    `  });`,
+    `  const currentIndex = tabs.indexOf(origin as HTMLElement);`,
+    `  if (currentIndex < 0) return;`,
     `  const isHorizontal = ctx.orientation !== "vertical";`,
-    `  // A horizontal list follows the inline direction: the arrow pointing`,
-    `  // toward the inline end moves to the next tab.`,
-    `  const rtl = isRtl(e.currentTarget);`,
+    `  const rtl = isRtl(list);`,
     `  const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";`,
     `  const towardStart = rtl ? e.key === "ArrowRight" : e.key === "ArrowLeft";`,
     `  let nextIndex = currentIndex;`,
-    ``,
-    `  if (`,
-    `    (isHorizontal && towardEnd) ||`,
-    `    (!isHorizontal && e.key === "ArrowDown")`,
-    `  ) {`,
-    `    e.preventDefault();`,
-    `    nextIndex = ctx.loop`,
-    `      ? (currentIndex + 1) % tabs.length`,
-    `      : Math.min(currentIndex + 1, tabs.length - 1);`,
-    `  } else if (`,
-    `    (isHorizontal && towardStart) ||`,
-    `    (!isHorizontal && e.key === "ArrowUp")`,
-    `  ) {`,
-    `    e.preventDefault();`,
-    `    nextIndex = ctx.loop`,
-    `      ? (currentIndex - 1 + tabs.length) % tabs.length`,
-    `      : Math.max(currentIndex - 1, 0);`,
+    `  if ((isHorizontal && towardEnd) || (!isHorizontal && e.key === "ArrowDown")) {`,
+    `    nextIndex = ctx.loop ? (currentIndex + 1) % tabs.length : Math.min(currentIndex + 1, tabs.length - 1);`,
+    `  } else if ((isHorizontal && towardStart) || (!isHorizontal && e.key === "ArrowUp")) {`,
+    `    nextIndex = ctx.loop ? (currentIndex - 1 + tabs.length) % tabs.length : Math.max(currentIndex - 1, 0);`,
     `  } else if (e.key === "Home") {`,
-    `    e.preventDefault();`,
     `    nextIndex = 0;`,
     `  } else if (e.key === "End") {`,
-    `    e.preventDefault();`,
     `    nextIndex = tabs.length - 1;`,
     `  } else if (e.key === "Enter" || e.key === " ") {`,
     `    if (ctx.activationMode === "manual") {`,
     `      e.preventDefault();`,
-    `      const focusedBtn = listRef.value?.querySelector<HTMLButtonElement>("[role=\\"tab\\"]:focus");`,
-    `      if (focusedBtn) {`,
-    `        const val = focusedBtn.getAttribute("data-value");`,
-    `        if (val) ctx.set${capitalize(channelName)}(val);`,
-    `      }`,
+    `      const value = tabs[currentIndex].getAttribute("data-value");`,
+    `      if (value !== null) ctx.set${capitalize(channelName)}(value);`,
     `    }`,
     `    return;`,
     `  } else {`,
     `    return;`,
     `  }`,
-    ``,
-    `  const targetValue = tabs[nextIndex];`,
-    `  if (ctx.activationMode === "automatic") {`,
+    `  e.preventDefault();`,
+    `  const target = tabs[nextIndex];`,
+    `  const targetValue = target.getAttribute("data-value");`,
+    `  if (ctx.activationMode === "automatic" && targetValue !== null) {`,
     `    ctx.set${capitalize(channelName)}(targetValue);`,
     `  }`,
-    `  const btn = listRef.value?.querySelector<HTMLButtonElement>(`,
-    `    \`[role="tab"][data-value="\${targetValue}"]\`,`,
-    `  );`,
-    `  btn?.focus();`,
+    `  target.focus();`,
     `}`,
     `// @generated:end`,
     ``,
@@ -1677,6 +1665,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.compositeControl?.nativeRadio) importLines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
   if (ir.pagedSet) importLines.push(`import { usePagedSet } from "../../primitives/hooks/usePaging.js";`);
+  if (ir.collectionFilter) importLines.push(`import { ref as collectionRef } from "vue";`);
   if (ir.dateGrid) importLines.push(`import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";`);
   if (ir.transfer) importLines.push(`import { useTransferList } from "../../primitives/hooks/useTransferList.js";`);
   if (ir.motion.sequence) importLines.push(`import { useSequence } from "../../primitives/hooks/useSequence.js";`);
@@ -1754,6 +1743,10 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (ir.transfer) {
     hookLines.push(`const transfer = useTransferList(() => (${transferOptions(ir.transfer, (prop) => `props.${prop}`, (channel) => `behavior.${channel}.value`, (channel) => `behavior.set${capitalize(channel)}`)}));`);
+  }
+  if (ir.collectionFilter) {
+    hookLines.push(`const collectionQuery = collectionRef("");`,
+      `const visibleItems = computed(() => ${collectionFilterExpression(ir.collectionFilter, "props.", "collectionQuery.value")});`);
   }
   if (ir.dateGrid) {
     hookLines.push(`const dateGrid = useDateGrid(() => (${dateGridOptions(ir.dateGrid, (prop) => `props.${prop}`, (channel) => `behavior.${channel}.value`, (channel) => `behavior.set${capitalize(channel)}`)}));`);
@@ -2237,6 +2230,7 @@ function renderVueDomNode(
   }
 
   const attrs: string[] = [];
+  if (node.collectionQueryInput) attrs.push('v-model="collectionQuery"');
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // action's post-open focus target) both receive the interaction panel ref.
   if (node.focusContainer || node.keyboardPanel) attrs.push(`:ref="bindInteractionPanel"`);
@@ -2654,7 +2648,7 @@ function renderVueDomNode(
   // The value renderer handles `prop:X` → `props.X` and
   // `channel:X.value` → `behavior.X.value`.
   // A nested `iter:item.<path>` source names the enclosing iteration's item.
-  const iterSourceExpr = iter
+  const iterSourceExpr = iter?.filter ? "visibleItems" : iter
     ? renderVueBindingValue(iter.source, outerCtx)
     : null;
   if (iter && iterSourceExpr === null) {

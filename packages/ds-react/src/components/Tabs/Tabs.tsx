@@ -74,59 +74,51 @@ export function TabsList({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
-      const tabs = ctx.registeredTabs;
-      if (tabs.length === 0) return;
-      const focused = (e.target as Element | null)?.closest?.('[role="tab"]')?.getAttribute("data-value");
-      const currentIndex = tabs.indexOf(focused && tabs.includes(focused) ? focused : ctx.activeTab);
+      const list = e.currentTarget as HTMLElement;
+      const origin = (e.target as Element | null)?.closest?.('[role="tab"]');
+      // Each list owns its rendered tabs; nested lists handle their own events.
+      if (!origin || origin.closest('[role="tablist"]') !== list) return;
+      const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter((tab) => {
+        if (tab.closest('[role="tablist"]') !== list || tab.matches(':disabled, [disabled], [aria-disabled="true"]')) return false;
+        for (let node: HTMLElement | null = tab; node; node = node.parentElement) {
+          if (node.hidden || node.hasAttribute('inert')) return false;
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+        }
+        return true;
+      });
+      const currentIndex = tabs.indexOf(origin as HTMLElement);
+      if (currentIndex < 0) return;
       const isHorizontal = ctx.orientation !== "vertical";
-      const rtl = isRtl(e.currentTarget);
+      const rtl = isRtl(list);
       const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";
       const towardStart = rtl ? e.key === "ArrowRight" : e.key === "ArrowLeft";
       let nextIndex = currentIndex;
-      if (
-        (isHorizontal && towardEnd) ||
-        (!isHorizontal && e.key === "ArrowDown")
-      ) {
-        e.preventDefault();
-        nextIndex = ctx.loop
-          ? (currentIndex + 1) % tabs.length
-          : Math.min(currentIndex + 1, tabs.length - 1);
-      } else if (
-        (isHorizontal && towardStart) ||
-        (!isHorizontal && e.key === "ArrowUp")
-      ) {
-        e.preventDefault();
-        nextIndex = ctx.loop
-          ? (currentIndex - 1 + tabs.length) % tabs.length
-          : Math.max(currentIndex - 1, 0);
+      if ((isHorizontal && towardEnd) || (!isHorizontal && e.key === "ArrowDown")) {
+        nextIndex = ctx.loop ? (currentIndex + 1) % tabs.length : Math.min(currentIndex + 1, tabs.length - 1);
+      } else if ((isHorizontal && towardStart) || (!isHorizontal && e.key === "ArrowUp")) {
+        nextIndex = ctx.loop ? (currentIndex - 1 + tabs.length) % tabs.length : Math.max(currentIndex - 1, 0);
       } else if (e.key === "Home") {
-        e.preventDefault();
         nextIndex = 0;
       } else if (e.key === "End") {
-        e.preventDefault();
         nextIndex = tabs.length - 1;
       } else if (e.key === "Enter" || e.key === " ") {
         if (ctx.activationMode === "manual") {
           e.preventDefault();
-          const focusedBtn = listRef.current?.querySelector<HTMLButtonElement>("[role=\"tab\"]:focus");
-          if (focusedBtn) {
-            const val = focusedBtn.getAttribute("data-value");
-            if (val) ctx.setActiveTab(val);
-          }
+          const value = tabs[currentIndex].getAttribute("data-value");
+          if (value !== null) ctx.setActiveTab(value);
         }
         return;
       } else {
         return;
       }
-      const targetValue = tabs[nextIndex];
-      if (ctx.activationMode === "automatic") {
+      e.preventDefault();
+      const target = tabs[nextIndex];
+      const targetValue = target.getAttribute("data-value");
+      if (ctx.activationMode === "automatic" && targetValue !== null) {
         ctx.setActiveTab(targetValue);
       }
-      // Move focus to the target tab button
-      const btn = listRef.current?.querySelector<HTMLButtonElement>(
-        `[role="tab"][data-value="${targetValue}"]`,
-      );
-      btn?.focus();
+      target.focus();
     },
     [ctx],
   );

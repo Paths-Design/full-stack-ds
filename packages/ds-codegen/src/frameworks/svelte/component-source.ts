@@ -1,3 +1,4 @@
+import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
@@ -988,64 +989,51 @@ export function generateSvelteCompoundStateParts(
     `let listRef: HTMLElement | null = $state(null);`,
     ``,
     `function handleKeyDown(e: KeyboardEvent): void {`,
-    `  const tabs = ctx.registeredTabs;`,
-    `  if (tabs.length === 0) return;`,
-    `  // Arrows move on from the focused tab, which manual activation leaves`,
-    `  // apart from the selected one.`,
-    `  const focused = (e.target as Element | null)?.closest?.('[role="tab"]')?.getAttribute("data-value");`,
-    `  const currentIndex = tabs.indexOf(focused && tabs.includes(focused) ? focused : ctx.${channelName});`,
+    `  const list = e.currentTarget as HTMLElement;`,
+    `  const origin = (e.target as Element | null)?.closest?.('[role="tab"]');`,
+    `  // Each list owns its rendered tabs; nested lists handle their own events.`,
+    `  if (!origin || origin.closest('[role="tablist"]') !== list) return;`,
+    `  const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter((tab) => {`,
+    `    if (tab.closest('[role="tablist"]') !== list || tab.matches(':disabled, [disabled], [aria-disabled="true"]')) return false;`,
+    `    for (let node: HTMLElement | null = tab; node; node = node.parentElement) {`,
+    `      if (node.hidden || node.hasAttribute('inert')) return false;`,
+    `      const style = getComputedStyle(node);`,
+    `      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;`,
+    `    }`,
+    `    return true;`,
+    `  });`,
+    `  const currentIndex = tabs.indexOf(origin as HTMLElement);`,
+    `  if (currentIndex < 0) return;`,
     `  const isHorizontal = ctx.orientation !== "vertical";`,
-    `  // A horizontal list follows the inline direction: the arrow pointing`,
-    `  // toward the inline end moves to the next tab.`,
-    `  const rtl = isRtl(e.currentTarget);`,
+    `  const rtl = isRtl(list);`,
     `  const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";`,
     `  const towardStart = rtl ? e.key === "ArrowRight" : e.key === "ArrowLeft";`,
     `  let nextIndex = currentIndex;`,
-    ``,
-    `  if (`,
-    `    (isHorizontal && towardEnd) ||`,
-    `    (!isHorizontal && e.key === "ArrowDown")`,
-    `  ) {`,
-    `    e.preventDefault();`,
-    `    nextIndex = ctx.loop`,
-    `      ? (currentIndex + 1) % tabs.length`,
-    `      : Math.min(currentIndex + 1, tabs.length - 1);`,
-    `  } else if (`,
-    `    (isHorizontal && towardStart) ||`,
-    `    (!isHorizontal && e.key === "ArrowUp")`,
-    `  ) {`,
-    `    e.preventDefault();`,
-    `    nextIndex = ctx.loop`,
-    `      ? (currentIndex - 1 + tabs.length) % tabs.length`,
-    `      : Math.max(currentIndex - 1, 0);`,
+    `  if ((isHorizontal && towardEnd) || (!isHorizontal && e.key === "ArrowDown")) {`,
+    `    nextIndex = ctx.loop ? (currentIndex + 1) % tabs.length : Math.min(currentIndex + 1, tabs.length - 1);`,
+    `  } else if ((isHorizontal && towardStart) || (!isHorizontal && e.key === "ArrowUp")) {`,
+    `    nextIndex = ctx.loop ? (currentIndex - 1 + tabs.length) % tabs.length : Math.max(currentIndex - 1, 0);`,
     `  } else if (e.key === "Home") {`,
-    `    e.preventDefault();`,
     `    nextIndex = 0;`,
     `  } else if (e.key === "End") {`,
-    `    e.preventDefault();`,
     `    nextIndex = tabs.length - 1;`,
     `  } else if (e.key === "Enter" || e.key === " ") {`,
     `    if (ctx.activationMode === "manual") {`,
     `      e.preventDefault();`,
-    `      const focusedBtn = listRef?.querySelector<HTMLButtonElement>('[role="tab"]:focus');`,
-    `      if (focusedBtn) {`,
-    `        const val = focusedBtn.getAttribute("data-value");`,
-    `        if (val) ctx.${setter}(val);`,
-    `      }`,
+    `      const value = tabs[currentIndex].getAttribute("data-value");`,
+    `      if (value !== null) ctx.${setter}(value);`,
     `    }`,
     `    return;`,
     `  } else {`,
     `    return;`,
     `  }`,
-    ``,
-    `  const targetValue = tabs[nextIndex];`,
-    `  if (ctx.activationMode === "automatic") {`,
+    `  e.preventDefault();`,
+    `  const target = tabs[nextIndex];`,
+    `  const targetValue = target.getAttribute("data-value");`,
+    `  if (ctx.activationMode === "automatic" && targetValue !== null) {`,
     `    ctx.${setter}(targetValue);`,
     `  }`,
-    `  const btn = listRef?.querySelector<HTMLButtonElement>(`,
-    `    \`[role="tab"][data-value="\${targetValue}"]\`,`,
-    `  );`,
-    `  btn?.focus();`,
+    `  target.focus();`,
     `}`,
     `// @generated:end`,
     ``,
@@ -1597,6 +1585,10 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.transfer) {
     hookLines.push(`const transfer = createReactiveTransferList(() => (${transferOptions(ir.transfer, jsAccessorFor, (channel) => `${hookVar}.${channel}`, (channel) => `${hookVar}.set${capitalizeSvelte(channel)}`)}));`);
   }
+  if (ir.collectionFilter) {
+    hookLines.push(`let collectionQuery = $state("");`,
+      `const visibleItems = $derived(${collectionFilterExpression(ir.collectionFilter, "", "collectionQuery")});`);
+  }
   if (ir.dateGrid) {
     hookLines.push(`const dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, jsAccessorFor, (channel) => `${hookVar}.${channel}`, (channel) => `${hookVar}.set${capitalizeSvelte(channel)}`)}));`);
   }
@@ -1962,6 +1954,7 @@ function renderSvelteDomNode(
   }
 
   const attrs: string[] = [];
+  if (node.collectionQueryInput) attrs.push('bind:value={collectionQuery}');
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // realization's panel, FEAT-A11Y-COMPOSITE-KEYBOARD-01) both bind the
   // hook's panelRef so script-side focus can enter the revealed surface.
@@ -2434,7 +2427,7 @@ function renderSvelteDomNode(
     // now resolve to the hook's controllable-state value rather than the
     // raw `$props` field.
     // A nested `iter:item.<path>` source names the enclosing iteration's item.
-    const sourceExpr = renderSvelteBindingValue(source, outerCtx);
+    const sourceExpr = node.iteration.filter ? "visibleItems" : renderSvelteBindingValue(source, outerCtx);
     if (sourceExpr === null) {
       throw new Error(
         `Svelte emitter: iteration source could not be lowered (source kind=${source.kind})`,

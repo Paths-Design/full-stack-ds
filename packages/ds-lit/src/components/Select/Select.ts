@@ -301,6 +301,8 @@ export class SelectElement extends LitElement {
     multiple: () => this.multiple,
   });
   }
+  private collectionQuery = "";
+  private get visibleItems() { return (!this.searchable || !this.collectionQuery.trim() ? this.options : (this.options ?? []).filter(item => this.filterFn ? this.filterFn(item, this.collectionQuery) : item.label.toLocaleLowerCase().includes(this.collectionQuery.trim().toLocaleLowerCase()))); }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -326,11 +328,11 @@ export class SelectElement extends LitElement {
   <div class=${'select__content'} ${ref(element => { this.interactionPanel = element instanceof HTMLElement ? element : undefined; })} role="listbox" @keydown=${(e: KeyboardEvent) => this.behavior.handleContentKeydown(e)} tabindex="-1" id="select-content" data-fsds-channel-renders="open">
     ${this.searchable ? html`
     <div class=${'select__search'}>
-      <input class=${'select__searchInput'} type="text" aria-label=${ifDefined(this.searchLabel)} ?disabled=${this.disabled ?? false} />
+      <input class=${'select__searchInput'} .value=${this.collectionQuery} @input=${(event: Event) => { this.collectionQuery = (event.currentTarget as HTMLInputElement).value; this.requestUpdate(); }} type="text" aria-label=${ifDefined(this.searchLabel)} ?disabled=${this.disabled ?? false} />
     </div>
     ` : nothing}
     <div class=${'select__options'}>
-      ${(this.options ?? []).map((item) => html`
+      ${(this.visibleItems ?? []).map((item) => html`
       <button class=${'select__option'} role="option" type="button" @click=${() => this.behavior.setSelection(this.multiple ? ((Array.isArray(this.behavior.selection) ? this.behavior.selection : this.behavior.selection == null ? [] : [this.behavior.selection]).includes(item.value) ? (Array.isArray(this.behavior.selection) ? this.behavior.selection : this.behavior.selection == null ? [] : [this.behavior.selection]).filter((v) => v !== item.value) : [...(Array.isArray(this.behavior.selection) ? this.behavior.selection : this.behavior.selection == null ? [] : [this.behavior.selection]), item.value]) : item.value)} @keydown=${(e: KeyboardEvent) => this.behavior.handleOptionKeydown(e, item.value)} tabindex="-1" aria-selected=${((Array.isArray(this.behavior.selection) ? this.behavior.selection.includes(item.value) : item.value === this.behavior.selection)) ? 'true' : 'false'} data-value=${ifDefined(item.value)} .disabled=${item.disabled} aria-disabled=${ifDefined(item.disabled)}>
         <span>${item.label}</span>
       </button>

@@ -669,3 +669,26 @@ describe("Calendar runtime locale", () => {
     }
   });
 });
+
+describe("array filtering", () => {
+  it("projects only the declared iteration and binds its input", () => {
+    const ir = corpusIR("Select");
+    expect(ir.collectionFilter).toEqual({
+      sourceProp: "options", enabledProp: "searchable", predicateProp: "filterFn", textField: "label",
+    });
+    const nodes = [ir.dom!];
+    for (const node of nodes) nodes.push(...node.children);
+    expect(nodes.filter(node => node.collectionQueryInput).map(node => node.part)).toEqual(["searchInput"]);
+    expect(nodes.filter(node => node.iteration?.filter).map(node => node.part)).toEqual(["option"]);
+  });
+
+  it.each([
+    ["inputPart", "trigger", "single input"],
+    ["predicateProp", "onChange", "predicate"],
+    ["enabledProp", "placeholder", "boolean gate"],
+  ])("rejects an incompatible %s before emission", (key, value, diagnostic) => {
+    const source = loadCorpusContract("Select");
+    const contract = JSON.parse(JSON.stringify(source, (name, field) => name === "filter" ? { ...field, [key]: value } : field));
+    expect(() => buildComponentIR(contract)).toThrow(diagnostic);
+  });
+});
