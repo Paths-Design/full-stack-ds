@@ -14,6 +14,9 @@ export function expectedStructure(original) {
   assert.equal(facts['fsds.Text'].props.children, '{{distance}}  ·  ↑ {{gain}}  ·  {{duration}}');
   assert.deepEqual(plan['fsds.Button'].set, { route: '{{name}}' });
   sheet.push({ 'fsds.Divider': {} }, facts, plan);
+  actions.push({
+    'fsds.Button': { props: { variant: 'outline', children: 'Switch theme' }, action: 'theme' },
+  });
   return doc;
 }
 
@@ -24,15 +27,20 @@ export async function editStructure(d, w, out) {
   const library = d.getByRole('button', { name: 'Library', exact: true });
   await library.click();
   const divider = d.getByRole('button', { name: 'Insert Divider' });
-  async function drag(source, name, cancel = false) {
+  async function drag(source, name, cancel = false, target = sheet) {
     await source.scrollIntoViewIfNeeded();
-    await sheet.scrollIntoViewIfNeeded();
+    await target.scrollIntoViewIfNeeded();
     const a = await source.boundingBox(),
-      b = await sheet.boundingBox();
+      b = await target.boundingBox();
     assert(a && b);
     await w.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
     await w.mouse.down();
-    await w.mouse.move(b.x + b.width / 2, b.y + b.height - 9, { steps: 18 });
+    const vertical = target === sheet;
+    await w.mouse.move(
+      b.x + (vertical ? b.width / 2 : b.width - 6),
+      b.y + (vertical ? b.height - 9 : b.height / 2),
+      { steps: 18 },
+    );
     await expect(d.locator('.drop-bar')).toBeVisible();
     await expect(d.locator('.drag-cue.invalid')).toHaveCount(0);
     await shot(name);
@@ -56,19 +64,30 @@ export async function editStructure(d, w, out) {
   await expect(facts).toHaveCount(0);
   const plan = canvas.getByRole('button', { name: 'Plan this hike' });
   await drag(plan, 'move-action');
-  await checkStructure(d);
   await expect(d.locator('.page-inspector')).toContainText('Set route to {{name}}');
   await shot('designer');
+  await library.click();
+  await drag(d.getByRole('button', { name: 'Insert Button' }), 'insert-button');
+  const added = sheet.getByRole('button', { name: 'Switch theme', exact: true });
+  await expect(added).toHaveCount(1);
+  await drag(added, 'move-button', false, canvas.locator('.trail-actions'));
+  await expect(added).toHaveCount(0);
+  await checkStructure(d);
+  await expect(d.locator('.page-inspector')).toContainText('Action · theme');
+  await shot('button');
   await d.getByRole('button', { name: 'Review & save' }).click();
   await expect(d.locator('.change code')).toHaveText([
     'Insert Divider',
     'Move {{distance}}  ·  ↑ {{gain}}  ·  {{duration}}',
     'Move Plan this hike',
+    'Insert Button',
+    'Move Switch theme',
   ]);
   await expect(d.getByText('Compare page JSON')).toBeVisible();
 }
 
 export async function checkStructure(d) {
+  await expect(d.locator('.page-paper .trail-actions button')).toHaveText(['← All hikes', 'Switch theme']);
   const sheet = d.locator('.page-paper .trail-sheet');
   await expect(sheet.getByRole('button', { name: 'Plan this hike' })).toHaveCount(1);
   await expect(sheet.locator(':scope > [data-layer]')).toHaveCount(5);

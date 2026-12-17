@@ -122,9 +122,23 @@ try {
         await page.getByLabel('Parent Stack').selectOption({ label: '1 · sheet' });
         await expect(route).toHaveCount(0);
         await expect(canvas.locator('.trail-sheet input[name="route"]')).toHaveCount(1);
+        await page.getByRole('button', { name: 'Library', exact: true }).click();
+        for (const item of ['Input', 'Switch']) {
+          await page
+            .getByRole('button', { name: 'Insert ' + item, exact: true })
+            .dragTo(canvas.locator('.trail-group'));
+          await expect(inspector).toContainText('fsds.Field');
+        }
+        const group = canvas.locator('.trail-group');
+        await expect(group.getByRole('textbox', { name: 'New field' })).toHaveCount(1);
+        await expect(group.getByRole('switch', { name: 'New switch' })).toHaveCount(1);
+        await page.screenshot({ path: join(out, 'field-inserts.png'), animations: 'disabled' });
         await page.getByRole('button', { name: 'Discard changes' }).click();
         await page.getByRole('button', { name: 'Discard', exact: true }).click();
         await expect(page.locator('.save-status')).toHaveText('Saved');
+        await expect(canvas.getByRole('textbox', { name: 'New field' })).toHaveCount(0);
+        await expect(canvas.getByRole('switch', { name: 'New switch' })).toHaveCount(0);
+        await page.getByRole('button', { name: 'Layers', exact: true }).click();
       }
       await page.getByRole('button', { name: 'Switch preview theme' }).click();
       await expect(canvas).toHaveAttribute('data-theme', 'night');
@@ -138,6 +152,13 @@ try {
       if (file === 'index.json') {
         const rows = canvas.getByRole('button', { name: 'Details →' });
         await expect(rows).toHaveCount(source.items.length);
+        await rows.first().dragTo(page.locator('.page-layer').first());
+        await expect(page.getByRole('alert')).toHaveText(
+          'Keep the layer inside its original list or empty state.',
+        );
+        await expect(page.locator('.save-status')).toHaveText('Saved');
+        await expect(rows).toHaveCount(source.items.length);
+        await page.screenshot({ path: join(out, 'scope-guard.png'), animations: 'disabled' });
         await rows.last().click();
         await expect(page.locator('.page-inspector')).toContainText('Repeated template');
         const content = page.getByLabel('Content', { exact: true });

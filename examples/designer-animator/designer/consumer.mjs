@@ -133,11 +133,24 @@ export async function exercise(folder, out, edited = false, reverse = false, str
         const order = await sheet.evaluate((el) => Array.from(el.children, (c) => [c.tagName, c.innerText]));
         assert.equal(order.length, edited ? 5 : 2);
         if (edited) {
-          assert.equal(order[2][1], '');
+          assert.deepEqual(order[2], ['HR', '']);
           assert.equal(order[3][1], facts.replace(/ +/g, ' '));
           assert.deepEqual(order[4], ['BUTTON', 'Plan this hike']);
         }
         (proof.structure ??= []).push({ name: item.name, order });
+        if (edited) {
+          const newlyAdded = page
+            .locator('.trail-actions')
+            .getByRole('button', { name: 'Switch theme', exact: true });
+          const modes = [];
+          for (const expected of ['night', 'day']) {
+            await newlyAdded.click();
+            const root = page.locator('[data-theme]');
+            await expect(root).toHaveAttribute('data-theme', expected);
+            modes.push(await root.getAttribute('data-theme'));
+          }
+          proof.structure.at(-1).switched = modes;
+        }
         if (i === 0) await shot('detail');
       }
       await expect(page.getByText(item.description, { exact: true })).toBeVisible();
