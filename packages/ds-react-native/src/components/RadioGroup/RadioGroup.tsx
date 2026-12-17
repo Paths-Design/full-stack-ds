@@ -60,6 +60,7 @@ export function RadioGroup({
       {(options ?? []).map((item, index) => (
           <Pressable
             key={index}
+            accessibilityHint={item.description}
             disabled={item.disabled}
             accessibilityLabel={item.label}
             onPress={() => setSelectionValue(item.value)}
