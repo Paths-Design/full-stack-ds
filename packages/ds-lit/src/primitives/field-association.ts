@@ -56,20 +56,32 @@ export function consumeField(host: LitElement) {
     const owner = root instanceof ShadowRoot ? root.host : null;
     const refs = owner && host.isConnected ? providers.get(owner)?.(host) : undefined;
     if ("ariaLabelledByElements" in target && !target.getAttribute("aria-labelledby")) {
-      const labels = target.hasAttribute("aria-label") ? undefined : refs?.labels;
+      const labels = host.hasAttribute("aria-labelledby")
+        ? host.ariaLabelledByElements
+        : target.hasAttribute("aria-label") ? undefined : refs?.labels;
       if (labels?.length || named) target.ariaLabelledByElements = labels?.length ? labels : null;
       named = Boolean(labels?.length);
     }
     if ("ariaDescribedByElements" in target && !target.getAttribute("aria-describedby")) {
-      const descriptions = refs?.descriptions;
+      const descriptions = host.hasAttribute("aria-describedby")
+        ? host.ariaDescribedByElements
+        : refs?.descriptions;
       if (descriptions?.length || described) target.ariaDescribedByElements = descriptions?.length ? descriptions : null;
       described = Boolean(descriptions?.length);
     }
     return target;
   };
+  // Caller-provided IDREFs resolve in the host's tree. Observe changes even
+  // when a native attribute is not a reactive Lit property.
+  let observer: MutationObserver | undefined;
   host.addController({
-    hostConnected() { consumers.set(host, sync); },
+    hostConnected() {
+      consumers.set(host, sync);
+      observer = new MutationObserver(sync);
+      observer.observe(host, { attributes: true, attributeFilter: ["aria-labelledby", "aria-describedby"] });
+      if (host.hasUpdated) sync();
+    },
     hostUpdated: sync,
-    hostDisconnected() { consumers.delete(host); sync(); },
+    hostDisconnected() { observer?.disconnect(); consumers.delete(host); sync(); },
   });
 }

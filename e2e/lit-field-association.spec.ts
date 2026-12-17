@@ -45,6 +45,18 @@ for (const [tag, role] of [["input", "textbox"], ["checkbox", "checkbox"], ["swi
     });
     await expect.poll(() => ax("#detached-control")).toEqual({ role, name: "", description: "" });
     await expect.poll(() => ax()).toMatchObject({ name: "المدينة" });
+    const control = field.locator('[slot="control"]');
+    await control.evaluate(host => {
+      document.body.insertAdjacentHTML("beforeend", '<span id="caller-label">Caller</span><span id="caller-hint">Hint</span>');
+      host.setAttribute("aria-labelledby", "caller-label");
+      host.setAttribute("aria-describedby", "caller-hint");
+    });
+    await expect.poll(() => ax()).toEqual({ role, name: "Caller", description: "Hint" });
+    await control.evaluate(host => {
+      host.removeAttribute("aria-labelledby");
+      host.removeAttribute("aria-describedby");
+    });
+    await expect.poll(() => ax()).toEqual({ role, name: "المدينة", description: "المساعدة" });
     if (tag === "input") {
       await field.locator("fsds-input").evaluate(el => el.setAttribute("aria-label", "explicit"));
       await expect.poll(() => ax()).toMatchObject({ name: "explicit" });
