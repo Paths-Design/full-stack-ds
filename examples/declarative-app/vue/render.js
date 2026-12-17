@@ -20,6 +20,7 @@ export function renderer(state, session, attributes = () => ({})) {
     }
     const { children, ...rest } = body.props ?? {};
     const props = { ...rest, ...materialize(starters[type.slice(5)], body.edits, true), ...attributes(body) };
+    if (appearance) props.style = [props.style, appearance];
     const update = value => session.update(props.name, value);
     switch (type) {
       case "fsds.Stack":
@@ -29,7 +30,7 @@ export function renderer(state, session, attributes = () => ({})) {
       case "fsds.Text":
         return h(Text, { ...props, as: props.variant === "headline" ? "h1" : "p" }, () => children);
       case "fsds.Button":
-        return h(Button, { ...props, style: appearance, onClick: () => session.activate(body) }, () => children);
+        return h(Button, { ...props, onClick: () => session.activate(body) }, () => children);
       case "fsds.Field":
         return h(Field, props, {
           label: () => body.slots.label,
@@ -48,4 +49,13 @@ export function renderer(state, session, attributes = () => ({})) {
     }
   }
   return render;
+}
+
+export function appView(state, render) {
+  const { style, mode, current, status, tree } = state.value;
+  return h("div", { style, "data-theme": mode }, [
+    h("section", { key: current }, [
+      status && h("div", { role: "status" }, status), render(tree),
+    ]),
+  ]);
 }

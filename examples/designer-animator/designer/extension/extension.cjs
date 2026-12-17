@@ -60,10 +60,12 @@ exports.activate = (context) => {
         throw Error('Choose a Vue page under pages/. Server-only resource routes are read-only.');
       const page = choices.includes(file)
         ? file
-        : await vscode.window.showQuickPick(choices, {
-            title: 'Designer · Open a Vue page',
-            placeHolder: 'Choose an authored page under pages/',
-          });
+        : choices.includes('index.json')
+          ? 'index.json'
+          : await vscode.window.showQuickPick(choices, {
+              title: 'Designer · Open a Vue page',
+              placeHolder: 'Choose an authored page under pages/',
+            });
       if (!page) return;
       dispatch = pageSession(root, page, guard);
       title = 'Designer · ' + page;
@@ -87,7 +89,9 @@ exports.activate = (context) => {
       retainContextWhenHidden: true,
     });
     const listener = panel.webview.onDidReceiveMessage(({ id, op }) => {
-      panel.webview.postMessage({ id, ...answer(dispatch, op) });
+      const response = answer(dispatch, op);
+      if (pageMode && response.state?.file) panel.title = 'Designer · ' + response.state.file;
+      panel.webview.postMessage({ id, ...response });
     });
     panel.onDidDispose(() => listener.dispose());
     panel.webview.html = html;

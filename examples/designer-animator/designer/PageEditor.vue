@@ -1,7 +1,9 @@
 <script setup>
 import { computed, h, nextTick, onMounted, ref, shallowRef, watch, onUnmounted } from 'vue';
 import { Button, Details, Dialog, Input, Label, Select, Stack, Text } from '@fsds/vue';
-import { renderer } from '../../declarative-app/vue/render.js';
+import ThemeLibrary from './ThemeLibrary.vue';
+import { webSession } from '../../declarative-app/web.mjs';
+import { appView, renderer } from '../../declarative-app/vue/render.js';
 import { invoke } from './transport.mjs';
 import { search } from './search.mjs';
 import { library, dropProblem } from './structure.mjs';
@@ -25,6 +27,39 @@ const message = ref(''),
   canvas = ref();
 const active = computed(() => doc.value.layers.find((l) => l.id === selection.value));
 const part = ref('');
+const libraryTheme = ref(false);
+const preview = shallowRef();
+const live = shallowRef();
+const returnFocus = ref();
+function openPreview(result) {
+  const session = webSession(
+    (state) => {
+      live.value = state;
+    },
+    starters,
+    {
+      ...result,
+      mode: theme.value,
+      navigate() {
+        nextTick(() => {
+          const main = document.querySelector('.app-preview');
+          if (main) {
+            main.scrollTop = 0;
+            main.focus();
+          }
+        });
+      },
+    },
+  );
+  preview.value = renderer(live, session);
+  nextTick(() => document.querySelector('.app-preview')?.focus());
+}
+const Preview = () => appView(live, preview.value);
+function backToEditing() {
+  preview.value = undefined;
+  live.value = undefined;
+  nextTick(() => returnFocus.value?.$el?.focus());
+}
 const propertyRows = computed(() => {
   const layer = active.value;
   if (!layer) return [];
@@ -183,12 +218,14 @@ function send(op) {
     failure.value = '';
     try {
       const result = await invoke({ ...op, serial: doc.value?.serial });
-      if (result.review) {
+      if (op.kind === 'preview') {
+        openPreview(result);
+      } else if (result.review) {
         review.value = result.review;
         modal.value = true;
       } else {
         doc.value = result;
-        if (['insert', 'move', 'undo', 'redo', 'discard'].includes(op.kind)) {
+        if (['insert', 'move', 'undo', 'redo', 'discard', 'page'].includes(op.kind)) {
           treeVersion++;
           pick(result.selected ?? result.layers[0].id, true);
           query.value = '';
@@ -196,7 +233,10 @@ function send(op) {
         } else if (op.kind === 'read') pick(result.layers[0].id);
         if (op.kind === 'apply') {
           modal.value = false;
-          message.value = 'Saved to pages/' + result.file;
+          message.value =
+            review.value?.shellSource && review.value?.source === review.value?.original
+              ? 'Saved to app.json'
+              : 'Saved to pages/' + result.file;
         }
         if (op.kind === 'discard') message.value = 'Changes discarded';
       }
@@ -234,7 +274,11 @@ onMounted(() => send({ kind: 'read' }));
       <b class="page-mark">DS</b><strong>Designer</strong>
       <span v-if="doc" class="page-file">{{ doc.title }} / pages/{{ doc.file }}</span>
       <span class="spacer" />
-      <template v-if="doc">
+      <template v-if="preview">
+        <span class="save-status">{{ doc.dirty ? 'Draft preview' : 'Preview' }} · {{ live.current }}</span>
+        <Button size="small" variant="secondary" @click="backToEditing">Back to editing</Button>
+      </template>
+      <template v-else-if="doc">
         <span class="save-status" :class="{ dirty: doc.dirty }">{{ doc.dirty ? 'Unsaved' : 'Saved' }}</span>
         <Button
           variant="ghost"
@@ -260,12 +304,18 @@ onMounted(() => send({ kind: 'read' }));
           >{{ theme === 'day' ? 'Night' : 'Day' }}</Button
         >
         <Button variant="secondary" size="small" @click="send({ kind: 'review' })">Review &amp; save</Button>
+        <Button ref="returnFocus" class="preview-launch" size="small" @click="send({ kind: 'preview' })"
+          ><Icon name="play" />Preview</Button
+        >
       </template>
     </Stack>
     <div v-if="failure || message" class="page-message" :role="failure ? 'alert' : 'status'">
       {{ failure || message }}
     </div>
-    <template v-if="doc">
+    <main v-if="preview" class="app-preview" tabindex="-1" aria-label="App preview">
+      <Preview />
+    </main>
+    <template v-else-if="doc">
       <Stack as="aside" layout="block" class="page-sidebar page-layers">
         <Stack class="page-tabs" variant="horizontal" role="group" aria-label="Assets">
           <Button
@@ -280,6 +330,18 @@ onMounted(() => send({ kind: 'read' }));
           </Button>
         </Stack>
         <template v-if="tab === 'Layers'">
+          <Select
+            size="sm"
+            class="page-choice"
+            trigger-label="Edit page"
+            search-label="Search pages"
+            :disabled="pending || doc.dirty"
+            :default-open="false"
+            :value="doc.file"
+            :options="doc.pages.map((value) => ({ value, label: value }))"
+            @change="send({ kind: 'page', file: $event })"
+          />
+          <small v-if="doc.dirty" class="switch-hint">Save or discard to switch pages.</small>
           <Input
             type="search"
             :value="query"
@@ -321,43 +383,67 @@ onMounted(() => send({ kind: 'read' }));
           <footer>{{ doc.layers.length }} layers · Vue</footer>
         </template>
         <template v-else>
-          <Input
-            type="search"
-            :value="librarySearch"
-            @change="librarySearch = $event"
-            aria-label="Search library"
-            placeholder="Search library"
-          />
-          <LibraryList
-            :query="librarySearch"
-            :recipes="library"
-            target="Vue page"
-            v-slot="{ item, category, icon }"
+          <Stack
+            variant="horizontal"
+            class="page-tabs library-views"
+            role="group"
+            aria-label="Library sections"
           >
-            <div class="palette-list">
-              <Button
-                variant="ghost"
-                size="small"
-                :aria-label="'Insert ' + item.name"
-                :data-component="item.name"
-                :title="
-                  item.detail +
-                  ' · Drag to a Stack or insert in ' +
-                  (container?.label ?? 'the selected Stack')
-                "
-                @pointerdown="begin($event, { kind: 'insert', component: item.name })"
-                @click="insert(item.name)"
-              >
-                <span class="asset-icon"><Icon :name="item.icon ?? icon ?? 'button'" /></span
-                ><span
-                  ><b>{{ item.name }}</b
-                  ><small>{{ item.starter ? 'Vue · ' + category : item.detail }}</small></span
+            <Button size="small" variant="ghost" :aria-pressed="!libraryTheme" @click="libraryTheme = false"
+              >Components</Button
+            >
+            <Button size="small" variant="ghost" :aria-pressed="libraryTheme" @click="libraryTheme = true"
+              >Theme</Button
+            >
+          </Stack>
+          <ThemeLibrary
+            v-if="libraryTheme"
+            :themes="doc.themes"
+            :layout="doc.layout"
+            :mode="theme"
+            :pending="pending"
+            @mode="theme = $event"
+            @edit="send"
+          />
+          <template v-else>
+            <Input
+              type="search"
+              :value="librarySearch"
+              @change="librarySearch = $event"
+              aria-label="Search library"
+              placeholder="Search library"
+            />
+            <LibraryList
+              :query="librarySearch"
+              :recipes="library"
+              target="Vue page"
+              v-slot="{ item, category, icon }"
+            >
+              <div class="palette-list">
+                <Button
+                  variant="ghost"
+                  size="small"
+                  :aria-label="'Insert ' + item.name"
+                  :data-component="item.name"
+                  :title="
+                    item.detail +
+                    ' · Drag to a Stack or insert in ' +
+                    (container?.label ?? 'the selected Stack')
+                  "
+                  @pointerdown="begin($event, { kind: 'insert', component: item.name })"
+                  @click="insert(item.name)"
                 >
-                <Icon name="plus" />
-              </Button>
-            </div>
-          </LibraryList>
-          <footer>Drag to a Stack or click to insert. Use ⓘ to inspect a contract.</footer>
+                  <span class="asset-icon"><Icon :name="item.icon ?? icon ?? 'button'" /></span
+                  ><span
+                    ><b>{{ item.name }}</b
+                    ><small>{{ item.starter ? 'Vue · ' + category : item.detail }}</small></span
+                  >
+                  <Icon name="plus" />
+                </Button>
+              </div>
+            </LibraryList>
+            <footer>Drag to a Stack or click to insert. Use ⓘ to inspect a contract.</footer>
+          </template>
         </template>
       </Stack>
       <main class="page-workspace">
@@ -442,10 +528,7 @@ onMounted(() => send({ kind: 'read' }));
             </div>
           </template>
         </div>
-        <div
-          v-if="!part && ['fsds.Button', 'fsds.Card', 'fsds.Dialog'].includes(active.ref)"
-          class="page-details"
-        >
+        <div v-if="!part && starters[active.ref.slice(5)]?.design?.length" class="page-details">
           <BindingPanel
             :key="active.id"
             :name="active.ref.slice(5)"
@@ -517,7 +600,14 @@ onMounted(() => send({ kind: 'read' }));
           <p>
             {{ active.direction === 'horizontal' ? 'Row →' : 'Column ↓' }} · {{ active.frame || 'Stack' }}
           </p>
-          <Button variant="secondary" size="small" class="parent-link" @click="tab = 'Library'"
+          <Button
+            variant="secondary"
+            size="small"
+            class="parent-link"
+            @click="
+              libraryTheme = false;
+              tab = 'Library';
+            "
             ><Icon name="plus" /> Add component</Button
           >
         </div>
@@ -528,6 +618,7 @@ onMounted(() => send({ kind: 'read' }));
       </Stack>
     </template>
     <Dialog
+      close-label="Close dialog"
       :open="discardDialog"
       @open-change="discardDialog = $event"
       class="designer-dialog page-review"
@@ -547,7 +638,13 @@ onMounted(() => send({ kind: 'read' }));
         >
       </template>
     </Dialog>
-    <Dialog :open="modal" @open-change="modal = $event" class="designer-dialog page-review" size="lg">
+    <Dialog
+      close-label="Close dialog"
+      :open="modal"
+      @open-change="modal = $event"
+      class="designer-dialog page-review"
+      size="lg"
+    >
       <template #title>Review page changes</template>
       <p>pages/{{ doc?.file }}</p>
       <div class="change" v-for="(change, index) in review?.edits" :key="index">

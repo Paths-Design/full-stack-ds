@@ -4,7 +4,7 @@ import { elementFor } from './elements.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
 import { applyValues, materialize } from '../../declarative-app/properties.mjs';
 import { bindingStyle } from '../../declarative-app/bindings.mjs';
-import { createStarter, bindSurface } from '../../declarative-app/vue/starter-runtime.mjs';
+import { createStarter } from '../../declarative-app/vue/starter-runtime.mjs';
 
 // Both renderers use the same physical units. No user text is inserted as markup,
 // an expression, or a CSS value. Only admitted IDs, numbers and RGB hex enter styles.
@@ -88,12 +88,13 @@ export function emit(view) {
   return renderExport(view, createStarter.toString(), materialize);
 }
 
-export function matchesEmbeddedRenderer(view, code, factory) {
+export function matchesEmbeddedRenderer(view, code, factory, adapter) {
+  if (adapter !== undefined) return renderExport(view, factory, materialize, adapter) === code;
   if (view.layers.some((l) => l.bindings)) return false;
   return renderExport(view, factory, applyValues) === code;
 }
 
-function renderExport(view, factory, resolveTree) {
+function renderExport(view, factory, resolveTree, adapter) {
   const [frame, ...layers] = view.layers;
   const copy = Object.fromEntries(layers.map((l) => [l.id, l.content]));
   const names = new Set();
@@ -159,15 +160,17 @@ function renderExport(view, factory, resolveTree) {
       : []),
     ...(presets.size
       ? [
-          ...(bound.some((l) => descriptor(l.type).preset)
+          ...(adapter && bound.some((l) => descriptor(l.type).preset)
             ? [
                 '/** @type {(vue: typeof Vue, fsds: typeof FSDS, name: string, readStyle: () => Record<string,string>) => typeof FSDS} */',
-                'const bindSurface = ' + bindSurface.toString(),
+                'const bindSurface = ' + adapter,
               ]
             : []),
           ...(customized.size
             ? [
-                "/** @type {(vue: typeof Vue, fsds: typeof FSDS, starters: Record<string, Record<string, object>>) => import('vue').Component} */",
+                adapter !== undefined
+                  ? "/** @type {(vue: typeof Vue, fsds: typeof FSDS, starters: Record<string, Record<string, object>>) => import('vue').Component} */"
+                  : "/** @type {(vue: typeof Vue, fsds: typeof FSDS, starters: Record<string, Record<string, object>>, readStyle?: () => Record<string,string>) => import('vue').Component} */",
                 'const makeStarter = ' + factory,
               ]
             : []),
@@ -184,9 +187,12 @@ function renderExport(view, factory, resolveTree) {
               'const ' +
               tag +
               ' = makeStarter(Vue, ' +
-              (boundId ? "bindSurface(Vue, FSDS, '" + name + "', () => " + paint(boundId) + ')' : 'FSDS') +
+              (adapter && boundId
+                ? "bindSurface(Vue, FSDS, '" + name + "', () => " + paint(boundId) + ')'
+                : 'FSDS') +
               ', ' +
               JSON.stringify(tree).replaceAll('<', '\\u003c') +
+              (!adapter && boundId ? ', () => ' + paint(boundId) : '') +
               ')',
           ),
         ]

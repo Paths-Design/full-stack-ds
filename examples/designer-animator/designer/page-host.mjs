@@ -175,6 +175,7 @@ function renderDraft(input, file) {
   // Expanded data is preview-only. All edits address the unbound tree.
   return {
     layers,
+    pages: files,
     title: view.title,
     name: page.name,
     tree: wrap(resolved, source.header).tree,
@@ -303,7 +304,7 @@ export function pageSession(folder, file, guard = () => {}) {
   verify();
   let base = snapshot(root);
   requireThat(typeof file === 'string' && Object.hasOwn(base.sources, file), 'Choose a discovered page');
-  const target = join(root, 'pages', file);
+  let target = join(root, 'pages', file);
   let text = base.sources[file],
     shellText = base.shell,
     draft = renderDraft(base.content, file),
@@ -326,14 +327,17 @@ export function pageSession(folder, file, guard = () => {}) {
     undo: history.length > 0,
     redo: future.length > 0,
   });
-  function parse(next, shell = shellText) {
+  function draftInput(next, shell = shellText) {
     indexSource(shell);
     const candidate = {
       ...base.content,
       app: JSON.parse(shell),
       files: { ...base.content.files, [file]: JSON.parse(next) },
     };
-    return renderDraft(candidate, file);
+    return candidate;
+  }
+  function parse(next, shell = shellText) {
+    return renderDraft(draftInput(next, shell), file);
   }
   function changes() {
     const source = base.content.files[file];
@@ -422,6 +426,39 @@ export function pageSession(folder, file, guard = () => {}) {
   return (op) => {
     if (op.kind === 'read') return state();
     requireThat(op.serial === serial, 'Stale page edit. Reopen the page.');
+    if (op.kind === 'preview') {
+      verify();
+      const { source } = admitted(draftInput(text));
+      const page = base.content.files[file];
+      // Match the record shown on the design surface. With no detail record
+      // the real app can only start at its declared entry page.
+      const { rows } = project(source.collection, source.items, {});
+      const name =
+        source.detail.name === page.name
+          ? rows.length
+            ? bind(source.detail, rows[0]).name
+            : source.start
+          : page.name;
+      return { source, page: name };
+    }
+    if (op.kind === 'page') {
+      checkDisk();
+      requireThat(!state().dirty, 'Save or discard changes before switching pages.');
+      requireThat(admitted(base.content).files.includes(op.file), 'Choose an editable page.');
+      const next = renderDraft(base.content, op.file);
+      const nextSpans = indexSource(base.sources[op.file]);
+      file = op.file;
+      target = join(root, 'pages', file);
+      text = base.sources[file];
+      shellText = base.shell;
+      draft = next;
+      spans = nextSpans;
+      selected = review = undefined;
+      history.length = future.length = 0;
+      operations = [];
+      serial++;
+      return state();
+    }
     if (op.kind === 'review') {
       checkDisk();
       const structural = operations.some((e) => e.structural);
@@ -466,7 +503,8 @@ export function pageSession(folder, file, guard = () => {}) {
     } else if (op.kind === 'binding' || op.kind === 'shared') {
       const layer = draft.layers.find((entry) => entry.id === op.id);
       const name = layer?.ref.slice(5);
-      requireThat(['Button', 'Card', 'Dialog'].includes(name), 'Select a supported component');
+      const libraryEdit = op.kind === 'shared' && op.id === undefined;
+      requireThat(libraryEdit || starters[name]?.design?.length, 'Select a supported component');
       if (op.kind === 'binding') {
         const bindings = changeBinding(name, layer.bindings, op);
         if (isDeepStrictEqual(bindings, layer.bindings)) return state();
@@ -498,7 +536,7 @@ export function pageSession(folder, file, guard = () => {}) {
         requireThat(isDeepStrictEqual(JSON.parse(candidate), expected), 'Unexpected shared token change');
         record(
           text,
-          layer.id,
+          layer?.id ?? selected,
           {
             structural: true,
             path: 'app.json / ' + path.join('/'),

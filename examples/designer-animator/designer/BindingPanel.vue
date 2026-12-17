@@ -20,14 +20,17 @@ const props = defineProps({
   scope: String,
 });
 const emit = defineEmits(['change']);
-const state = ref('rest');
+const selection = ref();
 const draft = ref();
 const all = computed(() => bindingFields(props.name));
-const states = computed(() =>
-  Array.from(new Set(all.value.map((f) => f.state)), (value) => ({
-    value,
-    label: value[0].toUpperCase() + value.slice(1),
-  })),
+const states = computed(() => {
+  const groups = new Map(all.value.map((f) => [f.state, f.stateLabel]));
+  return Array.from(groups, ([value, label]) => ({ value, label }));
+});
+const state = computed(() =>
+  states.value.some((s) => s.value === selection.value)
+    ? selection.value
+    : (states.value.find((s) => s.value === 'rest') ?? states.value[0])?.value,
 );
 const fields = computed(() => all.value.filter((f) => f.state === state.value));
 const binding = (f) => props.bindings?.[f.slot];
@@ -105,8 +108,9 @@ function apply(f) {
       search-label="Search appearance states"
       :value="state"
       :options="states"
-      @change="state = $event"
+      @change="selection = $event"
     />
+    <Text v-else-if="state && state !== 'rest'" as="small">{{ states[0].label }}</Text>
     <Stack v-for="f in fields" :key="f.slot" :data-binding="f.slot" variant="vertical" class="binding-field">
       <Stack variant="horizontal" class="binding-row">
         <Label :title="f.slot">{{ f.label }}</Label>

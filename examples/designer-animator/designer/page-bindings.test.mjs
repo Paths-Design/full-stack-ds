@@ -145,3 +145,51 @@ test('malformed and foreign binding operations leave both draft and disk unchang
   writeFileSync(join(s.dir, '.designer-page-pending'), '{}');
   assert.throws(() => s.open(), /Interrupted page save/);
 });
+
+test('Library themes, navigation and Preview use the current page and never publish drafts', (t) => {
+  const s = fixture(t);
+  const host = s.open();
+  const before = s.disk();
+  const pages = host.read().pages;
+  assert(pages.includes('index.json') && pages.includes('hikes/[id].json'));
+  for (const file of ['../app.json', 'constructor', 'hikes/[parent]/trips/[id].json'])
+    assert.throws(() => host.run('page', { file }), /editable page/);
+  const next = host.run('page', { file: 'index.json' });
+  assert.equal(next.file, 'index.json');
+  const change = { sourceId: 'project.palette', mode: 'day', path: 'accent', value: '#253894' };
+  assert.throws(() => host.run('shared', { ...change, path: 'constructor' }), /Unsupported/);
+  assert.throws(() => host.run('shared', { ...change, value: 'url(remote)' }), /Unsupported/);
+  assert.throws(() => host.run('shared', { ...change, id: 'unknown' }), /supported component/);
+  const original = host.read().themes.day.accent;
+  host.run('shared', change);
+  assert.throws(() => host.run('page', { file: 'route.json' }), /Save or discard/);
+  const preview = host.run('preview');
+  assert.equal(preview.source.themes.day.accent, change.value);
+  assert.equal(preview.page, preview.source.start);
+  assert.equal(host.run('undo').themes.day.accent, original);
+  assert.equal(host.run('redo').themes.day.accent, change.value);
+  assert.deepEqual(s.disk(), before);
+  host.apply();
+  const after = s.disk();
+  assert.deepEqual(
+    Object.keys(after).filter((file) => after[file] !== before[file]),
+    ['app.json'],
+  );
+  assert.equal(s.open().read().themes.day.accent, change.value);
+  const detail = host.run('page', { file: 'hikes/[id].json' });
+  assert(!detail.undo && !detail.redo && !detail.dirty);
+  const dynamic = host.run('preview');
+  assert(!dynamic.page.includes('{{'));
+  assert(dynamic.page.includes(dynamic.source.items[0].id));
+  const text = detail.layers.find(
+    (l) => l.ref === 'fsds.Text' && l.fields.some((f) => f.key === 'children' && !f.value.includes('{{')),
+  );
+  host.run('patch', { id: text.id, key: 'children', value: 'Preview only' });
+  assert(JSON.stringify(host.run('preview').source.detail).includes('Preview only'));
+  assert.deepEqual(s.disk(), after);
+  host.apply();
+  assert.deepEqual(
+    Object.keys(after).filter((file) => after[file] !== s.disk()[file]),
+    ['pages/hikes/[id].json'],
+  );
+});
