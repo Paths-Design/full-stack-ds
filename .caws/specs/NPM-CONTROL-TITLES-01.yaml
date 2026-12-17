@@ -63,3 +63,10 @@ evidence:
     command: node scripts/release-package-check/verify.mjs
     exit_code: 0
     commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Initial watch path failed ENOENT during replacement. The release runner now includes the incomplete-sample test, rejecting missing and stale output and propagating EISDIR. React and Lit watch built the changed runtime and both declaration formats and recovered from invalid types in the same process. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/titles-watch-unit.log and main-final/watch-*.json."
+    recorded_at: "2026-12-17T22:22:27.595Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
