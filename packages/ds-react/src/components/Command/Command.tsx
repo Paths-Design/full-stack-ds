@@ -56,7 +56,7 @@ export function CommandList({
 }: CommandListProps) {
   const classNames = ["command__list", className].filter(Boolean).join(" ");
   return (
-    <Stack as="ul" variant="horizontal" className={classNames} data-testid={testId}>
+    <Stack as="ul" variant="horizontal" role="listbox" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );
@@ -119,7 +119,7 @@ export function CommandGroupItems({
   );
 }
 
-export interface CommandItemProps {
+export interface CommandItemProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -129,10 +129,11 @@ export function CommandItem({
   children,
   className,
   "data-testid": testId,
+  ...rest
 }: CommandItemProps) {
   const classNames = ["command__item", className].filter(Boolean).join(" ");
   return (
-    <Stack as="li" className={classNames} data-testid={testId}>
+    <Stack {...rest} as="li" role="option" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );
@@ -240,7 +241,7 @@ export function Command({
   const placeholder = placeholderProp ?? fsdsMessages.searchPlaceholder;
   const searchLabel = searchLabelProp ?? fsdsMessages.searchLabel;
   const label = labelProp ?? fsdsMessages.dialogLabel;
-  const { open, setOpen, search, setSearch, renderInPortal } = useCommand({
+  const { open, setOpen, search, setSearch, handleInputKeydown, renderInPortal } = useCommand({
     open: controlledOpen,
     defaultOpen,
     onOpenChange,
@@ -269,7 +270,7 @@ export function Command({
         <div className="command__dialog" role="dialog" aria-modal="true" aria-label={label}>
           <div className="command__inputWrapper">
             <Icon className="command__searchIcon" name="search" size="sm" />
-            <input className="command__input" type="search" role="combobox" aria-autocomplete="list" onChange={nativeTextSearch.onChange} aria-expanded={open} aria-label={searchLabel} placeholder={placeholder} value={nativeTextSearch.value} id={`${instanceId}-input`} aria-controls={`${instanceId}-list`} />
+            <input className="command__input" type="search" role="combobox" aria-autocomplete="list" onChange={nativeTextSearch.onChange} onKeyDown={handleInputKeydown} aria-expanded={open} aria-label={searchLabel} placeholder={placeholder} value={nativeTextSearch.value} id={`${instanceId}-input`} aria-controls={`${instanceId}-list`} />
           </div>
           <div className="command__list" role="listbox" id={`${instanceId}-list`} aria-labelledby={`${instanceId}-input`}>
             <div className="command__empty" />

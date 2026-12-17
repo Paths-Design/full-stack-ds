@@ -24,6 +24,7 @@ export interface UseCommandResult {
   setSearch: (next: string) => void;
   panelRef: Ref<HTMLElement | null>;
   anchorRef: Ref<HTMLElement | null>;
+  handleInputKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
 
@@ -45,6 +46,48 @@ export function useCommand(options: UseCommandOptions = {}): UseCommandResult {
     onOpenChange: options.onOpenChange,
   });
 
+  function handleInputKeydown(event: KeyboardEvent): void {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || !["ArrowDown", "ArrowUp", "Enter", "Home", "End"].includes(event.key)) return;
+    const input = event.currentTarget as HTMLElement;
+    if (input.getAttribute("aria-disabled") === "true" || input.hasAttribute("disabled")) return;
+    const root = input.getRootNode() as Document | ShadowRoot;
+    const listId = input.getAttribute("aria-controls");
+    const list = listId ? root.getElementById(listId) : null;
+    if (!list) { input.removeAttribute("aria-activedescendant"); return; }
+    const candidates: HTMLElement[] = [];
+    const visit = (node: Element): void => {
+      if (node.matches(".command__item[role=\"option\"]")) candidates.push(node as HTMLElement);
+      if (node instanceof HTMLSlotElement) { for (const child of node.assignedElements({ flatten: true })) visit(child); }
+      for (const child of node.children) visit(child);
+      if (node.shadowRoot) for (const child of node.shadowRoot.children) visit(child);
+    };
+    visit(list);
+    const enabled = (item: HTMLElement): boolean => {
+      for (let node: Element | null = item; node;) {
+        if (node.matches('[hidden], [inert], [aria-disabled="true"], [disabled]')) return false;
+        const owner: Node = node.getRootNode();
+        node = node.parentElement ?? (owner instanceof ShadowRoot ? owner.host : null);
+      }
+      return item.getClientRects().length > 0 || (getComputedStyle(item).display === "contents" && Array.from(item.shadowRoot?.children ?? []).some(child => child.getClientRects().length > 0));
+    };
+    const items = candidates.filter((item, i) => candidates.indexOf(item) === i && enabled(item));
+    const oldId = input.getAttribute("aria-activedescendant");
+    const current = items.findIndex(item => item.id === oldId || item === (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement);
+    if (current < 0) input.removeAttribute("aria-activedescendant");
+    if (!items.length) { input.removeAttribute("aria-activedescendant"); return; }
+    let index = current;
+    switch (event.key) { case "ArrowDown": index = (current + 1) % items.length; break; case "ArrowUp": index = (current <= 0 ? items.length : current) - 1; break; case "Enter": if (current >= 0) { event.preventDefault(); items[current].click(); } return; case "Home": index = 0; break; case "End": index = items.length - 1; break; default: return; }
+    event.preventDefault();
+    const next = items[index];
+    if (!next.id) {
+      let suffix = candidates.indexOf(next);
+      while (root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
+      next.id = list.id + "-option-" + suffix;
+    }
+    input.setAttribute("aria-activedescendant", next.id);
+    if (next.getRootNode() !== input.getRootNode() && "ariaActiveDescendantElement" in input) (input as HTMLElement & { ariaActiveDescendantElement: Element | null }).ariaActiveDescendantElement = next;
+  }
+
   return {
     open: anchorToggle.open,
     setOpen: anchorToggle.setOpen,
@@ -52,6 +95,7 @@ export function useCommand(options: UseCommandOptions = {}): UseCommandResult {
     setSearch,
     anchorRef: anchorToggle.anchorRef,
     panelRef: anchorToggle.panelRef,
+    handleInputKeydown,
   };
 }
 // @generated:end

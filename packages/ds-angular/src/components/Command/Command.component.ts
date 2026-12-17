@@ -39,7 +39,7 @@ const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search c
     <div [ngClass]="'command__dialog'" role="dialog" aria-modal="true" [attr.aria-label]="(label ?? fsdsMessages().dialogLabel)">
       <div [ngClass]="'command__inputWrapper'">
         <fsds-icon [ngClass]="'command__searchIcon'" name="search" size="sm"></fsds-icon>
-        <input [ngClass]="'command__input'" type="search" role="combobox" aria-autocomplete="list" (input)="requestNativeTextSearch($event)" [attr.aria-expanded]="behavior.open()" [attr.aria-label]="(searchLabel ?? fsdsMessages().searchLabel)" [placeholder]="(placeholder ?? fsdsMessages().searchPlaceholder)" [value]="behavior.search()" [attr.id]="instanceId + '-input'" [attr.aria-controls]="instanceId + '-list'" />
+        <input [ngClass]="'command__input'" type="search" role="combobox" aria-autocomplete="list" (input)="requestNativeTextSearch($event)" (keydown)="behavior.handleInputKeydown($event)" [attr.aria-expanded]="behavior.open()" [attr.aria-label]="(searchLabel ?? fsdsMessages().searchLabel)" [placeholder]="(placeholder ?? fsdsMessages().searchPlaceholder)" [value]="behavior.search()" [attr.id]="instanceId + '-input'" [attr.aria-controls]="instanceId + '-list'" />
       </div>
       <div [ngClass]="'command__list'" role="listbox" [attr.id]="instanceId + '-list'" [attr.aria-labelledby]="instanceId + '-input'">
         <div [ngClass]="'command__empty'"></div>
@@ -131,7 +131,7 @@ export class CommandComponent implements OnInit, OnDestroy {
   selector: "fsds-command-list",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="ul" variant="horizontal" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack as="ul" variant="horizontal" role="listbox" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommandListComponent {
@@ -195,7 +195,7 @@ export class CommandGroupItemsComponent {
   selector: "fsds-command-item",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="li" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack as="li" role="option" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommandItemComponent {
