@@ -59,3 +59,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/insertion-browser.mjs
     commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/fsds-roster-proof/ insert-EQ755G/insertion.json page and screen selection, page-slot.png and page-slot-focus.png show 0px leading border, no shadow, tinted selection and keyboard focus."
+    recorded_at: "2026-12-17T19:40:53.470Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-roster-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
