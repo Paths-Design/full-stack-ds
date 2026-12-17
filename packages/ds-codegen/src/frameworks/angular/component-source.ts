@@ -1429,6 +1429,8 @@ function angularType(typeStr: string): string {
  */
 function lowerAngularPropType(pt: PropTypeIR): string {
   switch (pt.kind) {
+    case "node":
+      return "import('@angular/core').TemplateRef<unknown> | string | number";
     case "ref":
       return angularType(pt.to);
     case "fallback":
@@ -1597,6 +1599,7 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   const usesNgFor = ir.dom ? treeUsesNgFor(ir.dom) : false;
   const usesNgSwitch = Boolean(ir.root.polymorphicTagProp);
   const commonNames = ["NgClass"];
+  if (ir.styledProps.some(p => p.propType.kind === "node")) commonNames.push("NgTemplateOutlet");
   if (usesNgIf) commonNames.push("NgIf");
   if (usesNgFor) commonNames.push("NgFor");
   if (usesNgSwitch) commonNames.push("NgSwitch", "NgSwitchCase");
@@ -1881,6 +1884,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   }
 
   const ctx: AngularRenderContext = {
+    nodeProps: new Set(ir.styledProps.filter(p => p.propType.kind === "node").map(p => p.name)),
     classRecipe: ir.classRecipe.base,
     componentName: ir.name,
     channelByName,
@@ -1923,6 +1927,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     ir.dom !== undefined &&
     collectContentTransforms(ir.dom).some(isMarkdownTransform);
   const decoratorImports = ["NgClass"];
+  if (ir.styledProps.some(p => p.propType.kind === "node")) decoratorImports.push("NgTemplateOutlet");
   if (hasMarkdownTransform) {
     // Content ngFor over markdownBlocks + the companion renderers.
     decoratorImports.push("NgFor", "MarkdownBlockRendererComponent");
@@ -1996,6 +2001,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     );
   } else {
     lines.push(`export class ${className} {`);
+  }
+  if (ir.styledProps.some(p => p.propType.kind === "node")) {
+    lines.push(
+      `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
+      `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
+    );
   }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   // Resolved messages: a computed signal over the injected catalog, read by
@@ -2758,6 +2769,7 @@ function generateDomTreeClassesComputed(ir: ComponentIR): string[] {
 }
 
 interface AngularRenderContext {
+  nodeProps?: Set<string>;
   /** Ancestor pre elements preserve template formatting as literal text. */
   preformatted?: boolean;
   classRecipe: string;
@@ -3239,7 +3251,12 @@ function renderAngularDomNode(
         ctx,
       );
       if (contentExpr !== null) {
+        const source = contentBindingOrTransformSource(node.content)!;
+        if (source.kind === "prop" && ctx.nodeProps?.has(source.prop)) {
+          contentLines.push(`${" ".repeat(childIndent)}<ng-container *ngTemplateOutlet="contentTemplate(${contentExpr})"></ng-container>{{ contentText(${contentExpr}) }}`);
+        } else {
         contentLines.push(`${" ".repeat(childIndent)}{{ ${contentExpr} }}`);
+        }
       }
     }
   }

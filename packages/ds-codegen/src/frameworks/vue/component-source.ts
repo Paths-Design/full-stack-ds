@@ -1541,6 +1541,8 @@ function vueType(typeStr: string): string {
  */
 function lowerVuePropType(pt: PropTypeIR): string {
   switch (pt.kind) {
+    case "node":
+      return "import('vue').VNodeChild";
     case "ref":
       return vueType(pt.to);
     case "fallback":
@@ -1609,6 +1611,9 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   const importLines = [
     `import { ${vueCoreImports.sort().join(", ")} } from "vue";`,
   ];
+  if (ir.styledProps.some(p => p.propType.kind === "node")) {
+    importLines.push(`const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;`);
+  }
   if (assocProvides) {
     importLines.push(
       `import { provideFieldAssociation } from "../../primitives/index.js";`,
@@ -1918,6 +1923,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   );
   const booleanChannel = channels.find((c) => c.valueType === "boolean");
   const ctx: VueRenderContext = {
+    nodeProps: new Set(ir.styledProps.filter(p => p.propType.kind === "node").map(p => p.name)),
     classRecipe: classRecipe.base,
     componentName: ir.name,
     channelByName,
@@ -2046,6 +2052,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
 }
 
 interface VueRenderContext {
+  nodeProps?: Set<string>;
   /** Ancestor pre elements preserve template formatting as literal text. */
   preformatted?: boolean;
   classRecipe: string;
@@ -2308,7 +2315,10 @@ function renderVueDomNode(
         contentBindingOrTransformSource(node.content)!,
         ctx,
       );
-      if (interpolated !== null) textChildren.push(interpolated);
+      const source = contentBindingOrTransformSource(node.content)!;
+      if (source.kind === "prop" && ctx.nodeProps?.has(source.prop)) {
+        textChildren.push(`<FsdsNodeContent :value="props.${source.prop}" />`);
+      } else if (interpolated !== null) textChildren.push(interpolated);
     }
   }
 
@@ -2412,7 +2422,10 @@ function renderVueDomNode(
     if (key === "textContent" || key === "children") {
       if (!node.content) {
         const interpolated = renderVueTextContent(expr, ctx);
-        if (interpolated !== null) textChildren.push(interpolated);
+        const source = contentBindingOrTransformSource(node.content)!;
+      if (source.kind === "prop" && ctx.nodeProps?.has(source.prop)) {
+        textChildren.push(`<FsdsNodeContent :value="props.${source.prop}" />`);
+      } else if (interpolated !== null) textChildren.push(interpolated);
       }
       continue;
     }

@@ -143,6 +143,8 @@ function litType(typeStr: string): string {
  */
 function lowerLitPropType(pt: PropTypeIR): string {
   switch (pt.kind) {
+    case "node":
+      return "import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<import('lit').TemplateResult | Node | string | number | boolean | null | undefined>";
     case "ref":
       return litType(pt.to);
     case "fallback":
