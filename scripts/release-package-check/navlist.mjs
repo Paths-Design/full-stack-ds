@@ -91,7 +91,7 @@ export const navListAngularTemplate = `
 <section id="navlist-nested-consumer" dir="rtl" lang="ar" style="width:240px">
   <fsds-nav-list orientation="horizontal" ariaLabel="Outer nested">
     @for (probe of navListNestedCases; track probe.id) { <li><fsds-nav-list [orientation]="probe.orientation" [ariaLabel]="probe.label">
-      @for (label of navListItems; track $index) { <li><a [id]="'navlist-nested-' + probe.id + '-' + $index" [href]="'#nested-' + probe.id + '-' + $index">{{ label }}</a></li> }
+      @for (label of navListItems; track $index) { <li fsdsNavListItem><a [id]="'navlist-nested-' + probe.id + '-' + $index" [href]="'#nested-' + probe.id + '-' + $index">{{ label }}</a></li> }
     </fsds-nav-list></li> }
   </fsds-nav-list>
 </section>
@@ -183,6 +183,13 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
     await expect(viewport.getByRole("navigation", { name: LABEL })).toBeVisible();
     await expect(viewport.getByRole("list")).toHaveCount(1);
     await expect(viewport.getByRole("listitem")).toHaveCount(ITEMS.length);
+    if (framework === "angular") {
+      // Both the element and native attribute forms must carry the role on
+      // the direct list child, without an extra item inside the component.
+      await expect(list.locator(":scope > fsds-nav-list-item.nav-list__item[role=listitem]")).toHaveCount(ITEMS.length);
+      const nested = page.locator("#navlist-nested-consumer li.nav-list__item[role=listitem]");
+      await expect(nested).toHaveCount(ITEMS.length * 2);
+    }
     const links = viewport.getByRole("link");
     await expect(links).toHaveCount(ITEMS.length);
     await expect(links.nth(1)).toHaveAttribute("aria-current", "page");
