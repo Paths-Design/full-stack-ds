@@ -297,7 +297,7 @@ export function Home({ bundle }: HomeProps) {
                 style={{ alignItems: "center", justifyContent: "space-between" }}
               >
                 <strong>{c.name}</strong>
-                <Chip size="small">{c.contract.layer}</Chip>
+                <Chip dismissLabel="Remove" size="small">{c.contract.layer}</Chip>
               </Stack>
               <p
                 className="muted"

@@ -6,7 +6,7 @@ import { AlertNotice } from "../AlertNotice";
 function mountAlertNotice(props: Record<string, unknown> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<AlertNotice testID="subject" {...props} />);
+    renderer = TestRenderer.create(<AlertNotice testID="subject" dismissLabel="إغلاق" {...props} />);
   });
   return renderer!;
 }
@@ -29,7 +29,7 @@ describe("AlertNotice — behavioral surfaces", () => {
   it("renders the dismiss button when dismissible", () => {
     const renderer = mountAlertNotice({ dismissible: true });
     const subject = host(renderer);
-    expect(subject.findAllByProps({ accessibilityLabel: "Dismiss" }).length).toBeGreaterThan(0);
+    expect(subject.findAllByProps({ accessibilityLabel: "إغلاق" }).length).toBeGreaterThan(0);
   });
 
   it("renders string children", () => {

@@ -37,6 +37,17 @@ import type { SelectProps as S } from "@fsds/svelte";
 `;
 
 export const webCases = [
+  ...["Alert", "AlertNotice", "Chip"].flatMap(component =>
+    ["react", "vue", "svelte"].map(framework => ({
+      name: `${framework}-${component}-required-dismiss-label`,
+      source: `
+import type { ${component}Props as Props } from "@fsds/${framework}";
+const localized: Props = { dismissible: true, dismissLabel: "إغلاق" };
+// @ts-expect-error Omitting the direct label must fail even with other props unchanged.
+const missing: Props = { dismissible: true };
+void [localized, missing];`,
+    })),
+  ),
   ...["react", "vue", "svelte"].map(framework => ({
     name: framework + "-required-consumer-text",
     source: `

@@ -2540,7 +2540,7 @@ interface LitRenderContext {
   preformatted?: boolean;
   classRecipe: string;
   channelByName: Map<string, NormalizedChannelIR>;
-  styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string }>;
+  styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string; required: boolean }>;
   isRoot: boolean;
   /** Slotted controls receive element references instead of shadow-scoped ids. */
   fieldConsumerPart?: string;
@@ -3186,7 +3186,14 @@ function renderLitDomNode(
         : matchingChannel
           ? `this.behavior.${matchingChannel.name}`
           : `this.${node.ifProp}`;
-      const condition = node.ifNegated ? `!${expr}` : expr;
+      let condition = node.ifNegated ? `!${expr}` : expr;
+      // A raw custom element can upgrade before its required properties are set.
+      // Keep conditional actions out of the tab order until they have a name.
+      const label = node.bindings["aria-label"] ?? node.bindings.ariaLabel;
+      if (node.events.click && label?.kind === "prop" && ctx.styledByName.get(label.prop)?.required) {
+        const name = renderLitBindingValue(label, ctx);
+        condition += ` && typeof ${name} === "string" && ${name}.trim()`;
+      }
       withIfGuard = `${pad}\${${condition} ? html\`${separator}${body}${separator}${pad}\` : nothing}`;
     }
   }
@@ -3427,8 +3434,16 @@ function renderLitBinding(
       // ternary preserves undefined so `ifDefined` can omit the attribute
       // when unset; with one, the default already absorbs undefined and the
       // guard-free form is emitted.
+      // ARIAMixin properties carry nullable strings, including the string
+      // "false". Preserve that three-way state through component references.
+      if (isAriaMixin && isBoolean && refBinding?.kind === "prop") {
+        return `.${refBinding.targetProp}=\${${rawAcc}}`;
+      }
       if (attr.startsWith("aria-")) {
         if (isBoolean) {
+          if (isAriaMixin && !hasDefault) {
+            return `${attr}=\${ifDefined(${rawAcc} == null ? undefined : (String(${rawAcc}) === 'true' ? 'true' : 'false'))}`;
+          }
           if (hasDefault) {
             return `${attr}=\${ifDefined(${acc} ? 'true' : 'false')}`;
           }

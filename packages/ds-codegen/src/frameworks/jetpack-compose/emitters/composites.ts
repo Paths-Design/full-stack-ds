@@ -1515,6 +1515,8 @@ export function emitReferencedActionComposite(ir: ComponentIR): string {
   const dismissLabel = optionalString("dismissLabel");
   if (dismissLabel && kotlinStringDefault(ir, dismissLabel) !== null) {
     lines.push(`    dismissLabel: String = ${kotlinStringDefault(ir, dismissLabel)},`);
+  } else if (dismissLabel?.required) {
+    lines.push(`    dismissLabel: String,`);
   } else if (dismissLabel) {
     lines.push(`    dismissLabel: String = "",`);
   }

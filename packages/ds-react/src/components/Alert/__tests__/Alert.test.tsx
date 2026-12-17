@@ -25,64 +25,64 @@ const componentAxeOptions = {
 
 describe("Alert — unit", () => {
   it("renders with default props", () => {
-    render(<Alert data-testid="alert"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"}><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Alert data-testid="alert"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"}><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert");
   });
 
   it("merges custom className", () => {
-    render(<Alert data-testid="alert" className="custom"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"} className="custom"><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert", "custom");
   });
 
   it("has the correct ARIA role", () => {
-    render(<Alert data-testid="alert"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"}><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveAttribute("role", "alert");
   });
 
   it("applies intent=info variant class", () => {
-    render(<Alert data-testid="alert" intent="info"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"} intent="info"><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert--info");
   });
 
   it("applies intent=success variant class", () => {
-    render(<Alert data-testid="alert" intent="success"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"} intent="success"><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert--success");
   });
 
   it("applies intent=warning variant class", () => {
-    render(<Alert data-testid="alert" intent="warning"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"} intent="warning"><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert--warning");
   });
 
   it("applies intent=danger variant class", () => {
-    render(<Alert data-testid="alert" intent="danger"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"} intent="danger"><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert--danger");
   });
 
   it("applies level=inline variant class", () => {
-    render(<Alert data-testid="alert" level="inline"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"} level="inline"><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert--inline");
   });
 
   it("applies level=section variant class", () => {
-    render(<Alert data-testid="alert" level="section"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"} level="section"><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert--section");
   });
 
   it("applies level=page variant class", () => {
-    render(<Alert data-testid="alert" level="page"><span>content</span></Alert>);
+    render(<Alert data-testid="alert" dismissLabel={"placeholder"} level="page"><span>content</span></Alert>);
     expect(screen.getByTestId("alert")).toHaveClass("alert--page");
   });
 });
 
 describe("Alert — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Alert aria-label="Test Alert"><span>content</span></Alert></>);
+    const { baseElement } = render(<><Alert aria-label="Test Alert" dismissLabel={"placeholder"}><span>content</span></Alert></>);
     const component = baseElement.querySelector('[data-fsds-component="alert"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };

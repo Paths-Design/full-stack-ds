@@ -78,15 +78,16 @@
           },
           "events": {
             "click": "prop:onDismiss"
-          }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attrs": { "aria-hidden": "true" },
+              "content": "literal:×"
+            }
+          ]
         }
       ]
-    }
-  },
-  "messages": {
-    "dismiss": {
-      "defaultMessage": "Dismiss",
-      "description": "Accessible name of the button that dismisses the alert."
     }
   },
   "props": {
@@ -115,8 +116,8 @@
         {
           "name": "dismissLabel",
           "propType": { "kind": "string" },
-          "description": "Accessible label for the dismiss control. Defaults to \"Dismiss\".",
-          "defaultMessage": "dismiss"
+          "description": "Accessible label for the dismiss control.",
+          "required": true
         },
         {
           "name": "icon",

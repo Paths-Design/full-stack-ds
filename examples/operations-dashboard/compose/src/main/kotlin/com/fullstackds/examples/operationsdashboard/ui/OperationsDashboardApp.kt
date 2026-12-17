@@ -545,7 +545,7 @@ private fun QueueLoading() {
 /** Empty state: distinct from loading (required interaction 8). */
 @Composable
 private fun QueueEmpty() {
-    Alert(intent = AlertIntent.Info, level = AlertLevel.Section) {
+    Alert(intent = AlertIntent.Info, level = AlertLevel.Section, dismissLabel = "Dismiss") {
         M3Text("No incidents match the current filters.")
     }
 }
@@ -709,7 +709,7 @@ private fun DetailPane(dash: DashboardController, modifier: Modifier = Modifier)
             if (selected == null) {
                 // Empty state: nothing selected (spec region 4).
                 FsdsText(variant = TextVariant.Title) { M3Text("Detail") }
-                Alert(intent = AlertIntent.Info, level = AlertLevel.Section) {
+                Alert(intent = AlertIntent.Info, level = AlertLevel.Section, dismissLabel = "Dismiss") {
                     M3Text("Select an incident from the queue to see its detail and timeline.")
                 }
             } else {

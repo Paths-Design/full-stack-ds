@@ -1,3 +1,4 @@
+import { dismissalData, dismissalReact, dismissalVue, dismissalSvelteState, dismissalSvelte, dismissalAngularFields, dismissalAngular, dismissalLit, verifyDismissal } from "./dismissal.mjs";
 import { exerciseControls } from "./controls.mjs";
 import { rejectExcludedGeometry } from "./geometry.mjs";
 import assert from "node:assert/strict";
@@ -53,7 +54,9 @@ import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, Tabs
 import { FsdsMessagesProvider } from "@fsds/react/primitives";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalReact}
 ${citationReact}
 ${crumbsData}
 ${crumbsReact}
@@ -95,6 +98,7 @@ function App() {
   };
   const messages = useFsdsMessages("ReleaseProbe", { label: "Untranslated" });
   return React.createElement("main", null,
+    React.createElement(DismissalConsumer),
     React.createElement(CitationConsumer),
     React.createElement(CrumbsConsumer),
     React.createElement(PostcardConsumer),
@@ -160,7 +164,9 @@ import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, Tabs
 import { provideFsdsMessages } from "@fsds/vue";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalVue}
 ${citationVue}
 ${crumbsData}
 ${crumbsVue}
@@ -200,6 +206,7 @@ createApp({ setup() {
     linkEvents.value.push({ hash: location.hash, before, after: event.defaultPrevented });
   };
   return () => h("main", null, [
+    h(DismissalConsumer),
     h(CitationConsumer),
     h(CrumbsConsumer),
     h(PostcardConsumer),
@@ -264,7 +271,9 @@ const svelteApp = `<script lang="ts">
   import { setFsdsMessages } from "@fsds/svelte/primitives";
   ${markdownData}
   ${postcardData}
-  ${citationData}
+  ${dismissalData}
+${citationData}
+  ${dismissalSvelteState}
   ${citationSvelteState}
   ${crumbsData}
   ${crumbsSvelteState}
@@ -291,6 +300,7 @@ const svelteApp = `<script lang="ts">
   };
 </script>
 <main>
+  ${dismissalSvelte}
   ${citationSvelteTemplate}
   ${crumbsSvelteTemplate}
   <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
@@ -362,16 +372,18 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import { BlockquoteComponent, MarkdownComponent } from "@fsds/angular";
 import { BreadcrumbsComponent, BreadcrumbsItemComponent } from "@fsds/angular";
 import { ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, type PostcardStats, type LinkActivationEvent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent } from "@fsds/angular";
-import { ChipComponent, provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
+import { AlertComponent, AlertNoticeComponent, ChipComponent, provideFsdsMessages, type FsdsMessageCatalog } from "@fsds/angular";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
 ${crumbsData}
 const postcardCatalog = signal<FsdsMessageCatalog>({});
-@Component({ selector: "packed-consumer", standalone: true, imports: [ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
+@Component({ selector: "packed-consumer", standalone: true, imports: [AlertComponent, AlertNoticeComponent, ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
   <main>
     <ng-template #nodeIcon><svg data-packed-icon="true"><circle r="2" /></svg></ng-template>
     <fsds-chip id="content-chip" [icon]="nodeIcon" dismissLabel="إغلاق">Example</fsds-chip>
+    ${dismissalAngular}
     ${citationAngularTemplate}
     ${crumbsAngularTemplate}
     <section id="markdown-consumer" lang="ar" dir="rtl" style="width:240px">
@@ -442,6 +454,7 @@ class PackedConsumer {
   changeTitle = (v: string) => this.title.set(v);
   changeOpen = (v: boolean) => this.open.set(v);
   readonly markdownSource = markdownSource;
+  ${dismissalAngularFields}
   ${citationAngularFields}
   ${crumbsAngularFields}
   readonly postcardAuthor = signal(postcardAuthor);
@@ -485,7 +498,9 @@ import { ChipElement, ButtonElement, IconElement, NavTreeElement, LinksElement, 
 import { StackElement, setFsdsMessages } from "@fsds/lit/primitives";
 ${markdownData}
 ${postcardData}
+${dismissalData}
 ${citationData}
+${dismissalLit}
 ${citationLit}
 ${crumbsData}
 ${crumbsLit}
@@ -1345,6 +1360,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
           observation.contentTemplate = "svg";
         }
         await verifyPostcard({ page, framework, evidence, expect, observation });
+        await verifyDismissal({ page, framework, evidence, expect, observation });
         await verifyBlockquote({ page, framework, evidence, expect, observation });
         await verifyBreadcrumbs({ page, framework, evidence, expect, observation });
         await verifyMarkdown({ page, framework, evidence, expect, observation });

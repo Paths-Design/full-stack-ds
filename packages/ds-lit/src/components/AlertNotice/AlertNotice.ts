@@ -1,6 +1,5 @@
 // @generated:start imports
 import { LitElement, html, css, nothing } from 'lit';
-import { FsdsMessagesController } from "../../primitives/messages.js";
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 // @generated:end
@@ -20,8 +19,6 @@ export type AlertNoticeLevel = "page" | "section" | "inline";
 
 // @generated:start component
 type FsdsNodeContent = import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;
-
-const AlertNoticeMessages = { dismiss: "Dismiss" };
 
 export class AlertNoticeElement extends LitElement {
   static override styles = css`
@@ -222,13 +219,11 @@ export class AlertNoticeElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "AlertNotice", AlertNoticeMessages);
-
   @property({ type: String }) status?: AlertNoticeStatus;
   @property({ type: String }) level?: AlertNoticeLevel;
   @property({ type: Boolean }) dismissible?: boolean;
   @property({ attribute: false }) onDismiss?: () => void;
-  @property({ type: String }) dismissLabel?: string;
+  @property({ type: String }) dismissLabel!: string;
   @property({ attribute: false }) icon?: FsdsNodeContent;
 
   override connectedCallback(): void {
@@ -250,8 +245,8 @@ export class AlertNoticeElement extends LitElement {
   <span class=${'alert-notice__icon'} aria-hidden="true">${this.icon}</span>
   ` : nothing}
   <slot></slot>
-  ${this.dismissible ? html`
-  <button class=${'alert-notice__dismiss'} type="button" @click=${this.onDismiss} aria-label=${ifDefined((this.dismissLabel ?? this.fsdsMessages.value.dismiss))}>${(this.dismissLabel ?? this.fsdsMessages.value.dismiss)}</button>
+  ${this.dismissible && typeof this.dismissLabel === "string" && this.dismissLabel.trim() ? html`
+  <button class=${'alert-notice__dismiss'} type="button" @click=${this.onDismiss} aria-label=${ifDefined(this.dismissLabel)}>${this.dismissLabel}</button>
   ` : nothing}
 </div>`;
   }

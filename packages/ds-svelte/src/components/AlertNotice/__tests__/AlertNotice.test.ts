@@ -17,58 +17,58 @@ const componentAxeOptions = {
 
 describe("AlertNotice — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("alert-notice");
   });
 
   it("merges custom class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("alert-notice");
     expect(container.firstElementChild?.className).toContain("custom");
   });
 
   it("has the correct ARIA role", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder" } });
     expect(container.firstElementChild?.getAttribute("role")).toBe("alert");
   });
 
   it("applies status=info variant class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "status": "info" } });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder", "status": "info" } });
     expect(container.firstElementChild?.className).toContain("alert-notice--info");
   });
 
   it("applies status=success variant class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "status": "success" } });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder", "status": "success" } });
     expect(container.firstElementChild?.className).toContain("alert-notice--success");
   });
 
   it("applies status=warning variant class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "status": "warning" } });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder", "status": "warning" } });
     expect(container.firstElementChild?.className).toContain("alert-notice--warning");
   });
 
   it("applies status=error variant class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "status": "error" } });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder", "status": "error" } });
     expect(container.firstElementChild?.className).toContain("alert-notice--error");
   });
 
   it("applies level=page variant class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "level": "page" } });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder", "level": "page" } });
     expect(container.firstElementChild?.className).toContain("alert-notice--page");
   });
 
   it("applies level=section variant class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "level": "section" } });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder", "level": "section" } });
     expect(container.firstElementChild?.className).toContain("alert-notice--section");
   });
 
   it("applies level=inline variant class", () => {
-    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "level": "inline" } });
+    const { container } = render(AlertNotice as unknown as Component<Record<string, unknown>>, { props: { "dismissLabel": "placeholder", "level": "inline" } });
     expect(container.firstElementChild?.className).toContain("alert-notice--inline");
   });
 });

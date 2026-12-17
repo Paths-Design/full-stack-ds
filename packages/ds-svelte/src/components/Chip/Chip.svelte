@@ -9,7 +9,6 @@ export type ChipSize = "small" | "medium" | "large";
 <script lang="ts">
 // @generated:start imports
 import Button from "../Button/Button.svelte";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -38,15 +37,12 @@ interface Props {
   onClick?: () => void;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { type, variant, size, disabled, icon, title, ariaLabel, ariaExpanded, ariaPressed, onClick, dismissible, onDismiss, dismissLabel: dismissLabelProp, class: className, children }: Props = $props();
-const ChipMessages = { dismiss: "Remove" };
-const fsdsMessages = useFsdsMessages("Chip", ChipMessages);
-const dismissLabel = $derived(dismissLabelProp ?? fsdsMessages.current.dismiss);
+let { type, variant, size, disabled, icon, title, ariaLabel, ariaExpanded, ariaPressed, onClick, dismissible, onDismiss, dismissLabel, class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start classes
@@ -76,6 +72,8 @@ const classes = $derived(
     </span>
   </Button>
   {#if dismissible}
-  <Button class={'chip__dismiss'} type="button" variant="ghost" onClick={onDismiss} disabled={disabled} ariaLabel={dismissLabel} />
+  <Button class={'chip__dismiss'} type="button" variant="ghost" onClick={onDismiss} disabled={disabled} ariaLabel={dismissLabel}>
+    <span aria-hidden="true">×</span>
+  </Button>
   {/if}
 </span>

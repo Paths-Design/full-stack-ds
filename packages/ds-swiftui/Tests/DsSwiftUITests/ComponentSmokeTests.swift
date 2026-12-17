@@ -60,7 +60,7 @@ final class ComponentSmokeTests: XCTestCase {
         cases.append(("Popover", { AnyView(Popover(trigger: { SwiftUI.Text("tr") }, content: { SwiftUI.Text("c") })) }))
         cases.append(("Skeleton", { AnyView(Skeleton()) }))
         cases.append(("TextField", { AnyView(TextField(value: .constant("x"), label: { SwiftUI.Text("L") })) }))
-        cases.append(("Chip", { AnyView(Chip { SwiftUI.Text("chip") }) }))
+        cases.append(("Chip", { AnyView(Chip(dismissLabel: "Remove") { SwiftUI.Text("chip") }) }))
         cases.append(("Shuttle", { AnyView(Shuttle(removeLabel: "Remove", addLabel: "Add", selectedLabel: "Selected", availableLabel: "Available", selection: .constant(["a", "b"]))) }))
         cases.append(("Accordion", { AnyView(Accordion { SwiftUI.Text("panel") }) }))
         cases.append(("Tabs", { AnyView(Tabs { SwiftUI.Text("panel") }) }))

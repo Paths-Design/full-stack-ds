@@ -2,7 +2,6 @@
 import { type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import { Button } from "../Button/Button";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Chip.css";
 // @generated:end
 
@@ -36,7 +35,7 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "ariaEx
   onClick?: () => void;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   className?: string;
   "data-testid"?: string;
   children?: ReactNode;
@@ -48,8 +47,6 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "ariaEx
 // @generated:end
 
 // @generated:start component
-const ChipMessages = { dismiss: "Remove" };
-
 export function Chip({
   variant,
   size,
@@ -66,11 +63,9 @@ export function Chip({
   onClick,
   dismissible,
   onDismiss,
-  dismissLabel: dismissLabelProp,
+  dismissLabel,
   ...rest
 }: ChipProps) {
-  const fsdsMessages = useFsdsMessages("Chip", ChipMessages);
-  const dismissLabel = dismissLabelProp ?? fsdsMessages.dismiss;
   const classNames = [
     "chip",
     variant && `chip--${variant}`,
@@ -94,7 +89,11 @@ export function Chip({
       </span>
     </Button>
     {dismissible ? (
-      <Button className="chip__dismiss" type="button" variant="ghost" onClick={onDismiss} disabled={disabled} ariaLabel={dismissLabel} />
+      <Button className="chip__dismiss" type="button" variant="ghost" onClick={onDismiss} disabled={disabled} ariaLabel={dismissLabel}>
+        <span aria-hidden="true">
+          {"×"}
+        </span>
+      </Button>
     ) : null}
   </Stack>
   );

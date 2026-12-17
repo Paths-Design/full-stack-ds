@@ -25,57 +25,57 @@ const componentAxeOptions = {
 
 describe("AlertNotice — unit", () => {
   it("renders with default props", () => {
-    render(<AlertNotice data-testid="alert-notice"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"}><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<AlertNotice data-testid="alert-notice"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"}><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice");
   });
 
   it("merges custom className", () => {
-    render(<AlertNotice data-testid="alert-notice" className="custom"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"} className="custom"><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice", "custom");
   });
 
   it("has the correct ARIA role", () => {
-    render(<AlertNotice data-testid="alert-notice"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"}><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveAttribute("role", "alert");
   });
 
   it("applies status=info variant class", () => {
-    render(<AlertNotice data-testid="alert-notice" status="info"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"} status="info"><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice--info");
   });
 
   it("applies status=success variant class", () => {
-    render(<AlertNotice data-testid="alert-notice" status="success"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"} status="success"><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice--success");
   });
 
   it("applies status=warning variant class", () => {
-    render(<AlertNotice data-testid="alert-notice" status="warning"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"} status="warning"><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice--warning");
   });
 
   it("applies status=error variant class", () => {
-    render(<AlertNotice data-testid="alert-notice" status="error"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"} status="error"><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice--error");
   });
 
   it("applies level=page variant class", () => {
-    render(<AlertNotice data-testid="alert-notice" level="page"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"} level="page"><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice--page");
   });
 
   it("applies level=section variant class", () => {
-    render(<AlertNotice data-testid="alert-notice" level="section"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"} level="section"><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice--section");
   });
 
   it("applies level=inline variant class", () => {
-    render(<AlertNotice data-testid="alert-notice" level="inline"><span>content</span></AlertNotice>);
+    render(<AlertNotice data-testid="alert-notice" dismissLabel={"placeholder"} level="inline"><span>content</span></AlertNotice>);
     expect(screen.getByTestId("alert-notice")).toHaveClass("alert-notice--inline");
   });
 });

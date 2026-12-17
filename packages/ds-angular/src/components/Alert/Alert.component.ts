@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { NgClass, NgTemplateOutlet, NgIf } from "@angular/common";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { StackComponent } from "../../primitives/index.js";
 import { ButtonComponent } from "../Button/Button.component.js";
 // @generated:end
@@ -20,8 +19,6 @@ export type AlertLevel = "inline" | "section" | "page";
 // @custom:end
 
 // @generated:start component
-const AlertMessages = { dismiss: "Dismiss" };
-
 @Component({
   selector: "fsds-alert",
   standalone: true,
@@ -35,7 +32,11 @@ const AlertMessages = { dismiss: "Dismiss" };
   </ng-container>
   <ng-content />
   <ng-container *ngIf="dismissible">
-    <fsds-button [ngClass]="'alert__dismiss'" type="button" (click)="onDismiss && onDismiss()" [ariaLabel]="(dismissLabel ?? fsdsMessages().dismiss)"></fsds-button>
+    <fsds-button [ngClass]="'alert__dismiss'" type="button" (click)="onDismiss && onDismiss()" [ariaLabel]="dismissLabel">
+      <span aria-hidden="true">
+        {{ '×' }}
+      </span>
+    </fsds-button>
   </ng-container>
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,12 +44,11 @@ const AlertMessages = { dismiss: "Dismiss" };
 export class AlertComponent {
   protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }
   protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }
-  protected readonly fsdsMessages = injectFsdsMessages("Alert", AlertMessages);
   @Input() intent?: AlertIntent;
   @Input() level?: AlertLevel;
   @Input() dismissible?: boolean;
   @Input() onDismiss?: () => void;
-  @Input() dismissLabel?: string;
+  @Input({ required: true }) dismissLabel!: string;
   @Input() icon?: import('@angular/core').TemplateRef<unknown> | string | number;
   @Input() class?: string;
 

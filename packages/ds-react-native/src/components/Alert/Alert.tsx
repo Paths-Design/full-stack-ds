@@ -5,7 +5,6 @@ import { type ReactNode, useMemo } from "react";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createAlertStyles } from "./Alert.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 import { Button } from "../Button/Button";
 // @generated:end
 
@@ -20,7 +19,7 @@ export interface AlertProps {
   level?: AlertLevel;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   icon?: ReactNode;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -31,14 +30,12 @@ export interface AlertProps {
 // @generated:end
 
 // @generated:start component
-const AlertMessages = { dismiss: "Dismiss" };
-
 export function Alert({
   intent,
   level,
   dismissible,
   onDismiss,
-  dismissLabel: dismissLabelProp,
+  dismissLabel,
   icon,
   children,
   style,
@@ -46,8 +43,6 @@ export function Alert({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: AlertProps) {
-  const fsdsMessages = useFsdsMessages("Alert", AlertMessages);
-  const dismissLabel = dismissLabelProp ?? fsdsMessages.dismiss;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createAlertStyles(fsdsTheme), [fsdsTheme]);
   const variantStyleForIntent = intent !== undefined ? ({ "info": styles.root_variant_info, "success": styles.root_variant_success, "warning": styles.root_variant_warning, "danger": styles.root_variant_danger } as Record<string, ViewStyle | undefined>)[intent] : undefined;
@@ -76,7 +71,13 @@ export function Alert({
         ariaLabel={dismissLabel}
         type="button"
         onClick={onDismiss}
-      />
+      >
+        <View
+          accessible={false}
+        >
+          <RNText style={[styles.rootText, textVariantStyleForIntent, textVariantStyleForLevel]}>{"×"}</RNText>
+        </View>
+      </Button>
       ) : null}
     </View>
   );

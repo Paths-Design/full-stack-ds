@@ -8,7 +8,6 @@ export type AlertLevel = "inline" | "section" | "page";
 <script lang="ts">
 // @generated:start imports
 import Button from "../Button/Button.svelte";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -29,16 +28,13 @@ interface Props {
   level?: AlertLevel;
   dismissible?: boolean;
   onDismiss?: () => void;
-  dismissLabel?: string;
+  dismissLabel: string;
   icon?: import('svelte').Snippet | string | number | boolean | null;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { intent, level, dismissible, onDismiss, dismissLabel: dismissLabelProp, icon, class: className, children }: Props = $props();
-const AlertMessages = { dismiss: "Dismiss" };
-const fsdsMessages = useFsdsMessages("Alert", AlertMessages);
-const dismissLabel = $derived(dismissLabelProp ?? fsdsMessages.current.dismiss);
+let { intent, level, dismissible, onDismiss, dismissLabel, icon, class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start classes
@@ -63,6 +59,8 @@ const classes = $derived(
   {/if}
   {@render children?.()}
   {#if dismissible}
-  <Button class={'alert__dismiss'} type="button" onClick={onDismiss} ariaLabel={dismissLabel} />
+  <Button class={'alert__dismiss'} type="button" onClick={onDismiss} ariaLabel={dismissLabel}>
+    <span aria-hidden="true">×</span>
+  </Button>
   {/if}
 </div>
