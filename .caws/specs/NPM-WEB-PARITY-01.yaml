@@ -1,0 +1,58 @@
+id: NPM-WEB-PARITY-01
+title: 'Audit npm web parity and repair interactive controls'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T23:03:19.696Z'
+updated_at: '2026-12-17T23:03:19.696Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Installed component APIs, control interaction and localization across the web targets'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src'
+    - 'packages/ds-contracts/components'
+    - 'packages/ds-contracts/component.contract.schema.json'
+    - 'packages/ds-react/src'
+    - 'packages/ds-vue/src'
+    - 'packages/ds-angular/src'
+    - 'packages/ds-svelte/src'
+    - 'packages/ds-lit/src'
+    - 'packages/ds-react-native/src'
+    - 'packages/ds-godot/verification'
+    - 'scripts/release-package-check'
+    - 'scripts/public-types-consumer'
+    - 'e2e'
+  out: []
+invariants:
+  - 'Consumer labels stay explicit. A disabled option or tab cannot be activated. Public package qualification stays separate from publication.'
+acceptance:
+  - id: A1
+    given: 'a web Tabs list containing disabled siblings'
+    when: 'a consumer navigates by keyboard'
+    then: 'focus and selection skip disabled items in all web frameworks'
+  - id: A2
+    given: 'a searchable Select with localized options and a custom predicate'
+    when: 'text changes and is cleared'
+    then: 'rendered options track the query and selection remains independent across web frameworks'
+  - id: A3
+    given: 'a calendar whose locale is omitted'
+    when: 'rendered in a non-English environment'
+    then: 'it avoids an implicit English override and explicit caller locales remain effective'
+  - id: A4
+    given: 'the registered web corpus'
+    when: 'auditing public types, localization, accessibility, interactions and pack qualification'
+    then: 'evidence identifies observed results and remaining parity blockers without publication'
+non_functional: {}
+contracts:
+  - name: 'tabs'
+    type: behavior
+    path: 'packages/ds-contracts/components/Tabs/Tabs.contract.json'
+  - name: 'select'
+    type: behavior
+    path: 'packages/ds-contracts/components/Select/Select.contract.json'
+  - name: 'calendar'
+    type: behavior
+    path: 'packages/ds-contracts/components/Calendar/Calendar.contract.json'
