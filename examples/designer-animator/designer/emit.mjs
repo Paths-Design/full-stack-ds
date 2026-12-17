@@ -99,6 +99,18 @@ export function emit(view) {
   const out = [
     ...(view.target ? ['<script>', 'export const designRevision = ' + view.revision, '</script>'] : []),
     '<script setup>',
+    ...(view.target
+      ? [
+          ...(names.size ? ['import { ' + [...names].join(', ') + " } from '@fsds/vue'"] : []),
+          "import '@fsds/tokens/tokens.css'",
+          "import '@fsds/vue/styles.css'",
+        ]
+      : [
+          ...(view.layers.some(flows) ? ["import Stack from '@fsds/Stack.vue'"] : []),
+          "import Button from '@fsds/Button.vue'",
+          "import '@fsds/tokens.css'",
+          "import '@fsds/Button.css'",
+        ]),
     ...(presets.size
       ? [
           "import * as Vue from 'vue'",
@@ -113,18 +125,6 @@ export function emit(view) {
             ')',
         ]
       : []),
-    ...(view.target
-      ? [
-          ...(names.size ? ['import { ' + [...names].join(', ') + " } from '@fsds/vue'"] : []),
-          "import '@fsds/tokens/tokens.css'",
-          "import '@fsds/vue/styles.css'",
-        ]
-      : [
-          ...(view.layers.some(flows) ? ["import Stack from '@fsds/Stack.vue'"] : []),
-          "import Button from '@fsds/Button.vue'",
-          "import '@fsds/tokens.css'",
-          "import '@fsds/Button.css'",
-        ]),
     "defineEmits(['action'])",
     'const copy = ' + JSON.stringify(copy, null, 2).replaceAll('<', '\\u003c'),
     '</script>',

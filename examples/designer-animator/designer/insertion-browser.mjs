@@ -111,6 +111,11 @@ async function scenario(screen) {
     for (const name of names) await check(name, layer(name), proof.reopened);
     let url;
     if (screen) {
+      const result = spawnSync(process.execPath, [join(import.meta.dirname, 'check.mjs'), folder], {
+        encoding: 'utf8',
+      });
+      write('consumer-check.json', { exit: result.status, stdout: result.stdout, stderr: result.stderr });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
       url = await compileFixture(folder, join(out, 'screen.html'));
     } else {
       const result = spawnSync(process.execPath, ['build.mjs'], {
