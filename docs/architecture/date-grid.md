@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Month date grids
 owner: "@darianrosebrook"
-updated: 2026-10-22
-verified_at_commit: 9cf6a9ec88948acbfcf6cbc690c1930b28381bc4
+updated: 2026-12-17
+verified_at_commit: 300b1e8be15f7d3043d7fa52a8905736f251ff25
 governs:
   - packages/ds-codegen/src/date-grid.ts
   - packages/ds-codegen/src/date/date-grid.ts
