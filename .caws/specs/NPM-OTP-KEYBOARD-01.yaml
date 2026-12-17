@@ -1,9 +1,11 @@
 id: NPM-OTP-KEYBOARD-01
 title: 'Realize segmented text keyboard behavior and direct labels'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Require localized OTP labels and preserve segmented editing and controlled acceptance across web targets'
 created_at: '2026-12-17T07:04:26.806Z'
-updated_at: '2026-12-17T07:23:57.934Z'
+updated_at: '2026-12-17T07:41:48.127Z'
 created_by_session: '01a282ce-cedd-7f40-b5a8-36348f4d0302'
 blast_radius:
   modules:
