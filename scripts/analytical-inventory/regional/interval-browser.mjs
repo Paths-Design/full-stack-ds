@@ -19,7 +19,7 @@ figure{margin:0 0 28px}figcaption,caption{font-weight:600;text-align:left;margin
 .plot{outline:1px solid #bcc9d1;margin:26px 0 34px 32px;background:#f7faf9}
 .tick,.level{position:absolute;font-size:13px;font-variant-numeric:tabular-nums}
 .tick{top:calc(100% + 4px);transform:translateX(-50%)}.level{right:calc(100% + 8px);transform:translateY(50%)}
-.tick:before{content:"";position:absolute;top:-5px;left:50%;height:4px;border-left:1px solid}
+.tick:before{content:"";position:absolute;top:-4px;left:50%;height:4px;border-left:1px solid}
 .plot div{background:#09685e}.plot div:nth-child(even){background:#387bb3}
 ul{list-style:none;padding:0;line-height:1.6;font-variant-numeric:tabular-nums}
 td{white-space:pre-wrap}
@@ -64,10 +64,50 @@ try {
   page.on("pageerror",e=>raw.failures.push(e.message));
   await page.goto("http://127.0.0.1:"+server.address().port);
   const show=name=>page.evaluate(n=>window.show(n),name);
-  const capture=()=>page.evaluate(()=>{
+  // Inspect the Chromium screenshot independently of layout. This experiment
+  // uses saturated mark fills against a near-neutral plotting background.
+  // A transparent fill still has a layout box and passes pointer hit testing.
+  async function paint(name) {
+    const png=await page.locator(".plot").screenshot({scale:"css",path:join(dir,name+"-plot.png")});
+    return page.evaluate(async data=>{
+      const image=new Image();
+      image.src="data:image/png;base64,"+data;
+      await image.decode();
+      const canvas=document.createElement("canvas");
+      canvas.width=image.width;
+      canvas.height=image.height;
+      const context=canvas.getContext("2d");
+      context.drawImage(image,0,0);
+      const {width,height}=canvas;
+      const bytes=context.getImageData(0,0,width,height).data;
+      const columns=[];
+      let painted=0;
+      for(let x=0;x<width;x++) {
+        let count=0;
+        for(let y=0;y<height;y++) {
+          const offset=4*(y*width+x);
+          const r=bytes[offset],g=bytes[offset+1],b=bytes[offset+2];
+          if(Math.max(r,g,b)-Math.min(r,g,b)>40)count++;
+        }
+        painted+=count;
+        columns.push(count);
+      }
+      return {width,height,painted,columns};
+    },png.toString("base64"));
+  }
+  const capture=async()=>({
+    tree:await page.locator("main").ariaSnapshot(),
+    ...await page.evaluate(()=>{
     const plot=document.querySelector(".plot");
     const bounds=plot?.getBoundingClientRect();
     return {
+      tables:document.querySelectorAll("table").length,
+      caption:document.querySelector("caption")?.innerText,
+      headers:[...document.querySelectorAll("th")].map(el=>el.innerText),
+      tableVisible:[...document.querySelectorAll("table,caption,tr,th,td")].every(el=>{
+        const r=el.getBoundingClientRect();
+        return r.width>0&&r.height>0&&el.checkVisibility({opacityProperty:true,visibilityProperty:true});
+      }),
       geometry:[...document.querySelectorAll(".plot [role=img]")].map(el=>{
         const r=el.getBoundingClientRect();
         return {left:r.left-bounds.left,bottom:r.bottom-bounds.bottom,width:r.width,height:r.height,label:el.getAttribute("aria-label"),
@@ -80,6 +120,7 @@ try {
       rows:[...document.querySelectorAll("tbody tr")].map(row=>[...row.cells].map(cell=>cell.innerText)),
       text:document.querySelector("main").innerText
     };
+    })
   });
   for(const name of ["original","padded","reversedClosure","emptyInterior","equalWidthsCount","equalWidthsDensity","readback","metric","noExtent","missingLowerer"]){
     await show(name);
@@ -90,17 +131,20 @@ try {
     const readback=!["metric","noExtent","missingLowerer"].includes(name);
     demand(metric?oracle.geometry(name==="metric"?"original":name,obs.geometry):!obs.geometry.length,name+" geometry");
     if(metric)demand(oracle.association(domain,name==="equalWidthsCount",obs),name+" association");
-    demand(readback?oracle.readback(domain,obs.rows):!obs.rows.length,name+" readback");
+    if(metric){
+      obs.paint=await paint(name);
+      demand(oracle.paint(name==="metric"?"original":name,obs.paint),name+" painted columns");
+    }
+    demand(readback?oracle.table(domain,obs):!obs.tables&&!obs.rows.length,name+" readback");
     if(name==="missingLowerer")demand(obs.text==="metric unavailable","lost refusal");
-    obs.tree=await page.locator("main").ariaSnapshot();
     if(metric && readback)await page.screenshot({path:join(dir,name+".png"),fullPage:true});
-    if(name==="original"){
+    if(name==="original"||name==="readback"){
       obs.navigation=[];
-      for(const row of obs.rows){
+      for(let i=0;i<obs.rows.length;i++){
         await page.keyboard.press("Tab");
         obs.navigation.push(await page.evaluate(()=>document.activeElement.querySelector("td")?.innerText));
       }
-      demand(obs.navigation.length===3 && obs.rows.every((row,i)=>row[0]===obs.navigation[i]),"navigation");
+      demand(obs.navigation.length===3 && obs.rows.every((row,i)=>row[0]===obs.navigation[i]),name+" navigation");
     }
   }
   for(const [field,value] of [["width","44px"],["bottom","8px"],["height","120px"]]){
@@ -134,7 +178,26 @@ try {
   await show("clamped");
   const failedMetric=raw.controls.clamped=await capture();
   demand(!failedMetric.geometry.length&&failedMetric.text.includes("Metric extent unavailable")&&
-    oracle.readback("original",failedMetric.rows),"clamped metric failed to isolate table");
+    oracle.table("original",failedMetric),"clamped metric failed to isolate table");
+  for(const name of ["readback","clamped"]){
+    await show(name);
+    await page.locator("table").evaluate(el=>{el.style.display="none";});
+    const hidden=raw.controls[name+"Hidden"]=await capture();
+    demand(oracle.readback("original",hidden.rows)&&!oracle.table("original",hidden),"undetected hidden "+name);
+  }
+  await show("readback");
+  await page.evaluate(()=>{
+    const [,a,b]=document.querySelectorAll("th");
+    [a.textContent,b.textContent]=[b.textContent,a.textContent];
+  });
+  const headers=raw.controls.headers=await capture();
+  demand(oracle.readback("original",headers.rows)&&!oracle.table("original",headers),"undetected swapped headers");
+  await show("original");
+  await page.locator(".plot div").first().evaluate(el=>{el.style.backgroundColor="transparent";});
+  const invisible=raw.controls.transparent=await capture();
+  invisible.paint=await paint("transparent");
+  demand(oracle.geometry("original",invisible.geometry)&&oracle.readback("original",invisible.rows)&&
+    !oracle.paint("original",invisible.paint),"undetected transparent bar");
 } catch(error) {
   raw.failures.push(String(error.stack));
 } finally {

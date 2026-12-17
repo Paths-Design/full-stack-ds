@@ -64,5 +64,17 @@ export function intervalOracle(directory) {
       obs.levels.length===3 && obs.levels.every(([v,p],i)=>v===String(i/2)&&Math.abs(p-i*60)<0.02) &&
       obs.text.includes(unit+" · 120 px per unit") && obs.text.includes("items · 24 px per unit");
   }
-  return {spec,domain,membership,geometry,readback,association};
+  function paint(name, observed) {
+    const expected=spec.geometry[name].flatMap(([,width,height])=>Array(width).fill(height));
+    return observed.width===expected.length && isDeepStrictEqual(expected,observed.columns) &&
+      expected.reduce((sum,h)=>sum+h,0)===observed.painted;
+  }
+  function table(name, obs) {
+    const headers=["Interval","Count (locations)","Density","Members"];
+    return obs.tables===1 && obs.tableVisible && obs.caption==="Interval observations" &&
+      isDeepStrictEqual(obs.headers,headers) && readback(name,obs.rows) &&
+      obs.tree.includes('table "Interval observations"') &&
+      headers.every(label=>obs.tree.includes('columnheader "'+label+'"'));
+  }
+  return {spec,domain,membership,geometry,readback,association,paint,table};
 }
