@@ -1,0 +1,54 @@
+// Observation only. No production modules, IDs or shape helpers are imported.
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+
+export function intervalOracle(directory) {
+  function frozen(name, digest) {
+    const bytes = readFileSync(join(directory, name));
+    if (createHash("sha256").update(bytes).digest("hex") !== digest) throw Error("Unexpected predictions: " + name);
+    return JSON.parse(bytes);
+  }
+  const spec = frozen("interval-programs.json", "ca22e372a3aa724ef20ee780b51a5c6b1ff935636089d1b75aa3bf371d5fbf64");
+  const domain = frozen("distribution.json", "df346390aeaf6c22a40c5ed28e02f494c6b97c44f011da2d291b88b18cf4d949");
+  const ids = spec.identityOrder.reduce((rows, key) =>
+    rows.flatMap(prefix => spec.universe[key].map(value => [...prefix, value])), [[]]).map(row => row.join("|"));
+  const id = p => spec.identityOrder.map(k => p[k]).join("|");
+  const same = (a, b) => isDeepStrictEqual([...a].sort(), [...b].sort());
+  function membership(name, observation) {
+    const expected = spec.cases[name].expected;
+    if (observation.status !== "enumerated" || observation.support?.supported !== true ||
+        !Array.isArray(observation.decisions) || !same(observation.decisions.map(id), ids)) return false;
+    const retained = observation.decisions.filter(d => d.accepted);
+    if (!same(retained.map(id), expected)) return false;
+    return retained.every(p => {
+      const extra = p.quantity === "count+density" ? "readback" : p.quantity + "Metric";
+      return same(p.claims, [...spec.claims.common,...spec.claims[extra]]);
+    });
+  }
+  function geometry(name, observed) {
+    const expected = spec.geometry[name];
+    if (!Array.isArray(observed) || !observed.length || observed.length !== expected.length) return false;
+    const area = observed.reduce((sum,r) => sum + r.width*r.height, 0);
+    const expectedArea = name === "equalWidthsCount" ? 3*spec.geometry.densityArea : spec.geometry.densityArea;
+    return Math.abs(area-expectedArea) < 0.01 && observed.every((r,i) => {
+      const [left,width,height] = expected[i];
+      return r.visible && Math.abs(r.left-left)<0.01 && Math.abs(r.width-width)<0.01 &&
+        Math.abs(r.height-height)<0.01 && Math.abs(r.bottom)<0.01;
+    });
+  }
+  function readback(name, rows) {
+    const equal = name === "equalWidths";
+    const members = equal ? spec.cases.equalWidths.members : domain.expected[name].members;
+    const { cuts, closure } = equal ? { ...spec.cases.equalWidths, closure:"left-closed" } : domain.inputs[name];
+    if (!Array.isArray(rows) || rows.length !== members.length) return false;
+    return members.every((keys,i) => {
+      const interval = closure === "left-closed" ? "["+cuts[i]+", "+cuts[i+1]+")" : "("+cuts[i]+", "+cuts[i+1]+"]";
+      return isDeepStrictEqual(rows[i], [
+        interval+" items", String(keys.length), String(keys.length/(cuts[i+1]-cuts[i]))+" locations / items", JSON.stringify(keys)
+      ]);
+    });
+  }
+  return {spec,domain,membership,geometry,readback};
+}
