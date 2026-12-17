@@ -1,9 +1,11 @@
 id: NPM-NATIVE-TEXT-01
 title: 'Lower required consumer text in native APIs'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified required inputs on supported native control paths and template substitutions with explicit platform coverage limits.'
 created_at: '2026-12-17T16:13:34.144Z'
-updated_at: '2026-12-17T16:38:17.557Z'
+updated_at: '2026-12-17T19:29:09.942Z'
 created_by_session: '01a284c5-cf07-7d81-9904-9a54272239fc'
 blast_radius:
   modules:
