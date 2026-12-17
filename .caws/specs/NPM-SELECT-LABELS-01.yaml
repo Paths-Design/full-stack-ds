@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-select-labels
 created_at: '2026-12-17T05:32:48.486Z'
-updated_at: '2026-12-17T05:52:03.218Z'
+updated_at: '2026-12-17T05:55:35.085Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -42,6 +42,7 @@ scope:
     - examples/designer-animator/designer/PageEditor.vue
     - packages/ds-codegen/src/frameworks/angular/component-source.ts
     - packages/ds-angular/src/components
+    - e2e/input-styling.spec.ts
   out: []
 invariants:
   - 'Accessible names come from direct props even with a provider'
