@@ -1,0 +1,66 @@
+{
+  "basis": "interval-view.json and interval-programs.json. The two ordered partitions are day 1 and day 2. A peer repeats one qualified atomic program once per distinct snapshot. The request supplies no composite tree.",
+  "population": "Same source bindings apart from snapshot value, same typed entity-to-parent mapping and entity-to-part roster, same unit and endpoint policy. Matching counts alone are insufficient. No inference of time order from nominal keys.",
+  "universe": "For each common admitted atomic identity take the Cartesian product of shared and free for both metric channels. Complete textual rows have no numerical scale. Compare requires matching extent and amplitude scales or exact rows. Inspect allows independent scales. Exact totals cannot be recovered from these projections.",
+  "atoms": {
+    "D": "cartesian|position|length|density|zero",
+    "C": "cartesian|position|length|count|zero",
+    "T": "tabular|text|text|count+density|none"
+  },
+  "policies": {"SS":["shared","shared"],"SF":["shared","free"],"FS":["free","shared"],"FF":["free","free"],"rows":[]},
+  "claims": {
+    "common":["snapshot-identity","same-cohort","aligned-intervals"],
+    "position":["shared-domain"],
+    "length":["shared-magnitude"],
+    "rows":["exact-frequency-comparison"],
+    "metric":["metric-frequency-comparison"]
+  },
+  "cases": {
+    "original":["enumerated",5,["D:SS","T:rows"]],
+    "inspect":["enumerated",5,["D:SS","D:SF","D:FS","D:FF","T:rows"]],
+    "equalWidths":["enumerated",9,["D:SS","C:SS","T:rows"]],
+    "noExtent":["enumerated",0,[]],
+    "metricOnly":["enumerated",4,["D:SS"]],
+    "readbackOnly":["enumerated",1,["T:rows"]],
+    "totalChange":["enumerated",5,[]],
+    "unsupported":["unsupported",0,[]],
+    "reverseOrder":["enumerated",5,["D:SS","T:rows"]],
+    "shuffled":["enumerated",5,["D:SS","T:rows"]],
+    "typedSnapshots":["enumerated",5,["D:SS","T:rows"]],
+    "changedClosure":["refused",0,[]],
+    "changedCuts":["refused",0,[]],
+    "changedUnit":["refused",0,[]],
+    "changedBinding":["refused",0,[]],
+    "changedParent":["refused",0,[]],
+    "changedKeyType":["refused",0,[]],
+    "changedRoster":["refused",0,[]],
+    "duplicateSnapshot":["refused",0,[]],
+    "missingRoster":["unproven",0,[]],
+    "missingCuts":["unproven",0,[]],
+    "missingAndInvalid":["refused",0,[]],
+    "unfamiliar":["enumerated",5,["D:SS","T:rows"]]
+  },
+  "operands": {
+    "default":["qualified","qualified"],
+    "missingRoster":["qualified","unproven"],
+    "missingCuts":["qualified","unproven"],
+    "missingAndInvalid":["unproven","refused"]
+  },
+  "scales":{"x":24,"y":120},
+  "original": {
+    "totals":[14,16],
+    "members":[[["B"],["I"],[1,"number 1"]],[["B"],["I"],[1,"number 1"]]],
+    "rectangles":[[[0,48,60],[48,96,30],[144,72,80]],[[0,48,60],[48,96,30],[144,72,80]]]
+  },
+  "unfamiliar": {
+    "cuts":[0,1,4,7,10],
+    "members":[[["B"],["I"],[1,"number 1"],[]],[["B"],["I"],["number 1"],[1]]],
+    "rectangles":[[[0,24,120],[24,72,40],[96,72,80],[168,72,0]],[[0,24,120],[24,72,40],[96,72,40],[168,72,40]]]
+  },
+  "controls": [
+    "Replace one SKU with another valid item SKU in both roster and stock of the second input. Atomic outputs, groups and totals remain equal. Refuse the same-cohort claim.",
+    "Reject a copied result and a selection whose current capability is absent.",
+    "A per-panel change to either shared scale is incompatible. A free scale must not induce its shared claim.",
+    "Changing a count label or swapping the two partitions must fail observation even with the same area."
+  ]
+}
