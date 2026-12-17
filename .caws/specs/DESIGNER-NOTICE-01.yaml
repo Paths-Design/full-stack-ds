@@ -1,9 +1,11 @@
 id: DESIGNER-NOTICE-01
 title: 'Author responsive component instances and verify actual Vue project persistence through Designer'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified responsive Vue instances, recoverable local publication, application freshness and read-only Animator handoff'
 created_at: '2026-12-16T23:30:40.562Z'
-updated_at: '2026-12-17T00:12:37.917Z'
+updated_at: '2026-12-17T00:17:47.451Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
