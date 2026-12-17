@@ -1,9 +1,11 @@
 id: REL-INTERVAL-COMPOSITION-01
 title: 'Discover repeated interval projections and verify comparable snapshot populations'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated c3a466f47 compares typed snapshot cohorts across 23 cases with explicit recovery limits and Chromium observations'
 created_at: '2026-12-17T22:33:12.645Z'
-updated_at: '2026-12-17T22:39:07.903Z'
+updated_at: '2026-12-17T22:59:23.301Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
