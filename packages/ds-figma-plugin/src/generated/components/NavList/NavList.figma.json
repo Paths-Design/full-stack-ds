@@ -202,14 +202,14 @@
       "slot": "nav-list.design.condition-d48c60eed8cf.focus.style",
       "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-style",
       "cssProperty": "outline-style",
-      "selectorKey": ".nav-list__item:focus-visible",
+      "selectorKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
       "part": null,
       "defaultValue": "solid",
       "resolvesTo": "semantic.focus.ring.style",
       "editableTargets": [
         "web"
       ],
-      "selector": ".nav-list__item:focus-visible"
+      "selector": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)"
     },
     {
       "property": "focus.width",
@@ -218,14 +218,14 @@
       "slot": "nav-list.design.condition-d48c60eed8cf.focus.width",
       "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-width",
       "cssProperty": "outline-width",
-      "selectorKey": ".nav-list__item:focus-visible",
+      "selectorKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
       "part": null,
       "defaultValue": "2px",
       "resolvesTo": "semantic.focus.ring.width",
       "editableTargets": [
         "web"
       ],
-      "selector": ".nav-list__item:focus-visible"
+      "selector": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)"
     },
     {
       "property": "focus.color",
@@ -234,14 +234,14 @@
       "slot": "nav-list.design.condition-d48c60eed8cf.focus.color",
       "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-color",
       "cssProperty": "outline-color",
-      "selectorKey": ".nav-list__item:focus-visible",
+      "selectorKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
       "part": null,
       "defaultValue": "#0566fe",
       "resolvesTo": "nav-list.color.outline.focus",
       "editableTargets": [
         "web"
       ],
-      "selector": ".nav-list__item:focus-visible"
+      "selector": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)"
     },
     {
       "property": "focus.offset",
@@ -250,13 +250,13 @@
       "slot": "nav-list.design.condition-d48c60eed8cf.focus.offset",
       "cssVar": "--fsds-nav-list-design-condition-d48c60eed8cf-focus-offset",
       "cssProperty": "outline-offset",
-      "selectorKey": ".nav-list__item:focus-visible",
+      "selectorKey": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
       "part": null,
       "defaultValue": "-2px",
       "editableTargets": [
         "web"
       ],
-      "selector": ".nav-list__item:focus-visible"
+      "selector": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)"
     },
     {
       "property": "background.fill",
@@ -265,13 +265,13 @@
       "slot": "nav-list.design.condition-64c35a3ee9a3.background.fill",
       "cssVar": "--fsds-nav-list-design-condition-64c35a3ee9a3-background-fill",
       "cssProperty": "background-color",
-      "selectorKey": ".nav-list__item[aria-current=\"page\"]",
+      "selectorKey": ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])",
       "part": null,
       "defaultValue": "color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, 0.08) * 100%), transparent)",
       "editableTargets": [
         "web"
       ],
-      "selector": ".nav-list__item[aria-current=\"page\"]"
+      "selector": ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])"
     },
     {
       "property": "foreground.color",
@@ -280,14 +280,14 @@
       "slot": "nav-list.design.condition-64c35a3ee9a3.foreground.color",
       "cssVar": "--fsds-nav-list-design-condition-64c35a3ee9a3-foreground-color",
       "cssProperty": "color",
-      "selectorKey": ".nav-list__item[aria-current=\"page\"]",
+      "selectorKey": ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])",
       "part": null,
       "defaultValue": "#141414",
       "resolvesTo": "nav-list.color.foreground.current",
       "editableTargets": [
         "web"
       ],
-      "selector": ".nav-list__item[aria-current=\"page\"]"
+      "selector": ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])"
     }
   ],
   "motion": {
@@ -441,7 +441,7 @@
         }
       },
       {
-        "selector": ".nav-list__item:focus-visible",
+        "selector": ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)",
         "declarations": {
           "outline-style": "var(--fsds-semantic-focus-ring-style, solid)",
           "outline-width": "var(--fsds-semantic-focus-ring-width, 2px)",
@@ -450,7 +450,7 @@
         }
       },
       {
-        "selector": ".nav-list__item[aria-current=\"page\"]",
+        "selector": ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])",
         "declarations": {
           "background-color": "color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, 0.08) * 100%), transparent)",
           "color": "var(--fsds-nav-list-color-foreground-current, #141414)"

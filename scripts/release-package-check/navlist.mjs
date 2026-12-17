@@ -25,7 +25,7 @@ function NavListConsumer() {
     ...navListModes.map(mode => React.createElement("button", { key: mode.key, id: "navlist-" + mode.key, onClick: () => setOrientation(mode.value) }, mode.label)),
     React.createElement("button", { id: "before-navlist" }, "Before navigation"),
     React.createElement(NavList, { orientation, ariaLabel: navListLabel }, navListItems.map((label, index) =>
-      React.createElement("li", { key: index }, React.createElement("a", { id: "navlist-link-" + index, href: "#navlist-destination-" + index, "aria-current": index === 1 ? "page" : undefined }, label)))),
+      React.createElement(NavListItem, { key: index }, React.createElement("a", { id: "navlist-link-" + index, href: "#navlist-destination-" + index, "aria-current": index === 1 ? "page" : undefined }, label)))),
     React.createElement("button", { id: "after-navlist" }, "After navigation"));
 }
 function NavListNestedConsumer() {
@@ -42,7 +42,7 @@ const NavListConsumer = { setup() {
     ...navListModes.map(mode => h("button", { key: mode.key, id: "navlist-" + mode.key, onClick: () => { orientation.value = mode.value; } }, mode.label)),
     h("button", { id: "before-navlist" }, "Before navigation"),
     h(NavList, { orientation: orientation.value, ariaLabel: navListLabel }, { default: () => navListItems.map((label, index) =>
-      h("li", { key: index }, [h("a", { id: "navlist-link-" + index, href: "#navlist-destination-" + index, "aria-current": index === 1 ? "page" : undefined }, label)])) }),
+      h(NavListItem, { key: index }, { default: () => [h("a", { id: "navlist-link-" + index, href: "#navlist-destination-" + index, "aria-current": index === 1 ? "page" : undefined }, label)] })) }),
     h("button", { id: "after-navlist" }, "After navigation"),
   ]);
 } };
@@ -60,7 +60,7 @@ export const navListSvelteTemplate = `
   {#each navListModes as mode (mode.key)}<button id={"navlist-" + mode.key} onclick={() => { navListOrientation = mode.value; }}>{mode.label}</button>{/each}
   <button id="before-navlist">Before navigation</button>
   <NavList orientation={navListOrientation} ariaLabel={navListLabel}>
-    {#each navListItems as label, index (index)}<li><a id={"navlist-link-" + index} href={"#navlist-destination-" + index} aria-current={index === 1 ? "page" : undefined}>{label}</a></li>{/each}
+    {#each navListItems as label, index (index)}<NavListItem><a id={"navlist-link-" + index} href={"#navlist-destination-" + index} aria-current={index === 1 ? "page" : undefined}>{label}</a></NavListItem>{/each}
   </NavList>
   <button id="after-navlist">After navigation</button>
 </section>
@@ -84,7 +84,7 @@ export const navListAngularTemplate = `
   @for (mode of navListModes; track mode.key) { <button [id]="'navlist-' + mode.key" (click)="navListOrientation.set(mode.value)">{{ mode.label }}</button> }
   <button id="before-navlist">Before navigation</button>
   <fsds-nav-list [orientation]="navListOrientation()" [ariaLabel]="navListLabel">
-    @for (label of navListItems; track $index) { <li><a [id]="'navlist-link-' + $index" [href]="'#navlist-destination-' + $index" [attr.aria-current]="$index === 1 ? 'page' : null">{{ label }}</a></li> }
+    @for (label of navListItems; track $index) { <fsds-nav-list-item><a [id]="'navlist-link-' + $index" [href]="'#navlist-destination-' + $index" [attr.aria-current]="$index === 1 ? 'page' : null">{{ label }}</a></fsds-nav-list-item> }
   </fsds-nav-list>
   <button id="after-navlist">After navigation</button>
 </section>
@@ -111,7 +111,7 @@ const beforeNavList = document.createElement("button"), afterNavList = document.
 Object.assign(beforeNavList, { id: "before-navlist", textContent: "Before navigation" });
 Object.assign(afterNavList, { id: "after-navlist", textContent: "After navigation" });
 navListItems.forEach((label, index) => {
-  const item = document.createElement("li"), anchor = document.createElement("a");
+  const item = new NavListItemElement(), anchor = document.createElement("a");
   Object.assign(anchor, { id: "navlist-link-" + index, href: "#navlist-destination-" + index, textContent: label });
   if (index === 1) anchor.setAttribute("aria-current", "page");
   item.append(anchor); navList.append(item);
@@ -143,7 +143,7 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
   const first = await viewport.locator("#navlist-link-0").elementHandle();
   assert.ok(first, framework + ": mounted first navigation link");
   const stages = [];
-  observation.navList = { stages, limits: "Container orientation with authored native li children; exported item-host styles, current-page styling, wrapping, native pixels and AT speech remain outside this witness." };
+  observation.navList = { stages, limits: "Exported items with native links and nested lists with authored li children. Native pixels and AT speech remain outside this witness." };
   const cdp = await page.context().newCDPSession(page);
   try {
     const capture = async (stage, direction) => {
@@ -154,7 +154,7 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
         viewport: await viewport.evaluate(el => ({ width: el.getBoundingClientRect().width, direction: getComputedStyle(el).direction, language: el.lang })),
         list: await list.evaluate(el => ({ tag: el.tagName, direction: getComputedStyle(el).flexDirection })),
         items: await viewport.locator("a[id^=navlist-link-]").evaluateAll(links => links.map(el => {
-          const item = el.parentElement, bounds = item.getBoundingClientRect();
+          const item = el.parentElement, bounds = el.getBoundingClientRect();
           return { text: el.textContent.trim(), current: el.getAttribute("aria-current"), tag: item.tagName, top: bounds.top, left: bounds.left, width: bounds.width, height: bounds.height };
         })),
         sameFirstNode: await viewport.locator("#navlist-link-0").evaluate((el, previous) => el === previous, first),
@@ -165,7 +165,7 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
       assert.ok(Math.abs(facts.viewport.width - 240) <= 1);
       assert.equal(facts.list.tag, "UL");
       assert.deepEqual(facts.items.map(item => item.text), ITEMS);
-      assert.ok(facts.items.every(item => item.tag === "LI" && item.width > 0 && item.height > 0));
+      assert.ok(facts.items.every(item => item.width > 0 && item.height > 0));
       assert.equal(facts.items[1].current, "page");
       assert.equal(facts.sameFirstNode, true, framework + ": orientation updates preserve the mounted link");
       if (direction === "row") {
@@ -175,18 +175,46 @@ export async function verifyNavList({ page, framework, evidence, expect, observa
       await viewport.screenshot({ path: join(evidence, `packed-navlist-${framework}-${stage}-rtl-240.png`) });
     };
     await expect(viewport.getByRole("navigation", { name: LABEL })).toBeVisible();
+    await expect(viewport.getByRole("list")).toHaveCount(1);
+    await expect(viewport.getByRole("listitem")).toHaveCount(ITEMS.length);
+    const links = viewport.getByRole("link");
+    await expect(links).toHaveCount(ITEMS.length);
+    await expect(links.nth(1)).toHaveAttribute("aria-current", "page");
+    await expect(links.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(links.nth(1)).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await capture("default", "column");
     await page.locator("#navlist-horizontal").click();
     await capture("horizontal", "row");
     await page.locator("#before-navlist").focus();
     await page.keyboard.press("Tab");
-    await expect(page.locator("#navlist-link-0")).toBeFocused();
+    await expect(links.first()).toBeFocused();
+    await expect(links.first()).toHaveCSS("outline-style", "solid");
+    await expect(links.first()).toHaveCSS("outline-width", "2px");
+    await page.keyboard.press("ArrowRight");
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#navlist-destination-0$/);
     await page.keyboard.press("Tab");
     await expect(page.locator("#navlist-link-1")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.locator("#after-navlist")).toBeFocused();
     const ax = await cdp.send("Accessibility.getFullAXTree");
-    assert.ok(ax.nodes.some(node => !node.ignored && node.role?.value === "navigation" && node.name?.value === LABEL));
+    const landmark = ax.nodes.find(node => !node.ignored && node.role?.value === "navigation" && node.name?.value === LABEL);
+    assert.ok(landmark, framework + ": named navigation landmark");
+    const byId = new Map(ax.nodes.map(node => [node.nodeId, node]));
+    function descendants(node, role) {
+      return (node.childIds ?? []).flatMap(id => {
+        const child = byId.get(id);
+        return !child ? [] : !child.ignored && child.role?.value === role ? [child] : descendants(child, role);
+      });
+    }
+    const lists = descendants(landmark, "list");
+    assert.equal(lists.length, 1);
+    const items = descendants(lists[0], "listitem");
+    assert.equal(items.length, ITEMS.length);
+    const names = items.map(item => descendants(item, "link").map(link => link.name?.value));
+    assert.deepEqual(names, ITEMS.map(label => [label]));
+    observation.navList.links = names;
     await page.locator("#navlist-vertical").click();
     await capture("vertical", "column");
     await page.locator("#navlist-horizontal").click();

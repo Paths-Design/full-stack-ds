@@ -151,7 +151,7 @@
       }
     }
   },
-  ".nav-list__item:focus-visible": {
+  ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)": {
     "outline-style": {
       "platforms": [
         "web"
@@ -193,7 +193,7 @@
       }
     }
   },
-  ".nav-list__item[aria-current=\"page\"]": {
+  ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])": {
     "background-color": {
       "literal": "color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, 0.08) * 100%), transparent)",
       "platforms": [

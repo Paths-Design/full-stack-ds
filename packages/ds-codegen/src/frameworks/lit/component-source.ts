@@ -684,7 +684,7 @@ function generateCompoundPartClass(
     ``,
     ...hostRoleLines,
     `  override render() {`,
-    `    return html\`<fsds-stack${asAttr}${variantAttr}${!part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
+    `    return html\`<fsds-stack${asAttr}${variantAttr}${renderedTag !== "li" && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
     `}`,
     ``,

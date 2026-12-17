@@ -63,7 +63,7 @@ export class NavListListComponent {
   selector: "fsds-nav-list-item",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="li" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack as="li" role="listitem" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavListItemComponent {

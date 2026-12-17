@@ -47,7 +47,7 @@ const expandedPostcardCatalog = { Postcard: { likes: "Anzahl der Gefällt-mir-Ma
 `;
 const react = `${imports("react")}
 import * as React from "react";
-import { NavList, type NavListOrientation } from "@fsds/react";
+import { NavList, NavListItem, type NavListOrientation } from "@fsds/react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { Blockquote, Markdown } from "@fsds/react";
 import { Breadcrumbs, BreadcrumbsItem } from "@fsds/react";
@@ -160,7 +160,7 @@ createRoot(document.getElementById("app")!).render(React.createElement(FsdsMessa
 `;
 const vue = `${imports("vue")}
 import { createApp, h, ref } from "vue";
-import { NavList, type NavListOrientation } from "@fsds/vue";
+import { NavList, NavListItem, type NavListOrientation } from "@fsds/vue";
 import { Blockquote, Markdown } from "@fsds/vue";
 import { Breadcrumbs, BreadcrumbsItem } from "@fsds/vue";
 import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, TabsPanel, Dialog, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@fsds/vue";
@@ -269,7 +269,7 @@ createApp({ setup() {
 } }).mount("#app");
 `;
 const svelteApp = `<script lang="ts">
-  import { NavList, type NavListOrientation } from "@fsds/svelte";
+  import { NavList, NavListItem, type NavListOrientation } from "@fsds/svelte";
   import { Blockquote, Markdown } from "@fsds/svelte";
   import { Breadcrumbs, BreadcrumbsItem } from "@fsds/svelte";
   import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, TabsPanel, Dialog, Links, Postcard, type PostcardStats, type LinkActivationEvent, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@fsds/svelte";
@@ -374,7 +374,7 @@ const svelteApp = `<script lang="ts">
 const angular = `${imports("angular")}
 import { Component, enableProdMode, provideZonelessChangeDetection, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
-import { NavListComponent, type NavListOrientation } from "@fsds/angular";
+import { NavListComponent, NavListItemComponent, type NavListOrientation } from "@fsds/angular";
 import { BlockquoteComponent, MarkdownComponent } from "@fsds/angular";
 import { BreadcrumbsComponent, BreadcrumbsItemComponent } from "@fsds/angular";
 import { ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, type PostcardStats, type LinkActivationEvent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent } from "@fsds/angular";
@@ -385,7 +385,7 @@ ${citationData}
 ${crumbsData}
 ${navListData}
 const postcardCatalog = signal<FsdsMessageCatalog>({});
-@Component({ selector: "packed-consumer", standalone: true, imports: [NavListComponent, ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
+@Component({ selector: "packed-consumer", standalone: true, imports: [NavListComponent, NavListItemComponent, ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
   <main>
     <ng-template #nodeIcon><svg data-packed-icon="true"><circle r="2" /></svg></ng-template>
     <fsds-chip id="content-chip" [icon]="nodeIcon" dismissLabel="إغلاق">Example</fsds-chip>
@@ -496,7 +496,7 @@ enableProdMode();
 bootstrapApplication(PackedConsumer, { providers: [provideZonelessChangeDetection(), provideFsdsMessages(postcardCatalog)] }).catch(error => { console.error(error); throw error; });
 `;
 const lit = `${imports("lit")}
-import { NavListElement, type NavListOrientation } from "@fsds/lit";
+import { NavListElement, NavListItemElement, type NavListOrientation } from "@fsds/lit";
 import { BlockquoteElement, MarkdownElement } from "@fsds/lit";
 import { BreadcrumbsElement, BreadcrumbsItemElement } from "@fsds/lit";
 import { until } from "lit/directives/until.js";
