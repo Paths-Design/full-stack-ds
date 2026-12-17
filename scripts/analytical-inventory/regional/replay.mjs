@@ -99,6 +99,31 @@ const rollup = sum(regions,["warehouse","product"]);
 raw.regions = judgeOperation(regions,rollup);
 if (raw.regions.kind==="admitted") raw.regions.result=evaluateOperation(rollup,two);
 check("regional rollup", canonical(e.day2Regions), canonical((raw.regions.result?.groups??[]).map(g=>[g.key,g.value])));
+check("regional admission","admitted",raw.regions.kind);
+if (raw.regions.kind==="admitted") {
+  raw.daily = [one,two].map(rows=>evaluateOperation(rollup,rows));
+  check("daily totals",[14,16],raw.daily.map(r=>r.total));
+  check("region history",[canonical([["West",12],["East",2]]),canonical(e.day2Regions)],
+    raw.daily.map(r=>canonical(r.groups.map(g=>[g.key,g.value]))));
+}
+
+// Sum distinct transfer events by product. This is separate from the stronger
+// claim of flow conservation, which a total cannot establish.
+const transfers = input.transfers.map(([id,day,source,destination,product,quantity])=>
+  ({id,day,source,destination,product,quantity}));
+const events = RelationalStructure.parse({relations:{transfers:{
+  grain:["product","id"],fields:{product:key,id:nominal,day:nominal,source:nominal,destination:nominal,quantity:count}
+}}});
+const transferSum = bindOperation(events,{relation:"transfers",field:"quantity",op:"sum",along:["id"]});
+raw.transfers = judgeOperation(events,transferSum);
+check("transfer admission","admitted",raw.transfers.kind);
+check("transfer event keys",e.incidence.map(([id])=>id),transfers.map(r=>r.id));
+check("transfer units",[e.unit,e.unit],transfers.map(r=>units.get(r.product)));
+if (raw.transfers.kind==="admitted") {
+  raw.transfers.result = evaluateOperation(transferSum,transfers);
+  check("transfer total",e.transferTotal,raw.transfers.result.total);
+  check("transfer product",[{"key":"p","value":e.transferTotal}],raw.transfers.result.groups);
+}
 
 const graphStructure = RelationalStructure.parse({relations:{
   locations:{grain:["id"],fields:{id:key}}, transfers:{grain:["id"],fields:{id:key,source:nominal,destination:nominal}}
@@ -151,5 +176,5 @@ const hashes = Object.fromEntries(["oracle.mjs","replay.mjs"].map(file=>[file,
 const failures = checks.filter(c=>!c.pass);
 console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
   runtime:process.version,digest,hashes,input,raw,checks,failures,
-  unverified:["discovery of composite views","bin membership","flow total and edge identity","temporal continuity","real browser and Godot consumers"]},null,2));
+  unverified:["discovery of composite views","bin membership","flow conservation and projected edge identity","temporal continuity","runtime peers checked separately by verify-peers.mjs"]},null,2));
 if(failures.length) process.exitCode=1;
