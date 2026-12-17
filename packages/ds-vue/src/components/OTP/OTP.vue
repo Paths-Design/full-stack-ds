@@ -2,7 +2,6 @@
 // @generated:start imports
 import { computed } from "vue";
 import { useOTP } from "./useOTP.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -27,8 +26,8 @@ interface Props {
   mode?: OTPMode;
   disabled?: boolean;
   readOnly?: boolean;
-  label?: string;
-  fieldLabel?: string;
+  label: string;
+  fieldLabel: string;
   ariaDescribedby?: string;
   class?: string;
   dataTestid?: string;
@@ -36,15 +35,12 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   length: 6,
   mode: "numeric",
   disabled: undefined,
   readOnly: undefined,
 });
-const OTPMessages = { groupLabel: "One-time password", fieldLabel: "One-time password digit" };
-const fsdsMessages = useFsdsMessages("OTP", OTPMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { label: "groupLabel", fieldLabel: "fieldLabel" });
 // @generated:end
 
 // @generated:start hook
@@ -72,7 +68,43 @@ const classNames = computed(() => [
 <template>
   <div :class="classNames" role="group" :aria-label="props.label" :aria-describedby="props.ariaDescribedby" :data-testid="props.dataTestid" data-fsds-component="otp" data-fsds-box="">
     <div :class="'otp__group'">
-      <input v-for="(_, index) in Array(props.length)" :key="index" :class="'otp__field'" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" @input="(e) => behavior.setValue(String(behavior.value.value ?? '').padEnd(index, ' ').slice(0, index) + String((e.target as HTMLInputElement).value ?? '').slice(-1) + String(behavior.value.value ?? '').slice(index + 1))" :disabled="props.disabled" :aria-label="props.fieldLabel" :aria-readonly="props.readOnly" :data-otp-index="index" />
+      <input v-for="(_, index) in Array(props.length)" :key="index" :class="'otp__field'" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" @input="(e) => {
+        const target = (e.target as HTMLInputElement);
+        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+        const current = String(behavior.value.value ?? '');
+        const key = 'key' in e ? e.key : '';
+        if (target.disabled) return;
+        if (e.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          e.preventDefault();
+          fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+          return;
+        }
+        if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
+        if (e.type === 'keydown' && key !== 'Backspace') return;
+        if (e.type === 'keydown') e.preventDefault();
+        const char = e.type === 'keydown' ? '' : target.value.slice(-1);
+        target.value = current.charAt(index).trim();
+        behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
+        if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
+      }" @keydown="(e) => {
+        const target = (e.target as HTMLInputElement);
+        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+        const current = String(behavior.value.value ?? '');
+        const key = 'key' in e ? e.key : '';
+        if (target.disabled) return;
+        if (e.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          e.preventDefault();
+          fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+          return;
+        }
+        if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
+        if (e.type === 'keydown' && key !== 'Backspace') return;
+        if (e.type === 'keydown') e.preventDefault();
+        const char = e.type === 'keydown' ? '' : target.value.slice(-1);
+        target.value = current.charAt(index).trim();
+        behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
+        if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
+      }" :disabled="props.disabled" :aria-label="props.fieldLabel" :aria-readonly="props.readOnly" :data-otp-index="index" :value="(behavior.value.value ?? '').charAt(index).trim()" :readonly="props.readOnly" />
     </div>
   </div>
 </template>

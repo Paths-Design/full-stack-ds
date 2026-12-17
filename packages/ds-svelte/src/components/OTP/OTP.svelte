@@ -7,7 +7,6 @@ export type OTPMode = "numeric" | "alphanumeric";
 <script lang="ts">
 // @generated:start imports
 import { useOTP } from "./useOTP.svelte.js";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -32,17 +31,13 @@ interface Props {
   mode?: OTPMode;
   disabled?: boolean;
   readOnly?: boolean;
-  label?: string;
-  fieldLabel?: string;
+  label: string;
+  fieldLabel: string;
   ariaDescribedby?: string;
   class?: string;
 }
 
-let { length = 6, value, defaultValue, onChange, onComplete, mode = "numeric", disabled, readOnly, label: labelProp, fieldLabel: fieldLabelProp, ariaDescribedby, class: className }: Props = $props();
-const OTPMessages = { groupLabel: "One-time password", fieldLabel: "One-time password digit" };
-const fsdsMessages = useFsdsMessages("OTP", OTPMessages);
-const label = $derived(labelProp ?? fsdsMessages.current.groupLabel);
-const fieldLabel = $derived(fieldLabelProp ?? fsdsMessages.current.fieldLabel);
+let { length = 6, value, defaultValue, onChange, onComplete, mode = "numeric", disabled, readOnly, label, fieldLabel, ariaDescribedby, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -72,7 +67,43 @@ const classes = $derived(
 <div class={classes} role="group" aria-label={label} aria-describedby={ariaDescribedby} data-fsds-component="otp" data-fsds-box="">
   <div class={'otp__group'}>
     {#each Array(length) as _, index (index)}
-    <input class={'otp__field'} type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" oninput={(e) => behavior.setValue(String(behavior.value ?? '').padEnd(index, ' ').slice(0, index) + String((e.currentTarget as HTMLInputElement).value ?? '').slice(-1) + String(behavior.value ?? '').slice(index + 1))} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} />
+    <input class={'otp__field'} type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" oninput={(e) => {
+        const target = (e.currentTarget as HTMLInputElement);
+        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+        const current = String(behavior.value ?? '');
+        const key = 'key' in e ? e.key : '';
+        if (target.disabled) return;
+        if (e.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          e.preventDefault();
+          fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+          return;
+        }
+        if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
+        if (e.type === 'keydown' && key !== 'Backspace') return;
+        if (e.type === 'keydown') e.preventDefault();
+        const char = e.type === 'keydown' ? '' : target.value.slice(-1);
+        target.value = current.charAt(index).trim();
+        behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
+        if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
+      }} onkeydown={(e) => {
+        const target = (e.currentTarget as HTMLInputElement);
+        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+        const current = String(behavior.value ?? '');
+        const key = 'key' in e ? e.key : '';
+        if (target.disabled) return;
+        if (e.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          e.preventDefault();
+          fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+          return;
+        }
+        if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
+        if (e.type === 'keydown' && key !== 'Backspace') return;
+        if (e.type === 'keydown') e.preventDefault();
+        const char = e.type === 'keydown' ? '' : target.value.slice(-1);
+        target.value = current.charAt(index).trim();
+        behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
+        if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
+      }} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} value={(behavior.value ?? '').charAt(index).trim()} readonly={readOnly} />
     {/each}
   </div>
 </div>

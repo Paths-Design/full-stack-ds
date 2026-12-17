@@ -2,7 +2,6 @@
 import { type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import { useOTP } from "./useOTP";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./OTP.css";
 // @generated:end
 
@@ -28,8 +27,8 @@ export interface OTPProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDesc
   mode?: OTPMode;
   disabled?: boolean;
   readOnly?: boolean;
-  label?: string;
-  fieldLabel?: string;
+  label: string;
+  fieldLabel: string;
   ariaDescribedby?: string;
   className?: string;
   "data-testid"?: string;
@@ -58,8 +57,6 @@ export function OTPGroup({
 // @generated:end
 
 // @generated:start component
-const OTPMessages = { groupLabel: "One-time password", fieldLabel: "One-time password digit" };
-
 export function OTP({
   value: controlledValue,
   defaultValue,
@@ -71,14 +68,11 @@ export function OTP({
   length = 6,
   onComplete: _onComplete,
   readOnly,
-  label: labelProp,
-  fieldLabel: fieldLabelProp,
+  label,
+  fieldLabel,
   ariaDescribedby,
   ...rest
 }: OTPProps) {
-  const fsdsMessages = useFsdsMessages("OTP", OTPMessages);
-  const label = labelProp ?? fsdsMessages.groupLabel;
-  const fieldLabel = fieldLabelProp ?? fsdsMessages.fieldLabel;
   const { value, setValue } = useOTP({
     value: controlledValue,
     defaultValue,
@@ -97,7 +91,45 @@ export function OTP({
   return (
   <Stack layout="native" className={`${classNames}`} role="group" aria-label={label} aria-describedby={ariaDescribedby} data-testid={testId} data-fsds-component="otp" data-fsds-box="" {...rest}>
     <div className="otp__group">
-      {Array.from({ length: length }, (_, index) => <input className="otp__field" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={1} onInput={(e) => setValue(String(value ?? '').padEnd(index, ' ').slice(0, index) + String(e.currentTarget.value ?? '').slice(-1) + String(value ?? '').slice(index + 1))} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} key={index} />)}
+      {Array.from({ length: length }, (_, index) => (
+        <input className="otp__field" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={1} onInput={(e) => {
+          const target = e.currentTarget;
+          const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+          const current = String(value ?? '');
+          const key = 'key' in e ? e.key : '';
+          if (target.disabled) return;
+          if (e.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+            e.preventDefault();
+            fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+            return;
+          }
+          if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
+          if (e.type === 'keydown' && key !== 'Backspace') return;
+          if (e.type === 'keydown') e.preventDefault();
+          const char = e.type === 'keydown' ? '' : target.value.slice(-1);
+          target.value = current.charAt(index).trim();
+          setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
+          if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
+        }} onKeyDown={(e) => {
+          const target = e.currentTarget;
+          const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+          const current = String(value ?? '');
+          const key = 'key' in e ? e.key : '';
+          if (target.disabled) return;
+          if (e.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+            e.preventDefault();
+            fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+            return;
+          }
+          if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
+          if (e.type === 'keydown' && key !== 'Backspace') return;
+          if (e.type === 'keydown') e.preventDefault();
+          const char = e.type === 'keydown' ? '' : target.value.slice(-1);
+          target.value = current.charAt(index).trim();
+          setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
+          if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
+        }} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} value={(value ?? '').charAt(index).trim()} readOnly={readOnly} key={index} />
+      ))}
     </div>
   </Stack>
   );

@@ -6,7 +6,7 @@ import { OTP } from "../OTP";
 function mountOtp(props: Record<string, unknown> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<OTP testID="subject" {...props} />);
+    renderer = TestRenderer.create(<OTP label="رمز" fieldLabel="رقم" testID="subject" {...props} />);
   });
   return renderer!;
 }

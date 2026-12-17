@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgFor } from "@angular/common";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { StackComponent } from "../../primitives/index.js";
 import { useOTP } from "./useOTP.js";
 // @generated:end
@@ -19,24 +18,21 @@ export type OTPMode = "numeric" | "alphanumeric";
 // @custom:end
 
 // @generated:start component
-const OTPMessages = { groupLabel: "One-time password", fieldLabel: "One-time password digit" };
-
 @Component({
   selector: "fsds-otp",
   standalone: true,
   imports: [NgClass, NgFor],
   host: { "data-fsds-component": "otp" },
-  template: `<div [ngClass]="classes()" role="group" [attr.aria-label]="(label ?? fsdsMessages().groupLabel)" [attr.aria-describedby]="ariaDescribedby" data-fsds-box="">
+  template: `<div [ngClass]="classes()" role="group" [attr.aria-label]="label" [attr.aria-describedby]="ariaDescribedby" data-fsds-box="">
   <div [ngClass]="'otp__group'">
     <ng-container *ngFor="let _ of arrayFromCount((length ?? 6)); let index = index; trackBy: trackByIndex">
-      <input [ngClass]="'otp__field'" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" (input)="applySetCharAtValue($event, index)" [disabled]="disabled" [attr.aria-label]="(fieldLabel ?? fsdsMessages().fieldLabel)" [attr.aria-readonly]="readOnly" [attr.data-otp-index]="index" />
+      <input [ngClass]="'otp__field'" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" (input)="applySetCharAtValue($event, index)" (keydown)="applySetCharAtValue($event, index)" [disabled]="disabled" [attr.aria-label]="fieldLabel" [attr.aria-readonly]="readOnly" [attr.data-otp-index]="index" [value]="(behavior.value() ?? '').charAt(index).trim()" [readonly]="readOnly" />
     </ng-container>
   </div>
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OTPComponent {
-  protected readonly fsdsMessages = injectFsdsMessages("OTP", OTPMessages);
   @Input() length?: number = 6;
   private readonly inputValue = signal<string | undefined>(undefined);
   @Input() get value(): string | undefined { return this.inputValue(); }
@@ -47,8 +43,8 @@ export class OTPComponent {
   @Input() mode?: OTPMode = "numeric";
   @Input() disabled?: boolean;
   @Input() readOnly?: boolean;
-  @Input() label?: string;
-  @Input() fieldLabel?: string;
+  @Input({ required: true }) label!: string;
+  @Input({ required: true }) fieldLabel!: string;
   @Input() ariaDescribedby?: string;
   @Input() class?: string;
 
@@ -90,7 +86,25 @@ export class OTPComponent {
 
   // Set the character at `index` to the last char of the input payload.
   protected applySetCharAtValue(event: Event, index: number): void {
-    this.behavior.setValue(String(this.behavior.value() ?? '').padEnd(index, ' ').slice(0, index) + String((event.target as HTMLInputElement).value ?? '').slice(-1) + String(this.behavior.value() ?? '').slice(index + 1));
+    {
+        const target = (event.target as HTMLInputElement);
+        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+        const current = String(this.behavior.value() ?? '');
+        const key = 'key' in event ? event.key : '';
+        if (target.disabled) return;
+        if (event.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          event.preventDefault();
+          fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+          return;
+        }
+        if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
+        if (event.type === 'keydown' && key !== 'Backspace') return;
+        if (event.type === 'keydown') event.preventDefault();
+        const char = event.type === 'keydown' ? '' : target.value.slice(-1);
+        target.value = current.charAt(index).trim();
+        this.behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
+        if (event.type === 'keydown' || char) fields[index + (event.type === 'keydown' ? -1 : 1)]?.focus();
+      };
   }
 }
 
