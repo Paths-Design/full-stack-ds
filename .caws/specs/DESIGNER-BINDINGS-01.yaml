@@ -1,9 +1,10 @@
 id: DESIGNER-BINDINGS-01
 title: 'Author instance and shared design bindings in Designer and rebuild themed Vue screens and pages'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: designer-bindings
 created_at: '2026-12-17T16:11:16.639Z'
-updated_at: '2026-12-17T16:11:16.639Z'
+updated_at: '2026-12-17T16:11:42.871Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
