@@ -1,0 +1,41 @@
+id: DESIGNER-CANVAS-PAGES-01
+title: 'Arrange persistent Designer flow frames and author linked Trailbook pages'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-17T23:52:32.907Z'
+updated_at: '2026-12-17T23:52:32.907Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer flow board, local project host and contributor documentation'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator'
+    - 'docs/architecture/design/shared-document-model'
+  out: []
+invariants:
+  - 'Layout stays separate from compiled page semantics. Creating a page preserves existing authored actions, validates reachability and never replaces another page.'
+acceptance:
+  - id: A1
+    given: 'an application flow'
+    when: 'a frame is moved at zoom and the project reopened'
+    then: 'the position survives, wires follow and canceled gestures leave authored source unchanged'
+  - id: A2
+    given: 'a Trailbook project'
+    when: 'a linked page is created in Designer, reviewed and saved'
+    then: 'both hosts can show the new frame and rebuilt Vue navigates to it and back'
+  - id: A3
+    given: 'invalid names, conflicts or canceled creation'
+    when: 'the edit is attempted'
+    then: 'existing sources are preserved and the graph remains usable'
+  - id: A4
+    given: 'a contributor'
+    when: 'following the example and architecture docs'
+    then: 'layout, route ownership and replay checks are discoverable'
+non_functional: {}
+contracts:
+  - name: 'page-authoring'
+    type: behavior
+    path: 'examples/designer-animator/designer/page-host.mjs'
