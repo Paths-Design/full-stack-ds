@@ -54,3 +54,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/regional/interval-godot.json
     commit_sha: af46b6927ff5312cc10ea24213d877a1557fbc5c
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/integrated/godot/receipt.json and observations.json shifted baseline, swapped members, hidden table, extra live child and vertical spacing controls"
+    recorded_at: "2026-12-17T22:29:48.955Z"
+    command: node scripts/analytical-inventory/regional/interval-godot.mjs /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/integrated/projection.json /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/integrated/godot /Applications/Godot.app/Contents/MacOS/Godot
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/godot/interval_verify.gd
+    commit_sha: af46b6927ff5312cc10ea24213d877a1557fbc5c
