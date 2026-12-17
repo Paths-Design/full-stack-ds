@@ -20,6 +20,7 @@ import { starters } from '../../declarative-app/starters.mjs';
 import { changeBinding, changeShared } from '../../declarative-app/bindings.mjs';
 import { changeProperty, fieldsFor } from '../../declarative-app/properties.mjs';
 
+import { changeDesign } from '../../declarative-app/layer-design.mjs';
 import { createComponent, dropProblem } from './structure.mjs';
 
 function requireThat(ok, message) {
@@ -62,6 +63,7 @@ function admitted(input) {
   return {
     view,
     source,
+    routes,
     files: Object.keys(input.files).filter((file) =>
       routes.some((route) => !route.family && route.page.name === input.files[file].name),
     ),
@@ -114,6 +116,9 @@ function layersOf(page) {
       ...(body.edits ? { edits: body.edits } : {}),
       ...(body.bindings ? { bindings: body.bindings } : {}),
       frame: body.frame,
+      design: body.design,
+      variables: body.variables,
+      linkable: ref === 'fsds.Button' && !body.usage,
       name: props.name,
       action: body.action,
       goto: body.goto,
@@ -159,26 +164,73 @@ function layersOf(page) {
   return layers;
 }
 const get = (obj, path) => path.reduce((node, key) => node[key], obj);
+function variableText(layer, value) {
+  requireThat(typeof value === 'string', 'Choose a text field.');
+  const pattern = /\{\{([a-z]+)\}\}/g;
+  requireThat(!/[{}]/.test(value.replace(pattern, '')), 'Use {{field}} placeholders.');
+  for (const [, key] of value.matchAll(pattern))
+    requireThat(layer.available.includes(key), 'Variable ' + key + ' is unavailable in this scope.');
+}
 const tokens = (value) => JSON.stringify(value.match(/\{\{[a-z]+\}\}/g) ?? []);
-function renderDraft(input, file) {
-  const { source, view, files } = admitted(input);
-  requireThat(files.includes(file), 'Select a Vue page. Server-only resource routes are read-only.');
-  const page = input.files[file],
-    layers = layersOf(page);
+function frameOf(page, route, file, source, rows, bindings) {
+  const layers = layersOf(page);
   const marked = structuredClone(page);
-  for (const layer of layers) get(marked, layer.id.split('/')).designerId = layer.id;
-  const { rows, bindings } = project(source.collection, source.items, {});
-  const detail = source.detail.name === page.name;
-  const sample =
-    rows[0] ?? Object.fromEntries(Object.keys(source.collection.columns).map((k) => [k, 'sample']));
+  const detail = route.param != null;
+  const columns = Object.keys(source.collection.columns);
+  const shared = Object.keys(bindings);
+  const byId = new Map();
+  for (const layer of layers) {
+    get(marked, layer.id.split('/')).designerId = layer.id;
+    const parent = byId.get(layer.parent ?? layer.branchParent ?? layer.field);
+    layer.ancestorLocked = Boolean(parent?.locked);
+    layer.locked = Boolean(layer.design?.locked || layer.ancestorLocked);
+    if (layer.design?.name) layer.label = layer.design.name;
+    layer.available = layer.empty ? [] : detail || layer.repeat ? columns : shared;
+    byId.set(layer.id, layer);
+  }
+  const sample = rows[0] ?? Object.fromEntries(columns.map((k) => [k, 'sample']));
   const resolved = detail ? bind(marked, sample) : bindList([marked], rows, bindings)[0];
-  // Expanded data is preview-only. All edits address the unbound tree.
+  function headline(node) {
+    const text = node['fsds.Text']?.props;
+    if (text?.variant === 'headline') return text.children;
+    for (const child of node['fsds.Stack']?.props.children ?? []) {
+      const title = headline(child);
+      if (title) return title;
+    }
+  }
+  return {
+    file,
+    name: page.name,
+    path: route.path,
+    detail,
+    title: headline(resolved.tree) ?? page.name,
+    layers,
+    tree: wrap(resolved, source.header).tree,
+  };
+}
+function renderDraft(input, file) {
+  const { source, view, files, routes } = admitted(input);
+  requireThat(files.includes(file), 'Select a Vue page. Server-only resource routes are read-only.');
+  const { rows, bindings } = project(source.collection, source.items, {});
+  const frames = files.map((key) => {
+    const page = input.files[key];
+    return frameOf(
+      page,
+      routes.find((r) => r.page.name === page.name),
+      key,
+      source,
+      rows,
+      bindings,
+    );
+  });
+  const { layers, tree, name } = frames.find((frame) => frame.file === file);
   return {
     layers,
     pages: files,
     title: view.title,
-    name: page.name,
-    tree: wrap(resolved, source.header).tree,
+    name,
+    tree,
+    flow: { root: source.start, frames },
     layout: view.layout,
     themes: view.themes,
     artwork: view.artwork,
@@ -426,6 +478,31 @@ export function pageSession(folder, file, guard = () => {}) {
   return (op) => {
     if (op.kind === 'read') return state();
     requireThat(op.serial === serial, 'Stale page edit. Reopen the page.');
+    const layer = draft.layers.find((l) => l.id === op.id);
+    if (
+      [
+        'move',
+        'insert',
+        'duplicate',
+        'delete',
+        'property',
+        'design',
+        'patch',
+        'variable',
+        'link',
+        'binding',
+      ].includes(op.kind)
+    ) {
+      const target = draft.layers.find((l) => l.id === op.parent);
+      requireThat(!target?.locked, 'Unlock the destination first.');
+      const unlocking = op.kind === 'design' && op.key === 'locked' && !layer?.ancestorLocked;
+      requireThat(unlocking || !layer?.locked, 'Unlock the layer first.');
+      if (['delete', 'move', 'duplicate'].includes(op.kind) && layer)
+        requireThat(
+          !draft.layers.some((l) => l.id.startsWith(layer.id + '/') && l.locked),
+          'Unlock nested layers first.',
+        );
+    }
     if (op.kind === 'preview') {
       verify();
       const { source } = admitted(draftInput(text));
@@ -439,7 +516,7 @@ export function pageSession(folder, file, guard = () => {}) {
             ? bind(source.detail, rows[0]).name
             : source.start
           : page.name;
-      return { source, page: name };
+      return { source, page: op.root === true ? source.start : name };
     }
     if (op.kind === 'page') {
       checkDisk();
@@ -496,6 +573,83 @@ export function pageSession(folder, file, guard = () => {}) {
       draft = parse(next.text, next.shellText);
       to.push(current());
       ({ text, shellText, selected, operations } = from.pop());
+    } else if (op.kind === 'design') {
+      requireThat(layer, 'Select a layer');
+      const design = changeDesign(
+        layer.ref,
+        layer.design,
+        op.reset ? { key: op.key, reset: op.reset } : { key: op.key, value: op.value },
+      );
+      if (isDeepStrictEqual(design, layer.design)) return state();
+      const next = replaceMember(text, layer.id, 'design', design);
+      record(next, layer.id, {
+        structural: true,
+        path: layer.label + ' / ' + op.key,
+        before: String(layer.design?.[op.key] ?? 'Default'),
+        after: String(design?.[op.key] ?? 'Default'),
+      });
+    } else if (op.kind === 'delete' || op.kind === 'duplicate') {
+      requireThat(layer?.parent, 'Choose a complete child layer.');
+      const del = op.kind === 'delete';
+      requireThat(!del || !layer.onlyChild, 'Keep at least one child in this Stack.');
+      const parent = layer.parent;
+      const at = layer.index;
+      const container = get(JSON.parse(text), parent.split('/')).props.children;
+      const span = (i) => spans.get(parent + '/props/children/' + i);
+      const [start, stop] = span(at);
+      let next,
+        pick = parent;
+      if (del) {
+        const [a, b] = at ? [span(at - 1)[1], stop] : [start, span(1)[0]];
+        next = text.slice(0, a) + text.slice(b);
+        container.splice(at, 1);
+      } else {
+        const gap = text.slice(spans.get(parent + '/props/children')[0] + 1, span(0)[0]);
+        next = text.slice(0, stop) + ',' + gap + text.slice(start, stop) + text.slice(stop);
+        pick = parent + '/props/children/' + (at + 1) + '/' + layer.ref;
+        container.splice(at, 0, container[at]);
+      }
+      requireThat(
+        isDeepStrictEqual(container, get(JSON.parse(next), parent.split('/')).props.children),
+        'Unexpected layer change',
+      );
+      record(next, pick, {
+        structural: true,
+        path: (del ? 'Delete ' : 'Duplicate ') + layer.label,
+        before: layer.id,
+        after: pick,
+      });
+    } else if (op.kind === 'link') {
+      requireThat(layer?.linkable, 'Choose a button to edit its interaction.');
+      const destination = draft.flow.frames.find((f) => f.file === op.destination);
+      const toAction = Object.hasOwn(op, 'action');
+      requireThat(
+        toAction
+          ? !Object.hasOwn(op, 'destination') &&
+              ['none', 'theme', 'open', 'filter', 'sort', 'reset'].includes(op.action)
+          : !!destination,
+        'Choose a published destination or action.',
+      );
+      requireThat(
+        !destination?.detail || layer.repeat || draft.name === base.content.files[op.destination]?.name,
+        'A dynamic destination requires a record.',
+      );
+      requireThat(
+        !toAction || !layer.set,
+        'This navigation assigns form data. Choose a destination to keep its assignment.',
+      );
+      const after = toAction ? op.action : destination.name;
+      if (after === (toAction ? layer.action : layer.goto)) return state();
+      const member = toAction ? 'action' : 'goto';
+      const previous = layer.action ? 'action' : 'goto';
+      let next = previous === member ? text : replaceMember(text, layer.id, previous, undefined);
+      next = replaceMember(next, layer.id, member, after);
+      record(next, layer.id, {
+        structural: true,
+        path: layer.label + ' / On click',
+        before: layer.goto ?? layer.action,
+        after,
+      });
     } else if (op.kind === 'move' || op.kind === 'insert') {
       const next = structuralEdit(text, spans, draft.layers, op, base.content.files, file);
       if (next.text === text) return state();
@@ -546,15 +700,30 @@ export function pageSession(folder, file, guard = () => {}) {
           candidate,
         );
       }
-    } else if (op.kind === 'property') {
+    } else if (op.kind === 'property' || (op.kind === 'variable' && layer?.usage)) {
       const layer = draft.layers.find((l) => l.id === op.id);
       const name = layer?.ref.slice(5);
       requireThat(Object.hasOwn(starters, name), 'Select an FSDS component');
       const spec = starters[name];
       const native = !layer.usage;
       const edits = changeProperty(spec, layer.edits, op, native);
-      if (isDeepStrictEqual(edits, layer.edits)) return state();
       const field = fieldsFor(spec, native).find((f) => f.key === op.key);
+      const variables = (layer.variables ?? []).filter(
+        (key) => Object.hasOwn(edits?.values ?? {}, key) && key !== op.key,
+      );
+      if (op.kind === 'variable') {
+        requireThat(!native && field.kind === 'text', 'Choose an editable text field.');
+        variableText(layer, op.value);
+        if (tokens(op.value) !== '[]') variables.push(op.key);
+      } else if (!op.reset && layer.variables?.includes(op.key)) {
+        requireThat(
+          tokens(layer.edits.values[op.key]) === tokens(op.value),
+          'Use the variable picker to change bindings.',
+        );
+        variables.push(op.key);
+      }
+      if (isDeepStrictEqual(edits, layer.edits) && isDeepStrictEqual(variables, layer.variables ?? []))
+        return state();
       const page = JSON.parse(text);
       const body = get(page, layer.id.split('/'));
       const path = layer.id + '/edits';
@@ -593,6 +762,8 @@ export function pageSession(folder, file, guard = () => {}) {
       if (edits) body.edits = edits;
       else delete body.edits;
       requireThat(isDeepStrictEqual(JSON.parse(next), page), 'Unexpected property change');
+      if (!isDeepStrictEqual(variables, layer.variables ?? []))
+        next = replaceMember(next, layer.id, 'variables', variables.length ? variables : undefined);
       record(next, layer.id, {
         structural: true,
         path: layer.ref + ' / ' + field.key,
@@ -600,7 +771,7 @@ export function pageSession(folder, file, guard = () => {}) {
         after: String(edits?.values[op.key] ?? field.base ?? 'Default'),
       });
     } else {
-      requireThat(op.kind === 'patch', 'Unsupported page operation');
+      requireThat(op.kind === 'patch' || op.kind === 'variable', 'Unsupported page operation');
       const layer = draft.layers.find((l) => l.id === op.id);
       const field = layer?.fields.find((f) => f.key === op.key);
       requireThat(field, 'Read-only property. Application behavior belongs to the page source.');
@@ -610,7 +781,10 @@ export function pageSession(folder, file, guard = () => {}) {
         'Enter 1–1024 characters.',
       );
       requireThat(!field.options || field.options.includes(value), 'Unsupported property option');
-      requireThat(tokens(value) === tokens(field.value), 'Keep the existing data bindings in order.');
+      if (op.kind === 'variable') {
+        requireThat(!field.options, 'Choose an editable text field.');
+        variableText(layer, value);
+      } else requireThat(tokens(value) === tokens(field.value), 'Keep the existing data bindings in order.');
       if (value === field.value) return state();
       const span = spans.get(field.path.join('/'));
       requireThat(span, 'Missing source location');

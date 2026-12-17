@@ -14,6 +14,7 @@ import {
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { root, discover, readSource } from '../../declarative-app/routes.mjs';
+import { starters } from '../../declarative-app/starters.mjs';
 import { compile } from '../../declarative-app/validate.mjs';
 import { pageSession, editablePages } from './page-host.mjs';
 
@@ -185,4 +186,113 @@ test('guards are rechecked during replacement and ambiguous or linked sources ar
   const other = fixture(t);
   symlinkSync(target, join(other.dir, 'pages', 'other.json'));
   assert.throws(() => open(other.dir), /Linked page/);
+});
+
+test('one flow per published template, connected by actual navigation names', (t) => {
+  const { dir } = fixture(t);
+  const { read, run, apply, layers } = open(dir, 'index.json');
+  const { flow } = read();
+  assert.equal(flow.root, 'home');
+  assert.equal(flow.frames.length, editablePages(dir).length);
+  const detail = flow.frames.find((f) => f.detail);
+  assert.equal(detail.path, '/hikes/:id');
+  assert.equal(detail.title, 'Fern Hollow');
+  assert.equal(layers.find((l) => l.repeat && l.goto).goto, detail.name);
+  const parent = layers[0].id;
+  const id = run('insert', { component: 'Button', parent, index: 1 }).selected;
+  const before = read();
+  for (const destination of ['../other.json', detail.file, 'trips/[id].json']) {
+    assert.throws(() => run('link', { id, destination }), /destination|record/);
+    assert.deepEqual(read(), before);
+  }
+  run('link', { id, destination: 'review.json' });
+  assert.equal(run('undo').layers.find((l) => l.id === id).action, 'theme');
+  assert.equal(run('redo').layers.find((l) => l.id === id).goto, 'review');
+  run('link', { id, action: 'none' });
+  assert.equal(read().layers.find((l) => l.id === id).goto, undefined);
+  run('undo');
+  apply();
+  const reopened = open(dir, 'index.json');
+  assert.equal(reopened.layers.find((l) => l.id === id).goto, 'review');
+  assert.equal(reopened.run('preview', { root: true }).page, 'home');
+  const s = open(dir, detail.file);
+  const assign = s.layers.find((l) => l.set);
+  assert.throws(() => s.run('link', { id: assign.id, action: 'none' }), /assigns/);
+  const linked = s.run('link', { id: assign.id, destination: 'pack.json' });
+  assert.deepEqual(linked.layers.find((l) => l.id === assign.id).set, { route: '{{name}}' });
+  assert.equal(s.run('preview', { root: true }).page, 'home');
+});
+test('record, aggregate and empty scopes stay distinct through literal and bound slot edits', (t) => {
+  const { dir } = fixture(t);
+  const { read, run, apply, layers } = open(dir, 'index.json');
+  const row = layers.find((l) => l.repeat && l.goto);
+  const title = layers.find((l) => l.label === 'Find a day hike');
+  const empty = layers.find((l) => l.empty);
+  assert(title.available.includes('total'));
+  assert(!title.available.includes('name'));
+  assert.deepEqual(empty.available, []);
+  const key = 'children';
+  for (const [id, value] of [
+    [empty.id, '{{total}}'],
+    [row.id, '{{total}}'],
+    [title.id, '{{name}}'],
+    [row.id, '{{name}'],
+    [row.id, '{{toString}}'],
+  ])
+    assert.throws(() => run('variable', { id, key, value }), /unavailable|placeholders/);
+  assert.equal(read().dirty, false);
+  run('variable', { id: row.id, key, value: 'See {{name}}' });
+  run('variable', { id: title.id, key, value: 'Explore {{total}} hikes' });
+  const id = run('insert', { parent: row.parent, index: 0, component: 'Dialog' }).selected;
+  const slot = 'fsds.Dialog/slots/title';
+  run('property', { id, key: slot, value: 'Trip {{name}}' });
+  assert(JSON.stringify(read().tree).includes('Trip {{name}}'));
+  run('variable', { id, key: slot, value: 'Trip {{name}}' });
+  assert.throws(() => run('property', { id, key: slot, value: 'Lost' }), /variable picker/);
+  assert.throws(() => run('variable', { id, key: slot, value: '{{total}}' }), /unavailable/);
+  apply();
+  const source = open(dir, 'index.json').run('preview').source;
+  const rendered = compile(source, {}, starters);
+  const home = JSON.stringify(rendered.pages.find((p) => p.name === source.start));
+  assert(home.includes('Explore ' + source.items.length + ' hikes'));
+  for (const record of source.items) {
+    assert(home.includes('Trip ' + record.name));
+    assert(home.includes('See ' + record.name));
+  }
+  assert(!home.includes('{{name}}'));
+  source.items[0].name = '{{area}}';
+  assert(JSON.stringify(compile(source, {}, starters).pages).includes('Trip {{area}}'));
+  const reset = run('property', { id, key: slot, reset: true }).layers.find((l) => l.id === id);
+  assert.equal(reset.variables, undefined);
+});
+test('design values, ancestor locks, duplicate and removal survive a source round trip', (t) => {
+  const { dir } = fixture(t);
+  const { run, read, apply, layers } = open(dir);
+  const root = layers[0].id;
+  const id = layers.find((l) => l.ref === 'fsds.Text').id;
+  const change = (id, key, value) => run('design', { id, key, value });
+  change(id, 'as', 'h2');
+  change(id, 'name', 'Summary');
+  change(id, 'opacity', 0.65);
+  change(root, 'locked', true);
+  const before = read();
+  for (const op of [
+    { kind: 'duplicate', id },
+    { kind: 'delete', id },
+    { kind: 'insert', parent: root, index: 0, component: 'Text' },
+    { kind: 'design', id, key: 'locked', value: false },
+  ])
+    assert.throws(() => run(op.kind, op), /Unlock/);
+  assert.deepEqual(read(), before);
+  change(root, 'locked', false);
+  const clone = run('duplicate', { id }).selected;
+  assert.notEqual(clone, id);
+  assert.equal(read().layers.find((l) => l.id === clone).label, 'Summary');
+  run('delete', { id: clone });
+  apply();
+  assert.deepEqual(open(dir).layers.find((l) => l.id === id).design, {
+    as: 'h2',
+    name: 'Summary',
+    opacity: 0.65,
+  });
 });
