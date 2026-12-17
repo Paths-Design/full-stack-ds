@@ -45,3 +45,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/page-bindings.test.mjs
     commit_sha: "6ce57e18a437d9974fb97c65aa006d3aa01775f2"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Chromium measured fill #7042AF to #B5DFAE on page or #91CDB4 on screen and back, 17px radius, Button hover #B34722, open screen Dialog reactive. Local proof /private/tmp/fsds-bindings/insert-eXd5Ie/insertion.json, app.json and screenshots."
+    recorded_at: "2026-12-17T17:58:26.498Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-bindings
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: "6ce57e18a437d9974fb97c65aa006d3aa01775f2"
