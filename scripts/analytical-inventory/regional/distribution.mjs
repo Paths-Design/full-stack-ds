@@ -84,6 +84,8 @@ const blocked = cases.filter(c=>!c.pass).map(c=>c.name);
 console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
   changes:execFileSync("git",["status","--short"],{encoding:"utf8"}).trim(),
   digest,regionalDigest,cases,support,blocked,
+  contradictedPredictions:cases.filter(c=>!c.predictionMatched).map(c=>c.name),
+  unobserved:["rendered-geometry"],
   observedMembership:cases.map(c=>c.observed.kind==="qualified"?c.observed.bins.map(b=>b.members):null),
   observedGeometry:null},null,2));
 // A boundary probe cannot attest to the missing production consumer.

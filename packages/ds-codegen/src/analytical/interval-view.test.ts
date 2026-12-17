@@ -82,6 +82,37 @@ describe("interval grain and complete bound populations", () => {
     delete f.structure.relations.stock.fields.quantity.additivity;
     expect(run(f).kind).toBe("unproven");
   });
+  it("resolves an absent population only among supplied relation names", () => {
+    for (const role of ["source", "entities", "parts", "roster"] as const) {
+      const f = fixture();
+      const name: string = "constructor";
+      const original = f.binds[role].relation;
+      f.structure.relations[name] = f.structure.relations[original];
+      delete f.structure.relations[original];
+      const population = f.rows[original];
+      delete f.rows[original];
+      f.binds[role].relation = name;
+      expect(run(f).kind, role).toBe("unproven");
+      f.rows[name] = population;
+      expect(run(f).kind, role).toBe("qualified");
+    }
+  });
+  it("keeps incomplete reference keys distinct from known exclusions", () => {
+    const f = fixture();
+    delete f.rows.locations[0].id;
+    expect(run(f).kind).toBe("unproven");
+    const g = fixture();
+    delete g.rows.lots[0].site;
+    expect(run(g).kind).toBe("unproven");
+    g.rows.lots[0].sku = "q";
+    expect(run(g).kind).toBe("refused");
+  });
+  it("detects an observed unit conflict even with an absent roster", () => {
+    const f = fixture();
+    delete f.rows.lots;
+    f.rows.products[1].unit = "kg";
+    expect(run(f)).toMatchObject({kind:"refused",reason:"Incompatible part unit"});
+  });
   it("retains empty intervals and rejects uncovered boundaries without clamping", () => {
     const f = fixture();
     f.intervals.cuts = [0,2,3,6,9];

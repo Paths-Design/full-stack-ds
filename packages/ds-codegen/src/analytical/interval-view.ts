@@ -59,7 +59,13 @@ const pair = (entity: Key, part: Key) => JSON.stringify([entity, part]);
 export function deriveIntervals(input: unknown): IntervalResult | Failure {
   const parsed = IntervalViewFile.safeParse(input);
   if (!parsed.success) return refuse(parsed.error.message);
-  const { structure, binds, rows, intervals: { cuts, closure } } = parsed.data;
+  const { structure, binds, intervals: { cuts, closure } } = parsed.data;
+  // A valid field or relation name can also be an Object prototype member.
+  // Absence must survive lookup at both levels, including in qualification.
+  const rows: typeof parsed.data.rows = Object.create(null);
+  for (const [name, population] of Object.entries(parsed.data.rows)) {
+    rows[name] = population.map(row => Object.assign(Object.create(null), row));
+  }
   const { source: s, entities: e, parts: p, roster: r } = binds;
   if (!closure) return refuse("REL_BIN_CLOSURE_UNDECLARED");
   const bins: Bin[] = [];
@@ -78,6 +84,7 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
     [r.relation, [r.entity, r.part]],
   ];
   const gaps = new Set<string>();
+  const incompleteKeys = new Set<string>();
   for (const [name, keys, field] of roles) {
     if (!Object.hasOwn(structure.relations, name)) return refuse("Unknown relation " + name);
     const rel = structure.relations[name];
@@ -96,6 +103,7 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
         return refuse("Unknown bounds field");
     }
     const qualified = qualifyRelation(structure, name, rows[name]);
+    if (qualified.identity.gaps.length) incompleteKeys.add(name);
     if (qualified.identity.duplicates.length) return refuse("Duplicate key on " + name);
     if (qualified.judgment.boundsViolations.length) return refuse("Contradicted bounds");
     if (qualified.identity.gaps.length || qualified.judgment.evidenceGaps.length) gaps.add("Incomplete observation on " + name);
@@ -138,9 +146,9 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
   for (const row of rows[r.relation] ?? []) {
     const entity = row[r.entity], part = row[r.part];
     if (entity == null || part == null) continue;
-    if (rows[e.relation] && !parents.has(entity) && !rows[e.relation].some(t => t[e.key] === entity))
+    if (rows[e.relation] && !incompleteKeys.has(e.relation) && !parents.has(entity) && !rows[e.relation].some(t => t[e.key] === entity))
       return refuse("Roster outside entity universe");
-    if (rows[p.relation] && !denominations.has(part) && !rows[p.relation].some(t => t[p.key] === part))
+    if (rows[p.relation] && !incompleteKeys.has(p.relation) && !denominations.has(part) && !rows[p.relation].some(t => t[p.key] === part))
       return refuse("Unknown roster part");
     if (unit && denominations.has(part) && denominations.get(part) !== unit) return refuse("Incompatible part unit");
     required.add(pair(entity, part));
@@ -152,8 +160,13 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
   for (const row of rows[s.relation] ?? []) {
     if (row[s.snapshot] !== s.at) continue;
     const entity = row[s.entity], part = row[s.part], value = row[s.measure];
+    if (unit && part != null && denominations.has(part) && denominations.get(part) !== unit)
+      return refuse("Incompatible part unit");
     if (entity == null || part == null) continue;
-    if (rows[r.relation] && !required.delete(pair(entity, part))) return refuse("Observation outside roster");
+    if (rows[r.relation] && !required.delete(pair(entity, part)) &&
+        !rows[r.relation].some(t => (t[r.entity] == null || t[r.entity] === entity) &&
+          (t[r.part] == null || t[r.part] === part)))
+      return refuse("Observation outside roster");
     if (value == null) gaps.add("Missing measurement");
     else if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return refuse("Invalid exact count");
     else selected.push({ [s.entity]: entity, [s.part]: part, [s.measure]: value });
