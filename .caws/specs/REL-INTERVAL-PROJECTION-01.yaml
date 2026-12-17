@@ -48,3 +48,12 @@ non_functional: {}
 contracts:
   - name: 'interval-projection'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/projection-main/projection.json six profiles exact membership, 72 decisions each, copied result refused"
+    recorded_at: "2026-12-17T22:25:12.331Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/interval-replay.mjs
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/interval-projection.ts
+    commit_sha: "6993e1ee5b404ba4b77cb2336be1bddf98b99c7c"
