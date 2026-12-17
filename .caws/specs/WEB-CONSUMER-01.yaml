@@ -1,10 +1,11 @@
 id: WEB-CONSUMER-01
 title: 'Qualify web distribution from immutable packed archives in isolated consumers'
 mode: feature
-lifecycle_state: active
-worktree: web-release
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Qualified isolated web package consumers and retained exact archive digests for local rehearsal'
 created_at: '2026-12-14T15:03:19.224Z'
-updated_at: '2026-12-14T18:12:53.970Z'
+updated_at: '2026-12-17T06:31:43.674Z'
 created_by_session: '01a272ac-73b6-7da2-ab71-f496094e4915'
 blast_radius:
   modules:
@@ -40,3 +41,16 @@ contracts:
   - name: 'web-consumer'
     type: contract-test
     path: 'scripts/release-package-check/verify.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "154f22ff node --test scripts/release-package-check/*.test.mjs exit 0. /private/tmp/fsds-6291/web-tests.log covers unexpected files and dependencies, export closure and excluded geometry."
+    recorded_at: "2026-12-17T06:30:52.687Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "154f22ff node scripts/release-package-check/verify.mjs --web --candidate-dir /private/tmp/fsds-6291/web-candidate exit 0. Installed browsers and isolated registry matrix, missing iconography control. See /private/tmp/fsds-6291/web-qualification.log."
+    recorded_at: "2026-12-17T06:30:54.159Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "154f22ff /private/tmp/fsds-6291/web-candidate/candidate.json contains seven web archives with integrity, node scripts/web-release/cli.mjs rehearse exit 0 /private/tmp/fsds-6291/web-rehearsal.json. Predates integrated Select and NavList."
+    recorded_at: "2026-12-17T06:30:55.602Z"
