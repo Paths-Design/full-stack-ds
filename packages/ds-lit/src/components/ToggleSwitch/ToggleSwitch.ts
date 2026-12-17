@@ -145,7 +145,7 @@ export class ToggleSwitchElement extends LitElement {
   @property({ attribute: false }) onChange?: (checked: boolean) => void;
   @property({ type: String }) size?: ToggleSwitchSize = "medium";
   @property({ type: Boolean }) disabled?: boolean;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ type: String }) ariaDescribedby?: string;
 

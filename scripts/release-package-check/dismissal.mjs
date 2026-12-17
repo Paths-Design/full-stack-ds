@@ -123,6 +123,10 @@ export async function verifyDismissal({ page, framework, evidence, expect, obser
     });
     assert.equal(visibleText, id === "dismiss-alert-notice" ? initial : "×");
     assert.equal(await target.evaluate(el => el.localName), "button");
+    if (framework === "lit") {
+      const duplicate = await target.evaluate(el => el.getRootNode().host?.hasAttribute("aria-label"));
+      assert.equal(duplicate, false, id + ": generic host must not repeat the control name");
+    }
     await target.focus();
     await expect(target).toBeFocused();
     await page.keyboard.press("Enter");

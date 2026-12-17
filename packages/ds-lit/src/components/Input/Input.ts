@@ -184,7 +184,7 @@ export class InputElement extends LitElement {
   @property({ type: Boolean }) invalid?: boolean;
   @property({ type: Boolean }) required?: boolean;
   @property({ type: String }) name?: string;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ type: String }) ariaLabelledby?: string;
 

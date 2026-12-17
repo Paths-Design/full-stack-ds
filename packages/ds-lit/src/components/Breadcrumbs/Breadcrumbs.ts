@@ -138,7 +138,7 @@ export class BreadcrumbsElement extends LitElement {
     }
   `;
 
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ type: String }) separator?: string = "/";
 

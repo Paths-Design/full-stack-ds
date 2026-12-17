@@ -263,7 +263,7 @@ export class DialogElement extends LitElement {
   @property({ type: Boolean }) closeOnBackdropClick?: boolean = true;
   @property({ type: String }) initialFocus?: string;
   @property({ type: String }) returnFocus?: string;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ type: String }) ariaLabelledby?: string;
   @property({ type: String }) ariaDescribedby?: string;

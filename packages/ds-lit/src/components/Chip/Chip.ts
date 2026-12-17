@@ -226,7 +226,7 @@ export class ChipElement extends LitElement {
   @property({ type: String }) size?: ChipSize;
   @property({ type: Boolean }) disabled?: boolean;
   @property({ attribute: false }) icon?: FsdsNodeContent;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ attribute: 'aria-expanded', reflect: true })
   override ariaExpanded: string | null = null;

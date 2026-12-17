@@ -281,7 +281,7 @@ export class SkeletonElement extends LitElement {
   @property({ type: Number }) lines?: number;
   @property({ type: String }) radius?: SkeletonRadius;
   @property({ type: Boolean }) decorative?: boolean = true;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
 
   override connectedCallback(): void {

@@ -209,7 +209,7 @@ export class CalendarElement extends LitElement {
   `;
 
   @property({ type: String }) caption?: string;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ type: String }) ariaLabelledby?: string;
   @property({ attribute: false }) month?: Date;

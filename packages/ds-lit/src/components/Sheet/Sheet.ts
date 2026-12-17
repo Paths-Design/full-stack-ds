@@ -246,7 +246,7 @@ export class SheetElement extends LitElement {
   @property({ attribute: false }) onOpenChange?: (open: boolean) => void;
   @property({ type: String }) side?: SheetSide = "right";
   @property({ type: Boolean }) modal?: boolean = true;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ type: String }) ariaLabelledby?: string;
   @property({ type: String }) ariaDescribedby?: string;

@@ -267,7 +267,7 @@ export class ButtonElement extends LitElement {
   @property({ type: String }) type?: ButtonType = "button";
   @property({ type: Boolean }) loading?: boolean;
   @property({ type: Boolean }) disabled?: boolean;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ attribute: 'aria-expanded', reflect: true })
   override ariaExpanded: string | null = null;

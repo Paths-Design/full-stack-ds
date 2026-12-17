@@ -202,7 +202,7 @@ export class CheckboxElement extends LitElement {
   @property({ type: Boolean }) disabled?: boolean;
   @property({ type: String }) name?: string;
   @property({ type: String }) value?: string;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ type: String }) ariaLabelledby?: string;
 

@@ -139,7 +139,7 @@ export class RadioGroupElement extends LitElement {
   @property({ type: String }) value?: string;
   @property({ type: String }) defaultValue?: string;
   @property({ attribute: false }) onChange?: (value: string) => void;
-  @property({ attribute: 'aria-label', reflect: true })
+  @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
   @property({ type: String }) orientation?: RadioGroupOrientation = "vertical";
 

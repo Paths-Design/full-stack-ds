@@ -383,8 +383,8 @@ const LIT_SKIP_PROPS = new Set([
 // `"mixed"` strings at the DOM level). Declaring `@property() ariaLabel?:
 // string` produces TS2416 because `string | undefined` isn't assignable to
 // `string | null`. Emit ARIA props through the `override` path with
-// `string | null` and `reflect: true` so the attribute round-trips to the
-// DOM for assistive tech.
+// `string | null`. Reflect host-owned ARIA state. A forwarded accessible
+// name belongs to the rendered control alone.
 const ARIA_MIXIN_NAMES = new Set([
   "ariaActiveDescendant",
   "ariaAtomic",
@@ -1782,6 +1782,14 @@ function treeHasChildrenGuard(node: DomNodeIR): boolean {
   return node.children.some(treeHasChildrenGuard);
 }
 
+// Property writes must not name both the generic host and the inner control.
+// Keep the observed attribute so authored markup and attribute updates work.
+function forwardsAriaLabel(node: DomNodeIR): boolean {
+  const label = node.bindings["aria-label"] ?? node.bindings.ariaLabel;
+  return (label?.kind === "prop" && label.prop === "ariaLabel") ||
+    node.children.some(forwardsAriaLabel);
+}
+
 function generateDomTreeClassBody(ir: ComponentIR): string {
   if (!ir.dom) throw new Error("generateDomTreeClassBody requires ir.dom");
 
@@ -1939,7 +1947,9 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   const rename = litAliasRename(ir);
   for (const p of ir.styledProps) {
     if (LIT_DOM_SKIP_PROPS.has(p.name)) continue;
-    const decl = generateLitDomTreePropertyDecl(p, rename, ir.definedTypes);
+    const decl = generateLitDomTreePropertyDecl(
+      p, rename, ir.definedTypes, p.name === "ariaLabel" && forwardsAriaLabel(ir.dom),
+    );
     if (decl) {
       lines.push(decl);
       declared.add(p.name);
@@ -2454,6 +2464,7 @@ function generateLitDomTreePropertyDecl(
   },
   rename: { from: string; to: string } | null = null,
   definedTypes?: Record<string, ContractTypeDef>,
+  forwardedLabel = false,
 ): string | null {
   // Function-typed props (callbacks like `onDismiss?: () => void`) need to
   // exist on the Lit element class so renderLitBinding can reference
@@ -2484,7 +2495,7 @@ function generateLitDomTreePropertyDecl(
   }
   if (ARIA_MIXIN_NAMES.has(p.name)) {
     return [
-      `  @property({ attribute: '${ariaCamelToKebab(p.name)}', reflect: true })`,
+      `  @property({ attribute: '${ariaCamelToKebab(p.name)}'${forwardedLabel ? "" : ", reflect: true"} })`,
       `  override ${p.name}: string | null = null;`,
     ].join("\n");
   }
