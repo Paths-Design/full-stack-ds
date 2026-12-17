@@ -1,0 +1,115 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { input, expected as e, digest, check, checks, controls, distinguishable, canonical } from "./oracle.mjs";
+import { RelationalStructure } from "../../../packages/ds-codegen/src/analytical/relation-model.ts";
+import { compareSnapshot } from "../../../packages/ds-codegen/src/analytical/inventory.ts";
+import { denoteGraph } from "../../../packages/ds-codegen/src/analytical/graph-projection.ts";
+import { bindOperation, judgeOperation, enumerate, inducedClaims, evaluateOperation, lower } from "../../../packages/ds-codegen/src/analytical/projection.ts";
+
+const raw = {};
+const nominal = { transformation: "nominal" };
+const key = { ...nominal, key: true };
+const count = { transformation: "ratio", unit: { units: ["items"] }, additivity: { kind: "additive" } };
+const relation = (grain, fields) => RelationalStructure.parse({ relations: { stock: { grain, fields } } });
+const structure = relation(["warehouse","product"], { warehouse: key, region: nominal, product: nominal, quantity: count });
+const request = { name: "regional", structure, relation: "stock", by: "warehouse", parent: "region",
+  measure: "quantity", order: "descending", task: input.task, target: input.inventory };
+const parents = new Map(input.locations);
+const units = new Map(input.products);
+function snapshot(day) {
+  return input.stock.filter(row => row[0] === day).map(([, warehouse, product, quantity]) =>
+    ({ warehouse, product, quantity, region: parents.get(warehouse), unit: units.get(product) }));
+}
+const one = snapshot(1), two = snapshot(2);
+function observe(name, population, status, changes = {}) {
+  const result = compareSnapshot({ ...request, population, ...changes });
+  raw[name] = result;
+  check(name + " standing", status, result.status);
+  if (status !== "selected") check(name + " no output", [], result.rows);
+  return result.rows;
+}
+for (const [name, rows] of [["day1",one],["day2",two],["day2West",two]]) {
+  const result = observe(name, rows, "selected", name === "day2West" ? {filter:"West"} : {});
+  check(name + " binding", canonical(e[name]), canonical(result.map(r => [r.key,r.value])));
+  check(name + " metric", canonical(e[name].map(([k,v]) => [k,v*e.metricUnitsPerItem])), canonical(result.map(r => [r.key,r.extent])));
+  check(name + " unit", e.unit, raw[name].unit);
+}
+check("ordered day 2", e.navigationDay2Descending, raw.day2.rows.map(r=>r.key));
+check("distinct peer readout", true, distinguishable(raw.day1.rows));
+observe("absent", undefined, "unproven");
+observe("empty", [], "empty");
+observe("duplicate", [...one,one[0]], "refused");
+observe("suppressed", one.map(r => r.warehouse === "B" ? {...r,quantity:null,nullKind:"suppressed"} : r), "unproven");
+observe("missing", one.map(r => r.warehouse === "B" ? {warehouse:"B",product:"p",region:"East"} : r), "unproven");
+observe("capabilityLoss", two, "unsupported", {target:{...input.inventory,channels:[]}});
+// Deliberately expose whether the homogeneous snapshot API notices a contradictory product unit.
+observe("mixedUnit", [...two,{ warehouse:"B", region:"East", product:"m", quantity:1, unit:units.get("m") }], "refused");
+
+const sum = (s, along) => bindOperation(s, { relation:"stock", field:"quantity", op:"sum", along });
+const across = relation(["day","warehouse","product"], {day:nominal,warehouse:key,product:nominal,
+  quantity:{...count,additivity:{kind:"semi-additive",nonAdditiveAlong:["day"]}}});
+raw.across = judgeOperation(across,sum(across,["day","product"]));
+check("stock over time", "refused", raw.across.kind);
+const admitted = sum(structure,["product"]);
+const judgment = judgeOperation(structure,admitted);
+if (judgment.kind !== "admitted") throw new Error(JSON.stringify(judgment));
+const all = Object.keys(e.programs);
+for (const [name, channels, ids] of [
+  ["both", input.inventory.channels, all], ["withoutArea",["position","text"],e.withoutArea],
+  ["withoutText",["position","area"],e.withoutText], ["onlyPosition",["position"],e.onlyPosition]
+]) {
+  const enumeration = enumerate({structure,admitted,task:input.task,inventory:{...input.inventory,channels}});
+  const programs = enumeration.retained.map(p=>({id:[p.coordinate,p.dimension,p.measure].join("|"),claims:inducedClaims(p,judgment.facts)}));
+  const outputs = enumeration.retained.map(p=>lower(p,evaluateOperation(admitted,two)));
+  raw[name] = { enumeration, programs, outputs };
+  check(name+" support",true,enumeration.support.supported);
+  check(name+" membership",ids,programs.map(p=>p.id));
+  for (const id of ids) check(name+" "+id,e.programs[id],programs.find(p=>p.id===id)?.claims ?? null);
+  check(name+" lowering",ids.map(id=>id.endsWith("|text")?"readback":"metric"),outputs.map(o=>o.kind));
+}
+raw.faults = controls(raw.both.programs);
+check("truncated",e.truncatedLength,inducedClaims({...raw.both.enumeration.retained[0],measure:"length",baseline:"truncated"},judgment.facts));
+const regions = relation(["region","warehouse","product"], {region:key, warehouse:nominal, product:nominal,quantity:count});
+const rollup = sum(regions,["warehouse","product"]);
+raw.regions = judgeOperation(regions,rollup);
+if (raw.regions.kind==="admitted") raw.regions.result=evaluateOperation(rollup,two);
+check("regional rollup", canonical(e.day2Regions), canonical((raw.regions.result?.groups??[]).map(g=>[g.key,g.value])));
+
+const graphStructure = RelationalStructure.parse({relations:{
+  locations:{grain:["id"],fields:{id:key}}, transfers:{grain:["id"],fields:{id:key,source:nominal,destination:nominal}}
+}});
+const binding = {nodes:{relation:"locations",keyField:"id"},edges:{relation:"transfers",fromField:"source",toField:"destination"}};
+function graph(encode, change) {
+  const rows = {locations:input.locations.map(([id])=>({id:encode(id)})),
+    transfers:input.transfers.map(([id,,from,to])=>({id,source:encode(from),destination:encode(to)}))};
+  if (change==="outside") rows.transfers[1].destination="outside";
+  if (change==="missing") delete rows.locations;
+  if (change==="empty") rows.transfers=[];
+  try { return denoteGraph(binding,{structure:graphStructure,rows}); }
+  catch(error) {
+    if (!error.message.startsWith("the graph binding is refused:")) throw error;
+    return {kind:"refused",reason:error.message};
+  }
+}
+raw.nativeGraph = graph(x=>x);
+check("typed graph", "denoted",raw.nativeGraph.kind);
+raw.encodedGraph = graph(JSON.stringify);
+raw.invalidGraph = graph(JSON.stringify,"outside");
+raw.missingGraph = graph(JSON.stringify,"missing");
+raw.emptyGraph = graph(JSON.stringify,"empty");
+check("encoded isolates",e.isolated,raw.encodedGraph.graph?.isolates.map(x=>JSON.parse(x))??null);
+check("encoded endpoints",e.incidence.map(([,a,b])=>[a,b]),raw.encodedGraph.graph?.edges.map(r=>[JSON.parse(r.from),JSON.parse(r.to)])??null);
+check("invalid endpoint",true,raw.invalidGraph.kind==="refused" && raw.invalidGraph.reason.includes("outside"));
+check("missing universe","unproven",raw.missingGraph.kind);
+check("all isolated",input.locations.map(([id])=>id),raw.emptyGraph.graph?.isolates.map(x=>JSON.parse(x))??null);
+for (const task of ["distribution","change-over-time","flow"]) {
+  raw[task]=enumerate({structure,admitted,task,inventory:input.inventory});
+}
+const hashes = Object.fromEntries(["oracle.mjs","replay.mjs"].map(file=>[file,
+  createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
+const failures = checks.filter(c=>!c.pass);
+console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
+  runtime:process.version,digest,hashes,input,raw,checks,failures,
+  unverified:["discovery of composite views","bin membership","flow total and edge identity","temporal continuity","real browser and Godot consumers"]},null,2));
+if(failures.length) process.exitCode=1;
