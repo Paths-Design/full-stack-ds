@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-otp-keyboard
 created_at: '2026-12-17T07:04:26.806Z'
-updated_at: '2026-12-17T07:04:44.946Z'
+updated_at: '2026-12-17T07:10:05.190Z'
 created_by_session: '01a282ce-cedd-7f40-b5a8-36348f4d0302'
 blast_radius:
   modules:
@@ -39,6 +39,8 @@ scope:
     - 'packages/ds-unity/Runtime/Components/OTP'
     - 'packages/ds-swiftui/Localization/FsdsComponents.xcstrings'
     - 'packages/ds-godot/verification/capability-inventory.json'
+    - src/views/SettingsView.tsx
+    - packages/ds-codegen/src/frameworks/native-message-reach.test.ts
   out: []
 invariants:
   - 'Segmented input follows accepted channel state and honors disabled and readonly'
