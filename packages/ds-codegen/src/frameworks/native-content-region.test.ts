@@ -7,16 +7,17 @@ import { generateJetpackComposeComponentSource } from "./jetpack-compose/compone
 function region(message = true, fallback = false, name = "class"): ComponentIR {
   const ir = structuredClone(corpusIR("Table"));
   ir.name = "ContentPanel";
-  ir.messages = ir.messages.map(item => ({ ...item, catalogKey: `ContentPanel.${item.key}` }));
+  ir.messages = message ? [{
+    key: "content", catalogKey: "ContentPanel.content", description: "Region name",
+    defaultMessage: "Table content", params: [],
+  }] : [];
   const label = ir.styledProps.find(prop => prop.name === "contentLabel")!;
   label.name = name;
   label.safeName = name;
   ir.dom!.bindings["aria-label"] = parseBindingExpression(`prop:${name}`);
-  if (!message) {
-    delete label.defaultMessage;
-    delete label.defaultExpr;
-    ir.messages = [];
-  }
+  label.required = false;
+  if (message) label.defaultMessage = "content";
+  ir.root.persistentRegionLabel = label;
   if (fallback) {
     ir.dom!.children.push({
       ...structuredClone(ir.dom!),
@@ -28,17 +29,18 @@ function region(message = true, fallback = false, name = "class"): ComponentIR {
 }
 
 describe("native named content regions", () => {
-  it("renders the Table catalog label without merging or clearing consumer controls", () => {
-    expect(corpusIR("Table").root.persistentRegionLabel).toMatchObject({ name: "contentLabel", type: "string", defaultMessage: "content" });
+  it("renders the required Table label without merging or clearing consumer controls", () => {
+    expect(corpusIR("Table").root.persistentRegionLabel).toMatchObject({ name: "contentLabel", type: "string", required: true });
     const swift = generateSwiftUIComponentSource(corpusIR("Table"));
     const compose = generateJetpackComposeComponentSource(corpusIR("Table"));
-    expect(swift).toContain('contentLabelProp ?? fsdsMessages.string("Table.content", default: "Table content")');
-    expect(swift).toContain('@Environment(\\.fsdsMessages) private var fsdsMessages');
+    expect(swift).toContain("`contentLabel`: String,");
+    expect(swift).not.toContain("fsdsMessages.string(");
     expect(swift).toContain(".accessibilityElement(children: .contain)");
     expect(swift).toContain(".accessibilityLabel(SwiftUI.Text(verbatim: `contentLabel`))");
     expect(swift).not.toContain("children: .combine");
-    expect(compose).toContain('contentLabel: String = LocalFsdsMessages.current.string("Table.content", "Table content"),');
-    expect(compose).toContain("import com.fullstackds.messages.LocalFsdsMessages");
+    expect(compose).toContain("contentLabel: String,");
+    expect(compose).not.toContain("LocalFsdsMessages");
+    expect(compose).not.toContain("if (contentLabel != null)");
     expect(compose).toContain(".semantics(mergeDescendants = false) { contentDescription = contentLabel }");
     expect(compose).toContain("{ content() }");
     expect(compose).not.toContain("clearAndSetSemantics");

@@ -79,7 +79,7 @@ fun ShowMore(
             content()
         }
             BasicText(
-                text = (if (resolvedExpanded) showLessLabel else showMoreLabel) ?: "",
+                text = (if (resolvedExpanded) showLessLabel else showMoreLabel),
                 modifier = Modifier.clickable(
                     role = Role.Button,
                 ) {

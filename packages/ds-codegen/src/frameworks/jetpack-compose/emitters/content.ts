@@ -25,7 +25,7 @@ export function emitStaticContent(ir: ComponentIR): string {
   const regionLabelName = regionLabel ? kotlinParamName(regionLabel.safeName) : undefined;
   const regionLabelDefault = kotlinStringDefault(ir, regionLabel);
   const metadataModifier = metadata?.label ? `.semantics(mergeDescendants = false) { contentDescription = ${kotlinMetadataText(ir, metadata, metadata.label)} }` : "";
-  const regionModifier = (!regionLabel ? "" : regionLabelDefault === null
+  const regionModifier = (!regionLabel ? "" : !regionLabel.required && regionLabelDefault === null
     ? `.then(if (${regionLabelName} != null) Modifier.semantics(mergeDescendants = false) { contentDescription = ${regionLabelName} } else Modifier)`
     : `.semantics(mergeDescendants = false) { contentDescription = ${regionLabelName} }`) + metadataModifier;
   const segment = packageSegment(name);
@@ -192,7 +192,8 @@ export function emitStaticContent(ir: ComponentIR): string {
       `    ${kotlinParamName(elementAxis.propName)}: ${elementAxis.typeName} = ${elementAxis.typeName}.${kotlinEnumName(elementAxis.defaultExpr)},`,
     );
   }
-  if (regionLabel) lines.push(`    ${regionLabelName}: String${regionLabelDefault === null ? "?" : ""} = ${regionLabelDefault ?? "null"},`);
+  if (regionLabel?.required) lines.push(`    ${regionLabelName}: String,`);
+  else if (regionLabel) lines.push(`    ${regionLabelName}: String${regionLabelDefault === null ? "?" : ""} = ${regionLabelDefault ?? "null"},`);
   for (const input of metadata?.inputs ?? []) {
     lines.push(`    ${kotlinParamName(input.name)}: String = "",`);
   }

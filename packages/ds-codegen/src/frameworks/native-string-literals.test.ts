@@ -24,7 +24,10 @@ describe("native string literals", () => {
   it("a multiline message default stays one escaped literal in both native emitters", () => {
     const corpus = new Map(allCorpusComponentNames().map((name) => [name, loadCorpusContract(name)]));
     const contract = loadCorpusContract("Truncate");
-    contract.messages!.expand.defaultMessage = "Show\nmore";
+    const expand = contract.props!.designed!.members!.find(prop => prop.name === "expandText")!;
+    expand.required = false;
+    expand.defaultMessage = "expand";
+    contract.messages = { expand: { defaultMessage: "Show\nmore", description: "Expand action" } };
     const ir = buildComponentIR(contract, { allContracts: new Map([...corpus, ["Truncate", contract]]) });
     const swift = generateSwiftUIComponentSource(ir);
     const kotlin = generateJetpackComposeComponentSource(ir);

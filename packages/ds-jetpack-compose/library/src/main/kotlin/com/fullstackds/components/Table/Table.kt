@@ -48,6 +48,6 @@ fun Table(
         .then(if (borderColor != null) Modifier.border(borderWidth, borderColor, shape) else Modifier)
         .padding(start = paddingInlineStart, end = paddingInlineEnd, top = paddingBlockStart, bottom = paddingBlockEnd)
         .then(if (minHeight != null) Modifier.height(minHeight) else Modifier)
-    Box(modifier.then(chromeModifier).then(if (contentLabel != null) Modifier.semantics(mergeDescendants = false) { contentDescription = contentLabel } else Modifier)) { content() }
+    Box(modifier.then(chromeModifier).semantics(mergeDescendants = false) { contentDescription = contentLabel }) { content() }
 }
 // @generated:end
