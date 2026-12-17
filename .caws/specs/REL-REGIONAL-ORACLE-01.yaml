@@ -1,9 +1,10 @@
 id: REL-REGIONAL-ORACLE-01
 title: 'Freeze independent analytical judgments and replay regional inventory against production'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: regional-oracle
 created_at: '2026-12-17T17:55:13.402Z'
-updated_at: '2026-12-17T17:55:13.402Z'
+updated_at: '2026-12-17T17:58:16.434Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
