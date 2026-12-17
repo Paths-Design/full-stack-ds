@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-content-types
 created_at: '2026-12-17T16:10:43.220Z'
-updated_at: '2026-12-17T16:11:06.178Z'
+updated_at: '2026-12-17T17:26:51.313Z'
 created_by_session: '01a284c3-3e59-7022-861e-351377459bb8'
 blast_radius:
   modules:
@@ -16,6 +16,12 @@ scope:
     - 'packages/ds-codegen/src/frameworks'
     - 'packages/ds-codegen/src/non-react-types.ts'
     - 'e2e/content-node-props.spec.ts'
+    - packages/ds-angular/src/components
+    - packages/ds-lit/src/components
+    - packages/ds-svelte/src/components
+    - packages/ds-vue/src/components
+    - scripts/public-types-consumer/fixtures.mjs
+    - scripts/release-package-check/browser.mjs
   out: []
 invariants:
   - 'Node content preserves framework identity and has a declared public renderable type'
