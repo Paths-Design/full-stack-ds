@@ -9,6 +9,7 @@ import { RelationalStructure } from "../../../packages/ds-codegen/src/analytical
 import { checkDerivations } from "../../../packages/ds-codegen/src/analytical/derivation.ts";
 import { deriveStatus } from "../../../packages/ds-codegen/src/analytical/judgment.ts";
 import { projectionSupport } from "../../../packages/ds-codegen/src/analytical/projection.ts";
+import { digestOf, INTERVAL_BASIS } from "../../../packages/ds-codegen/src/analytical/authority.ts";
 
 if (process.argv[2] === "--schema") {
   process.stdout.write(renderIntervalSchema());
@@ -83,7 +84,7 @@ const support = projectionSupport("relation",predictions.task);
 const blocked = cases.filter(c=>!c.pass).map(c=>c.name);
 console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
   changes:execFileSync("git",["status","--short"],{encoding:"utf8"}).trim(),
-  digest,regionalDigest,cases,support,blocked,
+  digest,regionalDigest,intervalBasis:digestOf(INTERVAL_BASIS),cases,support,blocked,
   contradictedPredictions:cases.filter(c=>!c.predictionMatched).map(c=>c.name),
   unobserved:["rendered-geometry"],
   observedMembership:cases.map(c=>c.observed.kind==="qualified"?c.observed.bins.map(b=>b.members):null),
