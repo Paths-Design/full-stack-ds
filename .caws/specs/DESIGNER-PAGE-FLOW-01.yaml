@@ -57,3 +57,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/PageEditor.vue
     commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "The flow replay cancels and connects the repeated source pin, removes it and restores it with undo. Play flow follows index to Mirror Tarn and assigns the route. The authored JSON preserves goto trail-{{id}} and the web and extension offline builds share SHA256 90f297b5. See /private/tmp/fsds-page-flow-proof/page-flow-Ddicxe/observations.json."
+    recorded_at: "2026-12-17T21:30:10.906Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-page-flow-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/FlowBoard.vue
+    commit_sha: "5d45005a44c18f61bb9f2b11be53941d0a8c9937"
