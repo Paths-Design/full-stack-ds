@@ -1,6 +1,10 @@
 <script setup>
 defineProps({ name: String });
 const paths = {
+  input: 'M3 6h18v12H3zM7 9v6M10 12h7',
+  toggle: 'M8 6h8a6 6 0 1 1 0 12H8a6 6 0 1 1 0-12M16 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
+  divider: 'M3 12h18M6 8v8M18 8v8',
+  image: 'M3 4h18v16H3zM3 17l6-7 4 5 3-3 5 5M15 8h1',
   select: 'M5 3l15 10-7 1-4 7z',
   hand: 'M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1c-3 0-4-1-6-4l-3-5q0-3 3-1l1 1',
   frame: 'M7 3v18M17 3v18M3 7h18M3 17h18',

@@ -44,21 +44,21 @@ await workbench(out, folder, sample ? '.selection' : '.intro button', async (des
     await designer.locator('.layer').filter({ hasText: 'Trail card' }).click();
   } else await designer.locator('.intro button').click({ timeout: 4000 });
   const title = designer.getByLabel('Layer name', { exact: true });
-  await title.fill('From VS Code', { timeout: 4000 });
+  await title.fill('Coastal trail guide', { timeout: 4000 });
   await title.press('Enter');
-  await designer.locator('.layer').getByText('From VS Code').waitFor({ timeout: 4000 });
+  await designer.locator('.layer').getByText('Coastal trail guide').waitFor({ timeout: 4000 });
   await designer.getByTitle('Review code and save').click();
   await designer.getByText('Apply & save').click();
   await designer.getByText('Saved to project').waitFor({ timeout: 4000 });
   await window.screenshot({ path: join(out, 'vscode.png') });
   const doc = JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8')).document;
-  assert.equal(doc.nodes[0].label, 'From VS Code');
+  assert.equal(doc.nodes[0].label, 'Coastal trail guide');
   assert(readFileSync(join(folder, 'Design.vue'), 'utf8').includes(doc.nodes[0].id));
   if (packageProject) {
     const original = JSON.parse(readFileSync(join(sample, 'design.json'), 'utf8')).document;
     const first = original.nodes.find((n) => n.label === 'Published');
     first.parameterBindings.content.value = 'Saved in VS Code';
-    original.nodes[0].label = 'From VS Code';
+    original.nodes[0].label = 'Coastal trail guide';
     assert.deepEqual(doc.nodes, original.nodes);
   } else if (sample) {
     assert.equal(doc.nodes[2].content, 'Along the Pacific');

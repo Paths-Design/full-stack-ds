@@ -9,6 +9,8 @@ import { discover, publish } from '../../declarative-app/routes.mjs';
 import { bind, bindList, compile, presentation, wrap } from '../../declarative-app/validate.mjs';
 import { project } from '../../declarative-app/collection.mjs';
 
+import { createComponent, dropProblem } from './structure.mjs';
+
 function requireThat(ok, message) {
   if (!ok) throw Error(message);
 }
@@ -55,11 +57,12 @@ export function editablePages(folder) {
 }
 
 // Preserve indentation, line endings, escaping and every byte outside edited
-// scalar spans. Reject duplicate keys rather than choosing one to overwrite.
-function indexStrings(raw) {
+// spans. Reject duplicate keys rather than choosing one to overwrite.
+function indexSource(raw) {
   const doc = ts.parseJsonText('page.json', raw);
   const spans = new Map();
   function walk(node, path) {
+    spans.set(path.join('/'), [node.getStart(doc), node.end]);
     if (ts.isObjectLiteralExpression(node)) {
       const seen = new Set();
       for (const prop of node.properties) {
@@ -69,17 +72,16 @@ function indexStrings(raw) {
         walk(prop.initializer, [...path, key]);
       }
     } else if (ts.isArrayLiteralExpression(node)) node.elements.forEach((n, i) => walk(n, [...path, i]));
-    else if (ts.isStringLiteral(node)) spans.set(path.join('/'), [node.getStart(doc), node.end]);
   }
   walk(doc.statements[0].expression, []);
   return spans;
 }
 function layersOf(page) {
   const layers = [];
-  function visit(node, path, depth) {
+  function visit(node, path, depth, position = {}) {
     if (Object.hasOwn(node, '$each')) {
-      visit(node.$each, [...path, '$each'], depth);
-      visit(node.empty, [...path, 'empty'], depth);
+      visit(node.$each, [...path, '$each'], depth, { branchParent: position.parent, index: position.index });
+      visit(node.empty, [...path, 'empty'], depth, { branchParent: position.parent, index: position.index });
       return;
     }
     const [[ref, body]] = Object.entries(node);
@@ -90,6 +92,9 @@ function layersOf(page) {
       id,
       depth,
       ref,
+      ...position,
+      scope: path.slice(0, Math.max(path.lastIndexOf('$each'), path.lastIndexOf('empty')) + 1).join('/'),
+      ...(ref === 'fsds.Stack' ? { count: props.children.length, direction: props.variant } : {}),
       fields: [],
       frame: body.frame,
       name: props.name,
@@ -119,8 +124,14 @@ function layersOf(page) {
       body.frame ||
       ref.split('.').at(-1);
     if (Array.isArray(props.children))
-      props.children.forEach((child, i) => visit(child, [...at, 'props', 'children', i], depth + 1));
-    if (body.slots?.control) visit(body.slots.control, [...at, 'slots', 'control'], depth + 1);
+      props.children.forEach((child, i) =>
+        visit(child, [...at, 'props', 'children', i], depth + 1, {
+          parent: id,
+          index: i,
+          onlyChild: props.children.length === 1,
+        }),
+      );
+    if (body.slots?.control) visit(body.slots.control, [...at, 'slots', 'control'], depth + 1, { field: id });
   }
   visit(page.tree, ['tree'], 0);
   return layers;
@@ -139,7 +150,7 @@ function renderDraft(input, file) {
   const sample =
     rows[0] ?? Object.fromEntries(Object.keys(source.collection.columns).map((k) => [k, 'sample']));
   const resolved = detail ? bind(marked, sample) : bindList([marked], rows, bindings)[0];
-  // Projecting sample data is one-way. Only raw string tokens are write targets.
+  // Expanded data is preview-only. All edits address the unbound tree.
   return {
     layers,
     title: view.title,
@@ -148,6 +159,77 @@ function renderDraft(input, file) {
     layout: view.layout,
     themes: view.themes,
     artwork: view.artwork,
+  };
+}
+
+// Use the existing array separators and the raw, unbound subtree. Verify the
+// resulting JSON against an independent splice on parsed objects before preview.
+function structuralEdit(text, spans, layers, op, files, file) {
+  const source = layers.find((l) => l.id === op.id);
+  const target = layers.find((l) => l.id === op.parent);
+  const problem = dropProblem(op, source, target);
+  requireThat(!problem, problem);
+  const page = JSON.parse(text);
+  const children = (id) => get(page, id.split('/')).props.children;
+  const body = get(page, target.id.split('/'));
+  const list = body.props.children;
+  const span = (id, i) => spans.get(id + '/props/children/' + i);
+  const [first] = span(target.id, 0);
+  const [open] = spans.get(target.id + '/props/children');
+  const gap = text.slice(open + 1, first);
+  const indent = gap.split('\n').at(-1);
+  const end = op.index === list.length;
+  const pos = end ? span(target.id, list.length - 1)[1] : span(target.id, op.index)[0];
+  let at = op.index,
+    node,
+    literal,
+    before;
+  const edits = [];
+  if (op.kind === 'move') {
+    const { parent, index } = source;
+    const array = children(parent);
+    const [start, stop] = span(parent, index);
+    const [a, b] =
+      index === array.length - 1 ? [span(parent, index - 1)[1], stop] : [start, span(parent, index + 1)[0]];
+    edits.push([a, b, '']);
+    literal = text.slice(start, stop);
+    // Only leading whitespace between JSON tokens can change on reindent.
+    const prefix = text.slice(text.lastIndexOf('\n', start - 1) + 1, start);
+    if (gap.includes('\n') && /^\s*$/.test(prefix))
+      literal = literal
+        .split('\n')
+        .map((line, i) => (i && line.startsWith(prefix) ? indent + line.slice(prefix.length) : line))
+        .join('\n');
+    node = array.splice(index, 1)[0];
+    if (array === list && index < at) at--;
+    before = source.id;
+  } else {
+    node = createComponent(op.component, { ...files, [file]: page });
+    const multiline = gap.includes('\n');
+    const line = gap.includes('\r\n') ? '\r\n' : '\n';
+    const unit = indent.includes('\t') ? '\t' : '  ';
+    literal = JSON.stringify(node, null, multiline ? unit : undefined)
+      .split('\n')
+      .join(line + indent);
+    before = 'Library / ' + op.component;
+  }
+  list.splice(at, 0, node);
+  const separator = ',' + (gap || '');
+  edits.push([pos, pos, end ? separator + literal : literal + separator]);
+  for (const [start, stop, value] of edits.sort((a, b) => b[0] - a[0]))
+    text = text.slice(0, start) + value + text.slice(stop);
+  requireThat(isDeepStrictEqual(JSON.parse(text), page), 'Unexpected structural change');
+  // Removing an earlier sibling may change the destination's own path.
+  const parent = layersOf(page).find((l) => get(page, l.id.split('/')) === body);
+  const selected = parent.id + '/props/children/' + at + '/' + Object.keys(node)[0];
+  return {
+    text,
+    selected,
+    edit: {
+      path: op.kind === 'insert' ? 'Insert ' + op.component : 'Move ' + source.label,
+      before,
+      after: selected,
+    },
   };
 }
 
@@ -163,6 +245,8 @@ export function pageSession(folder, file, guard = () => {}) {
   const target = join(root, 'pages', file);
   let text = base.sources[file],
     draft = renderDraft(base.content, file),
+    selected,
+    operations = [],
     serial = 0,
     review;
   const history = [],
@@ -175,6 +259,7 @@ export function pageSession(folder, file, guard = () => {}) {
     ...draft,
     file,
     serial,
+    selected,
     dirty: text !== base.sources[file],
     undo: history.length > 0,
     redo: future.length > 0,
@@ -208,15 +293,32 @@ export function pageSession(folder, file, guard = () => {}) {
     base = snapshot(root);
     requireThat(base.sources[file] === candidate, conflict);
   }
-  let spans = indexStrings(text);
+  let spans = indexSource(text);
+  const current = () => ({ text, selected, operations });
+  function record(next, pick, edit) {
+    requireThat(Buffer.byteLength(next) <= 2 * 1024 * 1024, 'Edited page exceeds 2 MiB');
+    const view = parse(next);
+    history.push(current());
+    if (history.length > 100) history.shift();
+    future.length = 0;
+    text = next;
+    draft = view;
+    selected = pick;
+    operations = text === base.sources[file] ? [] : [...operations, edit];
+  }
   return (op) => {
     if (op.kind === 'read') return state();
     requireThat(op.serial === serial, 'Stale page edit. Reopen the page.');
     if (op.kind === 'review') {
       checkDisk();
-      const edits = changes();
+      const structural = operations.some((e) => e.structural);
+      const edits = structural ? operations : changes();
       requireThat(edits.length > 0, 'No page changes to save.');
-      review = { id: randomUUID(), edits };
+      review = {
+        id: randomUUID(),
+        edits,
+        ...(structural ? { source: text, original: base.sources[file] } : {}),
+      };
       return { ...state(), review };
     }
     if (op.kind === 'apply') {
@@ -224,21 +326,28 @@ export function pageSession(folder, file, guard = () => {}) {
       checkDisk();
       parse(text);
       replace(text);
+      operations = [];
       history.length = 0;
       future.length = 0;
     } else if (op.kind === 'discard') {
       checkDisk();
+      selected = undefined;
       text = base.sources[file];
       draft = parse(text);
+      operations = [];
       history.length = 0;
       future.length = 0;
     } else if (op.kind === 'undo' || op.kind === 'redo') {
       const [from, to] = op.kind === 'undo' ? [history, future] : [future, history];
       requireThat(from.length, 'No history');
       const next = from.at(-1);
-      draft = parse(next);
-      to.push(text);
-      text = from.pop();
+      draft = parse(next.text);
+      to.push(current());
+      ({ text, selected, operations } = from.pop());
+    } else if (op.kind === 'move' || op.kind === 'insert') {
+      const next = structuralEdit(text, spans, draft.layers, op, base.content.files, file);
+      if (next.text === text) return state();
+      record(next.text, next.selected, { ...next.edit, structural: true });
     } else {
       requireThat(op.kind === 'patch', 'Unsupported page operation');
       const layer = draft.layers.find((l) => l.id === op.id);
@@ -258,20 +367,14 @@ export function pageSession(folder, file, guard = () => {}) {
       requireThat(JSON.parse(text.slice(start, end)) === field.value, conflict);
       // Reverting an escaped literal must also restore its original bytes.
       let literal = JSON.stringify(value);
-      if (value === get(base.content.files[file], field.path)) {
+      if (!operations.some((e) => e.structural) && value === get(base.content.files[file], field.path)) {
         const original = base.sources[file];
-        literal = original.slice(...indexStrings(original).get(field.path.join('/')));
+        literal = original.slice(...indexSource(original).get(field.path.join('/')));
       }
       const next = text.slice(0, start) + literal + text.slice(end);
-      requireThat(Buffer.byteLength(next) <= 2 * 1024 * 1024, 'Edited page exceeds 2 MiB');
-      const view = parse(next);
-      history.push(text);
-      if (history.length > 100) history.shift();
-      future.length = 0;
-      text = next;
-      draft = view;
+      record(next, layer.id, { path: field.path.join('/'), before: field.value, after: value });
     }
-    spans = indexStrings(text);
+    spans = indexSource(text);
     serial++;
     review = undefined;
     return state();

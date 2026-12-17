@@ -17,15 +17,19 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { expect } from '@playwright/test';
 import { readSource, root, discover } from '../../declarative-app/routes.mjs';
 import { workbench } from './workbench.mjs';
+import { editStructure, checkStructure, expectedStructure } from './structure-ide.mjs';
 import { exercise } from './consumer.mjs';
 
-const out = mkdtempSync(join(process.argv[2] || tmpdir(), 'page-ide-'));
+const out = mkdtempSync(
+  join(process.argv.slice(2).find((arg) => arg !== '--structure') || tmpdir(), 'page-ide-'),
+);
 const scratch = resolve(root, '../../tmp');
 mkdirSync(scratch, { recursive: true });
 const folder = mkdtempSync(join(scratch, 'trailbook-'));
 console.log({ out, folder });
 const hash = (data) => createHash('sha256').update(data).digest('hex');
-const page = 'pages/route.json';
+const structural = process.argv.includes('--structure');
+const page = structural ? 'pages/hikes/[id].json' : 'pages/route.json';
 const inputs = [
   'app.json',
   'resources.json',
@@ -56,13 +60,15 @@ const original = read(),
   originalFiles = files();
 const previous = 'Pick a destination and a meeting point for your group.';
 const revised = 'Choose a trail and a meeting point for your group.';
-const reverse = original.includes('"children": "' + revised + '"');
+const reverse = !structural && original.includes('"children": "' + revised + '"');
 const [before, after, oldVariant, newVariant] = reverse
   ? [revised, previous, 'outline', 'secondary']
   : [previous, revised, 'secondary', 'outline'];
-const expected = original
-  .replace('"children": "' + before + '"', '"children": "' + after + '"')
-  .replace('"variant": "' + oldVariant + '"', '"variant": "' + newVariant + '"');
+const expected = structural
+  ? JSON.stringify(expectedStructure(original), null, 2) + '\n'
+  : original
+      .replace('"children": "' + before + '"', '"children": "' + after + '"')
+      .replace('"variant": "' + oldVariant + '"', '"variant": "' + newVariant + '"');
 assert.notEqual(original, expected);
 function write(name, data) {
   writeFileSync(join(out, name), data);
@@ -75,10 +81,10 @@ async function build(phase) {
   const html = readFileSync(join(folder, 'dist/Trailbook.html'));
   assert(html.includes('name="source-sha256" content="' + digest + '"'));
   write(phase + '-Trailbook.html', html);
-  write(phase + '-route.json', read());
+  write(phase + (structural ? '-detail.json' : '-route.json'), read());
   write(phase + '-files.json', JSON.stringify(files(), null, 2));
-  console.log(phase, { digest, html: hash(html), route: hash(read()) });
-  return exercise(folder, out, phase === 'after', reverse);
+  console.log(phase, { digest, html: hash(html), pageHash: hash(read()) });
+  return exercise(folder, out, phase === 'after', reverse, structural);
 }
 const baseline = await build('before');
 assert.deepEqual(files(), originalFiles);
@@ -90,38 +96,45 @@ async function run(phase, fn) {
     folder,
     '.page-paper',
     async (d, w) => {
-      await expect(d.locator('.page-file')).toContainText('pages/route.json');
+      await expect(d.locator('.page-file')).toContainText(page);
       await fn(d, w, dir);
     },
-    'route.json',
+    page.slice('pages/'.length),
   );
 }
 async function changeCopy(d, copy) {
-  const body = d.locator('.page-paper .trail-sheet > p.text--body');
+  const paragraphs = d.locator('.page-paper .trail-sheet > p.text--body');
+  const body = structural ? paragraphs.first() : paragraphs;
   await body.click();
   const content = d.getByLabel('Content', { exact: true });
   await content.fill(copy);
   await content.press('Enter');
-  await expect(body).toHaveText(copy);
+  await expect(body).toHaveText(
+    structural ? copy.replace('{{description}}', readSource(folder).items[0].description) : copy,
+  );
+  await expect(content).toHaveValue(copy);
 }
 const back = (d) => d.locator('.page-paper').getByRole('button', { name: 'Back', exact: true });
 const review = (d) => d.getByRole('button', { name: 'Review & save' }).click();
 const apply = (d) => d.getByRole('button', { name: 'Apply & save' }).click();
 await run('edit', async (d, w, dir) => {
-  await changeCopy(d, after);
-  await back(d).click();
-  await expect(d.locator('.page-inspector')).toContainText('Navigate to home');
-  await d.getByRole('combobox', { name: 'Variant' }).click();
-  await d.locator('[role="option"][data-value="' + newVariant + '"]').click();
-  await expect(back(d)).toHaveClass(new RegExp('button--' + newVariant));
-  await w.screenshot({ path: join(out, 'designer.png') });
-  await review(d);
-  await expect(d.locator('.change ins')).toHaveText([after, newVariant]);
-  await expect(d.locator('.change del')).toHaveText([before, oldVariant]);
+  if (structural) await editStructure(d, w, out);
+  else {
+    await changeCopy(d, after);
+    await back(d).click();
+    await expect(d.locator('.page-inspector')).toContainText('Navigate to home');
+    await d.getByRole('combobox', { name: 'Variant' }).click();
+    await d.locator('[role="option"][data-value="' + newVariant + '"]').click();
+    await expect(back(d)).toHaveClass(new RegExp('button--' + newVariant));
+    await w.screenshot({ path: join(out, 'designer.png') });
+    await review(d);
+    await expect(d.locator('.change ins')).toHaveText([after, newVariant]);
+    await expect(d.locator('.change del')).toHaveText([before, oldVariant]);
+  }
   await w.screenshot({ path: join(out, 'review.png') });
   assert.equal(read(), original);
   await apply(d);
-  await expect(d.getByText('Saved to pages/route.json', { exact: true })).toBeVisible();
+  await expect(d.getByText('Saved to ' + page, { exact: true })).toBeVisible();
   assert.equal(read(), expected);
   await w.screenshot({ path: join(out, 'saved.png') });
   writeFileSync(join(dir, 'check-saved'), 'begin');
@@ -134,12 +147,16 @@ assert.deepEqual(files(), savedFiles);
 const observed = await build('after');
 assert.deepEqual(observed, baseline);
 await run('reopen', async (d, w, dir) => {
-  await expect(d.locator('.page-paper .trail-sheet > p.text--body')).toHaveText(after);
-  await expect(back(d)).toHaveClass(new RegExp('button--' + newVariant));
+  if (structural) await checkStructure(d);
+  else {
+    await expect(d.locator('.page-paper .trail-sheet > p.text--body')).toHaveText(after);
+    await expect(back(d)).toHaveClass(new RegExp('button--' + newVariant));
+  }
   await w.screenshot({ path: join(out, 'reopened.png') });
-  await changeCopy(d, 'Never overwrite a dirty buffer');
+  const conflict = structural ? 'Never overwrite {{description}}' : 'Never overwrite a dirty buffer';
+  await changeCopy(d, conflict);
   await review(d);
-  await expect(d.locator('.change ins')).toHaveText(['Never overwrite a dirty buffer']);
+  await expect(d.locator('.change ins')).toHaveText([conflict]);
   writeFileSync(join(dir, 'check-buffer'), 'begin');
   for (let i = 0; i < 100 && !existsSync(join(dir, 'dirty')); i++) await delay(50);
   assert(existsSync(join(dir, 'dirty')));

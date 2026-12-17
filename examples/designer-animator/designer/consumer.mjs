@@ -5,8 +5,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export async function exercise(folder, out, edited = false, reverse = false) {
-  const changed = reverse ? !edited : edited;
+export async function exercise(folder, out, edited = false, reverse = false, structural = false) {
+  const changed = structural || (reverse ? !edited : edited);
   const app = JSON.parse(readFileSync(join(folder, 'app.json'), 'utf8'));
   const items = app.items;
   assert(items.length > 1, 'This scenario requires multiple hikes');
@@ -71,13 +71,11 @@ export async function exercise(folder, out, edited = false, reverse = false) {
     };
   }
   async function upload(value) {
-    await page
-      .locator('input[type="file"]')
-      .setInputFiles({
-        name: 'replacement.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(value)),
-      });
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'replacement.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(value)),
+    });
   }
   try {
     await page.goto(pathToFileURL(join(folder, 'dist/Trailbook.html')).href);
@@ -124,6 +122,37 @@ export async function exercise(folder, out, edited = false, reverse = false) {
     for (const [i, item] of items.entries()) {
       await details.nth(i).click();
       await heading(item.name);
+      if (structural) {
+        const sheet = page.locator('.trail-sheet');
+        const group = page.locator('.trail-group');
+        const facts = item.distance + '  ·  ↑ ' + item.gain + '  ·  ' + item.duration;
+        await expect((edited ? sheet : group).getByText(facts, { exact: true })).toBeVisible();
+        await expect(
+          (edited ? sheet : page.locator('.trail-actions')).getByRole('button', { name: 'Plan this hike' }),
+        ).toHaveCount(1);
+        const order = await sheet.evaluate((el) => Array.from(el.children, (c) => [c.tagName, c.innerText]));
+        assert.equal(order.length, edited ? 5 : 2);
+        if (edited) {
+          assert.deepEqual(order[2], ['HR', '']);
+          assert.equal(order[3][1], facts.replace(/ +/g, ' '));
+          assert.deepEqual(order[4], ['BUTTON', 'Plan this hike']);
+        }
+        (proof.structure ??= []).push({ name: item.name, order });
+        if (edited) {
+          const newlyAdded = page
+            .locator('.trail-actions')
+            .getByRole('button', { name: 'Switch theme', exact: true });
+          const modes = [];
+          for (const expected of ['night', 'day']) {
+            await newlyAdded.click();
+            const root = page.locator('[data-theme]');
+            await expect(root).toHaveAttribute('data-theme', expected);
+            modes.push(await root.getAttribute('data-theme'));
+          }
+          proof.structure.at(-1).switched = modes;
+        }
+        if (i === 0) await shot('detail');
+      }
       await expect(page.getByText(item.description, { exact: true })).toBeVisible();
       await theme.click();
       const accent = app.themes.night.accent.match(/[0-9a-f]{2}/gi).map((hex) => parseInt(hex, 16));
