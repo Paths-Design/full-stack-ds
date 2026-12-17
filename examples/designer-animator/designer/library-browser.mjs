@@ -29,7 +29,10 @@ export async function inspectChrome(d, out, target, step) {
           role: node.matches('.dialog__closeButton')
             ? 'dismiss'
             : node.getAttribute('role') || node.localName,
-          component: node.closest('[data-fsds-component]')?.dataset.fsdsComponent,
+          element: node.localName,
+          component: node.dataset.fsdsComponent ?? null,
+          owner: node.parentElement?.closest('[data-fsds-component]')?.dataset.fsdsComponent,
+          labelComponent: node.labels?.[0]?.dataset.fsdsComponent,
           classes: node.className,
         }),
       ),
@@ -37,20 +40,20 @@ export async function inspectChrome(d, out, target, step) {
   );
   writeFileSync(join(out, target + '-' + step + '-controls.json'), JSON.stringify(controls, null, 2));
   assert(controls.length > 0);
-  const allowed = {
-    button: ['button'],
-    dismiss: ['dialog'],
-    input: ['input'],
-    dialog: ['dialog'],
-    details: ['details'],
-    textarea: ['label'],
-    combobox: ['select'],
-    option: ['select'],
-  };
-  assert.deepEqual(
-    controls.filter((c) => !allowed[c.role]?.includes(c.component)),
-    [],
-  );
+  // A Label provides the accessible label. It cannot turn a native textarea into an FSDS input.
+  for (const control of controls) {
+    if (control.role === 'textarea') {
+      assert.equal(control.component, null);
+      assert.equal(control.labelComponent, 'label');
+    } else if (control.role === 'combobox' || control.role === 'option') {
+      assert.equal(control.owner, 'select');
+    } else if (control.role === 'dialog' || control.role === 'dismiss') {
+      assert.equal(control.owner, 'dialog');
+    } else {
+      assert(['button', 'input', 'details'].includes(control.role));
+      assert.equal(control.component, control.role, JSON.stringify(control));
+    }
+  }
   if (step === 'layers') {
     assert(controls.some((c) => c.name === 'Add component' && c.component === 'button'));
     assert(controls.some((c) => c.name === 'Search layers' && c.component === 'input'));
@@ -59,10 +62,13 @@ export async function inspectChrome(d, out, target, step) {
     await expect(d.locator('nav.stack .page-layer').first()).toHaveAttribute('data-fsds-component', 'button');
   }
   if (step === 'library') {
-    assert(controls.some((c) => c.name === 'Filter library' && c.component === 'select'));
+    assert(controls.some((c) => c.name === 'Filter library' && c.owner === 'select'));
     assert(controls.some((c) => c.name === 'Inspect Dialog' && c.component === 'button'));
   }
   if (step === 'review') {
+    assert(
+      controls.some((c) => c.element === 'textarea' && c.name === 'Content' && c.labelComponent === 'label'),
+    );
     assert(controls.some((c) => c.component === 'details'));
     assert(controls.some((c) => c.name === 'Apply & save' && c.component === 'button'));
   }
