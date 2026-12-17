@@ -44,3 +44,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/page-browser.mjs
     commit_sha: "3e73a87d3d0adf5676ddcac20b9870695cd8b778"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "VS Code 1.151 saved two reviewed string spans, verified exact open JSON buffer, changed only pages/route.json among 30 fixture files, rejected a second apply over a dirty editor. /private/tmp/designer-page-1216/page-ide-x5OMlW/edit/buffer.json and conflict.png, candidate-units.log for redirected, stale and linked input checks."
+    recorded_at: "2026-12-17T00:59:57.677Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/designer-page-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-ide.mjs
+    commit_sha: "3e73a87d3d0adf5676ddcac20b9870695cd8b778"
