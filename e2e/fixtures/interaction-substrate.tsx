@@ -25,7 +25,7 @@ function Fixture() {
     </Tooltip>
     <output data-testid="activation-counts">{consumerCalls}:{requests}</output>
     <output data-testid="ref-host">{open ? buttonRef.current?.id : "closed"}</output>
-    <Dialog open={open} onOpenChange={setOpen} ariaLabel="Composed dialog" returnFocus="#shared-dialog-invoker">
+    <Dialog closeLabel="Close dialog" open={open} onOpenChange={setOpen} ariaLabel="Composed dialog" returnFocus="#shared-dialog-invoker">
       <button onClick={() => setOpen(false)}>Finish</button>
     </Dialog>
     <Accordion type="multiple" defaultValue={["a"]}>
@@ -43,7 +43,7 @@ function Fixture() {
       <TabsPanel value="one"><button>First tab action</button></TabsPanel>
       <TabsPanel value="two"><button>Second tab action</button></TabsPanel>
     </Tabs>
-    <ShowMore maxLines={2}><p style={{ maxWidth: 180 }}>Long content with enough words to span many lines. The collapsed state must clip these lines, while expanding reveals every line of this text.</p></ShowMore>
+    <ShowMore showMoreLabel="Show more" showLessLabel="Show less" maxLines={2}><p style={{ maxWidth: 180 }}>Long content with enough words to span many lines. The collapsed state must clip these lines, while expanding reveals every line of this text.</p></ShowMore>
   </section>;
 }
 export function mountFixture() {

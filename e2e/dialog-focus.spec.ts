@@ -4,7 +4,7 @@ const frameworks = ["react", "vue", "svelte", "angular", "lit"] as const;
 type Framework = typeof frameworks[number];
 
 async function configure(page: Page, props: Record<string, unknown>) {
-  await page.evaluate(next => window.postMessage({ type: "fsds:config", props: next, tokenCss: "" }, "*"), props);
+  await page.evaluate(next => window.postMessage({ type: "fsds:config", props: { closeLabel: "Close dialog", ...next }, tokenCss: "" }, "*"), props);
 }
 
 function panel(framework: Framework) {
@@ -20,7 +20,7 @@ async function prepare(page: Page, framework: Framework, props: Record<string, u
     const launcher = document.createElement("button");
     launcher.id = "focus-launcher";
     launcher.textContent = "Launch focus fixture";
-    launcher.onclick = () => window.postMessage({ type: "fsds:config", props: { open: true, ...next }, tokenCss: "" }, "*");
+    launcher.onclick = () => window.postMessage({ type: "fsds:config", props: { open: true, closeLabel: "Close dialog", ...next }, tokenCss: "" }, "*");
     const alternate = document.createElement("button");
     alternate.id = "alternate-return";
     alternate.textContent = "Alternate return";

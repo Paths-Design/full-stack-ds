@@ -3,6 +3,15 @@ import { test, expect, type Page } from "@playwright/test";
 const frameworks = ["react", "vue", "svelte", "angular", "lit"] as const;
 async function configure(page: Page, extra: Record<string, unknown> = {}) {
   await page.evaluate(extra => window.postMessage({ type: "fsds:config", props: {
+    label: "Featured content",
+    roleDescription: "carousel",
+    rotationStartLabel: "Start slide rotation",
+    rotationStopLabel: "Stop slide rotation",
+    slideRoleDescription: "slide",
+    slidePositionLabel: "{index} of {count}",
+    previousSlideLabel: "Previous slide",
+    nextSlideLabel: "Next slide",
+    chooseSlideLabel: "Choose slide",
     slides: ["First", "Second", "Third"], duration: 1000, autoPlay: true, indicator: "both", ...extra,
   }, tokenCss: "" }, "*"), extra);
   const indicator = Object.hasOwn(extra, "indicator") ? extra.indicator ?? "pagination" : "both";
@@ -16,10 +25,23 @@ async function configure(page: Page, extra: Record<string, unknown> = {}) {
     if (fixture.some(el => el.parentElement !== host)) host.replaceChildren(...fixture);
   });
 }
+// Keep the real animation seekable when the driver samples and reverses it.
+async function pauseAtCreation(page: Page) {
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const animation = animate.apply(this, args);
+      animation.pause();
+      return animation;
+    };
+  });
+}
 async function mount(page: Page, framework: string, extra: Record<string, unknown> = {}) {
   await page.goto(`/preview/${framework}/Carousel`);
   await page.locator("body[data-fsds-ready]").waitFor({ state: "attached" });
-  await page.clock.install(); await page.clock.pauseAt(new Date());
+  const start = Date.now();
+  await page.clock.install({ time: start - 60_000 });
+  await page.clock.pauseAt(start);
   await configure(page, extra);
   await expect(page.locator(".pagination__item")).toHaveCount(3);
   // The generic preview accepts a text child, not component trees. Supply
@@ -102,6 +124,7 @@ for (const framework of frameworks) {
   });
 
   test(`${framework}: slides directionally, reverses interrupted movement and respects reduced motion`, async ({ page }) => {
+    await pauseAtCreation(page);
     await mount(page, framework);
     await page.locator(".carousel__next").click();
     await page.clock.runFor(20);
@@ -161,6 +184,7 @@ for (const framework of frameworks) {
 }
 
 test("Lit generated Cards move their rendered content through transparent hosts", async ({ page }) => {
+  await pauseAtCreation(page);
   await mount(page, "lit");
   await page.evaluate(async () => {
     const modulePath = "/packages/ds-lit/src/components/Card/Card.ts";
