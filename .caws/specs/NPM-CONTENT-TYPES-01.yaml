@@ -1,0 +1,34 @@
+id: NPM-CONTENT-TYPES-01
+title: 'Type and render portable node props idiomatically in web consumers'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T16:10:43.220Z'
+updated_at: '2026-12-17T16:10:43.220Z'
+created_by_session: '01a284c3-3e59-7022-861e-351377459bb8'
+blast_radius:
+  modules:
+    - 'web content prop lowering'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks'
+    - 'packages/ds-codegen/src/non-react-types.ts'
+    - 'e2e/content-node-props.spec.ts'
+  out: []
+invariants:
+  - 'Node content preserves framework identity and has a declared public renderable type'
+acceptance:
+  - id: A1
+    given: 'published node prop declarations'
+    when: 'consumers supply native content or arbitrary objects'
+    then: 'valid native content is accepted and invalid objects are rejected'
+  - id: A2
+    given: 'node content'
+    when: 'rendered by web components'
+    then: 'native elements render instead of object stringification'
+non_functional: {}
+contracts:
+  - name: 'content-props'
+    type: api
+    path: 'packages/ds-contracts/prop-type.schema.json'
