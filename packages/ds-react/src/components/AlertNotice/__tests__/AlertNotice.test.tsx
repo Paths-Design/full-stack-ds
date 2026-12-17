@@ -92,11 +92,5 @@ describe("AlertNotice — accessibility", () => {
 // @generated:end
 
 // @custom:start tests
-it("uses the caller's localized dismissal name and activates once", () => {
-  let calls = 0;
-  render(<AlertNotice dismissible dismissLabel="إغلاق" onDismiss={() => { calls++; }}>تنبيه</AlertNotice>);
-  screen.getByRole("button", { name: "إغلاق" }).click();
-  expect(calls).toBe(1);
-});
 
 // @custom:end

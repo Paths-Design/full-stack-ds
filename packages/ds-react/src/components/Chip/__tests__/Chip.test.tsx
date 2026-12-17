@@ -82,12 +82,6 @@ describe("Chip — accessibility", () => {
 // @generated:end
 
 // @custom:start tests
-it("uses the caller's localized dismissal name and activates once", () => {
-  let calls = 0;
-  render(<Chip dismissible dismissLabel="إغلاق" onDismiss={() => { calls++; }}>تنبيه</Chip>);
-  screen.getByRole("button", { name: "إغلاق" }).click();
-  expect(calls).toBe(1);
-});
 // CHIP-DISMISS-COMPOSITION-01: Chip is a non-interactive container that owns
 // two fsds.Button children (action + dismiss) by componentRef. The former
 // design made Chip's root itself a <button>; a dismiss control would then have

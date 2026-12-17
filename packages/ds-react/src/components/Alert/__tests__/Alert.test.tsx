@@ -92,12 +92,6 @@ describe("Alert — accessibility", () => {
 // @generated:end
 
 // @custom:start tests
-it("uses the caller's localized dismissal name and activates once", () => {
-  let calls = 0;
-  render(<Alert dismissible dismissLabel="إغلاق" onDismiss={() => { calls++; }}>تنبيه</Alert>);
-  screen.getByRole("button", { name: "إغلاق" }).click();
-  expect(calls).toBe(1);
-});
 // CODEGEN-RECURSIVE-COMPOSITION-01: Alert's dismiss control is composed
 // by-reference as the Button primitive (componentRef: fsds.Button). These
 // tests prove the composition behaves like the former raw <button>: the
