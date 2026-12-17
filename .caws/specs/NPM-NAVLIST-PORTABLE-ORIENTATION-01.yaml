@@ -89,3 +89,10 @@ evidence:
     command: node scripts/release-package-check/verify.mjs
     exit_code: 0
     commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "React Native NavList behavioral tests cover mounted updates and nested isolation. Root tests at 261ec4eae, with only Unity documentation changed at 7cbb1fff2. Codegen part-variant-styles tests exercise renamed source facts, declaration order and unsupported projection limits. Required rail passed. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/titles-verified-root.log, titles-verified-frameworks.log and titles-verified-rail.log."
+    recorded_at: "2026-12-17T22:22:24.305Z"
+    command: "pnpm run test:frameworks"
+    exit_code: 0
+    commit_sha: "7cbb1fff2566c87b2acc4570d3c8ec341e300e89"
