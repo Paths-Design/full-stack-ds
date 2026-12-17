@@ -1,0 +1,55 @@
+{
+  "scope": "End-of-day stock. At one date sum disjoint product lots within one unit. No carry-forward or zero imputation. Each transfer counted once in the closed two-day window. Locations enumerate the entire node universe.",
+  "locations": [[1,"West"],["number 1","West"],["B","East"],["I","East"]],
+  "products": [["p","items"],["q","items"],["m","kg"]],
+  "stockColumns": ["day","warehouse","product","quantity"],
+  "stock": [
+    [1,1,"p",4],[1,1,"q",2],[1,"number 1","p",6],[1,"B","p",0],[1,"I","p",2],
+    [2,1,"p",5],[2,1,"q",3],[2,"number 1","p",6],[2,"B","p",0],[2,"I","p",2]
+  ],
+  "transferColumns": ["id","day","source","destination","product","quantity"],
+  "transfers": [["t1",1,1,"B","p",3],["t2",2,"B","number 1","p",2]],
+  "task": "magnitude-comparison",
+  "inventory": {"id":"regional","spaces":["cartesian"],"channels":["position","area","text"]},
+  "expected": {
+    "day1": [[1,6],["number 1",6],["B",0],["I",2]],
+    "day2": [[1,8],["number 1",6],["B",0],["I",2]],
+    "day2Regions": [["West",14],["East",2]],
+    "day2West": [[1,8],["number 1",6]],
+    "unit": "items",
+    "metricUnitsPerItem": 2,
+    "day2Bins": [{"lower":0,"upper":2,"count":1},{"lower":2,"upper":6,"count":1},{"lower":6,"upper":9,"count":2}],
+    "binRule": "left closed, right open",
+    "transferTotal": 5,
+    "incidence": [["t1",1,"B"],["t2","B","number 1"]],
+    "isolated": ["I"],
+    "programs": {
+      "cartesian|position|area": ["aggregate-magnitude","partition-membership","ratio-comparability"],
+      "cartesian|position|text": ["partition-membership","ratio-comparability","value-recoverable"]
+    },
+    "withoutArea": ["cartesian|position|text"],
+    "withoutText": ["cartesian|position|area"],
+    "onlyPosition": [],
+    "truncatedLength": ["aggregate-magnitude","difference-comparability","partition-membership"],
+    "navigationDay2Descending": [1,"number 1","I","B"],
+    "required": [
+      "Identity must be recoverable from each full readout even at equal quantity and region. Day 1 requires four distinct text records.",
+      "Aliases and renaming of source fields do not affect membership. Key is positional. Area compares ratios. Text supports exact ratio readback. A truncated length cannot license ratio comparison.",
+      "Unknown tasks and unavailable lowerers cannot prove absence of legal projections. No capability produces no output. Replacing the population must discard stale values.",
+      "Regional trends use ordered days with West 12 then 14 and East 2 then 2. Daily totals are 14 then 16. Interpolation across missing days is unproven."
+    ],
+    "neighbours": [
+      ["sum stock over both days","refused"],
+      ["add day 2 warehouse B product m quantity 1 to items","refused"],
+      ["omit observation population","unproven"],
+      ["explicit empty population","empty"],
+      ["repeat first stock row","refused"],
+      ["day 1 warehouse B quantity suppressed","unproven"],
+      ["day 1 warehouse B quantity missing","unproven"],
+      ["replace t2 destination with outside","refused"],
+      ["omit node universe","unproven"],
+      ["remove all edges with complete node universe","all four isolated"],
+      ["day 1 warehouse B explicit zero","retained"]
+    ]
+  }
+}
