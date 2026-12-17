@@ -30,6 +30,15 @@ describe("Chip action and dismissal are independent", () => {
       await chip.updateComplete;
       await action.updateComplete;
       expect(inner.getAttribute("aria-label")).toBe("تعديل");
+      chip.ariaLabel = "変更";
+      await chip.updateComplete;
+      await action.updateComplete;
+      expect(inner.getAttribute("aria-label")).toBe("変更");
+      expect(chip.hasAttribute("aria-label")).toBe(false);
+      chip.setAttribute("aria-label", "تعديل");
+      await chip.updateComplete;
+      await action.updateComplete;
+      expect(inner.getAttribute("aria-label")).toBe("تعديل");
       chip.removeAttribute("aria-label");
       await chip.updateComplete;
       await action.updateComplete;

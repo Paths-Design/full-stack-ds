@@ -2495,7 +2495,10 @@ function generateLitDomTreePropertyDecl(
   }
   if (ARIA_MIXIN_NAMES.has(p.name)) {
     return [
-      `  @property({ attribute: '${ariaCamelToKebab(p.name)}'${forwardedLabel ? "" : ", reflect: true"} })`,
+      // A property update supersedes any label supplied by markup. Lit
+      // suppresses the attribute callback during its own reflection, so
+      // clearing the stale host attribute keeps the new control name intact.
+      `  @property({ attribute: '${ariaCamelToKebab(p.name)}', reflect: true${forwardedLabel ? ", converter: { toAttribute: () => null }" : ""} })`,
       `  override ${p.name}: string | null = null;`,
     ].join("\n");
   }

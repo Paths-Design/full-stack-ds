@@ -171,7 +171,7 @@ export class TableElement extends LitElement {
 
   @property({ type: Boolean }) responsive?: boolean = true;
   @property({ type: String }) contentLabel!: string;
-  @property({ attribute: 'aria-label' })
+  @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
 
   override connectedCallback(): void {
