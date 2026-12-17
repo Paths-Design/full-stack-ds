@@ -1,9 +1,10 @@
 id: REL-BIN-INCIDENCE-01
 title: 'Ground bin field incidence in quantitative grain collisions and measure closure consequences'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: bin-incidence
 created_at: '2026-12-17T23:51:37.797Z'
-updated_at: '2026-12-17T23:51:37.797Z'
+updated_at: '2026-12-17T23:52:33.458Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
