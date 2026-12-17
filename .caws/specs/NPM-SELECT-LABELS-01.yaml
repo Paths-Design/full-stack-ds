@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-select-labels
 created_at: '2026-12-17T05:32:48.486Z'
-updated_at: '2026-12-17T06:02:08.343Z'
+updated_at: '2026-12-17T06:04:54.734Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -44,6 +44,15 @@ scope:
     - packages/ds-angular/src/components
     - e2e/input-styling.spec.ts
     - examples/designer-animator/designer/PropertyPanel.vue
+    - packages/ds-codegen/src/ir.ts
+    - packages/ds-codegen/src/frameworks/vue/component-source.ts
+    - packages/ds-codegen/src/frameworks/svelte/component-source.ts
+    - packages/ds-codegen/src/frameworks/unity/support-boundary.json
+    - packages/ds-codegen/src/frameworks/swift/swiftui/component-source.ts
+    - packages/ds-codegen/src/frameworks/jetpack-compose/emitters/controls.ts
+    - packages/ds-swiftui/Tests
+    - packages/ds-codegen/src/frameworks/jetpack-compose/component-source.test.ts
+    - packages/ds-codegen/src/frameworks/swift/swiftui/component-source.test.ts
   out: []
 invariants:
   - 'Accessible names come from direct props even with a provider'
