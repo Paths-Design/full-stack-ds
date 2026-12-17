@@ -63,3 +63,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/structure-ide.mjs
     commit_sha: d60bd09c75fdb441c04043f92555636061da21b1
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "FSDS Button on Add component with Stack sidebar and native textarea labelled separately. Select, Dialog, nested Escape with focus return and Details exercised. /private/tmp/designer-roster-1216/page-ide-VcyX9v/vscode-layers-controls.json and vscode-review-controls.json, /private/tmp/designer-roster-1216/inspect-caXw5j/page-order-controls.json"
+    recorded_at: "2026-12-17T03:15:03.516Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/designer-roster-1216 --structure
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/library-browser.mjs
+    commit_sha: d60bd09c75fdb441c04043f92555636061da21b1
