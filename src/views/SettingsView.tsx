@@ -174,7 +174,7 @@ export function SettingsView() {
               <p className="muted" style={{ fontSize: "var(--fsds-core-typography-ramp-2)" }}>
                 Type <strong>{RESET_CODE}</strong> to confirm.
               </p>
-              <OTP length={5} value={resetCode} onChange={setResetCode} mode="numeric" label="Reset confirmation code" />
+              <OTP fieldLabel="Confirmation digit" length={5} value={resetCode} onChange={setResetCode} mode="numeric" label="Reset confirmation code" />
               <Stack variant="horizontal" className="stack-gap-04">
                 <Button
                   variant="primary"

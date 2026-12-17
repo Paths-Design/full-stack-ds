@@ -8,7 +8,7 @@
     "counts": {
       "lowered": 8929,
       "pending": 16,
-      "refused": 8635
+      "refused": 8631
     },
     "deadRules": []
   },
@@ -1290,7 +1290,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "c68b1827bf01cebfdc6472f868d447b0684a0648060ea53e253322ccc70a6d13",
+      "contractSha256": "3f32b4b9823aea0deb4f509c7cc2137400bd5ac821d6515d76efe3ba2f4b4782",
       "sidecarSha256": {
         "tokens": "1e78d70fbfdcb9740d67ec9d05d4fb568f5399c53e654d61610ecbb688422dd7",
         "styles": "a1f26237f0b002d203bfb4dae056ddfcc5eca027032bc50ef0e5290aea4fad58"
@@ -1311,7 +1311,7 @@
           "ariaDescribedby"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 46
+        "nonClaimCount": 45
       },
       "variance": [
         {
@@ -1343,9 +1343,9 @@
         "counts": {
           "lowered": 143,
           "pending": 0,
-          "refused": 151
+          "refused": 147
         },
-        "digest": "f2154dc61456aab7e33a018164a6e4340d645ca46e24b5ef490379b31ea9097d"
+        "digest": "4ad7194d71e98d54b2335ad37704df83fde55a1bc4b3f763529811a581968549"
       }
     },
     {

@@ -17,40 +17,40 @@ const componentAxeOptions = {
 
 describe("OTP — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "fieldLabel": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "fieldLabel": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("otp");
   });
 
   it("merges custom class", () => {
-    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "fieldLabel": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("otp");
     expect(container.firstElementChild?.className).toContain("custom");
   });
 
   it("has the correct ARIA role", () => {
-    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "fieldLabel": "placeholder" } });
     expect(container.firstElementChild?.getAttribute("role")).toBe("group");
   });
 
   it("applies mode=numeric variant class", () => {
-    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "mode": "numeric" } });
+    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "fieldLabel": "placeholder", "mode": "numeric" } });
     expect(container.firstElementChild?.className).toContain("otp--numeric");
   });
 
   it("applies mode=alphanumeric variant class", () => {
-    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "mode": "alphanumeric" } });
+    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "fieldLabel": "placeholder", "mode": "alphanumeric" } });
     expect(container.firstElementChild?.className).toContain("otp--alphanumeric");
   });
 });
 
 describe("OTP — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "label": "Test OTP" } });
+    const { container } = render(OTP as unknown as Component<Record<string, unknown>>, { props: { "label": "Test OTP", "fieldLabel": "placeholder" } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

@@ -241,30 +241,6 @@
         }
       }
     },
-    "OTP.fieldLabel": {
-      "comment": "Accessible name of each code field.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One-time password digit"
-          }
-        }
-      }
-    },
-    "OTP.groupLabel": {
-      "comment": "Accessible name of the group of code fields.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One-time password"
-          }
-        }
-      }
-    },
     "PageNavigator.commit": {
       "comment": "Text and accessible name of the button that applies the typed page number.",
       "extractionState": "manual",

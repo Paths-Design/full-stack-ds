@@ -305,7 +305,9 @@ describe("nested interactive labels remain contract-owned", () => {
     const react = generateReactComponentSource(ir, "../../primitives");
     const vue = generateVueComponentSource(ir);
 
-    expect(react).toContain(`fieldLabel?: string;`);
+    expect(react).toContain(`fieldLabel: string;`);
+    expect(react).not.toContain("One-time password digit");
+    expect(vue).not.toContain("One-time password digit");
     expect(react).toContain(`aria-label={fieldLabel}`);
     expect(react).toContain(`aria-describedby={ariaDescribedby}`);
     expect(react).not.toContain(`otp-error-id`);

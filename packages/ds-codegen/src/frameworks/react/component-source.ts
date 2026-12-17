@@ -2994,7 +2994,22 @@ function renderReactDomNode(
   if (node.receivesNaming) {
     attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   }
-  for (const [key, expr] of Object.entries(node.bindings)) {
+  const fieldBindings = { ...node.bindings };
+  if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
+    fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
+    if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
+  }
+  for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "value" && node.segmentedText) {
+      const update = node.events.input;
+      if (update?.kind === "channelUpdate") {
+        const index = renderReactBinding("__segment__", update.operands[0]!, ctx);
+        const current = renderReactBinding("value", expr, ctx);
+        const segment = `(${current} ?? '').charAt(${index}).trim()`;
+        attrs.push(`value={${segment}}`);
+        continue;
+      }
+    }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderReactBinding("aria-disabled", node.disabledActivation.disabled, ctx);
       attrs.push(`href={isActivationDisabled(${disabled}) ? undefined : ${renderReactBinding(key, expr, ctx)}}`);
@@ -3618,6 +3633,8 @@ function renderReactBinding(
         // (no `.value`); `currentTarget` is typed as the bound element and
         // carries `.value`. (`onChange`'s target IS narrowed, but this wire is
         // `onInput` — see OTP's `input` event.)
+        event: "e",
+        eventTarget: "e.currentTarget",
         eventValue: "e.currentTarget.value",
         operands: operands as string[],
       });

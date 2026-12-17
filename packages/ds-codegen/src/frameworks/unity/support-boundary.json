@@ -554,14 +554,6 @@
       "via": "walker.ts (Otp)/OtpControl: the declared field count materialises at runtime as that many one-character native text fields inside the group host."
     },
     {
-      "id": "anatomy-otp-messages-pending",
-      "match": ["contract:/messages/**"],
-      "requiresAny": [{ "match": ["contract:/anatomy/dom/**/children/*/iterate/kind"], "valueIn": ["count"] }],
-      "disposition": "pending",
-      "phase": "P4",
-      "reason": "The group and per-field accessible labels are message-catalog strings with no UI Toolkit assistive consumer; they wait on the P4 message/a11y family."
-    },
-    {
       "id": "anatomy-otp-types-lowered",
       "match": ["contract:/types/**"],
       "requiresAny": [{ "match": ["contract:/anatomy/dom/**/children/*/iterate/kind"], "valueIn": ["count"] }],
