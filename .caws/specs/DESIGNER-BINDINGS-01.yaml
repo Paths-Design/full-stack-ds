@@ -36,3 +36,12 @@ non_functional: {}
 contracts:
   - name: 'designer-bindings'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Page and screen host tests check scoped binding/reset, malformed paths, wrong types, locks and save conflicts. Browser controls saved exact typed bindings on Button, Card and Dialog. Local proof /private/tmp/fsds-bindings/main-host.log and insert-eXd5Ie/{route.json,project/design.json}."
+    recorded_at: "2026-12-17T17:58:22.023Z"
+    command: node --test examples/designer-animator/designer/page-bindings.test.mjs examples/designer-animator/designer/screen-bindings.test.mjs
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-bindings.test.mjs
+    commit_sha: "6ce57e18a437d9974fb97c65aa006d3aa01775f2"
