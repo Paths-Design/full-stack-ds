@@ -1,0 +1,32 @@
+id: ORACLE-MUTATION-GODOT-01
+title: 'Regenerate mutation inventory without masking baseline drift'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T06:34:03.932Z'
+updated_at: '2026-12-17T06:34:03.932Z'
+created_by_session: '01a282b4-5293-7022-9ec0-945100bca35d'
+blast_radius:
+  modules:
+    - 'Contract mutation audit'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/contract-oracle-mutation'
+  out: []
+invariants:
+  - 'Baseline drift and unattributed failures remain fatal'
+acceptance:
+  - id: A1
+    given: 'a clean baseline and mutated contract'
+    when: 'generated output and inventories refresh'
+    then: 'root tests evaluate the mutated semantics without incidental inventory hash failures'
+  - id: A2
+    given: 'an unmutated baseline or restored contract'
+    when: 'the harness checks tracked bytes'
+    then: 'stale baseline inventories and cross-mutant residue remain failures'
+non_functional: {}
+contracts:
+  - name: 'mutation-regeneration'
+    type: behavior
+    path: 'scripts/contract-oracle-mutation/run.mjs'
