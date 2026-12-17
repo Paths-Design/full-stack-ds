@@ -4,6 +4,24 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync,
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 
+// A rebuild can replace dist between enumeration and any subsequent read.
+// Discard the whole observation so a retry cannot reuse part of an old build.
+export function emittedPackageSample(directory, runtimeValue, typeValue) {
+  try {
+    const read = path => readFileSync(path, "utf8");
+    const js = readdirSync(join(directory, "dist"), { recursive: true })
+      .filter(path => path.endsWith(".js"))
+      .map(path => read(join(directory, "dist", path))).join("\n");
+    const esm = read(join(directory, "dist/primitives/index.d.ts"));
+    const cjs = read(join(directory, "dist/primitives/index.d.cts"));
+    return js.includes(runtimeValue) && esm.includes(typeValue) && cjs.includes(typeValue) &&
+      ["dist/index.cjs", "dist/primitives/index.cjs"].every(path => read(join(directory, path)).includes('module.exports = require("./index.js")'));
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
 /** Exercise the actual package watch commands in isolated copies of their source. */
 export async function verifyPackageWatch({ repo, evidence }) {
   for (const name of ["react", "lit"]) {
@@ -60,15 +78,7 @@ export async function verifyPackageWatch({ repo, evidence }) {
       }
       assert.fail(name + ": timed out waiting for " + label + "; inspect " + log);
     };
-    const read = path => existsSync(path) ? readFileSync(path, "utf8") : "";
-    const emitted = (runtimeValue, typeValue) => {
-      const js = existsSync(join(directory, "dist")) ? readdirSync(join(directory, "dist"), { recursive: true })
-        .filter(path => path.endsWith(".js")).map(path => read(join(directory, "dist", path))).join("\n") : "";
-      const esm = read(join(directory, "dist/primitives/index.d.ts"));
-      const cjs = read(join(directory, "dist/primitives/index.d.cts"));
-      return js.includes(runtimeValue) && esm.includes(typeValue) && cjs.includes(typeValue) &&
-        ["dist/index.cjs", "dist/primitives/index.cjs"].every(path => read(join(directory, path)).includes('module.exports = require("./index.js")'));
-    };
+    const emitted = (runtime, types) => emittedPackageSample(directory, runtime, types);
     const checkRuntime = expected => assert.equal(execFileSync(process.execPath, ["-e",
       "process.stdout.write(require(process.argv[1]).fsdsWatchRuntimeProbe())", join(directory, "dist/primitives/index.cjs")],
     { cwd: directory, encoding: "utf8" }), expected);
