@@ -51,3 +51,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/structure.test.mjs
     commit_sha: "083877de224fde6e6701905c6bd81d3e6f8e1840"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "VS Code reopened a changed Dialog and nested footer. Matching results before and after a Vue build in /private/tmp/fsds-properties/page-ide-AnaR5e/after-behavior.json and before-behavior.json. Edited screen and page DOM incl alt, Card, Tabs and Progress in /private/tmp/fsds-properties/insert-Expv3h/insertion.json."
+    recorded_at: "2026-12-17T05:51:15.840Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/fsds-properties --structure
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-ide.mjs
+    commit_sha: "083877de224fde6e6701905c6bd81d3e6f8e1840"
