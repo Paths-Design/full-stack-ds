@@ -40,6 +40,50 @@ async function inspect(host, fn) {
     host.close();
   }
 }
+// A workbench resize can move the Stack without dispatching a pointermove.
+// Keep the pointer still as the canvas shifts under it and then away.
+async function inspectResize(page, canvas) {
+  const item = page.getByRole('button', { name: 'Insert Divider' });
+  const stack = canvas.locator('.trail-sheet');
+  const box = page.locator('.drop-box');
+  const a = await item.boundingBox(),
+    b = await stack.boundingBox();
+  assert(a && b);
+  const viewport = page.viewportSize();
+  const pointer = { x: b.x + 10, y: b.y + b.height - 10 };
+  const trace = { pointer, frames: [] };
+  async function observe(width, inside) {
+    await page.setViewportSize({ ...viewport, width });
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    );
+    const sheet = await stack.boundingBox();
+    const target = (await box.count()) ? await box.boundingBox() : null;
+    trace.frames.push({ width, sheet, target });
+    writeFileSync(join(out, 'resize.json'), JSON.stringify(trace, null, 2));
+    assert.equal(pointer.x > sheet.x && pointer.x < sheet.x + sheet.width, inside);
+    if (inside) {
+      assert(
+        target && Math.abs(target.x - sheet.x) < 1 && Math.abs(target.width - sheet.width) < 1,
+        'Drop outline must follow the current Stack',
+      );
+    } else {
+      assert.equal(target, null, 'No drop target under the pointer');
+      await expect(page.locator('.drop-bar')).toHaveCount(0);
+    }
+  }
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(pointer.x, pointer.y, { steps: 12 });
+  await expect(box).toBeVisible();
+  await observe(viewport.width, true);
+  await observe(viewport.width - 160, true);
+  await observe(viewport.width + 420, false);
+  await page.mouse.up();
+  await expect(page.locator('.drag-cue')).toHaveCount(0);
+  await page.setViewportSize(viewport);
+  await expect(page.locator('.save-status')).toHaveText('Saved');
+}
 try {
   for (const legacy of [true, false])
     await inspect(await serve(out), async (page, open) => {
@@ -123,6 +167,7 @@ try {
         };
         page.on('request', record);
         await page.getByRole('button', { name: 'Add component', exact: true }).click();
+        await inspectResize(page, canvas);
         await inspectLibrary(page, page, out, 'page');
         await page.getByRole('button', { name: 'Layers', exact: true }).click();
         page.off('request', record);
