@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.fullstackds.date.FsdsDateGrid
 import com.fullstackds.date.FsdsDateGridDay
-import com.fullstackds.messages.LocalFsdsMessages
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
@@ -61,6 +60,8 @@ enum class CalendarMode { Single, Range }
 @Composable
 fun Calendar(
     modifier: Modifier = Modifier,
+    nextMonthLabel: String,
+    previousMonthLabel: String,
     value: Date? = FsdsDateGrid.Uncontrolled,
     defaultValue: Date? = null,
     onChange: ((Date?) -> Unit)? = null,
@@ -77,7 +78,6 @@ fun Calendar(
     minDate: Date? = null,
     maxDate: Date? = null,
 ) {
-    val fsdsMessages = LocalFsdsMessages.current
     var uncontrolledValue by remember { mutableStateOf(defaultValue) }
     val controlledValue = value !== FsdsDateGrid.Uncontrolled
     val resolvedValue = if (controlledValue) value else uncontrolledValue
@@ -162,7 +162,7 @@ fun Calendar(
                     .clickable(enabled = !dateGrid.previousDisabled, role = Role.Button) {
                         showMonth(FsdsDateGrid.addMonths(dateGrid.month, -1))
                     }
-                    .semantics { contentDescription = fsdsMessages.string("Calendar.previousMonth", "Previous month") },
+                    .semantics { contentDescription = previousMonthLabel },
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(
@@ -182,7 +182,7 @@ fun Calendar(
                     .clickable(enabled = !dateGrid.nextDisabled, role = Role.Button) {
                         showMonth(FsdsDateGrid.addMonths(dateGrid.month, 1))
                     }
-                    .semantics { contentDescription = fsdsMessages.string("Calendar.nextMonth", "Next month") },
+                    .semantics { contentDescription = nextMonthLabel },
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(

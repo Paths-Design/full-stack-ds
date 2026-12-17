@@ -21,17 +21,22 @@ describe("corpus message catalog", () => {
     expect(keys).toContain("PageNavigator.pageCount");
   });
 
-  it("writes the contract default and description, naming placeholders for the translator", () => {
-    const catalog = JSON.parse(generateXcstrings(collectCorpusMessages(CONTRACTS_ROOT)));
+  it("includes catalog defaults and excludes direct consumer templates", () => {
+    const messages = collectCorpusMessages(CONTRACTS_ROOT);
+    const direct = messages.find((m) => m.catalogKey === "PageNavigator.pageCount")!;
+    expect(direct.sourceProp).toBe("pageCountLabel");
+    const catalog = JSON.parse(generateXcstrings([
+      ...messages,
+      { ...direct, sourceProp: undefined, catalogKey: "Example.total", defaultMessage: "of {count}" },
+    ]));
     expect(catalog.sourceLanguage).toBe("en");
-    expect(catalog.strings["PageNavigator.pageCount"]).toEqual({
+    expect(catalog.strings).not.toHaveProperty(["PageNavigator.pageCount"]);
+    expect(catalog.strings).not.toHaveProperty(["Carousel.nextSlide"]);
+    expect(catalog.strings["Example.total"]).toEqual({
       comment: "Text after the page number field: the total page count. Placeholders: {count}.",
       extractionState: "manual",
       localizations: { en: { stringUnit: { state: "translated", value: "of {count}" } } },
     });
-    expect(catalog.strings["Carousel.nextSlide"].comment).toBe(
-      "Accessible name of the button that shows the next slide.",
-    );
   });
 
   it("the committed SwiftUI reference catalog equals a fresh render of the corpus", () => {

@@ -115,7 +115,7 @@ export function App() {
         </CardFooter>
       </Card>
 
-      <Dialog
+      <Dialog closeLabel="Close dialog"
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         modal

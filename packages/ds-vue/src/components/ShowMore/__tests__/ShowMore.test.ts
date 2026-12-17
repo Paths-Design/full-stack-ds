@@ -17,30 +17,30 @@ const componentAxeOptions = {
 
 describe("ShowMore — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(ShowMore as Component, { props: {}, attrs: { "data-testid": "show-more" }, slots: { "default": "content" } });
+    const wrapper = mount(ShowMore as Component, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder" }, attrs: { "data-testid": "show-more" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(ShowMore as Component, { props: {}, attrs: { "data-testid": "show-more" }, slots: { "default": "content" } });
+    const wrapper = mount(ShowMore as Component, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder" }, attrs: { "data-testid": "show-more" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("show-more");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(ShowMore as Component, { props: {}, attrs: { "data-testid": "show-more", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(ShowMore as Component, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder" }, attrs: { "data-testid": "show-more", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("show-more");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(ShowMore as Component, { props: {}, attrs: { "data-testid": "show-more" }, slots: { "default": "content" } });
+    const wrapper = mount(ShowMore as Component, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder" }, attrs: { "data-testid": "show-more" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="show-more"]').exists()).toBe(true);
   });
 });
 
 describe("ShowMore — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(ShowMore as Component, { props: {}, attrs: { "data-testid": "show-more" }, slots: { "default": "<span>content</span>" } });
+    const wrapper = mount(ShowMore as Component, { props: { "showMoreLabel": "placeholder", "showLessLabel": "placeholder" }, attrs: { "data-testid": "show-more" }, slots: { "default": "<span>content</span>" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

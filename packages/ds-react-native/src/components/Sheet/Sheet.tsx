@@ -6,7 +6,6 @@ import { MotionPart, MotionPartScope } from "../../primitives/motion-parts";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createSheetStyles } from "./Sheet.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -23,6 +22,7 @@ export interface SheetProps {
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
+  closeLabel: string;
   slots?: {
     title?: ReactNode;
     description?: ReactNode;
@@ -37,12 +37,11 @@ export interface SheetProps {
 // @generated:end
 
 // @generated:start component
-const SheetMessages = { close: "Close sheet" };
-
 export function Sheet({
   open: controlledOpenness,
   modal = true,
   ariaLabel,
+  closeLabel,
   defaultOpen = false,
   onOpenChange,
   slots,
@@ -52,7 +51,6 @@ export function Sheet({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: SheetProps) {
-  const fsdsMessages = useFsdsMessages("Sheet", SheetMessages);
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createSheetStyles(fsdsTheme), [fsdsTheme]);
   const [uncontrolledOpenness, setUncontrolledOpenness] = useState<boolean>((defaultOpen ?? false) as boolean);
@@ -109,7 +107,7 @@ export function Sheet({
           </RNText>
           <Pressable
             style={styles.close}
-            accessibilityLabel={fsdsMessages.close}
+            accessibilityLabel={closeLabel}
             onPress={() => setOpennessValue(false)}
             accessibilityRole="button"
           />

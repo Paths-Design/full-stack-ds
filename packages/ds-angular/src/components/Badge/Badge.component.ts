@@ -1,6 +1,6 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
-import { NgClass, NgIf } from "@angular/common";
+import { NgClass, NgTemplateOutlet, NgIf } from "@angular/common";
 import { StackComponent } from "../../primitives/index.js";
 // @generated:end
 
@@ -22,12 +22,12 @@ export type BadgeSize = "sm" | "md" | "lg";
 @Component({
   selector: "fsds-badge",
   standalone: true,
-  imports: [NgClass, NgIf],
+  imports: [NgClass, NgTemplateOutlet, NgIf],
   host: { "data-fsds-component": "badge" },
   template: `<span [ngClass]="classes()" data-fsds-box="">
   <ng-container *ngIf="icon">
     <span [ngClass]="'badge__icon'" aria-hidden="true">
-      {{ icon }}
+      <ng-container *ngTemplateOutlet="contentTemplate(icon)"></ng-container>{{ contentText(icon) }}
     </span>
   </ng-container>
   <span [ngClass]="'badge__content'">
@@ -37,10 +37,12 @@ export type BadgeSize = "sm" | "md" | "lg";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BadgeComponent {
+  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }
+  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }
   @Input() variant?: BadgeVariant;
   @Input() intent?: BadgeIntent;
   @Input() size?: BadgeSize;
-  @Input() icon?: unknown;
+  @Input() icon?: import('@angular/core').TemplateRef<unknown> | string | number;
   @Input() showStatusIcon?: boolean;
   @Input() class?: string;
 

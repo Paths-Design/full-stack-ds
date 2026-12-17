@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ViewChild, ElementRef, Injector, runInInjectionContext, untracked, type OnInit, type OnDestroy } from "@angular/core";
 import { NgClass, NgIf } from "@angular/common";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { StackComponent } from "../../primitives/index.js";
 import { IconComponent } from "../Icon/Icon.component.js";
@@ -23,8 +22,6 @@ export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
 // @generated:start component
 let nextInstanceId = 0;
 
-const DialogMessages = { close: "Close dialog" };
-
 @Component({
   selector: "fsds-dialog",
   standalone: true,
@@ -41,7 +38,7 @@ const DialogMessages = { close: "Close dialog" };
           <ng-content select="[slot=title]" />
         </h2>
         <ng-container *ngIf="dismissible">
-          <button [ngClass]="'dialog__closeButton'" type="button" (click)="canActivateInteraction($event, false) && behavior.setOpenness(false)" [attr.aria-label]="fsdsMessages().close">
+          <button [ngClass]="'dialog__closeButton'" type="button" (click)="canActivateInteraction($event, false) && behavior.setOpenness(false)" [attr.aria-label]="closeLabel">
             <fsds-icon name="x" size="sm"></fsds-icon>
           </button>
         </ng-container>
@@ -58,7 +55,6 @@ const DialogMessages = { close: "Close dialog" };
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DialogComponent implements OnInit, OnDestroy {
-  protected readonly fsdsMessages = injectFsdsMessages("Dialog", DialogMessages);
   private readonly inputOpen = signal<boolean | undefined>(undefined);
   @Input() get open(): boolean | undefined { return this.inputOpen(); }
   set open(value: boolean | undefined) { this.inputOpen.set(value); }
@@ -74,6 +70,7 @@ export class DialogComponent implements OnInit, OnDestroy {
   @Input() ariaLabel?: string;
   @Input() ariaLabelledby?: string;
   @Input() ariaDescribedby?: string;
+  @Input({ required: true }) closeLabel!: string;
   @Input() class?: string;
 
   protected readonly instanceId = `fsds-dialog-${nextInstanceId++}`;

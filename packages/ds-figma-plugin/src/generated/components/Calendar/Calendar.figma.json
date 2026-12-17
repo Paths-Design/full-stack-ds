@@ -200,20 +200,40 @@
       "description": "When true, selecting a date closes the popup. Wired to behavior.dismissalTriggers.select.enabledBy.",
       "defaultExpr": "true",
       "nodeKind": null
+    },
+    {
+      "name": "previousMonthLabel",
+      "safeName": "previousMonthLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the button that shows the previous month.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
+      "name": "nextMonthLabel",
+      "safeName": "nextMonthLabel",
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the button that shows the next month.",
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "messages": [
     {
       "key": "previousMonth",
       "catalogKey": "Calendar.previousMonth",
-      "defaultMessage": "Previous month",
+      "sourceProp": "previousMonthLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the button that shows the previous month.",
       "params": []
     },
     {
       "key": "nextMonth",
       "catalogKey": "Calendar.nextMonth",
-      "defaultMessage": "Next month",
+      "sourceProp": "nextMonthLabel",
+      "defaultMessage": "",
       "description": "Accessible name of the button that shows the next month.",
       "params": []
     }

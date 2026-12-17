@@ -7,18 +7,25 @@ import { TruncateComponent } from "../Truncate.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(TruncateComponent);
+  fixture.componentInstance["expandText"] = "placeholder" as never;
+  fixture.componentInstance["collapseText"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Truncate — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [TruncateComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(TruncateComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(TruncateComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(TruncateComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("truncate");
   });
 });
@@ -30,9 +37,12 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [TruncateComponent],
-  template: "<fsds-truncate><span>content</span></fsds-truncate>",
+  template: "<fsds-truncate [expandText]=\"expandText\" [collapseText]=\"collapseText\"><span>content</span></fsds-truncate>",
 })
-class TruncateAxeHost {}
+class TruncateAxeHost {
+  readonly expandText = "placeholder";
+  readonly collapseText = "placeholder";
+}
 
 describe("Truncate — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {

@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ViewChild, ElementRef, Injector, runInInjectionContext, untracked, type OnInit, type OnDestroy } from "@angular/core";
 import { NgClass, NgIf } from "@angular/common";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { StackComponent } from "../../primitives/index.js";
 import { useSheet } from "./useSheet.js";
@@ -22,8 +21,6 @@ export type SheetSide = "top" | "right" | "bottom" | "left";
 // @generated:start component
 let nextInstanceId = 0;
 
-const SheetMessages = { close: "Close sheet" };
-
 @Component({
   selector: "fsds-sheet",
   standalone: true,
@@ -42,7 +39,7 @@ const SheetMessages = { close: "Close sheet" };
         <p [ngClass]="'sheet__description'" [attr.id]="instanceId + '-description'">
           <ng-content select="[slot=description]" />
         </p>
-        <button [ngClass]="'sheet__close'" type="button" (click)="canActivateInteraction($event, false) && behavior.setOpenness(false)" [attr.aria-label]="fsdsMessages().close"></button>
+        <button [ngClass]="'sheet__close'" type="button" (click)="canActivateInteraction($event, false) && behavior.setOpenness(false)" [attr.aria-label]="closeLabel"></button>
       </div>
       <div [ngClass]="'sheet__body'">
         <ng-content />
@@ -56,7 +53,6 @@ const SheetMessages = { close: "Close sheet" };
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SheetComponent implements OnInit, OnDestroy {
-  protected readonly fsdsMessages = injectFsdsMessages("Sheet", SheetMessages);
   private readonly inputOpen = signal<boolean | undefined>(undefined);
   @Input() get open(): boolean | undefined { return this.inputOpen(); }
   set open(value: boolean | undefined) { this.inputOpen.set(value); }
@@ -67,6 +63,7 @@ export class SheetComponent implements OnInit, OnDestroy {
   @Input() ariaLabel?: string;
   @Input() ariaLabelledby?: string;
   @Input() ariaDescribedby?: string;
+  @Input({ required: true }) closeLabel!: string;
   @Input() class?: string;
 
   protected readonly instanceId = `fsds-sheet-${nextInstanceId++}`;
@@ -134,7 +131,7 @@ export class SheetComponent implements OnInit, OnDestroy {
   selector: "fsds-sheet-content",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack role="dialog" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SheetContentComponent {

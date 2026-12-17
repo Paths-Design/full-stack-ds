@@ -25,39 +25,39 @@ const componentAxeOptions = {
 
 describe("Postcard — unit", () => {
   it("renders with default props", () => {
-    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats}><span>content</span></Postcard>);
+    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} postLabel={"placeholder"} likesLabel={"placeholder"} repliesLabel={"placeholder"} repostsLabel={"placeholder"}><span>content</span></Postcard>);
     expect(screen.getByTestId("postcard")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats}><span>content</span></Postcard>);
+    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} postLabel={"placeholder"} likesLabel={"placeholder"} repliesLabel={"placeholder"} repostsLabel={"placeholder"}><span>content</span></Postcard>);
     expect(screen.getByTestId("postcard")).toHaveClass("postcard");
   });
 
   it("merges custom className", () => {
-    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} className="custom"><span>content</span></Postcard>);
+    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} postLabel={"placeholder"} likesLabel={"placeholder"} repliesLabel={"placeholder"} repostsLabel={"placeholder"} className="custom"><span>content</span></Postcard>);
     expect(screen.getByTestId("postcard")).toHaveClass("postcard", "custom");
   });
 
   it("applies type=image variant class", () => {
-    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} type="image"><span>content</span></Postcard>);
+    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} postLabel={"placeholder"} likesLabel={"placeholder"} repliesLabel={"placeholder"} repostsLabel={"placeholder"} type="image"><span>content</span></Postcard>);
     expect(screen.getByTestId("postcard")).toHaveClass("postcard--image");
   });
 
   it("applies type=video variant class", () => {
-    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} type="video"><span>content</span></Postcard>);
+    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} postLabel={"placeholder"} likesLabel={"placeholder"} repliesLabel={"placeholder"} repostsLabel={"placeholder"} type="video"><span>content</span></Postcard>);
     expect(screen.getByTestId("postcard")).toHaveClass("postcard--video");
   });
 
   it("applies type=audio variant class", () => {
-    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} type="audio"><span>content</span></Postcard>);
+    render(<Postcard data-testid="postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} postLabel={"placeholder"} likesLabel={"placeholder"} repliesLabel={"placeholder"} repostsLabel={"placeholder"} type="audio"><span>content</span></Postcard>);
     expect(screen.getByTestId("postcard")).toHaveClass("postcard--audio");
   });
 });
 
 describe("Postcard — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Postcard aria-label="Test Postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats}><span>content</span></Postcard></>);
+    const { baseElement } = render(<><Postcard aria-label="Test Postcard" postId={"placeholder"} author={{} as PostcardAuthor} timestamp={"placeholder"} stats={{} as PostcardStats} postLabel={"placeholder"} likesLabel={"placeholder"} repliesLabel={"placeholder"} repostsLabel={"placeholder"}><span>content</span></Postcard></>);
     const component = baseElement.querySelector('[data-fsds-component="postcard"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };

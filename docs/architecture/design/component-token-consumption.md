@@ -4,7 +4,7 @@ authority: architecture
 status: implemented
 title: Component token consumption
 owner: "@darianrosebrook"
-updated: 2026-11-01
+updated: 2026-12-17
 verified_at_commit: 3600da7a3178d82f0aeca1dbda4b16fda6a72ab7
 governs:
   - packages/ds-codegen/src/css-token-consumption.ts
@@ -49,6 +49,18 @@ Native output is projected independently. React Native token dictionaries follow
 The projected-content Compose control path consumes all four logical padding edges through `PaddingValues(start, top, end, bottom)`. Its parity obligation uses those canonical box-model slots, replacing the retired size-padding vocabulary; an end-edge override is independent of its starting edge.
 
 Compile-time behavior defaults are distinct from runtime CSS overrides. Toast's notification dwell remains a behavior input and a React Native theme lookup. Web CSS does not declare an inert duration variable. SwiftUI now selects that same dismissal policy instead of using the first unrelated animation duration.
+
+## Proving an editable slot
+
+Static consumption answers whether a declaration has a reader. An editor makes the stronger promise that a particular edit changes the intended instance under the intended conditions. A fallback can be read syntactically and still lose to a higher-priority value. Likewise, a variable set on a canvas ancestor cannot reach a modal teleported outside that subtree by inheritance alone.
+
+For a new control, retain a reproducible example with four observations.
+
+1. Identify the design slot, state, type and generated property that uses it. Choose a test value distinguishable from every relevant default. A generated variable name alone cannot establish that the property changes.
+2. Edit through Properties. Inspect the saved JSON for the exact [binding and scope](../tokens-architecture.md#authoring-a-component-binding). Check another instance, a reset and an invalid value. Verify a shared edit reaches the right readers and leaves detached values alone.
+3. Reopen and rebuild from those inputs. Inspect the **computed property** on the painted element in each theme. Activate the state that exposes it. For an overlay, open it, inspect the modal itself, dismiss it and check the trigger still works.
+4. Retain the input, runnable output and observed values together. Run the [Vue replay](../../../examples/designer-animator/designer/insertion-browser.mjs) for the covered surfaces. A passing fill and radius example does not qualify every part, variant, state, theme pair or framework.
+
 
 ## Retirement decisions
 

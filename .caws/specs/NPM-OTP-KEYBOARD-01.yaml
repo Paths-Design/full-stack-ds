@@ -1,0 +1,75 @@
+id: NPM-OTP-KEYBOARD-01
+title: 'Realize segmented text keyboard behavior and direct labels'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Require localized OTP labels and preserve segmented editing and controlled acceptance across web targets'
+created_at: '2026-12-17T07:04:26.806Z'
+updated_at: '2026-12-17T07:41:48.127Z'
+created_by_session: '01a282ce-cedd-7f40-b5a8-36348f4d0302'
+blast_radius:
+  modules:
+    - 'OTP composite input'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/OTP'
+    - 'packages/ds-codegen/src/ir.ts'
+    - 'packages/ds-codegen/src/composite-control-ir.test.ts'
+    - 'packages/ds-codegen/src/segmented-text.ts'
+    - 'e2e/otp-keyboard.spec.ts'
+    - 'src/runtime/demos.ts'
+    - 'scripts/a11y-realization-audit/known-gaps.json'
+    - 'packages/ds-codegen/src/frameworks/react/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/vue/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/svelte/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/angular/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/lit/component-source.ts'
+    - 'packages/ds-react/src/components/OTP'
+    - 'packages/ds-vue/src/components/OTP'
+    - 'packages/ds-svelte/src/components/OTP'
+    - 'packages/ds-angular/src/components/OTP'
+    - 'packages/ds-lit/src/components/OTP'
+    - 'packages/ds-react-native/src/components/OTP'
+    - 'packages/ds-figma-plugin/src/generated/components/OTP'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/OTP'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/OTP'
+    - 'packages/ds-gpui/src/components/OTP'
+    - 'packages/ds-godot/addons/full_stack_ds/components/OTP'
+    - 'packages/ds-unity/Runtime/Components/OTP'
+    - 'packages/ds-swiftui/Localization/FsdsComponents.xcstrings'
+    - 'packages/ds-godot/verification/capability-inventory.json'
+    - src/views/SettingsView.tsx
+    - packages/ds-codegen/src/frameworks/native-message-reach.test.ts
+    - scripts/public-types-consumer/fixtures.mjs
+    - packages/ds-codegen/src/frameworks/emitter-parity.test.ts
+    - packages/ds-codegen/src/frameworks/unity/support-boundary.json
+    - docs/architecture/design/box-model-primitive.md
+    - docs/architecture/unity-target.md
+  out: []
+invariants:
+  - 'Segmented input follows accepted channel state and honors disabled and readonly'
+acceptance:
+  - id: A1
+    given: 'a segmented text input'
+    when: 'typing Backspace or arrow keys'
+    then: 'focus advances and navigates with bounded commits across all five web frameworks'
+  - id: A2
+    given: 'disabled readonly or controlled refusal inputs'
+    when: 'attempted editing'
+    then: 'accepted state is preserved and unrelated fields do not move'
+non_functional: {}
+contracts:
+  - name: 'segmented-text'
+    type: behavior
+    path: 'packages/ds-contracts/components/OTP/OTP.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "b587e04cc pnpm exec playwright test e2e/otp-keyboard.spec.ts e2e/lit-field-association.spec.ts --workers=2 exit 0. All five web targets advance and navigate. Installed React consumer confirmed 3 then 37 then 3 and focus indexes 2 then 0 in /private/tmp/fsds-6291/installed-otp.log"
+    recorded_at: "2026-12-17T07:41:46.631Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Same run covers controlled refusal disabled readOnly holes and synthetic IME composition. /private/tmp/fsds-6291/combined-browser.log and combined-pack.log exit 0. Governed rail root framework tests typecheck lint and generated tree pass.
+    recorded_at: "2026-12-17T07:41:47.203Z"

@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Dual-listbox transfer
 owner: "@darianrosebrook"
-updated: 2026-10-27
-verified_at_commit: 4612d2e31
+updated: 2026-12-17
+verified_at_commit: 3eb9c38848ee9fbdeb8c8629fe5534cc14eb98bc
 governs:
   - packages/ds-codegen/src/transfer.ts
   - packages/ds-codegen/src/transfer/transfer-list.ts
@@ -130,9 +130,9 @@ are ledgered in
 
 ## Text
 
-The list names and the button captions are catalog messages
-(`Shuttle.availableLabel`, `selectedLabel`, `add`, `remove`), resolved through
-each target's message catalog ([Component message catalogs](localization.md)).
+Shuttle requires `availableLabel`, `selectedLabel`, `addLabel` and
+`removeLabel` for its list names and button captions. Callers can pass
+[localized strings](localization.md) directly.
 An item's text is its option id, rendered verbatim: the options are consumer
 content, so a consumer that shows translated item text passes translated ids,
 and the value then carries those strings.

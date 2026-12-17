@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog as ComposeDialog
 import androidx.compose.ui.window.DialogProperties
-import com.fullstackds.messages.LocalFsdsMessages
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
@@ -42,6 +41,7 @@ import com.fullstackds.components.icon.IconSize
 @Composable
 fun Dialog(
     modifier: Modifier = Modifier,
+    closeLabel: String,
     open: Boolean? = null,
     defaultOpen: Boolean = false,
     onOpenChange: ((Boolean) -> Unit)? = null,
@@ -51,7 +51,6 @@ fun Dialog(
     ariaLabel: String? = null,
     content: @Composable () -> Unit,
 ) {
-    val fsdsMessages = LocalFsdsMessages.current
     var uncontrolledOpen by remember { mutableStateOf(defaultOpen) }
     val resolvedOpen = open ?: uncontrolledOpen
     val fsdsTheme = LocalFsdsTheme.current
@@ -92,7 +91,7 @@ fun Dialog(
             verticalArrangement = Arrangement.spacedBy(panelGap),
         ) {
             if (dismissible) {
-                Box(Modifier.width(fsdsTheme.tokens["dialog.design.close-button.sizing.width"]?.toFsdsDp() ?: layeredSlot("dialog.size.closeButton.size")?.toFsdsDp() ?: 32.dp).height(fsdsTheme.tokens["dialog.design.close-button.sizing.height"]?.toFsdsDp() ?: layeredSlot("dialog.size.closeButton.size")?.toFsdsDp() ?: 32.dp).clickable(enabled = true, role = Role.Button) { dismiss() }.semantics(mergeDescendants = true) { contentDescription = fsdsMessages.string("Dialog.close", "Close dialog") }, contentAlignment = Alignment.Center) {
+                Box(Modifier.width(fsdsTheme.tokens["dialog.design.close-button.sizing.width"]?.toFsdsDp() ?: layeredSlot("dialog.size.closeButton.size")?.toFsdsDp() ?: 32.dp).height(fsdsTheme.tokens["dialog.design.close-button.sizing.height"]?.toFsdsDp() ?: layeredSlot("dialog.size.closeButton.size")?.toFsdsDp() ?: 32.dp).clickable(enabled = true, role = Role.Button) { dismiss() }.semantics(mergeDescendants = true) { contentDescription = closeLabel }, contentAlignment = Alignment.Center) {
                     Icon(
                         name = "x",
                         size = IconSize.Sm,

@@ -1099,7 +1099,9 @@ export function emitCenteredSurface(ir: ComponentIR): string {
     lines.push(`    ${stringChannel.valueProp}: String? = null,`);
     lines.push(`    ${stringDefault}: String = "",`);
     lines.push(`    ${stringChannel.changeHandlerProp}: ((String) -> Unit)? = null,`);
-    if (placeholderProp && kotlinStringDefault(ir, placeholderProp) !== null) {
+    if (placeholderProp?.required) {
+      lines.push(`    placeholder: String,`);
+    } else if (placeholderProp && kotlinStringDefault(ir, placeholderProp) !== null) {
       lines.push(`    placeholder: String = ${kotlinStringDefault(ir, placeholderProp)},`);
     } else if (placeholderProp) {
       lines.push(`    placeholder: String = "",`);

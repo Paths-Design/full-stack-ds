@@ -7,12 +7,12 @@ import { materialize } from '../properties.mjs';
 // A private recipe per instance keeps the factory and previous screen exports
 // stable. Recreate only when the effective override values change.
 export const Starter = Vue.defineComponent({
-  props: { name: String, edits: Object },
+  props: { name: String, edits: Object, appearance: Object },
   setup(props) {
     const identity = Vue.computed(() => JSON.stringify([props.name, props.edits]));
     const definition = Vue.computed(() => {
       const [name, edits] = JSON.parse(identity.value);
-      return createStarter(Vue, FSDS, { [name]: materialize(starters[name], edits) });
+      return createStarter(Vue, FSDS, { [name]: materialize(starters[name], edits) }, () => props.appearance);
     });
     return () => Vue.h(definition.value, { name: props.name });
   },

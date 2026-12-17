@@ -52,9 +52,9 @@ p.text--caption { --fsds-semantic-color-foreground-primary: var(--muted); }
 [role="status"] { margin-bottom: 10px; font-size: 14px; color: var(--muted); }
 .FSDS-stack--horizontal { flex-wrap: wrap; }
 
-[data-theme] p.text--body.text--md { font-size: var(--trail-body,16px); }
-[data-theme] p.text--caption { font-size: var(--trail-caption,14px); }
-[data-theme] a:not(.button) { color: var(--accent); }
+[data-theme] p.text--body.text--md { --fsds-text-size-md: var(--trail-body,16px); }
+[data-theme] p.text--caption { --fsds-text-size-md: var(--trail-caption,14px); }
+[data-theme] a:not(.button, [data-fsds-component]) { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   [data-theme] *, [role="dialog"] *, .toast { transition: none !important; animation: none !important; }
 }

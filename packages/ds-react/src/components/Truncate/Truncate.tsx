@@ -2,7 +2,6 @@
 import { type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import { useTruncate } from "./useTruncate";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Truncate.css";
 // @generated:end
 
@@ -25,8 +24,8 @@ export interface TruncateProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
   expanded?: boolean;
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  expandText?: string;
-  collapseText?: string;
+  expandText: string;
+  collapseText: string;
   className?: string;
   "data-testid"?: string;
   children?: ReactNode;
@@ -55,8 +54,6 @@ export function TruncateContent({
 // @generated:end
 
 // @generated:start component
-const TruncateMessages = { expand: "Show more", collapse: "Show less" };
-
 export function Truncate({
   expanded: controlledExpanded,
   defaultExpanded,
@@ -66,13 +63,10 @@ export function Truncate({
   children,
   lines,
   expandable,
-  expandText: expandTextProp,
-  collapseText: collapseTextProp,
+  expandText,
+  collapseText,
   ...rest
 }: TruncateProps) {
-  const fsdsMessages = useFsdsMessages("Truncate", TruncateMessages);
-  const expandText = expandTextProp ?? fsdsMessages.expand;
-  const collapseText = collapseTextProp ?? fsdsMessages.collapse;
   const { expanded, setExpanded } = useTruncate({
     expanded: controlledExpanded,
     defaultExpanded,

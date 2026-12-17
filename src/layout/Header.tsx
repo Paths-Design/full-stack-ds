@@ -244,6 +244,10 @@ export function Header({ onOpenPalette, sidebarVisible, inspectorVisible, onTogg
 
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
       {tourStep >= 0 && <Walkthrough
+        skipText="Skip"
+        skipLabel="Skip tour"
+        previousText="Previous"
+        previousStepLabel="Previous step"
         index={tourStep}
         onStepChange={setTourStep}
         onPrevious={() => setTourStep(Math.max(0, tourStep - 1))}

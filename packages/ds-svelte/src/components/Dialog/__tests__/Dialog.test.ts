@@ -21,20 +21,20 @@ describe("Dialog — unit", () => {
   });
 
   it("renders with default props", () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
   });
 
   it("applies the base CSS class", () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("dialog");
   });
 
   it("merges custom class", () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true, "class": "custom" } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "class": "custom" } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("dialog");
@@ -42,35 +42,35 @@ describe("Dialog — unit", () => {
   });
 
   it("applies size=sm variant class", () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true, "size": "sm" } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "size": "sm" } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("dialog--sm");
   });
 
   it("applies size=md variant class", () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true, "size": "md" } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "size": "md" } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("dialog--md");
   });
 
   it("applies size=lg variant class", () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true, "size": "lg" } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "size": "lg" } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("dialog--lg");
   });
 
   it("applies size=xl variant class", () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true, "size": "xl" } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "size": "xl" } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("dialog--xl");
   });
 
   it("applies size=full variant class", () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true, "size": "full" } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "size": "full" } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("dialog--full");
@@ -78,14 +78,14 @@ describe("Dialog — unit", () => {
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true, "onOpenChange": onOpenChangeSpy } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 
   it("closes on overlay click", async () => {
     const onOpenChangeSpy = vi.fn();
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "open": true, "onOpenChange": onOpenChangeSpy } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     await fireEvent.click(root!.querySelector(".dialog__backdrop")!);
@@ -95,7 +95,7 @@ describe("Dialog — unit", () => {
 
 describe("Dialog — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "title": createRawSnippet(() => ({ render: () => "<span>Test Dialog title</span>" })), "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
+    render(Dialog as unknown as Component<Record<string, unknown>>, { props: { "closeLabel": "placeholder", "title": createRawSnippet(() => ({ render: () => "<span>Test Dialog title</span>" })), "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

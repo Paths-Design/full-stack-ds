@@ -72,7 +72,7 @@ export function CommandPalette({ bundle, open, onOpenChange, actions = [] }: Com
   if (!open) return null;
 
   return (
-    <Dialog
+    <Dialog closeLabel="Close dialog"
       open
       onOpenChange={onOpenChange}
       size="md"

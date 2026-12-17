@@ -313,7 +313,9 @@
     "minDate",
     "maxDate",
     "locale",
-    "shouldCloseOnSelect"
+    "shouldCloseOnSelect",
+    "previousMonthLabel",
+    "nextMonthLabel"
   ],
   "omissions": [
     "root: attributes (role) not projected natively",
@@ -417,7 +419,9 @@
     "minDate: no executable native projection",
     "maxDate: no executable native projection",
     "locale: declared default is not projected into the generated scene",
-    "shouldCloseOnSelect: declared default is not projected into the generated scene"
+    "shouldCloseOnSelect: declared default is not projected into the generated scene",
+    "previousMonthLabel: no executable native projection",
+    "nextMonthLabel: no executable native projection"
   ],
   "theme": "source-bearing anatomy style subset",
   "otherStyling": "unmapped declarations and selectors are named in omissions; scene geometry is not CSS layout parity",

@@ -18,6 +18,8 @@ export type BadgeSize = "sm" | "md" | "lg";
 // @custom:end
 
 // @generated:start component
+type FsdsNodeContent = import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;
+
 export class BadgeElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -199,7 +201,7 @@ export class BadgeElement extends LitElement {
   @property({ type: String }) variant?: BadgeVariant;
   @property({ type: String }) intent?: BadgeIntent;
   @property({ type: String }) size?: BadgeSize;
-  @property({ attribute: false }) icon?: unknown;
+  @property({ attribute: false }) icon?: FsdsNodeContent;
   @property({ type: Boolean }) showStatusIcon?: boolean;
 
   override connectedCallback(): void {

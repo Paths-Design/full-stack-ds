@@ -205,7 +205,7 @@ function OverviewPanel() {
         are the rules of combination, and how do we prepare for emergent
         complexity?
       </p>
-      <Table className="props-table" ariaLabel="Component layers overview">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Component layers overview">
         <TableHead>
           <TableRow><TableHeaderCell>Layer</TableHeaderCell><TableHeaderCell>Demand</TableHeaderCell><TableHeaderCell>Focus</TableHeaderCell></TableRow>
         </TableHead>

@@ -19,7 +19,7 @@ interface PropsTableProps {
 export function PropsTable({ members, messages }: PropsTableProps) {
   return (
     <Card className="showcase-card">
-      <Table className="props-table" ariaLabel="Component props">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Component props">
         <TableHead>
           <TableRow>
             <TableHeaderCell>Prop</TableHeaderCell>

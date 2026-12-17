@@ -4,8 +4,8 @@ authority: architecture
 status: implemented
 title: Box-Model Primitive Slot Pool
 owner: "@darianrosebrook"
-updated: 2026-12-16
-verified_at_commit: dbd2a5044743d20a0ecc9c312632bdb7bf6400cd
+updated: 2026-12-17
+verified_at_commit: 300b1e8be15f7d3043d7fa52a8905736f251ff25
 governs:
   - packages/ds-contracts/box-model.primitive.schema.json
   - packages/ds-contracts/primitives/BoxModel.primitive.json

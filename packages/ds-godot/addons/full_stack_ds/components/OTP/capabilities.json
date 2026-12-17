@@ -168,9 +168,7 @@
   "projectedProps": [],
   "defaults": {
     "length": "6",
-    "mode": "\"numeric\"",
-    "label": "\"One-time password\"",
-    "fieldLabel": "\"One-time password digit\""
+    "mode": "\"numeric\""
   },
   "excludedProps": [
     "length",
@@ -190,7 +188,7 @@
     "root: attribute bindings (aria-label, aria-describedby) not projected natively",
     "field: attributes (type, inputmode, autocomplete, maxlength) not projected natively",
     "field: attribute bindings (disabled, aria-label, aria-readonly, data-otp-index) not projected natively",
-    "field: event bindings (input) are not wired natively",
+    "field: event bindings (input, keydown) are not wired natively",
     "field: iteration (count over length) emits a single host; repeated native instances not lowered",
     "structure.padding: host root has no padded panel to inset its children",
     "structure.padding-block: host root has no padded panel to inset its children",
@@ -223,7 +221,6 @@
     "channel value: native string flow not lowered (value/onChange)",
     "composite control (segmented-text): native collection state and update flow not lowered",
     "reduced motion: native preference handling unverified",
-    "messages: 2 translatable message(s) render as contract defaults; no native message catalog",
     "part field: declared interactive/focusable; native activation and focus unlowered",
     "length: drives node iteration; repeated native instances unlowered",
     "value: no executable native projection",

@@ -11,8 +11,8 @@ theme = ExtResource("2")
 [node name="item" type="PanelContainer" parent="list"]
 [node name="controls" type="VBoxContainer" parent="."]
 [node name="add" type="Button" parent="controls"]
-text = "Add"
+text = ""
 [node name="remove" type="Button" parent="controls"]
-text = "Remove"
+text = ""
 [node name="list_2" type="PanelContainer" parent="."]
 [node name="item_2" type="PanelContainer" parent="list_2"]

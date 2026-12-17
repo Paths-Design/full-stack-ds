@@ -156,11 +156,11 @@
   },
   "messages": {
     "regionLabel": {
-      "defaultMessage": "Notifications",
+      "sourceProp": "regionLabel",
       "description": "Accessible name of the notification region."
     },
     "dismiss": {
-      "defaultMessage": "Dismiss",
+      "sourceProp": "dismissLabel",
       "description": "Accessible name of the button that dismisses a notification."
     }
   },
@@ -212,6 +212,18 @@
           "name": "duration",
           "type": "number | null",
           "description": "Active-time auto-dismiss budget in milliseconds. undefined uses the design token default; null or 0 disables dismissal and the countdown bar. Hover, focus within and hidden documents pause the same budget. Changing duration resets the budget while preserving active pause reasons."
+        },
+        {
+          "name": "regionLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the notification region."
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button that dismisses a notification."
         }
       ]
     }

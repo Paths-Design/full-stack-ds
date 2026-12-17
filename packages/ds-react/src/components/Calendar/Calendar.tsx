@@ -3,7 +3,6 @@ import { type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import { useCalendar } from "./useCalendar";
 import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Calendar.css";
 // @generated:end
 
@@ -20,7 +19,7 @@ export type CalendarMode = "single" | "range";
 // @custom:end
 
 // @generated:start props
-export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaLabel" | "ariaLabelledby" | "caption" | "children" | "className" | "data-testid" | "defaultMonth" | "defaultValue" | "disabled" | "locale" | "maxDate" | "minDate" | "mode" | "month" | "onChange" | "onMonthChange" | "shouldCloseOnSelect" | "value"> {
+export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaLabel" | "ariaLabelledby" | "caption" | "children" | "className" | "data-testid" | "defaultMonth" | "defaultValue" | "disabled" | "locale" | "maxDate" | "minDate" | "mode" | "month" | "nextMonthLabel" | "onChange" | "onMonthChange" | "previousMonthLabel" | "shouldCloseOnSelect" | "value"> {
   caption?: string;
   ariaLabel?: string;
   ariaLabelledby?: string;
@@ -36,6 +35,8 @@ export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, "ari
   maxDate?: Date;
   locale?: string;
   shouldCloseOnSelect?: boolean;
+  previousMonthLabel: string;
+  nextMonthLabel: string;
   className?: string;
   "data-testid"?: string;
 }
@@ -63,8 +64,6 @@ export function CalendarHeader({
 // @generated:end
 
 // @generated:start component
-const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next month" };
-
 export function Calendar({
   value: controlledValue,
   defaultValue,
@@ -83,9 +82,10 @@ export function Calendar({
   maxDate,
   locale = "en-US",
   shouldCloseOnSelect = true,
+  previousMonthLabel,
+  nextMonthLabel,
   ...rest
 }: CalendarProps) {
-  const fsdsMessages = useFsdsMessages("Calendar", CalendarMessages);
   const { value, setValue, month, setMonth } = useCalendar({
     value: controlledValue,
     defaultValue,
@@ -109,7 +109,7 @@ export function Calendar({
   return (
   <div className={`${classNames}`} role="group" aria-label={ariaLabel} aria-labelledby={ariaLabelledby} data-testid={testId} data-fsds-component="calendar" data-fsds-box="" {...rest}>
     <div className="calendar__header">
-      <button className="calendar__nav" type="button" data-calendar-nav="previous" onClick={dateGrid.previous} aria-label={fsdsMessages.previousMonth} aria-disabled={dateGrid.state.previousDisabled}>
+      <button className="calendar__nav" type="button" data-calendar-nav="previous" onClick={dateGrid.previous} aria-label={previousMonthLabel} aria-disabled={dateGrid.state.previousDisabled}>
         <span aria-hidden="true">
           {"‹"}
         </span>
@@ -117,7 +117,7 @@ export function Calendar({
       <span className="calendar__caption" aria-live="polite">
         {dateGrid.state.caption}
       </span>
-      <button className="calendar__nav" type="button" data-calendar-nav="next" onClick={dateGrid.next} aria-label={fsdsMessages.nextMonth} aria-disabled={dateGrid.state.nextDisabled}>
+      <button className="calendar__nav" type="button" data-calendar-nav="next" onClick={dateGrid.next} aria-label={nextMonthLabel} aria-disabled={dateGrid.state.nextDisabled}>
         <span aria-hidden="true">
           {"›"}
         </span>

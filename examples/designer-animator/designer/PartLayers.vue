@@ -36,6 +36,7 @@ defineEmits(['pick']);
 .part-list {
   margin: 2px 0 5px min(25%, var(--inset));
   border-left: 1px solid var(--line);
+  padding-left: 5px;
   gap: 1px;
 }
 .part-list .button {
@@ -52,11 +53,18 @@ defineEmits(['pick']);
   padding-right: 5px;
 }
 .part-list .button:hover {
-  background: var(--fill);
+  background: var(--fill, var(--field));
 }
 .part-list .button[aria-pressed='true'] {
-  background: var(--fill);
-  box-shadow: inset 2px 0 #4689ee;
+  background: color-mix(in srgb, #4689ee 18%, var(--fill, var(--field)));
+  font-weight: 600;
+}
+.part-list .button[aria-pressed='true'] svg {
+  color: #76acff;
+}
+.part-list .button:focus-visible {
+  outline: 2px solid #4689ee;
+  outline-offset: 1px;
 }
 .part-list span,
 .part-list small {

@@ -21,20 +21,20 @@ describe("Toast — unit", () => {
   });
 
   it("renders with default props", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
   });
 
   it("applies the base CSS class", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("toast");
   });
 
   it("merges custom class", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true, "class": "custom" } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "class": "custom" } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("toast");
@@ -42,49 +42,49 @@ describe("Toast — unit", () => {
   });
 
   it("has the correct ARIA role", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.getAttribute("role")).toBe("region");
   });
 
   it("applies variant=info variant class", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true, "variant": "info" } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "variant": "info" } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("toast--info");
   });
 
   it("applies variant=success variant class", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true, "variant": "success" } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "variant": "success" } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("toast--success");
   });
 
   it("applies variant=warning variant class", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true, "variant": "warning" } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "variant": "warning" } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("toast--warning");
   });
 
   it("applies variant=error variant class", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true, "variant": "error" } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "variant": "error" } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("toast--error");
   });
 
   it("applies politeness=polite variant class", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true, "politeness": "polite" } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "politeness": "polite" } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("toast--polite");
   });
 
   it("applies politeness=assertive variant class", () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true, "politeness": "assertive" } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "politeness": "assertive" } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("toast--assertive");
@@ -92,7 +92,7 @@ describe("Toast — unit", () => {
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "open": true, "onOpenChange": onOpenChangeSpy } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
@@ -100,7 +100,7 @@ describe("Toast — unit", () => {
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "aria-label": "Test Toast", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "aria-label": "Test Toast", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);
@@ -126,7 +126,7 @@ describe("Toast — action snippet", () => {
 
   it("renders exactly one .toast__action containing the Undo button when an action snippet is provided", () => {
     render(Toast as unknown as Component<Record<string, unknown>>, {
-      props: { open: true, action: undoSnippet() },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true, action: undoSnippet() },
     });
     const actions = document.body.querySelectorAll(".toast__action");
     expect(actions.length).toBe(1);
@@ -137,7 +137,7 @@ describe("Toast — action snippet", () => {
 
   it("renders no .toast__action element when no action snippet is provided", () => {
     render(Toast as unknown as Component<Record<string, unknown>>, {
-      props: { open: true },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true },
     });
     const action = document.body.querySelector(".toast__action");
     expect(action).toBeNull();
@@ -151,7 +151,7 @@ describe("Toast — live-region roles", () => {
 
   it("sets role=region and aria-label=Notifications on the viewport root, and aria-live=polite by default", () => {
     render(Toast as unknown as Component<Record<string, unknown>>, {
-      props: { open: true },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true },
     });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
@@ -162,7 +162,7 @@ describe("Toast — live-region roles", () => {
 
   it("sets aria-live=assertive on the viewport root when politeness=assertive", () => {
     render(Toast as unknown as Component<Record<string, unknown>>, {
-      props: { open: true, politeness: "assertive" },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true, politeness: "assertive" },
     });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
@@ -171,7 +171,7 @@ describe("Toast — live-region roles", () => {
 
   it("sets role=status on .toast__item and never uses role=alert anywhere in the tree", () => {
     render(Toast as unknown as Component<Record<string, unknown>>, {
-      props: { open: true },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", open: true },
     });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
@@ -185,7 +185,7 @@ describe("Toast — live-region roles", () => {
 describe("Toast — compound parts", () => {
   it("mounts ToastDescription with tag and base class", () => {
     const { container } = render(ToastDescription as Component, {
-      props: { "data-testid": "toast-toastdescription" },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "data-testid": "toast-toastdescription" },
     });
     const root = container.querySelector('[data-testid="toast-toastdescription"]');
     expect(root).toBeTruthy();
@@ -195,7 +195,7 @@ describe("Toast — compound parts", () => {
 
   it("mounts ToastItem with tag and base class", () => {
     const { container } = render(ToastItem as Component, {
-      props: { "data-testid": "toast-toastitem" },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "data-testid": "toast-toastitem" },
     });
     const root = container.querySelector('[data-testid="toast-toastitem"]');
     expect(root).toBeTruthy();
@@ -205,7 +205,7 @@ describe("Toast — compound parts", () => {
 
   it("mounts ToastTitle with tag and base class", () => {
     const { container } = render(ToastTitle as Component, {
-      props: { "data-testid": "toast-toasttitle" },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "data-testid": "toast-toasttitle" },
     });
     const root = container.querySelector('[data-testid="toast-toasttitle"]');
     expect(root).toBeTruthy();

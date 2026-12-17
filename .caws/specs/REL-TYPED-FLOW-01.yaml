@@ -1,0 +1,37 @@
+id: REL-TYPED-FLOW-01
+title: 'Preserve typed endpoint identity in analytical conservation judgments'
+mode: fix
+lifecycle_state: active
+worktree: typed-flow
+created_at: '2026-12-17T18:54:06.122Z'
+updated_at: '2026-12-17T18:54:15.413Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical-derivation'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/derivation.ts'
+    - 'packages/ds-codegen/src/analytical/derivation.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/holdout.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+  out: []
+invariants:
+  - 'Holdout predictions and frozen subtraction verdicts stay independent of production judgments'
+acceptance:
+  - id: A1
+    given: 'distinct scalar nodes with identical stringification'
+    when: 'adjudicating conservation'
+    then: 'independently diagnose both imbalances and avoid fabricated intermediate nodes'
+  - id: A2
+    given: 'balanced, incomplete and ordinary unbalanced flows'
+    when: 'replayed'
+    then: 'preserve correct standings and reverify holdout, baseline, freeze, erasure and closure evidence'
+non_functional: {}
+contracts:
+  - name: 'conservation'
+    type: behavior

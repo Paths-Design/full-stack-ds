@@ -35,7 +35,17 @@ async function mountComposition(page: Page, framework: string) {
         selector: "carousel-composition", standalone: true,
         imports: [CarouselComponent, CardComponent],
         styles: [":host { display:block; width:320px; }"],
-        template: `<fsds-carousel [slides]="['First', 'Second', 'Third']" [duration]="null">
+        template: `<fsds-carousel
+          label="Featured content"
+          roleDescription="carousel"
+          rotationStartLabel="Start slide rotation"
+          rotationStopLabel="Stop slide rotation"
+          slideRoleDescription="slide"
+          slidePositionLabel="{index} of {count}"
+          previousSlideLabel="Previous slide"
+          nextSlideLabel="Next slide"
+          chooseSlideLabel="Choose slide"
+          [slides]="['First', 'Second', 'Third']" [duration]="null">
           <fsds-card><button data-content="First" (click)="increment()">First {{count()}}</button></fsds-card>
           <fsds-card><button data-content="Second">Second</button></fsds-card>
           <fsds-card><button data-content="Third">Third</button></fsds-card>

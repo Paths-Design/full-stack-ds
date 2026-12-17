@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed } from "vue";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -19,7 +18,7 @@ import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messa
 // @generated:start props
 interface Props {
   responsive?: boolean;
-  contentLabel?: string;
+  contentLabel: string;
   ariaLabel?: string;
   class?: string;
   dataTestid?: string;
@@ -27,12 +26,9 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   responsive: true,
 });
-const TableMessages = { content: "Table content" };
-const fsdsMessages = useFsdsMessages("Table", TableMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { contentLabel: "content" });
 // @generated:end
 
 // @generated:start classes

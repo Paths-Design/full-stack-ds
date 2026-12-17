@@ -6,7 +6,6 @@ import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createToastStyles } from "./Toast.styles";
 import { resolveToastTokens } from "./Toast.tokens";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -22,6 +21,8 @@ export interface ToastProps {
   variant?: ToastVariant;
   politeness?: ToastPoliteness;
   duration?: number | null;
+  regionLabel: string;
+  dismissLabel: string;
   slots?: {
     action?: ReactNode;
   };
@@ -34,13 +35,13 @@ export interface ToastProps {
 // @generated:end
 
 // @generated:start component
-const ToastMessages = { regionLabel: "Notifications", dismiss: "Dismiss" };
-
 export function Toast({
   open: controlledOpen,
   title,
   politeness = "polite",
   duration,
+  regionLabel,
+  dismissLabel,
   onOpenChange,
   slots,
   children,
@@ -49,7 +50,6 @@ export function Toast({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: ToastProps) {
-  const fsdsMessages = useFsdsMessages("Toast", ToastMessages);
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createToastStyles(fsdsTheme), [fsdsTheme]);
   const tokens = useMemo(() => resolveToastTokens(fsdsTheme), [fsdsTheme]);
@@ -71,7 +71,7 @@ export function Toast({
     <View
       testID={testID}
       style={[styles.viewport, style]}
-      accessibilityLabel={accessibilityLabel ?? fsdsMessages.regionLabel}
+      accessibilityLabel={accessibilityLabel ?? regionLabel}
       accessibilityLiveRegion={politeness}
       accessibilityLabelledBy={accessibilityLabelledBy}
     >
@@ -103,7 +103,7 @@ export function Toast({
           ) : null}
           <Pressable
             style={styles.close}
-            accessibilityLabel={fsdsMessages.dismiss}
+            accessibilityLabel={dismissLabel}
             onPress={() => setOpenValue(!open)}
             accessibilityRole="button"
           />

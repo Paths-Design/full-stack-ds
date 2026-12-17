@@ -1,6 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
-import { FsdsMessagesController, formatFsdsMessage } from "../../primitives/messages.js";
+import { formatFsdsMessage } from "../../primitives/messages.js";
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 // @generated:end
@@ -21,8 +21,6 @@ export type PostcardEmbed = { type: 'image' | 'video' | 'audio'; url: string; as
 // @custom:end
 
 // @generated:start component
-const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}", replies: "Replies: {count}", reposts: "Reposts: {count}" };
-
 export class PostcardElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -210,13 +208,15 @@ export class PostcardElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "Postcard", PostcardMessages);
-
   @property({ type: String }) postId!: string;
   @property({ attribute: false }) author!: PostcardAuthor;
   @property({ type: String }) timestamp!: string;
   @property({ attribute: false }) stats!: PostcardStats;
   @property({ attribute: false }) embed?: PostcardEmbed;
+  @property({ type: String }) postLabel!: string;
+  @property({ type: String }) likesLabel!: string;
+  @property({ type: String }) repliesLabel!: string;
+  @property({ type: String }) repostsLabel!: string;
   @property() type?: string;
 
   override connectedCallback(): void {
@@ -232,7 +232,7 @@ export class PostcardElement extends LitElement {
   }
 
   override render() {
-    return html`<article class="${this.computeClasses()}" aria-label=${formatFsdsMessage(this.fsdsMessages.value.postLabel, { name: this.author.name })} data-fsds-box="">
+    return html`<article class="${this.computeClasses()}" aria-label=${formatFsdsMessage(this.postLabel, { name: this.author.name })} data-fsds-box="">
   <div class=${'postcard__header'}>
     <div class=${'postcard__userInfo'}>
       <span class=${'postcard__displayName'}>${this.author.name}</span>
@@ -245,9 +245,9 @@ export class PostcardElement extends LitElement {
   </div>
   <div class=${'postcard__footer'}>
     <div class=${'postcard__stats'}>
-      <span class=${'postcard__stat'}>${formatFsdsMessage(this.fsdsMessages.value.likes, { count: this.stats.likes })}</span>
-      <span class=${'postcard__stat'}>${formatFsdsMessage(this.fsdsMessages.value.replies, { count: this.stats.replies })}</span>
-      <span class=${'postcard__stat'}>${formatFsdsMessage(this.fsdsMessages.value.reposts, { count: this.stats.reposts })}</span>
+      <span class=${'postcard__stat'}>${formatFsdsMessage(this.likesLabel, { count: this.stats.likes })}</span>
+      <span class=${'postcard__stat'}>${formatFsdsMessage(this.repliesLabel, { count: this.stats.replies })}</span>
+      <span class=${'postcard__stat'}>${formatFsdsMessage(this.repostsLabel, { count: this.stats.reposts })}</span>
     </div>
   </div>
 </article>`;

@@ -95,11 +95,10 @@
       "name": "contentLabel",
       "safeName": "contentLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible name of the surrounding table content region. Defaults to the localized Table content message.",
-      "defaultExpr": "\"Table content\"",
-      "nodeKind": null,
-      "defaultMessage": "content"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "ariaLabel",
@@ -109,15 +108,6 @@
       "description": "Accessible label for the table",
       "defaultExpr": null,
       "nodeKind": null
-    }
-  ],
-  "messages": [
-    {
-      "key": "content",
-      "catalogKey": "Table.content",
-      "defaultMessage": "Table content",
-      "description": "Accessible name of the region containing the table, including its scrollable viewport on the web.",
-      "params": []
     }
   ],
   "designBindings": [
@@ -538,10 +528,8 @@
       "safeName": "contentLabel",
       "type": "string",
       "typeRefs": [],
-      "required": false,
+      "required": true,
       "description": "Accessible name of the surrounding table content region. Defaults to the localized Table content message.",
-      "defaultExpr": "\"Table content\"",
-      "defaultMessage": "content",
       "propType": {
         "kind": "fallback",
         "raw": "string"

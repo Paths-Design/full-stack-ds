@@ -275,8 +275,8 @@
     "NO CANONICAL-MODEL INTEGRATION. The authority's graph operand declares no node relation, so the binding is an explicit validated PREMISE; the zod model, schema emission and the stage-2 ledgers are untouched. What this slice measures is what the binding OWNS — source selection, key qualification, endpoint membership and the resulting graph object — so that a later placement decision integrates measured semantics rather than a promising shape.",
     "The graph tests construct the source directly and do not invoke the analytical judge, so they establish binding resolution, selection and representation preservation, not graph-specific semantic admission through the full authority.",
     "The two representations differ in shape, not in substrate: both are inspectable data structures, and neither is rendered.",
-    "The key check establishes that the designated field carries `key: true`. It does NOT establish that every supplied identity is unique, and it is NOT a general source-key integrity proof.",
+    "The designated node field must carry `key: true` and have distinct supplied identities. This check cannot establish uniqueness beyond the selected population.",
     "The supplied arrays ARE the selected populations for a snapshot. How a partially fetched population should be interpreted is not established here, and `not observed yet` is not silently read as `outside the universe`.",
-    "The graph-valued result carries STRING identities and directed endpoint pairs. Labels, weights, layout and arbitrary multigraph behaviour have not earned preservation claims merely because their source fields exist."
+    "This fixture exercises string identities and directed endpoint pairs. Labels, weights, layout and arbitrary multigraph behaviour have not earned preservation claims merely because their source fields exist."
   ]
 }

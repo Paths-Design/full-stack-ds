@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { Carousel } from "../../../components/Carousel/Carousel";
 import { PageNavigator } from "../../../components/PageNavigator/PageNavigator";
-import { FsdsMessagesProvider } from "../../messages";
+import { FsdsMessagesProvider, useFsdsMessages } from "../../messages";
 import type { FsdsMessageCatalog } from "../../message-format";
-import { messageCatalogContract, type CarouselView } from "./messages.contract";
+import { carouselCopy, carouselLabels, pageLabels, messageCatalogContract, type CarouselView } from "./messages.contract";
 
 afterEach(cleanup);
 
@@ -18,6 +18,16 @@ function withCatalog(catalog: FsdsMessageCatalog | undefined, node: React.ReactE
   return catalog ? <FsdsMessagesProvider messages={catalog}>{node}</FsdsMessagesProvider> : node;
 }
 
+function LocalizedCarousel({ label, children }: { label?: string; children: React.ReactNode }) {
+  const copy = useFsdsMessages("Carousel", carouselCopy);
+  return <Carousel {...carouselLabels(copy, label)} slides={["one", "two"]}>{children}</Carousel>;
+}
+
+function LocalizedPages({ pages }: { pages: string[] }) {
+  const copy = useFsdsMessages("PageNavigator", { pageCount: "of {count}" });
+  return <PageNavigator pages={pages} {...pageLabels(copy.pageCount)} />;
+}
+
 messageCatalogContract(
   "react",
   {
@@ -25,10 +35,10 @@ messageCatalogContract(
       const { container } = render(
         withCatalog(
           catalog,
-          <Carousel slides={["one", "two"]} label={props.label}>
+          <LocalizedCarousel label={props.label}>
             <div>one</div>
             <div>two</div>
-          </Carousel>,
+          </LocalizedCarousel>,
         ),
       );
       return {
@@ -40,7 +50,7 @@ messageCatalogContract(
       };
     },
     async pageCount(catalog, pages) {
-      const { container } = render(withCatalog(catalog, <PageNavigator pages={pages} />));
+      const { container } = render(withCatalog(catalog, <LocalizedPages pages={pages} />));
       return (required(container, ".page-navigator__context").textContent ?? "").trim();
     },
   },
@@ -52,9 +62,9 @@ describe("react FsdsMessagesProvider", () => {
     const { container } = render(
       <FsdsMessagesProvider messages={{ Carousel: { regionLabel: "Outer", nextSlide: "Suivante" } }}>
         <FsdsMessagesProvider messages={{ Carousel: { regionLabel: "Inner" } }}>
-          <Carousel slides={["one"]}>
+          <LocalizedCarousel>
             <div>one</div>
-          </Carousel>
+          </LocalizedCarousel>
         </FsdsMessagesProvider>
       </FsdsMessagesProvider>,
     );
@@ -65,9 +75,9 @@ describe("react FsdsMessagesProvider", () => {
   it("a catalog change re-renders consumers", () => {
     const view = (catalog: FsdsMessageCatalog) => (
       <FsdsMessagesProvider messages={catalog}>
-        <Carousel slides={["one"]}>
+        <LocalizedCarousel>
           <div>one</div>
-        </Carousel>
+        </LocalizedCarousel>
       </FsdsMessagesProvider>
     );
     const { container, rerender } = render(view({ Carousel: { regionLabel: "Premier" } }));

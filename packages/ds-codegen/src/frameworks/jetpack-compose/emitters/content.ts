@@ -25,7 +25,7 @@ export function emitStaticContent(ir: ComponentIR): string {
   const regionLabelName = regionLabel ? kotlinParamName(regionLabel.safeName) : undefined;
   const regionLabelDefault = kotlinStringDefault(ir, regionLabel);
   const metadataModifier = metadata?.label ? `.semantics(mergeDescendants = false) { contentDescription = ${kotlinMetadataText(ir, metadata, metadata.label)} }` : "";
-  const regionModifier = (!regionLabel ? "" : regionLabelDefault === null
+  const regionModifier = (!regionLabel ? "" : !regionLabel.required && regionLabelDefault === null
     ? `.then(if (${regionLabelName} != null) Modifier.semantics(mergeDescendants = false) { contentDescription = ${regionLabelName} } else Modifier)`
     : `.semantics(mergeDescendants = false) { contentDescription = ${regionLabelName} }`) + metadataModifier;
   const segment = packageSegment(name);
@@ -192,7 +192,8 @@ export function emitStaticContent(ir: ComponentIR): string {
       `    ${kotlinParamName(elementAxis.propName)}: ${elementAxis.typeName} = ${elementAxis.typeName}.${kotlinEnumName(elementAxis.defaultExpr)},`,
     );
   }
-  if (regionLabel) lines.push(`    ${regionLabelName}: String${regionLabelDefault === null ? "?" : ""} = ${regionLabelDefault ?? "null"},`);
+  if (regionLabel?.required) lines.push(`    ${regionLabelName}: String,`);
+  else if (regionLabel) lines.push(`    ${regionLabelName}: String${regionLabelDefault === null ? "?" : ""} = ${regionLabelDefault ?? "null"},`);
   for (const input of metadata?.inputs ?? []) {
     lines.push(`    ${kotlinParamName(input.name)}: String = "",`);
   }
@@ -551,15 +552,20 @@ export function emitExpandableContent(ir: ComponentIR): string {
     const gatePropDef = ir.styledProps.find((p) => p.safeName === gateProp);
     lines.push(`    ${gateProp}: Boolean = ${gatePropDef?.defaultExpr ?? "false"},`);
   }
-  // Trigger text params default to their messages (catalog, then contract
-  // default); a prop with no message stays nullable and renders empty.
-  const textParam = (prop: string | undefined) => {
-    if (!prop) return;
-    const fallback = kotlinStringDefault(ir, ir.styledProps.find((p) => p.safeName === prop));
+  // Return whether this branch can produce null, using the same fact as the parameter.
+  const textParam = (prop: string | undefined): boolean => {
+    if (!prop) return true;
+    const input = ir.styledProps.find((p) => p.safeName === prop);
+    if (input?.required) {
+      lines.push(`    ${prop}: String,`);
+      return false;
+    }
+    const fallback = kotlinStringDefault(ir, input);
     lines.push(fallback ? `    ${prop}: String = ${fallback},` : `    ${prop}: String? = null,`);
+    return !fallback;
   };
-  textParam(collapseProp);
-  textParam(expandProp);
+  const nullableCollapse = textParam(collapseProp);
+  const nullableExpand = textParam(expandProp);
   lines.push(`    content: @Composable () -> Unit,`);
   lines.push(`) {`);
   lines.push(
@@ -597,9 +603,7 @@ export function emitExpandableContent(ir: ComponentIR): string {
     if (hasToggle) {
       const toggleBody = () => {
         lines.push(`            BasicText(`);
-        const hasTextDefault = (prop: string | undefined) =>
-          prop !== undefined && kotlinStringDefault(ir, ir.styledProps.find((p) => p.safeName === prop)) !== null;
-        const nullable = !hasTextDefault(collapseProp) || !hasTextDefault(expandProp);
+        const nullable = nullableCollapse || nullableExpand;
         lines.push(
           `                text = (if (resolved${pascalCase(valueProp)}) ${collapseProp ?? "null"} else ${expandProp ?? "null"})${nullable ? ' ?: ""' : ""},`,
         );

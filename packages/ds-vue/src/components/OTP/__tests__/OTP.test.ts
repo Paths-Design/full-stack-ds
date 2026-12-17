@@ -17,45 +17,45 @@ const componentAxeOptions = {
 
 describe("OTP — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(OTP as Component, { props: {}, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
+    const wrapper = mount(OTP as Component, { props: { "label": "placeholder", "fieldLabel": "placeholder" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(OTP as Component, { props: {}, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
+    const wrapper = mount(OTP as Component, { props: { "label": "placeholder", "fieldLabel": "placeholder" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("otp");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(OTP as Component, { props: {}, attrs: { "data-testid": "otp", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(OTP as Component, { props: { "label": "placeholder", "fieldLabel": "placeholder" }, attrs: { "data-testid": "otp", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("otp");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(OTP as Component, { props: {}, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
+    const wrapper = mount(OTP as Component, { props: { "label": "placeholder", "fieldLabel": "placeholder" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="otp"]').exists()).toBe(true);
   });
 
   it("has the correct ARIA role", () => {
-    const wrapper = mount(OTP as Component, { props: {}, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
+    const wrapper = mount(OTP as Component, { props: { "label": "placeholder", "fieldLabel": "placeholder" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
     expect(wrapper.attributes("role")).toBe("group");
   });
 
   it("applies mode=numeric variant class", () => {
-    const wrapper = mount(OTP as Component, { props: { "mode": "numeric" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
+    const wrapper = mount(OTP as Component, { props: { "label": "placeholder", "fieldLabel": "placeholder", "mode": "numeric" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("otp--numeric");
   });
 
   it("applies mode=alphanumeric variant class", () => {
-    const wrapper = mount(OTP as Component, { props: { "mode": "alphanumeric" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
+    const wrapper = mount(OTP as Component, { props: { "label": "placeholder", "fieldLabel": "placeholder", "mode": "alphanumeric" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("otp--alphanumeric");
   });
 });
 
 describe("OTP — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(OTP as Component, { props: { "label": "Test OTP" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
+    const wrapper = mount(OTP as Component, { props: { "label": "Test OTP", "fieldLabel": "placeholder" }, attrs: { "data-testid": "otp" }, slots: { "default": "content" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

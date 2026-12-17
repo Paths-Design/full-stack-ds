@@ -3,7 +3,7 @@ import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gat
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
 /**
  * Lit LitElement emission, IR-driven.
  *
@@ -143,6 +143,8 @@ function litType(typeStr: string): string {
  */
 function lowerLitPropType(pt: PropTypeIR): string {
   switch (pt.kind) {
+    case "node":
+      return "FsdsNodeContent";
     case "ref":
       return litType(pt.to);
     case "fallback":
@@ -639,6 +641,7 @@ function generateClassMapObject(ir: ComponentIR): string {
 function generateCompoundPartClass(
   ir: ComponentIR,
   part: {
+    details?: import("../../ir.js").PartIR["details"];
     name: string;
     semanticElement?: string;
     isExplicitSubcomponent?: true;
@@ -664,11 +667,12 @@ function generateCompoundPartClass(
   // item inside the consumer's list — same host-role compensation. Stamped
   // in connectedCallback, not the constructor (custom-elements spec).
   const hostRoleLines =
-    renderedTag === "li"
+    renderedTag === "li" || part.details?.interactive && part.details.aria?.role
       ? [
           `  override connectedCallback(): void {`,
           `    super.connectedCallback();`,
-          `    this.setAttribute("role", "listitem");`,
+          `    this.setAttribute("role", "${part.details?.aria?.role ?? "listitem"}");`,
+          ...(part.details?.interactive ? [`    this.classList.add("${cssClass}");`] : []),
           `  }`,
           ``,
         ]
@@ -680,7 +684,7 @@ function generateCompoundPartClass(
     ``,
     ...hostRoleLines,
     `  override render() {`,
-    `    return html\`<fsds-stack${asAttr}${variantAttr} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
+    `    return html\`<fsds-stack${asAttr}${variantAttr}${!part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
     `}`,
     ``,
@@ -1574,7 +1578,7 @@ function generateCompoundStateSource(ir: ComponentIR): string {
  * regeneration.
  */
 export function generateLitComponentSource(ir: ComponentIR): string {
-  if (ir.messages.length > 0 && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
+  if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: only dom-tree Lit components resolve contract messages`);
   }
   // Compound-state-container components (Tabs-shaped) get a bespoke emitter
@@ -1694,12 +1698,14 @@ function generateDomTreeImports(ir: ComponentIR, usesNothing: boolean, usesRef: 
   // pagedSet whose panel wiring resolves elsewhere), and an unemitted use
   // leaves an unused import behind.
   if (usesRef) lines.push(`import { ref } from 'lit/directives/ref.js';`);
+  if (ir.fieldAssociation?.provides) lines.push(`import { provideField } from "../../primitives/field-association.js";`);
+  if (ir.fieldAssociation?.consumerPart) lines.push(`import { consumeField } from "../../primitives/field-association.js";`);
   if (ir.pagedSet) lines.push(`import { PagedSetController } from "../../primitives/controllers/PagingController.js";`);
   if (ir.dateGrid) lines.push(`import { DateGridController } from "../../primitives/controllers/DateGridController.js";`);
   if (ir.transfer) lines.push(`import { TransferListController } from "../../primitives/controllers/TransferListController.js";`);
   if (ir.motion.sequence) lines.push(`import { SequenceController } from "../../primitives/controllers/SequenceController.js";`);
-  if (ir.messages.length > 0) {
-    const names = ["FsdsMessagesController", ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
+  if (needsCatalog(ir) || usesMessageFormatting(ir)) {
+    const names = [...(needsCatalog(ir) ? ["FsdsMessagesController"] : []), ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
     lines.push(`import { ${names.join(", ")} } from "../../primitives/messages.js";`);
   }
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
@@ -1852,6 +1858,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     styledByName,
     isRoot: true,
     fieldAssociationControlSlug: ir.fieldAssociation?.provides?.controlSlug,
+    fieldConsumerPart: ir.fieldAssociation?.consumerPart,
     idRefGatedSlots: collectLitIdRefGatedSlots(ir),
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
@@ -1885,15 +1892,41 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
 
   const lines: string[] = [];
   lines.push(...iconGlyphHintsLines);
-  if (ir.messages.length > 0) {
+  if (ir.styledProps.some(prop => prop.propType.kind === "node")) {
+    // Lit's DirectiveResult is an empty interface. Accept directives inside
+    // html templates so plain object data cannot type-check as a child.
+    lines.push(`type FsdsNodeContent = import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;`, "");
+  }
+  if (needsCatalog(ir)) {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
   lines.push(...litStaticStylesLine(ir));
   lines.push(``);
+  if (ir.fieldAssociation) {
+    lines.push("  constructor() {", "    super();");
+    const provider = ir.fieldAssociation.provides;
+    if (provider && ir.dom) {
+      const parts: DomNodeIR[] = [];
+      const collect = (node: DomNodeIR) => { parts.push(node); node.children.forEach(collect); };
+      collect(ir.dom);
+      const slot = (part?: DomNodeIR) => part?.children.find(n => n.slotName)?.slotName;
+      const label = slot(parts.find(n => n.idRefAttrs.some(a => a.attribute === "for" && a.refs.some(r => r.slug === provider.controlSlug))));
+      const control = slot(parts.find(n => n.part === provider.controlSlug));
+      if (!control || !label) throw new Error(`Missing field association slots in ${ir.name}`);
+      const descriptions = provider.describedBy.map(ref => {
+        const guard = litIdRefGuardExpr({ ...ref, slotGate: undefined });
+        const name = JSON.stringify(ref.slotGate ?? ref.slug);
+        return guard ? `...(${guard} ? [${name}] : [])` : name;
+      });
+      lines.push(`    provideField(this, ${JSON.stringify(control)}, ${JSON.stringify(label)}, () => [${descriptions.join(", ")}]);`);
+    }
+    if (ir.fieldAssociation.consumerPart) lines.push("    consumeField(this);");
+    lines.push("  }", "");
+  }
   // Resolved messages: the controller re-renders the host when the global
   // catalog changes; templates read `this.fsdsMessages.value.<key>`.
-  if (ir.messages.length > 0) {
+  if (needsCatalog(ir)) {
     lines.push(`  private readonly fsdsMessages = new FsdsMessagesController(this, ${JSON.stringify(ir.name)}, ${messageDefaultsName(ir.name)});`, ``);
   }
 
@@ -2006,7 +2039,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
       lines.push(`  private sequence = new SequenceController(this, ${sequenceConfig(seq, ir.cssPrefix)}, () => ({`,
         `    index: this.behavior.${seq.channel}, labels: this.${seq.itemsProp} ?? [], autoPlay: this.${seq.timing.autoPlayProp} ?? false,`,
         `    presentation: ${sequencePresentation(seq, prop => defaultAwareLitPropAccessor(prop, styledByName))},`,
-        `    messages: ${sequenceMessages(seq, key => `this.fsdsMessages.value.${key}`)},`,
+        `    messages: ${sequenceMessages(seq, key => sequenceMessageSource(ir, key, "this.fsdsMessages.value", "this."))},`,
         `    durationMs: this.${seq.timing.durationProp} === undefined ? ${seq.timing.defaultMs} : this.${seq.timing.durationProp},`,
         `    onIndexChange: (value) => this.behavior.set${capitalizeLit(seq.channel)}(value),`, `  }));`);
     }
@@ -2509,14 +2542,8 @@ interface LitRenderContext {
   channelByName: Map<string, NormalizedChannelIR>;
   styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string }>;
   isRoot: boolean;
-  /**
-   * Field-association control slug when this component PROVIDES field
-   * association (FEAT-A11Y-LABEL-ID-ASSOCIATION-01). Lit cannot realize
-   * the mechanism at all — its components render into shadow roots and
-   * idrefs cannot cross the shadow boundary — so refs targeting this slug
-   * (the label's `for`) are SKIPPED rather than emitted as dangling
-   * references. Tracked as a platform limitation in the a11y rail ledger.
-   */
+  /** Slotted controls receive element references instead of shadow-scoped ids. */
+  fieldConsumerPart?: string;
   fieldAssociationControlSlug?: string;
   /**
    * Named slots whose presence gates a generated idref
@@ -2573,8 +2600,7 @@ interface LitRenderContext {
  * FEAT-A11Y-LABEL-ID-ASSOCIATION-01 — Lit lowering of generated
  * relationship idref lists. Ids are shadow-root-scoped literals
  * (`<cssPrefix>-<slug>`); when clauses gate with `this.` accessors;
- * slotGate is not lowerable (see LitRenderContext.fieldAssociationControlSlug
- * doc for the shadow-boundary story).
+ * Slotted controls receive direct references via the field controller.
  */
 /** Slot names whose presence gates any idref (excluding provider-routed refs Lit skips). */
 function collectLitIdRefGatedSlots(ir: ComponentIR): Set<string> {
@@ -2843,7 +2869,22 @@ function renderLitDomNode(
   const litRefBindingByAttr = new Map(
     (node.componentInstance?.bindings ?? []).map((b) => [b.sourceAttr, b]),
   );
-  for (const [key, expr] of Object.entries(node.bindings)) {
+  const fieldBindings = { ...node.bindings };
+  if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
+    fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
+    if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
+  }
+  for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "value" && node.segmentedText) {
+      const update = node.events.input;
+      if (update?.kind === "channelUpdate") {
+        const index = renderLitBindingValue(update.operands[0]!, ctx);
+        const current = renderLitBindingValue(expr, ctx);
+        const segment = `(${current} ?? '').charAt(${index}).trim()`;
+        attrs.push(`.value=\${${segment}}`);
+        continue;
+      }
+    }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderLitBindingValue(node.disabledActivation.disabled, ctx);
       attrs.push(`href=\${ifDefined(isActivationDisabled(${disabled}) ? undefined : ${renderLitBindingValue(expr, ctx)})}`);
@@ -2869,9 +2910,8 @@ function renderLitDomNode(
   // FEAT-A11Y-LABEL-ID-ASSOCIATION-01: generated ids on relationship
   // targets and lowered idref attributes on sources. Lit ids are
   // shadow-root-scoped, so plain literals suffice (no instance
-  // namespace). slotGate is not lowerable (slot contents are not
-  // statically knowable) and refs targeting a consumer-slotted control
-  // are skipped entirely — idrefs cannot cross the shadow boundary.
+  // namespace). Slotted controls use the field controller across roots.
+  if (node.part && node.part === ctx.fieldConsumerPart) attrs.push("data-fsds-field-control");
   if (node.generatedIdSlug !== undefined) {
     attrs.push(`id="${ctx.classRecipe}-${node.generatedIdSlug}"`);
   }
@@ -3529,6 +3569,8 @@ function renderLitBinding(
       const body = composeChannelUpdateExpression(expr.op, {
         current: `this.behavior.${ch.name}`,
         setter,
+        event: "e",
+        eventTarget: "(e.target as HTMLInputElement)",
         eventValue: "(e.target as HTMLInputElement).value",
         operands: operands as string[],
       });

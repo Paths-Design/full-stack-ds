@@ -6,7 +6,7 @@ import { Table } from "../Table";
 function mountTable(props: Record<string, unknown> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Table testID="subject" {...props} />);
+    renderer = TestRenderer.create(<Table contentLabel="Table content" testID="subject" {...props} />);
   });
   return renderer!;
 }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed } from "vue";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -23,7 +22,7 @@ function fsdsDecorativeContent(value: unknown): string {
 
 // @generated:start props
 interface Props {
-  ariaLabel?: string;
+  ariaLabel: string;
   separator?: string;
   class?: string;
   dataTestid?: string;
@@ -31,12 +30,9 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   separator: "/",
 });
-const BreadcrumbsMessages = { navigationLabel: "Breadcrumb" };
-const fsdsMessages = useFsdsMessages("Breadcrumbs", BreadcrumbsMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { ariaLabel: "navigationLabel" });
 // @generated:end
 
 // @generated:start classes

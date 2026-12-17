@@ -13,7 +13,8 @@
     "modal",
     "ariaLabel",
     "ariaLabelledby",
-    "ariaDescribedby"
+    "ariaDescribedby",
+    "closeLabel"
   ],
   "omissions": [
     "modality: blocking backdrop and focus containment unlowered",
@@ -40,7 +41,8 @@
     "modal: no executable native surface realization",
     "ariaLabel: no executable native surface realization",
     "ariaLabelledby: no executable native surface realization",
-    "ariaDescribedby: no executable native surface realization"
+    "ariaDescribedby: no executable native surface realization",
+    "closeLabel: no executable native surface realization"
   ],
   "theme": "source-bearing surface style subset",
   "otherStyling": "unmapped declarations and selectors are named in omissions; overlay stacking is not CSS layout parity",

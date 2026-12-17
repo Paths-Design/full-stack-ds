@@ -17,40 +17,40 @@ const componentAxeOptions = {
 
 describe("Postcard — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {} } });
+    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {} } });
+    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("postcard");
   });
 
   it("merges custom class", () => {
-    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "class": "custom" } });
+    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("postcard");
     expect(container.firstElementChild?.className).toContain("custom");
   });
 
   it("applies type=image variant class", () => {
-    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "type": "image" } });
+    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "type": "image" } });
     expect(container.firstElementChild?.className).toContain("postcard--image");
   });
 
   it("applies type=video variant class", () => {
-    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "type": "video" } });
+    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "type": "video" } });
     expect(container.firstElementChild?.className).toContain("postcard--video");
   });
 
   it("applies type=audio variant class", () => {
-    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "type": "audio" } });
+    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "type": "audio" } });
     expect(container.firstElementChild?.className).toContain("postcard--audio");
   });
 });
 
 describe("Postcard — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "aria-label": "Test Postcard", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })) } });
+    const { container } = render(Postcard as unknown as Component<Record<string, unknown>>, { props: { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "aria-label": "Test Postcard", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })) } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

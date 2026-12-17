@@ -105,7 +105,20 @@ export async function workbench(out, folder, selector, run, file = '') {
   } finally {
     await browser?.close();
     writeFileSync(join(out, 'end'), 'stop');
-    for (let i = 0; i < 40 && proc.exitCode === null; i++) await delay(125);
-    if (proc.exitCode === null) proc.kill();
+    // Electron can keep the disposable process alive after the extension
+    // host exits, especially when the conflict check leaves a dirty buffer.
+    // Only signal the exact child we launched with this isolated profile.
+    const alive = () => proc.exitCode === null && proc.signalCode === null;
+    for (let i = 0; i < 40 && alive(); i++) await delay(125);
+    if (alive()) {
+      proc.kill('SIGTERM');
+      for (let i = 0; i < 40 && alive(); i++) await delay(125);
+    }
+    if (alive()) {
+      console.warn('Closing unresponsive Designer test profile', profile);
+      proc.kill('SIGKILL');
+      for (let i = 0; i < 40 && alive(); i++) await delay(125);
+    }
+    assert(!alive(), 'The isolated Designer workbench did not exit');
   }
 }

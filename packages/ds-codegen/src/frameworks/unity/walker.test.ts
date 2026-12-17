@@ -589,12 +589,12 @@ describe("Unity passive anatomy path", () => {
     expect(source).toContain("public string AuthorName { get => DisplayName.text; set { DisplayName.text = value ?? \"\"; } }");
     expect(source).toContain("public string AuthorHandle { get => Handle.text; set { Handle.text = value ?? \"\"; } }");
     expect(source).toContain("public string Timestamp { get => TimestampControl.text; set { TimestampControl.text = value ?? \"\"; } }");
-    expect(source).toContain('public string StatsLikes { get => textValue1; set { textValue1 = value ?? ""; Stat.text = "Likes: {count}".Replace("{count}", textValue1); } }');
-    expect(source).toContain('public string StatsReplies { get => textValue2; set { textValue2 = value ?? ""; Stat2.text = "Replies: {count}".Replace("{count}", textValue2); } }');
-    expect(source).toContain('public string StatsReposts { get => textValue3; set { textValue3 = value ?? ""; Stat3.text = "Reposts: {count}".Replace("{count}", textValue3); } }');
-    expect(source).toContain('Stat.text = "Likes: ";');
-    expect(source).toContain('Stat2.text = "Replies: ";');
-    expect(source).toContain('Stat3.text = "Reposts: ";');
+    expect(source).toContain('public string StatsLikes { get => textValue1; set { textValue1 = value ?? ""; Stat.text = LikesLabel.Replace("{count}", textValue1); } }');
+    expect(source).toContain('public string StatsReplies { get => textValue2; set { textValue2 = value ?? ""; Stat2.text = RepliesLabel.Replace("{count}", textValue2); } }');
+    expect(source).toContain('public string StatsReposts { get => textValue3; set { textValue3 = value ?? ""; Stat3.text = RepostsLabel.Replace("{count}", textValue3); } }');
+    expect(source).toContain('public string LikesLabel { get => templateLikesLabel; set { templateLikesLabel = value ?? ""; Stat.text = LikesLabel.Replace("{count}", textValue1); } }');
+    expect(source).toContain('public string RepliesLabel { get => templateRepliesLabel; set { templateRepliesLabel = value ?? ""; Stat2.text = RepliesLabel.Replace("{count}", textValue2); } }');
+    expect(source).toContain('public string RepostsLabel { get => templateRepostsLabel; set { templateRepostsLabel = value ?? ""; Stat3.text = RepostsLabel.Replace("{count}", textValue3); } }');
     expect(source).not.toMatch(/public string Author |public string Stats |public string PostId|public string Embed/);
   });
 

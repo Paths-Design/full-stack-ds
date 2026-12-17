@@ -1,7 +1,8 @@
 <script lang="ts">
   import Carousel from "../../../components/Carousel/Carousel.svelte";
   import PageNavigator from "../../../components/PageNavigator/PageNavigator.svelte";
-  import { setFsdsMessages, type FsdsMessageCatalog } from "../../messages.js";
+  import { carouselCopy, carouselLabels, pageLabels } from "../../../../../ds-react/src/primitives/hooks/__tests__/messages.contract";
+  import { useFsdsMessages, setFsdsMessages, type FsdsMessageCatalog } from "../../messages.js";
 
   interface Props {
     catalog?: FsdsMessageCatalog;
@@ -13,13 +14,15 @@
   let { catalog, subject, label, pages = [] }: Props = $props();
   // A getter, so a catalog prop change reaches consumers.
   setFsdsMessages(() => catalog ?? {});
+  const text = useFsdsMessages("Carousel", carouselCopy);
+  const pageText = useFsdsMessages("PageNavigator", { pageCount: "of {count}" });
 </script>
 
 {#if subject === "carousel"}
-  <Carousel slides={["one", "two"]} {label}>
+  <Carousel slides={["one", "two"]} {...carouselLabels(text.current, label)}>
     <div>one</div>
     <div>two</div>
   </Carousel>
 {:else}
-  <PageNavigator {pages} />
+  <PageNavigator {pages} {...pageLabels(pageText.current.pageCount)} />
 {/if}

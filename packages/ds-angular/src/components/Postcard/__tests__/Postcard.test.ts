@@ -13,6 +13,10 @@ function createFixture() {
   fixture.componentInstance["author"] = {} as never;
   fixture.componentInstance["timestamp"] = "placeholder" as never;
   fixture.componentInstance["stats"] = {} as never;
+  fixture.componentInstance["postLabel"] = "placeholder" as never;
+  fixture.componentInstance["likesLabel"] = "placeholder" as never;
+  fixture.componentInstance["repliesLabel"] = "placeholder" as never;
+  fixture.componentInstance["repostsLabel"] = "placeholder" as never;
   return fixture;
 }
 
@@ -57,13 +61,17 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [PostcardComponent],
-  template: "<fsds-postcard [postId]=\"postId\" [author]=\"author\" [timestamp]=\"timestamp\" [stats]=\"stats\" aria-label=\"Test Postcard\"><span>content</span></fsds-postcard>",
+  template: "<fsds-postcard [postId]=\"postId\" [author]=\"author\" [timestamp]=\"timestamp\" [stats]=\"stats\" [postLabel]=\"postLabel\" [likesLabel]=\"likesLabel\" [repliesLabel]=\"repliesLabel\" [repostsLabel]=\"repostsLabel\" aria-label=\"Test Postcard\"><span>content</span></fsds-postcard>",
 })
 class PostcardAxeHost {
   readonly postId = "placeholder";
   readonly author = {};
   readonly timestamp = "placeholder";
   readonly stats = {};
+  readonly postLabel = "placeholder";
+  readonly likesLabel = "placeholder";
+  readonly repliesLabel = "placeholder";
+  readonly repostsLabel = "placeholder";
 }
 
 describe("Postcard — accessibility", () => {

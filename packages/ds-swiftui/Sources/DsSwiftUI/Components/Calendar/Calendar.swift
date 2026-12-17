@@ -36,7 +36,8 @@ enum CalendarTokens {
 
 /// A month grid derived from the month channel through FsdsDateGrid.
 public struct Calendar: View {
-    @Environment(\.fsdsMessages) private var fsdsMessages
+    private let `nextMonthLabel`: String
+    private let `previousMonthLabel`: String
     private var fsdsScopes: FsdsComponentTokenScopes {
         CalendarTokens.scopes
     }
@@ -52,6 +53,8 @@ public struct Calendar: View {
     @Environment(\.fsdsTheme) private var fsdsTheme
 
     public init(
+        `nextMonthLabel`: String,
+        `previousMonthLabel`: String,
         value: Binding<Date?>? = nil,
         defaultValue: Date? = nil,
         onChange: ((Date?) -> Void)? = nil,
@@ -68,6 +71,8 @@ public struct Calendar: View {
         minDate: Date? = nil,
         maxDate: Date? = nil
     ) {
+        self.`nextMonthLabel` = `nextMonthLabel`
+        self.`previousMonthLabel` = `previousMonthLabel`
         self._value = ControllableState(controlled: value, defaultValue: defaultValue, onChange: onChange)
         self._values = ControllableState(controlled: values, defaultValue: defaultValues, onChange: onValuesChange)
         self._month = ControllableState(controlled: month, defaultValue: defaultMonth, onChange: onMonthChange)
@@ -170,7 +175,7 @@ public struct Calendar: View {
             }
             .buttonStyle(.plain)
             .disabled(grid.previousDisabled)
-            .accessibilityLabel(fsdsMessages.string("Calendar.previousMonth", default: "Previous month"))
+            .accessibilityLabel(`previousMonthLabel`)
             SwiftUI.Text(grid.caption)
                 .font(.system(size: captionSize))
                 .foregroundStyle(foreground)
@@ -186,7 +191,7 @@ public struct Calendar: View {
             }
             .buttonStyle(.plain)
             .disabled(grid.nextDisabled)
-            .accessibilityLabel(fsdsMessages.string("Calendar.nextMonth", default: "Next month"))
+            .accessibilityLabel(`nextMonthLabel`)
         }
     }
 

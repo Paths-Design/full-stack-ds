@@ -353,7 +353,11 @@
     "author",
     "timestamp",
     "stats",
-    "embed"
+    "embed",
+    "postLabel",
+    "likesLabel",
+    "repliesLabel",
+    "repostsLabel"
   ],
   "omissions": [
     "root: attribute bindings (aria-label) not projected natively",
@@ -423,7 +427,11 @@
     "author: bound to the aria-label attribute; native attribute projection unverified",
     "timestamp: bound to node content; native text projection unverified",
     "stats: bound to node content; native text projection unverified",
-    "embed: no executable native projection"
+    "embed: no executable native projection",
+    "postLabel: no executable native projection",
+    "likesLabel: no executable native projection",
+    "repliesLabel: no executable native projection",
+    "repostsLabel: no executable native projection"
   ],
   "theme": "source-bearing anatomy style subset",
   "otherStyling": "unmapped declarations and selectors are named in omissions; scene geometry is not CSS layout parity",

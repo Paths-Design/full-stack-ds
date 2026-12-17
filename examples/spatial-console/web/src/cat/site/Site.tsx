@@ -141,7 +141,7 @@ function EventToast({ state }: { state: SiteState }) {
   }, [event]);
   if (!event) return null;
   return (
-    <Toast
+    <Toast regionLabel="Notifications" dismissLabel="Dismiss"
       key={event.id}
       data-site-toast={event.kind}
       open={openId === event.id}

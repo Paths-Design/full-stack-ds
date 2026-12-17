@@ -4,10 +4,10 @@ import type { PostcardProps as VProps, PostcardStats as VStats, PostcardStatValu
 import type { PostcardProps as SProps, PostcardStats as SStats, PostcardStatValue as SValue } from "@fsds/svelte";
 import type { PostcardComponent as AComponent, PostcardStats as AStats, PostcardStatValue as AValue } from "@fsds/angular";
 import type { PostcardElement as LComponent, PostcardStats as LStats, PostcardStatValue as LValue } from "@fsds/lit";
-type AProps = Pick<AComponent, "postId" | "author" | "timestamp" | "stats">;
-type LProps = Pick<LComponent, "postId" | "author" | "timestamp" | "stats">;
+type AProps = Pick<AComponent, "postId" | "author" | "timestamp" | "stats" | "postLabel" | "likesLabel" | "repliesLabel" | "repostsLabel">;
+type LProps = Pick<LComponent, "postId" | "author" | "timestamp" | "stats" | "postLabel" | "likesLabel" | "repliesLabel" | "repostsLabel">;
 `;
-const postcardBase = `const base = { postId: "packed", author: { name: "ليلى 山田", handle: "@layla", avatar: "avatar.png" }, timestamp: "2026-11-01" };`;
+const postcardBase = `const base = { postId: "packed", postLabel: "投稿 {name}", likesLabel: "{count} إعجاب", repliesLabel: "{count} رد", repostsLabel: "再共有 {count}", author: { name: "ليلى 山田", handle: "@layla", avatar: "avatar.png" }, timestamp: "2026-11-01" };`;
 const postcardNativeImports = `import type { PostcardProps, PostcardStats, PostcardStatValue } from "@fsds/react-native";`;
 
 const blockquoteWebImports = `
@@ -26,8 +26,8 @@ import type { BreadcrumbsProps as V } from "@fsds/vue";
 import type { BreadcrumbsProps as S } from "@fsds/svelte";
 import type { BreadcrumbsComponent } from "@fsds/angular";
 import type { BreadcrumbsElement } from "@fsds/lit";
-type A = Pick<BreadcrumbsComponent, "separator">;
-type L = Pick<BreadcrumbsElement, "separator">;
+type A = Pick<BreadcrumbsComponent, "separator" | "ariaLabel">;
+type L = Pick<BreadcrumbsElement, "separator" | "ariaLabel">;
 `;
 
 const selectImports = `
@@ -37,6 +37,54 @@ import type { SelectProps as S } from "@fsds/svelte";
 `;
 
 export const webCases = [
+  ...["react", "vue", "svelte"].map(framework => ({
+    name: framework + "-required-consumer-text",
+    source: `
+import type { DialogProps, PostcardProps, CommandProps, CarouselProps } from "@fsds/${framework}";
+type Requires<T, K extends keyof T> = {} extends Pick<T, K> ? false : true;
+const dialog: Requires<DialogProps, "closeLabel"> = true;
+const command: Requires<CommandProps, "searchLabel"> = true;
+const slides: Requires<CarouselProps, "slidePositionLabel"> = true;
+const post: Requires<PostcardProps, "likesLabel"> = true;
+// @ts-expect-error A catalog cannot substitute for the direct template.
+const untranslated: PostcardProps = { postId: "abc", author: { name: "A", handle: "@a", avatar: "" }, timestamp: "2026-11-01", stats: { likes: 1, replies: 2, reposts: 0 }, postLabel: "{name}", repliesLabel: "{count}", repostsLabel: "{count}" };`,
+  })),
+  {
+    name: "framework-content-inputs",
+    source: `
+import type { ChipProps as VueChip } from "@fsds/vue";
+import type { ChipProps as SvelteChip } from "@fsds/svelte";
+import type { ChipElement } from "@fsds/lit";
+import type { ChipComponent } from "@fsds/angular";
+declare const vueIcon: import("vue").VNode;
+declare const snippet: import("svelte").Snippet;
+declare const template: import("@angular/core").TemplateRef<unknown>;
+declare const litIcon: import("lit").TemplateResult;
+declare const directive: ReturnType<typeof import("lit/directives/until.js").until>;
+declare const html: typeof import("lit").html;
+const nested: ChipElement["icon"] = [[html\`\${directive}\`], [litIcon]];
+// @ts-expect-error unstructured objects cannot serve as a Lit child
+const emptyObject: ChipElement["icon"] = {};
+const valid: [VueChip["icon"], SvelteChip["icon"], ChipComponent["icon"], ChipElement["icon"]] = [vueIcon, snippet, template, litIcon];
+const object = { unexpected: true };
+// @ts-expect-error object data is not a VNode
+const vueBad: VueChip["icon"] = object;
+// @ts-expect-error object data is not a Snippet
+const svelteBad: SvelteChip["icon"] = object;
+// @ts-expect-error object data is not a template reference
+const angularBad: ChipComponent["icon"] = object;
+// @ts-expect-error object data is not a Lit child
+const litBad: ChipElement["icon"] = object;`,
+  },
+  ...["react", "vue", "svelte"].flatMap(framework =>
+    [null, "label", "fieldLabel"].map(missing => ({
+      name: `${framework}-otp-${missing ?? "localized"}`,
+      ...(missing ? { error: framework === "vue" ? 2322 : 2741, count: 1, fragment: `Property '${missing}' is missing` } : {}),
+      source: `
+import type { OTPProps } from "@fsds/${framework}";
+const props: OTPProps = { ${missing === "label" ? "" : 'label: "رمز",'} ${missing === "fieldLabel" ? "" : 'fieldLabel: "رقم",'} };`,
+    }))),
+
   ...[null, "triggerLabel", "searchLabel"].map(missing => ({
     name: `select-provider-${missing ?? "localized"}`,
     ...(missing ? { error: 2769, count: 1, fragment: `Property '${missing}' is missing` } : {}),
@@ -65,14 +113,14 @@ const invalid: ${type} = props;`,
   {
     name: "breadcrumbs-localized-optional-separator",
     source: breadcrumbsWebImports + ["R", "V", "S", "A", "L"].map(type => `
-const ${type.toLowerCase()}Missing: ${type} = {};
-const ${type.toLowerCase()}Literal: ${type} = { separator: "日本語" };
-const ${type.toLowerCase()}Empty: ${type} = { separator: "" };
-const ${type.toLowerCase()}Cleared: ${type} = { separator: undefined };`).join("\n"),
+const ${type.toLowerCase()}Missing: ${type} = { ariaLabel: "المسار" };
+const ${type.toLowerCase()}Literal: ${type} = { ariaLabel: "المسار", separator: "日本語" };
+const ${type.toLowerCase()}Empty: ${type} = { ariaLabel: "المسار", separator: "" };
+const ${type.toLowerCase()}Cleared: ${type} = { ariaLabel: "المسار", separator: undefined };`).join("\n"),
   },
   {
     name: "invalid-breadcrumbs-separator", error: 2322, count: 5, fragment: "number",
-    source: breadcrumbsWebImports + ["R", "V", "S", "A", "L"].map(type => `const ${type.toLowerCase()}: ${type} = { separator: 42 };`).join("\n"),
+    source: breadcrumbsWebImports + ["R", "V", "S", "A", "L"].map(type => `const ${type.toLowerCase()}: ${type} = { ariaLabel: "المسار", separator: 42 };`).join("\n"),
   },
   {
     name: "blockquote-optional-source-url",
@@ -110,7 +158,7 @@ const ${type.toLowerCase()}: ${type}Props = { ...base, stats: ${type.toLowerCase
   ...["stats", "author"].map(field => ({
     name: "missing-postcard-" + field, error: [2322, 2741], count: 5, fragment: field,
     source: postcardWebImports + postcardBase + ["R", "V", "S", "A", "L"].map(type => `
-const ${type.toLowerCase()}: ${type}Props = { postId: "packed", timestamp: "2026-11-01", ${field === "stats" ? "author: base.author" : "stats: { likes: 42, replies: 0, reposts: 14 }"} };`).join("\n"),
+const ${type.toLowerCase()}: ${type}Props = { postId: "packed", postLabel: "投稿 {name}", likesLabel: "{count} إعجاب", repliesLabel: "{count} رد", repostsLabel: "再共有 {count}", timestamp: "2026-11-01", ${field === "stats" ? "author: base.author" : "stats: { likes: 42, replies: 0, reposts: 14 }"} };`).join("\n"),
   })),
   ...[["boolean", "true", "boolean"], ["object", "{ count: 42 }", "count"]].map(([kind, value, fragment]) => ({
     name: "invalid-postcard-" + kind + "-stat", error: 2322, count: 5, fragment,
@@ -288,14 +336,14 @@ export const nativeCases = [
   {
     name: "breadcrumbs-localized-optional-separator",
     source: `import type { BreadcrumbsProps } from "@fsds/react-native";
-const omitted: BreadcrumbsProps = {};
+const omitted: BreadcrumbsProps = { ariaLabel: "المسار" };
 const literal: BreadcrumbsProps = { separator: "日本語", ariaLabel: "مسار التنقل" };
-const empty: BreadcrumbsProps = { separator: "" };
-const cleared: BreadcrumbsProps = { separator: undefined };`,
+const empty: BreadcrumbsProps = { ariaLabel: "المسار", separator: "" };
+const cleared: BreadcrumbsProps = { ariaLabel: "المسار", separator: undefined };`,
   },
   {
     name: "invalid-breadcrumbs-separator", error: 2322, fragment: "number",
-    source: `import type { BreadcrumbsProps } from "@fsds/react-native"; const trail: BreadcrumbsProps = { separator: 42 };`,
+    source: `import type { BreadcrumbsProps } from "@fsds/react-native"; const trail: BreadcrumbsProps = { ariaLabel: "المسار", separator: 42 };`,
   },
   {
     name: "blockquote-optional-source-url-compatibility",
@@ -322,7 +370,7 @@ const post: PostcardProps = { ...base, stats, children: "مرحبا 日本語" }
   ...["stats", "author"].map(field => ({
     name: "missing-postcard-" + field, error: [2322, 2741], fragment: field,
     source: postcardNativeImports + postcardBase + `
-const post: PostcardProps = { postId: "packed", timestamp: "2026-11-01", ${field === "stats" ? "author: base.author" : "stats: { likes: 42, replies: 0, reposts: 14 }"} };`,
+const post: PostcardProps = { postId: "packed", postLabel: "投稿 {name}", likesLabel: "{count} إعجاب", repliesLabel: "{count} رد", repostsLabel: "再共有 {count}", timestamp: "2026-11-01", ${field === "stats" ? "author: base.author" : "stats: { likes: 42, replies: 0, reposts: 14 }"} };`,
   })),
   ...[["boolean", "true", "boolean"], ["object", "{ count: 42 }", "count"]].map(([kind, value, fragment]) => ({
     name: "invalid-postcard-" + kind + "-stat", error: 2322, fragment,

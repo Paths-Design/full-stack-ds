@@ -90,7 +90,7 @@ struct QueuePane: View {
             Text("Incident queue (\(controller.incidents.count))").font(.headline)
         }, content: {
             // FSDS: FsdsTable is the queue's root surface.
-            FsdsTable(content: {
+            FsdsTable(contentLabel: "Table content", content: {
                 // NOT FSDS: FsdsTable exposes a single passive content
                 // region on the SwiftUI target — no header/column/row
                 // substructure, no row-selection channel, and no

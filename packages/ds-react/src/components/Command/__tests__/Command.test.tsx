@@ -25,23 +25,23 @@ const componentAxeOptions = {
 
 describe("Command — unit", () => {
   it("renders with default props", () => {
-    render(<Command data-testid="command" open={true} />);
+    render(<Command data-testid="command" placeholder={"placeholder"} searchLabel={"placeholder"} emptyMessage={"placeholder"} label={"placeholder"} open={true} />);
     expect(screen.getByTestId("command")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Command data-testid="command" open={true} />);
+    render(<Command data-testid="command" placeholder={"placeholder"} searchLabel={"placeholder"} emptyMessage={"placeholder"} label={"placeholder"} open={true} />);
     expect(screen.getByTestId("command")).toHaveClass("command");
   });
 
   it("merges custom className", () => {
-    render(<Command data-testid="command" className="custom" open={true} />);
+    render(<Command data-testid="command" placeholder={"placeholder"} searchLabel={"placeholder"} emptyMessage={"placeholder"} label={"placeholder"} className="custom" open={true} />);
     expect(screen.getByTestId("command")).toHaveClass("command", "custom");
   });
 
   it("closes on Escape key", () => {
     const onOpenChangeSpy = vi.fn();
-    render(<Command data-testid="command" open={true} onOpenChange={onOpenChangeSpy} />);
+    render(<Command data-testid="command" placeholder={"placeholder"} searchLabel={"placeholder"} emptyMessage={"placeholder"} label={"placeholder"} open={true} onOpenChange={onOpenChangeSpy} />);
     act(() => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
@@ -50,7 +50,7 @@ describe("Command — unit", () => {
 
   it("closes on overlay click", () => {
     const onOpenChangeSpy = vi.fn();
-    render(<Command data-testid="command" open={true} onOpenChange={onOpenChangeSpy} />);
+    render(<Command data-testid="command" placeholder={"placeholder"} searchLabel={"placeholder"} emptyMessage={"placeholder"} label={"placeholder"} open={true} onOpenChange={onOpenChangeSpy} />);
     const overlay = screen.getByTestId("command").querySelector(".command__overlay");
     fireEvent.click(overlay!);
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
@@ -59,7 +59,7 @@ describe("Command — unit", () => {
 
 describe("Command — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Command label="Test Command" open={true} /></>);
+    const { baseElement } = render(<><Command label="Test Command" placeholder={"placeholder"} searchLabel={"placeholder"} emptyMessage={"placeholder"} open={true} /></>);
     const component = baseElement.querySelector('[data-fsds-component="command"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };
@@ -72,7 +72,7 @@ describe("Command — accessibility", () => {
 
 describe("Command — accessible role ownership", () => {
   it("exposes one dialog with the contract-authored default name", () => {
-    render(<Command open />);
+    render(<Command placeholder="Search..." searchLabel="Search commands" emptyMessage="No results found." label="Command palette" open />);
 
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(
@@ -82,7 +82,7 @@ describe("Command — accessible role ownership", () => {
 
   it("honors consumer labels for both the dialog and its search field", () => {
     render(
-      <Command
+      <Command placeholder="Search..." emptyMessage="No results found."
         open
         label="Actions"
         searchLabel="Filter available actions"
@@ -98,8 +98,8 @@ describe("Command — accessible role ownership", () => {
   it("keeps each search field linked to its own listbox across instances", () => {
     render(
       <>
-        <Command open label="First command" />
-        <Command open label="Second command" />
+        <Command placeholder="Search..." searchLabel="Search commands" emptyMessage="No results found." open label="First command" />
+        <Command placeholder="Search..." searchLabel="Search commands" emptyMessage="No results found." open label="Second command" />
       </>,
     );
 
@@ -129,7 +129,7 @@ describe("Command — portal (FIX-PORTAL-CONTRACT-ADJUDICATION-01)", () => {
     // ancestor the consumer rendered it inside.
     const { container } = render(
       <div style={{ transform: "translateZ(0)", overflow: "hidden" }}>
-        <Command open aria-label="Portaled Command" data-testid="portaled-command" />
+        <Command placeholder="Search..." searchLabel="Search commands" emptyMessage="No results found." label="Command palette" open aria-label="Portaled Command" data-testid="portaled-command" />
       </div>,
     );
     const commandRoot = document.querySelector<HTMLElement>(

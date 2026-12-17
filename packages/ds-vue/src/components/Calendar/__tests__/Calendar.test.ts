@@ -17,45 +17,45 @@ const componentAxeOptions = {
 
 describe("Calendar — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(Calendar as Component, { props: {}, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
+    const wrapper = mount(Calendar as Component, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(Calendar as Component, { props: {}, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
+    const wrapper = mount(Calendar as Component, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("calendar");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(Calendar as Component, { props: {}, attrs: { "data-testid": "calendar", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(Calendar as Component, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder" }, attrs: { "data-testid": "calendar", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("calendar");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(Calendar as Component, { props: {}, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
+    const wrapper = mount(Calendar as Component, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="calendar"]').exists()).toBe(true);
   });
 
   it("has the correct ARIA role", () => {
-    const wrapper = mount(Calendar as Component, { props: {}, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
+    const wrapper = mount(Calendar as Component, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
     expect(wrapper.attributes("role")).toBe("group");
   });
 
   it("applies mode=single variant class", () => {
-    const wrapper = mount(Calendar as Component, { props: { "mode": "single" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
+    const wrapper = mount(Calendar as Component, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder", "mode": "single" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("calendar--single");
   });
 
   it("applies mode=range variant class", () => {
-    const wrapper = mount(Calendar as Component, { props: { "mode": "range" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
+    const wrapper = mount(Calendar as Component, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder", "mode": "range" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("calendar--range");
   });
 });
 
 describe("Calendar — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(Calendar as Component, { props: { "ariaLabel": "Test Calendar" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
+    const wrapper = mount(Calendar as Component, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder", "ariaLabel": "Test Calendar" }, attrs: { "data-testid": "calendar" }, slots: { "default": "content" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

@@ -1,6 +1,5 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
-import { FsdsMessagesController } from "../../primitives/messages.js";
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { property } from 'lit/decorators.js';
 import { ShowMoreBehavior } from './ShowMoreBehavior.js';
@@ -20,8 +19,6 @@ import { styleMap } from 'lit/directives/style-map.js';
 // @custom:end
 
 // @generated:start component
-const ShowMoreMessages = { showMore: "Show more", showLess: "Show less" };
-
 export class ShowMoreElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -129,14 +126,12 @@ export class ShowMoreElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "ShowMore", ShowMoreMessages);
-
   @property({ type: Boolean }) expanded?: boolean;
   @property({ type: Boolean }) defaultExpanded?: boolean;
   @property({ attribute: false }) onExpandedChange?: (expanded: boolean) => void;
   @property({ type: Number }) maxLines?: number = 3;
-  @property({ type: String }) showMoreLabel?: string;
-  @property({ type: String }) showLessLabel?: string;
+  @property({ type: String }) showMoreLabel!: string;
+  @property({ type: String }) showLessLabel!: string;
 
   private initializedBehavior?: ShowMoreBehavior;
   private get behavior(): ShowMoreBehavior {
@@ -164,7 +159,7 @@ export class ShowMoreElement extends LitElement {
   <div class=${'show-more__content'} style=${styleMap({ '--fsds-show-more-content-max-lines': String((this.maxLines ?? 3)) })}>
     <slot></slot>
   </div>
-  <button class=${'show-more__trigger'} type="button" @click=${(e: MouseEvent) => { if (canActivateInteraction(e, false)) this.behavior.setExpanded(!this.behavior.expanded); }} aria-expanded=${this.behavior.expanded ? 'true' : 'false'}>${(this.behavior.expanded ? (this.showLessLabel ?? this.fsdsMessages.value.showLess) : (this.showMoreLabel ?? this.fsdsMessages.value.showMore))}</button>
+  <button class=${'show-more__trigger'} type="button" @click=${(e: MouseEvent) => { if (canActivateInteraction(e, false)) this.behavior.setExpanded(!this.behavior.expanded); }} aria-expanded=${this.behavior.expanded ? 'true' : 'false'}>${(this.behavior.expanded ? this.showLessLabel : this.showMoreLabel)}</button>
 </div>`;
   }
 }

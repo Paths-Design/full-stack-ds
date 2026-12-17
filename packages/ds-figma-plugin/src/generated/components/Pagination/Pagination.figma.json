@@ -99,11 +99,10 @@
       "name": "label",
       "safeName": "label",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible name for this set of choices.",
-      "defaultExpr": "\"Choose page\"",
-      "nodeKind": null,
-      "defaultMessage": "navigationLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "disabled",
@@ -122,15 +121,6 @@
       "description": "Enable a decorative elapsed projection supplied by an enclosing owner. This component never starts a timer.",
       "defaultExpr": "\"none\"",
       "nodeKind": null
-    }
-  ],
-  "messages": [
-    {
-      "key": "navigationLabel",
-      "catalogKey": "Pagination.navigationLabel",
-      "defaultMessage": "Choose page",
-      "description": "Accessible name of the page choices.",
-      "params": []
     }
   ],
   "designBindings": [

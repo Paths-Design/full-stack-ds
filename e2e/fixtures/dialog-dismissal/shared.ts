@@ -4,8 +4,8 @@ export interface DialogOptions {
   closeOnEscape?: boolean;
 }
 export const closeLabel = "Fermer la fenêtre";
-export const catalog = { Dialog: { close: closeLabel } };
+export const catalog = { Dialog: { close: "Cerrar la ventana" } };
 export function initialState(options: DialogOptions) {
-  return { ...options, open: true, ariaLabel: "Release dialog", returnFocus: "#return-target" };
+  return { ...options, closeLabel, open: true, ariaLabel: "Release dialog", returnFocus: "#return-target" };
 }
 export type DialogState = ReturnType<typeof initialState>;

@@ -474,7 +474,6 @@
     "root accessibility role and labeling: native projection unverified",
     "reduced motion: native preference handling unverified",
     "messages: 1 translatable message(s) render as contract defaults; no native message catalog",
-    "type ReactNode: unresolved type reference not projected",
     "compound part body: by-reference subcomponent region; no scene host emitted",
     "compound part title: by-reference subcomponent region; no scene host emitted",
     "part dismiss: declared interactive/focusable; native activation and focus unlowered",

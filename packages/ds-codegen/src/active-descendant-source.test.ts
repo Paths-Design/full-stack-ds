@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import ts from "typescript";
+import { expect, it } from "vitest";
+import { activeDescendantBody } from "./active-descendant-source.js";
+import { buildComponentIR } from "./ir.js";
+
+const contract = JSON.parse(readFileSync(resolve(__dirname, "../../ds-contracts/components/Command/Command.contract.json"), "utf8"));
+const ir = buildComponentIR(contract);
+const body = activeDescendantBody(ir, ir.keyboardActions).join("\n");
+function fixture(id: string) {
+  const host = document.createElement("section");
+  host.innerHTML = `<input aria-controls="${id}"><div id="${id}"><div class="command__item" role="option">one</div><div class="command__item" role="option" aria-disabled="true">disabled</div><div class="command__item" role="option">two</div></div>`;
+  document.body.append(host);
+  const input = host.querySelector("input")!;
+  const items = Array.from(host.querySelectorAll<HTMLElement>(".command__item"));
+  items.forEach(item => item.getClientRects = () => [{ x: 0 }] as unknown as DOMRectList);
+  const run = new Function("event", ts.transpileModule(body, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText);
+  const key = (key: string, isComposing = false) => run({ currentTarget: input, key, isComposing, preventDefault() {} });
+  return { host, input, items, key };
+}
+it("isolates cursors, skips disabled options, preserves native focus and activates only the current item", () => {
+  const a = fixture("a"), b = fixture("b");
+  a.input.focus();
+  a.key("ArrowDown");
+  expect(a.input.getAttribute("aria-activedescendant")).toBe(a.items[0].id);
+  expect(b.input.hasAttribute("aria-activedescendant")).toBe(false);
+  expect(document.activeElement).toBe(a.input);
+  a.key("ArrowDown");
+  expect(a.input.getAttribute("aria-activedescendant")).toBe(a.items[2].id);
+  let clicks = 0;
+  a.items[2].addEventListener("click", () => clicks++);
+  a.key("Enter");
+  expect(clicks).toBe(1);
+  a.key("ArrowDown", true);
+  expect(a.input.getAttribute("aria-activedescendant")).toBe(a.items[2].id);
+  a.items.forEach(item => item.remove());
+  a.key("Enter");
+  expect(a.input.hasAttribute("aria-activedescendant")).toBe(false);
+  expect(clicks).toBe(1);
+  a.host.remove(); b.host.remove();
+});
+
+it("clears an unavailable active option before another key is pressed", async () => {
+  const view = fixture("updates");
+  view.key("ArrowDown");
+  expect(view.input.getAttribute("aria-activedescendant")).toBe(view.items[0].id);
+  view.items[0].setAttribute("aria-disabled", "true");
+  await Promise.resolve();
+  expect(view.input.hasAttribute("aria-activedescendant")).toBe(false);
+  view.key("ArrowDown");
+  expect(view.input.getAttribute("aria-activedescendant")).toBe(view.items[2].id);
+  view.items[2].remove();
+  await Promise.resolve();
+  expect(view.input.hasAttribute("aria-activedescendant")).toBe(false);
+  view.host.remove();
+});

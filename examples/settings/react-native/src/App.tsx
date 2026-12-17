@@ -80,7 +80,7 @@ export function App() {
             <Progress value={64} label="Storage used" showValue>
               64%
             </Progress>
-            <ShowMore
+            <ShowMore showMoreLabel="Show more" showLessLabel="Show less"
               expanded={expanded}
               onExpandedChange={setExpanded}
               maxLines={2}

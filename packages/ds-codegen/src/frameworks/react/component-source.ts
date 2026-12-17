@@ -3,7 +3,7 @@ import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gat
 import { dateGridBindingExpression, dateGridOptions, dateGridValueType } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName } from "../../messages.js";
 /**
  * React-specific component source emission.
  *
@@ -481,8 +481,8 @@ export function generateReactComponentSource(
   if (ir.dateGrid) importLines.push(`import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";`);
   if (ir.transfer) importLines.push(`import { useTransferList } from "../../primitives/hooks/useTransferList.js";`);
   if (ir.motion.sequence) importLines.push(`import { useSequence } from "../../primitives/hooks/useSequence.js";`);
-  if (ir.messages.length > 0) {
-    const messageImports = ["useFsdsMessages", ...(bodyHaystack.includes("formatFsdsMessage(") ? ["formatFsdsMessage"] : [])];
+  if (needsCatalog(ir) || bodyHaystack.includes("formatFsdsMessage(")) {
+    const messageImports = [...(needsCatalog(ir) ? ["useFsdsMessages"] : []), ...(bodyHaystack.includes("formatFsdsMessage(") ? ["formatFsdsMessage"] : [])];
     importLines.push(`import { ${messageImports.join(", ")} } from "../../primitives/messages";`);
   }
   if (resolveSurfaceAutoDismiss(ir) && ir.behavior.normalizedChannels.some((c) => c.valueType === "boolean")) {
@@ -911,7 +911,7 @@ function reactTableAttrType(attr: NativeTableAttr): string {
 function generateSubComponentProps(name: string, part: PartIR): string {
   const subName = `${name}${capitalize(part.name)}`;
   const lines = [
-    `export interface ${subName}Props {`,
+    `export interface ${subName}Props${part.details?.interactive && part.details.aria?.role ? " extends React.HTMLAttributes<HTMLElement>" : ''} {`,
     `  children?: ReactNode;`,
     `  className?: string;`,
     `  "data-testid"?: string;`,
@@ -982,10 +982,11 @@ function generateSubComponent(
     `  children,`,
     `  className,`,
     `  "data-testid": testId,`,
+    ...(part.details?.interactive && part.details.aria?.role ? ["  ...rest"] : []),
     `}: ${subName}Props) {`,
     `  const classNames = ["${cssClass}", className].filter(Boolean).join(" ");`,
     `  return (`,
-    `    <Stack${asProp}${layoutProp} className={classNames} data-testid={testId}>`,
+    `    <Stack${part.details?.interactive && part.details.aria?.role ? " {...rest}" : ""}${asProp}${layoutProp}${part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} className={classNames} data-testid={testId}>`,
     `      {children}`,
     `    </Stack>`,
     `  );`,
@@ -1754,7 +1755,7 @@ function generateCompoundStateRootComponent(ir: ComponentIR): string {
 }
 
 function generateRootComponent(ir: ComponentIR): string {
-  if (ir.messages.length > 0 && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
+  if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: compound-state React components do not resolve contract messages`);
   }
   if (isDisclosureContainer(ir)) {
@@ -1878,13 +1879,13 @@ function reactPropDestructure(p: ResolvedPropIR, aliased: string): string {
 
 /** Module-level default messages for a message-bearing component. */
 function reactMessageDefaultsDecl(ir: ComponentIR): string[] {
-  if (ir.messages.length === 0) return [];
+  if (!needsCatalog(ir)) return [];
   return [`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``];
 }
 
 /** First body statements: resolve the catalog, then each message-defaulted prop. */
 function reactMessagePrologue(ir: ComponentIR): string[] {
-  if (ir.messages.length === 0) return [];
+  if (!needsCatalog(ir)) return [];
   const lines = [`  const fsdsMessages = useFsdsMessages(${JSON.stringify(ir.name)}, ${messageDefaultsName(ir.name)});`];
   for (const p of ir.styledProps) {
     if (p.defaultMessage) lines.push(`  const ${p.safeName} = ${p.safeName}Prop ?? fsdsMessages.${p.defaultMessage};`);
@@ -2329,7 +2330,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  const sequence = useSequence(${sequenceConfig(seq, ir.cssPrefix)}, {`,
       `    index: ${seq.channel}, labels: ${seq.itemsProp}, autoPlay: ${seq.timing.autoPlayProp},`,
       `    presentation: ${sequencePresentation(seq, prop => prop)},`,
-      `    messages: ${sequenceMessages(seq, key => `fsdsMessages.${key}`)},`,
+      `    messages: ${sequenceMessages(seq, key => sequenceMessageSource(ir, key, "fsdsMessages", ""))},`,
       `    durationMs: ${seq.timing.durationProp} === undefined ? ${seq.timing.defaultMs} : ${seq.timing.durationProp},`,
       `    onIndexChange: set${capitalize(seq.channel)},`, `  });`);
   }
@@ -2994,7 +2995,22 @@ function renderReactDomNode(
   if (node.receivesNaming) {
     attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   }
-  for (const [key, expr] of Object.entries(node.bindings)) {
+  const fieldBindings = { ...node.bindings };
+  if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
+    fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
+    if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
+  }
+  for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "value" && node.segmentedText) {
+      const update = node.events.input;
+      if (update?.kind === "channelUpdate") {
+        const index = renderReactBinding("__segment__", update.operands[0]!, ctx);
+        const current = renderReactBinding("value", expr, ctx);
+        const segment = `(${current} ?? '').charAt(${index}).trim()`;
+        attrs.push(`value={${segment}}`);
+        continue;
+      }
+    }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderReactBinding("aria-disabled", node.disabledActivation.disabled, ctx);
       attrs.push(`href={isActivationDisabled(${disabled}) ? undefined : ${renderReactBinding(key, expr, ctx)}}`);
@@ -3618,6 +3634,8 @@ function renderReactBinding(
         // (no `.value`); `currentTarget` is typed as the bound element and
         // carries `.value`. (`onChange`'s target IS narrowed, but this wire is
         // `onInput` — see OTP's `input` event.)
+        event: "e",
+        eventTarget: "e.currentTarget",
         eventValue: "e.currentTarget.value",
         operands: operands as string[],
       });

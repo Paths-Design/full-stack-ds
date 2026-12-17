@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked, type OnInit, type OnDestroy } from "@angular/core";
 import { NgClass, NgIf } from "@angular/common";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
 import { afterNextRender } from "@angular/core";
 import { StackComponent } from "../../primitives/index.js";
@@ -24,8 +23,6 @@ import { useCommand } from "./useCommand.js";
 // @generated:start component
 let nextInstanceId = 0;
 
-const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search commands", emptyResults: "No results found.", dialogLabel: "Command palette" };
-
 @Component({
   selector: "fsds-command",
   standalone: true,
@@ -36,13 +33,17 @@ const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search c
     <div [ngClass]="'command__overlay'" aria-hidden="true" role="presentation" (click)="behavior.setOpen(false)"></div>
   </ng-container>
   <ng-container *ngIf="behavior.open()">
-    <div [ngClass]="'command__dialog'" role="dialog" aria-modal="true" [attr.aria-label]="(label ?? fsdsMessages().dialogLabel)">
+    <div [ngClass]="'command__dialog'" role="dialog" aria-modal="true" [attr.aria-label]="label">
       <div [ngClass]="'command__inputWrapper'">
         <fsds-icon [ngClass]="'command__searchIcon'" name="search" size="sm"></fsds-icon>
-        <input [ngClass]="'command__input'" type="search" role="combobox" aria-autocomplete="list" (input)="requestNativeTextSearch($event)" [attr.aria-expanded]="behavior.open()" [attr.aria-label]="(searchLabel ?? fsdsMessages().searchLabel)" [placeholder]="(placeholder ?? fsdsMessages().searchPlaceholder)" [value]="behavior.search()" [attr.id]="instanceId + '-input'" [attr.aria-controls]="instanceId + '-list'" />
+        <input [ngClass]="'command__input'" type="search" role="combobox" aria-autocomplete="list" (input)="requestNativeTextSearch($event)" (keydown)="behavior.handleInputKeydown($event)" [attr.aria-expanded]="behavior.open()" [attr.aria-label]="searchLabel" [placeholder]="placeholder" [value]="behavior.search()" [attr.id]="instanceId + '-input'" [attr.aria-controls]="instanceId + '-list'" />
       </div>
       <div [ngClass]="'command__list'" role="listbox" [attr.id]="instanceId + '-list'" [attr.aria-labelledby]="instanceId + '-input'">
-        <div [ngClass]="'command__empty'"></div>
+        <ng-container *ngIf="noResults">
+          <div [ngClass]="'command__empty'">
+            {{ emptyMessage }}
+          </div>
+        </ng-container>
         <ng-content select="[slot=items]" />
         <div [ngClass]="'command__separator'" role="separator" aria-hidden="true"></div>
       </div>
@@ -52,7 +53,6 @@ const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search c
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommandComponent implements OnInit, OnDestroy {
-  protected readonly fsdsMessages = injectFsdsMessages("Command", CommandMessages);
   private readonly inputOpen = signal<boolean | undefined>(undefined);
   @Input() get open(): boolean | undefined { return this.inputOpen(); }
   set open(value: boolean | undefined) { this.inputOpen.set(value); }
@@ -63,10 +63,11 @@ export class CommandComponent implements OnInit, OnDestroy {
   set search(value: string | undefined) { this.inputSearch.set(value); }
   @Input() defaultSearch?: string;
   @Input() onSearchChange?: (value: string) => void;
-  @Input() placeholder?: string;
-  @Input() searchLabel?: string;
-  @Input() emptyMessage?: string;
-  @Input() label?: string;
+  @Input({ required: true }) placeholder!: string;
+  @Input({ required: true }) searchLabel!: string;
+  @Input() noResults?: boolean = false;
+  @Input({ required: true }) emptyMessage!: string;
+  @Input({ required: true }) label!: string;
   @Input() shouldFilter?: boolean = true;
   @Input() filter?: ((value: string, search: string) => number) | undefined;
   @Input() class?: string;
@@ -131,7 +132,7 @@ export class CommandComponent implements OnInit, OnDestroy {
   selector: "fsds-command-list",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="ul" variant="horizontal" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack as="ul" variant="horizontal" role="listbox" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommandListComponent {
@@ -195,7 +196,7 @@ export class CommandGroupItemsComponent {
   selector: "fsds-command-item",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="li" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack as="li" role="option" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommandItemComponent {

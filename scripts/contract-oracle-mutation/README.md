@@ -2,7 +2,10 @@
 
 This runner measures which contract facts the current FSDS rails can
 contradict. It changes one curated fact, regenerates every registered target,
-and records the first selected gate that goes red.
+and records the first selected gate that goes red. The baseline checks the
+committed Godot capability inventory. Mutant runs refresh that derived inventory
+after generation, and restoration regenerates both artifacts before checking
+tracked bytes for cross-mutant residue.
 
 Run the catalog self-check and full profile:
 

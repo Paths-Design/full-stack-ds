@@ -1,0 +1,77 @@
+id: DESIGNER-ROSTER-BINDINGS-01
+title: 'Derive Designer appearance across FSDS and verify Vue surfaces'
+mode: feature
+lifecycle_state: active
+created_at: '2026-12-17T18:52:12.398Z'
+updated_at: '2026-12-17T18:52:57.548Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer and declarative Vue'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator'
+    - 'examples/declarative-app'
+    - 'docs/architecture/tokens-architecture.md'
+  out: []
+invariants:
+  - 'Contracts own slots, documents own typed values, renderers use generic consumers, no behavior loss'
+acceptance:
+  - id: A1
+    given: 'the discovered roster'
+    when: 'Designer projects bindings'
+    then: 'editable slots derive from contracts and consumed Vue properties, invalid choices fail closed and omissions are explained'
+  - id: A2
+    given: 'instances with bindings'
+    when: 'both editors save and rebuild Vue and switch themes'
+    then: 'observed properties follow the selected tokens on live surfaces and literals remain fixed'
+  - id: A3
+    given: 'nested selected rows'
+    when: 'inspecting Layers'
+    then: 'rounded selections have no leading border and remain identifiable with keyboard focus'
+  - id: A4
+    given: 'a new Designer session'
+    when: 'launching Trailbook, editing a shared token in Library and previewing the draft'
+    then: >-
+      load authored content by default and run Vue interactions without publishing,
+      then save, reopen and document the model and proof boundaries
+non_functional: {}
+contracts:
+  - name: 'roster-bindings'
+    type: behavior
+    path: 'examples/declarative-app/bindings.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/fsds-roster-proof/ On the merged source, mainUnits.log reports 55 discovered contracts, 353 color and 586 dimension fields checked against styles, CSS consumption and typed set, reset, rejection and round trip."
+    recorded_at: "2026-12-17T19:40:46.143Z"
+    command: "node --test examples/designer-animator/designer/*.test.mjs examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs"
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/roster-bindings.test.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/private/tmp/fsds-roster-proof/ mainRoster.log and insert-EQ755G/insertion.json show 55 inserted, reloaded and rebuilt in each editor. Day-night-day checked the 52 roster samples with property perturbation plus Button, Dialog and Card, and Text size 14px, probe 37px. Coverage is representative per contract."
+    recorded_at: "2026-12-17T19:40:49.281Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-roster-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/fsds-roster-proof/ insert-EQ755G/insertion.json page and screen selection, page-slot.png and page-slot-focus.png show 0px leading border, no shadow, tinted selection and keyboard focus."
+    recorded_at: "2026-12-17T19:40:53.470Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-roster-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "/private/tmp/fsds-roster-proof/ mainDemo.log, trailbook-qG9Shb/observations.json and live.json. VS Code with no selected page and browser open a populated home, draft preview navigates and assigns Fern Hollow, shared 27px radius survives day/night, Accent-only app.json save and offline rebuild retain rgb(113,66,158) by day. Contributor workflow and tokens architecture documented."
+    recorded_at: "2026-12-17T19:40:56.945Z"
+    command: node examples/designer-animator/designer/trailbook-browser.mjs /private/tmp/fsds-roster-proof --ide
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/trailbook-browser.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64

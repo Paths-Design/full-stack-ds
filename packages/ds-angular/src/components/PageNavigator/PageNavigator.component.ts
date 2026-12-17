@@ -2,7 +2,7 @@
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, effect, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgIf } from "@angular/common";
 import { createReactivePagedSet } from "../../primitives/paging-signal.js";
-import { formatFsdsMessage, injectFsdsMessages } from "../../primitives/messages.js";
+import { formatFsdsMessage } from "../../primitives/messages.js";
 import { ButtonComponent } from "../Button/Button.component.js";
 import { IconComponent } from "../Icon/Icon.component.js";
 import { InputComponent } from "../Input/Input.component.js";
@@ -23,39 +23,36 @@ export type PageNavigatorPresentation = "indicators" | "pages";
 // @custom:end
 
 // @generated:start component
-const PageNavigatorMessages = { groupLabel: "Page navigation", pageLabel: "Current page", previousPage: "Previous page", nextPage: "Next page", commit: "Go", pageCount: "of {count}" };
-
 @Component({
   selector: "fsds-page-navigator",
   standalone: true,
   imports: [NgClass, NgIf, ButtonComponent, IconComponent, InputComponent, PaginationComponent],
   host: { "data-fsds-component": "page-navigator" },
-  template: `<div [ngClass]="classes()" role="group" [attr.aria-label]="(label ?? fsdsMessages().groupLabel)" data-fsds-box="">
-  <fsds-button [ngClass]="'page-navigator__previous'" type="button" [onClick]="pagedSet.previous" [disabled]="pagedSet.state.previousDisabled" [ariaLabel]="(previousLabel ?? fsdsMessages().previousPage)">
+  template: `<div [ngClass]="classes()" role="group" [attr.aria-label]="label" data-fsds-box="">
+  <fsds-button [ngClass]="'page-navigator__previous'" type="button" [onClick]="pagedSet.previous" [disabled]="pagedSet.state.previousDisabled" [ariaLabel]="previousLabel">
     <fsds-icon [ngClass]="'page-navigator__previousIcon'" name="arrow-left" size="sm"></fsds-icon>
   </fsds-button>
   <div [ngClass]="'page-navigator__field'" (keydown)="pagedSet.commitOnEnter($event)" (focusout)="pagedSet.commit()">
-    <fsds-input [ngClass]="'page-navigator__input'" type="number" [onChange]="pagedSet.edit" [value]="pagedSet.state.draft" [disabled]="pagedSet.state.disabled" [ariaLabel]="(pageLabel ?? fsdsMessages().pageLabel)"></fsds-input>
+    <fsds-input [ngClass]="'page-navigator__input'" type="number" [onChange]="pagedSet.edit" [value]="pagedSet.state.draft" [disabled]="pagedSet.state.disabled" [ariaLabel]="pageLabel"></fsds-input>
   </div>
   <span [ngClass]="'page-navigator__context'">
-    {{ formatFsdsMessage(fsdsMessages().pageCount, { count: pagedSet.state.count }) }}
+    {{ formatFsdsMessage(pageCountLabel, { count: pagedSet.state.count }) }}
   </span>
-  <fsds-button [ngClass]="'page-navigator__commit'" type="button" [onClick]="pagedSet.commit" [disabled]="pagedSet.state.disabled" [ariaLabel]="(commitLabel ?? fsdsMessages().commit)">
+  <fsds-button [ngClass]="'page-navigator__commit'" type="button" [onClick]="pagedSet.commit" [disabled]="pagedSet.state.disabled" [ariaLabel]="commitLabel">
     <span>
-      {{ (commitLabel ?? fsdsMessages().commit) }}
+      {{ commitLabel }}
     </span>
   </fsds-button>
-  <fsds-button [ngClass]="'page-navigator__next'" type="button" [onClick]="pagedSet.next" [disabled]="pagedSet.state.nextDisabled" [ariaLabel]="(nextLabel ?? fsdsMessages().nextPage)">
+  <fsds-button [ngClass]="'page-navigator__next'" type="button" [onClick]="pagedSet.next" [disabled]="pagedSet.state.nextDisabled" [ariaLabel]="nextLabel">
     <fsds-icon [ngClass]="'page-navigator__nextIcon'" name="arrow-right" size="sm"></fsds-icon>
   </fsds-button>
   <ng-container *ngIf="showChoices">
-    <fsds-pagination [ngClass]="'page-navigator__choices'" [onIndexChange]="pagedSet.request" [pages]="(pages ?? [])" [index]="behavior.page()" [presentation]="(presentation ?? 'indicators')" [label]="(label ?? fsdsMessages().groupLabel)" [disabled]="pagedSet.state.disabled"></fsds-pagination>
+    <fsds-pagination [ngClass]="'page-navigator__choices'" [onIndexChange]="pagedSet.request" [pages]="(pages ?? [])" [index]="behavior.page()" [presentation]="(presentation ?? 'indicators')" [label]="label" [disabled]="pagedSet.state.disabled"></fsds-pagination>
   </ng-container>
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageNavigatorComponent {
-  protected readonly fsdsMessages = injectFsdsMessages("PageNavigator", PageNavigatorMessages);
   protected readonly formatFsdsMessage = formatFsdsMessage;
   private readonly inputPages = signal<string[] | undefined>(undefined);
   @Input() get pages(): string[] | undefined { return this.inputPages(); }
@@ -66,18 +63,19 @@ export class PageNavigatorComponent {
   @Input() defaultIndex?: number = 0;
   @Input() onIndexChange?: (index: number) => void;
   @Input() presentation?: PageNavigatorPresentation = "indicators";
-  @Input() label?: string;
+  @Input({ required: true }) label!: string;
   private readonly inputDisabled = signal<boolean | undefined>(undefined);
   @Input() get disabled(): boolean | undefined { return this.inputDisabled(); }
   set disabled(value: boolean | undefined) { this.inputDisabled.set(value); }
   private readonly inputPageCount = signal<number | undefined>(undefined);
   @Input() get pageCount(): number | undefined { return this.inputPageCount(); }
   set pageCount(value: number | undefined) { this.inputPageCount.set(value); }
-  @Input() pageLabel?: string;
-  @Input() previousLabel?: string;
-  @Input() nextLabel?: string;
-  @Input() commitLabel?: string;
+  @Input({ required: true }) pageLabel!: string;
+  @Input({ required: true }) previousLabel!: string;
+  @Input({ required: true }) nextLabel!: string;
+  @Input({ required: true }) commitLabel!: string;
   @Input() showChoices?: boolean = false;
+  @Input({ required: true }) pageCountLabel!: string;
   @Input() class?: string;
 
   private destroyRef = inject(DestroyRef);

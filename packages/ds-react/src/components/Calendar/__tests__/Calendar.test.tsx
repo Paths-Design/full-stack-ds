@@ -25,39 +25,39 @@ const componentAxeOptions = {
 
 describe("Calendar — unit", () => {
   it("renders with default props", () => {
-    render(<Calendar data-testid="calendar" />);
+    render(<Calendar data-testid="calendar" previousMonthLabel={"placeholder"} nextMonthLabel={"placeholder"} />);
     expect(screen.getByTestId("calendar")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Calendar data-testid="calendar" />);
+    render(<Calendar data-testid="calendar" previousMonthLabel={"placeholder"} nextMonthLabel={"placeholder"} />);
     expect(screen.getByTestId("calendar")).toHaveClass("calendar");
   });
 
   it("merges custom className", () => {
-    render(<Calendar data-testid="calendar" className="custom" />);
+    render(<Calendar data-testid="calendar" previousMonthLabel={"placeholder"} nextMonthLabel={"placeholder"} className="custom" />);
     expect(screen.getByTestId("calendar")).toHaveClass("calendar", "custom");
   });
 
   it("has the correct ARIA role", () => {
-    render(<Calendar data-testid="calendar" />);
+    render(<Calendar data-testid="calendar" previousMonthLabel={"placeholder"} nextMonthLabel={"placeholder"} />);
     expect(screen.getByTestId("calendar")).toHaveAttribute("role", "group");
   });
 
   it("applies mode=single variant class", () => {
-    render(<Calendar data-testid="calendar" mode="single" />);
+    render(<Calendar data-testid="calendar" previousMonthLabel={"placeholder"} nextMonthLabel={"placeholder"} mode="single" />);
     expect(screen.getByTestId("calendar")).toHaveClass("calendar--single");
   });
 
   it("applies mode=range variant class", () => {
-    render(<Calendar data-testid="calendar" mode="range" />);
+    render(<Calendar data-testid="calendar" previousMonthLabel={"placeholder"} nextMonthLabel={"placeholder"} mode="range" />);
     expect(screen.getByTestId("calendar")).toHaveClass("calendar--range");
   });
 });
 
 describe("Calendar — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Calendar ariaLabel="Test Calendar" /></>);
+    const { baseElement } = render(<><Calendar ariaLabel="Test Calendar" previousMonthLabel={"placeholder"} nextMonthLabel={"placeholder"} /></>);
     const component = baseElement.querySelector('[data-fsds-component="calendar"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };

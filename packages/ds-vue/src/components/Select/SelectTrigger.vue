@@ -29,7 +29,7 @@ const classNames = computed(() =>
 </script>
 
 <template>
-  <Stack as="button" :class="classNames" :data-testid="props.dataTestid">
+  <Stack as="button" role="combobox" :class="classNames" :data-testid="props.dataTestid">
     <slot />
   </Stack>
 </template>

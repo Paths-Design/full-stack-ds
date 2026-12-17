@@ -41,11 +41,13 @@ export interface PropMember {
 }
 
 /** A translatable string the component owns (contract `messages` block). */
-export interface ContractMessage {
-  defaultMessage: string;
+export type ContractMessage = (
+  | { sourceProp: string; defaultMessage?: never }
+  | { defaultMessage: string; sourceProp?: never }
+) & {
   description: string;
   params?: string[];
-}
+};
 
 export interface PropsBlock {
   description?: string;

@@ -2,24 +2,39 @@
 
 This experiment executes a bounded subset of the [shared document model](../../docs/architecture/design/shared-document-model/README.md). Two independently authored histories exercise the same schema corpus and Vue compiler. The selected page revision and upstream design sources own the result. An HTML build is disposable.
 
-## Edit a Trailbook page in VS Code
+## Start with Trailbook
 
-From the repository root with Node 22 and the frozen workspace install, build the Vue components and Designer. Open a single trusted local workspace. Use a new development window so the extension host and inspector come from the same checkout.
+Run these commands from the repository root with Node 22 and the frozen workspace install.
 
 ```sh
 D=examples/designer-animator/designer
 pnpm --filter @fsds/vue build
 node "$D/build.mjs"
-code --new-window --extensionDevelopmentPath="$PWD/$D/extension" "$PWD/examples/declarative-app" "$PWD/examples/declarative-app/pages/route.json"
+node "$D/serve.mjs"
 ```
 
-Run **FSDS: Open Designer** with a page active, or invoke it from the page’s Explorer menu. From the app folder or repository root, the command also offers a page picker when no page is active. Use **Review & save** then **Apply & save** inside Designer. Closing the panel discards its in-memory draft. Rebuild from the repository root with `pnpm --filter @fsds/declarative-vue build` and open `examples/declarative-app/dist/Trailbook.html`. Choose **Plan a hike** to see the route page. The optional loopback version runs with `node "$D/serve.mjs" examples/declarative-app route.json`.
+Open the printed loopback address. Designer starts on the populated [Trailbook home page](../declarative-app/pages/index.json). **Apply & save** writes to this checkout. Pass a project directory to edit a separate project, or a directory and a page such as `examples/declarative-app route.json`. A standalone screen project has its own `design.json`.
+
+1. Choose **Library → Theme**. Select Day or Night, then Accent. Enter a six-digit hex color and apply it. The canvas and all references to that palette entry update together. Dimensions are shared by both modes. Use **Components** to return to the insertion list.
+2. Choose **Preview**. Try the filter, open a hike, choose **Plan this hike**, and check the destination. Switch themes in the app. **Back to editing** returns to the draft. Preview's navigation, field values and theme switch are temporary. **Open JSON** belongs to the compiled app.
+3. Use **Review & save** to inspect each change and compare the authored inputs. Apply, or return to editing and undo. A theme-only save changes `app.json`. A local component override changes its page.
+4. Choose another page in **Layers** after saving or discarding changes. A dynamic template opens on its first record. With an empty collection the editor shows sample text and the running app starts at its entry page.
+
+## Edit a Trailbook page in VS Code
+
+After building Designer, open a single trusted local workspace. Use a new development window so the extension host and inspector come from the same checkout.
+
+```sh
+code --new-window --extensionDevelopmentPath="$PWD/$D/extension" "$PWD/examples/declarative-app"
+```
+
+Run **FSDS: Open Designer** with a page active, or invoke it from the page’s Explorer menu. From the app folder or repository root, running the command without a selected page opens `pages/index.json` when available. Use **Review & save** then **Apply & save** inside Designer. Closing the panel discards its in-memory draft. Rebuild from the repository root with `pnpm --filter @fsds/declarative-vue build` and open `examples/declarative-app/dist/Trailbook.html`. Choose **Plan a hike** to see the route page.
 
 - The [page host](designer/page-host.mjs) discovers the public templates through the app router. Edit literal text, field labels, placeholders and the available presentation choices. The layer list includes repeated and empty branches. Repeated edits affect every record. Leave interpolation names and order intact.
 - In **Library**, drag an item marked **Ready to insert** onto a Stack. A line shows the insertion point along its layout axis. Drag an existing child on the canvas or in **Layers**. Drop on the center of a Stack row to append, or near a row edge to insert beside it. **Esc** cancels. Alternatively select a Stack and click a library item, or use **Parent Stack**, **Earlier** and **Later** in Properties.
 - A new Stack starts with editable text. Input and Switch include their labels and fresh field names. Move a control together with its Field. A new Button toggles the theme. Edit other actions in JSON. Keep at least one child per Stack and move repeated children within their original template. The frame shows the resolved heading and measured size. Properties retains the authored bindings.
-- The canvas uses the [Vue renderer](../declarative-app/vue/render.js) with selection in place of activation. Header, navigation, state assignments, data operations, field identity and server-only pages stay in JSON. Inspect behavior in the built app. An empty dataset uses sample values for detail preview.
-- Review lists the operations. Expand **Compare page JSON** for the complete structural change. A save patches the selected source after validation. No initialization, generated page files or extra design document are required. Keep a single writer. Save other JSON buffers first. If the project changes, reconcile the draft with disk and reopen. Another window’s unsaved buffers and simultaneous external writes during replacement remain outside the check.
+- The canvas uses the [Vue renderer](../declarative-app/vue/render.js) with selection in place of activation. Header, navigation, state assignments, data operations, field identity and server-only pages stay in JSON. Try interactions in Preview and check them again in the built app. An empty dataset uses sample values for detail preview.
+- Review lists the operations. Expand **Compare page JSON** for the complete structural change. A save patches the selected source and, for shared edits, the reviewed leaves of `app.json`. Designer stages the changed files and checks the original inputs before replacement. A pair of file renames is not atomic for other readers. If `.designer-page-pending` remains after interruption, keep the project closed, compare each affected file with the marker's before and after text, reconcile the pair and remove the marker only after verifying both files. No initialization, generated page files or extra design document are required. Keep a single writer. Save other JSON buffers first. If the project changes, reconcile the draft with disk and reopen. Another window’s unsaved buffers and simultaneous external writes during replacement remain outside the check.
 - In a standalone screen with an outdated host warning, use **Code & save** for changes you want to keep before restarting that host and reopening the same project. Never initialize over an existing screen.
 
 Run `node --test "$D"/*.test.mjs`, `node "$D/page-browser.mjs"` and `node "$D/page-ide.mjs"` after building Designer. The IDE replay uses the macOS Code executable or `DESIGNER_CODE`, disposable profiles and an app fixture under ignored `tmp/`. It toggles between the two expected route copy and Back variant pairs to exercise a real change on each run. The scripts print the artifact directories. The IDE capture includes the inputs, build logs, compiled HTML, browser observations and VS Code screenshots for the edited page. Run `node "$D/page-ide.mjs" --structure` to drag a Divider, the bound trail facts and the planner button into the detail sheet. The same replay adds a Button to that sheet and drags it into the horizontal actions Stack. Compare the saved raw template and the rendered children for each hike in the rebuilt Vue app, then exercise both buttons.
@@ -42,13 +57,47 @@ The page stores overrides in the selected node's `edits`. Standalone screens sto
 
 For example, a page saves `{"fsds.Dialog":{"usage":"starter"}}`. The Vue build resolves the reference from the repository's installed usage catalog. Changing that catalog can change the next build. Use **Open Dialog** in the rebuilt app to exercise it. Overlays stay closed during editing. Standalone projects save the definition ID and emit the selected trees with a [Vue renderer](../declarative-app/vue/starter-runtime.mjs) inside `Design.vue`.
 
-**Use the Vue build for pages with starter references or Vue property overrides.** The portable checker, SwiftUI, Svelte and server publication reject those pages. Keep to portable nodes for shared apps. The [insertion replay](designer/insertion-browser.mjs) runs with `node "$D/insertion-browser.mjs"` after the Designer build. It exercises Card density, interactivity and description, Tabs appearance and Progress value. It edits disposable projects and retains the saved inputs, compiled apps, screenshots and `insertion.json`. The VS Code structural replay also edits the size, title and nested footer Button of a Dialog and exercises it on every rebuilt detail page.
+**Use the Vue build for pages with starter references, Vue property overrides or appearance bindings.** The portable checker, SwiftUI, Svelte and server publication reject those pages. Keep to portable nodes for shared apps. The [insertion replay](designer/insertion-browser.mjs) runs with `node "$D/insertion-browser.mjs"` after the Designer build. It exercises Card density, interactivity and description, Tabs appearance and Progress value. It edits disposable projects and retains the saved inputs, compiled apps, screenshots and `insertion.json`. The VS Code structural replay also edits the size, title and nested footer Button of a Dialog and exercises it on every rebuilt detail page.
 
 The [Designer build](designer/catalog-build.mjs) uses [contract discovery](../../packages/ds-codegen/src/contracts-fs.ts) to bundle metadata and usage examples into the editor. After adding contracts, run `node "$D/build.mjs"` from the repository root. Save any open draft before reopening Designer.
 
 ### How the editor uses FSDS
 
 The [Vue page editor](designer/PageEditor.vue) uses Stack for the panels, navigation and toolbars. Select a Stack and choose **Add component** to open the [shared Library](designer/LibraryList.vue). Inspect the button in DevTools to see the generated Button markup with `data-fsds-component="button"`. The component details, discard prompt and save review use Dialog. Open **Compare page JSON** in the review to exercise Details. The inspector wraps the native multiline editor in an FSDS Label to preserve multi-line copy.
+
+### Edit component appearance
+
+Select an FSDS instance in **Layers** and open **Properties → Appearance**. For Input and Switch, select the control within its Field. Choose the rule for the part, state or variant you are styling. The selector changes which binding you edit. It does not activate the state. Use Preview to exercise the interaction. For example, an interactive Card uses its hover fill while hovered. The active AlertNotice status can override its base fill. Select that status to change the visible color.
+
+Try Button, Card and Dialog together. Choose **Modal** for Dialog.
+
+1. Set **Fill** to **Accent** on two instances. Use **Edit shared** on either one. Check the theme and scope shown before saving the draft value. Changing a color updates that palette entry in the selected mode. A shared dimension has one value across modes.
+2. Set **Corner radius** to **Custom value**, enter `17` and apply it. The instance keeps that radius in both themes. **Reset** deletes the override and restores inheritance. To follow a project token again, select its name.
+3. Review the changes and apply them. For a page, inspect the node's `bindings` in `pages/` and the changed leaf of `app.json`. A shared edit can affect **other pages and application styles** even if they are absent from the canvas. For a screen, inspect `design.json` and its generated `Design.vue` together. Keep behavior in the host.
+4. Reopen the project, rebuild Vue and switch themes. Check the actual Button and Card, then open the Dialog and check the modal. The standalone fixture follows the OS color scheme. A custom consumer can pass `theme="day"` or `theme="night"` to a screen with bindings.
+
+A page node can carry a token reference and a literal side by side. The [validator](../declarative-app/binding-values.mjs) admits opaque sRGB and whole pixel dimensions from the supported fields. A property or slot edit remains in `edits`. No CSS, selector, resolved preview value or editor state belongs in a token reference.
+
+```json
+{
+  "bindings": {
+    "button.design.root.background.fill": {
+      "kind": "token", "sourceId": "project.palette", "path": "accent", "valueType": "color"
+    },
+    "button.design.root.shape.radius": {
+      "kind": "literal", "valueType": "dimension", "value": { "value": 17, "unit": "px" }
+    }
+  }
+}
+```
+
+For a screen, the same map is under `bindings[instanceId]`. The day palette uses the screen's existing `tokens`. The screen stores its night palette and dimensions in `appearance`. Legacy frame and text fills retain their existing palette behavior. These controls cover the selected component surface and its exposed parts. They do not edit the library definition or arbitrary descendants of a starter.
+
+**Contributor checks** after the Designer build
+
+- Run `node --test "$D"/*bindings.test.mjs` for the roster, typed references, rejected edits, page scope and undo. The roster test compares discovered style slots against the design property registry.
+- Run `node "$D/trailbook-browser.mjs"` for the default page, Library, draft preview, page selection, save and offline rebuild. Compare `observations.json`, `app.json`, and `Trailbook.html` in the printed directory. Append `--ide` to exercise the default command, theme draft and interactive preview inside VS Code.
+- Run `node "$D/insertion-browser.mjs"` for both editors. Compare `insertion.json`, the sample and observation JSON files, the saved inputs and the day and night screenshots. This tests representative consumers per contract. A mapped slot can still be hidden by an inactive selector. See [design token architecture](../../docs/architecture/tokens-architecture.md#authoring-a-component-binding) for the evidence required to expose another slot.
 
 ## Designer MVP
 

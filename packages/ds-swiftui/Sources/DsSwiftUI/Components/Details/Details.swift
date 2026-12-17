@@ -28,7 +28,7 @@ public struct Details<Content: View>: View {
         DetailsTokens.scopes
     }
     @ControllableState private var open: ControllableValue<Bool>
-    private let summary: String?
+    private let summary: String
     private let disabled: Bool
     private let content: Content
     @Environment(\.fsdsTheme) private var fsdsTheme
@@ -37,7 +37,7 @@ public struct Details<Content: View>: View {
         open: Binding<Bool>? = nil,
         defaultOpen: Bool = false,
         onOpenChange: ((Bool) -> Void)? = nil,
-        summary: String? = nil,
+        summary: String,
         disabled: Bool = false,
         @ViewBuilder content: () -> Content
     ) {
@@ -55,7 +55,7 @@ public struct Details<Content: View>: View {
         )) {
             content
         } label: {
-            if let summary {
+            if !summary.isEmpty {
                 SwiftUI.Text(summary)
             } else {
                 EmptyView()

@@ -68,16 +68,6 @@
       ]
     }
   },
-  "messages": {
-    "expand": {
-      "defaultMessage": "Show more",
-      "description": "Text of the toggle while the text is clamped."
-    },
-    "collapse": {
-      "defaultMessage": "Show less",
-      "description": "Text of the toggle while the full text is shown."
-    }
-  },
   "props": {
     "designed": {
       "members": [
@@ -114,13 +104,13 @@
           "name": "expandText",
           "propType": { "kind": "string" },
           "description": "Custom expand button label.",
-          "defaultMessage": "expand"
+          "required": true
         },
         {
           "name": "collapseText",
           "propType": { "kind": "string" },
           "description": "Custom collapse button label.",
-          "defaultMessage": "collapse"
+          "required": true
         }
       ]
     }

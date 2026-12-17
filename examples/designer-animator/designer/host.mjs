@@ -92,6 +92,14 @@ function publish(dir, base, next, guard, checkpoint = () => {}) {
 function compatibleExport(source, code) {
   const start = code.indexOf('function createStarter(');
   if (start < 0) return false;
+  const scoped = code.slice(start, start + 4905);
+  if (digest(scoped) === '9958f532945326b067536213498e9afeb16341d267bb43293eb272940ee9b32c') {
+    const offset = code.indexOf('function bindSurface(');
+    const adapter = offset < 0 ? '' : code.slice(offset, offset + 1022);
+    if (adapter && digest(adapter) !== '227639dfd865939276f11a379bfca5c1b407ff4e72788d7ceabf7f1a180ec584')
+      return false;
+    return matchesEmbeddedRenderer(project(source), code, scoped, adapter);
+  }
   const factory = code.slice(start, start + 4728);
   return (
     digest(factory) === 'ad3ea69df6a51d8f5406da98ae303a766c5b1430eafb57a5ff0df0ebbe735a91' &&
@@ -200,7 +208,7 @@ function impact(base, next) {
   const nodeIds = [...new Set([...original.keys(), ...updated.keys()])].filter(
     (id) =>
       json(original.get(id)) !== json(updated.get(id)) ||
-      ['instances', 'edits', 'html', 'locked'].some((key) =>
+      ['instances', 'edits', 'bindings', 'html', 'locked'].some((key) =>
         key === 'locked'
           ? before.locked.includes(id) !== after.locked.includes(id)
           : json(before[key]?.[id]) !== json(after[key]?.[id]),
@@ -209,6 +217,27 @@ function impact(base, next) {
   const tokenPaths = [...new Set([...Object.keys(before.tokens), ...Object.keys(after.tokens)])].filter(
     (path) => json(before.tokens[path]) !== json(after.tokens[path]),
   );
+  const previous = project(before).appearance,
+    current = project(after).appearance;
+  for (const [scope, a, b] of [
+    ['night', previous.themes.night, current.themes.night],
+    ['layout', previous.layout, current.layout],
+  ]) {
+    for (const key of Object.keys(b)) if (a[key] !== b[key]) tokenPaths.push(scope + '.' + key);
+  }
+  for (const [id, fields] of Object.entries(after.bindings ?? {})) {
+    if (
+      !nodeIds.includes(id) &&
+      Object.values(fields).some(
+        (b) =>
+          b.kind === 'token' &&
+          (b.sourceId === 'project.layout'
+            ? tokenPaths.includes('layout.' + b.path)
+            : tokenPaths.includes(b.path) || tokenPaths.includes('night.' + b.path)),
+      )
+    )
+      nodeIds.push(id);
+  }
   // A shared color can change the emitted component without changing its node record.
   const bindings = [...updated.values()]
     .filter((node) =>

@@ -1,0 +1,54 @@
+id: NPM-LIT-FIELD-01
+title: 'Deliver Field labels and gated descriptions to slotted Lit controls'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Associate Lit Field controls and preserve explicit accessible naming in Chromium'
+created_at: '2026-12-17T07:12:55.012Z'
+updated_at: '2026-12-17T07:34:12.278Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Lit Field composition'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/lit/component-source.ts'
+    - 'packages/ds-codegen/src/ir.ts'
+    - 'packages/ds-lit/src/primitives/field-association.ts'
+    - 'packages/ds-lit/src/components/Field'
+    - 'packages/ds-lit/src/components/Input'
+    - 'packages/ds-lit/src/components/Switch'
+    - 'packages/ds-lit/src/components/Checkbox'
+    - 'e2e/lit-field-association.spec.ts'
+    - 'scripts/a11y-realization-audit/known-gaps.json'
+    - 'scripts/a11y-realization-audit/audit.mjs'
+    - 'scripts/a11y-realization-audit/selfcheck.mjs'
+    - docs/architecture/design/box-model-primitive.md
+  out: []
+invariants:
+  - 'Only participating controls receive references and explicit consumer labels win'
+acceptance:
+  - id: A1
+    given: 'a Field with a control label help and error'
+    when: 'status changes'
+    then: 'the control exposes its label and only the active description in a browser'
+  - id: A2
+    given: 'explicit control naming or control replacement'
+    when: 'association changes'
+    then: 'preserve consumer naming and clear stale references'
+non_functional: {}
+contracts:
+  - name: 'field'
+    type: behavior
+    path: 'packages/ds-contracts/components/Field/Field.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "f4e7ebc79 pnpm exec playwright test e2e/lit-field-association.spec.ts --workers=1 exit 0. Chromium AX names and active help to error on Input Checkbox Switch. /private/tmp/fsds-6291/field-exp.log"
+    recorded_at: "2026-12-17T07:34:10.669Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Same three Playwright scenarios verified explicit naming and description references and replacement cleanup. Lit typecheck and suite exit 0. /private/tmp/fsds-6291/field-exp-unit.log
+    recorded_at: "2026-12-17T07:34:11.287Z"

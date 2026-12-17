@@ -12,6 +12,8 @@ import type { SequenceIR } from "./sequence.js";
 export interface MessageIR {
   key: string;
   catalogKey: string;
+  /** Direct input for consumer-authored messages. Catalog fallback is inapplicable. */
+  sourceProp?: string;
   defaultMessage: string;
   description: string;
   /** Placeholder names, in declaration order; each appears as `{name}`. */
@@ -34,7 +36,8 @@ export function buildMessages(contract: ComponentContract): MessageIR[] {
   return Object.entries(contract.messages ?? {}).map(([key, message]: [string, ContractMessage]) => ({
     key,
     catalogKey: messageCatalogKey(contract.name, key),
-    defaultMessage: message.defaultMessage,
+    ...(message.sourceProp ? { sourceProp: message.sourceProp } : {}),
+    defaultMessage: message.defaultMessage ?? "",
     description: message.description,
     params: message.params ?? [],
   }));
@@ -101,7 +104,10 @@ export function composeMessageExpression(
   binding: MessageBinding,
   renderParam: (value: BindingExpression) => string | null,
 ): string | null {
-  const access = `${catalog}.${binding.key}`;
+  const access = binding.sourceProp
+    ? renderParam({ kind: "prop", prop: binding.sourceProp })
+    : `${catalog}.${binding.key}`;
+  if (access === null) return null;
   if (binding.params.length === 0) return access;
   const params: string[] = [];
   for (const param of binding.params) {
@@ -114,7 +120,18 @@ export function composeMessageExpression(
 
 /** The defaults object literal a TypeScript-family backend passes to its catalog lookup. */
 export function messageDefaultsLiteral(messages: MessageIR[]): string {
-  return `{ ${messages.map((m) => `${m.key}: ${JSON.stringify(m.defaultMessage)}`).join(", ")} }`;
+  return `{ ${messages.filter(m => !m.sourceProp).map((m) => `${m.key}: ${JSON.stringify(m.defaultMessage)}`).join(", ")} }`;
+}
+
+/** Consumer inputs take precedence over any catalog supplied by an ancestor. */
+export function needsCatalog(ir: { messages: MessageIR[] }): boolean {
+  return ir.messages.some(message => !message.sourceProp);
+}
+
+/** Sequence controllers read run-time props in script scope, outside the DOM walker. */
+export function sequenceMessageSource(ir: { name: string; messages: MessageIR[] }, key: string, catalog: string, prefix = ""): string {
+  const source = findMessage(ir, key).sourceProp;
+  return source ? prefix + source : `${catalog}.${key}`;
 }
 
 /** Module-level constant name holding a component's default messages. */
@@ -160,6 +177,13 @@ export function validateMessages(
     const placeholders = messagePlaceholders(message.defaultMessage).sort();
     const declared = [...message.params].sort();
     if (new Set(message.params).size !== message.params.length) fail(`message '${message.key}' declares a param twice`);
+    if (message.sourceProp) {
+      const source = props.find((prop) => prop.name === message.sourceProp);
+      if (!source?.required || source.type !== "string" || source.defaultExpr !== undefined || source.defaultMessage) {
+        fail(`message '${message.key}' requires an explicit string prop '${message.sourceProp}' without a default`);
+      }
+      continue;
+    }
     if (placeholders.join(",") !== declared.join(",")) {
       fail(`message '${message.key}' placeholders {${placeholders.join("}, {")}} do not match params [${declared.join(", ")}]`);
     }

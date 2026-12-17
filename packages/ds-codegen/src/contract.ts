@@ -76,11 +76,13 @@ export interface StyledPropMember {
  * One translatable string owned by a component. `defaultMessage` is the
  * source-language text; `{name}` placeholders must match `params` exactly.
  */
-export interface ContractMessage {
-  defaultMessage: string;
+export type ContractMessage = (
+  | { sourceProp: string; defaultMessage?: never }
+  | { defaultMessage: string; sourceProp?: never }
+) & {
   description: string;
   params?: string[];
-}
+};
 
 export interface ContractTypeDef {
   kind: string;
@@ -672,7 +674,12 @@ export type KeyboardBehavior =
   | "roving-next"
   | "roving-prev"
   | "roving-first"
-  | "roving-last";
+  | "roving-last"
+  | "active-next"
+  | "active-prev"
+  | "active-first"
+  | "active-last"
+  | "active-select";
 
 export interface ContractFocus {
   description?: string;

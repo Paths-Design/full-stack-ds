@@ -57,7 +57,17 @@ export default function GeneratedCarouselWitness() {
   }, []);
   return <View style={{ flex: 1, backgroundColor: '#f5f5f5', alignItems: 'center', paddingTop: 100 }}>
     <Text style={{ fontSize: 22, marginBottom: 24 }}>Generated Carousel witness</Text>
-    <Carousel slides={labels} index={index} onIndexChange={next => { accepted.current = { index: next, at: performance.now() }; setIndex(next); }} autoPlay={autoPlay} duration={1000} style={{ width: 320 }}>
+    <Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide"
+      slides={labels} index={index} onIndexChange={next => { accepted.current = { index: next, at: performance.now() }; setIndex(next); }} autoPlay={autoPlay} duration={1000} style={{ width: 320 }}>
       <View key="first" ref={first} collapsable={false} style={{ height: 160, backgroundColor: '#2463ba', padding: 24 }}><Text style={{ color: 'white', fontSize: 24 }}>First slide</Text></View>
       <View key="second" ref={second} collapsable={false} style={{ height: 160, backgroundColor: '#116b4b', padding: 24 }}><Text style={{ color: 'white', fontSize: 24 }}>Second slide</Text></View>
       <View key="third" style={{ height: 160, backgroundColor: '#7c3bb5', padding: 24 }}><Text style={{ color: 'white', fontSize: 24 }}>Third slide</Text></View>

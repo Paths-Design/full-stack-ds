@@ -28,10 +28,10 @@ describe("Breadcrumbs authored native composition", () => {
     }
     expect(renderer.root.findAllByType("View" as never)[0].props.accessibilityLabel).toBe("パンくず");
     expect(renderer.root.findAllByType("Text" as never).filter(node => node.props.testID)).toEqual(authored);
-    act(() => { renderer.update(<Breadcrumbs separator="">{children}</Breadcrumbs>); });
+    act(() => { renderer.update(<Breadcrumbs ariaLabel="Breadcrumb" separator="">{children}</Breadcrumbs>); });
     expect(decoration()).toHaveLength(0);
     expect(renderer.root.findAllByType("Text" as never).filter(node => node.props.testID)).toEqual(authored);
-    act(() => { renderer.update(<Breadcrumbs separator={undefined}>{children}</Breadcrumbs>); });
+    act(() => { renderer.update(<Breadcrumbs ariaLabel="Breadcrumb" separator={undefined}>{children}</Breadcrumbs>); });
     expect(decoration().map(node => node.children.join(""))).toEqual(["/", "/"]);
   });
 });

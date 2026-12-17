@@ -1,7 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import { FsdsMessagesController } from "../../primitives/messages.js";
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { property } from 'lit/decorators.js';
 import '../Icon/Icon.js';
@@ -22,8 +21,6 @@ export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
 // @custom:end
 
 // @generated:start component
-const DialogMessages = { close: "Close dialog" };
-
 export class DialogElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -256,8 +253,6 @@ export class DialogElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "Dialog", DialogMessages);
-
   @property({ type: Boolean }) open?: boolean;
   @property({ type: Boolean }) defaultOpen?: boolean;
   @property({ attribute: false }) onOpenChange?: (open: boolean) => void;
@@ -272,6 +267,7 @@ export class DialogElement extends LitElement {
   override ariaLabel: string | null = null;
   @property({ type: String }) ariaLabelledby?: string;
   @property({ type: String }) ariaDescribedby?: string;
+  @property({ type: String }) closeLabel!: string;
   private interactionPanel?: HTMLElement;
 
   private initializedBehavior?: DialogBehavior;
@@ -348,7 +344,7 @@ export class DialogElement extends LitElement {
         <slot name="title" @slotchange=${() => this.requestUpdate()}></slot>
       </h2>
       ${this.dismissible ? html`
-      <button class=${'dialog__closeButton'} type="button" @click=${(e: MouseEvent) => { if (canActivateInteraction(e, false)) this.behavior.setOpenness(false); }} aria-label=${this.fsdsMessages.value.close}>
+      <button class=${'dialog__closeButton'} type="button" @click=${(e: MouseEvent) => { if (canActivateInteraction(e, false)) this.behavior.setOpenness(false); }} aria-label=${this.closeLabel}>
         <fsds-icon .name=${"x"} .size=${"sm"}></fsds-icon>
       </button>
       ` : nothing}

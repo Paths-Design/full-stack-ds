@@ -4,6 +4,7 @@ import { Postcard, type PostcardProps } from "../Postcard";
 import { FsdsMessagesProvider, type FsdsMessageCatalog } from "../../../primitives/messages";
 
 const base: PostcardProps = {
+  postLabel: "Post by {name}", likesLabel: "Likes: {count}", repliesLabel: "Replies: {count}", repostsLabel: "Reposts: {count}",
   postId: "post-001",
   author: { name: "ليلى — 日本語", handle: "@layla", avatar: "" },
   timestamp: "2031-03-14T12:00:00Z",
@@ -14,7 +15,13 @@ const mounted: ReactTestRenderer[] = [];
 afterEach(() => act(() => mounted.splice(0).forEach(renderer => renderer.unmount())));
 
 function element(props: PostcardProps, messages: FsdsMessageCatalog = {}) {
-  return <FsdsMessagesProvider messages={messages}><Postcard {...props} testID="post" /></FsdsMessagesProvider>;
+  return <FsdsMessagesProvider messages={messages}><Postcard
+    {...props}
+    postLabel={messages.Postcard?.postLabel ?? props.postLabel}
+    likesLabel={messages.Postcard?.likes ?? props.likesLabel}
+    repliesLabel={messages.Postcard?.replies ?? props.repliesLabel}
+    repostsLabel={messages.Postcard?.reposts ?? props.repostsLabel}
+    testID="post" /></FsdsMessagesProvider>;
 }
 function mount(props = base, messages: FsdsMessageCatalog = {}) {
   let renderer: ReactTestRenderer | undefined;

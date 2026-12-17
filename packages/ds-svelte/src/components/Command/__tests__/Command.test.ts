@@ -21,20 +21,20 @@ describe("Command — unit", () => {
   });
 
   it("renders with default props", () => {
-    render(Command as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Command as unknown as Component<Record<string, unknown>>, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
   });
 
   it("applies the base CSS class", () => {
-    render(Command as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    render(Command as unknown as Component<Record<string, unknown>>, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("command");
   });
 
   it("merges custom class", () => {
-    render(Command as unknown as Component<Record<string, unknown>>, { props: { "open": true, "class": "custom" } });
+    render(Command as unknown as Component<Record<string, unknown>>, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true, "class": "custom" } });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
     expect(root?.className).toContain("command");
@@ -43,14 +43,14 @@ describe("Command — unit", () => {
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    render(Command as unknown as Component<Record<string, unknown>>, { props: { "open": true, "onOpenChange": onOpenChangeSpy } });
+    render(Command as unknown as Component<Record<string, unknown>>, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 
   it("closes on overlay click", async () => {
     const onOpenChangeSpy = vi.fn();
-    render(Command as unknown as Component<Record<string, unknown>>, { props: { "open": true, "onOpenChange": onOpenChangeSpy } });
+    render(Command as unknown as Component<Record<string, unknown>>, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
     await fireEvent.click(root!.querySelector(".command__overlay")!);
@@ -60,7 +60,7 @@ describe("Command — unit", () => {
 
 describe("Command — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    render(Command as unknown as Component<Record<string, unknown>>, { props: { "label": "Test Command", "open": true } });
+    render(Command as unknown as Component<Record<string, unknown>>, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "Test Command", "open": true } });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

@@ -101,7 +101,7 @@ describe("generateVueTest — real corpus contracts", () => {
 
     expect(source).toContain(`import Dialog from "../Dialog.vue";`);
     expect(source).toContain(`attachTo: document.body`);
-    expect(source).toContain(`props: { "open": true }`);
+    expect(source).toContain(`props: { "closeLabel": "placeholder", "open": true }`);
     expect(source).toContain(
       `"title": "<span>Test Dialog title</span>"`,
     );

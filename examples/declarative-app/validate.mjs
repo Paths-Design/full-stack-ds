@@ -1,6 +1,7 @@
 import { panorama } from "./panorama.mjs";
 import { project } from "./collection.mjs";
 import { validateEdits } from "./properties.mjs";
+import { validateBindings } from "./binding-values.mjs";
 
 // Portable across Node, browsers and the embedded JavaScriptCore context.
 function assert(condition, message) {
@@ -29,7 +30,9 @@ export function usageName(ref, body, starters) {
   const name = ref.slice(5);
   assert(ref.startsWith("fsds.") && starters && Object.hasOwn(starters, name),
     "unsupported usage " + ref + " for this target");
-  shape(body, Object.hasOwn(body,"edits") ? "usage edits" : "usage", ref);
+  shape(body, "usage" + (Object.hasOwn(body, "edits") ? " edits" : "") +
+    (Object.hasOwn(body, "bindings") ? " bindings" : ""), ref);
+  if (Object.hasOwn(body,"bindings")) validateBindings(starters[name],body.bindings);
   assert.equal(body.usage, "starter", "unsupported usage for " + ref);
   if (Object.hasOwn(body,"edits")) validateEdits(starters[name], body.edits);
   return name;
@@ -64,6 +67,12 @@ function validatePages(app, resolved = false, starters) {
       const here = path + "." + ref;
       const props = body.props;
       if (!controlName && !resolved && usageName(ref, body, starters)) return;
+      if (Object.hasOwn(body,"bindings")) {
+        assert(!resolved && starters && ref.startsWith("fsds.") && Object.hasOwn(starters,ref.slice(5)), "unsupported bindings for " + ref);
+        validateBindings(starters[ref.slice(5)], body.bindings);
+        body = {...body};
+        delete body.bindings;
+      }
       if (Object.hasOwn(body, "edits")) {
         assert(!resolved && starters && Object.hasOwn(starters,ref.slice(5)), "unsupported edits for " + ref);
         validateEdits(starters[ref.slice(5)], body.edits, true);
@@ -186,13 +195,16 @@ export function validateFeedback(value) {
   shape(value.saved,"fsds.Toast","saved");
   const toast = value.saved["fsds.Toast"];
   shape(toast,"props","Toast");
-  shape(toast.props,"open variant title","Toast");
+  shape(toast.props,"open variant title regionLabel dismissLabel","Toast");
+  text(toast.props.regionLabel,"Toast.regionLabel");
+  text(toast.props.dismissLabel,"Toast.dismissLabel");
   assert(toast.props.open === true && toast.props.variant === "success","Toast");
   text(toast.props.title,"Toast.title");
   shape(value.dialog,"fsds.Dialog","conflict");
   const dialog = value.dialog["fsds.Dialog"];
   shape(dialog,"props slots","Dialog");
-  shape(dialog.props,"open size dismissible children","Dialog.props");
+  shape(dialog.props,"open size dismissible children closeLabel","Dialog.props");
+  text(dialog.props.closeLabel,"Dialog.closeLabel");
   assert(dialog.props.open === true && dialog.props.dismissible === true && dialog.props.size === "md","Dialog.props");
   shape(dialog.slots,"title footer","Dialog.slots");
   text(dialog.slots.title,"Dialog.title");
@@ -225,7 +237,7 @@ export function bind(template, item) {
     });
   }
   if (!template || typeof template !== "object") return template;
-  return Object.fromEntries(Object.entries(template).map(([key, value]) => [key, key==="edits" ? value : bind(value, item)]));
+  return Object.fromEntries(Object.entries(template).map(([key, value]) => [key, key==="edits" || key==="bindings" ? value : bind(value, item)]));
 }
 
 function expand(source, items, query) {
@@ -249,7 +261,7 @@ export function bindList(pages, rows, bindings) {
     });
     if (typeof value === "string") return bind(value, bindings);
     if (!value || typeof value !== "object") return value;
-    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, key==="edits" ? child : walk(child)]));
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, key==="edits" || key==="bindings" ? child : walk(child)]));
   }
   return walk(pages);
 }

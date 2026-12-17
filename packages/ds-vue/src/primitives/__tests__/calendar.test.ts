@@ -16,7 +16,7 @@ calendarContract(
     async mount(props, options = {}) {
       const host = document.body.appendChild(document.createElement("div"));
       const wrapper = mount(
-        defineComponent({ render: () => h("div", { dir: options.dir }, [h(Calendar as Component, { ...props })]) }),
+        defineComponent({ render: () => h("div", { dir: options.dir }, [h(Calendar as Component, { previousMonthLabel: "Previous month", nextMonthLabel: "Next month", ...props })]) }),
         { attachTo: host },
       );
       mounted.push(wrapper);

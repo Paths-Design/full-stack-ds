@@ -145,7 +145,9 @@ function renderComponentSample(
 
 function renderTableSample(props: Record<string, unknown>) {
   return (
-    <DS.Table {...props} ariaLabel="Display case table">
+    <DS.Table
+          contentLabel="Table content"
+  {...props} ariaLabel="Display case table">
       <DS.TableCaption>Quarterly usage</DS.TableCaption>
       <DS.TableHead>
         <DS.TableRow>
@@ -260,6 +262,10 @@ function renderRichSample(name: string, props: Record<string, unknown>): ReactNo
     case "Shuttle":
       return (
         <DS.Shuttle
+          availableLabel="Available"
+          selectedLabel="Selected"
+          addLabel="Add"
+          removeLabel="Remove"
           {...props}
           ariaLabel="Assign reviewers"
           options={["Design lead", "Accessibility reviewer", "Platform owner", "Content designer", "Research partner"]}
@@ -293,6 +299,12 @@ function renderRichSample(name: string, props: Record<string, unknown>): ReactNo
     case "Walkthrough":
       return (
         <DS.Walkthrough
+          label="Feature tour"
+          nextLabel="Next"
+          skipText="Skip"
+          skipLabel="Skip tour"
+          previousText="Previous"
+          previousStepLabel="Previous step"
           {...props}
           defaultIndex={1}
           steps={[
@@ -356,7 +368,7 @@ function renderButtonSample(props: Record<string, unknown>) {
 }
 
 function renderDialogSample(props: Record<string, unknown>) {
-  return <DisplayCaseDialogSample {...(props as DialogSampleProps)} />;
+  return <DisplayCaseDialogSample {...props} closeLabel="Close dialog" />;
 }
 
 function DisplayCaseDialogSample({
