@@ -98,6 +98,7 @@ for(const [name,[status,size,accepted]] of Object.entries(spec.cases)){
   const search=engine.discoverIntervalFacets(parts,inventory,task);
   row.search=search;
   const selected=search.decisions.filter(d=>d.accepted);
+  if(name==="totalChange")check("identify missing claim",search.unmet==="exact-total-change");
   check(name+" standing",search.status===status&&same(search.operands,spec.operands[name]??spec.operands.default));
   check(name+" exact selection",search.decisions.length===size&&same(selected.map(key).sort(),[...accepted].sort()));
   if(size){
@@ -114,6 +115,15 @@ for(const [name,[status,size,accepted]] of Object.entries(spec.cases)){
       same(row.outputs.map(o=>o.panels[0].output.kind).sort(),["metric","readback"]));
     if(name==="original"){
       check("totals witnessed",same(parts.map(p=>p.total),ref.totals));
+      // Hold both snapshot identities fixed. Day two loses two items within
+      // the same interval, changing total change from +2 to zero.
+      const alternative=structuredClone(b);
+      alternative.rows.stock.find(r=>r.day===2&&r.warehouse===1&&r.product==="p").quantity=3;
+      const neighbor=deriveIntervals(alternative);
+      const other=selected.map(d=>engine.realizeIntervalFacet([parts[0],neighbor],inventory,task,d.atom,d.policy,[spec.scales,spec.scales]));
+      row.lossWitness={totals:[parts[0].total,neighbor.total],outputs:other};
+      check("same labeled peers despite a different change",same(row.lossWitness.totals,[14,14])&&same(row.outputs,other));
+      check("loss carried to both peers",row.outputs.length===2&&row.outputs.every(o=>o.loss?.includes("exact-total-change")));
       const controls=row.controls={};
       for(const o of row.outputs){
         const copy=structuredClone(o);
