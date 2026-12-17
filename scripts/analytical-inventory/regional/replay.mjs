@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { input, expected as e, digest, check, checks, controls, distinguishable, canonical } from "./oracle.mjs";
 import { RelationalStructure } from "../../../packages/ds-codegen/src/analytical/relation-model.ts";
 import { compareSnapshot } from "../../../packages/ds-codegen/src/analytical/inventory.ts";
-import { denoteGraph } from "../../../packages/ds-codegen/src/analytical/graph-projection.ts";
+import { denoteGraph, produceGraph, recoverGraph } from "../../../packages/ds-codegen/src/analytical/graph-projection.ts";
+import { GraphViewFile } from "../../../packages/ds-codegen/src/analytical/graph-view-model.ts";
 import { bindOperation, judgeOperation, enumerate, inducedClaims, evaluateOperation, lower } from "../../../packages/ds-codegen/src/analytical/projection.ts";
 
 const raw = {};
@@ -90,7 +91,8 @@ function graph(encode, change) {
   if (change==="outside") rows.transfers[1].destination="outside";
   if (change==="missing") delete rows.locations;
   if (change==="empty") rows.transfers=[];
-  try { return denoteGraph(binding,{structure:graphStructure,rows}); }
+  const declared = GraphViewFile.parse({structure:graphStructure,rows,views:[{id:"GV_REGIONAL",binds:binding}]});
+  try { return denoteGraph(declared.views[0].binds,declared); }
   catch(error) {
     if (!error.message.startsWith("the graph binding is refused:")) throw error;
     return {kind:"refused",reason:error.message};
@@ -98,6 +100,15 @@ function graph(encode, change) {
 }
 raw.nativeGraph = graph(x=>x);
 check("typed graph", "denoted",raw.nativeGraph.kind);
+if (raw.nativeGraph.kind === "denoted") {
+  raw.representations = produceGraph(raw.nativeGraph.graph);
+  for (const [name, output] of Object.entries(raw.representations)) {
+    const decoded = recoverGraph(JSON.parse(JSON.stringify(output)));
+    check(name+" nodes",input.locations.map(([id])=>id),decoded.nodes);
+    check(name+" endpoints",e.incidence.map(([,from,to])=>({from,to})),decoded.edges);
+    check(name+" isolated",e.isolated,decoded.isolates);
+  }
+}
 raw.encodedGraph = graph(JSON.stringify);
 raw.invalidGraph = graph(JSON.stringify,"outside");
 raw.missingGraph = graph(JSON.stringify,"missing");
