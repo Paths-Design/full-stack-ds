@@ -324,6 +324,12 @@ aside.panel {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.screen-catalog {
+  padding: 0 10px 12px;
+}
+.screen-catalog .catalog-scroll {
+  max-height: min(40vh, 356px);
+}
 .library button {
   width: 100%;
   text-transform: capitalize;

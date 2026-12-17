@@ -2,11 +2,11 @@
 // A visual repeat can have many DOM instances but only one source position.
 export const library = [
   { name: 'Stack', icon: 'layers', detail: 'Vertical group' },
-  { name: 'Text', icon: 'text', detail: 'Body copy' },
-  { name: 'Button', icon: 'button', detail: 'Switch theme' },
-  { name: 'Input', icon: 'input', detail: 'Labeled field' },
-  { name: 'Switch', icon: 'toggle', detail: 'Labeled switch' },
-  { name: 'Divider', icon: 'divider', detail: 'Separator' },
+  { name: 'Text', contract: 'Text', icon: 'text', detail: 'Body copy' },
+  { name: 'Button', contract: 'Button', icon: 'button', detail: 'Switch theme' },
+  { name: 'Input', contract: 'Input', wrapper: 'Field', icon: 'input', detail: 'Labeled field' },
+  { name: 'Switch', contract: 'Switch', wrapper: 'Field', icon: 'toggle', detail: 'Labeled switch' },
+  { name: 'Divider', contract: 'Divider', icon: 'divider', detail: 'Separator' },
   { name: 'Panorama', icon: 'image', detail: 'Themed landscape' },
 ];
 

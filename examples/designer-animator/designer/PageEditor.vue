@@ -6,6 +6,7 @@ import { invoke } from './transport.mjs';
 import { search } from './search.mjs';
 import { library, dropProblem } from './structure.mjs';
 import { usePageDrag } from './page-drag.mjs';
+import LibraryList from './LibraryList.vue';
 import Icon from './Icon.vue';
 
 const doc = shallowRef(),
@@ -30,13 +31,6 @@ const layers = computed(() =>
 const tab = ref('Layers'),
   librarySearch = ref(''),
   dimensions = ref('');
-const components = computed(() =>
-  search(library, librarySearch.value, (item) => ({
-    name: item.name,
-    tags: [item.detail],
-    category: 'Component',
-  })),
-);
 const find = (id) => doc.value?.layers.find((layer) => layer.id === id);
 const container = computed(() => {
   const layer = find(active.value?.field) ?? active.value;
@@ -284,29 +278,29 @@ onMounted(() => send({ kind: 'read' }));
             aria-label="Search library"
             placeholder="Search library"
           />
-          <h2>Components</h2>
-          <div class="palette-list">
-            <button
-              v-for="item in components"
-              :key="item.name"
-              :aria-label="'Insert ' + item.name"
-              :data-component="item.name"
-              :title="'Drag to a Stack or insert in ' + (container?.label ?? 'the selected Stack')"
-              @pointerdown="begin($event, { kind: 'insert', component: item.name })"
-              @click="insert(item.name)"
-            >
-              <span class="asset-icon"><Icon :name="item.icon" /></span
-              ><span
-                ><b>{{ item.name }}</b
-                ><small>{{ item.detail }}</small></span
+          <LibraryList :query="librarySearch" :recipes="library" target="Vue page" v-slot="{ item }">
+            <div class="palette-list">
+              <button
+                :aria-label="'Insert ' + item.name"
+                :data-component="item.name"
+                :title="
+                  item.detail +
+                  ' · Drag to a Stack or insert in ' +
+                  (container?.label ?? 'the selected Stack')
+                "
+                @pointerdown="begin($event, { kind: 'insert', component: item.name })"
+                @click="insert(item.name)"
               >
-              <Icon name="plus" />
-            </button>
-            <p v-if="!components.length">No matching components</p>
-          </div>
-          <footer>
-            Drag onto a Stack or click to add to {{ container?.label ?? 'the selected Stack' }}.
-          </footer>
+                <span class="asset-icon"><Icon :name="item.icon" /></span
+                ><span
+                  ><b>{{ item.name }}</b
+                  ><small>{{ item.detail }}</small></span
+                >
+                <Icon name="plus" />
+              </button>
+            </div>
+          </LibraryList>
+          <footer>Drag an insertable item onto a Stack. Select a reference to inspect it.</footer>
         </template>
       </aside>
       <main class="page-workspace">

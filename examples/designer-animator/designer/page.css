@@ -257,6 +257,11 @@
     padding: 12px;
   }
 }
+@media (max-width: 610px), (max-height: 480px) {
+  .page-layers:has(.catalog) footer {
+    display: none;
+  }
+}
 @media (max-width: 610px) {
   .page-studio {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -442,17 +447,29 @@
   margin: 20px 4px 8px;
   color: #c2c7cf;
 }
+.page-layers:has(.catalog) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.page-layers .catalog {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.page-layers .catalog-scroll {
+  min-height: 0;
+}
 .palette-list {
   display: grid;
-  gap: 4px;
-  margin: 0 0 14px;
 }
 .page-layers .palette-list button {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 9px;
-  padding: 8px 6px;
+  gap: 8px;
+  padding: 6px 4px;
   text-align: left;
   border-radius: 8px;
   cursor: grab;
@@ -478,6 +495,9 @@
 .palette-list button > svg {
   margin-left: auto;
   color: #acb4c0;
+}
+.palette-list button > span {
+  overflow-wrap: anywhere;
 }
 .palette-list b {
   font-size: 13px;
@@ -561,15 +581,29 @@
     padding: 12px 8px;
   }
   .page-tabs svg,
-  .palette-list button > svg {
+  .palette-list button > svg,
+  .palette-list small {
     display: none;
   }
   .page-layer {
     font-size: 12px;
   }
-  .palette-list button {
+  .page-layers .palette-list button {
     gap: 6px;
-    padding: 5px 2px;
+    padding: 6px 3px;
+  }
+  .palette-list .asset-icon {
+    background: transparent;
+    border: 0;
+    width: 16px;
+    height: 22px;
+  }
+  .palette-list b {
+    font-size: 12px;
+  }
+  .page-layers:has(.catalog) footer {
+    font-size: 11px;
+    padding: 8px 2px;
   }
   .canvas-title {
     font-size: 11px;

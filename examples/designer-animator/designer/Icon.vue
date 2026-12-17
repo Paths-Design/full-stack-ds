@@ -1,6 +1,9 @@
 <script setup>
 defineProps({ name: String });
 const paths = {
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18M12 11v5M12 7.8v.3',
+  status: 'M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18M8 12l3 3 5-6',
+  panel: 'M4 4h16v16H4zM4 9h16M7 6.5h.1',
   input: 'M3 6h18v12H3zM7 9v6M10 12h7',
   toggle: 'M8 6h8a6 6 0 1 1 0 12H8a6 6 0 1 1 0-12M16 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
   divider: 'M3 12h18M6 8v8M18 8v8',

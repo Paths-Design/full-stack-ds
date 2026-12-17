@@ -1,5 +1,6 @@
 // Playwright mouse gestures through the actual workbench webview. Verify
 // original raw bindings separately from the rendered, expanded examples.
+import { inspectLibrary } from './library-browser.mjs';
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 import { join } from 'node:path';
@@ -26,6 +27,9 @@ export async function editStructure(d, w, out) {
   const shot = (name) => w.screenshot({ path: join(out, name + '.png') });
   const library = d.getByRole('button', { name: 'Library', exact: true });
   await library.click();
+  await inspectLibrary(d, w, out, 'vscode');
+  const search = d.getByLabel('Search library', { exact: true });
+  await search.fill('divder');
   const divider = d.getByRole('button', { name: 'Insert Divider' });
   async function drag(source, name, cancel = false, target = sheet) {
     await source.scrollIntoViewIfNeeded();
@@ -52,6 +56,7 @@ export async function editStructure(d, w, out) {
   await expect(d.locator('.save-status')).toHaveText('Saved');
   await drag(divider, 'insert');
   await expect(sheet.locator(':scope > [data-layer]')).toHaveCount(3);
+  await search.fill('');
   const facts = canvas.locator('.trail-group > p.text--body');
   await drag(facts, 'move-binding');
   await expect(sheet.locator(':scope > [data-layer]')).toHaveCount(4);

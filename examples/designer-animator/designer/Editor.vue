@@ -7,6 +7,7 @@ import Checkbox from '@fsds/controls/Checkbox/Checkbox.vue';
 import Divider from '@fsds/controls/Divider/Divider.vue';
 import DraftInput from './DraftInput.vue';
 import Layer from './Layer.vue';
+import LibraryList from './LibraryList.vue';
 import StateSheet from './StateSheet.vue';
 import { ancestors, children, flows, locked } from './tree.mjs';
 import { search as ranked, describeLayer } from './search.mjs';
@@ -137,17 +138,16 @@ const rows = computed(() =>
     ? ranked(layers.value, search.value, describeLayer)
     : layers.value.filter((l) => !trail(l).some((a) => collapsed.value.has(a.id))),
 );
-const library = computed(() =>
-  ranked(['frame', 'text', ...Object.keys(components)], libraryQuery.value, (kind) => ({
-    name: descriptor(kind)?.name ?? kind,
-    tags: descriptor(kind)
-      ? ['FSDS', descriptor(kind).action ?? '', kind]
-      : kind === 'frame'
-        ? ['Stack', 'layout', 'container']
-        : ['heading', 'paragraph'],
-    category: descriptor(kind) ? 'component' : 'layer',
+const recipes = [
+  { kind: 'frame', name: 'frame', tags: ['Stack', 'layout', 'container'] },
+  { kind: 'text', name: 'text layer', tags: ['heading', 'paragraph'] },
+  ...Object.entries(components).map(([kind, c]) => ({
+    kind,
+    name: c.name,
+    contract: c.name,
+    tags: [c.action, kind],
   })),
-);
+];
 function collapse(id) {
   if (collapsed.value.has(id)) collapsed.value.delete(id);
   else collapsed.value.add(id);
@@ -327,7 +327,8 @@ function send(op) {
       measureSelection();
     })
     .catch((error) => {
-      notice.value = doc.value.designerProtocol !== 1 && error.message === 'Unknown edit' ? hostWarning : error.message;
+      notice.value =
+        doc.value.designerProtocol !== 1 && error.message === 'Unknown edit' ? hostWarning : error.message;
       overlay.value?.close();
     });
   return waiting;
@@ -584,6 +585,8 @@ function key(e) {
     }
     return;
   }
+  // Scrolling through a long library must not nudge or delete a selected layer.
+  if (e.target.closest('.catalog')) return;
   // Leave navigation and Escape to the FSDS listbox.
   if (e.target.closest('[data-fsds-component="select"]') && !mod) return;
   if (e.target.matches('input,select,textarea')) {
@@ -940,21 +943,22 @@ const browserHost = typeof window.acquireVsCodeApi !== 'function';
             <I v-if="!isVisible(l)" name="hidden" /><I v-if="isLocked(l)" name="lock" />
           </div>
         </div>
-        <div v-else class="list library">
-          <p class="quiet" v-if="!library.length">No matching items</p>
-          <Button
-            variant="ghost"
-            size="small"
-            v-for="kind in library"
-            :key="kind"
-            :disabled="!canInsert(kind)"
-            @click="insert(kind)"
-          >
-            <I :name="iconName(kind)" />{{ displayName(kind) }}
-            <span class="grow"></span>
-            <I name="plus" />
-          </Button>
-        </div>
+        <LibraryList
+          v-else
+          class="screen-catalog"
+          :query="libraryQuery"
+          :recipes="recipes"
+          target="screen"
+          v-slot="{ item }"
+        >
+          <div class="library">
+            <Button variant="ghost" size="small" :disabled="!canInsert(item.kind)" @click="insert(item.kind)">
+              <I :name="iconName(item.kind)" />{{ item.contract ? displayName(item.kind) : item.name }}
+              <span class="grow"></span>
+              <I name="plus" />
+            </Button>
+          </div>
+        </LibraryList>
         <div v-if="tab === 'Library'" class="palette block">
           <h3>Project colors</h3>
           <label v-for="(v, k) in doc.colors" :key="k" class="field"
