@@ -40,8 +40,8 @@ import com.fullstackds.components.icon.IconSize
 // @generated:start component
 @Composable
 fun Dialog(
-    closeLabel: String,
     modifier: Modifier = Modifier,
+    closeLabel: String,
     open: Boolean? = null,
     defaultOpen: Boolean = false,
     onOpenChange: ((Boolean) -> Unit)? = null,

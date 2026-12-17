@@ -59,9 +59,9 @@ enum class CalendarMode { Single, Range }
 // @generated:start component
 @Composable
 fun Calendar(
+    modifier: Modifier = Modifier,
     nextMonthLabel: String,
     previousMonthLabel: String,
-    modifier: Modifier = Modifier,
     value: Date? = FsdsDateGrid.Uncontrolled,
     defaultValue: Date? = null,
     onChange: ((Date?) -> Unit)? = null,

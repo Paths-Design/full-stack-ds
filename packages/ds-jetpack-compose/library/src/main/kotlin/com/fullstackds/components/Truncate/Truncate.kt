@@ -62,7 +62,7 @@ fun Truncate(
         content()
         if (expandable) {
             BasicText(
-                text = (if (resolvedExpanded) collapseText else expandText) ?: "",
+                text = (if (resolvedExpanded) collapseText else expandText),
                 modifier = Modifier.clickable(
                     role = Role.Button,
                 ) {

@@ -551,15 +551,20 @@ export function emitExpandableContent(ir: ComponentIR): string {
     const gatePropDef = ir.styledProps.find((p) => p.safeName === gateProp);
     lines.push(`    ${gateProp}: Boolean = ${gatePropDef?.defaultExpr ?? "false"},`);
   }
-  // Trigger text params default to their messages (catalog, then contract
-  // default); a prop with no message stays nullable and renders empty.
-  const textParam = (prop: string | undefined) => {
-    if (!prop) return;
-    const fallback = kotlinStringDefault(ir, ir.styledProps.find((p) => p.safeName === prop));
+  // Return whether this branch can produce null, using the same fact as the parameter.
+  const textParam = (prop: string | undefined): boolean => {
+    if (!prop) return true;
+    const input = ir.styledProps.find((p) => p.safeName === prop);
+    if (input?.required) {
+      lines.push(`    ${prop}: String,`);
+      return false;
+    }
+    const fallback = kotlinStringDefault(ir, input);
     lines.push(fallback ? `    ${prop}: String = ${fallback},` : `    ${prop}: String? = null,`);
+    return !fallback;
   };
-  textParam(collapseProp);
-  textParam(expandProp);
+  const nullableCollapse = textParam(collapseProp);
+  const nullableExpand = textParam(expandProp);
   lines.push(`    content: @Composable () -> Unit,`);
   lines.push(`) {`);
   lines.push(
@@ -597,9 +602,7 @@ export function emitExpandableContent(ir: ComponentIR): string {
     if (hasToggle) {
       const toggleBody = () => {
         lines.push(`            BasicText(`);
-        const hasTextDefault = (prop: string | undefined) =>
-          prop !== undefined && kotlinStringDefault(ir, ir.styledProps.find((p) => p.safeName === prop)) !== null;
-        const nullable = !hasTextDefault(collapseProp) || !hasTextDefault(expandProp);
+        const nullable = nullableCollapse || nullableExpand;
         lines.push(
           `                text = (if (resolved${pascalCase(valueProp)}) ${collapseProp ?? "null"} else ${expandProp ?? "null"})${nullable ? ' ?: ""' : ""},`,
         );

@@ -32,7 +32,11 @@ export function nativeConsumerText(ir: ComponentIR, source: string, target: "swi
       } else {
         const paramAt = block.findIndex(line => new RegExp("^\\s+`?" + name + "`?: String").test(line));
         if (paramAt >= 0) block[paramAt] = block[paramAt]!.replace(/String\? = null/, "String").replace(/String = null/, "String");
-        else if (ir.messages.some(message => message.sourceProp === prop.name)) block.splice(1, 0, `    ${name}: String,`);
+        else if (ir.messages.some(message => message.sourceProp === prop.name)) {
+          // Keep the existing leading modifier parameter stable for positional callers.
+          const firstInput = block[1]?.trimStart().startsWith("modifier: Modifier") ? 2 : 1;
+          block.splice(firstInput, 0, `    ${name}: String,`);
+        }
       }
     }
     lines.splice(start, end - start + 1, ...block);

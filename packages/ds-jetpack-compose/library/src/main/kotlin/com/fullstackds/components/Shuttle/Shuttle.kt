@@ -75,11 +75,11 @@ private fun ShuttleList(
 
 @Composable
 fun Shuttle(
+    modifier: Modifier = Modifier,
     removeLabel: String,
     addLabel: String,
     selectedLabel: String,
     availableLabel: String,
-    modifier: Modifier = Modifier,
     options: List<String> = listOf(),
     value: List<String>? = null,
     defaultValue: List<String> = emptyList(),

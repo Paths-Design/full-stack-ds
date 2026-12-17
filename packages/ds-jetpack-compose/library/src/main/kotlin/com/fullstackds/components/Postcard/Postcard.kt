@@ -30,11 +30,11 @@ enum class PostcardType { Image, Video, Audio }
 
 @Composable
 fun Postcard(
+    modifier: Modifier = Modifier,
     repostsLabel: String,
     repliesLabel: String,
     likesLabel: String,
     postLabel: String,
-    modifier: Modifier = Modifier,
     type: PostcardType = PostcardType.Image,
     authorName: String = "",
     authorHandle: String = "",
