@@ -76,8 +76,23 @@ function table(obs,name) {
   const lines=rows(name);
   return obs.visible&&same(obs.lines,[expected.header,...lines])&&same(obs.focus,lines.map(row=>row[0]));
 }
+function treeMatches(obs,[plot,readback,status]) {
+  const label=["Label",[]];
+  const tree=[];
+  if(plot) {
+    const marks=spec.geometry[plot].map(()=>["ColorRect",[]]);
+    tree.push(label,label,["Control",marks],...marks.map(()=>label));
+  }
+  if(readback) {
+    const lines=[expected.header,...rows(readback)];
+    tree.push(["VBoxContainer",lines.map(cells=>["HBoxContainer",cells.map(()=>label)])]);
+  }
+  if(status)tree.push(label);
+  return same(obs.tree,tree);
+}
 for(const [name,[plot,readback,status]] of Object.entries(expected.cases)){
   const obs=observed[name];
+  check(name+" complete child inventory",treeMatches(obs,expected.cases[name]));
   check(name+" metric",metric(obs,plot));
   check(name+" table",table(obs,readback));
   check(name+" visible and no stale output",obs.visible&&obs.labels.Disposition===status&&
@@ -90,7 +105,8 @@ for(const [name,[plot,readback,status]] of Object.entries(expected.cases)){
   if(status)check(name+" shared status",status===peer.text);
 }
 const {original,residue,swap,shift,hidden}=observed;
-check("stale control distinguishable",!same(observed.replaced,observed.stale));
+check("stale control distinguishable",same(observed.stale.tree,[["Label",[]],["ColorRect",[]]])&&
+  !treeMatches(observed.stale,expected.cases.replaced)&&same({...observed.stale,tree:observed.replaced.tree},observed.replaced));
 check("spacing",original.positions.length===4&&residue.positions.length===4&&residue.positions.every((y,i)=>y-residue.positions[0]===original.positions[i]-original.positions[0]+8*i));
 check("baseline",same(shift.bars[0],[0,48,60,-8,"[0, 2) items"])&&!metric(shift,"original")&&table(shift,"original"));
 check("membership",!table(swap,"original")&&table(swap,"exchanged")&&metric(swap,"original"));

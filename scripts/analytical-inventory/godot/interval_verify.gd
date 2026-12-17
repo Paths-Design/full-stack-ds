@@ -5,8 +5,15 @@ const IntervalView = preload("res://interval_view.gd")
 func _initialize() -> void:
 	call_deferred("_run")
 
+func _children(parent: Node) -> Array:
+	var inventory := []
+	for child in parent.get_children():
+		inventory.append([child.get_class(), _children(child)])
+	return inventory
+
 func _observe(view: Control) -> Dictionary:
 	var obs := {"labels": {}, "bars": [], "lines": [], "positions": [], "focus": [], "visible": true}
+	obs.tree = _children(view)
 	for child in view.get_children():
 		if child is Label:
 			obs.labels[child.name] = child.text
