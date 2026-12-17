@@ -30,3 +30,8 @@ contracts:
   - name: 'mutation-regeneration'
     type: behavior
     path: 'scripts/contract-oracle-mutation/run.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: c9549445c full offline mutation profile replay in two runs. Four expected root detectors reached their markers and two expected Badge survivors. Zero inconclusive. /private/tmp/fsds-6291/mutation-first-five.md and mutation-last.md
+    recorded_at: "2026-12-17T07:41:00.036Z"
