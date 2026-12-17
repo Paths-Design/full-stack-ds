@@ -464,6 +464,11 @@ export function buildLitDemo(
 export function buildAngularDemo(
   component: ComponentBundle,
 ): string {
+  // The host binds every input, so an omitted input would overwrite its initializer.
+  // Keep contract defaults separate from the launcher's sample labels and content.
+  const defaults = Object.fromEntries(propMembersFromContract(component)
+    .filter(member => member.default !== undefined)
+    .map(member => [member.name, member.default]));
   const props = defaultPropsFromContract(component);
   const componentFile = component.sources.angular?.component;
   if (!componentFile) {
@@ -508,6 +513,7 @@ export function buildAngularDemo(
     `})`,
     `export class HostComponent implements OnDestroy {`,
     `  private readonly cdr = inject(ChangeDetectorRef);`,
+    `  private readonly inputDefaults: PreviewProps = ${JSON.stringify(defaults)};`,
     `  props: PreviewProps = ${JSON.stringify(props)};`,
     ``,
     `  private readonly onConfigMessage = (event: MessageEvent) => {`,
@@ -530,7 +536,7 @@ export function buildAngularDemo(
     `  }`,
     ``,
     `  prop(name: string): any {`,
-    `    return this.props[name];`,
+    `    return Object.prototype.hasOwnProperty.call(this.props, name) ? this.props[name] : this.inputDefaults[name];`,
     `  }`,
     ``,
     `  private applyTokenCss(css: string): void {`,

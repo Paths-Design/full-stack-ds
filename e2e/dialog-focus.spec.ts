@@ -39,6 +39,16 @@ async function focusedInside(page: Page, framework: Framework) {
 
 test.describe("Dialog opening focus", () => {
   for (const framework of frameworks) {
+    test(`${framework}: omitting a previous override restores the declared close button`, async ({ page }) => {
+      await prepare(page, framework);
+      await configure(page, { open: true, dismissible: false });
+      const modal = page.locator(panel(framework));
+      await expect(modal).toBeVisible();
+      await expect(modal.locator(".dialog__closeButton")).toHaveCount(0);
+      await configure(page, { open: true, closeLabel: "إغلاق" });
+      await expect(modal.getByRole("button", { name: "إغلاق", exact: true })).toBeVisible();
+    });
+
     test(`${framework}: opening, wrapping and return use connected DOM nodes`, async ({ page }) => {
       const launcher = await prepare(page, framework);
       await launcher.click();
