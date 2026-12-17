@@ -50,3 +50,11 @@ evidence:
     exit_code: 0
     artifact_path: packages/ds-codegen/src/analytical/interval-composition.ts
     commit_sha: c3a466f47fde40f4ccf66707b78b2fa141559d2e
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/composition-main/search.json changedRoster, changedClosure, changedCuts, changedBinding and evidence standing with unchanged atomic groups"
+    recorded_at: "2026-12-17T22:56:23.790Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/composition.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/regional/composition.mjs
+    commit_sha: c3a466f47fde40f4ccf66707b78b2fa141559d2e
