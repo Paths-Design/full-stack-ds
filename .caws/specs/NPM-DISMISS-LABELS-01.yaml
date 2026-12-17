@@ -118,3 +118,10 @@ evidence:
     command: node scripts/release-package-check/verify.mjs
     exit_code: 0
     commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Installed Chromium tests on five web frameworks verified three named dismissal buttons, keyboard and click counts, label updates, disabled Chip and separate actions. Raw Lit absent, blank, supplied and removed labels produced hidden, hidden, shown and hidden. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/main-final/browser-dismissal-*.json and accessibility trees."
+    recorded_at: "2026-12-17T22:22:02.626Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
