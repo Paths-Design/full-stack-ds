@@ -1,9 +1,11 @@
 id: NPM-DISMISS-LABELS-01
 title: 'Require explicit dismissal labels for Alert, AlertNotice and Chip'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Direct dismissal labels and keyboard behavior verified on installed packages with localized raw Lit cases.'
 created_at: '2026-12-17T06:45:18.773Z'
-updated_at: '2026-12-17T21:23:43.210Z'
+updated_at: '2026-12-17T22:23:19.400Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
