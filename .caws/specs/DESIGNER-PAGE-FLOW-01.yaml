@@ -40,3 +40,12 @@ contracts:
   - name: 'frame-flow'
     type: behavior
     path: 'examples/designer-animator/designer/page-host.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Independent VS Code traces in /private/tmp/fsds-page-flow-proof/page-ide-NMdA7M and page-ide-HcP9Ot show the cue follows reflow, Escape leaves Saved, and moved expressions and assignments survive save, fresh reopening and offline Vue rebuild. after-detail.json SHA256 82702a4d. See also drag.test.mjs for interrupted pointer events."
+    recorded_at: "2026-12-17T21:29:33.523Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/fsds-page-flow-proof --structure
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/structure-ide.mjs
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
