@@ -43,3 +43,7 @@ evidence:
     status: pass
     evidence_ref: git merge-base --is-ancestor verified 588ee8311 before 89682cae3 before ac4ecf82d. git diff --exit-code 588ee8311 e007b5d47 -- scripts/analytical-inventory/regional/experiment.json exited 0. Further frozen cases at 3badcf554 and 7c273603e.
     recorded_at: "2026-12-17T19:40:14.618Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Node 22 regional/replay.mjs at e007b5d47 exited 0, failures empty. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/regional-main.json and distribution.json retain unsupported relation tasks separately from empty supported enumeration and missing observations. distribution.mjs at 6d5c4df20 exited 1, no numerical cuts or production bin membership."
+    recorded_at: "2026-12-17T19:40:17.828Z"
