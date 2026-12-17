@@ -64,16 +64,6 @@
       ]
     }
   },
-  "messages": {
-    "showMore": {
-      "defaultMessage": "Show more",
-      "description": "Text of the toggle while the content is collapsed."
-    },
-    "showLess": {
-      "defaultMessage": "Show less",
-      "description": "Text of the toggle while the content is expanded."
-    }
-  },
   "props": {
     "styled": {
       "description": "Props for the <ShowMore> expandable content component.",
@@ -103,13 +93,13 @@
           "name": "showMoreLabel",
           "type": "string",
           "description": "Label for the expand trigger button.",
-          "defaultMessage": "showMore"
+          "required": true
         },
         {
           "name": "showLessLabel",
           "type": "string",
           "description": "Label for the collapse trigger button.",
-          "defaultMessage": "showLess"
+          "required": true
         }
       ]
     }

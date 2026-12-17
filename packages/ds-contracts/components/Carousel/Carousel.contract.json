@@ -180,28 +180,24 @@
     }
   },
   "messages": {
-    "regionLabel": {
-      "defaultMessage": "Featured content",
-      "description": "Accessible name of the carousel region when the consumer supplies none."
-    },
     "roleDescription": {
-      "defaultMessage": "carousel",
+      "sourceProp": "roleDescription",
       "description": "Role description announced for the carousel region."
     },
     "rotationStart": {
-      "defaultMessage": "Start slide rotation",
+      "sourceProp": "rotationStartLabel",
       "description": "Text and accessible name of the control that starts automatic rotation."
     },
     "rotationStop": {
-      "defaultMessage": "Stop slide rotation",
+      "sourceProp": "rotationStopLabel",
       "description": "Text and accessible name of the control that stops automatic rotation."
     },
     "slideRoleDescription": {
-      "defaultMessage": "slide",
+      "sourceProp": "slideRoleDescription",
       "description": "Role description announced for each slide."
     },
     "slidePosition": {
-      "defaultMessage": "{index} of {count}",
+      "sourceProp": "slidePositionLabel",
       "description": "Accessible name of a slide with no consumer label: its 1-based position and the slide count.",
       "params": [
         "index",
@@ -209,15 +205,15 @@
       ]
     },
     "previousSlide": {
-      "defaultMessage": "Previous slide",
+      "sourceProp": "previousSlideLabel",
       "description": "Accessible name of the button that shows the previous slide."
     },
     "nextSlide": {
-      "defaultMessage": "Next slide",
+      "sourceProp": "nextSlideLabel",
       "description": "Accessible name of the button that shows the next slide."
     },
     "chooseSlide": {
-      "defaultMessage": "Choose slide",
+      "sourceProp": "chooseSlideLabel",
       "description": "Accessible name of the slide picker."
     }
   },
@@ -287,8 +283,56 @@
         {
           "name": "label",
           "type": "string",
-          "defaultMessage": "regionLabel",
+          "required": true,
           "description": "Accessible name for the carousel region."
+        },
+        {
+          "name": "roleDescription",
+          "type": "string",
+          "required": true,
+          "description": "Role description announced for the carousel region."
+        },
+        {
+          "name": "rotationStartLabel",
+          "type": "string",
+          "required": true,
+          "description": "Text and accessible name of the control that starts automatic rotation."
+        },
+        {
+          "name": "rotationStopLabel",
+          "type": "string",
+          "required": true,
+          "description": "Text and accessible name of the control that stops automatic rotation."
+        },
+        {
+          "name": "slideRoleDescription",
+          "type": "string",
+          "required": true,
+          "description": "Role description announced for each slide."
+        },
+        {
+          "name": "slidePositionLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of a slide with no consumer label: its 1-based position and the slide count."
+        },
+        {
+          "name": "previousSlideLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button that shows the previous slide."
+        },
+        {
+          "name": "nextSlideLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button that shows the next slide."
+        },
+        {
+          "name": "chooseSlideLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the slide picker."
         }
       ]
     }

@@ -210,28 +210,8 @@
     }
   },
   "messages": {
-    "groupLabel": {
-      "defaultMessage": "Page navigation",
-      "description": "Accessible name of the navigator group."
-    },
-    "pageLabel": {
-      "defaultMessage": "Current page",
-      "description": "Accessible name of the page number field."
-    },
-    "previousPage": {
-      "defaultMessage": "Previous page",
-      "description": "Accessible name of the button that moves to the previous page."
-    },
-    "nextPage": {
-      "defaultMessage": "Next page",
-      "description": "Accessible name of the button that moves to the next page."
-    },
-    "commit": {
-      "defaultMessage": "Go",
-      "description": "Text and accessible name of the button that applies the typed page number."
-    },
     "pageCount": {
-      "defaultMessage": "of {count}",
+      "sourceProp": "pageCountLabel",
       "description": "Text after the page number field: the total page count.",
       "params": [
         "count"
@@ -293,7 +273,7 @@
         {
           "name": "label",
           "type": "string",
-          "defaultMessage": "groupLabel",
+          "required": true,
           "description": "Accessible name for this set of choices."
         },
         {
@@ -310,25 +290,25 @@
         {
           "name": "pageLabel",
           "type": "string",
-          "defaultMessage": "pageLabel",
+          "required": true,
           "description": "Consumer-authored pageLabel text for the composed navigator."
         },
         {
           "name": "previousLabel",
           "type": "string",
-          "defaultMessage": "previousPage",
+          "required": true,
           "description": "Consumer-authored previousLabel text for the composed navigator."
         },
         {
           "name": "nextLabel",
           "type": "string",
-          "defaultMessage": "nextPage",
+          "required": true,
           "description": "Consumer-authored nextLabel text for the composed navigator."
         },
         {
           "name": "commitLabel",
           "type": "string",
-          "defaultMessage": "commit",
+          "required": true,
           "description": "Consumer-authored commitLabel text for the composed navigator."
         },
         {
@@ -336,6 +316,12 @@
           "type": "boolean",
           "default": false,
           "description": "Compose clickable position choices alongside the field and bounded controls."
+        },
+        {
+          "name": "pageCountLabel",
+          "type": "string",
+          "required": true,
+          "description": "Text after the page number field: the total page count."
         }
       ]
     }

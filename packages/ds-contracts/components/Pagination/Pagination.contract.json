@@ -107,12 +107,6 @@
       ]
     }
   },
-  "messages": {
-    "navigationLabel": {
-      "defaultMessage": "Choose page",
-      "description": "Accessible name of the page choices."
-    }
-  },
   "props": {
     "styled": {
       "members": [
@@ -168,7 +162,7 @@
         {
           "name": "label",
           "type": "string",
-          "defaultMessage": "navigationLabel",
+          "required": true,
           "description": "Accessible name for this set of choices."
         },
         {

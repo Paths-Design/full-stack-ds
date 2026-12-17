@@ -167,7 +167,7 @@
   },
   "messages": {
     "close": {
-      "defaultMessage": "Close sheet",
+      "sourceProp": "closeLabel",
       "description": "Accessible name of the button that closes the sheet."
     }
   },
@@ -216,6 +216,12 @@
           "name": "ariaDescribedby",
           "type": "string",
           "description": "Additional consumer-owned IDs that describe the sheet."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the button that closes the sheet."
         }
       ]
     }
