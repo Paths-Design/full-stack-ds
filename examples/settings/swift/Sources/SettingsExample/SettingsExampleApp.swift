@@ -126,11 +126,7 @@ struct SettingsView: View {
                 Text("Delete account")
             }
         }
-        Dialog(
-            open: $confirmOpen,
-            title: { Text("Delete account?") },
-            bodyContent: { Text("This action cannot be undone.") },
-            footer: {
+        Dialog(closeLabel: "Close dialog", open: $confirmOpen, title: { Text("Delete account?") }, bodyContent: { Text("This action cannot be undone.") }, footer: {
                 FsdsButton(
                     variant: .destructive,
                     onTap: {
@@ -140,8 +136,7 @@ struct SettingsView: View {
                 ) {
                     Text("Confirm deletion")
                 }
-            }
-        )
+            })
         }
     }
 }

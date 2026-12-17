@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import com.fullstackds.messages.LocalFsdsMessages
 import com.fullstackds.tokens.LocalFsdsContentColor
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
@@ -54,10 +53,14 @@ fun Walkthrough(
     defaultIndex: Int = 0,
     onStepChange: ((Int) -> Unit)? = null,
     placement: WalkthroughPlacement = WalkthroughPlacement.Auto,
-    label: String = LocalFsdsMessages.current.string("Walkthrough.tourLabel", "Feature tour"),
+    label: String,
     storageKey: String? = null,
-    nextLabel: String = LocalFsdsMessages.current.string("Walkthrough.next", "Next"),
+    nextLabel: String,
     progressLabel: String? = null,
+    skipText: String,
+    skipLabel: String,
+    previousText: String,
+    previousStepLabel: String,
     previousDisabled: Boolean = false,
     onComplete: (() -> Unit)? = null,
     onSkip: (() -> Unit)? = null,
@@ -66,7 +69,6 @@ fun Walkthrough(
     title: (@Composable () -> Unit)? = null,
     description: (@Composable () -> Unit)? = null,
 ) {
-    val fsdsMessages = LocalFsdsMessages.current
     var uncontrolledIndex by remember { mutableStateOf(defaultIndex) }
     val resolvedIndex = index ?: uncontrolledIndex
     val fsdsTheme = LocalFsdsTheme.current
@@ -131,9 +133,9 @@ fun Walkthrough(
                         .then(if (coachmarkSecondaryBorder != null) Modifier.border(1.dp, coachmarkSecondaryBorder, RoundedCornerShape(coachmarkSecondaryRadius)) else Modifier)
                         .padding(coachmarkInset)
                         .clickable(enabled = !previousDisabled, role = Role.Button) { onPrevious?.invoke() }
-                        .semantics { contentDescription = fsdsMessages.string("Walkthrough.previousStep", "Previous step") },
+                        .semantics { contentDescription = previousStepLabel },
                 ) {
-                    BasicText(text = fsdsMessages.string("Walkthrough.previous", "Previous"))
+                    BasicText(text = previousText)
                 }
                 Box(
                     Modifier
@@ -142,7 +144,12 @@ fun Walkthrough(
                         .padding(coachmarkInset)
                         .clickable(role = Role.Button) { onNext?.invoke() },
                 ) {
-                    BasicText(text = nextLabel, style = TextStyle(color = coachmarkPrimaryColor ?: Color.Unspecified))
+                    if (nextLabel != null) {
+                        BasicText(
+                            text = nextLabel!!,
+                            style = TextStyle(color = coachmarkPrimaryColor ?: Color.Unspecified),
+                        )
+                    }
                 }
             }
         }

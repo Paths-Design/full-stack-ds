@@ -1293,20 +1293,9 @@ struct PressProofHarnessApp: App {
                         onDismiss: { model.counters.chipDismisses += 1 }
                     ) { SwiftUI.Text("x") }
                 case .walkthroughCold:
-                    Walkthrough(
-                        step: 0,
-                        onStepChange: { model.counters.steps.append($0) },
-                        onComplete: { model.counters.completes += 1 },
-                        onSkip: { model.counters.skips += 1 },
-                        title: { SwiftUI.Text("t") }
-                    )
+                    Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 0, onStepChange: { model.counters.steps.append($0) }, onComplete: { model.counters.completes += 1 }, onSkip: { model.counters.skips += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
                 case .walkthroughThreshold:
-                    Walkthrough(
-                        step: 1,
-                        onStepChange: { model.counters.steps.append($0) },
-                        onComplete: { model.counters.completes += 1 },
-                        title: { SwiftUI.Text("t") }
-                    )
+                    Walkthrough(previousStepLabel: "Previous step", previousText: "Previous", skipLabel: "Skip tour", skipText: "Skip", step: 1, onStepChange: { model.counters.steps.append($0) }, onComplete: { model.counters.completes += 1 }, nextLabel: "Next", title: { SwiftUI.Text("t") })
                 case .switchToggle:
                     Switch(
                         checked: $model.switchOn,
@@ -1355,15 +1344,9 @@ struct PressProofHarnessApp: App {
                             model.counters.dialogTriggerPresses += 1
                             model.dialogOpen = true
                         }
-                        Dialog(
-                            open: $model.dialogOpen,
-                            onOpenChange: { model.counters.dialogOpens.append($0) },
-                            title: { SwiftUI.Text("dialog title") },
-                            bodyContent: { SwiftUI.Text("dialog body") },
-                            footer: {
+                        Dialog(closeLabel: "Close dialog", open: $model.dialogOpen, onOpenChange: { model.counters.dialogOpens.append($0) }, title: { SwiftUI.Text("dialog title") }, bodyContent: { SwiftUI.Text("dialog body") }, footer: {
                                 SwiftUI.Button("close-dialog") { model.dialogOpen = false }
-                            }
-                        )
+                            })
                     }
                 case .dialogPlainProbe:
                     VStack(spacing: 12) {
@@ -1381,22 +1364,12 @@ struct PressProofHarnessApp: App {
                     // Uncontrolled probe in its own phase: a presented sheet
                     // blocks a second sheet from the same window, so the
                     // controlled flow must complete before this mounts.
-                    Dialog(
-                        defaultOpen: true,
-                        onOpenChange: { model.counters.dialogOpensUncontrolled.append($0) },
-                        title: { SwiftUI.Text("uncontrolled title") },
-                        footer: {
+                    Dialog(closeLabel: "Close dialog", defaultOpen: true, onOpenChange: { model.counters.dialogOpensUncontrolled.append($0) }, title: { SwiftUI.Text("uncontrolled title") }, footer: {
                             SwiftUI.Button("close-uncontrolled") {}
-                        }
-                    )
+                        })
                 case .calendarDay:
-                    Calendar(
-                        value: $model.pickedDate,
-                        onChange: { model.counters.calendarChanges.append(HarnessModel.dayKey($0)) },
-                        defaultMonth: Foundation.Calendar(identifier: .gregorian)
-                            .date(from: DateComponents(year: 2031, month: 3, day: 1)),
-                        onMonthChange: { model.counters.calendarMonthChanges.append(HarnessModel.monthKey($0)) }
-                    )
+                    Calendar(nextMonthLabel: "Next month", previousMonthLabel: "Previous month", value: $model.pickedDate, onChange: { model.counters.calendarChanges.append(HarnessModel.dayKey($0)) }, defaultMonth: Foundation.Calendar(identifier: .gregorian)
+                            .date(from: DateComponents(year: 2031, month: 3, day: 1)), onMonthChange: { model.counters.calendarMonthChanges.append(HarnessModel.monthKey($0)) })
                     .overlay(alignment: .topLeading) {
                         // Plain-SwiftUI control for the selected-state read: if
                         // this Button exposes the isSelected trait and a selected
@@ -1406,13 +1379,9 @@ struct PressProofHarnessApp: App {
                             .accessibilityAddTraits(.isSelected)
                     }
                 case .calendarLocale:
-                    Calendar(
-                        defaultValue: Foundation.Calendar(identifier: .gregorian)
-                            .date(from: DateComponents(year: 2031, month: 3, day: 10)),
-                        defaultMonth: Foundation.Calendar(identifier: .gregorian)
-                            .date(from: DateComponents(year: 2031, month: 3, day: 1)),
-                        locale: "de-DE"
-                    )
+                    Calendar(nextMonthLabel: "Next month", previousMonthLabel: "Previous month", defaultValue: Foundation.Calendar(identifier: .gregorian)
+                            .date(from: DateComponents(year: 2031, month: 3, day: 10)), defaultMonth: Foundation.Calendar(identifier: .gregorian)
+                            .date(from: DateComponents(year: 2031, month: 3, day: 1)), locale: "de-DE")
                 case .compoundProofs:
                     VStack(spacing: 16) {
                         // Composed through the deepened compound API: the
@@ -1449,10 +1418,7 @@ struct PressProofHarnessApp: App {
                                 SwiftUI.Text("controlled content")
                             }
                         }
-                        Shuttle(
-                            defaultSelection: ["alpha", "beta"],
-                            onSelectionChange: { model.counters.shuttleChanges.append(String(describing: $0)) }
-                        )
+                        Shuttle(removeLabel: "Remove", addLabel: "Add", selectedLabel: "Selected", availableLabel: "Available", defaultSelection: ["alpha", "beta"], onSelectionChange: { model.counters.shuttleChanges.append(String(describing: $0)) })
                     }
                 case .done:
                     SwiftUI.Text("done")

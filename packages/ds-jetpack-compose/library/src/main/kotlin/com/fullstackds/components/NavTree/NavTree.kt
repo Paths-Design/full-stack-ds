@@ -39,7 +39,7 @@ enum class NavTreeIconSize { Sm, Md }
 @Composable
 fun NavTree(
     modifier: Modifier = Modifier,
-    label: String? = null,
+    label: String,
     href: String? = null,
     icon: String? = null,
     iconSize: NavTreeIconSize = NavTreeIconSize.Sm,

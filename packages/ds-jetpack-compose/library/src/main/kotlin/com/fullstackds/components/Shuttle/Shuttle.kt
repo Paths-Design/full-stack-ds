@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import com.fullstackds.messages.LocalFsdsMessages
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
@@ -76,6 +75,10 @@ private fun ShuttleList(
 
 @Composable
 fun Shuttle(
+    removeLabel: String,
+    addLabel: String,
+    selectedLabel: String,
+    availableLabel: String,
     modifier: Modifier = Modifier,
     options: List<String> = listOf("alpha", "beta", "gamma", "delta", "epsilon"),
     value: List<String>? = null,
@@ -83,7 +86,6 @@ fun Shuttle(
     onValueChange: ((List<String>) -> Unit)? = null,
     contentDescription: String? = null,
 ) {
-    val fsdsMessages = LocalFsdsMessages.current
     var uncontrolledValue by remember { mutableStateOf(defaultValue) }
     val resolvedValue = value ?: uncontrolledValue
     var markedAvailable by remember { mutableStateOf(emptySet<String>()) }
@@ -124,14 +126,14 @@ fun Shuttle(
             modifier = Modifier.weight(1f),
             items = FsdsTransferList.available(options, resolvedValue),
             marked = markedAvailable,
-            label = fsdsMessages.string("Shuttle.availableLabel", "Available"),
+            label = availableLabel,
             onToggle = { item -> markedAvailable = if (item in markedAvailable) markedAvailable - item else markedAvailable + item },
             shape = shape, listColor = listColor, borderColor = borderColor, contentColor = contentColor,
             markedColor = markedColor, markedContentColor = markedContentColor,
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BasicText(
-                text = fsdsMessages.string("Shuttle.add", "Add"),
+                text = addLabel,
                 modifier = Modifier
                     .border(1.dp, borderColor, shape)
                     .clickable(enabled = addNext != null, role = Role.Button) { addNext?.let { markedAvailable = emptySet(); commit(it) } }
@@ -139,7 +141,7 @@ fun Shuttle(
                 style = TextStyle(color = contentColor),
             )
             BasicText(
-                text = fsdsMessages.string("Shuttle.remove", "Remove"),
+                text = removeLabel,
                 modifier = Modifier
                     .border(1.dp, borderColor, shape)
                     .clickable(enabled = removeNext != null, role = Role.Button) { removeNext?.let { markedSelected = emptySet(); commit(it) } }
@@ -152,7 +154,7 @@ fun Shuttle(
             modifier = Modifier.weight(1f),
             items = FsdsTransferList.selected(resolvedValue),
             marked = markedSelected,
-            label = fsdsMessages.string("Shuttle.selectedLabel", "Selected"),
+            label = selectedLabel,
             onToggle = { item -> markedSelected = if (item in markedSelected) markedSelected - item else markedSelected + item },
             shape = shape, listColor = listColor, borderColor = borderColor, contentColor = contentColor,
             markedColor = markedColor, markedContentColor = markedContentColor,

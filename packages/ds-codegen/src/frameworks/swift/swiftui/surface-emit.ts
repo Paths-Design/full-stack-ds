@@ -1,3 +1,4 @@
+import { nativeConsumerText } from "../../native-consumer-text.js";
 import { nativeSlotArguments, nativeTokenScopes } from "../../native-token-consumption.js";
 import { nativeCloseActions } from "../../native-surface-actions.js";
 import { swiftSurfaceReference } from "./reference-call.js";
@@ -56,7 +57,7 @@ export function generateSwiftUISurfaceFiles(ir: ComponentIR): SwiftUISurfaceFile
     const original = emitTokenScopesSection(ir).join("\n");
     const projected = emitTokenScopesSection({ ...ir, tokenScopes: nativeTokenScopes(ir, used, true) }).join("\n");
     if (!body.includes(original)) throw new Error(`Missing Swift token section for ${ir.name}`);
-    const sections = [emitTypes(ir), withSwiftMessagesEnvironment(body.replace(original, projected), INDENT)];
+    const sections = [emitTypes(ir), nativeConsumerText(ir, withSwiftMessagesEnvironment(body.replace(original, projected), INDENT), "swift")];
     return sections.filter((x) => x.trim().length > 0).join("\n\n") + "\n";
   };
   if (!ir.surface) {
@@ -99,7 +100,7 @@ export function generateSwiftUISurfaceFiles(ir: ComponentIR): SwiftUISurfaceFile
     ? swiftStringProp(ir, "placeholder", INDENT)
     : null;
   const searchPrompt = placeholder
-    ? placeholder.accessor.length > 0
+    ? placeholder.accessor.length > 0 || ir.styledProps.some(p => p.name === "placeholder" && p.required)
       ? "SwiftUI.Text(placeholder)"
       : "placeholder.map { SwiftUI.Text($0) }"
     : null;
