@@ -849,9 +849,8 @@ export interface IdRefAttrIR {
  * reference a labelable element), so the composer instead PROVIDES the
  * generated control id + describedby ids through each framework's ambient
  * context idiom, and participating controls (contract `fieldAssociation:
- * "control"`) consume them onto their root element. Lit is excluded: its
- * components render into shadow roots and idrefs cannot cross the shadow
- * boundary, so no provider/consumer is emitted there.
+ * "control"`) apply them to the rendered control. Lit uses direct element
+ * references to the assigned light DOM nodes across shadow boundaries.
  */
 export interface FieldAssociationProviderIR {
   /** Slug of the slotted control's generated id (used by the label's `for`). */

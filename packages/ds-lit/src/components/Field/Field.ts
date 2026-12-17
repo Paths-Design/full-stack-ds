@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css, nothing } from 'lit';
+import { provideField } from "../../primitives/field-association.js";
 import { property } from 'lit/decorators.js';
 import { FieldBehavior } from './FieldBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -162,6 +163,11 @@ export class FieldElement extends LitElement {
     }
     }
   `;
+
+  constructor() {
+    super();
+    provideField(this, "control", "label", () => [...(this.status !== 'invalid' ? ["help"] : []), ...(this.status === 'invalid' ? ["error"] : [])]);
+  }
 
   @property({ type: String }) name!: string;
   @property({ type: Boolean }) required?: boolean;

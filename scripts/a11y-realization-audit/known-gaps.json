@@ -341,7 +341,7 @@
       "from": "label",
       "to": "control",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Platform limitation: Lit components render into shadow roots and idrefs cannot cross the shadow boundary, so Field's label→slotted-control association is unrealizable today. Candidate for the ARIA Reference Target proposal when it ships."
+      "note": "The static scan cannot verify cross-root element references or label activation. See e2e/lit-field-association.spec.ts for Chromium control-level evidence. Browsers without reflected ARIA element references remain unverified."
     },
     {
       "component": "Field",
@@ -351,7 +351,7 @@
       "from": "control",
       "to": "help",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Platform limitation: Lit components render into shadow roots and idrefs cannot cross the shadow boundary, so Field's label→slotted-control association is unrealizable today. Candidate for the ARIA Reference Target proposal when it ships."
+      "note": "The static scan cannot verify cross-root element references or label activation. See e2e/lit-field-association.spec.ts for Chromium control-level evidence. Browsers without reflected ARIA element references remain unverified."
     },
     {
       "component": "Field",
@@ -361,7 +361,7 @@
       "from": "control",
       "to": "error",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Platform limitation: Lit components render into shadow roots and idrefs cannot cross the shadow boundary, so Field's label→slotted-control association is unrealizable today. Candidate for the ARIA Reference Target proposal when it ships."
+      "note": "The static scan cannot verify cross-root element references or label activation. See e2e/lit-field-association.spec.ts for Chromium control-level evidence. Browsers without reflected ARIA element references remain unverified."
     },
     {
       "component": "OTP",
