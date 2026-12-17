@@ -68,3 +68,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/dismiss.mjs
     commit_sha: "33c5602833fc7b14366537df151c5813e9c579a1"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Local /private/tmp/designer-notice-1216/ notice-EIINJj/runtime.json and notice-iSrX0x/runtime.json measured 448-288-448, independent titles, body move and undo, offline DOM, Tab and PNG parity. variants-CmrJtt/{matrix,rows}.json measured controls across fixed, hug and fill."
+    recorded_at: "2026-12-17T00:17:12.460Z"
+    command: node examples/designer-animator/designer/notice.mjs /private/tmp/designer-notice-1216
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/notice.mjs
+    commit_sha: "33c5602833fc7b14366537df151c5813e9c579a1"
