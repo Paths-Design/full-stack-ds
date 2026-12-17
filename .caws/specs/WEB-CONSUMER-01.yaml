@@ -48,3 +48,7 @@ evidence:
     status: pass
     evidence_ref: "154f22ff node scripts/release-package-check/verify.mjs --web --candidate-dir /private/tmp/fsds-6291/web-candidate exit 0. Installed browsers and isolated registry matrix, missing iconography control. See /private/tmp/fsds-6291/web-qualification.log."
     recorded_at: "2026-12-17T06:30:54.159Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "154f22ff /private/tmp/fsds-6291/web-candidate/candidate.json contains seven web archives with integrity, node scripts/web-release/cli.mjs rehearse exit 0 /private/tmp/fsds-6291/web-rehearsal.json. Predates integrated Select and NavList."
+    recorded_at: "2026-12-17T06:30:55.602Z"
