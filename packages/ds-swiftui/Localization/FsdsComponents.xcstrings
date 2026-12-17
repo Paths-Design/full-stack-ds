@@ -397,42 +397,6 @@
         }
       }
     },
-    "Select.placeholder": {
-      "comment": "Text shown in the trigger while no value is selected.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select an option"
-          }
-        }
-      }
-    },
-    "Select.searchLabel": {
-      "comment": "Accessible name of the option search field.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search options"
-          }
-        }
-      }
-    },
-    "Select.triggerLabel": {
-      "comment": "Accessible name of the trigger while no value is selected.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select an option"
-          }
-        }
-      }
-    },
     "Sheet.close": {
       "comment": "Accessible name of the button that closes the sheet.",
       "extractionState": "manual",

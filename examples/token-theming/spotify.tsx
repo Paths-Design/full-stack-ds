@@ -73,7 +73,7 @@ export function Spotify() {
   };
   return <main className={'retoken spotify' + (collapsed ? ' library-collapsed' : '')}>
     <header className="music-header">
-      <Button className="quiet soundroom-brand" onClick={home} ariaLabel="Soundroom home"><Icon name="circle-dot"/><Text weight="bold">Soundroom</Text></Button>
+      <Button className="quiet soundroom-brand" onClick={home} ariaLabel="Soundroom home"><Icon name="circle"/><Text weight="bold">Soundroom</Text></Button>
       <Button className="home-action" onClick={home} ariaLabel="Home"><Icon name="home"/></Button>
       <div ref={searchInput} className="music-search" onFocus={() => setSearchOpen(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }} onKeyDown={event => { if (event.key === 'Escape') { setSearchOpen(false); searchInput.current?.querySelector('input')?.focus(); } }}>
         <Stack variant="horizontal" className="search-region"><Icon name="search"/><Input ariaLabel="Search collection" placeholder="What do you want to play?" value={query} onChange={value => { setQuery(value); setSearchOpen(true); }}/>{query && <Button className="quiet icon-button" ariaLabel="Clear search" onClick={() => { setQuery(''); searchInput.current?.querySelector('input')?.focus(); }}><Icon name="x"/></Button>}</Stack>

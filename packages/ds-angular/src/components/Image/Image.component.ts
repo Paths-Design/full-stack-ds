@@ -29,7 +29,7 @@ export type ImageRadius = "none" | "sm" | "md" | "lg" | "full";
 })
 export class ImageComponent {
   @Input() src?: string;
-  @Input() alt!: string;
+  @Input({ required: true }) alt!: string;
   @Input() width?: number;
   @Input() height?: number;
   @Input() aspectRatio?: ImageAspectRatio;

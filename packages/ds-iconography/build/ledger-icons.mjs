@@ -37,6 +37,8 @@ const checkMode = process.argv.includes("--check");
 
 // --- declared inputs shared by every icon emission (the generator + manifest) ---
 const sharedInputs = [
+  { role: "generator", abs: path.join(buildDir, "ownership.mjs") },
+  { role: "ownership", abs: path.join(packageRoot, "ownership.json") },
   { role: "generator", abs: path.join(buildDir, "build.mjs") },
   { role: "generator", abs: path.join(buildDir, "ledger.mjs") },
   { role: "generator", abs: path.join(buildDir, "ledger-icons.mjs") },

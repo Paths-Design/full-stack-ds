@@ -84,7 +84,7 @@ domain.
   metric and require opposite governance. Doctrine:
   [tokens architecture](architecture/tokens-architecture.md),
   [component token consumption](architecture/design/component-token-consumption.md).
-- **Iconography.** `<!-- icon-count -->29` icons are ingested like a token and
+- **Iconography.** `<!-- icon-count -->23` icons are ingested like a token and
   delivered like a component, then projected to SVG, React, Svelte, React
   Native, Android vector XML, Swift, and Kotlin. The center of gravity is the
   **emission ledger**: generated output is gitignored scratch, and the committed

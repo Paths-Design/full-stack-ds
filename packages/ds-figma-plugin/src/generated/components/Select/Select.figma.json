@@ -88,7 +88,7 @@
       "type": "SelectOption[]",
       "required": true,
       "description": "Available options.",
-      "defaultExpr": "[{\"value\":\"alpha\",\"label\":\"Alpha\"},{\"value\":\"beta\",\"label\":\"Beta\"},{\"value\":\"gamma\",\"label\":\"Gamma\"}]",
+      "defaultExpr": null,
       "nodeKind": null
     },
     {
@@ -106,7 +106,7 @@
       "type": "string | string[]",
       "required": false,
       "description": "Default selected value(s) for uncontrolled usage.",
-      "defaultExpr": "\"beta\"",
+      "defaultExpr": null,
       "nodeKind": null
     },
     {
@@ -167,11 +167,10 @@
       "name": "triggerLabel",
       "safeName": "triggerLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible name for the button that opens the option list.",
-      "defaultExpr": "\"Select an option\"",
-      "nodeKind": null,
-      "defaultMessage": "triggerLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "size",
@@ -215,42 +214,26 @@
       "type": "string",
       "required": false,
       "description": "Visible prompt when no selected value matches an option.",
-      "defaultExpr": "\"Select an option\"",
-      "nodeKind": null,
-      "defaultMessage": "placeholder"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "searchLabel",
       "safeName": "searchLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible name for the search text control.",
-      "defaultExpr": "\"Search options\"",
-      "nodeKind": null,
-      "defaultMessage": "searchLabel"
-    }
-  ],
-  "messages": [
-    {
-      "key": "triggerLabel",
-      "catalogKey": "Select.triggerLabel",
-      "defaultMessage": "Select an option",
-      "description": "Accessible name of the trigger while no value is selected.",
-      "params": []
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
-      "key": "placeholder",
-      "catalogKey": "Select.placeholder",
-      "defaultMessage": "Select an option",
-      "description": "Text shown in the trigger while no value is selected.",
-      "params": []
-    },
-    {
-      "key": "searchLabel",
-      "catalogKey": "Select.searchLabel",
-      "defaultMessage": "Search options",
-      "description": "Accessible name of the option search field.",
-      "params": []
+      "name": "ariaDescribedby",
+      "safeName": "ariaDescribedby",
+      "type": "string",
+      "required": false,
+      "description": "Space-separated IDs of descriptions for the combobox trigger.",
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "designBindings": [

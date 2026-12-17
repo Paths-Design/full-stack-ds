@@ -52,11 +52,13 @@ export function createStarter(vue, fsds, starters) {
               ...parameters,
               steps,
               index,
-              previousDisabled: !index,
-              progressLabel: index + 1 + ' / ' + steps.length,
-              nextLabel: last ? 'Finish' : 'Next',
+              previousDisabled: !index || parameters.previousDisabled === true,
+              progressLabel: parameters.progressLabel ?? index + 1 + ' / ' + steps.length,
+              nextLabel: parameters.nextLabel ?? (last ? 'Finish' : 'Next'),
               onSkip: close,
-              onPrevious: () => step.value--,
+              onPrevious: () => {
+                if (step.value && !parameters.previousDisabled) step.value--;
+              },
               onNext: () => (last ? close() : step.value++),
               onStepChange: (/** @type {number} */ i) => {
                 step.value = i;

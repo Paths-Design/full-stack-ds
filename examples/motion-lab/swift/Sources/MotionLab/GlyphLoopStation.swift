@@ -35,12 +35,12 @@ struct GlyphLoopStation: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 48) {
                     VStack(spacing: 8) {
-                        Icon(name: "arrow-up-down", size: .lg)
+                        Icon(name: "arrow-up", size: .lg)
                             .rotationEffect(.degrees(rotation))
                         Text("whole-glyph loop").font(.caption2).foregroundStyle(.secondary)
                     }
                     VStack(spacing: 8) {
-                        Icon(name: "circle-dot", size: .lg)
+                        Icon(name: "circle", size: .lg)
                             .opacity(revealed ? 1 : 0)
                             .scaleEffect(revealed ? 1 : 0.55)
                         Text("bounce-curve reveal").font(.caption2).foregroundStyle(.secondary)

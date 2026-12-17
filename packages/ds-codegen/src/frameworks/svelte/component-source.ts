@@ -178,6 +178,11 @@ function generateTypeAliases(ir: ComponentIR): string {
 
 function generatePropsBlock(ir: ComponentIR): string {
   const lines: string[] = [`interface Props {`];
+  if (ir.namingControl) {
+    for (const name of ["id", "aria-label", "aria-labelledby", "aria-describedby"]) {
+      lines.push(`  "${name}"?: string;`);
+    }
+  }
   for (const p of ir.styledProps) {
     if (SVELTE_SKIP_PROPS.has(p.name)) continue;
     // A prop with a `defaultExpr` is effectively optional at the
@@ -275,6 +280,8 @@ function buildDestructure(ir: ComponentIR): string {
       parts.push(dim);
     }
   }
+  if (ir.namingControl) parts.push('id: controlId', '"aria-label": controlLabel',
+    '"aria-labelledby": controlLabelledBy', '"aria-describedby": controlDescribedBy');
   parts.push(`class: className`);
   const acceptsChildren = ir.dom ? hasChildrenPlaceholder(ir) : true;
   if (acceptsChildren) {
@@ -2120,7 +2127,13 @@ function renderSvelteDomNode(
     attrs.push('tabindex="-1"');
   }
 
+  if (node.receivesNaming) attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   for (const [key, expr] of Object.entries(node.bindings)) {
+    if (node.receivesNaming && (key === "aria-label" || key === "aria-describedby") && expr.kind === "prop") {
+      const native = key === "aria-label" ? "controlLabel" : "controlDescribedBy";
+      attrs.push(`${key}={${native} ?? ${expr.prop}}`);
+      continue;
+    }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderSvelteBindingValue(node.disabledActivation.disabled, ctx);
       attrs.push(`href={isActivationDisabled(${disabled}) ? undefined : ${renderSvelteBindingValue(expr, ctx)}}`);

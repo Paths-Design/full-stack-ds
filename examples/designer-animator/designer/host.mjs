@@ -13,7 +13,7 @@ import { parse, compileScript } from 'vue/compiler-sfc';
 import { check } from '../graph.mjs';
 import { digest } from '../store.mjs';
 import { blank, edit, project } from './model.mjs';
-import { emit } from './emit.mjs';
+import { emit, matchesEmbeddedRenderer } from './emit.mjs';
 
 const json = (s) => JSON.stringify(s, null, 2) + '\n';
 export const files = ['design.json', 'Design.vue'];
@@ -87,6 +87,18 @@ function publish(dir, base, next, guard, checkpoint = () => {}) {
     }
   }
 }
+// Screen exports embed the factory source. Recognize only this exact renderer
+// and require every other byte to match a reconstruction from the validated JSON.
+function compatibleExport(source, code) {
+  const start = code.indexOf('function createStarter(');
+  if (start < 0) return false;
+  const factory = code.slice(start, start + 4728);
+  return (
+    digest(factory) === 'ad3ea69df6a51d8f5406da98ae303a766c5b1430eafb57a5ff0df0ebbe735a91' &&
+    matchesEmbeddedRenderer(project(source), code, factory)
+  );
+}
+
 export function session(folder, guard = () => {}, options = {}) {
   const dir = realpathSync(folder);
   const verify = () => {
@@ -102,7 +114,7 @@ export function session(folder, guard = () => {}, options = {}) {
   let source = JSON.parse(base[0]);
   check(json(source) === base[0], 'Expected canonical design.json. Review external changes before editing.');
   check(
-    bytes(source)[1] === base[1],
+    bytes(source)[1] === base[1] || compatibleExport(source, base[1]),
     'Design.vue differs from design.json. Resolve the external edit first.',
   );
   let review,
@@ -188,7 +200,7 @@ function impact(base, next) {
   const nodeIds = [...new Set([...original.keys(), ...updated.keys()])].filter(
     (id) =>
       json(original.get(id)) !== json(updated.get(id)) ||
-      ['instances', 'html', 'locked'].some((key) =>
+      ['instances', 'edits', 'html', 'locked'].some((key) =>
         key === 'locked'
           ? before.locked.includes(id) !== after.locked.includes(id)
           : json(before[key]?.[id]) !== json(after[key]?.[id]),

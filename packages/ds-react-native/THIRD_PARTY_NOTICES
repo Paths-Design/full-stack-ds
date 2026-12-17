@@ -1,9 +1,9 @@
 Full Stack DS third-party notices
 
-The Alarm, ArrowUpDown, AtSign, Baseline, Calculator, and CircleDot icon
-contracts contain adapted Lucide geometry. Their generated representations
-retain the following upstream license and attribution. Other project code
-is licensed under the MIT license in LICENSE.
+The FSDS icon catalog excludes the Alarm, ArrowUpDown, AtSign, Baseline,
+Calculator, and CircleDot adaptations. This file preserves their upstream
+Lucide and Feather source attribution and license texts in full. Other
+project code is licensed under the MIT license in LICENSE.
 
 Source: https://github.com/lucide-icons/lucide/blob/main/LICENSE
 

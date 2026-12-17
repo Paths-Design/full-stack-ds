@@ -68,6 +68,8 @@ export function SettingsView() {
               help: <>Developer tabs open on this framework first.</>,
               control: (
                 <Select
+                  triggerLabel="Default framework"
+                  searchLabel="Search frameworks"
                   id="settings-default-framework"
                   options={FRAMEWORK_OPTIONS}
                   value={prefs.defaultFramework}

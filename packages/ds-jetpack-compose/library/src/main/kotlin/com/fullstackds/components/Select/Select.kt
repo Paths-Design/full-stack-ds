@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
-import com.fullstackds.messages.LocalFsdsMessages
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
@@ -58,7 +57,8 @@ fun Select(
     defaultOpen: Boolean = false,
     onOpenChange: ((Boolean) -> Unit)? = null,
     enabled: Boolean = true,
-    placeholder: String = LocalFsdsMessages.current.string("Select.placeholder", "Select an option"),
+    triggerLabel: String,
+    placeholder: String? = null,
 ) {
     var uncontrolledValue by remember { mutableStateOf(defaultValue) }
     val resolvedValue = value ?: uncontrolledValue
@@ -96,6 +96,7 @@ fun Select(
                     if (open == null) { uncontrolledOpen = next }
                     onOpenChange?.invoke(next)
                 }
+                .semantics { this.contentDescription = triggerLabel }
 ,
         ) {
             BasicText(text = selectedLabel, style = TextStyle(color = Color.Unspecified))

@@ -7,6 +7,8 @@ import { resolveTokens } from '../tokens/index.mjs';
 import { ancestors, children, locked, preorder, flows } from './tree.mjs';
 import { components, descriptor, accepts, checkInstance } from './variants.mjs';
 import { elementFor } from './elements.mjs';
+import { starters } from '../../declarative-app/starters.mjs';
+import { changeProperty, validateEdits } from '../../declarative-app/properties.mjs';
 
 const profiles = validate('default-profile', read(new URL('defaults.json', examples)));
 const button = validate('definition', read(new URL('button.definition.json', examples)));
@@ -135,6 +137,7 @@ function encode({ title, revision, colors, layers, target }) {
     Object.keys(palette).map((k) => [k, { $type: 'color', $value: color(colors[k]) }]),
   );
   const html = {},
+    edits = {},
     instances = {};
   check(same(layers, preorder(layers)), 'Unsupported layer order');
   const byId = index(layers);
@@ -197,6 +200,10 @@ function encode({ title, revision, colors, layers, target }) {
     } else {
       checkInstance(l);
       if (spec.preset) check(l.content === spec.defaults.content, 'Unsupported composition content');
+      if (l.edits !== undefined) {
+        validateEdits(starters[spec.preset], l.edits);
+        edits[l.id] = l.edits;
+      }
       const def = definitions.get(spec.id);
       n.definitionRef = { sourceId: 'project.components', definitionId: def.id, version: def.version };
       const text = name(l.content, 120);
@@ -254,6 +261,7 @@ function encode({ title, revision, colors, layers, target }) {
     locked: layers.filter((l) => bool(l.locked)).map((l) => l.id),
     ...(Object.keys(html).length ? { html } : {}),
     ...(Object.keys(instances).length ? { instances } : {}),
+    ...(Object.keys(edits).length ? { edits } : {}),
   };
 }
 
@@ -326,6 +334,7 @@ export function project(source) {
       return {
         ...spec.defaults,
         ...l,
+        ...(source.edits?.[n.id] ? { edits: source.edits[n.id] } : {}),
         ...Object.fromEntries(
           definitions
             .get(spec.id)
@@ -470,6 +479,12 @@ export function edit(source, op) {
         target.widthMode = op.mode;
         if (op.mode === 'fixed') target.fixedWidth = numeric(op.width, 1, 4096);
         else delete target.fixedWidth;
+      } else if (op.kind === 'property') {
+        const spec = descriptor(target.type);
+        check(spec?.preset, 'Select a composition');
+        const edits = changeProperty(starters[spec.preset], target.edits, op);
+        if (edits) target.edits = edits;
+        else delete target.edits;
       } else if (op.kind === 'reset') {
         const spec = descriptor(target.type);
         check(
@@ -486,7 +501,9 @@ export function edit(source, op) {
             check(flows({ ...target, ...op.changes }), 'Select a Stack direction first');
           check(
             Object.hasOwn(target, key) &&
-              !['id', 'type', 'locked', 'color', 'parentId', 'widthMode', 'fixedWidth'].includes(key),
+              !['id', 'type', 'locked', 'color', 'parentId', 'widthMode', 'fixedWidth', 'edits'].includes(
+                key,
+              ),
             'Unsupported edit ' + key,
           );
           target[key] = v;

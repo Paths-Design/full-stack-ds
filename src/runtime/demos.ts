@@ -44,6 +44,14 @@ export function defaultPropsFromContract(component: ComponentBundle): DemoProps 
       props[m.name] = JSON.parse(JSON.stringify(component.previewSamples!.values[m.name]));
     }
   }
+  // Supply the showcase's own labels and sample options without controlling
+  // the listbox. The preview exercises the component's open-state channel.
+  if (component.name === "Select") {
+    const sample = component.usage?.find(row => row.name === "default")?.tree["fsds.Select"]?.props;
+    for (const key of ["triggerLabel", "searchLabel", "placeholder", "options", "defaultValue"]) {
+      if (sample?.[key] !== undefined) props[key] = structuredClone(sample[key]);
+    }
+  }
   return props;
 }
 

@@ -36,7 +36,7 @@ const ICON_GLYPH_SIZE_HINTS: Record<string, number> = { "sm": 16, "md": 20, "lg"
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IconComponent {
-  @Input() name!: string;
+  @Input({ required: true }) name!: string;
   @Input() size?: "sm" | "md" | "lg" | "xl" = "md";
   @Input() decorative?: boolean = true;
   @Input() ariaLabel?: string;

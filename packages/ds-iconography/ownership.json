@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "basis": "Repository authorship declarations. Geometry fingerprints bind those declarations to the admitted source. Original authorship requires supporting source evidence.",
+  "icons": [
+    {
+      "name": "arrow-down",
+      "contract": "icons/ArrowDown/ArrowDown.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [],
+      "geometry": "sha256:f6e6cc1aa1167d4818344aab077861fda35966ad93db92aca41688956d24322a"
+    },
+    {
+      "name": "arrow-left",
+      "contract": "icons/ArrowLeft/ArrowLeft.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [],
+      "geometry": "sha256:66cdc74dfe3e01df00dc20552d03c3854229504e308a5b15d81faff2c3fe7450"
+    },
+    {
+      "name": "arrow-right",
+      "contract": "icons/ArrowRight/ArrowRight.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [],
+      "geometry": "sha256:d64cfdb23aa9c700f0b49da44bf37ce55f0c47fed2b2caaae3fe63cefa9f5a6d"
+    },
+    {
+      "name": "arrow-up",
+      "contract": "icons/ArrowUp/ArrowUp.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [],
+      "geometry": "sha256:bdf9b4716d1457046c6c13e6a8e6cadad952d55bf3b98e135bc9f7cfc885847b"
+    },
+    {
+      "name": "check",
+      "contract": "icons/Check/Check.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "checkmark",
+        "tick"
+      ],
+      "geometry": "sha256:844733cb0ac21a57e2bd290d15dc39c37e3bbea67d918ea06e32e2c8000a82e9"
+    },
+    {
+      "name": "chevron-down",
+      "contract": "icons/ChevronDown/ChevronDown.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "caret-down"
+      ],
+      "geometry": "sha256:cab49981d3cc10f3b6140e23ecd27f889205c31224f49a4a369fab4d34cc8cdd"
+    },
+    {
+      "name": "chevron-right",
+      "contract": "icons/ChevronRight/ChevronRight.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "caret-right"
+      ],
+      "geometry": "sha256:355e544e25d766efa14910ebc18461b8ba0653533c65d6cc099a133f710d881b"
+    },
+    {
+      "name": "circle",
+      "contract": "icons/Circle/Circle.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "ring"
+      ],
+      "geometry": "sha256:2ba81fb5bc48221b8c615b2c988af967e9e356fcefb74bcc3529f0b40ad32ff1"
+    },
+    {
+      "name": "external-link",
+      "contract": "icons/ExternalLink/ExternalLink.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "open-in-new"
+      ],
+      "geometry": "sha256:2dff6c1513292f0bf1bad70ddc1a092e006bc902278fe9b4c0957f10e265211b"
+    },
+    {
+      "name": "home",
+      "contract": "icons/Home/Home.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [],
+      "geometry": "sha256:85eea2477761ac45aac6f1d5cd203253e35ef6e464733066b945062ae428ae0c"
+    },
+    {
+      "name": "info",
+      "contract": "icons/Info/Info.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "information"
+      ],
+      "geometry": "sha256:a5461a9301937bcbe9b4263f753a33f9e656a1208badeb38aea8067467ca8ba7"
+    },
+    {
+      "name": "maximize",
+      "contract": "icons/Maximize/Maximize.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "fullscreen"
+      ],
+      "geometry": "sha256:fbefeef3eaf44fce8db9788406b9430b06bbb01fb8891efb798b026f406f8123"
+    },
+    {
+      "name": "menu",
+      "contract": "icons/Menu/Menu.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "hamburger"
+      ],
+      "geometry": "sha256:e8ae1ca5c0b18674e0b91f1a373a44b631242909040feb499fa6e6ebe52252a2"
+    },
+    {
+      "name": "minimize",
+      "contract": "icons/Minimize/Minimize.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "exit-fullscreen"
+      ],
+      "geometry": "sha256:2292ef97dca0c353f9a276d77e39e4183bf7f687ee19693e7d3defc5802df554"
+    },
+    {
+      "name": "more-horizontal",
+      "contract": "icons/MoreHorizontal/MoreHorizontal.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "ellipsis-horizontal"
+      ],
+      "geometry": "sha256:2da32bf720092c330937afabf308d5a5a47231e7110b8c414da34b8ae0879208"
+    },
+    {
+      "name": "more-vertical",
+      "contract": "icons/MoreVertical/MoreVertical.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "ellipsis-vertical"
+      ],
+      "geometry": "sha256:2087807667ccc7363e2606fb42f914933efed39c4b164394df3b2b52f946f358"
+    },
+    {
+      "name": "panel-left",
+      "contract": "icons/PanelLeft/PanelLeft.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "sidebar-left"
+      ],
+      "geometry": "sha256:5e193adb31d11d6f83435adaedebbe48b468c901a88b4f7a257c59b26f9326d3"
+    },
+    {
+      "name": "panel-right",
+      "contract": "icons/PanelRight/PanelRight.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "sidebar-right"
+      ],
+      "geometry": "sha256:337295e6813d55afd98a17e1e7ca12a501a4e19081269af705753c524708c94b"
+    },
+    {
+      "name": "placeholder",
+      "contract": "icons/Placeholder/Placeholder.icon.json",
+      "source": "src/assets/placeholder.svg",
+      "license": "repo-owned",
+      "aliases": [
+        "fallback-icon"
+      ],
+      "geometry": "sha256:7e9bbb95734dde3247dc3e52c90d3d17544eb96aa2dd96f1ac464164c76b8c24"
+    },
+    {
+      "name": "search",
+      "contract": "icons/Search/Search.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "magnifying-glass"
+      ],
+      "geometry": "sha256:47af106c5fe48f5300d1aa4c664fd985e07e4e9a5754818f3d9fa47fbf6532a6"
+    },
+    {
+      "name": "triangle-alert",
+      "contract": "icons/TriangleAlert/TriangleAlert.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "warning-triangle",
+        "exclamation-triangle"
+      ],
+      "geometry": "sha256:47736eaaeda6ec39c65e81e034d125ecb5ecef1364cd64392af7d55cc37d60b7"
+    },
+    {
+      "name": "user",
+      "contract": "icons/User/User.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "person"
+      ],
+      "geometry": "sha256:e44b73f9734889d72f95b9a6e2e11f31e7d075b8c9d9205c8bb3aa387a044c8b"
+    },
+    {
+      "name": "x",
+      "contract": "icons/X/X.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [
+        "close",
+        "cross"
+      ],
+      "geometry": "sha256:df2efd08924fc30f919b202e9bc9e87ed5896856ea9dc4b4160d4983d6a0e140"
+    }
+  ]
+}

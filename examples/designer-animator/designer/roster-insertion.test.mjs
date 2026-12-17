@@ -9,6 +9,45 @@ import { components } from './variants.mjs';
 import { emit } from './emit.mjs';
 import { readCatalog } from './catalog-build.mjs';
 
+test('instance edits are independent, protected, reviewed, and emitted as safe Vue data', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'screen-instance-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  initialize(dir);
+  let send = session(dir);
+  const run = (kind, args = {}) => send({ kind, serial: send({ kind: 'read' }).serial, ...args });
+  const parentId = run('insert', { type: 'frame', x: 0, y: 0 }).selected;
+  const add = () => run('insert', { type: 'fsds-Dialog', parentId, x: 4, y: 4 }).selected;
+  const id = add(),
+    other = add();
+  run('apply', { review: run('review').review.id });
+  const key = 'fsds.Dialog/slots/title';
+  const value = 'Review </script><script>alert(1)</script>';
+  const patch = () => run('property', { id, key, value });
+  const state = patch();
+  assert.equal(state.layers.find((l) => l.id === other).edits, undefined);
+  assert.equal(run('undo').layers.find((l) => l.id === id).edits, undefined);
+  assert.equal(run('redo').layers.find((l) => l.id === id).edits.values[key], value);
+  const { review } = run('review');
+  assert.deepEqual(review.impact.instanceIds, [id]);
+  assert(!review.after.includes(value));
+  assert(review.after.includes('\\u003c/script>'));
+  run('apply', { review: review.id });
+  send = session(dir);
+  assert.equal(run('read').layers.find((l) => l.id === id).edits.values[key], value);
+  const before = run('read');
+  assert.throws(() => run('patch', { id, changes: { edits: {} } }), /Unsupported/);
+  assert.throws(
+    () => run('property', { id, key: 'fsds.Dialog/props/onOpenChange', value: 'go' }),
+    /Unsupported/,
+  );
+  assert.deepEqual(run('read'), before);
+  run('lock', { id: parentId });
+  assert.throws(patch, /locked|Unlock/);
+  run('lock', { id: parentId });
+  run('property', { id, key, reset: true });
+  assert(!JSON.parse(run('review').review.json).edits);
+});
+
 test('every FSDS screen instance moves between Stacks, saves and reopens with its definition', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'designer-insert-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));

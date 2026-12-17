@@ -17,54 +17,54 @@ const componentAxeOptions = {
 
 describe("Select — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true } });
     expect(container.firstElementChild?.className).toContain("select");
   });
 
   it("merges custom class", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true, "class": "custom" } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("select");
     expect(container.firstElementChild?.className).toContain("custom");
   });
 
   it("applies size=sm variant class", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true, "size": "sm" } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "size": "sm" } });
     expect(container.firstElementChild?.className).toContain("select--sm");
   });
 
   it("applies size=md variant class", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true, "size": "md" } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "size": "md" } });
     expect(container.firstElementChild?.className).toContain("select--md");
   });
 
   it("applies size=lg variant class", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true, "size": "lg" } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "size": "lg" } });
     expect(container.firstElementChild?.className).toContain("select--lg");
   });
 
   it("applies position=bottom variant class", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true, "position": "bottom" } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "position": "bottom" } });
     expect(container.firstElementChild?.className).toContain("select--bottom");
   });
 
   it("applies position=top variant class", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true, "position": "top" } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "position": "top" } });
     expect(container.firstElementChild?.className).toContain("select--top");
   });
 
   it("applies position=auto variant class", () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true, "position": "auto" } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "position": "auto" } });
     expect(container.firstElementChild?.className).toContain("select--auto");
   });
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    render(Select as unknown as Component<Record<string, unknown>>, { props: { "open": true, "onOpenChange": onOpenChangeSpy } });
+    render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
@@ -72,7 +72,7 @@ describe("Select — unit", () => {
 
 describe("Select — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "triggerLabel": "Test Select", "open": true } });
+    const { container } = render(Select as unknown as Component<Record<string, unknown>>, { props: { "options": [], "triggerLabel": "Test Select", "searchLabel": "placeholder", "open": true } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
@@ -80,6 +80,25 @@ describe("Select — accessibility", () => {
 // @generated:end
 
 // @custom:start tests
+const selectInputs = {
+  triggerLabel: "都市",
+  searchLabel: "検索",
+  options: ["Alpha", "Beta", "Gamma"].map(label => ({ value: label.toLowerCase(), label })),
+};
+
+it("routes native naming attributes to the focusable combobox", () => {
+  const attrs = { id: "city", "aria-label": "المدينة", "aria-describedby": "hint" };
+  cleanup();
+  const { container } = render(Select as Component, { props: { ...selectInputs, ...attrs } });
+  const host = container.querySelector(".select")!;
+  const trigger = host.querySelector('[role="combobox"]')!;
+  for (const [key, value] of Object.entries(attrs)) {
+    expect(trigger.getAttribute(key)).toBe(value);
+    expect(host.hasAttribute(key)).toBe(false);
+  }
+});
+
+
 import SelectContent from "../SelectContent.svelte";
 import SelectOption from "../SelectOption.svelte";
 import SelectTrigger from "../SelectTrigger.svelte";
@@ -126,12 +145,12 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
 
   const renderOpen = (props: Record<string, unknown> = {}) =>
     render(Select as unknown as Component<Record<string, unknown>>, {
-      props: { "defaultOpen": true, ...props },
+      props: { ...selectInputs, defaultOpen: true, ...props },
     });
 
   it("ArrowDown on the closed trigger opens the panel and moves focus into the listbox", async () => {
     const { getByRole } = renderOpen({ defaultOpen: false });
-    const trigger = getByRole("combobox", { name: "Select an option" });
+    const trigger = getByRole("combobox", { name: "都市" });
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     const listbox = await waitFor(() => {
       const listbox = getByRole("listbox");

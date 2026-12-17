@@ -8,6 +8,160 @@ import { compile } from '../../declarative-app/validate.mjs';
 import { pageSession } from './page-host.mjs';
 import { readCatalog } from './catalog-build.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
+import { materialize, changeProperty, fieldsFor } from '../../declarative-app/properties.mjs';
+
+test('every starter exposes contract controls or editable content and patches only admitted leaves', () => {
+  const untouched = JSON.stringify(starters);
+  for (const { name, variants } of readCatalog()) {
+    const spec = starters[name];
+    const fields = fieldsFor(spec);
+    assert(fields.length, name);
+    const node = spec.rows.find((r) => r.component === name);
+    assert(node, name);
+    for (const [key, values] of Object.entries(variants))
+      assert.deepEqual(
+        node.fields.find((f) => f.key === node.key + '/props/' + key)?.options,
+        values,
+        name + '.' + key,
+      );
+    for (const field of fields) {
+      const value =
+        field.options?.find((v) => v !== field.base) ??
+        (field.kind === 'boolean'
+          ? !field.base
+          : field.kind === 'number'
+            ? field.base === field.min
+              ? field.max
+              : field.min
+            : 'Edited copy');
+      const edits = changeProperty(spec, undefined, { key: field.key, value });
+      const tree = materialize(spec, edits);
+      assert.equal(get(tree, field.key), value, field.key);
+      assert.equal(changeProperty(spec, edits, { key: field.key, reset: true }), undefined);
+      assert.throws(() => changeProperty(spec, edits, { key: field.key, value: {} }), /Unsupported/);
+    }
+    console.log(name, fields.length, 'controls', spec.rows.length - 1, 'parts');
+  }
+  assert.equal(JSON.stringify(starters), untouched);
+});
+
+test('Walkthrough exposes the active first step as slots without conflicting controls', () => {
+  const spec = starters.Walkthrough;
+  const slot = 'fsds.Walkthrough/slots/description';
+  const alias = 'fsds.Walkthrough/props/steps/0/description';
+  const step = spec.tree['fsds.Walkthrough'].props.steps[0];
+  const field = spec.rows[0].fields.find((f) => f.key === slot);
+  assert.equal(field.base, step.description);
+  assert.equal(field.alias, alias);
+  assert(!spec.rows.some((r) => r.fields.some((f) => f.key === alias)));
+  const edit = (edits, key, value) => changeProperty(spec, edits, { key, value });
+  const indexed = edit(undefined, alias, 'From step');
+  const first = (edits) => materialize(spec, edits)['fsds.Walkthrough'].props.steps[0].description;
+  assert.equal(first(indexed), 'From step');
+  const named = edit(indexed, slot, 'From slot');
+  assert.deepEqual(named.values, { [slot]: 'From slot' });
+  assert.equal(first(named), 'From slot');
+  assert.equal(first(changeProperty(spec, indexed, { key: slot, reset: true })), step.description);
+  assert.equal(edit(named, alias, step.description), undefined);
+});
+
+test('decorative image alt can be empty, distinct from reset or whitespace', () => {
+  const key = 'fsds.Image/props/alt';
+  const edits = changeProperty(starters.Image, undefined, { key, value: '' });
+  assert.equal(materialize(starters.Image, edits)['fsds.Image'].props.alt, '');
+  assert.equal(changeProperty(starters.Image, edits, { key, reset: true }), undefined);
+  assert.throws(() => changeProperty(starters.Image, undefined, { key, value: '  ' }), /Unsupported/);
+  assert.throws(
+    () => changeProperty(starters.Dialog, undefined, { key: 'fsds.Dialog/slots/title', value: '' }),
+    /Unsupported/,
+  );
+});
+
+test('Vue edits survive moves without changing other instances, contracts, raw bindings or actions', (t) => {
+  const s = fixture(t, 'hikes/[id].json');
+  const parent = rootLayer(s).id;
+  const add = () => s.run('insert', { parent, index: rootLayer(s).count, component: 'Dialog' }).selected;
+  const id = add(),
+    other = add();
+  const patch = (key, value) => s.run('property', { id, key, value });
+  const before = s.disk();
+  const title = 'fsds.Dialog/slots/title';
+  patch(title, 'Camp {{name}} <template>');
+  patch('fsds.Dialog/props/size', 'lg');
+  patch('fsds.Dialog/props/dismissible', false);
+  patch('fsds.Dialog/slots/footer/fsds.Button/props/children', 'Return');
+  const edits = s.find((l) => l.id === id).edits;
+  assert.equal(s.find((l) => l.id === other).edits, undefined);
+  assert.equal(
+    s.run('undo').layers.find((l) => l.id === id).edits.values[
+      'fsds.Dialog/slots/footer/fsds.Button/props/children'
+    ],
+    undefined,
+  );
+  s.run('redo');
+  s.run('property', { id, key: title, reset: true });
+  assert(!Object.hasOwn(s.find((l) => l.id === id).edits.values, title));
+  s.run('undo');
+  const prior = s.read();
+  for (const [key, v] of [
+    [title, ''],
+    [title, 42],
+    ['__proto__', 'x'],
+    ['fsds.Dialog/props/open', true],
+    ['fsds.Dialog/props/dismissible', 'false'],
+    ['fsds.Dialog/props/size', 'huge'],
+    ['fsds.Dialog/slots/footer/fsds.Button/props/onClick', 'foo'],
+  ]) {
+    assert.throws(() => patch(key, v), /Unsupported/);
+    assert.deepEqual(s.read(), prior);
+    assert.deepEqual(s.disk(), before);
+  }
+  s.run('move', { id, parent: s.find((l) => l.frame === 'sheet').id, index: 0 });
+  s.save();
+  const opened = pageSession(s.dir, 'hikes/[id].json')({ kind: 'read' });
+  assert.deepEqual(opened.layers.find((l) => l.edits)?.edits, edits);
+  const source = readSource(s.dir, starters);
+  const rendered = compile(source, {}, starters);
+  assert(JSON.stringify(rendered.pages).includes('Camp {{name}} <template>'));
+  assert.throws(() => readSource(s.dir), /unsupported usage/);
+  const saved = s.disk();
+  saved.tree['fsds.Stack'].props.children.pop();
+  const sheet = saved.tree['fsds.Stack'].props.children.find((n) => n['fsds.Stack']?.frame === 'sheet');
+  const node = sheet['fsds.Stack'].props.children.shift();
+  assert.deepEqual(saved, before);
+  s.unchanged();
+  for (const forged of [
+    { ...edits, definition: 'wrong' },
+    { ...edits, values: { onClick: 'x' } },
+    { ...edits, values: {} },
+    { ...edits, extra: true },
+  ]) {
+    node['fsds.Dialog'].edits = forged;
+    const invalid = structuredClone(saved);
+    invalid.tree['fsds.Stack'].props.children.push(node);
+    writeFileSync(s.target, JSON.stringify(invalid));
+    assert.throws(() => pageSession(s.dir, 'hikes/[id].json'), /Unsupported/);
+  }
+});
+
+test('additional native Vue properties preserve portable bindings and reset to original bytes', (t) => {
+  const s = fixture(t);
+  const id = s.find((l) => l.ref === 'fsds.Button').id;
+  const key = 'props/size';
+  const prior = readFileSync(s.target, 'utf8');
+  s.run('property', { id, key, value: 'large' });
+  s.save();
+  const saved = s.disk();
+  const body = get(saved, id);
+  assert.equal(body.edits.values[key], 'large');
+  delete body.edits;
+  assert.deepEqual(saved, JSON.parse(prior));
+  assert.throws(() => readSource(s.dir), /unsupported edits/);
+  assert.throws(() => s.run('property', { id, key: 'props/onClick', value: 'go' }));
+  s.run('property', { id, key, reset: true });
+  s.save();
+  assert.equal(readFileSync(s.target, 'utf8'), prior);
+});
 
 function fixture(t, file = 'route.json') {
   const dir = mkdtempSync(join(tmpdir(), 'structure-source-'));

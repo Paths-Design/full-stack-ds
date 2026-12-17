@@ -38,7 +38,7 @@ export type RadioGroupOrientation = "vertical" | "horizontal";
 })
 export class RadioGroupComponent {
   @Input() options: RadioGroupOption[] = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"}];
-  @Input() name!: string;
+  @Input({ required: true }) name!: string;
   private readonly inputValue = signal<string | undefined>(undefined);
   @Input() get value(): string | undefined { return this.inputValue(); }
   set value(value: string | undefined) { this.inputValue.set(value); }

@@ -248,6 +248,7 @@ export function AnalyticalFixturesScratchView() {
                 size="sm"
                 defaultOpen={false}
                 triggerLabel="Filter by transformation class"
+                searchLabel="Search by transformation class"
                 options={[
                   { value: "all", label: "transformation: all" },
                   ...TRANSFORMATIONS.map((s) => ({ value: s, label: `transformation: ${s}` })),
@@ -263,6 +264,7 @@ export function AnalyticalFixturesScratchView() {
                 size="sm"
                 defaultOpen={false}
                 triggerLabel="Filter by assertion kind"
+                searchLabel="Search by assertion kind"
                 options={[
                   { value: "all", label: "assertion: all" },
                   ...ASSERTION_KINDS.map((k) => ({ value: k, label: `assertion: ${k}` })),

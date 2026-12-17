@@ -236,7 +236,7 @@ describe("generic anatomy planner: receipts have no silent drops", () => {
     expect(select.omissions).toEqual(expect.arrayContaining([
       "channel selection: native string | string[] flow not lowered (value/onChange)",
       "composite control (collection-selection): native collection state and update flow not lowered",
-      "trigger: attribute bindings (disabled, aria-label, aria-expanded) not projected natively",
+      "trigger: attribute bindings (disabled, aria-label, aria-describedby, aria-expanded) not projected natively",
       "root accessibility role and labeling: native projection unverified",
     ]));
     const details = plan("Details");

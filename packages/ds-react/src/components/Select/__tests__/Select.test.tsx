@@ -25,53 +25,53 @@ const componentAxeOptions = {
 
 describe("Select — unit", () => {
   it("renders with default props", () => {
-    render(<Select data-testid="select" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} open={true} />);
     expect(screen.getByTestId("select")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Select data-testid="select" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} open={true} />);
     expect(screen.getByTestId("select")).toHaveClass("select");
   });
 
   it("merges custom className", () => {
-    render(<Select data-testid="select" className="custom" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} className="custom" open={true} />);
     expect(screen.getByTestId("select")).toHaveClass("select", "custom");
   });
 
   it("applies size=sm variant class", () => {
-    render(<Select data-testid="select" size="sm" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} size="sm" open={true} />);
     expect(screen.getByTestId("select")).toHaveClass("select--sm");
   });
 
   it("applies size=md variant class", () => {
-    render(<Select data-testid="select" size="md" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} size="md" open={true} />);
     expect(screen.getByTestId("select")).toHaveClass("select--md");
   });
 
   it("applies size=lg variant class", () => {
-    render(<Select data-testid="select" size="lg" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} size="lg" open={true} />);
     expect(screen.getByTestId("select")).toHaveClass("select--lg");
   });
 
   it("applies position=bottom variant class", () => {
-    render(<Select data-testid="select" position="bottom" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} position="bottom" open={true} />);
     expect(screen.getByTestId("select")).toHaveClass("select--bottom");
   });
 
   it("applies position=top variant class", () => {
-    render(<Select data-testid="select" position="top" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} position="top" open={true} />);
     expect(screen.getByTestId("select")).toHaveClass("select--top");
   });
 
   it("applies position=auto variant class", () => {
-    render(<Select data-testid="select" position="auto" open={true} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} position="auto" open={true} />);
     expect(screen.getByTestId("select")).toHaveClass("select--auto");
   });
 
   it("closes on Escape key", () => {
     const onOpenChangeSpy = vi.fn();
-    render(<Select data-testid="select" open={true} onOpenChange={onOpenChangeSpy} />);
+    render(<Select data-testid="select" options={[]} triggerLabel={"placeholder"} searchLabel={"placeholder"} open={true} onOpenChange={onOpenChangeSpy} />);
     act(() => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
@@ -81,7 +81,7 @@ describe("Select — unit", () => {
 
 describe("Select — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Select triggerLabel="Test Select" open={true} /></>);
+    const { baseElement } = render(<><Select triggerLabel="Test Select" options={[]} searchLabel={"placeholder"} open={true} /></>);
     const component = baseElement.querySelector('[data-fsds-component="select"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };
@@ -100,13 +100,13 @@ describe("Select — accessibility", () => {
 // vitest alone never caught it).
 
 describe("Select — trigger naming", () => {
-  it("has a useful default name and honors the consumer override", () => {
-    const { rerender } = render(<Select />);
+  it("reflects the direct label across updates", () => {
+    const { rerender } = render(<Select options={[]} triggerLabel="都市" searchLabel="検索" />);
     expect(
-      screen.getByRole("combobox", { name: "Select an option" }),
+      screen.getByRole("combobox", { name: "都市" }),
     ).toBeInTheDocument();
 
-    rerender(<Select triggerLabel="Choose a fruit" />);
+    rerender(<Select options={[]} searchLabel="Search fruit" triggerLabel="Choose a fruit" />);
     expect(
       screen.getByRole("combobox", { name: "Choose a fruit" }),
     ).toBeInTheDocument();
@@ -124,6 +124,7 @@ describe("Select — option selection (FEAT-BINDING-CALL-WITH-ARG-01)", () => {
     const onChange = vi.fn();
     render(
       <Select
+        triggerLabel="都市" searchLabel="検索"
         open={true}
         value={""}
         onChange={onChange}
@@ -147,6 +148,7 @@ describe("Select — option selection (FEAT-BINDING-CALL-WITH-ARG-01)", () => {
     const onChange = vi.fn();
     render(
       <Select
+        triggerLabel="都市" searchLabel="検索"
         open={true}
         value={"beta"}
         onChange={onChange}
@@ -174,6 +176,7 @@ describe("Select — multiple-mode toggle (channelUpdate toggleMembership)", () 
     const onChange = vi.fn();
     render(
       <Select
+        triggerLabel="都市" searchLabel="検索"
         multiple
         open={true}
         value={["alpha"]}
@@ -189,6 +192,7 @@ describe("Select — multiple-mode toggle (channelUpdate toggleMembership)", () 
     const onChange = vi.fn();
     render(
       <Select
+        triggerLabel="都市" searchLabel="検索"
         multiple
         open={true}
         value={["alpha", "beta"]}
@@ -207,6 +211,7 @@ describe("Select — multiple-mode toggle (channelUpdate toggleMembership)", () 
     const onChange = vi.fn();
     render(
       <Select
+        triggerLabel="都市" searchLabel="検索"
         multiple
         open={true}
         value={"beta" as unknown as string[]}
@@ -224,6 +229,7 @@ describe("Select — multiple-mode toggle (channelUpdate toggleMembership)", () 
     const onChange = vi.fn();
     render(
       <Select
+        triggerLabel="都市" searchLabel="検索"
         open={true}
         value={"alpha"}
         onChange={onChange}
@@ -251,6 +257,7 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
   const renderOpen = (props: Record<string, unknown> = {}) =>
     render(
       <Select
+        triggerLabel="都市" searchLabel="検索"
         open={true}
         options={OPTIONS}
         {...props}
@@ -259,8 +266,8 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
 
   it("ArrowDown on the closed trigger opens the panel and moves focus into the listbox", async () => {
     const onOpenChange = vi.fn();
-    render(<Select onOpenChange={onOpenChange} options={OPTIONS} />);
-    const trigger = screen.getByRole("combobox", { name: "Select an option" });
+    render(<Select triggerLabel="都市" searchLabel="検索" defaultOpen={false} onOpenChange={onOpenChange} options={OPTIONS} />);
+    const trigger = screen.getByRole("combobox", { name: "都市" });
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     expect(onOpenChange).toHaveBeenCalledWith(true);
     await waitFor(() => {

@@ -94,6 +94,8 @@ export function PropertiesScratchView() {
           <div className="fsds-scratch__picker">
             <Label htmlFor="fsds-scratch-component">Component</Label>
             <Select
+              triggerLabel="Component"
+              searchLabel="Search components"
               id="fsds-scratch-component"
               options={seed.map((c) => ({ value: c.name, label: c.name }))}
               value={activeName}

@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ViewChild, type ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgIf, NgFor } from "@angular/common";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { StackComponent } from "../../primitives/index.js";
 import { useSelect } from "./useSelect.js";
 // @generated:end
@@ -22,28 +21,26 @@ export type SelectSize = "sm" | "md" | "lg";
 // @generated:start component
 let nextInstanceId = 0;
 
-const SelectMessages = { triggerLabel: "Select an option", placeholder: "Select an option", searchLabel: "Search options" };
-
 @Component({
   selector: "fsds-select",
   standalone: true,
   imports: [NgClass, NgIf, NgFor],
   host: { "data-fsds-component": "select" },
   template: `<div [ngClass]="classes()" data-fsds-box="">
-  <button [ngClass]="'select__trigger'" #interactionAnchor type="button" role="combobox" aria-haspopup="listbox" (click)="behavior.setOpen(!behavior.open())" (keydown)="behavior.handleTriggerKeydown($event)" [disabled]="disabled" [attr.aria-label]="(triggerLabel ?? fsdsMessages().triggerLabel)" [attr.aria-expanded]="behavior.open()" [attr.aria-controls]="triggerAriaControls">
+  <button [ngClass]="'select__trigger'" #interactionAnchor type="button" role="combobox" aria-haspopup="listbox" (click)="behavior.setOpen(!behavior.open())" (keydown)="behavior.handleTriggerKeydown($event)" [disabled]="disabled" [attr.aria-label]="triggerLabel" [attr.aria-describedby]="ariaDescribedby" [attr.aria-expanded]="behavior.open()" [attr.aria-controls]="triggerAriaControls">
     <span [ngClass]="'select__text'">
-      {{ selectionLabel((options ?? [{'value':'alpha','label':'Alpha'},{'value':'beta','label':'Beta'},{'value':'gamma','label':'Gamma'}]), behavior.selection(), (placeholder ?? fsdsMessages().placeholder)) }}
+      {{ selectionLabel(options, behavior.selection(), placeholder) }}
     </span>
   </button>
   <ng-container *ngIf="behavior.open()">
     <div [ngClass]="'select__content'" #interactionPanel role="listbox" (keydown)="behavior.handleContentKeydown($event)" tabindex="-1" [attr.id]="instanceId + '-content'">
       <ng-container *ngIf="searchable">
         <div [ngClass]="'select__search'">
-          <input [ngClass]="'select__searchInput'" type="text" [attr.aria-label]="(searchLabel ?? fsdsMessages().searchLabel)" [disabled]="disabled" />
+          <input [ngClass]="'select__searchInput'" type="text" [attr.aria-label]="searchLabel" [disabled]="disabled" />
         </div>
       </ng-container>
       <div [ngClass]="'select__options'">
-        <ng-container *ngFor="let item of ((options ?? [{'value':'alpha','label':'Alpha'},{'value':'beta','label':'Beta'},{'value':'gamma','label':'Gamma'}])); let index = index; trackBy: trackByIndex">
+        <ng-container *ngFor="let item of (options ?? []); let index = index; trackBy: trackByIndex">
           <button [ngClass]="'select__option'" role="option" type="button" (click)="applyToggleMembershipSelection(item.value, multiple)" (keydown)="behavior.handleOptionKeydown($event, item.value)" tabindex="-1" [attr.aria-selected]="memberOf(item.value, behavior.selection())" [attr.data-value]="item.value" [disabled]="item.disabled" [attr.aria-disabled]="item.disabled">
             <span>
               {{ item.label }}
@@ -60,12 +57,11 @@ const SelectMessages = { triggerLabel: "Select an option", placeholder: "Select 
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectComponent {
-  protected readonly fsdsMessages = injectFsdsMessages("Select", SelectMessages);
-  @Input() options: SelectOption[] = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"},{"value":"gamma","label":"Gamma"}];
+  @Input({ required: true }) options!: SelectOption[];
   private readonly inputValue = signal<string | string[] | undefined>(undefined);
   @Input() get value(): string | string[] | undefined { return this.inputValue(); }
   set value(value: string | string[] | undefined) { this.inputValue.set(value); }
-  @Input() defaultValue?: string | string[] = "beta";
+  @Input() defaultValue?: string | string[];
   @Input() onChange?: (value: string | string[]) => void;
   private readonly inputOpen = signal<boolean | undefined>(undefined);
   @Input() get open(): boolean | undefined { return this.inputOpen(); }
@@ -74,13 +70,14 @@ export class SelectComponent {
   @Input() onOpenChange?: (open: boolean) => void;
   @Input() multiple?: boolean;
   @Input() disabled?: boolean;
-  @Input() triggerLabel?: string;
+  @Input({ required: true }) triggerLabel!: string;
   @Input() size?: SelectSize = "md";
   @Input() filterFn?: (option: SelectOption, searchTerm: string) => boolean;
   @Input() searchable?: boolean;
   @Input() empty?: boolean;
   @Input() placeholder?: string;
-  @Input() searchLabel?: string;
+  @Input({ required: true }) searchLabel!: string;
+  @Input() ariaDescribedby?: string;
   @Input() class?: string;
 
   protected readonly instanceId = `fsds-select-${nextInstanceId++}`;
@@ -131,7 +128,7 @@ export class SelectComponent {
   protected memberOf(candidate: unknown, selection: unknown): boolean {
     return Array.isArray(selection) ? selection.includes(candidate) : candidate === selection;
   }
-  protected selectionLabel(options: readonly { value: string; label: string }[] | undefined, selection: string | string[] | undefined, fallback: string): string {
+  protected selectionLabel(options: readonly { value: string; label: string }[] | undefined, selection: string | string[] | undefined, fallback: string = ""): string {
     return ((options || []).filter(option => (Array.isArray(selection) ? selection : [selection]).includes(option.value)).map(option => option.label).join(', ') || fallback);
   }
 

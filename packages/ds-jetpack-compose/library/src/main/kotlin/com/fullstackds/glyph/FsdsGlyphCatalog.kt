@@ -27,24 +27,6 @@ class FsdsGlyphVariant(val viewBox: Float, val paths: List<FsdsGlyphStroke>)
 
 object FsdsGlyphCatalog {
     val variants: Map<String, Map<Int, FsdsGlyphVariant>> = mapOf(
-        "alarm" to mapOf(
-            16 to FsdsGlyphVariant(
-                viewBox = 16f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M8 3A5.5 5.5 0 1 1 8 14A5.5 5.5 0 1 1 8 3", width = 1.5f),
-                    FsdsGlyphStroke(d = "M8 6.25V8.9L9.5 10.4", width = 1.5f),
-                    FsdsGlyphStroke(d = "M4.25 2.5L2.25 4.5M11.75 2.5L13.75 4.5M4.25 12.3L2.75 14M11.75 12.3L13.25 14", width = 1.5f),
-                ),
-            ),
-            24 to FsdsGlyphVariant(
-                viewBox = 24f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M12 5A8 8 0 1 1 12 21A8 8 0 1 1 12 5", width = 1.5f),
-                    FsdsGlyphStroke(d = "M12 9V13L14 15", width = 1.5f),
-                    FsdsGlyphStroke(d = "M5 3L2 6M19 3L22 6M6.38 18.7L4 21M17.64 18.67L20 21", width = 1.5f),
-                ),
-            ),
-        ),
         "arrow-down" to mapOf(
             16 to FsdsGlyphVariant(
                 viewBox = 16f,
@@ -109,66 +91,6 @@ object FsdsGlyphCatalog {
                 ),
             ),
         ),
-        "arrow-up-down" to mapOf(
-            16 to FsdsGlyphVariant(
-                viewBox = 16f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M14 10L11 13L8 10M11 13V3M2 6L5 3L8 6M5 3V13", width = 1.5f),
-                ),
-            ),
-            24 to FsdsGlyphVariant(
-                viewBox = 24f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M21 16L17 20L13 16M17 20V4M3 8L7 4L11 8M7 4V20", width = 1.5f),
-                ),
-            ),
-        ),
-        "at-sign" to mapOf(
-            16 to FsdsGlyphVariant(
-                viewBox = 16f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M8 5.33A2.67 2.67 0 1 1 8 10.67A2.67 2.67 0 1 1 8 5.33", width = 1.5f),
-                    FsdsGlyphStroke(d = "M10.67 5.33V8.67A2 2 0 0 0 14.67 8.67V8A6.67 6.67 0 1 0 12 13.33", width = 1.5f),
-                ),
-            ),
-            24 to FsdsGlyphVariant(
-                viewBox = 24f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M12 8A4 4 0 1 1 12 16A4 4 0 1 1 12 8", width = 1.5f),
-                    FsdsGlyphStroke(d = "M16 8V13A3 3 0 0 0 22 13V12A10 10 0 1 0 18 20", width = 1.5f),
-                ),
-            ),
-        ),
-        "baseline" to mapOf(
-            16 to FsdsGlyphVariant(
-                viewBox = 16f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M2.5 13.5H13.5M4 11L8 3L12 11M5.33 8H10.67", width = 1.5f),
-                ),
-            ),
-            24 to FsdsGlyphVariant(
-                viewBox = 24f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M4 20H20M6 16L12 4L18 16M8 12H16", width = 1.5f),
-                ),
-            ),
-        ),
-        "calculator" to mapOf(
-            16 to FsdsGlyphVariant(
-                viewBox = 16f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M4.5 1.5H11.5A1.5 1.5 0 0 1 13 3V13A1.5 1.5 0 0 1 11.5 14.5H4.5A1.5 1.5 0 0 1 3 13V3A1.5 1.5 0 0 1 4.5 1.5", width = 1.5f),
-                    FsdsGlyphStroke(d = "M5.5 4.5H10.5M10.5 7.5H10.51M8 7.5H8.01M5.5 7.5H5.51M8 10.5H8.01M5.5 10.5H5.51M8 13H8.01M5.5 13H5.51M10.5 10.5V13", width = 1.5f),
-                ),
-            ),
-            24 to FsdsGlyphVariant(
-                viewBox = 24f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M6 2H18A2 2 0 0 1 20 4V20A2 2 0 0 1 18 22H6A2 2 0 0 1 4 20V4A2 2 0 0 1 6 2", width = 1.5f),
-                    FsdsGlyphStroke(d = "M8 6H16M16 10H16.01M12 10H12.01M8 10H8.01M12 14H12.01M8 14H8.01M12 18H12.01M8 18H8.01M16 14V18", width = 1.5f),
-                ),
-            ),
-        ),
         "check" to mapOf(
             16 to FsdsGlyphVariant(
                 viewBox = 16f,
@@ -222,22 +144,6 @@ object FsdsGlyphCatalog {
                 viewBox = 24f,
                 paths = listOf(
                     FsdsGlyphStroke(d = "M12 3.5A8.5 8.5 0 1 1 12 20.5A8.5 8.5 0 1 1 12 3.5", width = 1.5f),
-                ),
-            ),
-        ),
-        "circle-dot" to mapOf(
-            16 to FsdsGlyphVariant(
-                viewBox = 16f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M8 2A6 6 0 1 1 8 14A6 6 0 1 1 8 2", width = 1.5f),
-                    FsdsGlyphStroke(d = "M8 8H8.01", width = 2f),
-                ),
-            ),
-            24 to FsdsGlyphVariant(
-                viewBox = 24f,
-                paths = listOf(
-                    FsdsGlyphStroke(d = "M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2", width = 1.5f),
-                    FsdsGlyphStroke(d = "M12 12H12.01", width = 2f),
                 ),
             ),
         ),
@@ -470,20 +376,14 @@ object FsdsGlyphCatalog {
 
     /** Decorative-by-default flags from the catalog semantics. */
     val decorativeDefaults: Set<String> = setOf(
-        "alarm",
         "arrow-down",
         "arrow-left",
         "arrow-right",
         "arrow-up",
-        "arrow-up-down",
-        "at-sign",
-        "baseline",
-        "calculator",
         "check",
         "chevron-down",
         "chevron-right",
         "circle",
-        "circle-dot",
         "external-link",
         "home",
         "info",

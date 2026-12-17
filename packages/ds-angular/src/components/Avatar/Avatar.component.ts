@@ -36,7 +36,7 @@ import { ImageComponent } from "../Image/Image.component.js";
 })
 export class AvatarComponent {
   @Input() src?: string;
-  @Input() name!: string;
+  @Input({ required: true }) name!: string;
   @Input() initials?: string;
   @Input() priority?: boolean;
   @Input() class?: string;

@@ -18,9 +18,26 @@ describe('shared controls used by the showcase', () => {
     fireEvent.change(color, { target: { value: '#445566' } });
     expect(onChange.mock.calls).toEqual([['3'], ['#445566']]);
   });
+  it('puts supplied names and descriptions on the Select controls', () => {
+    const labels = { triggerLabel: 'المدينة', searchLabel: 'البحث', ariaDescribedby: 'hint' };
+    render(<><span id="hint">اختر مدينة</span><Select {...labels} options={[]} searchable open /></>);
+    const trigger = screen.getByRole('combobox', { name: labels.triggerLabel });
+    expect(trigger).toHaveAccessibleDescription('اختر مدينة');
+    expect(trigger).toHaveTextContent(/^$/);
+    expect(screen.getByRole('textbox', { name: labels.searchLabel })).toBeInTheDocument();
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+  });
+  it('forwards spread ARIA attributes to the control and preserves wrapper hooks', () => {
+    const attrs = { id: 'city', 'aria-label': '都市', 'aria-describedby': 'help' };
+    render(<><span id="help">説明</span><Select data-testid="host" triggerLabel="地域" searchLabel="検索" options={[]} {...attrs} /></>);
+    const trigger = screen.getByRole('combobox', { name: '都市' });
+    expect(trigger).toHaveAttribute('id', 'city');
+    expect(trigger).toHaveAccessibleDescription('説明');
+    for (const key of Object.keys(attrs)) expect(screen.getByTestId('host')).not.toHaveAttribute(key);
+  });
   it('shows selected labels, closes a single selection and preserves controlled authority', () => {
     const change = vi.fn();
-    const { rerender } = render(<Select options={choices} value="red" onChange={change} defaultOpen={false} triggerLabel="Color" />);
+    const { rerender } = render(<Select options={choices} value="red" onChange={change} defaultOpen={false} triggerLabel="Color" searchLabel="Search colors" />);
     const trigger = screen.getByRole('combobox', { name: 'Color' });
     expect(trigger).toHaveTextContent('Red');
     fireEvent.click(trigger);
@@ -28,7 +45,7 @@ describe('shared controls used by the showcase', () => {
     expect(change).toHaveBeenCalledWith('blue');
     expect(trigger).toHaveTextContent('Red');
     expect(screen.queryByRole('listbox')).toBeNull();
-    rerender(<Select options={choices} value="blue" onChange={change} defaultOpen={false} triggerLabel="Color" />);
+    rerender(<Select options={choices} value="blue" onChange={change} defaultOpen={false} triggerLabel="Color" searchLabel="Search colors" />);
     expect(trigger).toHaveTextContent('Blue');
   });
   it('keeps independent radio groups and native form serialization', () => {

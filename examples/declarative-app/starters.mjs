@@ -1,6 +1,8 @@
 // Only the trusted host and build read contract files. The client receives
 // JSON data, and can reference a starter by name without supplying its props.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { projectProperties } from './properties.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findComponentUsage, listComponentContracts } from '../../packages/ds-codegen/src/contracts-fs.ts';
@@ -65,7 +67,22 @@ function starter(entry) {
   return [name, tree];
 }
 
-export const starters = Object.fromEntries(listComponentContracts(root).map(starter));
+const entries = listComponentContracts(root);
+const contracts = Object.fromEntries(
+  entries.map((entry) => {
+    paths.push(entry.absPath);
+    return [entry.name, JSON.parse(readFileSync(entry.absPath, 'utf8'))];
+  }),
+);
+export const starters = Object.fromEntries(
+  entries.map((entry) => {
+    const [name, tree] = starter(entry);
+    const model = projectProperties(name, tree, contracts);
+    // Reject old array addresses if a new catalog reorders or replaces parts.
+    model.definition = createHash('sha256').update(JSON.stringify(tree)).digest('hex');
+    return [name, model];
+  }),
+);
 if (!Object.keys(starters).length) throw Error('Missing FSDS contracts');
 
 export const starterPlugin = {
