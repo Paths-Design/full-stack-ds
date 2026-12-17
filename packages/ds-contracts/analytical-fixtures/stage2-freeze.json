@@ -8,7 +8,7 @@
     "erasureAuthorityDigest": "b91ecc00dc935ad4df260a18eb7112d7f7d509ea1ea233ae76d042557cf07176",
     "witnessAuthorityDigest": "0e439a4d09eec5d9ec50f7e868b6926fe9684b540ace972f7e232dd194ca4eb7",
     "quotientSchemaVersion": 1,
-    "ruleDigest": "b89c6fbed89bb1852a5f8a57b0dc3580de2461c5637db5a445d41e8154439b26"
+    "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
   },
   "fixtures": [
     "FX_SURVEY_MEAN_SATISFACTION",
@@ -914,9 +914,9 @@
   "transitions": [
     {
       "identity": "ruleDigest",
-      "from": "cbff8d3b94728775e856930e08f8ea4c280251721cc5a41567aa33c346d65fc2",
-      "to": "b89c6fbed89bb1852a5f8a57b0dc3580de2461c5637db5a445d41e8154439b26",
-      "reason": "REL-TRANSFER-01: canonical sum now refuses an unconditionally non-additive measure. Source-grain displays preserve unique observations and apply the same field and comparability premises, while additivity checks apply when observations are actually combined. Phase-A and all 17 hand-derived holdouts agree. The recorded erasure images and verdicts are conserved across this exact authority transition."
+      "from": "b89c6fbed89bb1852a5f8a57b0dc3580de2461c5637db5a445d41e8154439b26",
+      "to": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91",
+      "reason": "REL-TYPED-FLOW-01 separates typed endpoints. Existing conservation fixtures use ordinary string endpoints. Holdout FX_H_ROUTES_CONSERVED_ONE_EDGE_UNREADABLE still lacks a quantity on c to d. The other holdouts do not require conservation. Baseline conserved and erasure check flags only ruleDigest."
     }
   ]
 }

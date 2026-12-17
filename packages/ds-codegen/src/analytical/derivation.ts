@@ -328,7 +328,14 @@ const rowsOf = (evidence: Evidence | undefined, relation: string): Record<string
   evidence?.rows?.[relation]?.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, normalizeObservation(v)])));
 
 const numberOf = (o: Observation | undefined): number | undefined => (typeof o?.value === "number" ? o.value : undefined);
-const nodeOf = (o: Observation | undefined): string | undefined => (o?.value === undefined ? undefined : String(o.value));
+// Preserve ordinary string subjects. Reserve a single # for non-string scalars
+// and escape a leading # on literal strings, so subjects and balance keys agree.
+function nodeOf(o: Observation | undefined): string | undefined {
+  const value = o?.value;
+  if (value === undefined) return undefined;
+  if (typeof value === "string") return value.startsWith("#") ? "#" + value : value;
+  return "#" + String(value);
+}
 
 /**
  * Does the graph's flow balance at every node that is neither a source nor a

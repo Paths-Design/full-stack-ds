@@ -679,6 +679,21 @@ describe("conservation fails closed on evidence it cannot read", () => {
     expect(run(BALANCED)).toEqual([]);
   });
 
+  it("keeps opposite imbalances separate for typed nodes and literal diagnostic prefixes", () => {
+    for (const [first, second] of [[1, "1"], [false, "false"], [1, "#1"], [0, "0"]] as const) {
+      const edges = [
+        { src: "A", dst: first, qty: 3 }, { src: first, dst: "Z", qty: 2 },
+        { src: "B", dst: second, qty: 2 }, { src: second, dst: "Y", qty: 3 },
+      ];
+      const findings = checkDerivations(structure, { rows: { edges } });
+      expect(findings.map(f => f.code)).toEqual([DIAG.FLOW_NOT_CONSERVED, DIAG.FLOW_NOT_CONSERVED]);
+      expect(new Set(findings.map(f => f.subject)).size).toBe(2);
+      expect(checkDerivations(structure, { rows: { edges: [...edges].reverse() } })).toEqual(findings);
+      expect(run([edges[0], edges[3]])).toEqual([]);
+      expect(run([edges[0], { ...edges[1], qty: 3 }, edges[2], { ...edges[3], qty: 2 }])).toEqual([]);
+    }
+  });
+
   it("CONTROL: all rows complete and unbalanced is a DIAGNOSTIC, not an obligation", () => {
     expect(
       run([
