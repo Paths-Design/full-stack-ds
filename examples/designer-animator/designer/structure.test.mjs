@@ -45,6 +45,26 @@ test('every starter exposes contract controls or editable content and patches on
   assert.equal(JSON.stringify(starters), untouched);
 });
 
+test('Walkthrough exposes the active first step as slots without conflicting controls', () => {
+  const spec = starters.Walkthrough;
+  const slot = 'fsds.Walkthrough/slots/description';
+  const alias = 'fsds.Walkthrough/props/steps/0/description';
+  const step = spec.tree['fsds.Walkthrough'].props.steps[0];
+  const field = spec.rows[0].fields.find((f) => f.key === slot);
+  assert.equal(field.base, step.description);
+  assert.equal(field.alias, alias);
+  assert(!spec.rows.some((r) => r.fields.some((f) => f.key === alias)));
+  const edit = (edits, key, value) => changeProperty(spec, edits, { key, value });
+  const indexed = edit(undefined, alias, 'From step');
+  const first = (edits) => materialize(spec, edits)['fsds.Walkthrough'].props.steps[0].description;
+  assert.equal(first(indexed), 'From step');
+  const named = edit(indexed, slot, 'From slot');
+  assert.deepEqual(named.values, { [slot]: 'From slot' });
+  assert.equal(first(named), 'From slot');
+  assert.equal(first(changeProperty(spec, indexed, { key: slot, reset: true })), step.description);
+  assert.equal(edit(named, alias, step.description), undefined);
+});
+
 test('decorative image alt can be empty, distinct from reset or whitespace', () => {
   const key = 'fsds.Image/props/alt';
   const edits = changeProperty(starters.Image, undefined, { key, value: '' });

@@ -145,6 +145,9 @@ export function projectProperties(name, tree, contracts) {
         const data = props[key];
         if (!data || typeof data !== 'object') continue;
         for (const [index, item] of Object.entries(data)) {
+          // The title and description slots address the first step. Keep one
+          // control per value, including when opening a saved step address.
+          if (component === 'Walkthrough' && key === 'steps' && index === '0') continue;
           const fields = [];
           const prefix = entry.key + '/props/' + key + '/' + index;
           if (typeof item === 'string' && ['slides', 'pages', 'options'].includes(key))
@@ -180,7 +183,14 @@ export function projectProperties(name, tree, contracts) {
     }
     function child(label, value, keys) {
       if (typeof value === 'string') {
-        entry.fields.push({ key: keys.join('/'), label, kind: 'text', base: value });
+        const field = { key: keys.join('/'), label, kind: 'text', base: value };
+        if (component === 'Walkthrough' && keys.at(-2) === 'slots') {
+          const key = keys.at(-1);
+          field.base = props.steps[0][key];
+          field.alias = entry.key + '/props/steps/0/' + key;
+          field.description = 'First step of the walkthrough';
+        }
+        entry.fields.push(field);
         if (!part && depth === 0)
           row(keys.join('/'), label, depth + 1, 'Text').fields = [entry.fields.at(-1)];
       } else visit(value, keys, depth + 1, label);
@@ -204,7 +214,10 @@ export function projectProperties(name, tree, contracts) {
 }
 
 export function fieldsFor(spec, native) {
-  return native ? spec.native : spec.rows.flatMap((row) => row.fields);
+  if (native) return spec.native;
+  return spec.rows.flatMap((row) =>
+    row.fields.flatMap((f) => (f.alias ? [f, { ...f, key: f.alias, alias: f.key }] : [f])),
+  );
 }
 function ensure(condition) {
   if (!condition) throw Error('Unsupported FSDS property, slot or value. Check the component definition.');
@@ -246,6 +259,7 @@ export function changeProperty(spec, edits, op, native = false) {
         : Object.hasOwn(op, 'value') && op.value !== undefined),
   );
   const values = { ...edits?.values };
+  if (field.alias) delete values[field.alias];
   if (op.reset === true || op.value === field.base) delete values[op.key];
   else values[op.key] = op.value;
   if (!Object.keys(values).length) return;
@@ -254,6 +268,20 @@ export function changeProperty(spec, edits, op, native = false) {
   return next;
 }
 export function materialize(spec, edits, native = false) {
+  const tree = applyValues(spec, edits, native);
+  if (edits && !native) {
+    const tour = tree['fsds.Walkthrough'];
+    if (tour) {
+      for (const key of ['title', 'description']) {
+        const path = 'fsds.Walkthrough/slots/' + key;
+        if (Object.hasOwn(edits.values, path)) tour.props.steps[0][key] = tour.slots[key];
+      }
+    }
+  }
+  return tree;
+}
+
+export function applyValues(spec, edits, native = false) {
   if (!edits) return native ? {} : spec.tree;
   validateEdits(spec, edits, native);
   const tree = native ? { props: {} } : JSON.parse(JSON.stringify(spec.tree));

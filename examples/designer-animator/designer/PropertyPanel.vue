@@ -8,8 +8,8 @@ const current = computed(() => props.rows.find((r) => r.key === props.selected) 
 const fields = computed(() =>
   current.value.fields.map((f) => ({
     ...f,
-    value: props.edits?.values[f.key] ?? f.base,
-    changed: Object.hasOwn(props.edits?.values ?? {}, f.key),
+    value: props.edits?.values[f.key] ?? props.edits?.values[f.alias] ?? f.base,
+    changed: [f.key, f.alias].some((key) => Object.hasOwn(props.edits?.values ?? {}, key)),
   })),
 );
 function commit(field, value) {
