@@ -37,3 +37,12 @@ non_functional: {}
 contracts:
   - name: 'interval-godot'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/integrated/godot/observations.json same-source headless Godot rectangles, units, complete row content and focus, complete child inventory on replacement"
+    recorded_at: "2026-12-17T22:29:47.519Z"
+    command: node scripts/analytical-inventory/regional/interval-godot.mjs /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/integrated/projection.json /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/integrated/godot /Applications/Godot.app/Contents/MacOS/Godot
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/godot/interval_view.gd
+    commit_sha: af46b6927ff5312cc10ea24213d877a1557fbc5c
