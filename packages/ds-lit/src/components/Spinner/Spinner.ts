@@ -185,7 +185,7 @@ export class SpinnerElement extends LitElement {
   }
 
   override render() {
-    return html`<div class="${this.computeClasses()}" role="status" aria-label=${ifDefined(this.label)} aria-hidden=${ifDefined(this.ariaHidden === undefined ? undefined : (this.ariaHidden ? 'true' : 'false'))} data-fsds-box="">
+    return html`<div class="${this.computeClasses()}" role="status" aria-label=${ifDefined(this.label)} aria-hidden=${ifDefined(this.ariaHidden == null ? undefined : (String(this.ariaHidden) === 'true' ? 'true' : 'false'))} data-fsds-box="">
   <span class=${'spinner__visual'} aria-hidden="true"></span>
 </div>`;
   }
