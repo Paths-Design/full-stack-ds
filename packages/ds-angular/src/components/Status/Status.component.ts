@@ -31,7 +31,7 @@ export type StatusIntent = "info" | "success" | "warning" | "danger" | "error";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusComponent {
-  @Input() status!: StatusIntent;
+  @Input({ required: true }) status!: StatusIntent;
   @Input() class?: string;
 
   classes(): string {

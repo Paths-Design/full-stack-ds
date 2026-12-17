@@ -357,13 +357,8 @@
     "disabled"
   ],
   "defaults": {
-    "options": "[{\"value\":\"alpha\",\"label\":\"Alpha\"},{\"value\":\"beta\",\"label\":\"Beta\"},{\"value\":\"gamma\",\"label\":\"Gamma\"}]",
-    "defaultValue": "\"beta\"",
     "defaultOpen": "true",
-    "triggerLabel": "\"Select an option\"",
-    "size": "\"md\"",
-    "placeholder": "\"Select an option\"",
-    "searchLabel": "\"Search options\""
+    "size": "\"md\""
   },
   "excludedProps": [
     "options",
@@ -379,11 +374,12 @@
     "searchable",
     "empty",
     "placeholder",
-    "searchLabel"
+    "searchLabel",
+    "ariaDescribedby"
   ],
   "omissions": [
     "trigger: attributes (type, role, aria-haspopup) not projected natively",
-    "trigger: attribute bindings (disabled, aria-label, aria-expanded) not projected natively",
+    "trigger: attribute bindings (disabled, aria-label, aria-describedby, aria-expanded) not projected natively",
     "trigger: event bindings (click) are not wired natively",
     "trigger: keyboard and focus management not lowered",
     "trigger: generated relationship id attributes not lowered",
@@ -493,13 +489,12 @@
     "transition open: native animation not lowered",
     "transition close: native animation not lowered",
     "reduced motion: native preference handling unverified",
-    "messages: 3 translatable message(s) render as contract defaults; no native message catalog",
     "part trigger: declared interactive/focusable; native activation and focus unlowered",
     "part searchInput: declared interactive/focusable; native activation and focus unlowered",
     "part option: declared interactive/focusable; native activation and focus unlowered",
     "options: bound to node content; native text projection unverified",
     "value: no executable native projection",
-    "defaultValue: declared default is not projected into the generated scene",
+    "defaultValue: no executable native projection",
     "onChange: callback surface has no native signal projection",
     "defaultOpen: declared default is not projected into the generated scene",
     "onOpenChange: callback surface has no native signal projection",
@@ -510,7 +505,8 @@
     "searchable: no executable native projection",
     "empty: no executable native projection",
     "placeholder: bound to node content; native text projection unverified",
-    "searchLabel: bound to the aria-label attribute; native attribute projection unverified"
+    "searchLabel: bound to the aria-label attribute; native attribute projection unverified",
+    "ariaDescribedby: bound to the aria-describedby attribute; native attribute projection unverified"
   ],
   "theme": "source-bearing anatomy style subset",
   "otherStyling": "unmapped declarations and selectors are named in omissions; scene geometry is not CSS layout parity",

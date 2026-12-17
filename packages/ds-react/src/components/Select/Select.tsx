@@ -2,7 +2,6 @@
 import { type HTMLAttributes, type ReactNode, useId } from "react";
 import { Stack } from "../../primitives";
 import { useSelect } from "./useSelect";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Select.css";
 // @generated:end
 
@@ -21,8 +20,8 @@ export type SelectOption = { value: string; label: string; disabled?: boolean };
 // @custom:end
 
 // @generated:start props
-export interface SelectProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "data-testid" | "defaultOpen" | "defaultValue" | "disabled" | "empty" | "filterFn" | "multiple" | "onChange" | "onOpenChange" | "open" | "options" | "placeholder" | "position" | "searchLabel" | "searchable" | "size" | "triggerLabel" | "value"> {
-  options?: SelectOption[];
+export interface SelectProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDescribedby" | "children" | "className" | "data-testid" | "defaultOpen" | "defaultValue" | "disabled" | "empty" | "filterFn" | "multiple" | "onChange" | "onOpenChange" | "open" | "options" | "placeholder" | "position" | "searchLabel" | "searchable" | "size" | "triggerLabel" | "value"> {
+  options: SelectOption[];
   value?: string | string[];
   defaultValue?: string | string[];
   onChange?: (value: string | string[]) => void;
@@ -31,13 +30,14 @@ export interface SelectProps extends Omit<HTMLAttributes<HTMLDivElement>, "child
   onOpenChange?: (open: boolean) => void;
   multiple?: boolean;
   disabled?: boolean;
-  triggerLabel?: string;
+  triggerLabel: string;
   size?: SelectSize;
   filterFn?: (option: SelectOption, searchTerm: string) => boolean;
   searchable?: boolean;
   empty?: boolean;
   placeholder?: string;
-  searchLabel?: string;
+  searchLabel: string;
+  ariaDescribedby?: string;
   position?: string;
   className?: string;
   "data-testid"?: string;
@@ -104,11 +104,9 @@ export function SelectOption({
 // @generated:end
 
 // @generated:start component
-const SelectMessages = { triggerLabel: "Select an option", placeholder: "Select an option", searchLabel: "Search options" };
-
 export function Select({
   value: controlledValue,
-  defaultValue = "beta",
+  defaultValue,
   onChange,
   open: controlledOpen,
   defaultOpen = true,
@@ -118,20 +116,21 @@ export function Select({
   disabled,
   className,
   "data-testid": testId,
-  options = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"},{"value":"gamma","label":"Gamma"}],
+  options,
   multiple,
-  triggerLabel: triggerLabelProp,
+  triggerLabel,
   filterFn: _filterFn,
   searchable,
   empty,
-  placeholder: placeholderProp,
-  searchLabel: searchLabelProp,
+  placeholder,
+  searchLabel,
+  ariaDescribedby,
+  id: controlId,
+  "aria-label": controlLabel,
+  "aria-labelledby": controlLabelledBy,
+  "aria-describedby": controlDescribedBy,
   ...rest
 }: SelectProps) {
-  const fsdsMessages = useFsdsMessages("Select", SelectMessages);
-  const triggerLabel = triggerLabelProp ?? fsdsMessages.triggerLabel;
-  const placeholder = placeholderProp ?? fsdsMessages.placeholder;
-  const searchLabel = searchLabelProp ?? fsdsMessages.searchLabel;
   const { panelRef, anchorRef, selection, setSelection, open, setOpen, handleTriggerKeydown, handleContentKeydown, handleOptionKeydown } = useSelect({
     value: controlledValue,
     defaultValue,
@@ -157,7 +156,7 @@ export function Select({
 
   return (
   <Stack layout="native" className={`${classNames}`} data-testid={testId} data-fsds-component="select" data-fsds-box="" {...rest}>
-    <button className="select__trigger" type="button" role="combobox" aria-haspopup="listbox" onClick={() => setOpen(!open)} onKeyDown={handleTriggerKeydown} disabled={disabled} aria-label={triggerLabel} aria-expanded={open} ref={element => { anchorRef.current = element; }} aria-controls={open ? `${instanceId}-content` : undefined}>
+    <button className="select__trigger" type="button" role="combobox" aria-haspopup="listbox" onClick={() => setOpen(!open)} onKeyDown={handleTriggerKeydown} id={controlId} aria-labelledby={controlLabelledBy} disabled={disabled} aria-label={controlLabel ?? triggerLabel} aria-describedby={controlDescribedBy ?? ariaDescribedby} aria-expanded={open} ref={element => { anchorRef.current = element; }} aria-controls={open ? `${instanceId}-content` : undefined}>
       <span className="select__text">
         {((options || []).filter(option => (Array.isArray(selection) ? selection : [selection]).includes(option.value)).map(option => option.label).join(', ') || placeholder)}
       </span>

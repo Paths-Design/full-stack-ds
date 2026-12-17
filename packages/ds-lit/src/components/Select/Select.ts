@@ -1,7 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import { FsdsMessagesController } from "../../primitives/messages.js";
 import { property } from 'lit/decorators.js';
 import { SelectBehavior } from './SelectBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -21,8 +20,6 @@ export type SelectSize = "sm" | "md" | "lg";
 // @custom:end
 
 // @generated:start component
-const SelectMessages = { triggerLabel: "Select an option", placeholder: "Select an option", searchLabel: "Search options" };
-
 export class SelectElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -268,24 +265,23 @@ export class SelectElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "Select", SelectMessages);
-
-  @property({ attribute: false }) options?: SelectOption[] = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"},{"value":"gamma","label":"Gamma"}];
+  @property({ attribute: false }) options!: SelectOption[];
   @property({ attribute: false }) value?: string | string[];
-  @property({ attribute: false }) defaultValue?: string | string[] = "beta";
+  @property({ attribute: false }) defaultValue?: string | string[];
   @property({ attribute: false }) onChange?: (value: string | string[]) => void;
   @property({ type: Boolean }) open?: boolean;
   @property({ type: Boolean }) defaultOpen?: boolean = true;
   @property({ attribute: false }) onOpenChange?: (open: boolean) => void;
   @property({ type: Boolean }) multiple?: boolean;
   @property({ type: Boolean }) disabled?: boolean;
-  @property({ type: String }) triggerLabel?: string;
+  @property({ type: String }) triggerLabel!: string;
   @property({ type: String }) size?: SelectSize = "md";
   @property({ attribute: false }) filterFn?: (option: SelectOption, searchTerm: string) => boolean;
   @property({ type: Boolean }) searchable?: boolean;
   @property({ type: Boolean }) empty?: boolean;
   @property({ type: String }) placeholder?: string;
-  @property({ type: String }) searchLabel?: string;
+  @property({ type: String }) searchLabel!: string;
+  @property({ type: String }) ariaDescribedby?: string;
   @property() position?: string;
   private interactionPanel?: HTMLElement;
   private interactionAnchor?: HTMLElement;
@@ -323,18 +319,18 @@ export class SelectElement extends LitElement {
 
   override render() {
     return html`<div class="${this.computeClasses()}" data-fsds-box="">
-  <button class=${'select__trigger'} ${ref(element => { this.interactionAnchor = element instanceof HTMLElement ? element : undefined; })} type="button" role="combobox" aria-haspopup="listbox" @click=${() => this.behavior.setOpen(!this.behavior.open)} @keydown=${(e: KeyboardEvent) => this.behavior.handleTriggerKeydown(e)} ?disabled=${this.disabled ?? false} aria-label=${ifDefined((this.triggerLabel ?? this.fsdsMessages.value.triggerLabel))} aria-expanded=${this.behavior.open ? 'true' : 'false'} aria-controls=${ifDefined([this.behavior.open ? 'select-content' : null].filter(Boolean).join(' ') || undefined)}>
-    <span class=${'select__text'}>${(((this.options ?? [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"},{"value":"gamma","label":"Gamma"}]) || []).filter(option => (Array.isArray(this.behavior.selection) ? this.behavior.selection : [this.behavior.selection]).includes(option.value)).map(option => option.label).join(', ') || (this.placeholder ?? this.fsdsMessages.value.placeholder))}</span>
+  <button class=${'select__trigger'} ${ref(element => { this.interactionAnchor = element instanceof HTMLElement ? element : undefined; })} type="button" role="combobox" aria-haspopup="listbox" @click=${() => this.behavior.setOpen(!this.behavior.open)} @keydown=${(e: KeyboardEvent) => this.behavior.handleTriggerKeydown(e)} ?disabled=${this.disabled ?? false} aria-label=${ifDefined(this.triggerLabel)} aria-describedby=${ifDefined(this.ariaDescribedby)} aria-expanded=${this.behavior.open ? 'true' : 'false'} aria-controls=${ifDefined([this.behavior.open ? 'select-content' : null].filter(Boolean).join(' ') || undefined)}>
+    <span class=${'select__text'}>${((this.options || []).filter(option => (Array.isArray(this.behavior.selection) ? this.behavior.selection : [this.behavior.selection]).includes(option.value)).map(option => option.label).join(', ') || this.placeholder)}</span>
   </button>
   ${this.behavior.open ? html`
   <div class=${'select__content'} ${ref(element => { this.interactionPanel = element instanceof HTMLElement ? element : undefined; })} role="listbox" @keydown=${(e: KeyboardEvent) => this.behavior.handleContentKeydown(e)} tabindex="-1" id="select-content" data-fsds-channel-renders="open">
     ${this.searchable ? html`
     <div class=${'select__search'}>
-      <input class=${'select__searchInput'} type="text" aria-label=${ifDefined((this.searchLabel ?? this.fsdsMessages.value.searchLabel))} ?disabled=${this.disabled ?? false} />
+      <input class=${'select__searchInput'} type="text" aria-label=${ifDefined(this.searchLabel)} ?disabled=${this.disabled ?? false} />
     </div>
     ` : nothing}
     <div class=${'select__options'}>
-      ${((this.options ?? [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"},{"value":"gamma","label":"Gamma"}])).map((item) => html`
+      ${(this.options ?? []).map((item) => html`
       <button class=${'select__option'} role="option" type="button" @click=${() => this.behavior.setSelection(this.multiple ? ((Array.isArray(this.behavior.selection) ? this.behavior.selection : this.behavior.selection == null ? [] : [this.behavior.selection]).includes(item.value) ? (Array.isArray(this.behavior.selection) ? this.behavior.selection : this.behavior.selection == null ? [] : [this.behavior.selection]).filter((v) => v !== item.value) : [...(Array.isArray(this.behavior.selection) ? this.behavior.selection : this.behavior.selection == null ? [] : [this.behavior.selection]), item.value]) : item.value)} @keydown=${(e: KeyboardEvent) => this.behavior.handleOptionKeydown(e, item.value)} tabindex="-1" aria-selected=${((Array.isArray(this.behavior.selection) ? this.behavior.selection.includes(item.value) : item.value === this.behavior.selection)) ? 'true' : 'false'} data-value=${ifDefined(item.value)} .disabled=${item.disabled} aria-disabled=${ifDefined(item.disabled)}>
         <span>${item.label}</span>
       </button>

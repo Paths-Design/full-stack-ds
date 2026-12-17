@@ -19,6 +19,8 @@ const componentAxeOptions = {
   },
 };
 
+const requiredProps = { "options": [], "triggerLabel": "placeholder", "searchLabel": "placeholder" };
+
 describe("Select — unit", () => {
   it("renders with default props", async () => {
     const { element } = await renderElement("fsds-select");
@@ -103,7 +105,7 @@ describe("Select — unit", () => {
 
 describe("Select — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-select", { "triggerLabel": "Test Select", "open": true });
+    const { element } = await renderElement("fsds-select", { "options": [], "triggerLabel": "Test Select", "searchLabel": "placeholder", "open": true });
     const results = await axe(element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
@@ -129,6 +131,7 @@ function classTokens(element: Element | null | undefined): string[] {
 }
 
 async function renderElement(tagName: string, props: Record<string, unknown> = {}, content: AccessibilityContent[] = []): Promise<RenderedElement> {
+  await customElements.whenDefined(tagName);
   const element = document.createElement(tagName) as LitTestElement;
   for (const fixture of content) {
     const template = document.createElement("template");
@@ -137,12 +140,7 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
     if (child && fixture.slotName) child.slot = fixture.slotName;
     element.append(template.content.cloneNode(true));
   }
-  const container = document.createElement("div");
-  container.append(element);
-  renderedContainers.add(container);
-  document.body.append(container);
-  await customElements.whenDefined(tagName);
-  for (const [key, value] of Object.entries(props)) {
+  for (const [key, value] of Object.entries({ ...requiredProps, ...props })) {
     (element as unknown as Record<string, unknown>)[key] = value;
     if (typeof value === "boolean") {
       if (value) element.setAttribute(key, "");
@@ -150,6 +148,10 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
       element.setAttribute(key, String(value));
     }
   }
+  const container = document.createElement("div");
+  container.append(element);
+  renderedContainers.add(container);
+  document.body.append(container);
   element.requestUpdate?.();
   await element.updateComplete;
   // Named slots can schedule one follow-up render via slotchange.
@@ -160,6 +162,12 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
 // @generated:end
 
 // @custom:start tests
+const selectInputs = {
+  triggerLabel: "都市",
+  searchLabel: "検索",
+  options: ["Alpha", "Beta", "Gamma"].map(label => ({ value: label.toLowerCase(), label })),
+};
+
 
 describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", () => {
   const pressKey = (element: Element, key: string): void => {
@@ -180,7 +188,7 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
   const openElement = async (
     setup?: (el: SelectTestElement) => void,
   ): Promise<HTMLElement> => {
-    const { element } = await renderElement("fsds-select", { open: true });
+    const { element } = await renderElement("fsds-select", { ...selectInputs, open: true });
     const el = element as SelectTestElement;
     setup?.(el);
     el.requestUpdate?.();
@@ -189,7 +197,7 @@ describe("Select — keyboard realization (FEAT-A11Y-COMPOSITE-KEYBOARD-01)", ()
   };
 
   it("ArrowDown on the closed trigger opens the panel and moves focus into the listbox", async () => {
-    const { element } = await renderElement("fsds-select");
+    const { element } = await renderElement("fsds-select", { ...selectInputs, defaultOpen: false });
     const trigger = element.shadowRoot?.querySelector(".select__trigger") as HTMLElement;
     pressKey(trigger, "ArrowDown");
     await settle();

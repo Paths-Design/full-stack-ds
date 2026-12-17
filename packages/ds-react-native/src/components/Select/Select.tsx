@@ -4,7 +4,6 @@ import { Pressable, Text as RNText, TextInput, View } from "react-native";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useFsdsTheme } from "../../tokens";
 import { createSelectStyles } from "./Select.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -23,13 +22,14 @@ export interface SelectProps {
   onOpenChange?: (open: boolean) => void;
   multiple?: boolean;
   disabled?: boolean;
-  triggerLabel?: string;
+  triggerLabel: string;
   size?: SelectSize;
   filterFn?: (option: SelectOption, searchTerm: string) => boolean;
   searchable?: boolean;
   empty?: boolean;
   placeholder?: string;
-  searchLabel?: string;
+  searchLabel: string;
+  ariaDescribedby?: string;
   position?: "bottom" | "top" | "auto";
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -40,19 +40,17 @@ export interface SelectProps {
 // @generated:end
 
 // @generated:start component
-const SelectMessages = { triggerLabel: "Select an option", placeholder: "Select an option", searchLabel: "Search options" };
-
 export function Select({
-  options = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"},{"value":"gamma","label":"Gamma"}],
+  options,
   value: controlledSelection,
   open: controlledOpen,
   multiple,
   disabled,
-  triggerLabel: triggerLabelProp,
+  triggerLabel,
   searchable,
   empty,
-  placeholder: placeholderProp,
-  searchLabel: searchLabelProp,
+  placeholder,
+  searchLabel,
   defaultValue = undefined,
   onChange,
   defaultOpen = false,
@@ -62,10 +60,6 @@ export function Select({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: SelectProps) {
-  const fsdsMessages = useFsdsMessages("Select", SelectMessages);
-  const triggerLabel = triggerLabelProp ?? fsdsMessages.triggerLabel;
-  const placeholder = placeholderProp ?? fsdsMessages.placeholder;
-  const searchLabel = searchLabelProp ?? fsdsMessages.searchLabel;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createSelectStyles(fsdsTheme), [fsdsTheme]);
   const [uncontrolledSelection, setUncontrolledSelection] = useState<string | string[]>((defaultValue ?? undefined) as string | string[]);

@@ -38,7 +38,7 @@ export type CodeSnippetElement = "code" | "kbd" | "samp";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CodeSnippetComponent {
-  @Input() text!: string;
+  @Input({ required: true }) text!: string;
   @Input() as?: CodeSnippetElement = "code";
   @Input() class?: string;
 

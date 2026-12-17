@@ -259,21 +259,26 @@ describe("nested interactive labels remain contract-owned", () => {
     expect(svelteIcon?.contents).toContain('<Stack as="span"');
   });
 
-  it("Select names its nested trigger through a consumer-overridable prop", () => {
+  it("Select names its nested trigger through a required direct prop", () => {
     const ir = corpusIR("Select");
     const react = generateReactComponentSource(ir, "../../primitives");
     const vue = generateVueComponentSource(ir);
 
-    expect(react).toContain(`triggerLabel?: string;`);
-    expect(react).toContain(`triggerLabel: "Select an option"`);
-    expect(react).toContain(`const triggerLabel = triggerLabelProp ?? fsdsMessages.triggerLabel;`);
-    expect(react).toContain(`aria-label={triggerLabel}`);
+    expect(react).toContain(`triggerLabel: string;`);
+    expect(react).toContain(`searchLabel: string;`);
+    expect(react).not.toContain("Select an option");
+    expect(react).toContain("aria-describedby={controlDescribedBy ?? ariaDescribedby}");
+    const angular = generateAngularComponentSource(ir);
+    expect(angular).toContain("@Input({ required: true }) triggerLabel!: string;");
+    expect(angular).toContain("@Input({ required: true }) searchLabel!: string;");
+    expect(angular).toContain("@Input() placeholder?: string;");
+    expect(react).toContain(`aria-label={controlLabel ?? triggerLabel}`);
     expect(
       react
         .split("\n")
         .find((line) => line.includes(`<button className="select__trigger"`)),
     ).toContain(`aria-expanded={open}`);
-    expect(propsInterface(vue)).toContain(`triggerLabel?: string;`);
+    expect(propsInterface(vue)).toContain(`triggerLabel: string;`);
     expect(vue).toContain(`:aria-label="props.triggerLabel"`);
     expect(
       vue

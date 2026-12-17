@@ -1354,7 +1354,8 @@ function generateInputProp(p: ResolvedPropIR): string | null {
   // the template fails ngc strictTemplates. Pre-IR-DOM-BINDING-
   // CAPABILITY-01 these were silently dropped and the rail caught the
   // ensuing template error.
-  return `  @Input() ${p.safeName}${modifier} ${type}${defaultPart};`;
+  const input = p.required && !defaultPart && !p.defaultMessage ? "@Input({ required: true })" : "@Input()";
+  return `  ${input} ${p.safeName}${modifier} ${type}${defaultPart};`;
 }
 
 function generateClassesComputed(ir: ComponentIR): string[] {
@@ -2347,7 +2348,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   }
 
   if (treeUsesSelectionLabel(ir.dom)) {
-    lines.push(`  protected selectionLabel(options: readonly { value: string; label: string }[] | undefined, selection: string | string[] | undefined, fallback: string): string {`);
+    lines.push(`  protected selectionLabel(options: readonly { value: string; label: string }[] | undefined, selection: string | string[] | undefined, fallback: string = ""): string {`);
     lines.push(`    return ${composeBindingProjectionExpression("selectionLabel", "options", "selection", "fallback")};`);
     lines.push(`  }`);
   }

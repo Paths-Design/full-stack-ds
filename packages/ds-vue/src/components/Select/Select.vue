@@ -2,7 +2,6 @@
 // @generated:start imports
 import { computed, useId } from "vue";
 import { useSelect } from "./useSelect.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -20,7 +19,7 @@ export type SelectSize = "sm" | "md" | "lg";
 
 // @generated:start props
 interface Props {
-  options?: SelectOption[];
+  options: SelectOption[];
   value?: string | string[];
   defaultValue?: string | string[];
   onChange?: (value: string | string[]) => void;
@@ -29,13 +28,14 @@ interface Props {
   onOpenChange?: (open: boolean) => void;
   multiple?: boolean;
   disabled?: boolean;
-  triggerLabel?: string;
+  triggerLabel: string;
   size?: SelectSize;
   filterFn?: (option: SelectOption, searchTerm: string) => boolean;
   searchable?: boolean;
   empty?: boolean;
   placeholder?: string;
-  searchLabel?: string;
+  searchLabel: string;
+  ariaDescribedby?: string;
   position?: string;
   class?: string;
   dataTestid?: string;
@@ -43,9 +43,7 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
-  options: () => ([{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"},{"value":"gamma","label":"Gamma"}]),
-  defaultValue: () => ("beta"),
+const props = withDefaults(defineProps<Props>(), {
   open: undefined,
   defaultOpen: true,
   multiple: undefined,
@@ -54,9 +52,6 @@ const fsdsProps = withDefaults(defineProps<Props>(), {
   searchable: undefined,
   empty: undefined,
 });
-const SelectMessages = { triggerLabel: "Select an option", placeholder: "Select an option", searchLabel: "Search options" };
-const fsdsMessages = useFsdsMessages("Select", SelectMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { triggerLabel: "triggerLabel", placeholder: "placeholder", searchLabel: "searchLabel" });
 // @generated:end
 
 // @generated:start hook
@@ -95,7 +90,7 @@ const instanceId = useId();
 
 <template>
   <div :class="classNames" :data-testid="props.dataTestid" data-fsds-component="select" data-fsds-box="">
-    <button :class="'select__trigger'" :ref="bindInteractionAnchor" type="button" role="combobox" aria-haspopup="listbox" @click="() => behavior.setOpen(!behavior.open.value)" @keydown="behavior.handleTriggerKeydown" :disabled="props.disabled" :aria-label="props.triggerLabel" :aria-expanded="behavior.open.value" :aria-controls="behavior.open.value ? `${instanceId}-content` : undefined">
+    <button :class="'select__trigger'" :ref="bindInteractionAnchor" type="button" role="combobox" aria-haspopup="listbox" @click="() => behavior.setOpen(!behavior.open.value)" @keydown="behavior.handleTriggerKeydown" :disabled="props.disabled" :aria-label="props.triggerLabel" :aria-describedby="props.ariaDescribedby" :aria-expanded="behavior.open.value" :aria-controls="behavior.open.value ? `${instanceId}-content` : undefined">
       <span :class="'select__text'">
         {{ ((props.options || []).filter(option => (Array.isArray(behavior.selection.value) ? behavior.selection.value : [behavior.selection.value]).includes(option.value)).map(option => option.label).join(', ') || props.placeholder) }}
       </span>

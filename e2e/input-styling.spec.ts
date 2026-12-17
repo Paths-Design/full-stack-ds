@@ -56,9 +56,14 @@ for (const framework of frameworks) {
     });
 
     test(`${framework} ${theme}: Select themes its search input and paints selection and hover`, async ({ page }) => {
-      await preview(page, framework, "Select", { searchable: true, open: true, value: "beta" }, theme);
+      await preview(page, framework, "Select", {
+        searchable: true, open: true, value: "beta",
+        triggerLabel: "المدينة", searchLabel: "البحث",
+        options: [{ value: "alpha", label: "東京" }, { value: "beta", label: "京都" }],
+      }, theme);
+      await expect(page.getByRole("combobox", { name: "المدينة" })).toHaveText("京都");
       const search = page.locator(".select__searchInput");
-      await expect(search).toHaveAttribute("aria-label", "Search options");
+      await expect(search).toHaveAttribute("aria-label", "البحث");
       const surface = await page.locator(".select__content").evaluate((el) => getComputedStyle(el).backgroundColor);
       await expect(search).toHaveCSS("background-color", surface);
       const selected = page.locator('.select__option[aria-selected="true"]');

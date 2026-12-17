@@ -338,6 +338,8 @@ function FilterRail({ dash }: { dash: ReturnType<typeof useDashboard> }) {
               label: "Environment",
               control: (
                 <Select
+                  triggerLabel="Environment"
+                  searchLabel="Search environments"
                   options={ENV_OPTIONS}
                   value={filters.environment}
                   onChange={(v) => {
