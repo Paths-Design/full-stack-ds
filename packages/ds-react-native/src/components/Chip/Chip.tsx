@@ -99,7 +99,13 @@ export function Chip({
         type="button"
         variant="ghost"
         onClick={onDismiss}
-      />
+      >
+        <View
+          accessible={false}
+        >
+          <RNText>{"×"}</RNText>
+        </View>
+      </Button>
       ) : null}
     </View>
   );

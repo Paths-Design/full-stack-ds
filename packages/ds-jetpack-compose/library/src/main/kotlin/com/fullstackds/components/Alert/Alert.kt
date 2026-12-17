@@ -19,6 +19,7 @@ import com.fullstackds.tokens.LocalFsdsContentColor
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.fullstackds.components.button.Button
 // @generated:end
 
@@ -77,6 +78,7 @@ fun Alert(
                     accessibilityLabel = dismissLabel,
                     onClick = { onDismiss?.invoke() },
                 ) {
+                androidx.compose.foundation.text.BasicText(text = "×", modifier = Modifier.clearAndSetSemantics { }, style = androidx.compose.ui.text.TextStyle(color = LocalFsdsContentColor.current))
                 }
             }
         }

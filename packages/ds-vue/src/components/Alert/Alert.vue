@@ -57,6 +57,10 @@ const classNames = computed(() => [
       <FsdsNodeContent :value="props.icon" />
     </span>
     <slot />
-    <Button v-if="props.dismissible" :class="'alert__dismiss'" type="button" @click="props.onDismiss?.()" :ariaLabel="props.dismissLabel" />
+    <Button v-if="props.dismissible" :class="'alert__dismiss'" type="button" @click="props.onDismiss?.()" :ariaLabel="props.dismissLabel">
+      <span aria-hidden="true">
+        ×
+      </span>
+    </Button>
   </div>
 </template>

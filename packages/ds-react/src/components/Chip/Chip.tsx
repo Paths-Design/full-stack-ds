@@ -89,7 +89,11 @@ export function Chip({
       </span>
     </Button>
     {dismissible ? (
-      <Button className="chip__dismiss" type="button" variant="ghost" onClick={onDismiss} disabled={disabled} ariaLabel={dismissLabel} />
+      <Button className="chip__dismiss" type="button" variant="ghost" onClick={onDismiss} disabled={disabled} ariaLabel={dismissLabel}>
+        <span aria-hidden="true">
+          {"×"}
+        </span>
+      </Button>
     ) : null}
   </Stack>
   );

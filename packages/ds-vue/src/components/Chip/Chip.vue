@@ -73,6 +73,10 @@ const classNames = computed(() => [
         <slot />
       </span>
     </Button>
-    <Button v-if="props.dismissible" :class="'chip__dismiss'" type="button" variant="ghost" @click="props.onDismiss?.()" :disabled="props.disabled" :ariaLabel="props.dismissLabel" />
+    <Button v-if="props.dismissible" :class="'chip__dismiss'" type="button" variant="ghost" @click="props.onDismiss?.()" :disabled="props.disabled" :ariaLabel="props.dismissLabel">
+      <span aria-hidden="true">
+        ×
+      </span>
+    </Button>
   </span>
 </template>

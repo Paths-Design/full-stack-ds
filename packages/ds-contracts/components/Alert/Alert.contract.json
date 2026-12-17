@@ -78,7 +78,14 @@
           },
           "events": {
             "click": "prop:onDismiss"
-          }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "attrs": { "aria-hidden": "true" },
+              "content": "literal:×"
+            }
+          ]
         }
       ]
     }

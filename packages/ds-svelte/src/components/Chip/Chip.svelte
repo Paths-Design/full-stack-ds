@@ -72,6 +72,8 @@ const classes = $derived(
     </span>
   </Button>
   {#if dismissible}
-  <Button class={'chip__dismiss'} type="button" variant="ghost" onClick={onDismiss} disabled={disabled} ariaLabel={dismissLabel} />
+  <Button class={'chip__dismiss'} type="button" variant="ghost" onClick={onDismiss} disabled={disabled} ariaLabel={dismissLabel}>
+    <span aria-hidden="true">×</span>
+  </Button>
   {/if}
 </span>

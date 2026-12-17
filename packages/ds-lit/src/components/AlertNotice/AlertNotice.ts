@@ -245,7 +245,7 @@ export class AlertNoticeElement extends LitElement {
   <span class=${'alert-notice__icon'} aria-hidden="true">${this.icon}</span>
   ` : nothing}
   <slot></slot>
-  ${this.dismissible ? html`
+  ${this.dismissible && typeof this.dismissLabel === "string" && this.dismissLabel.trim() ? html`
   <button class=${'alert-notice__dismiss'} type="button" @click=${this.onDismiss} aria-label=${ifDefined(this.dismissLabel)}>${this.dismissLabel}</button>
   ` : nothing}
 </div>`;

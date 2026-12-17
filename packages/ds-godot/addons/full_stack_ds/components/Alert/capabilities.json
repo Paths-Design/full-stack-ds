@@ -433,6 +433,8 @@
     "dismiss: event bindings (click) are not wired natively",
     "dismiss: render guard (if dismissible) not lowered; host always emitted",
     "dismiss: referenced Button component instance is not composed; an empty part host is emitted",
+    "dismiss: attributes (aria-hidden) not projected natively",
+    "dismiss: literal text is not projected; the PanelContainer host renders no text",
     "structure.padding: host root has no padded panel to inset its children",
     "structure.padding-block: host root has no padded panel to inset its children",
     "structure.padding-block-start: no Godot anatomy style mapping",

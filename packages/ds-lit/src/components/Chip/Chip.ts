@@ -253,7 +253,7 @@ export class ChipElement extends LitElement {
 
   override render() {
     return html`<span class="${this.computeClasses()}" data-fsds-box="">
-  <fsds-button class=${'chip__action'} .variant=${"ghost"} @click=${this.onClick} .type=${this.type} ?disabled=${this.disabled ?? false} .ariaLabel=${this.ariaLabel ?? undefined} ?ariaExpanded=${this.ariaExpanded ?? false} ?ariaPressed=${this.ariaPressed ?? false}>
+  <fsds-button class=${'chip__action'} .variant=${"ghost"} @click=${this.onClick} .type=${this.type} ?disabled=${this.disabled ?? false} .ariaLabel=${this.ariaLabel ?? undefined} .ariaExpanded=${this.ariaExpanded} .ariaPressed=${this.ariaPressed}>
     ${this.icon ? html`
     <span class=${'chip__icon'} aria-hidden="true">${this.icon}</span>
     ` : nothing}
@@ -261,8 +261,10 @@ export class ChipElement extends LitElement {
       <slot></slot>
     </span>
   </fsds-button>
-  ${this.dismissible ? html`
-  <fsds-button class=${'chip__dismiss'} .type=${"button"} .variant=${"ghost"} @click=${this.onDismiss} ?disabled=${this.disabled ?? false} .ariaLabel=${this.dismissLabel}></fsds-button>
+  ${this.dismissible && typeof this.dismissLabel === "string" && this.dismissLabel.trim() ? html`
+  <fsds-button class=${'chip__dismiss'} .type=${"button"} .variant=${"ghost"} @click=${this.onDismiss} ?disabled=${this.disabled ?? false} .ariaLabel=${this.dismissLabel}>
+    <span aria-hidden="true">×</span>
+  </fsds-button>
   ` : nothing}
 </span>`;
   }

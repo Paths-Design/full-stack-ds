@@ -71,7 +71,13 @@ export function Alert({
         ariaLabel={dismissLabel}
         type="button"
         onClick={onDismiss}
-      />
+      >
+        <View
+          accessible={false}
+        >
+          <RNText style={[styles.rootText, textVariantStyleForIntent, textVariantStyleForLevel]}>{"×"}</RNText>
+        </View>
+      </Button>
       ) : null}
     </View>
   );

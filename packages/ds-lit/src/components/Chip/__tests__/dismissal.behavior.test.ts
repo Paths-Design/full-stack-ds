@@ -1,0 +1,42 @@
+import { describe, expect, it, vi } from "vitest";
+import { ChipElement } from "../Chip";
+import type { ButtonElement } from "../../Button/Button";
+
+describe("Chip action and dismissal are independent", () => {
+  it("passes both false and true to the action button and clears omitted toggle states", async () => {
+    const chip = new ChipElement();
+    chip.dismissible = true;
+    chip.dismissLabel = "إزالة";
+    chip.textContent = "موضوع";
+    chip.onClick = vi.fn();
+    chip.onDismiss = vi.fn();
+    document.body.append(chip);
+    try {
+      await chip.updateComplete;
+      const action = chip.shadowRoot!.querySelector<ButtonElement>(".chip__action")!;
+      const dismiss = chip.shadowRoot!.querySelector<ButtonElement>(".chip__dismiss")!;
+      await dismiss.updateComplete;
+      const remove = dismiss.shadowRoot!.querySelector("button")!;
+      expect(remove.getAttribute("aria-label")).toBe("إزالة");
+      for (const state of [null, "false", "true", "false", null]) {
+        chip.ariaPressed = state;
+        chip.ariaExpanded = state;
+        await chip.updateComplete;
+        await action.updateComplete;
+        const toggle = action.shadowRoot!.querySelector("button")!;
+        expect(toggle.getAttribute("aria-pressed")).toBe(state);
+        expect(toggle.getAttribute("aria-expanded")).toBe(state);
+        expect(remove.hasAttribute("aria-pressed")).toBe(false);
+        expect(remove.hasAttribute("aria-expanded")).toBe(false);
+      }
+      remove.click();
+      expect(chip.onDismiss).toHaveBeenCalledTimes(1);
+      expect(chip.onClick).not.toHaveBeenCalled();
+      action.shadowRoot!.querySelector("button")!.click();
+      expect(chip.onClick).toHaveBeenCalledTimes(1);
+      expect(chip.onDismiss).toHaveBeenCalledTimes(1);
+    } finally {
+      chip.remove();
+    }
+  });
+});

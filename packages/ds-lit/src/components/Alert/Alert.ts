@@ -230,8 +230,10 @@ export class AlertElement extends LitElement {
   <span class=${'alert__icon'} aria-hidden="true">${this.icon}</span>
   ` : nothing}
   <slot></slot>
-  ${this.dismissible ? html`
-  <fsds-button class=${'alert__dismiss'} .type=${"button"} @click=${this.onDismiss} .ariaLabel=${this.dismissLabel}></fsds-button>
+  ${this.dismissible && typeof this.dismissLabel === "string" && this.dismissLabel.trim() ? html`
+  <fsds-button class=${'alert__dismiss'} .type=${"button"} @click=${this.onDismiss} .ariaLabel=${this.dismissLabel}>
+    <span aria-hidden="true">×</span>
+  </fsds-button>
   ` : nothing}
 </div>`;
   }
