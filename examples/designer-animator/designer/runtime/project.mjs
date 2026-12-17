@@ -8,6 +8,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 
+const digest = (text) => createHash('sha256').update(text).digest('hex');
 const workspaceId = (folder) => createHash('sha256').update(realpathSync(folder)).digest('hex');
 export async function startProject(folder, { port = 0 } = {}) {
   const root = realpathSync(folder);
@@ -17,6 +18,18 @@ export async function startProject(folder, { port = 0 } = {}) {
     checks = 0;
   const plugin = {
     name: 'designer-project-observer',
+    enforce: 'pre',
+    // Fingerprint the actual input before Vue compiles it. The saved SFC stays untouched.
+    transform(code, id) {
+      if (id !== join(root, 'Design.vue')) return;
+      return {
+        code: code.replace(
+          'data-design-revision="',
+          'data-design-source="' + digest(code) + '" data-design-revision="',
+        ),
+        map: null,
+      };
+    },
     transformIndexHtml() {
       return [
         {
@@ -62,12 +75,15 @@ export async function startProject(folder, { port = 0 } = {}) {
           res.statusCode = 404;
           return res.end('{}');
         }
-        let savedRevision = null,
+        let sourceHash = null,
+          savedRevision = null,
           matches = false;
         try {
           const source = JSON.parse(readFileSync(join(root, 'design.json'), 'utf8'));
           savedRevision = source.document.revision;
-          matches = readFileSync(join(root, 'Design.vue'), 'utf8') === emit(project(source));
+          const code = readFileSync(join(root, 'Design.vue'), 'utf8');
+          sourceHash = digest(code);
+          matches = code === emit(project(source));
           await server.transformRequest('/Design.vue');
           await server.transformRequest('/main.mjs');
           lastError = null;
@@ -79,6 +95,7 @@ export async function startProject(folder, { port = 0 } = {}) {
           JSON.stringify({
             workspace: workspaceId(root),
             matches,
+            sourceHash,
             savedRevision,
             renderedRevision,
             error: lastError,

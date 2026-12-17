@@ -9,9 +9,14 @@ export function observe(key) {
   async function tick() {
     try {
       const state = await (await fetch('/__designer/runtime')).json();
-      const mounted = Number(document.querySelector('#app [data-design-revision]')?.dataset.designRevision);
+      const instance = document.querySelector('#app [data-design-revision]')?.dataset;
+      const mounted = Number(instance?.designRevision);
       const current =
-        !state.error && state.matches && Number.isSafeInteger(mounted) && mounted === state.savedRevision;
+        !state.error &&
+        state.matches &&
+        instance?.designSource === state.sourceHash &&
+        Number.isSafeInteger(mounted) &&
+        mounted === state.savedRevision;
       if (current && mounted !== state.renderedRevision) {
         const result = await fetch('/__designer/rendered', {
           method: 'POST',

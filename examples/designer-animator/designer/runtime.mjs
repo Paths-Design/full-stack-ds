@@ -72,7 +72,7 @@ for (const name of ['main.mjs', 'project.css'])
   copyFileSync(new URL('./runtime/' + name, import.meta.url), join(folder, name));
 writeFileSync(
   join(folder, 'index.html'),
-  '<html><head><title>Independent Designer consumer</title></head><body><div id="app"></div><script type="module" src="./main.mjs"></script></body></html>',
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Independent Designer consumer</title></head><body><div id="app"></div><script type="module" src="./main.mjs"></script></body></html>',
 );
 writeFileSync(
   join(folder, 'package.json'),
@@ -150,6 +150,7 @@ try {
     (await page.locator('[data-fsds-component="alert-notice"]').count()) > 0,
     'Sample must contain real Notice instances',
   );
+  assert.match(await page.locator('#designer-runtime').innerText(), /^Saved \d+ · Rendered \d+ · current$/);
   const dismiss = page.getByRole('button', { name: 'Fermer le message' }).first();
   await dismiss.click();
   const action = JSON.parse(await page.locator('#application-action').innerText());
@@ -304,6 +305,45 @@ try {
   writeFileSync(sourcePath, savedSource);
   await page.locator('#designer-runtime[data-state="current"]').waitFor();
   const before = JSON.parse(readFileSync(join(folder, 'design.json'), 'utf8'));
+  // Keep one real client on the old mount while replacing both files coherently.
+  const frozen = await browser.newPage();
+  frozen.setDefaultTimeout(5000);
+  await frozen.routeWebSocket('**/*', () => {});
+  await frozen.goto(owned.url);
+  await frozen.locator('#designer-runtime[data-state="current"]').waitFor();
+  const branch = structuredClone(before);
+  branch.document.nodes.find((n) => n.id === text.id).content = 'External replacement';
+  const replacePair = (source) => {
+    writeFileSync(join(folder, 'design.json'), JSON.stringify(source, null, 2) + '\n');
+    writeFileSync(sourcePath, emit(project(source)));
+  };
+  replacePair(branch);
+  await page.getByText('External replacement', { exact: true }).waitFor();
+  await page.locator('#designer-runtime[data-state="current"]').waitFor();
+  await frozen.getByText('Saved in independent application', { exact: true }).waitFor();
+  const witness = async (p) =>
+    p.evaluate(() => ({
+      badge: document.getElementById('designer-runtime').innerText,
+      content: document.querySelector('article').innerText,
+      source: document.querySelector('[data-design-revision]').dataset.designSource,
+    }));
+  try {
+    await frozen.locator('#designer-runtime[data-state="stale"]').waitFor();
+  } finally {
+    report.observations.push({
+      kind: 'same-revision-replacement',
+      stale: await witness(frozen),
+      current: await witness(page),
+      status: await owned.status(),
+    });
+    await frozen.screenshot({ path: join(out, 'missed-update.png') });
+  }
+  assert.notEqual((await witness(frozen)).source, (await witness(page)).source);
+  assert.equal((await witness(page)).source, (await owned.status()).sourceHash);
+  await frozen.close();
+  replacePair(before);
+  await page.getByText('Saved in independent application', { exact: true }).waitFor();
+  await page.locator('#designer-runtime[data-state="current"]').waitFor();
   const rendered = before.document.revision;
   before.document.revision++;
   writeFileSync(join(folder, 'design.json'), JSON.stringify(before, null, 2) + '\n');
