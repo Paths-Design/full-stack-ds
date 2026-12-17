@@ -27,6 +27,15 @@ const MARKDOWN_SOURCE = [
 const markdownData = `const markdownSource = ${JSON.stringify(MARKDOWN_SOURCE)};\n`;
 const imports = framework => 'import "@fsds/tokens/tokens.css";\n' + (framework === "lit" ? "" : `import "@fsds/${framework}/styles.css";\n`);
 const postcardData = `
+function postcardText(catalog: { Postcard?: Record<string, string | undefined> }) {
+  const text = catalog.Postcard;
+  return {
+    postLabel: text?.postLabel ?? "Post by {name}",
+    likesLabel: text?.likes ?? "Likes: {count}",
+    repliesLabel: text?.replies ?? "Replies: {count}",
+    repostsLabel: text?.reposts ?? "Reposts: {count}",
+  };
+}
 const postcardAuthor = { name: "ليلى 山田", handle: "@layla.yamada", avatar: "avatar.png" };
 const expandedPostcardAuthor = { name: "ليلى التصميم — Internationalization 日本語", handle: "@internationalization.design.systems.日本語", avatar: "avatar.png" };
 const initialPostcardStats: PostcardStats = { likes: 42, replies: 0, reposts: 14 };
@@ -62,7 +71,7 @@ function PostcardConsumer() {
     React.createElement("button", { id: "postcard-rtl", onClick: () => setDirection("rtl") }, "Inherit RTL"),
     React.createElement("button", { id: "postcard-stress", onClick: () => { setAuthor(expandedPostcardAuthor); setCatalog(expandedPostcardCatalog); setLanguage("de"); } }, "Long post content"),
     React.createElement("div", { id: "postcard-viewport", dir: direction, lang: language, style: { width: "320px" } },
-      React.createElement(FsdsMessagesProvider, { messages: catalog }, React.createElement(Postcard, { postId: "packed-post", author, timestamp: "2026-11-01T19:45:47.123456+00:00", stats },
+      React.createElement(FsdsMessagesProvider, { messages: catalog }, React.createElement(Postcard, { ...postcardText(catalog), postId: "packed-post", author, timestamp: "2026-11-01T19:45:47.123456+00:00", stats },
         React.createElement("p", { id: "postcard-body" }, "مرحبا 日本語 — Packed post body stays available.")))));
 }
 function App() {
@@ -170,7 +179,7 @@ const PostcardConsumer = { setup() {
     h("button", { id: "postcard-rtl", onClick: () => { direction.value = "rtl"; } }, "Inherit RTL"),
     h("button", { id: "postcard-stress", onClick: () => { author.value = expandedPostcardAuthor; catalog.value = expandedPostcardCatalog; language.value = "de"; } }, "Long post content"),
     h("div", { id: "postcard-viewport", dir: direction.value, lang: language.value, style: "width:320px" }, [
-      h(Postcard, { postId: "packed-post", author: author.value, timestamp: "2026-11-01T19:45:47.123456+00:00", stats: stats.value }, { default: () => h("p", { id: "postcard-body" }, "مرحبا 日本語 — Packed post body stays available.") }),
+      h(Postcard, { ...postcardText(catalog.value), postId: "packed-post", author: author.value, timestamp: "2026-11-01T19:45:47.123456+00:00", stats: stats.value }, { default: () => h("p", { id: "postcard-body" }, "مرحبا 日本語 — Packed post body stays available.") }),
     ]),
   ]);
 } };
@@ -298,7 +307,7 @@ const svelteApp = `<script lang="ts">
     <button id="postcard-rtl" onclick={() => { postcardDirection = "rtl"; }}>Inherit RTL</button>
     <button id="postcard-stress" onclick={() => { postcardCurrentAuthor = expandedPostcardAuthor; postcardCatalog = expandedPostcardCatalog; postcardLanguage = "de"; }}>Long post content</button>
     <div id="postcard-viewport" dir={postcardDirection} lang={postcardLanguage} style="width:320px">
-      <Postcard postId="packed-post" author={postcardCurrentAuthor} timestamp="2026-11-01T19:45:47.123456+00:00" stats={postcardStats}><p id="postcard-body">مرحبا 日本語 — Packed post body stays available.</p></Postcard>
+      <Postcard {...postcardText(postcardCatalog)} postId="packed-post" author={postcardCurrentAuthor} timestamp="2026-11-01T19:45:47.123456+00:00" stats={postcardStats}><p id="postcard-body">مرحبا 日本語 — Packed post body stays available.</p></Postcard>
     </div>
   </section>
   <Button variant="primary" size="large" ariaLabel="Packed action" {disabled} onClick={() => { count += 1; }}>Packed action</Button>
@@ -377,7 +386,7 @@ const postcardCatalog = signal<FsdsMessageCatalog>({});
       <button id="postcard-rtl" (click)="postcardDirection.set('rtl')">Inherit RTL</button>
       <button id="postcard-stress" (click)="stressPostcard()">Long post content</button>
       <div id="postcard-viewport" [dir]="postcardDirection()" [lang]="postcardLanguage()" style="width:320px">
-        <fsds-postcard postId="packed-post" [author]="postcardAuthor()" timestamp="2026-11-01T19:45:47.123456+00:00" [stats]="postcardStats()"><p id="postcard-body">مرحبا 日本語 — Packed post body stays available.</p></fsds-postcard>
+        <fsds-postcard [postLabel]="postText().postLabel" [likesLabel]="postText().likesLabel" [repliesLabel]="postText().repliesLabel" [repostsLabel]="postText().repostsLabel" postId="packed-post" [author]="postcardAuthor()" timestamp="2026-11-01T19:45:47.123456+00:00" [stats]="postcardStats()"><p id="postcard-body">مرحبا 日本語 — Packed post body stays available.</p></fsds-postcard>
       </div>
     </section>
     <fsds-button variant="primary" size="large" ariaLabel="Packed action" [disabled]="disabled()" [onClick]="activate">Packed action</fsds-button>
@@ -434,6 +443,7 @@ class PackedConsumer {
   ${citationAngularFields}
   ${crumbsAngularFields}
   readonly postcardAuthor = signal(postcardAuthor);
+  readonly postText = () => postcardText(postcardCatalog());
   readonly postcardStats = signal<PostcardStats>(initialPostcardStats);
   readonly postcardDirection = signal("ltr");
   readonly postcardLanguage = signal("en");
@@ -529,7 +539,7 @@ const postcardViewport = document.createElement("div");
 Object.assign(postcardViewport, { id: "postcard-viewport", dir: "ltr", lang: "en" });
 postcardViewport.style.width = "320px";
 const postcard = new PostcardElement();
-Object.assign(postcard, { postId: "packed-post", author: postcardAuthor, timestamp: "2026-11-01T19:45:47.123456+00:00", stats: initialPostcardStats });
+Object.assign(postcard, { ...postcardText({}), postId: "packed-post", author: postcardAuthor, timestamp: "2026-11-01T19:45:47.123456+00:00", stats: initialPostcardStats });
 const postcardBody = document.createElement("p");
 postcardBody.id = "postcard-body";
 postcardBody.textContent = "مرحبا 日本語 — Packed post body stays available.";
@@ -537,11 +547,11 @@ postcard.append(postcardBody);
 postcardViewport.append(postcard);
 const postcardControls = ([
   ["postcard-update", "Update post counts", () => { postcard.stats = updatedPostcardStats; }],
-  ["postcard-translate", "Translate post", () => { setFsdsMessages(translatedPostcardCatalog); }],
-  ["postcard-default", "Default post catalog", () => { setFsdsMessages({}); }],
+  ["postcard-translate", "Translate post", () => { setFsdsMessages(translatedPostcardCatalog); Object.assign(postcard, postcardText(translatedPostcardCatalog)); }],
+  ["postcard-default", "Default post catalog", () => { setFsdsMessages({}); Object.assign(postcard, postcardText({})); }],
   ["postcard-format", "Consumer formatted counts", () => { postcard.stats = formattedPostcardStats; }],
   ["postcard-rtl", "Inherit RTL", () => { postcardViewport.dir = "rtl"; }],
-  ["postcard-stress", "Long post content", () => { postcard.author = expandedPostcardAuthor; setFsdsMessages(expandedPostcardCatalog); postcardViewport.lang = "de"; }],
+  ["postcard-stress", "Long post content", () => { postcard.author = expandedPostcardAuthor; setFsdsMessages(expandedPostcardCatalog); Object.assign(postcard, postcardText(expandedPostcardCatalog)); postcardViewport.lang = "de"; }],
 ] as const).map(([id, text, activate]) => {
   const control = document.createElement("button"); control.id = id; control.textContent = text; control.onclick = activate; return control;
 });

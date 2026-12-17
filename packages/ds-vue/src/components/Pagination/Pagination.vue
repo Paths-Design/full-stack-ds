@@ -3,7 +3,6 @@
 import { computed } from "vue";
 import { usePagination } from "./usePagination.js";
 import { usePagedSet } from "../../primitives/hooks/usePaging.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -26,7 +25,7 @@ interface Props {
   defaultIndex?: number;
   onIndexChange?: (index: number) => void;
   presentation?: PaginationPresentation;
-  label?: string;
+  label: string;
   disabled?: boolean;
   progress?: PaginationProgress;
   class?: string;
@@ -35,16 +34,13 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   pages: () => ([]),
   defaultIndex: 0,
   presentation: "indicators",
   disabled: false,
   progress: "none",
 });
-const PaginationMessages = { navigationLabel: "Choose page" };
-const fsdsMessages = useFsdsMessages("Pagination", PaginationMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { label: "navigationLabel" });
 // @generated:end
 
 // @generated:start hook

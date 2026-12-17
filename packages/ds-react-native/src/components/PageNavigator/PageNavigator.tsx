@@ -5,7 +5,7 @@ import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { usePagedSet } from "../../primitives/hooks/usePaging";
 import { useFsdsTheme } from "../../tokens";
 import { createPageNavigatorStyles } from "./PageNavigator.styles";
-import { useFsdsMessages, formatFsdsMessage } from "../../primitives/messages";
+import { formatFsdsMessage } from "../../primitives/messages";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import { Input } from "../Input/Input";
@@ -23,14 +23,15 @@ export interface PageNavigatorProps {
   defaultIndex?: number;
   onIndexChange?: (index: number) => void;
   presentation?: PageNavigatorPresentation;
-  label?: string;
+  label: string;
   disabled?: boolean;
   pageCount?: number;
-  pageLabel?: string;
-  previousLabel?: string;
-  nextLabel?: string;
-  commitLabel?: string;
+  pageLabel: string;
+  previousLabel: string;
+  nextLabel: string;
+  commitLabel: string;
   showChoices?: boolean;
+  pageCountLabel: string;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -40,20 +41,19 @@ export interface PageNavigatorProps {
 // @generated:end
 
 // @generated:start component
-const PageNavigatorMessages = { groupLabel: "Page navigation", pageLabel: "Current page", previousPage: "Previous page", nextPage: "Next page", commit: "Go", pageCount: "of {count}" };
-
 export function PageNavigator({
   pages = [],
   index: controlledPage,
   presentation = "indicators",
-  label: labelProp,
+  label,
   disabled = false,
   pageCount,
-  pageLabel: pageLabelProp,
-  previousLabel: previousLabelProp,
-  nextLabel: nextLabelProp,
-  commitLabel: commitLabelProp,
+  pageLabel,
+  previousLabel,
+  nextLabel,
+  commitLabel,
   showChoices = false,
+  pageCountLabel,
   defaultIndex = 0,
   onIndexChange,
   style,
@@ -61,12 +61,6 @@ export function PageNavigator({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: PageNavigatorProps) {
-  const fsdsMessages = useFsdsMessages("PageNavigator", PageNavigatorMessages);
-  const label = labelProp ?? fsdsMessages.groupLabel;
-  const pageLabel = pageLabelProp ?? fsdsMessages.pageLabel;
-  const previousLabel = previousLabelProp ?? fsdsMessages.previousPage;
-  const nextLabel = nextLabelProp ?? fsdsMessages.nextPage;
-  const commitLabel = commitLabelProp ?? fsdsMessages.commit;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createPageNavigatorStyles(fsdsTheme), [fsdsTheme]);
   const [uncontrolledPage, setUncontrolledPage] = useState<number>((defaultIndex ?? 0) as number);
@@ -110,7 +104,7 @@ export function PageNavigator({
       <View
         style={styles.context}
       >
-        <RNText>{formatFsdsMessage(fsdsMessages.pageCount, { count: pagedSet.state.count })}</RNText>
+        <RNText>{formatFsdsMessage(pageCountLabel, { count: pagedSet.state.count })}</RNText>
       </View>
       <Button
         disabled={pagedSet.state.disabled}

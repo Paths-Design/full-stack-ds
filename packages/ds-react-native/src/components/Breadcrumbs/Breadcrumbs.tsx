@@ -5,7 +5,6 @@ import { type ReactNode, useMemo } from "react";
 import { renderSeparatedChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createBreadcrumbsStyles } from "./Breadcrumbs.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -14,7 +13,7 @@ import { useFsdsMessages } from "../../primitives/messages";
 
 // @generated:start props
 export interface BreadcrumbsProps {
-  ariaLabel?: string;
+  ariaLabel: string;
   separator?: string;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -25,10 +24,8 @@ export interface BreadcrumbsProps {
 // @generated:end
 
 // @generated:start component
-const BreadcrumbsMessages = { navigationLabel: "Breadcrumb" };
-
 export function Breadcrumbs({
-  ariaLabel: ariaLabelProp,
+  ariaLabel,
   separator = "/",
   children,
   style,
@@ -36,8 +33,6 @@ export function Breadcrumbs({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: BreadcrumbsProps) {
-  const fsdsMessages = useFsdsMessages("Breadcrumbs", BreadcrumbsMessages);
-  const ariaLabel = ariaLabelProp ?? fsdsMessages.navigationLabel;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createBreadcrumbsStyles(fsdsTheme), [fsdsTheme]);
   return (

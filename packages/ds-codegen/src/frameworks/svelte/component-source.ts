@@ -3,7 +3,7 @@ import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gat
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
 /**
  * Svelte 5 SFC emission, IR-driven.
  *
@@ -112,7 +112,7 @@ export function generateSvelteComponentSource(ir: ComponentIR): string {
 }
 
 function generateSvelteInstanceSource(ir: ComponentIR): string {
-  if (ir.messages.length > 0 && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
+  if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: compound-state Svelte components do not resolve contract messages`);
   }
   if (isDisclosureContainer(ir)) {
@@ -241,7 +241,7 @@ function collectNamedSlots(ir: ComponentIR): string[] {
  * name resolves `explicit ?? catalog` and tracks locale changes.
  */
 function svelteMessagePrologue(ir: ComponentIR): string[] {
-  if (ir.messages.length === 0) return [];
+  if (!needsCatalog(ir)) return [];
   const lines = [
     `const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`,
     `const fsdsMessages = useFsdsMessages(${JSON.stringify(ir.name)}, ${messageDefaultsName(ir.name)});`,
@@ -254,8 +254,8 @@ function svelteMessagePrologue(ir: ComponentIR): string[] {
 
 /** Runtime message helpers a message-bearing component imports. */
 function svelteMessageImports(ir: ComponentIR): string[] {
-  if (ir.messages.length === 0) return [];
-  const names = ["useFsdsMessages", ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
+  if (!needsCatalog(ir) && !usesMessageFormatting(ir)) return [];
+  const names = [...(needsCatalog(ir) ? ["useFsdsMessages"] : []), ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
   return [`import { ${names.join(", ")} } from "../../primitives/messages.js";`];
 }
 
@@ -1578,7 +1578,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
       `$effect(() => { sequence.sync({`,
       `  index: ${hookVar}.${seq.channel}, labels: ${jsAccessorFor(seq.itemsProp)}, autoPlay: ${jsAccessorFor(seq.timing.autoPlayProp)},`,
       `  presentation: ${sequencePresentation(seq, jsAccessorFor)},`,
-      `  messages: ${sequenceMessages(seq, key => `fsdsMessages.current.${key}`)},`,
+      `  messages: ${sequenceMessages(seq, key => sequenceMessageSource(ir, key, "fsdsMessages.current", ""))},`,
       `  durationMs: ${jsAccessorFor(seq.timing.durationProp)} === undefined ? ${seq.timing.defaultMs} : ${jsAccessorFor(seq.timing.durationProp)},`,
       `  onIndexChange: ${hookVar}.set${capitalizeSvelte(seq.channel)},`, `}); });`,
       `$effect(() => () => sequence.destroy());`);

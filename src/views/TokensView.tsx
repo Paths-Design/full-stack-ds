@@ -306,7 +306,7 @@ export function TokensView({ bundle }: TokensViewProps) {
       </Stack>
 
       <Card className="showcase-card tokens-card">
-        <Table className="tokens-table" ariaLabel="Design tokens">
+        <Table contentLabel="Table content" className="tokens-table" ariaLabel="Design tokens">
           <TableHead>
             <TableRow>
               <TableHeaderCell>Token</TableHeaderCell>

@@ -17,30 +17,30 @@ const componentAxeOptions = {
 
 describe("PageNavigator — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("page-navigator");
   });
 
   it("merges custom class", () => {
-    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("page-navigator");
     expect(container.firstElementChild?.className).toContain("custom");
   });
 
   it("has the correct ARIA role", () => {
-    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" } });
     expect(container.firstElementChild?.getAttribute("role")).toBe("group");
   });
 });
 
 describe("PageNavigator — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: { "label": "Test PageNavigator" } });
+    const { container } = render(PageNavigator as unknown as Component<Record<string, unknown>>, { props: { "label": "Test PageNavigator", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

@@ -4,7 +4,6 @@ import { useNativeTextValue } from "../../primitives/useNativeTextValue";
 import { Stack } from "../../primitives";
 import { Icon } from "../Icon/Icon";
 import { useCommand } from "./useCommand";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Command.css";
 // @generated:end
 
@@ -28,10 +27,10 @@ export interface CommandProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
   search?: string;
   defaultSearch?: string;
   onSearchChange?: (value: string) => void;
-  placeholder?: string;
-  searchLabel?: string;
-  emptyMessage?: string;
-  label?: string;
+  placeholder: string;
+  searchLabel: string;
+  emptyMessage: string;
+  label: string;
   shouldFilter?: boolean;
   filter?: ((value: string, search: string) => number) | undefined;
   className?: string;
@@ -216,8 +215,6 @@ export function CommandItemDescription({
 // @generated:end
 
 // @generated:start component
-const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search commands", emptyResults: "No results found.", dialogLabel: "Command palette" };
-
 export function Command({
   open: controlledOpen,
   defaultOpen,
@@ -227,19 +224,15 @@ export function Command({
   onSearchChange,
   className,
   "data-testid": testId,
-  placeholder: placeholderProp,
-  searchLabel: searchLabelProp,
-  emptyMessage: _emptyMessageProp,
-  label: labelProp,
+  placeholder,
+  searchLabel,
+  emptyMessage: _emptyMessage,
+  label,
   shouldFilter: _shouldFilter = true,
   filter: _filter,
   slots,
   ...rest
 }: CommandProps) {
-  const fsdsMessages = useFsdsMessages("Command", CommandMessages);
-  const placeholder = placeholderProp ?? fsdsMessages.searchPlaceholder;
-  const searchLabel = searchLabelProp ?? fsdsMessages.searchLabel;
-  const label = labelProp ?? fsdsMessages.dialogLabel;
   const { open, setOpen, search, setSearch, renderInPortal } = useCommand({
     open: controlledOpen,
     defaultOpen,

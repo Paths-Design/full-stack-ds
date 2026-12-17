@@ -7,35 +7,49 @@ import { CarouselComponent } from "../Carousel.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(CarouselComponent);
+  fixture.componentInstance["label"] = "placeholder" as never;
+  fixture.componentInstance["roleDescription"] = "placeholder" as never;
+  fixture.componentInstance["rotationStartLabel"] = "placeholder" as never;
+  fixture.componentInstance["rotationStopLabel"] = "placeholder" as never;
+  fixture.componentInstance["slideRoleDescription"] = "placeholder" as never;
+  fixture.componentInstance["slidePositionLabel"] = "placeholder" as never;
+  fixture.componentInstance["previousSlideLabel"] = "placeholder" as never;
+  fixture.componentInstance["nextSlideLabel"] = "placeholder" as never;
+  fixture.componentInstance["chooseSlideLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Carousel — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [CarouselComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(CarouselComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(CarouselComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(CarouselComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("carousel");
   });
 
   it("applies indicator=pagination variant class", () => {
-    const fixture = TestBed.createComponent(CarouselComponent);
+    const fixture = createFixture();
     fixture.componentInstance.indicator = "pagination";
     expect(classTokens(fixture.componentInstance)).toContain("carousel--pagination");
   });
 
   it("applies indicator=next variant class", () => {
-    const fixture = TestBed.createComponent(CarouselComponent);
+    const fixture = createFixture();
     fixture.componentInstance.indicator = "next";
     expect(classTokens(fixture.componentInstance)).toContain("carousel--next");
   });
 
   it("applies indicator=both variant class", () => {
-    const fixture = TestBed.createComponent(CarouselComponent);
+    const fixture = createFixture();
     fixture.componentInstance.indicator = "both";
     expect(classTokens(fixture.componentInstance)).toContain("carousel--both");
   });
@@ -48,10 +62,18 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [CarouselComponent],
-  template: "<fsds-carousel [label]=\"label\"><span>content</span></fsds-carousel>",
+  template: "<fsds-carousel [label]=\"label\" [roleDescription]=\"roleDescription\" [rotationStartLabel]=\"rotationStartLabel\" [rotationStopLabel]=\"rotationStopLabel\" [slideRoleDescription]=\"slideRoleDescription\" [slidePositionLabel]=\"slidePositionLabel\" [previousSlideLabel]=\"previousSlideLabel\" [nextSlideLabel]=\"nextSlideLabel\" [chooseSlideLabel]=\"chooseSlideLabel\"><span>content</span></fsds-carousel>",
 })
 class CarouselAxeHost {
   readonly label = "Test Carousel";
+  readonly roleDescription = "placeholder";
+  readonly rotationStartLabel = "placeholder";
+  readonly rotationStopLabel = "placeholder";
+  readonly slideRoleDescription = "placeholder";
+  readonly slidePositionLabel = "placeholder";
+  readonly previousSlideLabel = "placeholder";
+  readonly nextSlideLabel = "placeholder";
+  readonly chooseSlideLabel = "placeholder";
 }
 
 describe("Carousel — accessibility", () => {

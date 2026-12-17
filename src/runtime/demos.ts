@@ -24,8 +24,88 @@ interface DemoPropType {
  * combinations.
  */
 
+// Sample copy belongs to the showcase. Library consumers supply their own translations.
+const demoText: Record<string, Record<string, string>> = {
+  "Breadcrumbs": {
+    "ariaLabel": "Breadcrumb"
+  },
+  "Calendar": {
+    "previousMonthLabel": "Previous month",
+    "nextMonthLabel": "Next month"
+  },
+  "Carousel": {
+    "label": "Featured content",
+    "roleDescription": "carousel",
+    "rotationStartLabel": "Start slide rotation",
+    "rotationStopLabel": "Stop slide rotation",
+    "slideRoleDescription": "slide",
+    "slidePositionLabel": "{index} of {count}",
+    "previousSlideLabel": "Previous slide",
+    "nextSlideLabel": "Next slide",
+    "chooseSlideLabel": "Choose slide"
+  },
+  "Command": {
+    "placeholder": "Search...",
+    "searchLabel": "Search commands",
+    "emptyMessage": "No results found.",
+    "label": "Command palette"
+  },
+  "Dialog": {
+    "closeLabel": "Close dialog"
+  },
+  "PageNavigator": {
+    "label": "Page navigation",
+    "pageLabel": "Current page",
+    "previousLabel": "Previous page",
+    "nextLabel": "Next page",
+    "commitLabel": "Go",
+    "pageCountLabel": "of {count}"
+  },
+  "Pagination": {
+    "label": "Choose page"
+  },
+  "Postcard": {
+    "postLabel": "Post by {name}",
+    "likesLabel": "Likes: {count}",
+    "repliesLabel": "Replies: {count}",
+    "repostsLabel": "Reposts: {count}"
+  },
+  "Sheet": {
+    "closeLabel": "Close sheet"
+  },
+  "ShowMore": {
+    "showMoreLabel": "Show more",
+    "showLessLabel": "Show less"
+  },
+  "Shuttle": {
+    "availableLabel": "Available",
+    "selectedLabel": "Selected",
+    "addLabel": "Add",
+    "removeLabel": "Remove"
+  },
+  "Table": {
+    "contentLabel": "Table content"
+  },
+  "Toast": {
+    "regionLabel": "Notifications",
+    "dismissLabel": "Dismiss"
+  },
+  "Truncate": {
+    "expandText": "Show more",
+    "collapseText": "Show less"
+  },
+  "Walkthrough": {
+    "label": "Feature tour",
+    "nextLabel": "Next",
+    "skipText": "Skip",
+    "skipLabel": "Skip tour",
+    "previousText": "Previous",
+    "previousStepLabel": "Previous step"
+  }
+};
+
 export function defaultPropsFromContract(component: ComponentBundle): DemoProps {
-  const props: DemoProps = {};
+  const props: DemoProps = { ...demoText[component.name] };
   const variants = component.contract.variants ?? {};
   for (const [k, vals] of Object.entries(variants)) {
     if (Array.isArray(vals) && vals.length > 0) props[k] = vals[0];

@@ -17,17 +17,17 @@ const componentAxeOptions = {
 
 describe("Breadcrumbs — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(Breadcrumbs as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Breadcrumbs as unknown as Component<Record<string, unknown>>, { props: { "ariaLabel": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(Breadcrumbs as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Breadcrumbs as unknown as Component<Record<string, unknown>>, { props: { "ariaLabel": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("breadcrumbs");
   });
 
   it("merges custom class", () => {
-    const { container } = render(Breadcrumbs as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(Breadcrumbs as unknown as Component<Record<string, unknown>>, { props: { "ariaLabel": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("breadcrumbs");
     expect(container.firstElementChild?.className).toContain("custom");
   });

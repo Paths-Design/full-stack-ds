@@ -4,7 +4,6 @@ import { computed, useId } from "vue";
 import { useCommand } from "./useCommand.js";
 import Icon from "../Icon/Icon.vue";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -27,10 +26,10 @@ interface Props {
   search?: string;
   defaultSearch?: string;
   onSearchChange?: (value: string) => void;
-  placeholder?: string;
-  searchLabel?: string;
-  emptyMessage?: string;
-  label?: string;
+  placeholder: string;
+  searchLabel: string;
+  emptyMessage: string;
+  label: string;
   shouldFilter?: boolean;
   filter?: ((value: string, search: string) => number) | undefined;
   class?: string;
@@ -39,14 +38,11 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   open: undefined,
   defaultOpen: undefined,
   shouldFilter: true,
 });
-const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search commands", emptyResults: "No results found.", dialogLabel: "Command palette" };
-const fsdsMessages = useFsdsMessages("Command", CommandMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { placeholder: "searchPlaceholder", searchLabel: "searchLabel", emptyMessage: "emptyResults", label: "dialogLabel" });
 // @generated:end
 
 // @generated:start hook

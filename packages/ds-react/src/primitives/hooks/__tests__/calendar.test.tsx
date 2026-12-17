@@ -11,7 +11,7 @@ calendarContract(
     async mount(props, options = {}) {
       const { container } = render(
         <div dir={options.dir}>
-          <Calendar {...props} />
+          <Calendar previousMonthLabel="Previous month" nextMonthLabel="Next month" {...props} />
         </div>,
       );
       const root = container.querySelector(".calendar");

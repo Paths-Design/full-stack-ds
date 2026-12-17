@@ -7,18 +7,24 @@ import { TableComponent } from "../Table.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(TableComponent);
+  fixture.componentInstance["contentLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Table — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [TableComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(TableComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(TableComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(TableComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("table");
   });
 });

@@ -687,6 +687,12 @@ function anchoredSurfaceTest(ir: ComponentIR, lowering: RnAnchoredSurfaceLowerin
  * panel must leave the Modal host — in-tree, no overlay, and the Android back
  * press delivered by BackHandler instead of Modal.onRequestClose.
  */
+function surfaceTextInputs(ir: ComponentIR): string {
+  return ir.styledProps
+    .filter(prop => prop.required && prop.type === "string")
+    .map(prop => ` ${prop.safeName}="${prop.safeName}"`).join("");
+}
+
 function nonModalSurfaceTests(ir: ComponentIR, lowering: RnSurfaceLowering, modalProp: string): string[] {
   const channel = lowering.openChannel!;
   const openProp = channel.valueProp;
@@ -698,14 +704,14 @@ function nonModalSurfaceTests(ir: ComponentIR, lowering: RnSurfaceLowering, moda
   const unmount = `${INDENT}${INDENT}act(() => { renderer!.unmount(); });`;
   const lines = [
     `${INDENT}it("renders in-tree with no Modal host and no overlay when ${modalProp} is false", () => {`,
-    ...rendererHelper(`<${ir.name} ${openProp} ${modalProp}={false} testID="subject">Body</${ir.name}>`),
+    ...rendererHelper(`<${ir.name}${surfaceTextInputs(ir)} ${openProp} ${modalProp}={false} testID="subject">Body</${ir.name}>`),
     `${INDENT}${INDENT}expect(renderer!.root.findAllByType(Modal)).toHaveLength(0);`,
     `${INDENT}${INDENT}expect(${bodyQuery}.length).toBeGreaterThan(0);`,
     `${INDENT}${INDENT}expect(${overlayQuery}).toHaveLength(0);`,
     unmount,
     `${INDENT}});`,
     `${INDENT}it("renders nothing in-tree while closed when ${modalProp} is false", () => {`,
-    ...rendererHelper(`<${ir.name} ${openProp}={false} ${modalProp}={false} testID="subject">Body</${ir.name}>`),
+    ...rendererHelper(`<${ir.name}${surfaceTextInputs(ir)} ${openProp}={false} ${modalProp}={false} testID="subject">Body</${ir.name}>`),
     `${INDENT}${INDENT}expect(renderer!.toJSON()).toBeNull();`,
     unmount,
     `${INDENT}});`,
@@ -713,7 +719,7 @@ function nonModalSurfaceTests(ir: ComponentIR, lowering: RnSurfaceLowering, moda
   if (lowering.outsideDeclared) {
     lines.push(
       `${INDENT}it("keeps the Modal host and overlay when ${modalProp} is omitted", () => {`,
-      ...rendererHelper(`<${ir.name} ${openProp} testID="subject">Body</${ir.name}>`),
+      ...rendererHelper(`<${ir.name}${surfaceTextInputs(ir)} ${openProp} testID="subject">Body</${ir.name}>`),
       `${INDENT}${INDENT}expect(renderer!.root.findAllByType(Modal)).toHaveLength(1);`,
       `${INDENT}${INDENT}expect(${overlayQuery}).toHaveLength(1);`,
       unmount,
@@ -725,10 +731,10 @@ function nonModalSurfaceTests(ir: ComponentIR, lowering: RnSurfaceLowering, moda
     lines.push(
       `${INDENT}it("dismisses on hardware back only while open and non-modal", () => {`,
       `${INDENT}${INDENT}const seen: boolean[] = [];`,
-      ...rendererHelper(`<${ir.name} ${openProp} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`),
+      ...rendererHelper(`<${ir.name}${surfaceTextInputs(ir)} ${openProp} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`),
       // Modal: Modal.onRequestClose owns the back press, so no listener.
       `${INDENT}${INDENT}expect(BackHandler.listenerCount()).toBe(0);`,
-      `${INDENT}${INDENT}act(() => { renderer!.update(<${ir.name} ${openProp} ${modalProp}={false} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>); });`,
+      `${INDENT}${INDENT}act(() => { renderer!.update(<${ir.name}${surfaceTextInputs(ir)} ${openProp} ${modalProp}={false} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>); });`,
       `${INDENT}${INDENT}let consumed = false;`,
       `${INDENT}${INDENT}act(() => { consumed = BackHandler.press(); });`,
       `${INDENT}${INDENT}expect(consumed).toBe(true);`,
@@ -741,7 +747,7 @@ function nonModalSurfaceTests(ir: ComponentIR, lowering: RnSurfaceLowering, moda
       lines.push(
         `${INDENT}it("hands hardware back to navigation when ${enabledBy} is false", () => {`,
         `${INDENT}${INDENT}const seen: boolean[] = [];`,
-        ...rendererHelper(`<${ir.name} ${openProp} ${modalProp}={false} ${enabledBy}={false} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`),
+        ...rendererHelper(`<${ir.name}${surfaceTextInputs(ir)} ${openProp} ${modalProp}={false} ${enabledBy}={false} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`),
         `${INDENT}${INDENT}let consumed = true;`,
         `${INDENT}${INDENT}act(() => { consumed = BackHandler.press(); });`,
         `${INDENT}${INDENT}expect(consumed).toBe(false);`,
@@ -785,7 +791,7 @@ function surfaceTest(ir: ComponentIR, lowering: RnSurfaceLowering): string {
       `${INDENT}it("renders a native modal bound to the open channel", () => {`,
       `${INDENT}${INDENT}const seen: boolean[] = [];`,
       ...rendererHelper(
-        `<${ir.name} ${openProp} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`,
+        `<${ir.name}${surfaceTextInputs(ir)} ${openProp} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`,
       ),
       `${INDENT}${INDENT}const modal = renderer!.root.findByType(Modal);`,
       `${INDENT}${INDENT}expect(modal.props.visible).toBe(true);`,
@@ -800,7 +806,7 @@ function surfaceTest(ir: ComponentIR, lowering: RnSurfaceLowering): string {
     lines.push(`${INDENT}});`);
     lines.push(
       `${INDENT}it("hides the modal when closed", () => {`,
-      ...rendererHelper(`<${ir.name} ${openProp}={false} testID="subject">Body</${ir.name}>`),
+      ...rendererHelper(`<${ir.name}${surfaceTextInputs(ir)} ${openProp}={false} testID="subject">Body</${ir.name}>`),
       `${INDENT}${INDENT}const modal = renderer!.root.findByType(Modal);`,
       `${INDENT}${INDENT}expect(modal.props.visible).toBe(false);`,
       `${INDENT}});`,
@@ -812,7 +818,7 @@ function surfaceTest(ir: ComponentIR, lowering: RnSurfaceLowering): string {
         `${INDENT}it("dismisses on overlay press", () => {`,
         `${INDENT}${INDENT}const seen: boolean[] = [];`,
         ...rendererHelper(
-          `<${ir.name} ${openProp} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`,
+          `<${ir.name}${surfaceTextInputs(ir)} ${openProp} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`,
         ),
         `${INDENT}${INDENT}const overlay = renderer!.root.findAll((node) => node.props.accessible === false && typeof node.props.onPress === "function").at(-1)!;`,
         `${INDENT}${INDENT}act(() => { overlay.props.onPress(); });`,
@@ -823,13 +829,13 @@ function surfaceTest(ir: ComponentIR, lowering: RnSurfaceLowering): string {
   } else {
     lines.push(
       `${INDENT}it("renders a non-blocking live region without a modal host", () => {`,
-      ...rendererHelper(`<${ir.name} ${openProp}${liveRegionProps} testID="subject">Body</${ir.name}>`),
+      ...rendererHelper(`<${ir.name}${surfaceTextInputs(ir)} ${openProp}${liveRegionProps} testID="subject">Body</${ir.name}>`),
       `${INDENT}${INDENT}expect(renderer!.root.findAllByType(Modal)).toHaveLength(0);`,
       `${INDENT}${INDENT}expect(renderer!.root.findAll((node) => ${liveRegionExpectation}).length).toBeGreaterThan(0);`,
       `${INDENT}${INDENT}expect(renderer!.root.findAll((node) => typeof node.type === "string" && node.props.children === "Body").length).toBeGreaterThan(0);`,
       `${INDENT}});`,
       `${INDENT}it("hides content when the open channel is false", () => {`,
-      ...rendererHelper(`<${ir.name} ${openProp}={false} testID="subject">Body</${ir.name}>`),
+      ...rendererHelper(`<${ir.name}${surfaceTextInputs(ir)} ${openProp}={false} testID="subject">Body</${ir.name}>`),
       `${INDENT}${INDENT}expect(renderer!.root.findAll((node) => typeof node.type === "string" && node.props.children === "Body")).toHaveLength(0);`,
       `${INDENT}});`,
     );
@@ -840,7 +846,7 @@ function surfaceTest(ir: ComponentIR, lowering: RnSurfaceLowering): string {
         `${INDENT}${INDENT}vi.useFakeTimers();`,
         `${INDENT}${INDENT}const seen: boolean[] = [];`,
         ...rendererHelper(
-          `<${ir.name} ${openProp} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`,
+          `<${ir.name}${surfaceTextInputs(ir)} ${openProp} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`,
         ),
         `${INDENT}${INDENT}act(() => { vi.advanceTimersByTime(${autoDismiss.defaultMs - 1}); });`,
         `${INDENT}${INDENT}expect(seen).toEqual([]);`,
@@ -853,7 +859,7 @@ function surfaceTest(ir: ComponentIR, lowering: RnSurfaceLowering): string {
         `${INDENT}${INDENT}vi.useFakeTimers();`,
         `${INDENT}${INDENT}const seen: boolean[] = [];`,
         ...rendererHelper(
-          `<${ir.name} ${openProp} ${autoDismiss.durationProp}={null} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`,
+          `<${ir.name}${surfaceTextInputs(ir)} ${openProp} ${autoDismiss.durationProp}={null} ${handler}={(next: boolean) => seen.push(next)} testID="subject">Body</${ir.name}>`,
         ),
         `${INDENT}${INDENT}act(() => { vi.advanceTimersByTime(600000); });`,
         `${INDENT}${INDENT}expect(seen).toEqual([]);`,

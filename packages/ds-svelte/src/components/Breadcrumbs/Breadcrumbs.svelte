@@ -1,6 +1,6 @@
 <script lang="ts">
 // @generated:start imports
-import { useFsdsMessages } from "../../primitives/messages.js";
+
 // @generated:end
 
 // @custom:start imports
@@ -22,16 +22,13 @@ function fsdsDecorativeContent(value: unknown): string {
 
 // @generated:start props
 interface Props {
-  ariaLabel?: string;
+  ariaLabel: string;
   separator?: string;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { ariaLabel: ariaLabelProp, separator = "/", class: className, children }: Props = $props();
-const BreadcrumbsMessages = { navigationLabel: "Breadcrumb" };
-const fsdsMessages = useFsdsMessages("Breadcrumbs", BreadcrumbsMessages);
-const ariaLabel = $derived(ariaLabelProp ?? fsdsMessages.current.navigationLabel);
+let { ariaLabel, separator = "/", class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start classes

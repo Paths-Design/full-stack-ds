@@ -11,7 +11,7 @@ function Consumer({ initialFocus, returnFocus, modal = true, target }: {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const dialog = open && (
-    <Dialog open onOpenChange={setOpen} initialFocus={initialFocus}
+    <Dialog closeLabel="Close dialog" open onOpenChange={setOpen} initialFocus={initialFocus}
       returnFocus={returnFocus} modal={modal} slots={{ title: "Edit profile" }}>
       <button disabled>Disabled</button>
       <input id="profile-name" aria-label="Profile name" value={value}

@@ -3,7 +3,7 @@ import { projectedCollections } from "../../projected-collection.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, messageDefaultsLiteral, messageDefaultsName } from "../../messages.js";
 import { nativeMotionImports, nativeMotionInstance, nativeMotionPart, nativeMotionRoot } from "./motion-parts.js";
 import { matchesTokenRole } from "../token-role.js";
 import type {
@@ -590,8 +590,8 @@ function emitImports(ir: ComponentIR, component: string): string {
     ir.motion.sequence
       ? `import { useSequence, SequenceChildren } from "../../primitives/useSequence";`
       : "",
-    component.includes("fsdsMessages")
-      ? `import { ${["useFsdsMessages", ...(component.includes("formatFsdsMessage(") ? ["formatFsdsMessage"] : [])].join(", ")} } from "../../primitives/messages";`
+    (component.includes("fsdsMessages") || component.includes("formatFsdsMessage("))
+      ? `import { ${[...(component.includes("fsdsMessages") ? ["useFsdsMessages"] : []), ...(component.includes("formatFsdsMessage(") ? ["formatFsdsMessage"] : [])].join(", ")} } from "../../primitives/messages";`
       : "",
     // componentRef: import each referenced DS-RN sibling component
     // (CODEGEN-RECURSIVE-COMPOSITION-01). Named imports, relative sibling path.
@@ -823,6 +823,14 @@ function collectRuntimeUsage(ir: ComponentIR): RuntimeUsage {
     return usage;
   }
 
+  // Sequence-owned controls read the position and rotation templates outside the DOM walk.
+  const labels = ir.motion.sequence?.labels;
+  if (labels) {
+    for (const key of [labels.position, labels.start, labels.stop]) {
+      const source = ir.messages.find(message => message.key === key)?.sourceProp;
+      if (source) usage.props.add(safePropName(ir, source));
+    }
+  }
   collectNodeRuntimeUsage(ir.dom, ir, usage);
   // Selected styling/accessibility synthesized from an attribute-state block
   // reads the channel even when the authored event only invokes its setter.
@@ -966,6 +974,7 @@ function collectBindingRuntimeUsage(
   }
   if (binding.kind === "iterationLocal" || binding.kind === "literal") return;
   if (binding.kind === "message") {
+    if (binding.sourceProp) usage.props.add(safePropName(ir, binding.sourceProp));
     for (const param of binding.params) collectBindingRuntimeUsage(param.value, ir, usage, channelPurpose);
     return;
   }
@@ -1947,8 +1956,8 @@ function emitNodeChildren(node: DomNodeIR, ir: ComponentIR, depth: number, paren
     return [`${INDENT.repeat(depth)}{renderSeparatedChildren(children, ${bindingExpr(node.projectedCollection.separator, ir)}${textStyle ? `, { style: ${textStyle} }` : ""})}`];
   }
   const sequence = ir.motion.sequence;
-  if (sequence && node.part === sequence.viewport) return [`${INDENT.repeat(depth)}<SequenceChildren sequence={sequence} labels={${safePropName(ir, sequence.itemsProp)}} position={fsdsMessages.${sequence.labels.position}} />`];
-  if (sequence && node.part === sequence.rotation) return [`${INDENT.repeat(depth)}<RNText>{sequence.playing ? fsdsMessages.${sequence.labels.stop} : fsdsMessages.${sequence.labels.start}}</RNText>`];
+  if (sequence && node.part === sequence.viewport) return [`${INDENT.repeat(depth)}<SequenceChildren sequence={sequence} labels={${safePropName(ir, sequence.itemsProp)}} position={${sequenceMessageSource(ir, sequence.labels.position, "fsdsMessages")}} />`];
+  if (sequence && node.part === sequence.rotation) return [`${INDENT.repeat(depth)}<RNText>{sequence.playing ? ${sequenceMessageSource(ir, sequence.labels.stop, "fsdsMessages")} : ${sequenceMessageSource(ir, sequence.labels.start, "fsdsMessages")}}</RNText>`];
   const projectsText = Boolean(node.content) ||
     node.children.some((child) => child.tag === "children" || child.tag === "slot") ||
     node.children.length === 0 && node.part === "root";
@@ -2096,7 +2105,7 @@ function emitNodeProps(
       accessibilityState.push("disabled: !sequence.valid");
       if (action) props.push(`${pad}onPress={sequence.${action}}`);
       if (isRotation) props.push(`${pad}onPressIn={sequence.rotatePressIn}`, `${pad}onPress={sequence.rotate}`,
-        `${pad}accessibilityLabel={sequence.playing ? fsdsMessages.${sequence.labels.stop} : fsdsMessages.${sequence.labels.start}}`);
+        `${pad}accessibilityLabel={sequence.playing ? ${sequenceMessageSource(ir, sequence.labels.stop, "fsdsMessages")} : ${sequenceMessageSource(ir, sequence.labels.start, "fsdsMessages")}}`);
       if (isPicker) {
         props.push(`${pad}onPress={() => sequence.select(index)}`);
         accessibilityState.push("selected: index === sequence.index");

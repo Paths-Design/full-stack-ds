@@ -156,7 +156,7 @@ export function SettingsView() {
               </Button>
             </div>
             {resetArmed && (
-            <Sheet
+            <Sheet closeLabel="Close sheet"
               open
               onOpenChange={setResetArmed}
               side="right"
@@ -199,7 +199,7 @@ export function SettingsView() {
         </Stack>
       </section>
 
-      <Toast
+      <Toast regionLabel="Notifications" dismissLabel="Dismiss"
         open={saved}
         onOpenChange={setSaved}
         title="Preferences saved"

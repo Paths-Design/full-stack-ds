@@ -25,29 +25,29 @@ const componentAxeOptions = {
 
 describe("PageNavigator — unit", () => {
   it("renders with default props", () => {
-    render(<PageNavigator data-testid="page-navigator" />);
+    render(<PageNavigator data-testid="page-navigator" label={"placeholder"} pageLabel={"placeholder"} previousLabel={"placeholder"} nextLabel={"placeholder"} commitLabel={"placeholder"} pageCountLabel={"placeholder"} />);
     expect(screen.getByTestId("page-navigator")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<PageNavigator data-testid="page-navigator" />);
+    render(<PageNavigator data-testid="page-navigator" label={"placeholder"} pageLabel={"placeholder"} previousLabel={"placeholder"} nextLabel={"placeholder"} commitLabel={"placeholder"} pageCountLabel={"placeholder"} />);
     expect(screen.getByTestId("page-navigator")).toHaveClass("page-navigator");
   });
 
   it("merges custom className", () => {
-    render(<PageNavigator data-testid="page-navigator" className="custom" />);
+    render(<PageNavigator data-testid="page-navigator" label={"placeholder"} pageLabel={"placeholder"} previousLabel={"placeholder"} nextLabel={"placeholder"} commitLabel={"placeholder"} pageCountLabel={"placeholder"} className="custom" />);
     expect(screen.getByTestId("page-navigator")).toHaveClass("page-navigator", "custom");
   });
 
   it("has the correct ARIA role", () => {
-    render(<PageNavigator data-testid="page-navigator" />);
+    render(<PageNavigator data-testid="page-navigator" label={"placeholder"} pageLabel={"placeholder"} previousLabel={"placeholder"} nextLabel={"placeholder"} commitLabel={"placeholder"} pageCountLabel={"placeholder"} />);
     expect(screen.getByTestId("page-navigator")).toHaveAttribute("role", "group");
   });
 });
 
 describe("PageNavigator — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><PageNavigator label="Test PageNavigator" /></>);
+    const { baseElement } = render(<><PageNavigator label="Test PageNavigator" pageLabel={"placeholder"} previousLabel={"placeholder"} nextLabel={"placeholder"} commitLabel={"placeholder"} pageCountLabel={"placeholder"} /></>);
     const component = baseElement.querySelector('[data-fsds-component="page-navigator"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };

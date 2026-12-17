@@ -70,8 +70,7 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
     // dead — dropped, and its prop member intercepted under a _ rename.
     expect(src).not.toContain("const emptyMessage = emptyMessageProp");
     expect(src).not.toContain("emptyMessage: emptyMessageProp,");
-    expect(src).toMatch(/emptyMessage: _emptyMessageProp/);
-    // The catalog accessor stays: placeholder/searchLabel/label still use it.
-    expect(src).toContain("const fsdsMessages = useFsdsMessages(");
+    expect(src).toMatch(/emptyMessage: _emptyMessage,/);
+    expect(src).not.toContain("useFsdsMessages(");
   });
 });

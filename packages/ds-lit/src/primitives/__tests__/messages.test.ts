@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { LitElement } from "lit";
-import "../../components/Carousel/Carousel";
+import { CarouselElement } from "../../components/Carousel/Carousel";
 import "../../components/PageNavigator/PageNavigator";
-import { setFsdsMessages } from "../messages";
+import { setFsdsMessages, FsdsMessagesController } from "../messages";
 import type { FsdsMessageCatalog } from "../message-format";
-import { messageCatalogContract, type CarouselView } from "../../../../ds-react/src/primitives/hooks/__tests__/messages.contract";
+import { carouselCopy, carouselLabels, pageLabels, messageCatalogContract, type CarouselView } from "../../../../ds-react/src/primitives/hooks/__tests__/messages.contract";
 
 afterEach(() => {
   setFsdsMessages(undefined);
@@ -25,10 +25,20 @@ async function create(tag: string, props: Record<string, unknown>): Promise<LitE
   return element;
 }
 
+class LocalizedCarousel extends CarouselElement {
+  readonly copy = new FsdsMessagesController(this, "Carousel", carouselCopy);
+  consumerLabel?: string;
+  override render() {
+    Object.assign(this, carouselLabels(this.copy.value, this.consumerLabel));
+    return super.render();
+  }
+}
+customElements.define("test-localized-carousel", LocalizedCarousel);
+
 async function carousel(catalog: FsdsMessageCatalog | undefined, props: { label?: string } = {}): Promise<CarouselView> {
   // Lit has no tree-scoped provider: the catalog is the module registry.
   setFsdsMessages(catalog);
-  const host = await create("fsds-carousel", { slides: ["one", "two"], ...(props.label ? { label: props.label } : {}) });
+  const host = await create("test-localized-carousel", { slides: ["one", "two"], consumerLabel: props.label });
   const pagination = required(host.shadowRoot, "fsds-pagination") as LitElement;
   await pagination.updateComplete;
   return {
@@ -46,7 +56,7 @@ messageCatalogContract(
     carousel,
     async pageCount(catalog, pages) {
       setFsdsMessages(catalog);
-      const host = await create("fsds-page-navigator", { pages });
+      const host = await create("fsds-page-navigator", { pages, ...pageLabels(catalog?.PageNavigator?.pageCount ?? "of {count}") });
       return (required(host.shadowRoot, ".page-navigator__context").textContent ?? "").trim();
     },
   },
@@ -58,7 +68,7 @@ describe("lit FsdsMessagesController", () => {
     const view = await carousel({ Carousel: { regionLabel: "Premier" } });
     expect(view.region.getAttribute("aria-label")).toBe("Premier");
     setFsdsMessages({ Carousel: { regionLabel: "Second", rotationStart: "Lancer" } });
-    const host = document.body.querySelector("fsds-carousel") as LitElement;
+    const host = document.body.querySelector("test-localized-carousel") as LitElement;
     await host.updateComplete;
     expect(required(host.shadowRoot, ".carousel").getAttribute("aria-label")).toBe("Second");
     // The rotation control's text is runtime-owned; it follows the catalog too.
@@ -68,7 +78,7 @@ describe("lit FsdsMessagesController", () => {
 
   it("a disconnected component stops listening", async () => {
     await carousel({ Carousel: { regionLabel: "Premier" } });
-    const host = document.body.querySelector("fsds-carousel") as LitElement;
+    const host = document.body.querySelector("test-localized-carousel") as LitElement;
     host.remove();
     setFsdsMessages({ Carousel: { regionLabel: "Second" } });
     await host.updateComplete;

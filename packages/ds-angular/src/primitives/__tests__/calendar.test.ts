@@ -15,7 +15,7 @@ calendarContract(
   {
     async mount(props, options = {}) {
       const fixture = TestBed.createComponent(CalendarComponent);
-      for (const [name, value] of Object.entries(props)) fixture.componentRef.setInput(name, value);
+      for (const [name, value] of Object.entries({ previousMonthLabel: "Previous month", nextMonthLabel: "Next month", ...props })) fixture.componentRef.setInput(name, value);
       const host = fixture.nativeElement as HTMLElement;
       if (options.dir) host.setAttribute("dir", options.dir);
       fixture.detectChanges();

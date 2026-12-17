@@ -2,7 +2,6 @@
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgFor } from "@angular/common";
 import { createReactiveTransferList } from "../../primitives/transfer-list-signal.js";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { useShuttle } from "./useShuttle.js";
 // @generated:end
 
@@ -19,15 +18,13 @@ import { useShuttle } from "./useShuttle.js";
 // @custom:end
 
 // @generated:start component
-const ShuttleMessages = { availableLabel: "Available", selectedLabel: "Selected", add: "Add", remove: "Remove" };
-
 @Component({
   selector: "fsds-shuttle",
   standalone: true,
   imports: [NgClass, NgFor],
   host: { "data-fsds-component": "shuttle" },
   template: `<div [ngClass]="classes()" role="group" [attr.aria-label]="ariaLabel" data-fsds-box="">
-  <ul [ngClass]="'shuttle__list'" role="listbox" aria-multiselectable="true" data-side="available" (keydown)="transfer.keydown($event)" [attr.aria-label]="fsdsMessages().availableLabel">
+  <ul [ngClass]="'shuttle__list'" role="listbox" aria-multiselectable="true" data-side="available" (keydown)="transfer.keydown($event)" [attr.aria-label]="availableLabel">
     <ng-container *ngFor="let item of (transfer.state.available ?? []); let index = index; trackBy: trackByIndex">
       <li [ngClass]="'shuttle__item'" role="option" (click)="transfer.toggle(item)" [attr.aria-selected]="item.marked" [tabindex]="item.tabIndex" [attr.data-value]="item.key">
         <span>
@@ -38,13 +35,13 @@ const ShuttleMessages = { availableLabel: "Available", selectedLabel: "Selected"
   </ul>
   <div [ngClass]="'shuttle__controls'">
     <button [ngClass]="'shuttle__add'" type="button" (click)="transfer.add($event)" [disabled]="transfer.state.addDisabled">
-      {{ fsdsMessages().add }}
+      {{ addLabel }}
     </button>
     <button [ngClass]="'shuttle__remove'" type="button" (click)="transfer.remove($event)" [disabled]="transfer.state.removeDisabled">
-      {{ fsdsMessages().remove }}
+      {{ removeLabel }}
     </button>
   </div>
-  <ul [ngClass]="'shuttle__list'" role="listbox" aria-multiselectable="true" data-side="selected" (keydown)="transfer.keydown($event)" [attr.aria-label]="fsdsMessages().selectedLabel">
+  <ul [ngClass]="'shuttle__list'" role="listbox" aria-multiselectable="true" data-side="selected" (keydown)="transfer.keydown($event)" [attr.aria-label]="selectedLabel">
     <ng-container *ngFor="let item of (transfer.state.selected ?? []); let index = index; trackBy: trackByIndex">
       <li [ngClass]="'shuttle__item'" role="option" (click)="transfer.toggle(item)" [attr.aria-selected]="item.marked" [tabindex]="item.tabIndex" [attr.data-value]="item.key">
         <span>
@@ -57,7 +54,6 @@ const ShuttleMessages = { availableLabel: "Available", selectedLabel: "Selected"
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShuttleComponent {
-  protected readonly fsdsMessages = injectFsdsMessages("Shuttle", ShuttleMessages);
   @Input() ariaLabel?: string;
   private readonly inputOptions = signal<string[] | undefined>(undefined);
   @Input() get options(): string[] | undefined { return this.inputOptions() ?? ["alpha","beta","gamma","delta","epsilon"]; }
@@ -67,6 +63,10 @@ export class ShuttleComponent {
   set value(value: string[] | undefined) { this.inputValue.set(value); }
   @Input() defaultValue?: string[] = [];
   @Input() onValueChange?: (value: string[]) => void;
+  @Input({ required: true }) availableLabel!: string;
+  @Input({ required: true }) selectedLabel!: string;
+  @Input({ required: true }) addLabel!: string;
+  @Input({ required: true }) removeLabel!: string;
   @Input() class?: string;
 
   private destroyRef = inject(DestroyRef);

@@ -17,23 +17,23 @@ const componentAxeOptions = {
 
 describe("Breadcrumbs — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(Breadcrumbs as Component, { props: {}, attrs: { "data-testid": "breadcrumbs" }, slots: { "default": "content" } });
+    const wrapper = mount(Breadcrumbs as Component, { props: { "ariaLabel": "placeholder" }, attrs: { "data-testid": "breadcrumbs" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(Breadcrumbs as Component, { props: {}, attrs: { "data-testid": "breadcrumbs" }, slots: { "default": "content" } });
+    const wrapper = mount(Breadcrumbs as Component, { props: { "ariaLabel": "placeholder" }, attrs: { "data-testid": "breadcrumbs" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("breadcrumbs");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(Breadcrumbs as Component, { props: {}, attrs: { "data-testid": "breadcrumbs", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(Breadcrumbs as Component, { props: { "ariaLabel": "placeholder" }, attrs: { "data-testid": "breadcrumbs", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("breadcrumbs");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(Breadcrumbs as Component, { props: {}, attrs: { "data-testid": "breadcrumbs" }, slots: { "default": "content" } });
+    const wrapper = mount(Breadcrumbs as Component, { props: { "ariaLabel": "placeholder" }, attrs: { "data-testid": "breadcrumbs" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="breadcrumbs"]').exists()).toBe(true);
   });
 });

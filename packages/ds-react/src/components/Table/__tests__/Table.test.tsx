@@ -25,17 +25,17 @@ const componentAxeOptions = {
 
 describe("Table — unit", () => {
   it("renders with default props", () => {
-    render(<Table data-testid="table"><tbody><tr><td>content</td></tr></tbody></Table>);
+    render(<Table data-testid="table" contentLabel={"placeholder"}><tbody><tr><td>content</td></tr></tbody></Table>);
     expect(screen.getByTestId("table")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Table data-testid="table"><tbody><tr><td>content</td></tr></tbody></Table>);
+    render(<Table data-testid="table" contentLabel={"placeholder"}><tbody><tr><td>content</td></tr></tbody></Table>);
     expect(screen.getByTestId("table")).toHaveClass("table");
   });
 
   it("merges custom className", () => {
-    render(<Table data-testid="table" className="custom"><tbody><tr><td>content</td></tr></tbody></Table>);
+    render(<Table data-testid="table" contentLabel={"placeholder"} className="custom"><tbody><tr><td>content</td></tr></tbody></Table>);
     expect(screen.getByTestId("table")).toHaveClass("table", "custom");
   });
 });
@@ -63,7 +63,7 @@ describe("Table — accessibility", () => {
 describe("Table — runtime DOM realization", () => {
   it("renders a fully-composed native table tree", () => {
     const { container } = render(
-      <Table ariaLabel="Orders">
+      <Table contentLabel="Table content" ariaLabel="Orders">
         <TableCaption>Recent orders</TableCaption>
         <TableHead>
           <TableRow>
@@ -120,7 +120,7 @@ describe("Table — runtime DOM realization", () => {
 
   it("emits no .stack layout-primitive wrapper inside the rendered table", () => {
     const { container } = render(
-      <Table ariaLabel="t">
+      <Table contentLabel="Table content" ariaLabel="t">
         <TableBody>
           <TableRow>
             <TableCell>x</TableCell>
@@ -144,7 +144,7 @@ describe("Table — runtime DOM realization", () => {
 describe("Table — cell attribute forwarding", () => {
   it("forwards colSpan + id + style onto the data cell, and id onto the row", () => {
     const { container } = render(
-      <Table ariaLabel="Tokens">
+      <Table contentLabel="Table content" ariaLabel="Tokens">
         <TableBody>
           <TableRow id="row-anchor">
             <TableCell colSpan={4} id="cell-1" style={{ textAlign: "center" }}>
@@ -165,7 +165,7 @@ describe("Table — cell attribute forwarding", () => {
 
   it("forwards scope + colSpan + rowSpan onto the header cell", () => {
     const { container } = render(
-      <Table ariaLabel="t">
+      <Table contentLabel="Table content" ariaLabel="t">
         <TableHead>
           <TableRow>
             <TableHeaderCell scope="col" colSpan={2}>
@@ -188,7 +188,7 @@ describe("Table — cell attribute forwarding", () => {
 
   it("omits unset cell attributes from the DOM (no empty colspan/id pollution)", () => {
     const { container } = render(
-      <Table ariaLabel="t">
+      <Table contentLabel="Table content" ariaLabel="t">
         <TableBody>
           <TableRow>
             <TableCell>plain</TableCell>

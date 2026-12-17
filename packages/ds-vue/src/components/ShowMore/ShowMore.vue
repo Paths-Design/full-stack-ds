@@ -3,7 +3,6 @@
 import { computed } from "vue";
 import { useShowMore } from "./useShowMore.js";
 import { canActivateInteraction } from "../../primitives/interaction.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -24,22 +23,19 @@ interface Props {
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
   maxLines?: number;
-  showMoreLabel?: string;
-  showLessLabel?: string;
+  showMoreLabel: string;
+  showLessLabel: string;
   class?: string;
   dataTestid?: string;
 }
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   expanded: undefined,
   defaultExpanded: undefined,
   maxLines: 3,
 });
-const ShowMoreMessages = { showMore: "Show more", showLess: "Show less" };
-const fsdsMessages = useFsdsMessages("ShowMore", ShowMoreMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { showMoreLabel: "showMore", showLessLabel: "showLess" });
 // @generated:end
 
 // @generated:start hook

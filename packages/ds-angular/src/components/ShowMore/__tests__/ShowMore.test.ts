@@ -7,23 +7,30 @@ import { ShowMoreComponent } from "../ShowMore.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(ShowMoreComponent);
+  fixture.componentInstance["showMoreLabel"] = "placeholder" as never;
+  fixture.componentInstance["showLessLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("ShowMore — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [ShowMoreComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(ShowMoreComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(ShowMoreComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(ShowMoreComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("show-more");
   });
 
   it("toggles the expanded channel from the trigger click", () => {
-    const fixture = TestBed.createComponent(ShowMoreComponent);
+    const fixture = createFixture();
     const seen: boolean[] = [];
     fixture.componentInstance.onExpandedChange = (v: boolean) => seen.push(v);
     fixture.detectChanges();
@@ -40,9 +47,12 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [ShowMoreComponent],
-  template: "<fsds-show-more><span>content</span></fsds-show-more>",
+  template: "<fsds-show-more [showMoreLabel]=\"showMoreLabel\" [showLessLabel]=\"showLessLabel\"><span>content</span></fsds-show-more>",
 })
-class ShowMoreAxeHost {}
+class ShowMoreAxeHost {
+  readonly showMoreLabel = "placeholder";
+  readonly showLessLabel = "placeholder";
+}
 
 describe("ShowMore — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {

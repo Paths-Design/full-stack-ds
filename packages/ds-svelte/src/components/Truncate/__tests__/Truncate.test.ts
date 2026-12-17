@@ -17,17 +17,17 @@ const componentAxeOptions = {
 
 describe("Truncate — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(Truncate as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Truncate as unknown as Component<Record<string, unknown>>, { props: { "expandText": "placeholder", "collapseText": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(Truncate as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Truncate as unknown as Component<Record<string, unknown>>, { props: { "expandText": "placeholder", "collapseText": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("truncate");
   });
 
   it("merges custom class", () => {
-    const { container } = render(Truncate as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(Truncate as unknown as Component<Record<string, unknown>>, { props: { "expandText": "placeholder", "collapseText": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("truncate");
     expect(container.firstElementChild?.className).toContain("custom");
   });
@@ -35,7 +35,7 @@ describe("Truncate — unit", () => {
 
 describe("Truncate — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(Truncate as unknown as Component<Record<string, unknown>>, { props: { "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })) } });
+    const { container } = render(Truncate as unknown as Component<Record<string, unknown>>, { props: { "expandText": "placeholder", "collapseText": "placeholder", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })) } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

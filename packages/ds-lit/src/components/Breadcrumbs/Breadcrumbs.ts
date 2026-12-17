@@ -1,6 +1,5 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
-import { FsdsMessagesController } from "../../primitives/messages.js";
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
@@ -24,8 +23,6 @@ function fsdsDecorativeContent(value: unknown): string {
 // @custom:end
 
 // @generated:start component
-const BreadcrumbsMessages = { navigationLabel: "Breadcrumb" };
-
 export class BreadcrumbsElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -141,8 +138,6 @@ export class BreadcrumbsElement extends LitElement {
     }
   `;
 
-  private readonly fsdsMessages = new FsdsMessagesController(this, "Breadcrumbs", BreadcrumbsMessages);
-
   @property({ attribute: 'aria-label', reflect: true })
   override ariaLabel: string | null = null;
   @property({ type: String }) separator?: string = "/";
@@ -159,7 +154,7 @@ export class BreadcrumbsElement extends LitElement {
   }
 
   override render() {
-    return html`<nav class="${this.computeClasses()}" aria-label=${ifDefined((this.ariaLabel ?? this.fsdsMessages.value.navigationLabel))} data-fsds-box="">
+    return html`<nav class="${this.computeClasses()}" aria-label=${ifDefined(this.ariaLabel ?? undefined)} data-fsds-box="">
   <ol class=${'breadcrumbs__list'} style=${styleMap({ '--fsds-breadcrumbs-child-separator': String(fsdsDecorativeContent((this.separator ?? "/"))) })}>
     <slot></slot>
   </ol>

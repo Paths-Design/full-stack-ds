@@ -17,40 +17,40 @@ const componentAxeOptions = {
 
 describe("Calendar — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("calendar");
   });
 
   it("merges custom class", () => {
-    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("calendar");
     expect(container.firstElementChild?.className).toContain("custom");
   });
 
   it("has the correct ARIA role", () => {
-    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder" } });
     expect(container.firstElementChild?.getAttribute("role")).toBe("group");
   });
 
   it("applies mode=single variant class", () => {
-    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "mode": "single" } });
+    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder", "mode": "single" } });
     expect(container.firstElementChild?.className).toContain("calendar--single");
   });
 
   it("applies mode=range variant class", () => {
-    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "mode": "range" } });
+    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder", "mode": "range" } });
     expect(container.firstElementChild?.className).toContain("calendar--range");
   });
 });
 
 describe("Calendar — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "ariaLabel": "Test Calendar" } });
+    const { container } = render(Calendar as unknown as Component<Record<string, unknown>>, { props: { "previousMonthLabel": "placeholder", "nextMonthLabel": "placeholder", "ariaLabel": "Test Calendar" } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

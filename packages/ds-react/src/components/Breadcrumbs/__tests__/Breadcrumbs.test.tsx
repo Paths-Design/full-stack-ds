@@ -25,17 +25,17 @@ const componentAxeOptions = {
 
 describe("Breadcrumbs — unit", () => {
   it("renders with default props", () => {
-    render(<Breadcrumbs data-testid="breadcrumbs"><li>content</li></Breadcrumbs>);
+    render(<Breadcrumbs data-testid="breadcrumbs" ariaLabel={"placeholder"}><li>content</li></Breadcrumbs>);
     expect(screen.getByTestId("breadcrumbs")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Breadcrumbs data-testid="breadcrumbs"><li>content</li></Breadcrumbs>);
+    render(<Breadcrumbs data-testid="breadcrumbs" ariaLabel={"placeholder"}><li>content</li></Breadcrumbs>);
     expect(screen.getByTestId("breadcrumbs")).toHaveClass("breadcrumbs");
   });
 
   it("merges custom className", () => {
-    render(<Breadcrumbs data-testid="breadcrumbs" className="custom"><li>content</li></Breadcrumbs>);
+    render(<Breadcrumbs data-testid="breadcrumbs" ariaLabel={"placeholder"} className="custom"><li>content</li></Breadcrumbs>);
     expect(screen.getByTestId("breadcrumbs")).toHaveClass("breadcrumbs", "custom");
   });
 });

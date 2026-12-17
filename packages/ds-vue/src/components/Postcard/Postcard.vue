@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed } from "vue";
-import { useFsdsMessages, withFsdsMessageDefaults, formatFsdsMessage } from "../../primitives/messages.js";
+import { formatFsdsMessage } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -26,6 +26,10 @@ interface Props {
   timestamp: string;
   stats: PostcardStats;
   embed?: PostcardEmbed;
+  postLabel: string;
+  likesLabel: string;
+  repliesLabel: string;
+  repostsLabel: string;
   type?: string;
   class?: string;
   dataTestid?: string;
@@ -33,10 +37,7 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = defineProps<Props>();
-const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}", replies: "Replies: {count}", reposts: "Reposts: {count}" };
-const fsdsMessages = useFsdsMessages("Postcard", PostcardMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, {  });
+const props = defineProps<Props>();
 // @generated:end
 
 // @generated:start classes
@@ -53,7 +54,7 @@ const classNames = computed(() => [
 </script>
 
 <template>
-  <article :class="classNames" :aria-label="formatFsdsMessage(fsdsMessages.postLabel, { name: props.author.name })" :data-testid="props.dataTestid" data-fsds-component="postcard" data-fsds-box="">
+  <article :class="classNames" :aria-label="formatFsdsMessage(props.postLabel, { name: props.author.name })" :data-testid="props.dataTestid" data-fsds-component="postcard" data-fsds-box="">
     <div :class="'postcard__header'">
       <div :class="'postcard__userInfo'">
         <span :class="'postcard__displayName'">
@@ -73,13 +74,13 @@ const classNames = computed(() => [
     <div :class="'postcard__footer'">
       <div :class="'postcard__stats'">
         <span :class="'postcard__stat'">
-          {{ formatFsdsMessage(fsdsMessages.likes, { count: props.stats.likes }) }}
+          {{ formatFsdsMessage(props.likesLabel, { count: props.stats.likes }) }}
         </span>
         <span :class="'postcard__stat'">
-          {{ formatFsdsMessage(fsdsMessages.replies, { count: props.stats.replies }) }}
+          {{ formatFsdsMessage(props.repliesLabel, { count: props.stats.replies }) }}
         </span>
         <span :class="'postcard__stat'">
-          {{ formatFsdsMessage(fsdsMessages.reposts, { count: props.stats.reposts }) }}
+          {{ formatFsdsMessage(props.repostsLabel, { count: props.stats.reposts }) }}
         </span>
       </div>
     </div>

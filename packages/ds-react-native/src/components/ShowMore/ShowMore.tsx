@@ -5,7 +5,6 @@ import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createShowMoreStyles } from "./ShowMore.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -18,8 +17,8 @@ export interface ShowMoreProps {
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
   maxLines?: number;
-  showMoreLabel?: string;
-  showLessLabel?: string;
+  showMoreLabel: string;
+  showLessLabel: string;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -29,13 +28,11 @@ export interface ShowMoreProps {
 // @generated:end
 
 // @generated:start component
-const ShowMoreMessages = { showMore: "Show more", showLess: "Show less" };
-
 export function ShowMore({
   expanded: controlledExpanded,
   maxLines = 3,
-  showMoreLabel: showMoreLabelProp,
-  showLessLabel: showLessLabelProp,
+  showMoreLabel,
+  showLessLabel,
   defaultExpanded = false,
   onExpandedChange,
   children,
@@ -44,9 +41,6 @@ export function ShowMore({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: ShowMoreProps) {
-  const fsdsMessages = useFsdsMessages("ShowMore", ShowMoreMessages);
-  const showMoreLabel = showMoreLabelProp ?? fsdsMessages.showMore;
-  const showLessLabel = showLessLabelProp ?? fsdsMessages.showLess;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createShowMoreStyles(fsdsTheme), [fsdsTheme]);
   const [uncontrolledExpanded, setUncontrolledExpanded] = useState<boolean>((defaultExpanded ?? false) as boolean);

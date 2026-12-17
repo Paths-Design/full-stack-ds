@@ -7,18 +7,27 @@ import { CommandComponent } from "../Command.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(CommandComponent);
+  fixture.componentInstance["placeholder"] = "placeholder" as never;
+  fixture.componentInstance["searchLabel"] = "placeholder" as never;
+  fixture.componentInstance["emptyMessage"] = "placeholder" as never;
+  fixture.componentInstance["label"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Command — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [CommandComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(CommandComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(CommandComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(CommandComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("command");
   });
 });
@@ -29,7 +38,7 @@ describe("Command — Escape dismissal", () => {
   });
 
   it("closes on Escape key", () => {
-    const fixture = TestBed.createComponent(CommandComponent);
+    const fixture = createFixture();
     const onOpenChangeSpy = jest.fn();
     fixture.componentInstance.open = true;
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
@@ -45,7 +54,7 @@ describe("Command — overlay-click dismissal", () => {
   });
 
   it("closes on overlay click", () => {
-    const fixture = TestBed.createComponent(CommandComponent);
+    const fixture = createFixture();
     const onOpenChangeSpy = jest.fn();
     fixture.componentInstance.open = true;
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
@@ -63,11 +72,14 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [CommandComponent],
-  template: "<fsds-command [open]=\"open\" [label]=\"label\"></fsds-command>",
+  template: "<fsds-command [placeholder]=\"placeholder\" [searchLabel]=\"searchLabel\" [emptyMessage]=\"emptyMessage\" [label]=\"label\" [open]=\"open\"></fsds-command>",
 })
 class CommandAxeHost {
-  readonly open = true;
+  readonly placeholder = "placeholder";
+  readonly searchLabel = "placeholder";
+  readonly emptyMessage = "placeholder";
   readonly label = "Test Command";
+  readonly open = true;
 }
 
 describe("Command — accessibility", () => {

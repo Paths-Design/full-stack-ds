@@ -3,7 +3,7 @@ import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gat
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
 /**
  * Vue 3 SFC emission, IR-driven.
  *
@@ -109,7 +109,7 @@ const VUE_SKIP_PROPS = new Set(["class", "style", "children", "className"]);
  * users override entire SFCs rather than splice template fragments).
  */
 export function generateVueComponentSource(ir: ComponentIR): string {
-  if (ir.messages.length > 0 && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
+  if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: compound-state Vue components do not resolve contract messages`);
   }
   if (isDisclosureContainer(ir)) {
@@ -211,8 +211,8 @@ function generatePropsInterface(ir: ComponentIR): string {
 
 /** Runtime message helpers a message-bearing component imports. */
 function vueMessageImports(ir: ComponentIR): string[] {
-  if (ir.messages.length === 0) return [];
-  const names = ["useFsdsMessages", "withFsdsMessageDefaults", ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
+  if (!needsCatalog(ir) && !usesMessageFormatting(ir)) return [];
+  const names = [...(needsCatalog(ir) ? ["useFsdsMessages", "withFsdsMessageDefaults"] : []), ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
   return [`import { ${names.join(", ")} } from "../../primitives/messages.js";`];
 }
 
@@ -222,7 +222,7 @@ function generateDefineProps(ir: ComponentIR): string {
   // exposes `props` as a read-through view whose message-defaulted keys
   // resolve `explicit ?? catalog`, so every `props.x` reference (template
   // and script) sees the localized default without per-site rewriting.
-  const target = ir.messages.length > 0 ? "fsdsProps" : "props";
+  const target = needsCatalog(ir) ? "fsdsProps" : "props";
   const lines: string[] = [];
   if (defaults.length === 0) {
     lines.push(`const ${target} = defineProps<Props>();`);
@@ -239,7 +239,7 @@ function generateDefineProps(ir: ComponentIR): string {
     }
     lines.push(`});`);
   }
-  if (ir.messages.length > 0) {
+  if (needsCatalog(ir)) {
     const messageProps = ir.styledProps.filter((p) => p.defaultMessage);
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`);
     lines.push(`const fsdsMessages = useFsdsMessages(${JSON.stringify(ir.name)}, ${messageDefaultsName(ir.name)});`);
@@ -1737,7 +1737,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     hookLines.push(`const sequence = useSequence(${sequenceConfig(seq, ir.cssPrefix)}, () => ({`,
       `  index: behavior.${seq.channel}.value, labels: props.${seq.itemsProp}, autoPlay: props.${seq.timing.autoPlayProp},`,
       `  presentation: ${sequencePresentation(seq, prop => `props.${prop}`)},`,
-      `  messages: ${sequenceMessages(seq, key => `fsdsMessages.value.${key}`)},`,
+      `  messages: ${sequenceMessages(seq, key => sequenceMessageSource(ir, key, "fsdsMessages.value", "props."))},`,
       `  durationMs: props.${seq.timing.durationProp} === undefined ? ${seq.timing.defaultMs} : props.${seq.timing.durationProp},`,
       `  onIndexChange: behavior.set${capitalize(seq.channel)},`, `}));`);
   }

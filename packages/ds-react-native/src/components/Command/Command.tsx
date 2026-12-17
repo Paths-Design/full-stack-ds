@@ -6,7 +6,6 @@ import { MotionPart, MotionPartScope } from "../../primitives/motion-parts";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createCommandStyles } from "./Command.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 import { Icon } from "../Icon/Icon";
 // @generated:end
 
@@ -22,10 +21,10 @@ export interface CommandProps {
   search?: string;
   defaultSearch?: string;
   onSearchChange?: (value: string) => void;
-  placeholder?: string;
-  searchLabel?: string;
-  emptyMessage?: string;
-  label?: string;
+  placeholder: string;
+  searchLabel: string;
+  emptyMessage: string;
+  label: string;
   shouldFilter?: boolean;
   filter?: ((value: string, search: string) => number) | undefined;
   slots?: {
@@ -40,14 +39,12 @@ export interface CommandProps {
 // @generated:end
 
 // @generated:start component
-const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search commands", emptyResults: "No results found.", dialogLabel: "Command palette" };
-
 export function Command({
   open: controlledOpen,
   search: controlledSearch,
-  placeholder: placeholderProp,
-  searchLabel: searchLabelProp,
-  label: labelProp,
+  placeholder,
+  searchLabel,
+  label,
   defaultOpen = false,
   onOpenChange,
   defaultSearch = "",
@@ -58,10 +55,6 @@ export function Command({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: CommandProps) {
-  const fsdsMessages = useFsdsMessages("Command", CommandMessages);
-  const placeholder = placeholderProp ?? fsdsMessages.searchPlaceholder;
-  const searchLabel = searchLabelProp ?? fsdsMessages.searchLabel;
-  const label = labelProp ?? fsdsMessages.dialogLabel;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createCommandStyles(fsdsTheme), [fsdsTheme]);
   const [uncontrolledOpen, setUncontrolledOpen] = useState<boolean>((defaultOpen ?? false) as boolean);

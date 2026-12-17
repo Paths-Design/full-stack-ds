@@ -8,7 +8,6 @@ export type CalendarMode = "single" | "range";
 // @generated:start imports
 import { useCalendar } from "./useCalendar.svelte.js";
 import { createReactiveDateGrid } from "../../primitives/date-grid.svelte.js";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -40,12 +39,12 @@ interface Props {
   maxDate?: Date;
   locale?: string;
   shouldCloseOnSelect?: boolean;
+  previousMonthLabel: string;
+  nextMonthLabel: string;
   class?: string;
 }
 
-let { caption, ariaLabel, ariaLabelledby, month, defaultMonth, onMonthChange, value, defaultValue, onChange, mode = "single", disabled, minDate, maxDate, locale = "en-US", shouldCloseOnSelect = true, class: className }: Props = $props();
-const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next month" };
-const fsdsMessages = useFsdsMessages("Calendar", CalendarMessages);
+let { caption, ariaLabel, ariaLabelledby, month, defaultMonth, onMonthChange, value, defaultValue, onChange, mode = "single", disabled, minDate, maxDate, locale = "en-US", shouldCloseOnSelect = true, previousMonthLabel, nextMonthLabel, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -79,11 +78,11 @@ const classes = $derived(
 
 <div class={classes} role="group" aria-label={ariaLabel} aria-labelledby={ariaLabelledby} data-fsds-component="calendar" data-fsds-box="">
   <div class={'calendar__header'}>
-    <button class={'calendar__nav'} type="button" data-calendar-nav="previous" onclick={dateGrid.previous} aria-label={fsdsMessages.current.previousMonth} aria-disabled={dateGrid.state.previousDisabled}>
+    <button class={'calendar__nav'} type="button" data-calendar-nav="previous" onclick={dateGrid.previous} aria-label={previousMonthLabel} aria-disabled={dateGrid.state.previousDisabled}>
       <span aria-hidden="true">‹</span>
     </button>
     <span class={'calendar__caption'} aria-live="polite">{dateGrid.state.caption}</span>
-    <button class={'calendar__nav'} type="button" data-calendar-nav="next" onclick={dateGrid.next} aria-label={fsdsMessages.current.nextMonth} aria-disabled={dateGrid.state.nextDisabled}>
+    <button class={'calendar__nav'} type="button" data-calendar-nav="next" onclick={dateGrid.next} aria-label={nextMonthLabel} aria-disabled={dateGrid.state.nextDisabled}>
       <span aria-hidden="true">›</span>
     </button>
   </div>

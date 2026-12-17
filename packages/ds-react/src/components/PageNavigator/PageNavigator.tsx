@@ -7,7 +7,7 @@ import { Input } from "../Input/Input";
 import { Pagination } from "../Pagination/Pagination";
 import { usePageNavigator } from "./usePageNavigator";
 import { usePagedSet } from "../../primitives/hooks/usePaging.js";
-import { useFsdsMessages, formatFsdsMessage } from "../../primitives/messages";
+import { formatFsdsMessage } from "../../primitives/messages";
 import "./PageNavigator.css";
 // @generated:end
 
@@ -24,20 +24,21 @@ export type PageNavigatorPresentation = "indicators" | "pages";
 // @custom:end
 
 // @generated:start props
-export interface PageNavigatorProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "commitLabel" | "data-testid" | "defaultIndex" | "disabled" | "index" | "label" | "nextLabel" | "onIndexChange" | "pageCount" | "pageLabel" | "pages" | "presentation" | "previousLabel" | "showChoices"> {
+export interface PageNavigatorProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "commitLabel" | "data-testid" | "defaultIndex" | "disabled" | "index" | "label" | "nextLabel" | "onIndexChange" | "pageCount" | "pageCountLabel" | "pageLabel" | "pages" | "presentation" | "previousLabel" | "showChoices"> {
   pages?: string[];
   index?: number;
   defaultIndex?: number;
   onIndexChange?: (index: number) => void;
   presentation?: PageNavigatorPresentation;
-  label?: string;
+  label: string;
   disabled?: boolean;
   pageCount?: number;
-  pageLabel?: string;
-  previousLabel?: string;
-  nextLabel?: string;
-  commitLabel?: string;
+  pageLabel: string;
+  previousLabel: string;
+  nextLabel: string;
+  commitLabel: string;
   showChoices?: boolean;
+  pageCountLabel: string;
   className?: string;
   "data-testid"?: string;
 }
@@ -48,8 +49,6 @@ export interface PageNavigatorProps extends Omit<HTMLAttributes<HTMLDivElement>,
 // @generated:end
 
 // @generated:start component
-const PageNavigatorMessages = { groupLabel: "Page navigation", pageLabel: "Current page", previousPage: "Previous page", nextPage: "Next page", commit: "Go", pageCount: "of {count}" };
-
 export function PageNavigator({
   index: controlledIndex,
   defaultIndex = 0,
@@ -59,21 +58,16 @@ export function PageNavigator({
   "data-testid": testId,
   pages = [],
   presentation = "indicators",
-  label: labelProp,
+  label,
   pageCount,
-  pageLabel: pageLabelProp,
-  previousLabel: previousLabelProp,
-  nextLabel: nextLabelProp,
-  commitLabel: commitLabelProp,
+  pageLabel,
+  previousLabel,
+  nextLabel,
+  commitLabel,
   showChoices = false,
+  pageCountLabel,
   ...rest
 }: PageNavigatorProps) {
-  const fsdsMessages = useFsdsMessages("PageNavigator", PageNavigatorMessages);
-  const label = labelProp ?? fsdsMessages.groupLabel;
-  const pageLabel = pageLabelProp ?? fsdsMessages.pageLabel;
-  const previousLabel = previousLabelProp ?? fsdsMessages.previousPage;
-  const nextLabel = nextLabelProp ?? fsdsMessages.nextPage;
-  const commitLabel = commitLabelProp ?? fsdsMessages.commit;
   const { page, setPage } = usePageNavigator({
     index: controlledIndex,
     defaultIndex,
@@ -99,7 +93,7 @@ export function PageNavigator({
       <Input className="page-navigator__input" type="number" onChange={pagedSet.edit} value={pagedSet.state.draft} disabled={pagedSet.state.disabled} ariaLabel={pageLabel} />
     </div>
     <span className="page-navigator__context">
-      {formatFsdsMessage(fsdsMessages.pageCount, { count: pagedSet.state.count })}
+      {formatFsdsMessage(pageCountLabel, { count: pagedSet.state.count })}
     </span>
     <Button className="page-navigator__commit" type="button" onClick={pagedSet.commit} disabled={pagedSet.state.disabled} ariaLabel={commitLabel}>
       <span>

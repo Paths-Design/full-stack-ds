@@ -10,7 +10,6 @@ import { canActivateInteraction } from "../../primitives/interaction.js";
 import { useDialog } from "./useDialog.svelte.js";
 import { portal } from "../../primitives/index.js";
 import Icon from "../Icon/Icon.svelte";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -40,15 +39,14 @@ interface Props {
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
+  closeLabel: string;
   class?: string;
   children?: import('svelte').Snippet;
   footer?: import('svelte').Snippet;
   title?: import('svelte').Snippet;
 }
 
-let { open, defaultOpen, onOpenChange, modal = true, size = "md", dismissible = true, closeOnEscape = true, closeOnBackdropClick = true, initialFocus, returnFocus, ariaLabel, ariaLabelledby, ariaDescribedby, class: className, children, footer, title }: Props = $props();
-const DialogMessages = { close: "Close dialog" };
-const fsdsMessages = useFsdsMessages("Dialog", DialogMessages);
+let { open, defaultOpen, onOpenChange, modal = true, size = "md", dismissible = true, closeOnEscape = true, closeOnBackdropClick = true, initialFocus, returnFocus, ariaLabel, ariaLabelledby, ariaDescribedby, closeLabel, class: className, children, footer, title }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -95,7 +93,7 @@ const instanceId = $props.id();
         {@render title?.()}
       </h2>
       {#if dismissible}
-      <button class={'dialog__closeButton'} type="button" onclick={(e) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }} aria-label={fsdsMessages.current.close}>
+      <button class={'dialog__closeButton'} type="button" onclick={(e) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }} aria-label={closeLabel}>
         <Icon name="x" size="sm" />
       </button>
       {/if}

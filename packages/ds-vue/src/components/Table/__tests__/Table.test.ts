@@ -17,23 +17,23 @@ const componentAxeOptions = {
 
 describe("Table — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(Table as Component, { props: {}, attrs: { "data-testid": "table" }, slots: { "default": "content" } });
+    const wrapper = mount(Table as Component, { props: { "contentLabel": "placeholder" }, attrs: { "data-testid": "table" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(Table as Component, { props: {}, attrs: { "data-testid": "table" }, slots: { "default": "content" } });
+    const wrapper = mount(Table as Component, { props: { "contentLabel": "placeholder" }, attrs: { "data-testid": "table" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("table");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(Table as Component, { props: {}, attrs: { "data-testid": "table", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(Table as Component, { props: { "contentLabel": "placeholder" }, attrs: { "data-testid": "table", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("table");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(Table as Component, { props: {}, attrs: { "data-testid": "table" }, slots: { "default": "content" } });
+    const wrapper = mount(Table as Component, { props: { "contentLabel": "placeholder" }, attrs: { "data-testid": "table" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="table"]').exists()).toBe(true);
   });
 });

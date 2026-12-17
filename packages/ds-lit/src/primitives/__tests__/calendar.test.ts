@@ -15,7 +15,7 @@ calendarContract(
       const wrapper = document.body.appendChild(document.createElement("div"));
       if (options.dir) wrapper.setAttribute("dir", options.dir);
       const element = document.createElement("fsds-calendar") as LitElement;
-      Object.assign(element, props);
+      Object.assign(element, { previousMonthLabel: "Previous month", nextMonthLabel: "Next month" }, props);
       wrapper.append(element);
       await element.updateComplete;
       const root = element.shadowRoot?.querySelector(".calendar");

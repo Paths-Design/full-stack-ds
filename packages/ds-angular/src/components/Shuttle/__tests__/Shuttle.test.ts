@@ -7,18 +7,27 @@ import { ShuttleComponent } from "../Shuttle.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(ShuttleComponent);
+  fixture.componentInstance["availableLabel"] = "placeholder" as never;
+  fixture.componentInstance["selectedLabel"] = "placeholder" as never;
+  fixture.componentInstance["addLabel"] = "placeholder" as never;
+  fixture.componentInstance["removeLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Shuttle — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [ShuttleComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(ShuttleComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(ShuttleComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(ShuttleComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("shuttle");
   });
 });
@@ -30,9 +39,13 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [ShuttleComponent],
-  template: "<fsds-shuttle [ariaLabel]=\"ariaLabel\"></fsds-shuttle>",
+  template: "<fsds-shuttle [availableLabel]=\"availableLabel\" [selectedLabel]=\"selectedLabel\" [addLabel]=\"addLabel\" [removeLabel]=\"removeLabel\" [ariaLabel]=\"ariaLabel\"></fsds-shuttle>",
 })
 class ShuttleAxeHost {
+  readonly availableLabel = "placeholder";
+  readonly selectedLabel = "placeholder";
+  readonly addLabel = "placeholder";
+  readonly removeLabel = "placeholder";
   readonly ariaLabel = "Test Shuttle";
 }
 

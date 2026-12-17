@@ -3,7 +3,6 @@
 import { computed, useId } from "vue";
 import { useSheet } from "./useSheet.js";
 import { canActivateInteraction } from "../../primitives/interaction.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -28,21 +27,19 @@ interface Props {
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
+  closeLabel: string;
   class?: string;
   dataTestid?: string;
 }
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   open: undefined,
   defaultOpen: undefined,
   side: "right",
   modal: true,
 });
-const SheetMessages = { close: "Close sheet" };
-const fsdsMessages = useFsdsMessages("Sheet", SheetMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, {  });
 // @generated:end
 
 // @generated:start hook
@@ -85,7 +82,7 @@ const instanceId = useId();
           <p :class="'sheet__description'" :id="`${instanceId}-description`">
             <slot name="description" />
           </p>
-          <button :class="'sheet__close'" type="button" @click="(e: MouseEvent) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }" :aria-label="fsdsMessages.close"></button>
+          <button :class="'sheet__close'" type="button" @click="(e: MouseEvent) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }" :aria-label="props.closeLabel"></button>
         </div>
         <div :class="'sheet__body'">
           <slot />

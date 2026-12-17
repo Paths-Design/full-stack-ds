@@ -21,19 +21,19 @@ describe("Command — unit", () => {
   });
 
   it("renders with default props", () => {
-    const wrapper = mount(Command as Component, { props: { "open": true }, attrs: { "data-testid": "command" }, slots: { "default": "content" } });
+    const wrapper = mount(Command as Component, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true }, attrs: { "data-testid": "command" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    mount(Command as Component, { props: { "open": true }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Command as Component, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("command")).toBe(true);
   });
 
   it("merges custom class", () => {
-    mount(Command as Component, { props: { "open": true }, attrs: { "data-testid": "command", "class": "custom" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Command as Component, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true }, attrs: { "data-testid": "command", "class": "custom" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("command")).toBe(true);
@@ -41,20 +41,20 @@ describe("Command — unit", () => {
   });
 
   it("forwards data-testid to the rendered element", () => {
-    mount(Command as Component, { props: { "open": true }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Command as Component, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
     expect(document.body.querySelector('[data-testid="command"]')).not.toBeNull();
   });
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    mount(Command as Component, { props: { "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Command as Component, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 
   it("closes on overlay click", async () => {
     const onOpenChangeSpy = vi.fn();
-    mount(Command as Component, { props: { "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Command as Component, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
     root?.querySelector<HTMLElement>(".command__overlay")?.click();
@@ -65,7 +65,7 @@ describe("Command — unit", () => {
 
 describe("Command — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    mount(Command as Component, { props: { "open": true, "label": "Test Command" }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Command as Component, { props: { "placeholder": "placeholder", "searchLabel": "placeholder", "emptyMessage": "placeholder", "label": "Test Command", "open": true }, attrs: { "data-testid": "command" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".command");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

@@ -3,9 +3,9 @@ import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { CarouselComponent } from "../../components/Carousel/Carousel.component";
 import { PageNavigatorComponent } from "../../components/PageNavigator/PageNavigator.component";
-import { provideFsdsMessages } from "../messages";
+import { injectFsdsMessages, provideFsdsMessages } from "../messages";
 import type { FsdsMessageCatalog } from "../message-format";
-import { messageCatalogContract, type CarouselView } from "../../../../ds-react/src/primitives/hooks/__tests__/messages.contract";
+import { carouselCopy, carouselLabels, pageLabels, messageCatalogContract, type CarouselView } from "../../../../ds-react/src/primitives/hooks/__tests__/messages.contract";
 
 afterEach(() => {
   TestBed.resetTestingModule();
@@ -32,7 +32,8 @@ messageCatalogContract(
       configure(catalog, [CarouselComponent]);
       const fixture = TestBed.createComponent(CarouselComponent);
       fixture.componentRef.setInput("slides", ["one", "two"]);
-      if (props.label) fixture.componentRef.setInput("label", props.label);
+      const text = TestBed.runInInjectionContext(() => injectFsdsMessages("Carousel", carouselCopy));
+      for (const [key, value] of Object.entries(carouselLabels(text(), props.label))) fixture.componentRef.setInput(key, value);
       fixture.detectChanges();
       await fixture.whenStable();
       const root = fixture.nativeElement as HTMLElement;
@@ -48,6 +49,7 @@ messageCatalogContract(
       configure(catalog, [PageNavigatorComponent]);
       const fixture = TestBed.createComponent(PageNavigatorComponent);
       fixture.componentRef.setInput("pages", pages);
+      for (const [key, value] of Object.entries(pageLabels(catalog?.PageNavigator?.pageCount ?? "of {count}"))) fixture.componentRef.setInput(key, value);
       fixture.detectChanges();
       await fixture.whenStable();
       return (required(fixture.nativeElement as HTMLElement, ".page-navigator__context").textContent ?? "").trim();
@@ -62,10 +64,16 @@ describe("angular provideFsdsMessages", () => {
     TestBed.configureTestingModule({ imports: [CarouselComponent], providers: [provideFsdsMessages(catalog)] });
     const fixture = TestBed.createComponent(CarouselComponent);
     fixture.componentRef.setInput("slides", ["one"]);
+    const text = TestBed.runInInjectionContext(() => injectFsdsMessages("Carousel", carouselCopy));
+    const apply = () => {
+      for (const [key, value] of Object.entries(carouselLabels(text()))) fixture.componentRef.setInput(key, value);
+    };
+    apply();
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(required(root, ".carousel").getAttribute("aria-label")).toBe("Premier");
     catalog.set({ Carousel: { regionLabel: "Second", rotationStart: "Lancer" } });
+    apply();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(required(root, ".carousel").getAttribute("aria-label")).toBe("Second");

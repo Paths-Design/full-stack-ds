@@ -17,45 +17,45 @@ const componentAxeOptions = {
 
 describe("Carousel — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(Carousel as Component, { props: {}, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
+    const wrapper = mount(Carousel as Component, { props: { "label": "placeholder", "roleDescription": "placeholder", "rotationStartLabel": "placeholder", "rotationStopLabel": "placeholder", "slideRoleDescription": "placeholder", "slidePositionLabel": "placeholder", "previousSlideLabel": "placeholder", "nextSlideLabel": "placeholder", "chooseSlideLabel": "placeholder" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(Carousel as Component, { props: {}, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
+    const wrapper = mount(Carousel as Component, { props: { "label": "placeholder", "roleDescription": "placeholder", "rotationStartLabel": "placeholder", "rotationStopLabel": "placeholder", "slideRoleDescription": "placeholder", "slidePositionLabel": "placeholder", "previousSlideLabel": "placeholder", "nextSlideLabel": "placeholder", "chooseSlideLabel": "placeholder" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("carousel");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(Carousel as Component, { props: {}, attrs: { "data-testid": "carousel", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(Carousel as Component, { props: { "label": "placeholder", "roleDescription": "placeholder", "rotationStartLabel": "placeholder", "rotationStopLabel": "placeholder", "slideRoleDescription": "placeholder", "slidePositionLabel": "placeholder", "previousSlideLabel": "placeholder", "nextSlideLabel": "placeholder", "chooseSlideLabel": "placeholder" }, attrs: { "data-testid": "carousel", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("carousel");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(Carousel as Component, { props: {}, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
+    const wrapper = mount(Carousel as Component, { props: { "label": "placeholder", "roleDescription": "placeholder", "rotationStartLabel": "placeholder", "rotationStopLabel": "placeholder", "slideRoleDescription": "placeholder", "slidePositionLabel": "placeholder", "previousSlideLabel": "placeholder", "nextSlideLabel": "placeholder", "chooseSlideLabel": "placeholder" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="carousel"]').exists()).toBe(true);
   });
 
   it("applies indicator=pagination variant class", () => {
-    const wrapper = mount(Carousel as Component, { props: { "indicator": "pagination" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
+    const wrapper = mount(Carousel as Component, { props: { "label": "placeholder", "roleDescription": "placeholder", "rotationStartLabel": "placeholder", "rotationStopLabel": "placeholder", "slideRoleDescription": "placeholder", "slidePositionLabel": "placeholder", "previousSlideLabel": "placeholder", "nextSlideLabel": "placeholder", "chooseSlideLabel": "placeholder", "indicator": "pagination" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("carousel--pagination");
   });
 
   it("applies indicator=next variant class", () => {
-    const wrapper = mount(Carousel as Component, { props: { "indicator": "next" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
+    const wrapper = mount(Carousel as Component, { props: { "label": "placeholder", "roleDescription": "placeholder", "rotationStartLabel": "placeholder", "rotationStopLabel": "placeholder", "slideRoleDescription": "placeholder", "slidePositionLabel": "placeholder", "previousSlideLabel": "placeholder", "nextSlideLabel": "placeholder", "chooseSlideLabel": "placeholder", "indicator": "next" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("carousel--next");
   });
 
   it("applies indicator=both variant class", () => {
-    const wrapper = mount(Carousel as Component, { props: { "indicator": "both" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
+    const wrapper = mount(Carousel as Component, { props: { "label": "placeholder", "roleDescription": "placeholder", "rotationStartLabel": "placeholder", "rotationStopLabel": "placeholder", "slideRoleDescription": "placeholder", "slidePositionLabel": "placeholder", "previousSlideLabel": "placeholder", "nextSlideLabel": "placeholder", "chooseSlideLabel": "placeholder", "indicator": "both" }, attrs: { "data-testid": "carousel" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("carousel--both");
   });
 });
 
 describe("Carousel — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(Carousel as Component, { props: { "label": "Test Carousel" }, attrs: { "data-testid": "carousel" }, slots: { "default": "<span>content</span>" } });
+    const wrapper = mount(Carousel as Component, { props: { "label": "Test Carousel", "roleDescription": "placeholder", "rotationStartLabel": "placeholder", "rotationStopLabel": "placeholder", "slideRoleDescription": "placeholder", "slidePositionLabel": "placeholder", "previousSlideLabel": "placeholder", "nextSlideLabel": "placeholder", "chooseSlideLabel": "placeholder" }, attrs: { "data-testid": "carousel" }, slots: { "default": "<span>content</span>" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

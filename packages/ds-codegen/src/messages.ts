@@ -104,7 +104,10 @@ export function composeMessageExpression(
   binding: MessageBinding,
   renderParam: (value: BindingExpression) => string | null,
 ): string | null {
-  const access = `${catalog}.${binding.key}`;
+  const access = binding.sourceProp
+    ? renderParam({ kind: "prop", prop: binding.sourceProp })
+    : `${catalog}.${binding.key}`;
+  if (access === null) return null;
   if (binding.params.length === 0) return access;
   const params: string[] = [];
   for (const param of binding.params) {
@@ -117,7 +120,18 @@ export function composeMessageExpression(
 
 /** The defaults object literal a TypeScript-family backend passes to its catalog lookup. */
 export function messageDefaultsLiteral(messages: MessageIR[]): string {
-  return `{ ${messages.map((m) => `${m.key}: ${JSON.stringify(m.defaultMessage)}`).join(", ")} }`;
+  return `{ ${messages.filter(m => !m.sourceProp).map((m) => `${m.key}: ${JSON.stringify(m.defaultMessage)}`).join(", ")} }`;
+}
+
+/** Consumer inputs take precedence over any catalog supplied by an ancestor. */
+export function needsCatalog(ir: { messages: MessageIR[] }): boolean {
+  return ir.messages.some(message => !message.sourceProp);
+}
+
+/** Sequence controllers read run-time props in script scope, outside the DOM walker. */
+export function sequenceMessageSource(ir: { name: string; messages: MessageIR[] }, key: string, catalog: string, prefix = ""): string {
+  const source = findMessage(ir, key).sourceProp;
+  return source ? prefix + source : `${catalog}.${key}`;
 }
 
 /** Module-level constant name holding a component's default messages. */

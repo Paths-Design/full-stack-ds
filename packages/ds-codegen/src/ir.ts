@@ -71,7 +71,7 @@ import { buildNativeStyleRules, type NativeStyleRulesIR } from "./native-style-r
 import { resolveIdRelationships } from "./id-relationships.js";
 import { tokenSlug } from "./token-path.js";
 import { buildSequence, type SequenceIR } from "./sequence.js";
-import { buildMessages, validateMessages, type MessageIR } from "./messages.js";
+import { buildMessages, collectDomMessageBindings, validateMessages, type MessageIR } from "./messages.js";
 export type { MessageIR } from "./messages.js";
 import { buildMotionCountdown, type MotionCountdownIR } from "./motion-countdown.js";
 import { buildMotionLoops, type MotionLoopIR } from "./motion-loops.js";
@@ -366,12 +366,13 @@ export type BindingExpression =
       /**
        * A translatable string from the contract `messages` block
        * (`message:<key>` or `message:<key>(<param>=<binding>, ...)`). Each
-       * backend resolves it through its message catalog; the contract
-       * default is the fallback. Params are value-shaped bindings that fill
+       * backend reads the direct source prop when declared and otherwise
+       * resolves it through the catalog. Params are value-shaped bindings that fill
        * the message's `{name}` placeholders.
        */
       kind: "message";
       key: string;
+      sourceProp?: string;
       params: Array<{ name: string; value: BindingExpression }>;
     }
   | { kind: "iterationLocal"; local: "index" | "item"; path?: string[] }
@@ -2274,6 +2275,10 @@ export function buildComponentIR(
 
   const messages = buildMessages(contract);
   validateMessages(contract, messages, dom, styledProps, motion.sequence);
+  for (const binding of collectDomMessageBindings(dom)) {
+    const source = messages.find(message => message.key === binding.key)?.sourceProp;
+    if (source) binding.sourceProp = source;
+  }
   const persistentRegionLabel = derivePersistentRegionLabel(dom, styledProps);
 
   return {

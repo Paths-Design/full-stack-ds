@@ -9,7 +9,7 @@ const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 function mountCalendar(props: Record<string, unknown> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Calendar defaultMonth={SEPTEMBER} testID="subject" {...props} />);
+    renderer = TestRenderer.create(<Calendar previousMonthLabel="Previous month" nextMonthLabel="Next month" defaultMonth={SEPTEMBER} testID="subject" {...props} />);
   });
   return renderer!;
 }
@@ -76,9 +76,9 @@ describe("Calendar — selection", () => {
   it("treats a controlled null as an empty selection, not a fall-back to the default", () => {
     const renderer = mountCalendar({ value: null, defaultValue: day(2026, 9, 2) });
     expect(selectedLabels(renderer)).toEqual([]);
-    act(() => renderer.update(<Calendar defaultMonth={SEPTEMBER} value={day(2026, 9, 5)} defaultValue={day(2026, 9, 2)} />));
+    act(() => renderer.update(<Calendar previousMonthLabel="Previous month" nextMonthLabel="Next month" defaultMonth={SEPTEMBER} value={day(2026, 9, 5)} defaultValue={day(2026, 9, 2)} />));
     expect(selectedLabels(renderer)).toEqual(["Saturday, September 5, 2026"]);
-    act(() => renderer.update(<Calendar defaultMonth={SEPTEMBER} value={null} defaultValue={day(2026, 9, 2)} />));
+    act(() => renderer.update(<Calendar previousMonthLabel="Previous month" nextMonthLabel="Next month" defaultMonth={SEPTEMBER} value={null} defaultValue={day(2026, 9, 2)} />));
     expect(selectedLabels(renderer)).toEqual([]);
   });
 

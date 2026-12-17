@@ -5,7 +5,7 @@ import { Carousel } from "../../packages/ds-react/src/components/Carousel/Carous
 
 describe("Pagination selection ownership", () => {
   it("selects an ordinal independently of repeated display labels", () => {
-    render(<Pagination pages={["Page", "Page", "Page"]} defaultIndex={1} />);
+    render(<Pagination label="Choose page" pages={["Page", "Page", "Page"]} defaultIndex={1} />);
     const buttons = screen.getAllByRole("button", { name: "Page" });
     expect(buttons[1]).toHaveAttribute("aria-current", "true");
     fireEvent.click(buttons[2]);
@@ -15,21 +15,21 @@ describe("Pagination selection ownership", () => {
 
   it("requests a controlled position once and waits for acknowledgement", () => {
     const onIndexChange = vi.fn();
-    const { rerender } = render(<Pagination pages={["1", "2", "3"]} presentation="pages" index={0} onIndexChange={onIndexChange} />);
+    const { rerender } = render(<Pagination label="Choose page" pages={["1", "2", "3"]} presentation="pages" index={0} onIndexChange={onIndexChange} />);
     fireEvent.click(screen.getByRole("button", { name: "3" }));
     expect(onIndexChange.mock.calls).toEqual([[2]]);
     expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "true");
     expect(screen.getByRole("button", { name: "3" })).toHaveAttribute("aria-current", "false");
-    rerender(<Pagination pages={["1", "2", "3"]} presentation="pages" index={2} onIndexChange={onIndexChange} />);
+    rerender(<Pagination label="Choose page" pages={["1", "2", "3"]} presentation="pages" index={2} onIndexChange={onIndexChange} />);
     expect(screen.getByRole("button", { name: "3" })).toHaveAttribute("aria-current", "true");
     expect(onIndexChange.mock.calls).toEqual([[2]]);
   });
 
   it("leaves an empty collection empty and honors the content owner's disabled state", () => {
     const onIndexChange = vi.fn();
-    const { rerender } = render(<Pagination pages={[]} />);
+    const { rerender } = render(<Pagination label="Choose page" pages={[]} />);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    rerender(<Pagination pages={["Profile", "Confirm"]} disabled onIndexChange={onIndexChange} />);
+    rerender(<Pagination label="Choose page" pages={["Profile", "Confirm"]} disabled onIndexChange={onIndexChange} />);
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
     expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
     expect(onIndexChange).not.toHaveBeenCalled();
@@ -42,7 +42,16 @@ describe("Carousel composes the Pagination selection request", () => {
 
   it("routes a picker through the sequence once and keeps the accepted position authoritative", () => {
     const onIndexChange = vi.fn();
-    const { rerender } = render(<Carousel slides={labels} duration={null} index={0} onIndexChange={onIndexChange}>{content}</Carousel>);
+    const { rerender } = render(<Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide" slides={labels} duration={null} index={0} onIndexChange={onIndexChange}>{content}</Carousel>);
     const picker = screen.getByRole("group", { name: "Choose slide" });
     expect(picker).toHaveAttribute("data-fsds-component", "pagination");
     fireEvent.click(screen.getByRole("button", { name: "Third" }));
@@ -50,7 +59,16 @@ describe("Carousel composes the Pagination selection request", () => {
     expect(screen.getByRole("button", { name: "First" })).toHaveAttribute("aria-current", "true");
     expect(screen.getByText("First content")).toBeVisible();
     expect(screen.getByText("Third content")).not.toBeVisible();
-    rerender(<Carousel slides={labels} duration={null} index={2} onIndexChange={onIndexChange}>{content}</Carousel>);
+    rerender(<Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide" slides={labels} duration={null} index={2} onIndexChange={onIndexChange}>{content}</Carousel>);
     expect(screen.getByRole("button", { name: "Third" })).toHaveAttribute("aria-current", "true");
     expect(screen.getByText("Third content")).toBeVisible();
     expect(onIndexChange.mock.calls).toEqual([[2]]);
@@ -58,7 +76,16 @@ describe("Carousel composes the Pagination selection request", () => {
 
   it("refuses composed picker requests when labels and content do not match", () => {
     const onIndexChange = vi.fn();
-    render(<Carousel slides={labels} duration={null} onIndexChange={onIndexChange}><article>Only child</article></Carousel>);
+    render(<Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide" slides={labels} duration={null} onIndexChange={onIndexChange}><article>Only child</article></Carousel>);
     fireEvent.click(screen.getByRole("button", { name: "Third" }));
     expect(onIndexChange).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "First" })).toHaveAttribute("aria-current", "true");

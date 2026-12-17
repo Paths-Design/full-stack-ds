@@ -1120,7 +1120,7 @@ function AccessibilityPanel() {
       />
 
       <h3>4. Color contrast</h3>
-      <Table className="props-table" ariaLabel="Color contrast requirements">
+      <Table contentLabel="Table content" className="props-table" ariaLabel="Color contrast requirements">
         <TableHead>
           <TableRow><TableHeaderCell>Content</TableHeaderCell><TableHeaderCell>Minimum (AA)</TableHeaderCell><TableHeaderCell>Enhanced (AAA)</TableHeaderCell></TableRow>
         </TableHead>

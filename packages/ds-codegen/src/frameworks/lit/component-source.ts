@@ -3,7 +3,7 @@ import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gat
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
-import { composeMessageExpression, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
+import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
 /**
  * Lit LitElement emission, IR-driven.
  *
@@ -1574,7 +1574,7 @@ function generateCompoundStateSource(ir: ComponentIR): string {
  * regeneration.
  */
 export function generateLitComponentSource(ir: ComponentIR): string {
-  if (ir.messages.length > 0 && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
+  if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: only dom-tree Lit components resolve contract messages`);
   }
   // Compound-state-container components (Tabs-shaped) get a bespoke emitter
@@ -1700,8 +1700,8 @@ function generateDomTreeImports(ir: ComponentIR, usesNothing: boolean, usesRef: 
   if (ir.dateGrid) lines.push(`import { DateGridController } from "../../primitives/controllers/DateGridController.js";`);
   if (ir.transfer) lines.push(`import { TransferListController } from "../../primitives/controllers/TransferListController.js";`);
   if (ir.motion.sequence) lines.push(`import { SequenceController } from "../../primitives/controllers/SequenceController.js";`);
-  if (ir.messages.length > 0) {
-    const names = ["FsdsMessagesController", ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
+  if (needsCatalog(ir) || usesMessageFormatting(ir)) {
+    const names = [...(needsCatalog(ir) ? ["FsdsMessagesController"] : []), ...(usesMessageFormatting(ir) ? ["formatFsdsMessage"] : [])];
     lines.push(`import { ${names.join(", ")} } from "../../primitives/messages.js";`);
   }
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
@@ -1888,7 +1888,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
 
   const lines: string[] = [];
   lines.push(...iconGlyphHintsLines);
-  if (ir.messages.length > 0) {
+  if (needsCatalog(ir)) {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
@@ -1917,7 +1917,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   }
   // Resolved messages: the controller re-renders the host when the global
   // catalog changes; templates read `this.fsdsMessages.value.<key>`.
-  if (ir.messages.length > 0) {
+  if (needsCatalog(ir)) {
     lines.push(`  private readonly fsdsMessages = new FsdsMessagesController(this, ${JSON.stringify(ir.name)}, ${messageDefaultsName(ir.name)});`, ``);
   }
 
@@ -2030,7 +2030,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
       lines.push(`  private sequence = new SequenceController(this, ${sequenceConfig(seq, ir.cssPrefix)}, () => ({`,
         `    index: this.behavior.${seq.channel}, labels: this.${seq.itemsProp} ?? [], autoPlay: this.${seq.timing.autoPlayProp} ?? false,`,
         `    presentation: ${sequencePresentation(seq, prop => defaultAwareLitPropAccessor(prop, styledByName))},`,
-        `    messages: ${sequenceMessages(seq, key => `this.fsdsMessages.value.${key}`)},`,
+        `    messages: ${sequenceMessages(seq, key => sequenceMessageSource(ir, key, "this.fsdsMessages.value", "this."))},`,
         `    durationMs: this.${seq.timing.durationProp} === undefined ? ${seq.timing.defaultMs} : this.${seq.timing.durationProp},`,
         `    onIndexChange: (value) => this.behavior.set${capitalizeLit(seq.channel)}(value),`, `  }));`);
     }

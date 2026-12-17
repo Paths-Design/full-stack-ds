@@ -3,7 +3,6 @@ import { type HTMLAttributes, type ReactNode, useEffect, useId, useState } from 
 import { Stack } from "../../primitives";
 import { useAnchoredPosition } from "../../primitives/surfaces/useAnchoredPosition";
 import { useWalkthrough } from "./useWalkthrough";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Walkthrough.css";
 // @generated:end
 
@@ -22,14 +21,14 @@ export type WalkthroughStepSpec = { anchor: string; title: string; description?:
 // @custom:end
 
 // @generated:start props
-export interface WalkthroughProps extends Omit<HTMLAttributes<HTMLDivElement>, "autoStart" | "children" | "className" | "closeOnOutsideClick" | "data-testid" | "defaultIndex" | "index" | "label" | "nextLabel" | "onComplete" | "onNext" | "onPrevious" | "onSkip" | "onStepChange" | "placement" | "previousDisabled" | "progressLabel" | "steps" | "storageKey"> {
+export interface WalkthroughProps extends Omit<HTMLAttributes<HTMLDivElement>, "autoStart" | "children" | "className" | "closeOnOutsideClick" | "data-testid" | "defaultIndex" | "index" | "label" | "nextLabel" | "onComplete" | "onNext" | "onPrevious" | "onSkip" | "onStepChange" | "placement" | "previousDisabled" | "previousStepLabel" | "previousText" | "progressLabel" | "skipLabel" | "skipText" | "steps" | "storageKey"> {
   steps?: WalkthroughStepSpec[];
   index?: number;
   defaultIndex?: number;
   onStepChange?: (index: number) => void;
   onComplete?: () => void;
   onSkip?: () => void;
-  label?: string;
+  label: string;
   storageKey?: string;
   autoStart?: boolean;
   closeOnOutsideClick?: boolean;
@@ -37,8 +36,12 @@ export interface WalkthroughProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   onPrevious?: () => void;
   onNext?: () => void;
   previousDisabled?: boolean;
-  nextLabel?: string;
+  nextLabel: string;
   progressLabel?: string;
+  skipText: string;
+  skipLabel: string;
+  previousText: string;
+  previousStepLabel: string;
   className?: string;
   "data-testid"?: string;
   slots?: {
@@ -108,8 +111,6 @@ export function WalkthroughDescription({
 // @generated:end
 
 // @generated:start component
-const WalkthroughMessages = { tourLabel: "Feature tour", skip: "Skip", skipTour: "Skip tour", previous: "Previous", previousStep: "Previous step", next: "Next" };
-
 export function Walkthrough({
   index: controlledIndex,
   defaultIndex = 0,
@@ -120,21 +121,22 @@ export function Walkthrough({
   steps = [{"anchor":"#step-1","title":"Welcome to the tour"},{"anchor":"#step-2","title":"Browse your dashboard"},{"anchor":"#step-3","title":"Configure preferences"}],
   onComplete: _onComplete,
   onSkip,
-  label: labelProp,
+  label,
   storageKey: _storageKey,
   autoStart: _autoStart = false,
   closeOnOutsideClick = false,
   onPrevious,
   onNext,
   previousDisabled = false,
-  nextLabel: nextLabelProp,
+  nextLabel,
   progressLabel,
+  skipText,
+  skipLabel,
+  previousText,
+  previousStepLabel,
   slots,
   ...rest
 }: WalkthroughProps) {
-  const fsdsMessages = useFsdsMessages("Walkthrough", WalkthroughMessages);
-  const label = labelProp ?? fsdsMessages.tourLabel;
-  const nextLabel = nextLabelProp ?? fsdsMessages.next;
   const { step, setStep, renderInPortal } = useWalkthrough({
     index: controlledIndex,
     defaultIndex,
@@ -178,11 +180,11 @@ export function Walkthrough({
         </p>
       </div>
       <div className="walkthrough__controls">
-        <button className="walkthrough__skip" type="button" onClick={onSkip} aria-label={fsdsMessages.skipTour}>
-          {fsdsMessages.skip}
+        <button className="walkthrough__skip" type="button" onClick={onSkip} aria-label={skipLabel}>
+          {skipText}
         </button>
-        <button className="walkthrough__prev" type="button" onClick={onPrevious} aria-label={fsdsMessages.previousStep} disabled={previousDisabled}>
-          {fsdsMessages.previous}
+        <button className="walkthrough__prev" type="button" onClick={onPrevious} aria-label={previousStepLabel} disabled={previousDisabled}>
+          {previousText}
         </button>
         <div className="walkthrough__dots">
           {(steps ?? []).map((item, index) => <button className="walkthrough__dot" type="button" onClick={() => setStep(index)} aria-label={item.title} data-step-index={index} key={index} />)}
