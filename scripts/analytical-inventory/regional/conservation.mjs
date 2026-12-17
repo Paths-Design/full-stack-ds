@@ -19,7 +19,14 @@ const cases = JSON.parse(bytes).cases.map(({name,rows,imbalances,obligation})=>{
   const findings = checkDerivations(structure,evidence);
   const expected = obligation ? [obligation] : imbalances.map(()=>"REL_FLOW_NOT_CONSERVED");
   const actual = findings.map(f=>f.code??f.term);
-  const pass = isDeepStrictEqual(expected,actual) && new Set(findings.map(f=>f.subject)).size===expected.length;
+  const pass = isDeepStrictEqual(expected,actual) && (obligation
+    ? findings[0].kind==="obligation" && findings[0].subject==="flow" && findings[0].evidenceClass==="instance"
+    : imbalances.every(([node,incoming,outgoing])=>{
+        // The frozen examples contain ordinary strings and numeric endpoints.
+        const label = typeof node==="number" ? "#"+node : node;
+        return findings.some(f=>f.kind==="diagnostic" && f.subject==="flow."+label &&
+          f.detail.startsWith(`flow into ${label} is ${incoming} but flow out is ${outgoing},`));
+      }));
   return {name,rows,imbalances,expected,actual,findings,pass};
 });
 console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),digest,structure,cases},null,2));
