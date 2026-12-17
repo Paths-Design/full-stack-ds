@@ -56,6 +56,18 @@ const refuse = (reason: string): Failure => ({ kind: "refused", reason });
 const missing = (reason: string): Failure => ({ kind: "unproven", reason });
 const pair = (entity: Key, part: Key) => JSON.stringify([entity, part]);
 
+// Only freshly derived values can authorize a projection. A serialized result
+// is an observation. Requalify its original input to authorize another run.
+const issued = new WeakSet<IntervalResult>();
+export const isIssuedInterval = (value: IntervalResult) => issued.has(value);
+
+function lock(value: unknown): void {
+  if (value && typeof value === "object") {
+    Object.values(value).forEach(lock);
+    Object.freeze(value);
+  }
+}
+
 export function deriveIntervals(input: unknown): IntervalResult | Failure {
   const parsed = IntervalViewFile.safeParse(input);
   if (!parsed.success) return refuse(parsed.error.message);
@@ -194,6 +206,9 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
     bin.density = bin.count / (bin.upper - bin.lower);
     if (!Number.isFinite(bin.density)) return refuse("Unrepresentable density");
   }
-  return { kind: "qualified", grain: ["lower", "upper"], binds, closure, unit,
+  const qualified: IntervalResult = { kind: "qualified", grain: ["lower", "upper"], binds, closure, unit,
     densityUnit: { numerator: e.relation, denominator: unit }, groups, total: result.total, bins };
+  lock(qualified);
+  issued.add(qualified);
+  return qualified;
 }

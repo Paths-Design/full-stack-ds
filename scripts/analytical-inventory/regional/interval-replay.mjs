@@ -1,4 +1,6 @@
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { loadIntervalView, deriveIntervals } from "../../../packages/ds-codegen/src/analytical/interval-view.ts";
+import { digestOf, INTERVAL_BASIS, INTERVAL_PROJECTION_BASIS, COMPOSITE_OUTPUT_BASIS } from "../../../packages/ds-codegen/src/analytical/authority.ts";
 import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -17,12 +19,15 @@ function source(cwd, files) {
 export async function runIntervals(sourceRoot = root) {
   const project = "packages/ds-codegen/src/analytical/";
   const dir = "scripts/analytical-inventory/regional/";
-  const engine = resolve(sourceRoot);
+  const engine = resolve(root);
+  if (resolve(sourceRoot)!==engine) throw Error("Requalify and observe in one checkout");
   const origin = {
+    intervalBasis:digestOf(INTERVAL_BASIS),
+    intervalProjectionBasis:digestOf(INTERVAL_PROJECTION_BASIS),
+    compositeOutputBasis:digestOf(COMPOSITE_OUTPUT_BASIS),
     authority:source(engine,[project+"interval-view.ts",project+"projection.ts","packages/ds-contracts/analytical-fixtures/interval-view.json",dir+"interval-programs.json",dir+"distribution.json"]),
     observer:source(root,[project+"interval-projection.ts",project+"projection.ts",dir+"interval-oracle.mjs",dir+"interval-replay.mjs",dir+"interval-peers.json"])
   };
-  const {loadIntervalView,deriveIntervals} = await import(pathToFileURL(join(engine,project+"interval-view.ts")).href);
   const oracle = intervalOracle(join(engine,dir));
   const {spec,domain} = oracle;
   const checks = [];
@@ -54,6 +59,7 @@ export async function runIntervals(sourceRoot = root) {
   const controls = {};
   const analysis = deriveIntervals(view);
   const forged = structuredClone(analysis);
+  check("immutable nested result",!Reflect.set(analysis.bins[0],"density",1)&&!Reflect.set(analysis.bins[0].members,0,"fake"));
   for (const bin of forged.bins) bin.density=bin.count;
   controls.forged=realizeInterval(forged,target,metric,scales,available);
   check("copied result with substituted counts refused",controls.forged.kind==="unavailable");

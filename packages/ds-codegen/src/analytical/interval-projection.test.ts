@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { projectionSupport, type TargetInventory } from "./projection.js";
 import { deriveIntervals, loadIntervalView } from "./interval-view.js";
 import { enumerateIntervals, intervalIdentity, realizeInterval } from "./interval-projection.js";
@@ -22,7 +24,7 @@ const scales = { x:24, y:120 };
 const density = "cartesian|position|length|density|zero";
 
 it("exhausts the frozen product exactly once for each capability profile", () => {
-  const file = new URL("../../../../scripts/analytical-inventory/regional/interval-programs.json", import.meta.url);
+  const file = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../scripts/analytical-inventory/regional/interval-programs.json");
   const spec: {
     identityOrder: string[];
     universe: Record<string,string[]>;

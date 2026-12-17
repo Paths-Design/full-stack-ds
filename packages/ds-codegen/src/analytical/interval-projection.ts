@@ -2,7 +2,7 @@
  * uploaded data must first enter through deriveIntervals. Selection takes an
  * identity, never a caller-provided carrier, geometry or claim certificate. */
 import { CAPACITY, projectionSupport, type Claim, type TargetInventory, type Task } from "./projection.js";
-import type { deriveIntervals, IntervalResult } from "./interval-view.js";
+import { isIssuedInterval, type deriveIntervals, type IntervalResult } from "./interval-view.js";
 
 type Analysis = ReturnType<typeof deriveIntervals>;
 type Choice = {
@@ -65,6 +65,7 @@ export function enumerateIntervals(analysis: Analysis, target: TargetInventory, 
   const decisions: Decision[] = [];
   if (!support.supported) return { status: "unsupported" as const, support, decisions };
   if (analysis.kind !== "qualified") return { status: analysis.kind, reason: analysis.reason, support, decisions };
+  if (!isIssuedInterval(analysis)) return { status: "refused" as const, reason: "unissued interval result", support, decisions };
   const first = analysis.bins[0];
   const width = first.upper - first.lower;
   const equalWidths = analysis.bins.every(b => b.upper - b.lower === width);

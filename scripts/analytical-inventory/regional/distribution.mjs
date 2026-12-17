@@ -14,10 +14,10 @@ import { digestOf, INTERVAL_BASIS } from "../../../packages/ds-codegen/src/analy
 if (process.argv[2] === "--schema") {
   process.stdout.write(renderIntervalSchema());
 } else {
-  observe();
+  await observe();
 }
 
-function observe() {
+async function observe() {
 const view = loadIntervalView();
 deepStrictEqual(view.rows.stock.map(row=>sourceData.stockColumns.map(col=>row[col])),sourceData.stock);
 deepStrictEqual(view.rows.locations.map(row=>[row.id,row.region]),sourceData.locations);
@@ -81,14 +81,18 @@ const cases = Object.entries(predictions.inputs).map(([name,input])=>{
     declarationOnly:findings ? {status:deriveStatus([],[],findings),findings} : control.error.issues};
 });
 const support = projectionSupport("relation",predictions.task);
+const intervalSupport = projectionSupport("interval",predictions.task);
+const projection = process.argv[2]==="--derivation-only" ? null :
+  (await (await import("./interval-replay.mjs")).runIntervals()).report;
 const blocked = cases.filter(c=>!c.pass).map(c=>c.name);
 console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
   changes:execFileSync("git",["status","--short"],{encoding:"utf8"}).trim(),
-  digest,regionalDigest,intervalBasis:digestOf(INTERVAL_BASIS),cases,support,blocked,
+  digest,regionalDigest,intervalBasis:digestOf(INTERVAL_BASIS),cases,support,intervalSupport,projection,blocked,
   contradictedPredictions:cases.filter(c=>!c.predictionMatched).map(c=>c.name),
   unobserved:["rendered-geometry"],
   observedMembership:cases.map(c=>c.observed.kind==="qualified"?c.observed.bins.map(b=>b.members):null),
   observedGeometry:null},null,2));
-// A boundary probe cannot attest to the missing production consumer.
-if (blocked.length || (!support.supported && process.argv[2]!=="--derivation-only")) process.exitCode=1;
+// The source-grain control must remain unsupported even when the derived
+// interval population has lawful outputs. Geometry needs a separate browser.
+if (blocked.length || support.supported || (projection && (!intervalSupport.supported || projection.failures.length))) process.exitCode=1;
 }

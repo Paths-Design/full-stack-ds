@@ -36,7 +36,7 @@ const CONTRACTS = path.resolve(HERE, "../../../ds-contracts");
 
 const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-export type AuthorityName = "coordinateBasis" | "erasureAuthority" | "witnessAuthority" | "graphViewBasis" | "compositeOutputBasis" | "peerTextBasis" | "inventoryBasis" | "intervalBasis";
+export type AuthorityName = "coordinateBasis" | "erasureAuthority" | "witnessAuthority" | "graphViewBasis" | "compositeOutputBasis" | "peerTextBasis" | "inventoryBasis" | "intervalBasis" | "intervalProjectionBasis";
 
 export interface AuthorityIdentity {
   name: AuthorityName;
@@ -228,7 +228,16 @@ export const INTERVAL_BASIS: AuthorityIdentity = {
   artifacts: ["analytical-fixtures/interval-view.schema.json"],
 };
 
-export const IDENTITIES: readonly AuthorityIdentity[] = [COORDINATE_BASIS, ERASURE_AUTHORITY, WITNESS_AUTHORITY, GRAPH_VIEW_BASIS, COMPOSITE_OUTPUT_BASIS, PEER_TEXT_BASIS, INVENTORY_BASIS, INTERVAL_BASIS];
+export const INTERVAL_PROJECTION_BASIS: AuthorityIdentity = {
+  name: "intervalProjectionBasis",
+  invalidates: "attribution of interval program decisions and selected output lowering",
+  entryPoints: ["interval-projection.ts"],
+  owns: ["interval-projection.ts"],
+  excluded: {},
+  artifacts: [],
+};
+
+export const IDENTITIES: readonly AuthorityIdentity[] = [COORDINATE_BASIS, ERASURE_AUTHORITY, WITNESS_AUTHORITY, GRAPH_VIEW_BASIS, COMPOSITE_OUTPUT_BASIS, PEER_TEXT_BASIS, INVENTORY_BASIS, INTERVAL_BASIS, INTERVAL_PROJECTION_BASIS];
 
 /**
  * Production modules that belong to NO identity, each with the reason.
