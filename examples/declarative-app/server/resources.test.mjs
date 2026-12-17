@@ -91,6 +91,26 @@ test("timeout includes response body and oversized upstream bodies are rejected"
   await assert.rejects(createResource(huge, collection)("hikes.list"), status(502));
 });
 
+test("the public snapshot and per-request authorization keep independent record values", async t => {
+  const data = structuredClone(items);
+  const plain = await withAPI(t, data);
+  data[0].name = "outside change";
+  assert.deepEqual(await plain.resource("hikes.get", {id: items[0].id}), items[0]);
+  const calls = [];
+  const scoped = await withAPI(t, items, async (principal, record) => {
+    calls.push([principal, record.id]);
+    record.name = "policy mutation";
+    return principal === record.id;
+  });
+  for (const row of items) {
+    const result = await scoped.resource("hikes.list", {}, row.id);
+    assert.deepEqual(result.rows, [row]);
+    assert.equal(result.bindings.total, 1);
+  }
+  assert.deepEqual(calls, items.flatMap(user => items.map(item => [user.id, item.id])));
+  await assert.rejects(scoped.resource("hikes.get", {id: items[0].id}, items[1].id), status(404));
+});
+
 test("100000 source records produce one bounded page with full-set aggregates", async t => {
   const records = Array.from({ length: 100000 }, (_, i) => ({ ...items[0], id: "h" + i, area: i % 2 ? "North" : "South" }));
   const api = await withAPI(t, records);
