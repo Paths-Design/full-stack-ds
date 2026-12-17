@@ -49,3 +49,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/structure-ide.mjs
     commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "ws2-web and ws2-ide exit 0. Page source and clean state, collapse, opacity blur, undo, grid, pan, coordinate readout, separate zoom controls, States, Preview, Library Theme and frame switching in page-flow-Ddicxe and page-flow-ufITq6 under /private/tmp/fsds-page-flow-proof. Theme save and offline colors in trailbook-lkpFhe/observations.json."
+    recorded_at: "2026-12-17T21:29:34.893Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-page-flow-proof --ide
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/PageEditor.vue
+    commit_sha: c9eb66caababa5863cd3bbb36953b99c7ed10e64
