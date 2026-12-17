@@ -273,6 +273,8 @@ export class ButtonElement extends LitElement {
   override ariaExpanded: string | null = null;
   @property({ attribute: 'aria-pressed', reflect: true })
   override ariaPressed: string | null = null;
+  @property({ reflect: true, converter: { fromAttribute: (value: string | null) => value ?? "", toAttribute: () => null } })
+  override title = "";
   @property({ attribute: false }) onClick?: () => void;
 
   override connectedCallback(): void {
@@ -290,7 +292,7 @@ export class ButtonElement extends LitElement {
   }
 
   override render() {
-    return html`<button class="${this.computeClasses()}" @click=${this.onClick} type=${ifDefined((this.type ?? "button"))} ?disabled=${this.disabled ?? false} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-expanded=${ifDefined(this.ariaExpanded == null ? undefined : (String(this.ariaExpanded) === 'true' ? 'true' : 'false'))} aria-pressed=${ifDefined(this.ariaPressed == null ? undefined : (String(this.ariaPressed) === 'true' ? 'true' : 'false'))} aria-busy=${ifDefined(this.loading === undefined ? undefined : (this.loading ? 'true' : 'false'))} data-fsds-box="">
+    return html`<button class="${this.computeClasses()}" @click=${this.onClick} type=${ifDefined((this.type ?? "button"))} title=${ifDefined(this.title || undefined)} ?disabled=${this.disabled ?? false} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-expanded=${ifDefined(this.ariaExpanded == null ? undefined : (String(this.ariaExpanded) === 'true' ? 'true' : 'false'))} aria-pressed=${ifDefined(this.ariaPressed == null ? undefined : (String(this.ariaPressed) === 'true' ? 'true' : 'false'))} aria-busy=${ifDefined(this.loading === undefined ? undefined : (this.loading ? 'true' : 'false'))} data-fsds-box="">
   ${this.loading ? html`
   <fsds-spinner class=${'button__spinner'} .size=${"sm"} ?inline=${this.loading ?? false} ?ariaHidden=${this.loading ?? false}></fsds-spinner>
   ` : nothing}

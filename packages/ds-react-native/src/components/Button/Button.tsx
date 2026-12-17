@@ -43,6 +43,7 @@ export function Button({
   ariaLabel,
   ariaExpanded,
   ariaPressed,
+  title,
   onClick,
   children,
   style,
@@ -62,6 +63,7 @@ export function Button({
     <Pressable
       testID={testID}
       style={({ pressed }) => [styles.root, variantStyleForSize, variantStyleForVariant, pressed ? styles.root_state_pressed : undefined, pressed ? pressedStyleForVariant : undefined, disabled ? styles.root_state_disabled : undefined, disabled ? disabledStyleForVariant : undefined, style]}
+      accessibilityHint={title}
       disabled={disabled}
       accessibilityLabel={accessibilityLabel ?? ariaLabel}
       onPress={() => onClick?.()}

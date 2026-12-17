@@ -41,6 +41,7 @@
       "part": "root",
       "bindings": {
         "type": "prop:type",
+        "title": "prop:title",
         "disabled": "prop:disabled",
         "aria-label": "prop:ariaLabel",
         "aria-expanded": "prop:ariaExpanded",

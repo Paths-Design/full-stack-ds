@@ -427,7 +427,7 @@
   ],
   "omissions": [
     "action: attributes (variant) not projected natively",
-    "action: attribute bindings (type, disabled, ariaLabel, ariaExpanded, ariaPressed) not projected natively",
+    "action: attribute bindings (type, title, disabled, ariaLabel, ariaExpanded, ariaPressed) not projected natively",
     "action: event bindings (click) are not wired natively",
     "action: referenced Button component instance is not composed; an empty part host is emitted",
     "icon: attributes (aria-hidden) not projected natively",
@@ -485,7 +485,7 @@
     "type: bound to the type attribute; native attribute projection unverified",
     "disabled: bound to the disabled attribute; native attribute projection unverified",
     "icon: consumer node content is not projected natively",
-    "title: no executable native projection",
+    "title: bound to the title attribute; native attribute projection unverified",
     "ariaLabel: bound to the ariaLabel attribute; native attribute projection unverified",
     "ariaExpanded: bound to the ariaExpanded attribute; native attribute projection unverified",
     "ariaPressed: bound to the ariaPressed attribute; native attribute projection unverified",

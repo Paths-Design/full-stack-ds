@@ -32,6 +32,11 @@ const boundaryOf = (rules: Record<string, unknown>[]): Boundary => validateBound
 const CORPUS_TIMEOUT_MS = 120_000;
 
 describe("Unity support boundary", () => {
+  it.each(["Button", "Chip"])("classifies the %s tooltip binding independently of the click action", name => {
+    const titles = classifyContract(load(name)).filter(leaf => leaf.pointer.endsWith("/bindings/title"));
+    expect(titles).toMatchObject([{ rule: "anatomy-dom-title-binding-refused", disposition: "refused" }]);
+  });
+
   it("keeps source citation metadata explicitly refused without a native carrier", () => {
     const contract = load("Blockquote");
     (contract.anatomy as { dom: { bindings?: Record<string, string> } }).dom.bindings = { cite: "prop:cite" };

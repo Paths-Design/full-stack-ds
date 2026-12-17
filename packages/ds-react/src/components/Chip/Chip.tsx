@@ -56,7 +56,7 @@ export function Chip({
   children,
   type,
   icon,
-  title: _title,
+  title,
   ariaLabel,
   ariaExpanded,
   ariaPressed,
@@ -78,7 +78,7 @@ export function Chip({
 
   return (
   <Stack layout="native" as="span" className={`${classNames}`} data-testid={testId} data-fsds-component="chip" data-fsds-box="" {...rest}>
-    <Button className="chip__action" variant="ghost" onClick={onClick} type={type} disabled={disabled} ariaLabel={ariaLabel} ariaExpanded={ariaExpanded} ariaPressed={ariaPressed}>
+    <Button className="chip__action" variant="ghost" onClick={onClick} type={type} title={title} disabled={disabled} ariaLabel={ariaLabel} ariaExpanded={ariaExpanded} ariaPressed={ariaPressed}>
       {icon ? (
         <span className="chip__icon" aria-hidden="true">
           {icon}

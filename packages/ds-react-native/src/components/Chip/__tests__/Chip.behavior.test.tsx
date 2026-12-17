@@ -20,6 +20,21 @@ describe("Chip — behavioral surfaces", () => {
     expect(host(renderer).findAllByType("Text" as never).length).toBeGreaterThan(0);
   });
 
+  it("keeps the action hint distinct from both accessible names", () => {
+    const renderer = mountChip({ title: "تعديل", ariaLabel: "موضوع", dismissible: true, children: "موضوع" });
+    const controls = () => host(renderer).findAllByType("Pressable" as never);
+    expect(controls()).toHaveLength(2);
+    expect(controls()[0].props.accessibilityLabel).toBe("موضوع");
+    expect(controls()[0].props.accessibilityHint).toBe("تعديل");
+    expect(controls()[1].props.accessibilityLabel).toBe("إغلاق");
+    expect(controls()[1].props.accessibilityHint).toBeUndefined();
+    act(() => renderer.update(<Chip testID="subject" title="編集" dismissible dismissLabel="削除">件名</Chip>));
+    expect(controls()[0].props.accessibilityHint).toBe("編集");
+    expect(controls()[1].props.accessibilityLabel).toBe("削除");
+    expect(controls()[1].props.accessibilityHint).toBeUndefined();
+    act(() => renderer.unmount());
+  });
+
   it("layers variant and size style entries", () => {
     const plain = host(mountChip({ children: "x" }));
     const full = host(mountChip({ variant: "selected", size: "large", children: "x" }));

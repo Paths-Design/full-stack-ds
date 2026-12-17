@@ -223,8 +223,8 @@ export function referenceCallFacts(
       continue;
     } else if (binding === "inline") {
       continue;
-    } else if (binding === "type") {
-      // HTML form authoring (`button`/`submit`/`reset`), as in attrs.
+    } else if (binding === "type" || binding === "title") {
+      // DOM form submission and tooltip attributes have no Compose parameter.
       continue;
     } else if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(binding)) {
       // The default rule: a binding maps to the same-named callee parameter.

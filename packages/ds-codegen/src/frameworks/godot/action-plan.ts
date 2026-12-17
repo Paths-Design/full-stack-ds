@@ -26,6 +26,9 @@ export function godotActionPlan(ir: ComponentIR) {
   const contentHost = root.children.find(node => node.children.some(child => child.tag === "children"));
   const loadingDecoration = root.children.find(node => node.componentRef && node.ifProp === loadingProp);
   const rootBindings = new Set(["type", "disabled", "aria-label", "aria-expanded", "aria-pressed", "aria-busy"]);
+  // The action plan already reads the public title. A different source
+  // for the DOM tooltip would diverge from that native property.
+  if (boundProp(root, "title") === "title") rootBindings.add("title");
   const rootSupported = Object.keys(root.attrs).length === 0 &&
     Object.keys(root.propertyBindings).length === 0 && root.cssVarBindings.length === 0 &&
     Object.keys(root.events).every(event => event === "click") &&

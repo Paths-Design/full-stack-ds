@@ -25,7 +25,7 @@ export type ChipSize = "small" | "medium" | "large";
   imports: [NgClass, NgTemplateOutlet, NgIf, ButtonComponent],
   host: { "data-fsds-component": "chip" },
   template: `<span [ngClass]="classes()" data-fsds-box="">
-  <fsds-button [ngClass]="'chip__action'" variant="ghost" (click)="onClick && onClick()" [type]="type" [disabled]="disabled" [ariaLabel]="ariaLabel" [ariaExpanded]="ariaExpanded" [ariaPressed]="ariaPressed">
+  <fsds-button [ngClass]="'chip__action'" variant="ghost" (click)="onClick && onClick()" [type]="type" [title]="title" [disabled]="disabled" [ariaLabel]="ariaLabel" [ariaExpanded]="ariaExpanded" [ariaPressed]="ariaPressed">
     <ng-container *ngIf="icon">
       <span [ngClass]="'chip__icon'" aria-hidden="true">
         <ng-container *ngTemplateOutlet="contentTemplate(icon)"></ng-container>{{ contentText(icon) }}

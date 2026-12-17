@@ -67,6 +67,7 @@
           },
           "bindings": {
             "type": "prop:type",
+            "title": "prop:title",
             "disabled": "prop:disabled",
             "ariaLabel": "prop:ariaLabel",
             "ariaExpanded": "prop:ariaExpanded",

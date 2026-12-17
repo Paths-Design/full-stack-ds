@@ -3,6 +3,32 @@ import { ChipElement } from "../Chip";
 import type { ButtonElement } from "../../Button/Button";
 
 describe("Chip action and dismissal are independent", () => {
+  it("updates the action title from both a property and markup independently of dismissal", async () => {
+    const chip = new ChipElement();
+    chip.dismissible = true;
+    chip.dismissLabel = "إزالة";
+    document.body.append(chip);
+    try {
+      await chip.updateComplete;
+      const action = chip.shadowRoot!.querySelector<ButtonElement>(".chip__action")!;
+      const dismiss = chip.shadowRoot!.querySelector<ButtonElement>(".chip__dismiss")!;
+      const check = async (expected: string | null) => {
+        await chip.updateComplete;
+        await Promise.all([action.updateComplete, dismiss.updateComplete]);
+        expect(action.shadowRoot!.querySelector("button")!.getAttribute("title")).toBe(expected);
+        expect(dismiss.shadowRoot!.querySelector("button")!.hasAttribute("title")).toBe(false);
+      };
+      chip.title = "تعديل";
+      await check("تعديل");
+      chip.setAttribute("title", "編集");
+      await check("編集");
+      chip.removeAttribute("title");
+      await check(null);
+    } finally {
+      chip.remove();
+    }
+  });
+
   it("passes both false and true to the action button and clears omitted toggle states", async () => {
     const chip = new ChipElement();
     chip.dismissible = true;

@@ -12,6 +12,7 @@ const ids = tags.map(tag => "dismiss-" + tag);
 // Keep the callback counter outside the component tree so a rerender or
 // remount cannot hide a duplicate delivery.
 export const dismissalData = `
+const actionTitle = (text: string) => text === "${initial}" ? "تعديل" : "編集";
 const dismissCount = (id: string) => () => {
   const out = document.getElementById(id + "-count")!;
   out.textContent = String(Number(out.textContent) + 1);
@@ -27,7 +28,7 @@ function DismissalConsumer() {
   return React.createElement("section", { id: "dismiss-consumer", lang: "ar", dir: "rtl" },
     React.createElement("button", { id: "translate-dismiss", onClick: () => translate("${translated}") }, "Translate"),
     React.createElement("button", { id: "toggle-dismiss", onClick: () => toggle(!shown) }, "Toggle"),
-    ${names.map((name,i) => `React.createElement("div", {id: "${ids[i]}"}, React.createElement(${name}, { dismissible: shown, dismissLabel: label, onDismiss: dismissCount("${ids[i]}") }, "موضوع")),`).join("\n    ")}
+    ${names.map((name,i) => `React.createElement("div", {id: "${ids[i]}"}, React.createElement(${name}, { ${name === "Chip" ? "title: actionTitle(label), " : ""}dismissible: shown, dismissLabel: label, onDismiss: dismissCount("${ids[i]}") }, "موضوع")),`).join("\n    ")}
     React.createElement("div", {id: "disabled-chip"}, React.createElement(Chip, { disabled: true, dismissible: true, dismissLabel: "حذف", onDismiss: dismissCount("disabled-chip") }, "معطل")),
     ...["disabled-chip", ${ids.map(id => JSON.stringify(id)).join(", ")}].map(id => React.createElement("output", { key: id, id: id + "-count" }, "0")));
 }
@@ -40,7 +41,7 @@ const DismissalConsumer = { setup() {
   return () => h("section", { id: "dismiss-consumer", dir: "rtl", lang: "ar" }, [
     h("button", {id: "translate-dismiss", onClick: () => { label.value = "${translated}"; }}, "Translate"),
     h("button", {id: "toggle-dismiss", onClick: () => { shown.value = !shown.value; }}, "Toggle"),
-    ${names.map((name,i) => `h("div", {id: "${ids[i]}"}, [h(${name}, { dismissible: shown.value, dismissLabel: label.value, onDismiss: dismissCount("${ids[i]}") }, { default: () => "موضوع" })]),`).join("\n    ")}
+    ${names.map((name,i) => `h("div", {id: "${ids[i]}"}, [h(${name}, { ${name === "Chip" ? "title: actionTitle(label.value), " : ""}dismissible: shown.value, dismissLabel: label.value, onDismiss: dismissCount("${ids[i]}") }, { default: () => "موضوع" })]),`).join("\n    ")}
     h("div", {id: "disabled-chip"}, [h(Chip, { disabled: true, dismissible: true, dismissLabel: "حذف", onDismiss: dismissCount("disabled-chip") }, { default: () => "معطل" })]),
     ...["disabled-chip", ${ids.map(id => JSON.stringify(id)).join(", ")}].map(id => h("output", { id: id + "-count" }, "0")),
   ]);
@@ -54,11 +55,12 @@ export const dismissalSvelte = `
 <section id="dismiss-consumer" dir="rtl" lang="ar">
   <button id="translate-dismiss" onclick={() => { dismissText = "${translated}"; }}>Translate</button>
   <button id="toggle-dismiss" onclick={() => { showDismiss = !showDismiss; }}>Toggle</button>
-  ${names.map((name,i) => `<div id="${ids[i]}"><${name} dismissible={showDismiss} dismissLabel={dismissText} onDismiss={dismissCount("${ids[i]}")}>موضوع</${name}></div>`).join("\n  ")}
+  ${names.map((name,i) => `<div id="${ids[i]}"><${name}${name === "Chip" ? " title={actionTitle(dismissText)}" : ""} dismissible={showDismiss} dismissLabel={dismissText} onDismiss={dismissCount("${ids[i]}")}>موضوع</${name}></div>`).join("\n  ")}
   <div id="disabled-chip"><Chip disabled dismissible dismissLabel="حذف" onDismiss={dismissCount("disabled-chip")}>معطل</Chip></div>
   ${outputs}
 </section>`;
 export const dismissalAngularFields = `
+readonly actionTitle = actionTitle;
 readonly dismissCount = dismissCount;
 readonly dismissText = signal("${initial}");
 readonly showDismiss = signal(true);
@@ -67,7 +69,7 @@ export const dismissalAngular = `
 <section id="dismiss-consumer" dir="rtl" lang="ar">
   <button id="translate-dismiss" (click)="dismissText.set('${translated}')">Translate</button>
   <button id="toggle-dismiss" (click)="showDismiss.set(!showDismiss())">Toggle</button>
-  ${tags.map((tag,i) => `<div id="${ids[i]}"><fsds-${tag} [dismissible]="showDismiss()" [dismissLabel]="dismissText()" [onDismiss]="dismissCount('${ids[i]}')">موضوع</fsds-${tag}></div>`).join("\n  ")}
+  ${tags.map((tag,i) => `<div id="${ids[i]}"><fsds-${tag}${tag === "chip" ? ' [title]="actionTitle(dismissText())"' : ""} [dismissible]="showDismiss()" [dismissLabel]="dismissText()" [onDismiss]="dismissCount('${ids[i]}')">موضوع</fsds-${tag}></div>`).join("\n  ")}
   <div id="disabled-chip"><fsds-chip [disabled]="true" [dismissible]="true" dismissLabel="حذف" [onDismiss]="dismissCount('disabled-chip')">معطل</fsds-chip></div>
   ${outputs}
 </section>`;
@@ -85,6 +87,7 @@ notices.forEach((notice, index) => {
   notice.textContent = "موضوع";
   notice.dismissible = true;
   notice.dismissLabel = "${initial}";
+  if (notice instanceof ChipElement) notice.title = actionTitle(notice.dismissLabel);
   notice.onDismiss = dismissCount(holder.id);
   holder.append(notice);
   dismissArea.append(holder);
@@ -97,7 +100,10 @@ disabledChip.disabled = true;
 disabledChip.dismissLabel = "حذف";
 disabledChip.onDismiss = dismissCount("disabled-chip");
 dismissArea.append(disabledChip);
-dismissArea.querySelector("#translate-dismiss")!.addEventListener("click", () => notices.forEach(n => { n.dismissLabel = "${translated}"; }));
+dismissArea.querySelector("#translate-dismiss")!.addEventListener("click", () => notices.forEach(n => {
+  n.dismissLabel = "${translated}";
+  if (n instanceof ChipElement) n.title = actionTitle(n.dismissLabel);
+}));
 dismissArea.querySelector("#toggle-dismiss")!.addEventListener("click", () => notices.forEach(n => { n.dismissible = !n.dismissible; }));
 document.body.append(dismissArea);
 `;
@@ -138,6 +144,13 @@ export async function verifyDismissal({ page, framework, evidence, expect, obser
   await page.mouse.move(0, 0);
   const chipButtons = area.locator("#dismiss-chip").getByRole("button");
   await expect(chipButtons).toHaveCount(2);
+  const primary = area.locator("#dismiss-chip").getByRole("button", { name: "موضوع", exact: true });
+  const checkTitle = async (title, label) => {
+    await expect(primary).toHaveAttribute("title", title);
+    await expect(button("dismiss-chip", label)).not.toHaveAttribute("title", /.+/);
+    return primary.getAttribute("title");
+  };
+  facts.actionTitles = [await checkTitle("تعديل", initial)];
   for (const control of await chipButtons.all()) {
     const bounds = await control.boundingBox();
     assert.ok(bounds && bounds.width >= 24 && bounds.height >= 24, framework + ": usable Chip action");
@@ -157,6 +170,7 @@ export async function verifyDismissal({ page, framework, evidence, expect, obser
     await cdp.detach();
   }
   await area.locator("#translate-dismiss").click();
+  facts.actionTitles.push(await checkTitle("編集", translated));
   for (const id of ids) {
     await button(id, translated).click();
     await expect(count(id)).toHaveText("3");
