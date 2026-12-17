@@ -1,0 +1,31 @@
+id: NPM-COMPONENT-CONSUMERS-01
+title: 'Verify composed package APIs for navigation and localized dismissal'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-17T20:09:58.997Z'
+updated_at: '2026-12-17T20:09:58.997Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Installed public web consumers and React Native exports'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/release-package-check/browser.mjs'
+    - 'scripts/release-package-check/dismissal.mjs'
+    - 'scripts/release-package-check/navlist.mjs'
+    - 'packages/ds-godot/verification/capability-inventory.json'
+  out: []
+invariants:
+  - 'Preserve both independently committed component contracts and require direct labels'
+acceptance:
+  - id: A1
+    given: 'the combined NavList and localized dismissal commits'
+    when: 'public packages are built installed and rendered'
+    then: 'consumers compile and show named controls and links with working keyboard behavior in every web framework'
+non_functional: {}
+contracts:
+  - name: 'consumer-check'
+    type: contract-test
+    path: 'scripts/release-package-check/browser.mjs'
