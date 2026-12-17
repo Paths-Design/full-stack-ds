@@ -30,6 +30,10 @@ acceptance:
     given: 'an admitted item in Designer'
     when: 'searching and inserting, dragging, saving and rebuilding in VS Code'
     then: 'retain valid authored JSON and existing application behavior'
+  - id: A4
+    given: 'the Vue page editor and shared Library'
+    when: 'using navigation, search, Add component, component details, order and review controls'
+    then: 'compose the example with FSDS Vue components and verify mounted controls in the browser and VS Code'
 non_functional: {}
 contracts:
   - name: 'roster'
