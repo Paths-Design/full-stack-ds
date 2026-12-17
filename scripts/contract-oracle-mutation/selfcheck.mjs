@@ -262,6 +262,12 @@ check(
   true,
 );
 
+const lifecycleTests = spawnSync(process.execPath, [
+  "scripts/contract-oracle-mutation/run.test.mjs",
+], { cwd: resolve(import.meta.dirname, "../.."), encoding: "utf8" });
+check("inventory lifecycle tests pass", lifecycleTests.status, 0);
+if (lifecycleTests.status !== 0) console.error(lifecycleTests.stdout, lifecycleTests.stderr);
+
 if (failures > 0) {
   console.error("\ncontract-oracle mutation self-check: " + failures + " failure(s)");
   process.exit(1);

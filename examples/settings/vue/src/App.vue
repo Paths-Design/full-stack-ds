@@ -124,6 +124,7 @@ function deleteAccount() {
     </Card>
 
     <Dialog
+      closeLabel="Close dialog"
       :open="confirmOpen"
       :onOpenChange="(open) => (confirmOpen = open)"
       modal

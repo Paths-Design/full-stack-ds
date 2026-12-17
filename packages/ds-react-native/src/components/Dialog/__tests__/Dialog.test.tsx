@@ -12,7 +12,7 @@ describe("Dialog React Native", () => {
     const seen: boolean[] = [];
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Dialog open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>);
+    renderer = TestRenderer.create(<Dialog closeLabel="closeLabel" open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>);
   });
     const modal = renderer!.root.findByType(Modal);
     expect(modal.props.visible).toBe(true);
@@ -23,7 +23,7 @@ describe("Dialog React Native", () => {
   it("hides the modal when closed", () => {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Dialog open={false} testID="subject">Body</Dialog>);
+    renderer = TestRenderer.create(<Dialog closeLabel="closeLabel" open={false} testID="subject">Body</Dialog>);
   });
     const modal = renderer!.root.findByType(Modal);
     expect(modal.props.visible).toBe(false);
@@ -31,7 +31,7 @@ describe("Dialog React Native", () => {
   it("renders in-tree with no Modal host and no overlay when modal is false", () => {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Dialog open modal={false} testID="subject">Body</Dialog>);
+    renderer = TestRenderer.create(<Dialog closeLabel="closeLabel" open modal={false} testID="subject">Body</Dialog>);
   });
     expect(renderer!.root.findAllByType(Modal)).toHaveLength(0);
     expect(renderer!.root.findAll((node) => typeof node.type === "string" && node.props.children === "Body").length).toBeGreaterThan(0);
@@ -41,7 +41,7 @@ describe("Dialog React Native", () => {
   it("renders nothing in-tree while closed when modal is false", () => {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Dialog open={false} modal={false} testID="subject">Body</Dialog>);
+    renderer = TestRenderer.create(<Dialog closeLabel="closeLabel" open={false} modal={false} testID="subject">Body</Dialog>);
   });
     expect(renderer!.toJSON()).toBeNull();
     act(() => { renderer!.unmount(); });
@@ -49,7 +49,7 @@ describe("Dialog React Native", () => {
   it("keeps the Modal host and overlay when modal is omitted", () => {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Dialog open testID="subject">Body</Dialog>);
+    renderer = TestRenderer.create(<Dialog closeLabel="closeLabel" open testID="subject">Body</Dialog>);
   });
     expect(renderer!.root.findAllByType(Modal)).toHaveLength(1);
     expect(renderer!.root.findAll((node) => typeof node.type === "string" && node.props.accessible === false && typeof node.props.onPress === "function")).toHaveLength(1);
@@ -59,10 +59,10 @@ describe("Dialog React Native", () => {
     const seen: boolean[] = [];
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Dialog open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>);
+    renderer = TestRenderer.create(<Dialog closeLabel="closeLabel" open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>);
   });
     expect(BackHandler.listenerCount()).toBe(0);
-    act(() => { renderer!.update(<Dialog open modal={false} onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>); });
+    act(() => { renderer!.update(<Dialog closeLabel="closeLabel" open modal={false} onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>); });
     let consumed = false;
     act(() => { consumed = BackHandler.press(); });
     expect(consumed).toBe(true);
@@ -74,7 +74,7 @@ describe("Dialog React Native", () => {
     const seen: boolean[] = [];
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Dialog open modal={false} closeOnEscape={false} onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>);
+    renderer = TestRenderer.create(<Dialog closeLabel="closeLabel" open modal={false} closeOnEscape={false} onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>);
   });
     let consumed = true;
     act(() => { consumed = BackHandler.press(); });
@@ -86,7 +86,7 @@ describe("Dialog React Native", () => {
     const seen: boolean[] = [];
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Dialog open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>);
+    renderer = TestRenderer.create(<Dialog closeLabel="closeLabel" open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Dialog>);
   });
     const overlay = renderer!.root.findAll((node) => node.props.accessible === false && typeof node.props.onPress === "function").at(-1)!;
     act(() => { overlay.props.onPress(); });

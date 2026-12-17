@@ -88,6 +88,21 @@ describe("CompositeControlIR", () => {
     },
   );
 
+  it("attaches segmented keyboard ownership independently of the component name", () => {
+    const contract = loadContract("OTP");
+    contract.name = "AccessCode";
+    contract.cssPrefix = "access-code";
+    const ir = buildComponentIR(contract);
+    const field = findPart(ir.dom, "field");
+    expect(field.segmentedText).toBe(true);
+    for (const name of ["label", "fieldLabel"]) {
+      expect(ir.styledProps.find(p => p.name === name)?.required).toBe(true);
+    }
+    expect(field.events.keydown).toEqual(field.events.input);
+    expect(field.bindings.value).toBeUndefined();
+    expect(ir.compositeControl?.interactionModel).toBe("segmented-text");
+  });
+
   it("fails loud when anatomy duplicates composite-control event authority", () => {
     const contract = loadContract("Select");
     const dom = contract.anatomy && !Array.isArray(contract.anatomy)

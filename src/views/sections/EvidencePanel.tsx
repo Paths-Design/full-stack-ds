@@ -62,7 +62,7 @@ export function EvidencePanel({ component }: EvidencePanelProps) {
 
       <div className="subsection nutrition-facts">
         <h3 className="subsection-title">Generated framework realizations</h3>
-        <Table className="data-table nutrition-table" ariaLabel="Generated framework realizations">
+        <Table contentLabel="Table content" className="data-table nutrition-table" ariaLabel="Generated framework realizations">
           <TableHead>
             <TableRow>
               <TableHeaderCell>Framework</TableHeaderCell>
@@ -97,7 +97,7 @@ export function EvidencePanel({ component }: EvidencePanelProps) {
         <h3 className="subsection-title">Runtime-rail coverage</h3>
         {railEntry ? (
           <>
-            <Table className="data-table nutrition-table" ariaLabel="Runtime-rail coverage">
+            <Table contentLabel="Table content" className="data-table nutrition-table" ariaLabel="Runtime-rail coverage">
               <TableHead>
                 <TableRow>
                   <TableHeaderCell>Framework</TableHeaderCell>
@@ -154,7 +154,7 @@ export function EvidencePanel({ component }: EvidencePanelProps) {
 
       <div className="subsection">
         <h3 className="subsection-title">Residuals &amp; non-claims</h3>
-        <ShowMore maxLines={14}>
+        <ShowMore showMoreLabel="Show more" showLessLabel="Show less" maxLines={14}>
           <ul className="residuals-list">
           <li>
             <strong>Admission-rail status is not bound in-app.</strong> Whether

@@ -19,7 +19,7 @@ const componentAxeOptions = {
   },
 };
 
-const requiredProps = { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {} };
+const requiredProps = { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder" };
 
 describe("Postcard — unit", () => {
   it("renders with default props", async () => {
@@ -36,7 +36,7 @@ describe("Postcard — unit", () => {
 
 describe("Postcard — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-postcard", { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "aria-label": "Test Postcard" }, [{"html":"<span>content</span>"}]);
+    const { element } = await renderElement("fsds-postcard", { "postId": "placeholder", "author": {}, "timestamp": "placeholder", "stats": {}, "postLabel": "placeholder", "likesLabel": "placeholder", "repliesLabel": "placeholder", "repostsLabel": "placeholder", "aria-label": "Test Postcard" }, [{"html":"<span>content</span>"}]);
     const results = await axe(element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

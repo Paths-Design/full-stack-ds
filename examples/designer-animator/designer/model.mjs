@@ -7,6 +7,7 @@ import { resolveTokens } from '../tokens/index.mjs';
 import { ancestors, children, locked, preorder, flows } from './tree.mjs';
 import { components, descriptor, accepts, checkInstance } from './variants.mjs';
 import { elementFor } from './elements.mjs';
+import { bindingStyle, changeBinding, changeShared } from '../../declarative-app/bindings.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
 import { changeProperty, validateEdits } from '../../declarative-app/properties.mjs';
 
@@ -131,7 +132,23 @@ export function blank() {
 
 // The small view is disposable. Re-encoding must preserve the entire admitted source,
 // including every edge, binding and identity. Unsupported input never opens for edit.
-function encode({ title, revision, colors, layers, target }) {
+// The day palette is the existing screen token source. Persist night and
+// layout values when the screen first acquires design bindings.
+function screenTheme(colors, source) {
+  const night = { paper: '#101F20', ink: '#EDF4DF', accent: '#91CDB4', muted: '#B2C7BC' };
+  const layout = { controlRadius: 8, radius: 16, gap: 12, padding: 16 };
+  if (source !== undefined) {
+    for (const key of Object.keys(night)) {
+      color(source.night[key]);
+      night[key] = source.night[key];
+    }
+    for (const key of Object.keys(layout)) layout[key] = numeric(source.layout[key], 1, 2048);
+  }
+  return { themes: { day: colors, night }, layout };
+}
+function encode({ title, revision, colors, layers, target, appearance }) {
+  const bindings = {};
+
   check(layers.length <= 150, 'This screen supports up to 150 layers');
   const tokens = Object.fromEntries(
     Object.keys(palette).map((k) => [k, { $type: 'color', $value: color(colors[k]) }]),
@@ -200,6 +217,11 @@ function encode({ title, revision, colors, layers, target }) {
     } else {
       checkInstance(l);
       if (spec.preset) check(l.content === spec.defaults.content, 'Unsupported composition content');
+      if (l.bindings !== undefined) {
+        for (const mode of ['day', 'night'])
+          bindingStyle(spec.name, l.bindings, appearance.themes[mode], appearance.layout);
+        bindings[l.id] = l.bindings;
+      }
       if (l.edits !== undefined) {
         validateEdits(starters[spec.preset], l.edits);
         edits[l.id] = l.edits;
@@ -252,7 +274,9 @@ function encode({ title, revision, colors, layers, target }) {
   };
   return {
     format: 'fsds.designer/1',
-    ...(target === 'vue-package' || layers.some((l) => descriptor(l.type) && !descriptor(l.type).legacy)
+    ...(target === 'vue-package' ||
+    Object.keys(bindings).length ||
+    layers.some((l) => descriptor(l.type) && !descriptor(l.type).legacy)
       ? { target: 'vue-package' }
       : {}),
     title: name(title),
@@ -262,6 +286,10 @@ function encode({ title, revision, colors, layers, target }) {
     ...(Object.keys(html).length ? { html } : {}),
     ...(Object.keys(instances).length ? { instances } : {}),
     ...(Object.keys(edits).length ? { edits } : {}),
+    ...(Object.keys(bindings).length ? { bindings } : {}),
+    ...(appearance?.authored || Object.keys(bindings).length
+      ? { appearance: { night: appearance.themes.night, layout: appearance.layout } }
+      : {}),
   };
 }
 
@@ -330,6 +358,7 @@ export function project(source) {
       };
     if (l.type === 'text') return { ...l, content: n.content, size: p[sizeKey].value.value };
     const spec = descriptor(type);
+    if (source.bindings?.[n.id]) l.bindings = source.bindings[n.id];
     if (!spec.legacy)
       return {
         ...spec.defaults,
@@ -353,6 +382,7 @@ export function project(source) {
     ...(source.target ? { target: source.target } : {}),
     title: source.title,
     revision: doc.revision,
+    appearance: { ...screenTheme(colors, source.appearance), authored: source.appearance !== undefined },
     layers,
     colors,
   };
@@ -379,11 +409,24 @@ export function edit(source, op) {
     check(accepts(frame, type) && !locked(layers, frame), 'Choose an unlocked frame or compatible slot');
     return frame;
   }
+  const linked = (l, sourceId, path) =>
+    Object.values(l.bindings ?? {}).some((b) => b.sourceId === sourceId && b.path === path);
+  function allowShared(sourceId, path, mode) {
+    check(
+      !layers.some(
+        (l) =>
+          locked(layers, l) &&
+          (linked(l, sourceId, path) ||
+            (mode === 'day' && sourceId === 'project.palette' && l.fill === path)),
+      ),
+      'Unlock bound layers first',
+    );
+  }
   let selection = target?.id;
   if (op.kind === 'title') view.title = op.value;
   else if (op.kind === 'token') {
     check(Object.hasOwn(palette, op.key), 'Unknown token');
-    check(!layers.some((l) => l.fill === op.key && locked(layers, l)), 'Unlock bound layers first');
+    allowShared('project.palette', op.key, 'day');
     view.colors[op.key] = op.value;
   } else if (op.kind === 'insert') {
     check(Object.hasOwn(defaults, op.type), 'Unknown layer');
@@ -479,6 +522,15 @@ export function edit(source, op) {
         target.widthMode = op.mode;
         if (op.mode === 'fixed') target.fixedWidth = numeric(op.width, 1, 4096);
         else delete target.fixedWidth;
+      } else if (op.kind === 'binding') {
+        const bindings = changeBinding(descriptor(target.type)?.name, target.bindings, op);
+        if (bindings) target.bindings = bindings;
+        else delete target.bindings;
+      } else if (op.kind === 'shared') {
+        check(linked(target, op.sourceId, op.path), 'Choose a linked token');
+        allowShared(op.sourceId, op.path, op.mode);
+        view.appearance = { ...changeShared(view.appearance, op), authored: true };
+        view.colors = view.appearance.themes.day;
       } else if (op.kind === 'property') {
         const spec = descriptor(target.type);
         check(spec?.preset, 'Select a composition');
@@ -501,9 +553,17 @@ export function edit(source, op) {
             check(flows({ ...target, ...op.changes }), 'Select a Stack direction first');
           check(
             Object.hasOwn(target, key) &&
-              !['id', 'type', 'locked', 'color', 'parentId', 'widthMode', 'fixedWidth', 'edits'].includes(
-                key,
-              ),
+              ![
+                'id',
+                'type',
+                'locked',
+                'color',
+                'parentId',
+                'widthMode',
+                'fixedWidth',
+                'edits',
+                'bindings',
+              ].includes(key),
             'Unsupported edit ' + key,
           );
           target[key] = v;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed } from "vue";
+const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;
 // @generated:end
 
 // @custom:start imports
@@ -23,7 +24,7 @@ interface Props {
   dismissible?: boolean;
   onDismiss?: () => void;
   dismissLabel: string;
-  icon?: unknown;
+  icon?: import('vue').VNodeChild;
   class?: string;
   dataTestid?: string;
 }
@@ -52,7 +53,7 @@ const classNames = computed(() => [
 <template>
   <div :class="classNames" role="alert" :data-testid="props.dataTestid" data-fsds-component="alert-notice" data-fsds-box="">
     <span v-if="props.icon" :class="'alert-notice__icon'" aria-hidden="true">
-      {{ props.icon }}
+      <FsdsNodeContent :value="props.icon" />
     </span>
     <slot />
     <button v-if="props.dismissible" :class="'alert-notice__dismiss'" type="button" @click="props.onDismiss?.()" :aria-label="props.dismissLabel">

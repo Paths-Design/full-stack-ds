@@ -205,11 +205,9 @@ describe("generateJetpackComposeComponentSource — passive-leaf families", () =
     expect(src).toContain("defaultExpanded: Boolean = false,");
     expect(src).toContain("onExpandedChange: ((Boolean) -> Unit)? = null,");
     expect(src).toContain("expandable: Boolean = false,");
-    // The toggle label params default to their contract messages through the
-    // provided catalog; an explicit argument skips the lookup entirely.
-    expect(src).toContain('collapseText: String = LocalFsdsMessages.current.string("Truncate.collapse", "Show less"),');
-    expect(src).toContain('expandText: String = LocalFsdsMessages.current.string("Truncate.expand", "Show more"),');
-    expect(src).toContain("import com.fullstackds.messages.LocalFsdsMessages");
+    expect(src).toContain("collapseText: String,");
+    expect(src).toContain("expandText: String,");
+    expect(src).not.toContain("LocalFsdsMessages");
     // The toggle label comes from the IR conditional content (expanded →
     // collapseText, collapsed → expandText), not hardcoded labels.
     expect(src).toContain("text = (if (resolvedExpanded) collapseText else expandText),");
@@ -411,7 +409,7 @@ describe("generateJetpackComposeComponentSource — disclosure class (FEAT-COMPO
     expect(src).toContain("open: Boolean? = null,");
     expect(src).toContain("val resolvedOpen = open ?: uncontrolledOpen");
     expect(src).toContain("onOpenChange?.invoke(next)");
-    expect(src).toContain("summary: String? = null,");
+    expect(src).toContain("summary: String,");
     expect(src).toContain("AnimatedVisibility(visible = resolvedOpen)");
     expect(src).toContain("role = Role.Button,");
     expect(src).toContain('stateDescription = if (resolvedOpen) "expanded" else "collapsed"');
@@ -458,7 +456,7 @@ describe("generateJetpackComposeComponentSource — radio-collection class (FEAT
 describe("generateJetpackComposeComponentSource — transfer surface (SHUTTLE-DUAL-LISTBOX-01)", () => {
   it("derives both lists from the options and the value channel (Shuttle)", () => {
     const src = generateJetpackComposeComponentSource(irFor("Shuttle"));
-    expect(src).toContain('options: List<String> = listOf("alpha", "beta", "gamma", "delta", "epsilon"),');
+    expect(src).toContain('options: List<String> = listOf(),');
     expect(src).toContain("value: List<String>? = null,");
     expect(src).toContain("defaultValue: List<String> = emptyList(),");
     expect(src).toContain("val resolvedValue = value ?: uncontrolledValue");
@@ -473,11 +471,11 @@ describe("generateJetpackComposeComponentSource — transfer surface (SHUTTLE-DU
     expect(src.match(/fun Shuttle\(([^)]*)\)/)![1]!.trim().startsWith("modifier: Modifier = Modifier,")).toBe(true);
   });
 
-  it("announces each item's mark as its selected state and names both lists from the catalog (Shuttle)", () => {
+  it("announces each item's mark as its selected state and names both lists from the supplied labels (Shuttle)", () => {
     const src = generateJetpackComposeComponentSource(irFor("Shuttle"));
     expect(src).toContain(".selectable(selected = isMarked, role = Role.Button, onClick = { onToggle(item) })");
-    expect(src).toContain('label = fsdsMessages.string("Shuttle.availableLabel", "Available"),');
-    expect(src).toContain('label = fsdsMessages.string("Shuttle.selectedLabel", "Selected"),');
+    expect(src).toContain('label = availableLabel,');
+    expect(src).toContain('label = selectedLabel,');
     expect(src).toContain(".semantics { contentDescription = label }");
   });
 
@@ -487,8 +485,8 @@ describe("generateJetpackComposeComponentSource — transfer surface (SHUTTLE-DU
     expect(src).toContain("val removeNext = FsdsTransferList.removing(markedSelected, resolvedValue)");
     expect(src).toContain(".clickable(enabled = addNext != null, role = Role.Button) { addNext?.let { markedAvailable = emptySet(); commit(it) } }");
     expect(src).toContain(".clickable(enabled = removeNext != null, role = Role.Button) { removeNext?.let { markedSelected = emptySet(); commit(it) } }");
-    expect(src).toContain('text = fsdsMessages.string("Shuttle.add", "Add"),');
-    expect(src).toContain('text = fsdsMessages.string("Shuttle.remove", "Remove"),');
+    expect(src).toContain('text = addLabel,');
+    expect(src).toContain('text = removeLabel,');
   });
 });
 
@@ -727,7 +725,7 @@ describe("generateJetpackComposeComponentSource — date-grid surface (CALENDAR-
     expect(src.match(/fun Calendar\(([^)]*)\)/)![1]!.trim().startsWith("modifier: Modifier = Modifier,")).toBe(true);
   });
 
-  it("steps the month from the declared nav actions and names them from the catalog (Calendar)", () => {
+  it("steps the month from the declared nav actions and uses the supplied control names (Calendar)", () => {
     const src = generateJetpackComposeComponentSource(irFor("Calendar"));
     expect(src).toContain(".clickable(enabled = !dateGrid.previousDisabled, role = Role.Button) {");
     expect(src).toContain("showMonth(FsdsDateGrid.addMonths(dateGrid.month, -1))");
@@ -743,9 +741,9 @@ describe("generateJetpackComposeComponentSource — date-grid surface (CALENDAR-
     expect(src).toContain('text = "‹",');
     expect(src).toContain("modifier = Modifier.clearAndSetSemantics { },");
     expect(src).toContain("modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },");
-    expect(src).toContain("    val fsdsMessages = LocalFsdsMessages.current");
-    expect(src).toContain('contentDescription = fsdsMessages.string("Calendar.previousMonth", "Previous month")');
-    expect(src).toContain('contentDescription = fsdsMessages.string("Calendar.nextMonth", "Next month")');
+    expect(src).not.toContain("LocalFsdsMessages");
+    expect(src).toContain('contentDescription = previousMonthLabel');
+    expect(src).toContain('contentDescription = nextMonthLabel');
     expect(src).not.toContain('contentDescription = "');
     expect(src).not.toMatch(/import androidx\.compose\.material/);
   });
@@ -849,7 +847,7 @@ describe("generateJetpackComposeComponentSource — centered surface with a stri
     expect(src).toContain("search: String? = null,");
     expect(src).toContain('defaultSearch: String = "",');
     expect(src).toContain("onSearchChange: ((String) -> Unit)? = null,");
-    expect(src).toContain('placeholder: String = LocalFsdsMessages.current.string("Command.searchPlaceholder", "Search..."),');
+    expect(src).toContain('placeholder: String,');
     expect(src).toContain("if (search == null) { uncontrolledSearch = next }");
     expect(src).toContain("onSearchChange?.invoke(next)");
     expect(src).toContain("val resolvedSearch = search ?: uncontrolledSearch");

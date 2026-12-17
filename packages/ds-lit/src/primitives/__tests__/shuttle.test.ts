@@ -12,7 +12,7 @@ shuttleContract(
   {
     async mount(props) {
       const element = document.createElement("fsds-shuttle") as LitElement;
-      Object.assign(element, props);
+      Object.assign(element, { availableLabel: "Available", selectedLabel: "Selected", addLabel: "Add", removeLabel: "Remove" }, props);
       document.body.append(element);
       await element.updateComplete;
       const root = element.shadowRoot?.querySelector(".shuttle");

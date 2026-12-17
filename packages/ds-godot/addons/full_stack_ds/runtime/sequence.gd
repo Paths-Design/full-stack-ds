@@ -44,6 +44,10 @@ func _sync_motion_preference() -> void:
 	effective_reduced_motion = reduced_motion or system_motion_preference == 1
 	if effective_reduced_motion and not previous_preference: _settle()
 
+func _label(slot: String, fallback: String) -> String:
+	var key: String = configuration.get("labelProps", {}).get(slot, "")
+	return str(props.get(key, fallback)) if not key.is_empty() else fallback
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for key in configuration.defaults:
@@ -173,6 +177,8 @@ func _sync() -> void:
 	accessibility_name = str(props.get(configuration.get("nameProp", ""), ""))
 	for i in slides.size():
 		var label := str(labels[i]) if i < labels.size() else ""
+		if label.is_empty():
+			label = _label("position", configuration.sequence.labels.position).replace("{index}", str(i + 1)).replace("{count}", str(slides.size()))
 		slides[i].picker.accessibility_name = label
 		slides[i].wrapper.accessibility_name = label
 	if _initialized and old_count > 0 and budget.valid() and (old_index != budget.index or (old_revision != budget.revision and _tween and _tween.is_running())): _move(old_index)
@@ -191,7 +197,10 @@ func _request(value: int) -> void:
 func _refresh() -> void:
 	if not is_instance_valid(rotation_button): return
 	rotation_button.visible = budget.valid() and budget.duration_ms > 0
-	rotation_button.text = configuration.sequence.labels.stop if budget.playing else configuration.sequence.labels.start
+	var slot := "stop" if budget.playing else "start"
+	rotation_button.text = _label(slot, configuration.sequence.labels[slot])
+	previous.accessibility_name = _label("previous", configuration.names.previous)
+	next.accessibility_name = _label("next", configuration.names.next)
 	rotation_button.accessibility_name = rotation_button.text
 	previous.disabled = not budget.valid()
 	next.disabled = not budget.valid()

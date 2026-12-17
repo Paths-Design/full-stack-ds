@@ -17,8 +17,17 @@ describe("generated native sequence controls", () => {
   const slide = (label: string) => tree.root.findAll(node => String(node.type) === "View").find(node => node.props.accessibilityLabel === label)!;
   const viewport = () => tree.root.findByType(SequenceViewport).find(node => String(node.type) === "View" && Boolean(node.props.onLayout));
   const children = ["First", "Second", "Third"].map(label => createElement(Card, { key: label }, label));
-  async function mount(props: Parameters<typeof Carousel>[0] = {}) {
-    await act(async () => { tree = create(<StrictMode><Carousel slides={["First", "Second", "Third"]} {...props}>{children}</Carousel></StrictMode>); });
+  async function mount(props: Partial<Parameters<typeof Carousel>[0]> = {}) {
+    await act(async () => { tree = create(<StrictMode><Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide" slides={["First", "Second", "Third"]} {...props}>{children}</Carousel></StrictMode>); });
   }
   async function press(label: string) { await act(async () => control(label).props.onPress()); }
   it.each([null, 0, -1, NaN, Infinity])("omits rotation for disabled duration %s while retaining manual navigation", async duration => {
@@ -32,12 +41,30 @@ describe("generated native sequence controls", () => {
   });
   it("restores rotation when a disabled timer becomes enabled and keeps invalid content disabled", async () => {
     await mount({ duration: null });
-    await act(async () => tree.update(<StrictMode><Carousel slides={["First", "Second", "Third"]} duration={1000}>{children}</Carousel></StrictMode>));
+    await act(async () => tree.update(<StrictMode><Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide" slides={["First", "Second", "Third"]} duration={1000}>{children}</Carousel></StrictMode>));
     expect(control("Start slide rotation").props.disabled).toBe(false);
     await press("Start slide rotation");
     await act(async () => { vi.advanceTimersByTime(1000); });
     expect(slide("Second").props.importantForAccessibility).toBe("auto");
-    await act(async () => tree.update(<StrictMode><Carousel slides={["First"]} duration={1000}>{children}</Carousel></StrictMode>));
+    await act(async () => tree.update(<StrictMode><Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide" slides={["First"]} duration={1000}>{children}</Carousel></StrictMode>));
     expect(control("Stop slide rotation").props.disabled).toBe(true);
     expect(control("Next slide").props.disabled).toBe(true);
   });
@@ -73,7 +100,16 @@ describe("generated native sequence controls", () => {
     expect(slide("Third").props.importantForAccessibility).toBe("auto");
   });
   it("consumes a theme movement token independently of dwell and honors live reduced motion", async () => {
-    await act(async () => { tree = create(<FsdsThemeProvider value={{ tokens: { "carousel.motion.duration": "400ms" } }}><Carousel slides={["First", "Second", "Third"]} autoPlay duration={1000}>{children}</Carousel></FsdsThemeProvider>); });
+    await act(async () => { tree = create(<FsdsThemeProvider value={{ tokens: { "carousel.motion.duration": "400ms" } }}><Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide" slides={["First", "Second", "Third"]} autoPlay duration={1000}>{children}</Carousel></FsdsThemeProvider>); });
     await act(async () => viewport().props.onLayout({ nativeEvent: { layout: { width: 320 } } }));
     await press("Next slide");
     expect(Animated.motions.map(motion => motion.config.duration)).toEqual([400, 400]);
@@ -96,7 +132,16 @@ describe("generated native sequence controls", () => {
       const [count, setCount] = useState(0);
       return createElement("consumer", { count, increment: () => setCount(count + 1) });
     }
-    await act(async () => { tree = create(<Carousel slides={["First", "Second"]}><Child key="a" /><Card key="b">Second</Card></Carousel>); });
+    await act(async () => { tree = create(<Carousel
+      label="Featured content"
+      roleDescription="carousel"
+      rotationStartLabel="Start slide rotation"
+      rotationStopLabel="Stop slide rotation"
+      slideRoleDescription="slide"
+      slidePositionLabel="{index} of {count}"
+      previousSlideLabel="Previous slide"
+      nextSlideLabel="Next slide"
+      chooseSlideLabel="Choose slide" slides={["First", "Second"]}><Child key="a" /><Card key="b">Second</Card></Carousel>); });
     await act(async () => tree.root.find(node => String(node.type) === "consumer").props.increment());
     await press("Next slide");
     expect(slide("First").props.importantForAccessibility).toBe("no-hide-descendants");

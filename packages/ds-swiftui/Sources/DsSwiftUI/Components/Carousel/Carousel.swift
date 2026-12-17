@@ -22,7 +22,11 @@ enum CarouselTokens {
 
 /// Emitted through the sequence pager path: the slide channel rides ControllableValue<Int>; the rotation affordance toggles a dwell timer (6000ms from the token graph), previous/next step the channel, and the picker composition requests positions. The viewport shows the consumer's projected surface.
 public struct Carousel<Content: View>: View {
-    @Environment(\.fsdsMessages) private var fsdsMessages
+    private let `chooseSlideLabel`: String
+    private let `nextSlideLabel`: String
+    private let `previousSlideLabel`: String
+    private let `rotationStopLabel`: String
+    private let `rotationStartLabel`: String
     private var fsdsScopes: FsdsComponentTokenScopes {
         CarouselTokens.scopes
     }
@@ -31,12 +35,17 @@ public struct Carousel<Content: View>: View {
     private let autoPlay: Bool
     private let duration: Double?
     private let indicator: CarouselIndicator
-    private let labelProp: String?
+    private let label: String
     private let content: Content
     @State private var playing: Bool
     @Environment(\.fsdsTheme) private var fsdsTheme
 
     public init(
+        `chooseSlideLabel`: String,
+        `nextSlideLabel`: String,
+        `previousSlideLabel`: String,
+        `rotationStopLabel`: String,
+        `rotationStartLabel`: String,
         index: Binding<Int>? = nil,
         defaultIndex: Int = 0,
         onIndexChange: ((Int) -> Void)? = nil,
@@ -44,20 +53,23 @@ public struct Carousel<Content: View>: View {
         autoPlay: Bool = false,
         duration: Double? = nil,
         indicator: CarouselIndicator = .pagination,
-        label: String? = nil,
+        label: String,
         @ViewBuilder content: () -> Content
     ) {
+        self.`chooseSlideLabel` = `chooseSlideLabel`
+        self.`nextSlideLabel` = `nextSlideLabel`
+        self.`previousSlideLabel` = `previousSlideLabel`
+        self.`rotationStopLabel` = `rotationStopLabel`
+        self.`rotationStartLabel` = `rotationStartLabel`
         self._slide = ControllableState(controlled: index, defaultValue: defaultIndex, onChange: onIndexChange)
         self.slides = slides
         self.autoPlay = autoPlay
         self.duration = duration
         self.indicator = indicator
-        self.labelProp = label
+        self.label = label
         self.content = content()
         self._playing = State(initialValue: autoPlay)
     }
-
-    private var label: String { labelProp ?? fsdsMessages.string("Carousel.regionLabel", default: "Featured content") }
 
     private var valid: Bool {
         !slides.isEmpty && slide.value >= 0 && slide.value < slides.count
@@ -92,7 +104,7 @@ public struct Carousel<Content: View>: View {
 
     public var body: some View {
         VStack(spacing: gap) {
-            Button(playing ? fsdsMessages.string("Carousel.rotationStop", default: "Stop slide rotation") : fsdsMessages.string("Carousel.rotationStart", default: "Start slide rotation")) {
+            Button(playing ? `rotationStopLabel` : `rotationStartLabel`) {
                 playing.toggle()
             }
             .buttonStyle(.plain)
@@ -106,13 +118,13 @@ public struct Carousel<Content: View>: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!valid)
-                .accessibilityLabel(fsdsMessages.string("Carousel.previousSlide", default: "Previous slide"))
+                .accessibilityLabel(`previousSlideLabel`)
                 Pagination(
                     index: slide.binding(),
                     pages: slides,
                     presentation: .indicators,
                     progress: (indicator == .pagination || indicator == .both) ? .elapsed : .none,
-                    label: fsdsMessages.string("Carousel.chooseSlide", default: "Choose slide")
+                    label: `chooseSlideLabel`
                 )
                 Button {
                     step(1)
@@ -121,7 +133,7 @@ public struct Carousel<Content: View>: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!valid)
-                .accessibilityLabel(fsdsMessages.string("Carousel.nextSlide", default: "Next slide"))
+                .accessibilityLabel(`nextSlideLabel`)
             }
         }
         .fsdsAccessibilityLabel(label)

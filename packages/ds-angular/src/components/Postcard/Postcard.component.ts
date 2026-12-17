@@ -1,7 +1,7 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { NgClass } from "@angular/common";
-import { formatFsdsMessage, injectFsdsMessages } from "../../primitives/messages.js";
+import { formatFsdsMessage } from "../../primitives/messages.js";
 import { StackComponent } from "../../primitives/index.js";
 // @generated:end
 
@@ -21,14 +21,12 @@ export type PostcardEmbed = { type: 'image' | 'video' | 'audio'; url: string; as
 // @custom:end
 
 // @generated:start component
-const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}", replies: "Replies: {count}", reposts: "Reposts: {count}" };
-
 @Component({
   selector: "fsds-postcard",
   standalone: true,
   imports: [NgClass],
   host: { "data-fsds-component": "postcard" },
-  template: `<article [ngClass]="classes()" [attr.aria-label]="formatFsdsMessage(fsdsMessages().postLabel, { name: author.name })" data-fsds-box="">
+  template: `<article [ngClass]="classes()" [attr.aria-label]="formatFsdsMessage(postLabel, { name: author.name })" data-fsds-box="">
   <div [ngClass]="'postcard__header'">
     <div [ngClass]="'postcard__userInfo'">
       <span [ngClass]="'postcard__displayName'">
@@ -48,13 +46,13 @@ const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}",
   <div [ngClass]="'postcard__footer'">
     <div [ngClass]="'postcard__stats'">
       <span [ngClass]="'postcard__stat'">
-        {{ formatFsdsMessage(fsdsMessages().likes, { count: stats.likes }) }}
+        {{ formatFsdsMessage(likesLabel, { count: stats.likes }) }}
       </span>
       <span [ngClass]="'postcard__stat'">
-        {{ formatFsdsMessage(fsdsMessages().replies, { count: stats.replies }) }}
+        {{ formatFsdsMessage(repliesLabel, { count: stats.replies }) }}
       </span>
       <span [ngClass]="'postcard__stat'">
-        {{ formatFsdsMessage(fsdsMessages().reposts, { count: stats.reposts }) }}
+        {{ formatFsdsMessage(repostsLabel, { count: stats.reposts }) }}
       </span>
     </div>
   </div>
@@ -62,13 +60,16 @@ const PostcardMessages = { postLabel: "Post by {name}", likes: "Likes: {count}",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PostcardComponent {
-  protected readonly fsdsMessages = injectFsdsMessages("Postcard", PostcardMessages);
   protected readonly formatFsdsMessage = formatFsdsMessage;
   @Input({ required: true }) postId!: string;
   @Input({ required: true }) author!: PostcardAuthor;
   @Input({ required: true }) timestamp!: string;
   @Input({ required: true }) stats!: PostcardStats;
   @Input() embed?: PostcardEmbed;
+  @Input({ required: true }) postLabel!: string;
+  @Input({ required: true }) likesLabel!: string;
+  @Input({ required: true }) repliesLabel!: string;
+  @Input({ required: true }) repostsLabel!: string;
   @Input() class?: string;
   @Input() type?: string;
 

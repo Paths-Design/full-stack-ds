@@ -1,3 +1,4 @@
+import { activeDescendantBody } from "../../active-descendant-source.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -496,7 +497,9 @@ function emitAngularKeyboardHandlerFunctions(
       ? `event: KeyboardEvent, value: string`
       : `event: KeyboardEvent`;
     lines.push(`  function ${ident}(${param}): void {`);
-    if (actions.some((a) => a.op === "select")) {
+    if (actions.every(a => a.op.startsWith("active-"))) {
+      lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line));
+    } else if (actions.some((a) => a.op === "select")) {
       emitAngularSelectKeydownBody(lines, ir, bindings, part);
     } else if (actions.every((a) => a.op.startsWith("roving-"))) {
       if (!itemSelector) {

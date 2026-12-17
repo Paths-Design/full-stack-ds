@@ -16,7 +16,7 @@ shuttleContract(
   {
     async mount(props) {
       const target = document.body.appendChild(document.createElement("div"));
-      render(Shuttle, { props: { ...props }, target });
+      render(Shuttle, { props: { availableLabel: "Available", selectedLabel: "Selected", addLabel: "Add", removeLabel: "Remove", ...props }, target });
       await tick();
       const root = target.querySelector(".shuttle");
       if (!root) throw new Error("missing .shuttle");

@@ -1,0 +1,55 @@
+id: NPM-CONTENT-TYPES-01
+title: 'Type and render portable node props idiomatically in web consumers'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified installed public types and native element rendering for the changed content inputs.'
+created_at: '2026-12-17T16:10:43.220Z'
+updated_at: '2026-12-17T19:29:06.368Z'
+created_by_session: '01a284c3-3e59-7022-861e-351377459bb8'
+blast_radius:
+  modules:
+    - 'web content prop lowering'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks'
+    - 'packages/ds-codegen/src/non-react-types.ts'
+    - 'e2e/content-node-props.spec.ts'
+    - packages/ds-angular/src/components
+    - packages/ds-lit/src/components
+    - packages/ds-svelte/src/components
+    - packages/ds-vue/src/components
+    - scripts/public-types-consumer/fixtures.mjs
+    - scripts/release-package-check/browser.mjs
+  out: []
+invariants:
+  - 'Node content preserves framework identity and has a declared public renderable type'
+acceptance:
+  - id: A1
+    given: 'published node prop declarations'
+    when: 'consumers supply native content or arbitrary objects'
+    then: 'valid native content is accepted and invalid objects are rejected'
+  - id: A2
+    given: 'node content'
+    when: 'rendered by web components'
+    then: 'native elements render instead of object stringification'
+non_functional: {}
+contracts:
+  - name: 'content-props'
+    type: api
+    path: 'packages/ds-contracts/prop-type.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "node scripts/release-package-check/verify.mjs --web at 3eb9c3884 passed installed content types under Bundler and NodeNext ESM/CJS. Plain data and empty object errors are required, including for Lit. Directives are wrapped in a template. See candidate-web.log. Raw run logs in /private/tmp/fsds-6291. Artifact verification checks the tracked source and commit."
+    recorded_at: "2026-12-17T19:28:10.641Z"
+    artifact_path: scripts/public-types-consumer/fixtures.mjs
+    commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Chromium rendered the SVG child through Vue VNode, Svelte snippet and Lit Node inputs without object stringification. Companion type and template checks passed. See stable-browser.log and candidate-rail.log. Raw run logs in /private/tmp/fsds-6291. Artifact verification checks the tracked source and commit."
+    recorded_at: "2026-12-17T19:28:12.795Z"
+    artifact_path: e2e/content-node-props.spec.ts
+    commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab

@@ -139,10 +139,15 @@ export async function exercise(folder, out, edited = false, reverse = false, str
           assert.equal(order[5][1], 'Open Dialog');
           await sheet.getByRole('button', { name: 'Open Dialog' }).click();
           const dialog = page.getByRole('dialog', { name: 'Trail briefing' });
+          await expect(dialog).toHaveCSS('border-top-left-radius', '17px');
           await expect(dialog).toBeVisible();
           await expect(page.locator('[data-fsds-component="dialog"]')).toHaveClass(/dialog--lg/);
           await expect(dialog).toContainText('Review the details before continuing.');
-          (proof.dialogs ??= []).push({ name: item.name, text: await dialog.innerText() });
+          (proof.dialogs ??= []).push({
+            name: item.name,
+            text: await dialog.innerText(),
+            radius: await dialog.evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
+          });
           if (!i) await shot('dialog');
           await dialog.getByRole('button', { name: 'Back to trail' }).click();
           await expect(dialog).not.toBeVisible();

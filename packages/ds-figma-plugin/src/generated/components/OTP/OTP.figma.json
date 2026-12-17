@@ -110,21 +110,19 @@
       "name": "label",
       "safeName": "label",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible label for the OTP group.",
-      "defaultExpr": "\"One-time password\"",
-      "nodeKind": null,
-      "defaultMessage": "groupLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "fieldLabel",
       "safeName": "fieldLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible label applied to each one-character OTP field.",
-      "defaultExpr": "\"One-time password digit\"",
-      "nodeKind": null,
-      "defaultMessage": "fieldLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "ariaDescribedby",
@@ -134,22 +132,6 @@
       "description": "External description element id for the OTP group.",
       "defaultExpr": null,
       "nodeKind": null
-    }
-  ],
-  "messages": [
-    {
-      "key": "groupLabel",
-      "catalogKey": "OTP.groupLabel",
-      "defaultMessage": "One-time password",
-      "description": "Accessible name of the group of code fields.",
-      "params": []
-    },
-    {
-      "key": "fieldLabel",
-      "catalogKey": "OTP.fieldLabel",
-      "defaultMessage": "One-time password digit",
-      "description": "Accessible name of each code field.",
-      "params": []
     }
   ],
   "designBindings": [

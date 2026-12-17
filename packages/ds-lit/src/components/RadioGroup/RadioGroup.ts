@@ -134,7 +134,7 @@ export class RadioGroupElement extends LitElement {
     }
   `;
 
-  @property({ attribute: false }) options?: RadioGroupOption[] = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"}];
+  @property({ attribute: false }) options?: RadioGroupOption[] = [];
   @property({ type: String }) name!: string;
   @property({ type: String }) value?: string;
   @property({ type: String }) defaultValue?: string;
@@ -166,7 +166,7 @@ export class RadioGroupElement extends LitElement {
 
   override render() {
     return html`<fieldset class="${this.computeClasses()}" role="radiogroup" aria-label=${ifDefined(this.ariaLabel ?? undefined)} data-fsds-box="">
-  ${((this.options ?? [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"}])).map((item) => html`
+  ${((this.options ?? [])).map((item) => html`
   <label class=${'radio-group__item'} data-checked=${(item.value === this.behavior.selection)} data-disabled=${ifDefined(item.disabled)} title=${ifDefined(item.description)}>
     <input class=${'radio-group__option'} type="radio" @change=${(e: Event) => requestNativeRadioChange(e, () => this.behavior.setSelection(item.value), () => this.behavior.selection)} name=${ifDefined(this.name)} .value=${item.value} .checked=${(item.value === this.behavior.selection)} .disabled=${item.disabled} aria-label=${ifDefined(item.label)} aria-checked=${((item.value === this.behavior.selection)) ? 'true' : 'false'} />
     <span class=${'radio-group__label'}>${item.label}</span>

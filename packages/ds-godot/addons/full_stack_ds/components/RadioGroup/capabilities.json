@@ -95,7 +95,7 @@
   },
   "projectedProps": [],
   "defaults": {
-    "options": "[{\"value\":\"alpha\",\"label\":\"Alpha\"},{\"value\":\"beta\",\"label\":\"Beta\"}]",
+    "options": "[]",
     "orientation": "\"vertical\""
   },
   "excludedProps": [

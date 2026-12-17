@@ -3,7 +3,6 @@ import { canActivateInteraction } from "../../primitives/interaction.js";
 import { type HTMLAttributes, type ReactNode, useId } from "react";
 import { Stack } from "../../primitives";
 import { useSheet } from "./useSheet";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Sheet.css";
 // @generated:end
 
@@ -20,7 +19,7 @@ export type SheetSide = "top" | "right" | "bottom" | "left";
 // @custom:end
 
 // @generated:start props
-export interface SheetProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDescribedby" | "ariaLabel" | "ariaLabelledby" | "children" | "className" | "data-testid" | "defaultOpen" | "modal" | "onOpenChange" | "open" | "side"> {
+export interface SheetProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDescribedby" | "ariaLabel" | "ariaLabelledby" | "children" | "className" | "closeLabel" | "data-testid" | "defaultOpen" | "modal" | "onOpenChange" | "open" | "side"> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -29,6 +28,7 @@ export interface SheetProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDe
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
+  closeLabel: string;
   className?: string;
   "data-testid"?: string;
   children?: ReactNode;
@@ -54,7 +54,7 @@ export function SheetContent({
 }: SheetContentProps) {
   const classNames = ["sheet__content", className].filter(Boolean).join(" ");
   return (
-    <Stack className={classNames} data-testid={testId}>
+    <Stack role="dialog" className={classNames} data-testid={testId}>
       {children}
     </Stack>
   );
@@ -157,8 +157,6 @@ export function SheetFooter({
 // @generated:end
 
 // @generated:start component
-const SheetMessages = { close: "Close sheet" };
-
 export function Sheet({
   open: controlledOpen,
   defaultOpen,
@@ -171,10 +169,10 @@ export function Sheet({
   ariaLabel,
   ariaLabelledby,
   ariaDescribedby,
+  closeLabel,
   slots,
   ...rest
 }: SheetProps) {
-  const fsdsMessages = useFsdsMessages("Sheet", SheetMessages);
   const { panelRef, openness, setOpenness, renderInPortal } = useSheet({
     open: controlledOpen,
     defaultOpen,
@@ -208,7 +206,7 @@ export function Sheet({
             <p className="sheet__description" id={`${instanceId}-description`}>
               {slots?.description}
             </p>
-            <button className="sheet__close" type="button" onClick={(e) => { if (canActivateInteraction(e, false)) setOpenness(false); }} aria-label={fsdsMessages.close} />
+            <button className="sheet__close" type="button" onClick={(e) => { if (canActivateInteraction(e, false)) setOpenness(false); }} aria-label={closeLabel} />
           </div>
           <div className="sheet__body">
             {children}

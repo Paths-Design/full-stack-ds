@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 
 /**
  * Drives the generated Shuttle through its semantics tree: both lists are
- * named from the catalog, a tap marks an item as Compose `selected` state,
+ * named by the caller, a tap marks an item as Compose `selected` state,
  * and the add and remove controls move the marked items and report the value.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -22,37 +22,37 @@ class ShuttleSemanticsTest {
     private val options = listOf("alpha", "beta", "gamma")
 
     @Test
-    fun bothListsAreNamedFromTheCatalog() = runComposeUiTest {
-        setContent { Shuttle(options = options, defaultValue = listOf("gamma")) }
-        onNodeWithContentDescription("Available").assertExists()
-        onNodeWithContentDescription("Selected").assertExists()
+    fun bothListsUseTheSuppliedNames() = runComposeUiTest {
+        setContent { Shuttle(availableLabel = "Disponibles", selectedLabel = "Sélectionnés", addLabel = "Ajouter", removeLabel = "Retirer", options = options, defaultValue = listOf("gamma")) }
+        onNodeWithContentDescription("Disponibles").assertExists()
+        onNodeWithContentDescription("Sélectionnés").assertExists()
     }
 
     @Test
     fun aTapMarksAnItemAsSelectedAndEnablesItsControl() = runComposeUiTest {
-        setContent { Shuttle(options = options, defaultValue = listOf("gamma")) }
-        onNodeWithText("Add").assertIsNotEnabled()
-        onNodeWithText("Remove").assertIsNotEnabled()
+        setContent { Shuttle(availableLabel = "Disponibles", selectedLabel = "Sélectionnés", addLabel = "Ajouter", removeLabel = "Retirer", options = options, defaultValue = listOf("gamma")) }
+        onNodeWithText("Ajouter").assertIsNotEnabled()
+        onNodeWithText("Retirer").assertIsNotEnabled()
         onNodeWithText("beta").assertIsNotSelected().performClick()
         onNodeWithText("beta").assertIsSelected()
-        onNodeWithText("Add").assertIsEnabled()
-        onNodeWithText("Remove").assertIsNotEnabled()
+        onNodeWithText("Ajouter").assertIsEnabled()
+        onNodeWithText("Retirer").assertIsNotEnabled()
         onNodeWithText("beta").performClick()
         onNodeWithText("beta").assertIsNotSelected()
-        onNodeWithText("Add").assertIsNotEnabled()
+        onNodeWithText("Ajouter").assertIsNotEnabled()
     }
 
     @Test
     fun addAndRemoveMoveTheMarkedItemsAndReportTheValue() = runComposeUiTest {
         val values = mutableListOf<List<String>>()
-        setContent { Shuttle(options = options, defaultValue = listOf("gamma"), onValueChange = { values += it }) }
+        setContent { Shuttle(availableLabel = "Disponibles", selectedLabel = "Sélectionnés", addLabel = "Ajouter", removeLabel = "Retirer", options = options, defaultValue = listOf("gamma"), onValueChange = { values += it }) }
         onNodeWithText("alpha").performClick()
         onNodeWithText("beta").performClick()
-        onNodeWithText("Add").performClick()
+        onNodeWithText("Ajouter").performClick()
         onNodeWithText("alpha").assertIsNotSelected()
-        onNodeWithText("Add").assertIsNotEnabled()
+        onNodeWithText("Ajouter").assertIsNotEnabled()
         onNodeWithText("gamma").performClick()
-        onNodeWithText("Remove").performClick()
+        onNodeWithText("Retirer").performClick()
         assertEquals(listOf(listOf("gamma", "alpha", "beta"), listOf("alpha", "beta")), values)
     }
 }

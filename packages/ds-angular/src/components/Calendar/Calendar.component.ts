@@ -2,7 +2,6 @@
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgFor } from "@angular/common";
 import { createReactiveDateGrid } from "../../primitives/date-grid-signal.js";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { StackComponent } from "../../primitives/index.js";
 import { useCalendar } from "./useCalendar.js";
 // @generated:end
@@ -20,8 +19,6 @@ export type CalendarMode = "single" | "range";
 // @custom:end
 
 // @generated:start component
-const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next month" };
-
 @Component({
   selector: "fsds-calendar",
   standalone: true,
@@ -29,7 +26,7 @@ const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next mon
   host: { "data-fsds-component": "calendar" },
   template: `<div [ngClass]="classes()" role="group" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" data-fsds-box="">
   <div [ngClass]="'calendar__header'">
-    <button [ngClass]="'calendar__nav'" type="button" data-calendar-nav="previous" (click)="dateGrid.previous()" [attr.aria-label]="fsdsMessages().previousMonth" [attr.aria-disabled]="dateGrid.state.previousDisabled">
+    <button [ngClass]="'calendar__nav'" type="button" data-calendar-nav="previous" (click)="dateGrid.previous()" [attr.aria-label]="previousMonthLabel" [attr.aria-disabled]="dateGrid.state.previousDisabled">
       <span aria-hidden="true">
         {{ '‹' }}
       </span>
@@ -37,7 +34,7 @@ const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next mon
     <span [ngClass]="'calendar__caption'" aria-live="polite">
       {{ dateGrid.state.caption }}
     </span>
-    <button [ngClass]="'calendar__nav'" type="button" data-calendar-nav="next" (click)="dateGrid.next()" [attr.aria-label]="fsdsMessages().nextMonth" [attr.aria-disabled]="dateGrid.state.nextDisabled">
+    <button [ngClass]="'calendar__nav'" type="button" data-calendar-nav="next" (click)="dateGrid.next()" [attr.aria-label]="nextMonthLabel" [attr.aria-disabled]="dateGrid.state.nextDisabled">
       <span aria-hidden="true">
         {{ '›' }}
       </span>
@@ -73,7 +70,6 @@ const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next mon
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalendarComponent {
-  protected readonly fsdsMessages = injectFsdsMessages("Calendar", CalendarMessages);
   private readonly inputCaption = signal<string | undefined>(undefined);
   @Input() get caption(): string | undefined { return this.inputCaption(); }
   set caption(value: string | undefined) { this.inputCaption.set(value); }
@@ -105,6 +101,8 @@ export class CalendarComponent {
   @Input() get locale(): string | undefined { return this.inputLocale() ?? "en-US"; }
   set locale(value: string | undefined) { this.inputLocale.set(value); }
   @Input() shouldCloseOnSelect?: boolean = true;
+  @Input({ required: true }) previousMonthLabel!: string;
+  @Input({ required: true }) nextMonthLabel!: string;
   @Input() class?: string;
 
   private destroyRef = inject(DestroyRef);

@@ -28,7 +28,7 @@ interface Props {
   variant?: BadgeVariant;
   intent?: BadgeIntent;
   size?: BadgeSize;
-  icon?: unknown;
+  icon?: import('svelte').Snippet | string | number | boolean | null;
   showStatusIcon?: boolean;
   class?: string;
   children?: import('svelte').Snippet;
@@ -56,7 +56,7 @@ const classes = $derived(
 
 <span class={classes} data-fsds-component="badge" data-fsds-box="">
   {#if icon}
-  <span class={'badge__icon'} aria-hidden="true">{icon}</span>
+  <span class={'badge__icon'} aria-hidden="true">{#if typeof icon === "function"}{@render icon()}{:else}{icon}{/if}</span>
   {/if}
   <span class={'badge__content'}>
     {@render children?.()}

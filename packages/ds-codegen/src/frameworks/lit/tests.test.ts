@@ -203,7 +203,7 @@ describe("generateLitTest — real corpus contracts", () => {
     expect(source).toContain(`import "../Dialog";`);
     expect(source).toContain(`"onOpenChange"`);
     expect(source).toContain(
-      `renderElement("fsds-dialog", { "open": true }, [{"slotName":"title","html":"<span>Test Dialog title</span>"}`,
+      `renderElement("fsds-dialog", { "closeLabel": "placeholder", "open": true }, [{"slotName":"title","html":"<span>Test Dialog title</span>"}`,
     );
     expect(source).toContain(`{"html":"<span>content</span>"}`);
     expect(source).not.toContain(`knownScaffoldViolationIds`);

@@ -22,6 +22,11 @@ export const SWIFT_MESSAGES_ENVIRONMENT = "@Environment(\\.fsdsMessages) private
 /** `fsdsMessages.string(...)` for `message`; `params` maps each declared param to a Swift `String` expression. */
 export function swiftMessage(ir: ComponentIR, message: MessageIR, params: Record<string, string> = {}): string {
   requireNativeParams(ir, message, params);
+  if (message.sourceProp) {
+    const template = "`" + message.sourceProp + "`";
+    if (message.params.length === 0) return template;
+    return `FsdsMessages.format(${template}, [${message.params.map(name => `${swiftLiteral(name)}: ${params[name]}`).join(", ")}])`;
+  }
   const args = [swiftLiteral(message.catalogKey), `default: ${swiftLiteral(message.defaultMessage)}`];
   if (message.params.length > 0) {
     args.push(`params: [${message.params.map((name) => `${swiftLiteral(name)}: ${params[name]}`).join(", ")}]`);
@@ -62,16 +67,13 @@ export function swiftStringProp(ir: ComponentIR, name: string, indent: string, i
       accessor: [`${indent}private var ${identifier}: String { ${name}Prop ?? ${swiftMessage(ir, message)} }`],
     };
   }
-  const prop = ir.styledProps.find((p) => p.safeName === name);
-  if (prop?.required && prop.defaultExpr === undefined) {
-    return {
-      stored: `${indent}private let ${identifier}: String`,
-      param: `${identifier}: String,`,
-      assign: `${indent}${indent}self.${identifier} = ${identifier}`,
-      accessor: [],
-    };
-  }
-  const authored = prop?.defaultExpr?.replace(/^["']|["']$/g, "");
+  if (ir.styledProps.find(p => p.safeName === name)?.required) return {
+    stored: `${indent}private let ${identifier}: String`,
+    param: `${identifier}: String,`,
+    assign: `${indent}${indent}self.${identifier} = ${identifier}`,
+    accessor: [],
+  };
+  const authored = ir.styledProps.find((p) => p.safeName === name)?.defaultExpr?.replace(/^["']|["']$/g, "");
   return {
     stored: `${indent}private let ${identifier}: String?`,
     param: `${identifier}: String? = ${authored ? swiftLiteral(authored) : "nil"},`,

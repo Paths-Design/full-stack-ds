@@ -48,7 +48,7 @@ fun Details(
     open: Boolean? = null,
     defaultOpen: Boolean = false,
     onOpenChange: ((Boolean) -> Unit)? = null,
-    summary: String? = null,
+    summary: String,
     content: @Composable () -> Unit,
 ) {
     var uncontrolledOpen by remember { mutableStateOf(defaultOpen) }

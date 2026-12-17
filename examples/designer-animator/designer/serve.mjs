@@ -1,12 +1,16 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { root as trailbook } from '../../declarative-app/routes.mjs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { animator } from '../animator.mjs';
 import { session } from './host.mjs';
 import { surface, answer } from './surface.mjs';
 
-export async function serve(folder, project, file) {
+export async function serve(folder = trailbook, project, file) {
+  if (!file && existsSync(resolve(folder, 'app.json')) && !existsSync(resolve(folder, 'design.json')))
+    file = 'index.json';
   const open = file ? (await import('./page-host.mjs')).pageSession : session;
   const sessions = new Map();
   let host;
@@ -68,6 +72,6 @@ export async function serve(folder, project, file) {
   return { url: 'http://' + host, close: () => app.close() };
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const folder = resolve(process.argv[2] || 'tmp/designer-screen');
+  const folder = resolve(process.argv[2] || trailbook);
   console.log('Designer', folder, (await serve(folder, undefined, process.argv[3])).url);
 }

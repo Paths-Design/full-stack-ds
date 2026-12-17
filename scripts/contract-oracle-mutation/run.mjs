@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { createServer } from "node:net";
 import { basename, dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   CONTRACT_MUTANTS,
   applyContractMutation,
@@ -26,6 +27,10 @@ const STAGES = Object.freeze({
   },
   "generate-all": {
     command: ["pnpm", "run", "generate", "--", "--target=all"],
+    evidenceClass: "structural",
+  },
+  "godot-inventory": {
+    command: ["node", "packages/ds-codegen/dist/frameworks/godot/capabilities.js", ".", "--check"],
     evidenceClass: "structural",
   },
   admission: {
@@ -102,6 +107,7 @@ const PROFILES = Object.freeze({
   core: [
     "generate-check",
     "generate-all",
+    "godot-inventory",
     "admission",
     "audit-a11y",
     "root-tests",
@@ -458,20 +464,24 @@ function writeReport(report, reportDir) {
   writeFileSync(join(reportDir, "report.md"), renderMarkdown(report, reportDir));
 }
 
-async function runStages({
+export async function runStages({
   label,
   stageIds,
   sandboxRepo,
   reportDir,
   timeoutMinutes,
   env,
+  refreshInventory = false,
+  commandRunner = runCommand,
 }) {
   const results = [];
   for (const stageId of stageIds) {
     const stage = STAGES[stageId];
-    const result = await runCommand({
+    const result = await commandRunner({
       id: label + ":" + stageId,
-      command: stage.command,
+      command: stageId === "godot-inventory" && refreshInventory
+        ? [...stage.command.slice(0, -1), "--write"]
+        : stage.command,
       cwd: sandboxRepo,
       logPath: join(reportDir, "logs", label, stageId + ".log"),
       timeoutMinutes,
@@ -657,6 +667,7 @@ async function main() {
 
       const stages = await runStages({
         label: mutant.id,
+        refreshInventory: true,
         stageIds: PROFILES[options.profile],
         sandboxRepo,
         reportDir,
@@ -707,20 +718,16 @@ async function main() {
       writeReport(report, reportDir);
 
       writeFileSync(contractFile, originalText);
-      const restore = await runCommand({
-        id: mutant.id + ":restore-generation",
-        command: ["pnpm", "run", "generate", "--", "--target=all"],
-        cwd: sandboxRepo,
-        logPath: join(
-          reportDir,
-          "logs",
-          mutant.id,
-          "restore-generation.log",
-        ),
+      const restore = await runStages({
+        label: mutant.id + "-restore",
+        stageIds: ["generate-all", "godot-inventory"],
+        refreshInventory: true,
+        sandboxRepo,
+        reportDir,
         timeoutMinutes: options.stageTimeoutMinutes,
         env,
       });
-      if (restore.code !== 0) {
+      if (restore.length !== 2 || restore.some(stage => stage.code !== 0)) {
         throw new Error("Failed to restore generated output after " + mutant.id);
       }
       const restoredDiff = trackedDiff(sandboxRepo);
@@ -791,7 +798,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error("[mutation] FATAL: " + (error.stack ?? error));
-  process.exitCode = 2;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    console.error("[mutation] FATAL: " + (error.stack ?? error));
+    process.exitCode = 2;
+  });
+}

@@ -4,7 +4,7 @@ const frameworks = ["react", "vue", "svelte", "angular", "lit"] as const;
 type Framework = typeof frameworks[number];
 
 async function configure(page: Page, props: Record<string, unknown>) {
-  await page.evaluate(next => window.postMessage({ type: "fsds:config", props: next, tokenCss: "" }, "*"), props);
+  await page.evaluate(next => window.postMessage({ type: "fsds:config", props: { closeLabel: "Close dialog", ...next }, tokenCss: "" }, "*"), props);
 }
 
 function panel(framework: Framework) {
@@ -20,7 +20,7 @@ async function prepare(page: Page, framework: Framework, props: Record<string, u
     const launcher = document.createElement("button");
     launcher.id = "focus-launcher";
     launcher.textContent = "Launch focus fixture";
-    launcher.onclick = () => window.postMessage({ type: "fsds:config", props: { open: true, ...next }, tokenCss: "" }, "*");
+    launcher.onclick = () => window.postMessage({ type: "fsds:config", props: { open: true, closeLabel: "Close dialog", ...next }, tokenCss: "" }, "*");
     const alternate = document.createElement("button");
     alternate.id = "alternate-return";
     alternate.textContent = "Alternate return";
@@ -39,6 +39,16 @@ async function focusedInside(page: Page, framework: Framework) {
 
 test.describe("Dialog opening focus", () => {
   for (const framework of frameworks) {
+    test(`${framework}: omitting a previous override restores the declared close button`, async ({ page }) => {
+      await prepare(page, framework);
+      await configure(page, { open: true, dismissible: false });
+      const modal = page.locator(panel(framework));
+      await expect(modal).toBeVisible();
+      await expect(modal.locator(".dialog__closeButton")).toHaveCount(0);
+      await configure(page, { open: true, closeLabel: "إغلاق" });
+      await expect(modal.getByRole("button", { name: "إغلاق", exact: true })).toBeVisible();
+    });
+
     test(`${framework}: opening, wrapping and return use connected DOM nodes`, async ({ page }) => {
       const launcher = await prepare(page, framework);
       await launcher.click();
@@ -127,10 +137,11 @@ test.describe("Dialog opening focus", () => {
       await import(entry);
       document.getElementById("focus-launcher")!.onclick = () => {
         const host = document.createElement("fsds-dialog") as HTMLElement & {
-          open: boolean; initialFocus: string; onOpenChange: (open: boolean) => void;
+          open: boolean; closeLabel: string; initialFocus: string; onOpenChange: (open: boolean) => void;
         };
         const input = document.createElement("fsds-input") as HTMLElement & { name: string };
         input.name = "slotted-profile";
+        host.closeLabel = "Close dialog";
         host.initialFocus = 'input[name="slotted-profile"]';
         host.open = true;
         host.onOpenChange = open => { host.open = open; if (!open) host.remove(); };

@@ -9,7 +9,11 @@ shuttleContract(
   "react",
   {
     async mount(props) {
-      const { container } = render(<Shuttle {...props} />);
+      const { container } = render(<Shuttle
+        availableLabel="Available"
+        selectedLabel="Selected"
+        addLabel="Add"
+        removeLabel="Remove" {...props} />);
       const root = container.querySelector(".shuttle");
       if (!root) throw new Error("missing .shuttle");
       return {

@@ -23,11 +23,17 @@ namespace FullStackDS
         [UxmlAttribute] public string AuthorHandle { get => Handle.text; set { Handle.text = value ?? ""; } }
         [UxmlAttribute] public string Timestamp { get => TimestampControl.text; set { TimestampControl.text = value ?? ""; } }
         private string textValue1 = "";
-        [UxmlAttribute] public string StatsLikes { get => textValue1; set { textValue1 = value ?? ""; Stat.text = "Likes: {count}".Replace("{count}", textValue1); } }
+        [UxmlAttribute] public string StatsLikes { get => textValue1; set { textValue1 = value ?? ""; Stat.text = LikesLabel.Replace("{count}", textValue1); } }
         private string textValue2 = "";
-        [UxmlAttribute] public string StatsReplies { get => textValue2; set { textValue2 = value ?? ""; Stat2.text = "Replies: {count}".Replace("{count}", textValue2); } }
+        [UxmlAttribute] public string StatsReplies { get => textValue2; set { textValue2 = value ?? ""; Stat2.text = RepliesLabel.Replace("{count}", textValue2); } }
         private string textValue3 = "";
-        [UxmlAttribute] public string StatsReposts { get => textValue3; set { textValue3 = value ?? ""; Stat3.text = "Reposts: {count}".Replace("{count}", textValue3); } }
+        [UxmlAttribute] public string StatsReposts { get => textValue3; set { textValue3 = value ?? ""; Stat3.text = RepostsLabel.Replace("{count}", textValue3); } }
+        private string templateLikesLabel = "";
+        [UxmlAttribute] public string LikesLabel { get => templateLikesLabel; set { templateLikesLabel = value ?? ""; Stat.text = LikesLabel.Replace("{count}", textValue1); } }
+        private string templateRepliesLabel = "";
+        [UxmlAttribute] public string RepliesLabel { get => templateRepliesLabel; set { templateRepliesLabel = value ?? ""; Stat2.text = RepliesLabel.Replace("{count}", textValue2); } }
+        private string templateRepostsLabel = "";
+        [UxmlAttribute] public string RepostsLabel { get => templateRepostsLabel; set { templateRepostsLabel = value ?? ""; Stat3.text = RepostsLabel.Replace("{count}", textValue3); } }
         public Postcard()
         {
             name = "root";
@@ -58,15 +64,15 @@ namespace FullStackDS
             Footer.Add(Stats);
             Stat.name = "stat";
             Stat.AddToClassList("postcard__stat");
-            Stat.text = "Likes: ";
+            Stat.text = "";
             Stats.Add(Stat);
             Stat2.name = "stat";
             Stat2.AddToClassList("postcard__stat");
-            Stat2.text = "Replies: ";
+            Stat2.text = "";
             Stats.Add(Stat2);
             Stat3.name = "stat";
             Stat3.AddToClassList("postcard__stat");
-            Stat3.text = "Reposts: ";
+            Stat3.text = "";
             Stats.Add(Stat3);
             Gap.Attach(this);
             Gap.Attach(Header);

@@ -25,24 +25,24 @@ const componentAxeOptions = {
 
 describe("Truncate — unit", () => {
   it("renders with default props", () => {
-    render(<Truncate data-testid="truncate"><span>content</span></Truncate>);
+    render(<Truncate data-testid="truncate" expandText={"placeholder"} collapseText={"placeholder"}><span>content</span></Truncate>);
     expect(screen.getByTestId("truncate")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Truncate data-testid="truncate"><span>content</span></Truncate>);
+    render(<Truncate data-testid="truncate" expandText={"placeholder"} collapseText={"placeholder"}><span>content</span></Truncate>);
     expect(screen.getByTestId("truncate")).toHaveClass("truncate");
   });
 
   it("merges custom className", () => {
-    render(<Truncate data-testid="truncate" className="custom"><span>content</span></Truncate>);
+    render(<Truncate data-testid="truncate" expandText={"placeholder"} collapseText={"placeholder"} className="custom"><span>content</span></Truncate>);
     expect(screen.getByTestId("truncate")).toHaveClass("truncate", "custom");
   });
 });
 
 describe("Truncate — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Truncate><span>content</span></Truncate></>);
+    const { baseElement } = render(<><Truncate expandText={"placeholder"} collapseText={"placeholder"}><span>content</span></Truncate></>);
     const component = baseElement.querySelector('[data-fsds-component="truncate"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };
@@ -85,7 +85,7 @@ describe("Truncate — expandable behavior", () => {
     const { fireEvent } = await import("@testing-library/react");
     const onExpandedChange = vi.fn();
     render(
-      <Truncate expanded={false} onExpandedChange={onExpandedChange} expandable>
+      <Truncate expandText="Show more" collapseText="Show less" expanded={false} onExpandedChange={onExpandedChange} expandable>
         Controlled content
       </Truncate>,
     );

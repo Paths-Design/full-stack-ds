@@ -5,7 +5,6 @@ import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createWalkthroughStyles } from "./Walkthrough.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -21,7 +20,7 @@ export interface WalkthroughProps {
   onStepChange?: (index: number) => void;
   onComplete?: () => void;
   onSkip?: () => void;
-  label?: string;
+  label: string;
   storageKey?: string;
   autoStart?: boolean;
   closeOnOutsideClick?: boolean;
@@ -29,8 +28,12 @@ export interface WalkthroughProps {
   onPrevious?: () => void;
   onNext?: () => void;
   previousDisabled?: boolean;
-  nextLabel?: string;
+  nextLabel: string;
   progressLabel?: string;
+  skipText: string;
+  skipLabel: string;
+  previousText: string;
+  previousStepLabel: string;
   slots?: {
     title?: ReactNode;
     description?: ReactNode;
@@ -44,18 +47,20 @@ export interface WalkthroughProps {
 // @generated:end
 
 // @generated:start component
-const WalkthroughMessages = { tourLabel: "Feature tour", skip: "Skip", skipTour: "Skip tour", previous: "Previous", previousStep: "Previous step", next: "Next" };
-
 export function Walkthrough({
-  steps = [{"anchor":"#step-1","title":"Welcome to the tour"},{"anchor":"#step-2","title":"Browse your dashboard"},{"anchor":"#step-3","title":"Configure preferences"}],
+  steps = [],
   index: controlledStep,
   onSkip,
-  label: labelProp,
+  label,
   onPrevious,
   onNext,
   previousDisabled = false,
-  nextLabel: nextLabelProp,
+  nextLabel,
   progressLabel,
+  skipText,
+  skipLabel,
+  previousText,
+  previousStepLabel,
   defaultIndex = 0,
   onStepChange,
   slots,
@@ -64,9 +69,6 @@ export function Walkthrough({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: WalkthroughProps) {
-  const fsdsMessages = useFsdsMessages("Walkthrough", WalkthroughMessages);
-  const label = labelProp ?? fsdsMessages.tourLabel;
-  const nextLabel = nextLabelProp ?? fsdsMessages.next;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createWalkthroughStyles(fsdsTheme), [fsdsTheme]);
   const [, setUncontrolledStep] = useState<number>((defaultIndex ?? 0) as number);
@@ -103,21 +105,21 @@ export function Walkthrough({
       >
         <Pressable
           style={styles.skip}
-          accessibilityLabel={fsdsMessages.skipTour}
+          accessibilityLabel={skipLabel}
           onPress={() => onSkip?.()}
           accessibilityRole="button"
         >
-          <RNText>{fsdsMessages.skip}</RNText>
+          <RNText>{skipText}</RNText>
         </Pressable>
         <Pressable
           style={styles.prev}
-          accessibilityLabel={fsdsMessages.previousStep}
+          accessibilityLabel={previousStepLabel}
           disabled={previousDisabled}
           onPress={() => onPrevious?.()}
           accessibilityRole="button"
           accessibilityState={{ disabled: previousDisabled }}
         >
-          <RNText>{fsdsMessages.previous}</RNText>
+          <RNText>{previousText}</RNText>
         </Pressable>
         <View
           style={styles.dots}

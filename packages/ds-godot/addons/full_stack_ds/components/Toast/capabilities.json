@@ -11,7 +11,9 @@
     "title",
     "variant",
     "politeness",
-    "duration"
+    "duration",
+    "regionLabel",
+    "dismissLabel"
   ],
   "omissions": [
     "modality: non-blocking surface input isolation and modality state have no native mapping",
@@ -29,7 +31,9 @@
     "title: no executable native surface realization",
     "variant: no executable native surface realization",
     "politeness: no executable native surface realization",
-    "duration: no executable native surface realization"
+    "duration: no executable native surface realization",
+    "regionLabel: no executable native surface realization",
+    "dismissLabel: no executable native surface realization"
   ],
   "theme": "source-bearing surface style subset",
   "otherStyling": "unmapped declarations and selectors are named in omissions; overlay stacking is not CSS layout parity",

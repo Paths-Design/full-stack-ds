@@ -19,6 +19,8 @@ const componentAxeOptions = {
   },
 };
 
+const requiredProps = { "closeLabel": "placeholder" };
+
 describe("Sheet — unit", () => {
   it("renders with default props", async () => {
     const { element } = await renderElement("fsds-sheet");
@@ -103,7 +105,7 @@ describe("Sheet — unit", () => {
 
 describe("Sheet — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-sheet", { "open": true }, [{"slotName":"title","html":"<span>Test Sheet title</span>"},{"slotName":"description","html":"<span>Test Sheet description</span>"},{"html":"<span>content</span>"}]);
+    const { element } = await renderElement("fsds-sheet", { "closeLabel": "placeholder", "open": true }, [{"slotName":"title","html":"<span>Test Sheet title</span>"},{"slotName":"description","html":"<span>Test Sheet description</span>"},{"html":"<span>content</span>"}]);
     const results = await axe(element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
@@ -129,6 +131,7 @@ function classTokens(element: Element | null | undefined): string[] {
 }
 
 async function renderElement(tagName: string, props: Record<string, unknown> = {}, content: AccessibilityContent[] = []): Promise<RenderedElement> {
+  await customElements.whenDefined(tagName);
   const element = document.createElement(tagName) as LitTestElement;
   for (const fixture of content) {
     const template = document.createElement("template");
@@ -137,12 +140,7 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
     if (child && fixture.slotName) child.slot = fixture.slotName;
     element.append(template.content.cloneNode(true));
   }
-  const container = document.createElement("div");
-  container.append(element);
-  renderedContainers.add(container);
-  document.body.append(container);
-  await customElements.whenDefined(tagName);
-  for (const [key, value] of Object.entries(props)) {
+  for (const [key, value] of Object.entries({ ...requiredProps, ...props })) {
     (element as unknown as Record<string, unknown>)[key] = value;
     if (typeof value === "boolean") {
       if (value) element.setAttribute(key, "");
@@ -150,6 +148,10 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
       element.setAttribute(key, String(value));
     }
   }
+  const container = document.createElement("div");
+  container.append(element);
+  renderedContainers.add(container);
+  document.body.append(container);
   element.requestUpdate?.();
   await element.updateComplete;
   // Named slots can schedule one follow-up render via slotchange.

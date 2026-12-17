@@ -1,0 +1,41 @@
+id: NPM-NATIVE-TEXT-01
+title: 'Lower required consumer text in native APIs'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified required inputs on supported native control paths and template substitutions with explicit platform coverage limits.'
+created_at: '2026-12-17T16:13:34.144Z'
+updated_at: '2026-12-17T19:29:09.942Z'
+created_by_session: '01a284c5-cf07-7d81-9904-9a54272239fc'
+blast_radius:
+  modules:
+    - 'SwiftUI and Compose consumer text'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks'
+    - 'packages/ds-swiftui'
+    - 'packages/ds-jetpack-compose'
+    - 'examples'
+    - packages/ds-codegen/src/native-metadata-text.test.ts
+  out: []
+invariants:
+  - 'Required direct native labels cannot be omitted via catalog defaults'
+acceptance:
+  - id: A1
+    given: 'required source text'
+    when: 'native APIs are emitted'
+    then: 'labels are required strings and text templates preserve parameters'
+non_functional: {}
+contracts:
+  - name: 'native-text'
+    type: api
+    path: 'packages/ds-contracts/component.contract.schema.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Supported SwiftUI and Compose inputs are required and preserve template substitutions. Native focused tests, Gradle library tests and Swift tests passed. Swift skipped six accessibility cases. The unsupported message reach inventory remains explicit. See native-focus5.log, candidate-runtime.log, candidate-compose.log and integrate2-swift.log. Raw run logs in /private/tmp/fsds-6291. Artifact verification checks the tracked source and commit."
+    recorded_at: "2026-12-17T19:28:14.704Z"
+    artifact_path: packages/ds-codegen/src/frameworks/native-consumer-text.test.ts
+    commit_sha: df621f97251b0b84c0b0e9b7a6847b8dbc4c36ab

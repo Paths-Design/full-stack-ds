@@ -1,7 +1,15 @@
 // The extension owns the workspace and the selected file. A webview may submit
 // field changes, never paths, source code, DOM or a replacement tree.
 import { randomUUID } from 'node:crypto';
-import { lstatSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, dirname } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import ts from 'typescript';
@@ -9,6 +17,7 @@ import { discover, publish } from '../../declarative-app/routes.mjs';
 import { bind, bindList, compile, presentation, wrap } from '../../declarative-app/validate.mjs';
 import { project } from '../../declarative-app/collection.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
+import { changeBinding, changeShared } from '../../declarative-app/bindings.mjs';
 import { changeProperty, fieldsFor } from '../../declarative-app/properties.mjs';
 
 import { createComponent, dropProblem } from './structure.mjs';
@@ -17,7 +26,11 @@ function requireThat(ok, message) {
   if (!ok) throw Error(message);
 }
 const conflict = 'Project changed on disk. Keep your draft and reopen the page to reconcile.';
-function snapshot(root) {
+function snapshot(root, ownMarker = false) {
+  requireThat(
+    ownMarker || !existsSync(join(root, '.designer-page-pending')),
+    'Interrupted page save. Inspect .designer-page-pending before reopening.',
+  );
   const pages = join(root, 'pages');
   requireThat(
     realpathSync(root) === root && lstatSync(pages).isDirectory(),
@@ -99,6 +112,7 @@ function layersOf(page) {
       ...(ref === 'fsds.Stack' ? { count: props.children.length, direction: props.variant } : {}),
       fields: [],
       ...(body.edits ? { edits: body.edits } : {}),
+      ...(body.bindings ? { bindings: body.bindings } : {}),
       frame: body.frame,
       name: props.name,
       action: body.action,
@@ -161,6 +175,7 @@ function renderDraft(input, file) {
   // Expanded data is preview-only. All edits address the unbound tree.
   return {
     layers,
+    pages: files,
     title: view.title,
     name: page.name,
     tree: wrap(resolved, source.header).tree,
@@ -241,6 +256,45 @@ function structuralEdit(text, spans, layers, op, files, file) {
   };
 }
 
+function replaceMember(text, path, key, value) {
+  const spans = indexSource(text);
+  const body = get(JSON.parse(text), path.split('/'));
+  const keys = Object.keys(body);
+  const member = (k) => spans.get(path + '/' + k);
+  const [start, end] = spans.get(path);
+  // Preserve the surrounding line endings and member indentation. The
+  // inserted value must be reviewable like neighboring props and edits.
+  const whitespace = keys.length ? text.slice(start + 1, text.indexOf('"', start + 1)) : '';
+  const line = whitespace.match(/\r?\n[ \t]*$/)?.[0];
+  const unit = line?.endsWith('\t') ? '\t' : 2;
+  const formatted =
+    line && value !== undefined
+      ? JSON.stringify(value, null, unit).replaceAll('\n', line)
+      : JSON.stringify(value);
+  if (Object.hasOwn(body, key)) {
+    if (value !== undefined) {
+      const [a, b] = member(key);
+      return text.slice(0, a) + formatted + text.slice(b);
+    }
+    const index = keys.indexOf(key);
+    const previous = index ? member(keys[index - 1])[1] : start + 1;
+    const stop = index ? member(key)[1] : keys.length === 1 ? end - 1 : text.indexOf(',', member(key)[1]) + 1;
+    return text.slice(0, previous) + text.slice(stop);
+  }
+  requireThat(value !== undefined, 'Missing source member');
+  const pos = keys.length ? member(keys.at(-1))[1] : start + 1;
+  const gap = keys.length ? text.slice(start + 1, text.indexOf('"', start + 1)) : '';
+  return (
+    text.slice(0, pos) +
+    (keys.length ? ',' : '') +
+    gap +
+    JSON.stringify(key) +
+    ': ' +
+    formatted +
+    text.slice(pos)
+  );
+}
+
 export function pageSession(folder, file, guard = () => {}) {
   const root = realpathSync(folder);
   function verify() {
@@ -250,8 +304,9 @@ export function pageSession(folder, file, guard = () => {}) {
   verify();
   let base = snapshot(root);
   requireThat(typeof file === 'string' && Object.hasOwn(base.sources, file), 'Choose a discovered page');
-  const target = join(root, 'pages', file);
+  let target = join(root, 'pages', file);
   let text = base.sources[file],
+    shellText = base.shell,
     draft = renderDraft(base.content, file),
     selected,
     operations = [],
@@ -268,13 +323,21 @@ export function pageSession(folder, file, guard = () => {}) {
     file,
     serial,
     selected,
-    dirty: text !== base.sources[file],
+    dirty: text !== base.sources[file] || shellText !== base.shell,
     undo: history.length > 0,
     redo: future.length > 0,
   });
-  function parse(next) {
-    const candidate = { ...base.content, files: { ...base.content.files, [file]: JSON.parse(next) } };
-    return renderDraft(candidate, file);
+  function draftInput(next, shell = shellText) {
+    indexSource(shell);
+    const candidate = {
+      ...base.content,
+      app: JSON.parse(shell),
+      files: { ...base.content.files, [file]: JSON.parse(next) },
+    };
+    return candidate;
+  }
+  function parse(next, shell = shellText) {
+    return renderDraft(draftInput(next, shell), file);
   }
   function changes() {
     const source = base.content.files[file];
@@ -286,37 +349,116 @@ export function pageSession(folder, file, guard = () => {}) {
     );
   }
   function replace(candidate) {
-    const stat = lstatSync(target);
-    const tmp = join(dirname(target), '.designer-' + randomUUID() + '.tmp');
-    let created = false;
+    const shellTarget = join(root, 'app.json');
+    const changes = [
+      { path: shellTarget, before: base.shell, after: shellText },
+      { path: target, before: base.sources[file], after: candidate },
+    ].filter((entry) => entry.before !== entry.after);
+    const lock = join(root, '.designer-page-pending');
+    const staged = [],
+      published = [];
+    let recoverable = true,
+      ownsLock = false;
+    checkDisk();
     try {
-      writeFileSync(tmp, candidate, { flag: 'wx', mode: stat.mode & 0o777, flush: true });
-      created = true;
+      for (const entry of changes) {
+        const mode = lstatSync(entry.path).mode & 0o777;
+        const temporary = join(dirname(entry.path), '.designer-' + randomUUID() + '.tmp');
+        writeFileSync(temporary, entry.after, { flag: 'wx', mode, flush: true });
+        staged.push({ ...entry, temporary });
+      }
       checkDisk();
-      renameSync(tmp, target);
-      created = false;
+      writeFileSync(lock, JSON.stringify(changes), { flag: 'wx', mode: 0o600, flush: true });
+      // The lock marks a coordinated save for cooperating Designer publishers.
+      // A process interruption leaves it available for deliberate recovery.
+      ownsLock = true;
+      recoverable = false;
+      try {
+        verify();
+        requireThat(isDeepStrictEqual(snapshot(root, true), base), conflict);
+        for (const entry of staged) {
+          requireThat(readFileSync(entry.path, 'utf8') === entry.before, conflict);
+          renameSync(entry.temporary, entry.path);
+          published.push(entry);
+        }
+        for (const entry of published)
+          requireThat(readFileSync(entry.path, 'utf8') === entry.after, conflict);
+        recoverable = true;
+      } catch (error) {
+        for (const entry of published.reverse()) {
+          requireThat(
+            readFileSync(entry.path, 'utf8') === entry.after,
+            'Conflict during page recovery. Inspect .designer-page-pending.',
+          );
+          writeFileSync(entry.temporary, entry.before, {
+            flag: 'wx',
+            mode: lstatSync(entry.path).mode & 0o777,
+            flush: true,
+          });
+          renameSync(entry.temporary, entry.path);
+        }
+        recoverable = true;
+        throw error;
+      }
     } finally {
-      if (created) unlinkSync(tmp);
+      for (const entry of staged) if (existsSync(entry.temporary)) unlinkSync(entry.temporary);
+      if (ownsLock && recoverable && existsSync(lock)) unlinkSync(lock);
     }
     base = snapshot(root);
-    requireThat(base.sources[file] === candidate, conflict);
+    requireThat(base.sources[file] === candidate && base.shell === shellText, conflict);
   }
   let spans = indexSource(text);
-  const current = () => ({ text, selected, operations });
-  function record(next, pick, edit) {
+  indexSource(shellText);
+  const current = () => ({ text, shellText, selected, operations });
+  function record(next, pick, edit, shell = shellText) {
     requireThat(Buffer.byteLength(next) <= 2 * 1024 * 1024, 'Edited page exceeds 2 MiB');
-    const view = parse(next);
+    requireThat(Buffer.byteLength(shell) <= 2 * 1024 * 1024, 'Edited app exceeds 2 MiB');
+    const view = parse(next, shell);
     history.push(current());
     if (history.length > 100) history.shift();
     future.length = 0;
     text = next;
+    shellText = shell;
     draft = view;
     selected = pick;
-    operations = text === base.sources[file] ? [] : [...operations, edit];
+    operations = text === base.sources[file] && shellText === base.shell ? [] : [...operations, edit];
   }
   return (op) => {
     if (op.kind === 'read') return state();
     requireThat(op.serial === serial, 'Stale page edit. Reopen the page.');
+    if (op.kind === 'preview') {
+      verify();
+      const { source } = admitted(draftInput(text));
+      const page = base.content.files[file];
+      // Match the record shown on the design surface. With no detail record
+      // the real app can only start at its declared entry page.
+      const { rows } = project(source.collection, source.items, {});
+      const name =
+        source.detail.name === page.name
+          ? rows.length
+            ? bind(source.detail, rows[0]).name
+            : source.start
+          : page.name;
+      return { source, page: name };
+    }
+    if (op.kind === 'page') {
+      checkDisk();
+      requireThat(!state().dirty, 'Save or discard changes before switching pages.');
+      requireThat(admitted(base.content).files.includes(op.file), 'Choose an editable page.');
+      const next = renderDraft(base.content, op.file);
+      const nextSpans = indexSource(base.sources[op.file]);
+      file = op.file;
+      target = join(root, 'pages', file);
+      text = base.sources[file];
+      shellText = base.shell;
+      draft = next;
+      spans = nextSpans;
+      selected = review = undefined;
+      history.length = future.length = 0;
+      operations = [];
+      serial++;
+      return state();
+    }
     if (op.kind === 'review') {
       checkDisk();
       const structural = operations.some((e) => e.structural);
@@ -326,6 +468,7 @@ export function pageSession(folder, file, guard = () => {}) {
         id: randomUUID(),
         edits,
         ...(structural ? { source: text, original: base.sources[file] } : {}),
+        ...(shellText !== base.shell ? { shellSource: shellText, shellOriginal: base.shell } : {}),
       };
       return { ...state(), review };
     }
@@ -341,6 +484,7 @@ export function pageSession(folder, file, guard = () => {}) {
       checkDisk();
       selected = undefined;
       text = base.sources[file];
+      shellText = base.shell;
       draft = parse(text);
       operations = [];
       history.length = 0;
@@ -349,13 +493,59 @@ export function pageSession(folder, file, guard = () => {}) {
       const [from, to] = op.kind === 'undo' ? [history, future] : [future, history];
       requireThat(from.length, 'No history');
       const next = from.at(-1);
-      draft = parse(next.text);
+      draft = parse(next.text, next.shellText);
       to.push(current());
-      ({ text, selected, operations } = from.pop());
+      ({ text, shellText, selected, operations } = from.pop());
     } else if (op.kind === 'move' || op.kind === 'insert') {
       const next = structuralEdit(text, spans, draft.layers, op, base.content.files, file);
       if (next.text === text) return state();
       record(next.text, next.selected, { ...next.edit, structural: true });
+    } else if (op.kind === 'binding' || op.kind === 'shared') {
+      const layer = draft.layers.find((entry) => entry.id === op.id);
+      const name = layer?.ref.slice(5);
+      const libraryEdit = op.kind === 'shared' && op.id === undefined;
+      requireThat(libraryEdit || starters[name]?.design?.length, 'Select a supported component');
+      if (op.kind === 'binding') {
+        const bindings = changeBinding(name, layer.bindings, op);
+        if (isDeepStrictEqual(bindings, layer.bindings)) return state();
+        const next = replaceMember(text, layer.id, 'bindings', bindings);
+        const expected = JSON.parse(text);
+        const body = get(expected, layer.id.split('/'));
+        if (bindings) body.bindings = bindings;
+        else delete body.bindings;
+        requireThat(isDeepStrictEqual(JSON.parse(next), expected), 'Unexpected binding change');
+        record(next, layer.id, {
+          structural: true,
+          path: layer.ref + ' / ' + op.slot,
+          before: JSON.stringify(layer.bindings?.[op.slot]) ?? 'Inherited',
+          after: JSON.stringify(bindings?.[op.slot]) ?? 'Inherited',
+        });
+      } else {
+        const before = JSON.parse(shellText);
+        const next = changeShared({ themes: before.themes, layout: before.layout }, op);
+        if (isDeepStrictEqual(next.themes, before.themes) && isDeepStrictEqual(next.layout, before.layout))
+          return state();
+        const path = op.sourceId === 'project.palette' ? ['themes', op.mode, op.path] : ['layout', op.path];
+        const spans = indexSource(shellText);
+        const [start, end] = spans.get(path.join('/')) ?? [];
+        requireThat(Number.isInteger(start), 'Missing shared token source');
+        const value = get(next, path);
+        const candidate = shellText.slice(0, start) + JSON.stringify(value) + shellText.slice(end);
+        const expected = structuredClone(before);
+        get(expected, path.slice(0, -1))[path.at(-1)] = value;
+        requireThat(isDeepStrictEqual(JSON.parse(candidate), expected), 'Unexpected shared token change');
+        record(
+          text,
+          layer?.id ?? selected,
+          {
+            structural: true,
+            path: 'app.json / ' + path.join('/'),
+            before: String(get(before, path)),
+            after: String(value),
+          },
+          candidate,
+        );
+      }
     } else if (op.kind === 'property') {
       const layer = draft.layers.find((l) => l.id === op.id);
       const name = layer?.ref.slice(5);

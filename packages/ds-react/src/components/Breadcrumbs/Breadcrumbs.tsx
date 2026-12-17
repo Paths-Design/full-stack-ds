@@ -1,7 +1,6 @@
 // @generated:start imports
 import { type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Breadcrumbs.css";
 // @generated:end
 
@@ -24,7 +23,7 @@ function fsdsDecorativeContent(value: unknown): string {
 
 // @generated:start props
 export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, "ariaLabel" | "children" | "className" | "data-testid" | "separator"> {
-  ariaLabel?: string;
+  ariaLabel: string;
   separator?: string;
   className?: string;
   "data-testid"?: string;
@@ -73,18 +72,14 @@ export function BreadcrumbsItem({
 // @generated:end
 
 // @generated:start component
-const BreadcrumbsMessages = { navigationLabel: "Breadcrumb" };
-
 export function Breadcrumbs({
   className,
   "data-testid": testId,
   children,
-  ariaLabel: ariaLabelProp,
+  ariaLabel,
   separator = "/",
   ...rest
 }: BreadcrumbsProps) {
-  const fsdsMessages = useFsdsMessages("Breadcrumbs", BreadcrumbsMessages);
-  const ariaLabel = ariaLabelProp ?? fsdsMessages.navigationLabel;
   const classNames = [
     "breadcrumbs",
     className,

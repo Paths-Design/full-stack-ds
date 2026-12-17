@@ -24,13 +24,12 @@ enum CommandTokens {
 
 /// Emitted through the centered-modal surface path: presented as a sheet whose native dismissal drives the openness channel through onOpenChange. Independent platform-dismissal policy flags are omitted.
 public struct Command<List: View, Group: View, GroupHeading: View, GroupItems: View, Item: View, ItemIcon: View, ItemContent: View, ItemLabel: View, ItemDescription: View>: View {
-    @Environment(\.fsdsMessages) private var fsdsMessages
     private var fsdsScopes: FsdsComponentTokenScopes {
         CommandTokens.scopes
     }
     @ControllableState private var open: ControllableValue<Bool>
     @ControllableState private var search: ControllableValue<String>
-    private let placeholderProp: String?
+    private let placeholder: String
     private let list: List
     private let group: Group
     private let groupHeading: GroupHeading
@@ -49,7 +48,7 @@ public struct Command<List: View, Group: View, GroupHeading: View, GroupItems: V
         search: Binding<String>? = nil,
         defaultSearch: String = "",
         onSearchChange: ((String) -> Void)? = nil,
-        placeholder: String? = nil,
+        placeholder: String,
         @ViewBuilder list: () -> List = { EmptyView() },
         @ViewBuilder group: () -> Group = { EmptyView() },
         @ViewBuilder groupHeading: () -> GroupHeading = { EmptyView() },
@@ -62,7 +61,7 @@ public struct Command<List: View, Group: View, GroupHeading: View, GroupItems: V
     ) {
         self._open = ControllableState(controlled: open, defaultValue: defaultOpen, onChange: onOpenChange)
         self._search = ControllableState(controlled: search, defaultValue: defaultSearch, onChange: onSearchChange)
-        self.placeholderProp = placeholder
+        self.placeholder = placeholder
         self.list = list()
         self.group = group()
         self.groupHeading = groupHeading()
@@ -73,7 +72,6 @@ public struct Command<List: View, Group: View, GroupHeading: View, GroupItems: V
         self.itemLabel = itemLabel()
         self.itemDescription = itemDescription()
     }
-    private var placeholder: String { placeholderProp ?? fsdsMessages.string("Command.searchPlaceholder", default: "Search...") }
 
 
 

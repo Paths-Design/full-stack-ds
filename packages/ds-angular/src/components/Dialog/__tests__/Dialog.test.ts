@@ -7,47 +7,53 @@ import { DialogComponent } from "../Dialog.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(DialogComponent);
+  fixture.componentInstance["closeLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Dialog — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [DialogComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(DialogComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("dialog");
   });
 
   it("applies size=sm variant class", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "sm";
     expect(classTokens(fixture.componentInstance)).toContain("dialog--sm");
   });
 
   it("applies size=md variant class", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "md";
     expect(classTokens(fixture.componentInstance)).toContain("dialog--md");
   });
 
   it("applies size=lg variant class", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "lg";
     expect(classTokens(fixture.componentInstance)).toContain("dialog--lg");
   });
 
   it("applies size=xl variant class", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "xl";
     expect(classTokens(fixture.componentInstance)).toContain("dialog--xl");
   });
 
   it("applies size=full variant class", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "full";
     expect(classTokens(fixture.componentInstance)).toContain("dialog--full");
   });
@@ -59,7 +65,7 @@ describe("Dialog — Escape dismissal", () => {
   });
 
   it("closes on Escape key", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     const onOpenChangeSpy = jest.fn();
     fixture.componentInstance.open = true;
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
@@ -75,7 +81,7 @@ describe("Dialog — overlay-click dismissal", () => {
   });
 
   it("closes on overlay click", () => {
-    const fixture = TestBed.createComponent(DialogComponent);
+    const fixture = createFixture();
     const onOpenChangeSpy = jest.fn();
     fixture.componentInstance.open = true;
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
@@ -93,9 +99,10 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [DialogComponent],
-  template: "<fsds-dialog [open]=\"open\"><span slot=\"title\">Test Dialog title</span><span>content</span></fsds-dialog>",
+  template: "<fsds-dialog [closeLabel]=\"closeLabel\" [open]=\"open\"><span slot=\"title\">Test Dialog title</span><span>content</span></fsds-dialog>",
 })
 class DialogAxeHost {
+  readonly closeLabel = "placeholder";
   readonly open = true;
 }
 

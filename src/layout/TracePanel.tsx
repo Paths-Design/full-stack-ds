@@ -90,10 +90,10 @@ export function TracePanel({
               </Tooltip.Trigger>
               <Tooltip.Content>The contract field family this region was generated from</Tooltip.Content>
             </Tooltip>
-            <ShowMore maxLines={2}>
+            <ShowMore showMoreLabel="Show more" showLessLabel="Show less" maxLines={2}>
               {selection.hit.explanation}
             </ShowMore>
-            <Truncate lines={1} expandable>
+            <Truncate expandText="Show more" collapseText="Show less" lines={1} expandable>
               <CodeSnippet as="code" text={selection.hit.contractPath} />
             </Truncate>
             <div>

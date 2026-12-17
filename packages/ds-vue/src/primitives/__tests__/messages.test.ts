@@ -3,9 +3,9 @@ import { defineComponent, h, nextTick, ref, type Component } from "vue";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import Carousel from "../../components/Carousel/Carousel.vue";
 import PageNavigator from "../../components/PageNavigator/PageNavigator.vue";
-import { FsdsMessagesProvider } from "../messages";
+import { FsdsMessagesProvider, useFsdsMessages } from "../messages";
 import type { FsdsMessageCatalog } from "../message-format";
-import { messageCatalogContract, type CarouselView } from "../../../../ds-react/src/primitives/hooks/__tests__/messages.contract";
+import { carouselCopy, carouselLabels, pageLabels, messageCatalogContract, type CarouselView } from "../../../../ds-react/src/primitives/hooks/__tests__/messages.contract";
 
 const mounted: VueWrapper[] = [];
 afterEach(() => {
@@ -32,12 +32,20 @@ async function mountUnder(catalog: FsdsMessageCatalog | undefined, child: () => 
   return host;
 }
 
+const LocalizedCarousel = defineComponent({
+  props: { label: String },
+  setup(props, { slots }) {
+    const copy = useFsdsMessages("Carousel", carouselCopy);
+    return () => h(Carousel as Component, { ...carouselLabels(copy.value, props.label), slides: ["one", "two"] }, slots);
+  },
+});
+
 messageCatalogContract(
   "vue",
   {
     async carousel(catalog, props = {}): Promise<CarouselView> {
       const root = await mountUnder(catalog, () =>
-        h(Carousel as Component, { slides: ["one", "two"], ...(props.label ? { label: props.label } : {}) }, {
+        h(LocalizedCarousel, { label: props.label }, {
           default: () => [h("div", "one"), h("div", "two")],
         }),
       );
@@ -50,7 +58,7 @@ messageCatalogContract(
       };
     },
     async pageCount(catalog, pages) {
-      const root = await mountUnder(catalog, () => h(PageNavigator as Component, { pages }));
+      const root = await mountUnder(catalog, () => h(PageNavigator as Component, { pages, ...pageLabels(catalog?.PageNavigator?.pageCount ?? "of {count}") }));
       return (required(root, ".page-navigator__context").textContent ?? "").trim();
     },
   },
@@ -64,7 +72,7 @@ describe("vue FsdsMessagesProvider", () => {
       defineComponent({
         render: () =>
           h(FsdsMessagesProvider, { messages: catalog.value }, {
-            default: () => h(Carousel as Component, { slides: ["one"] }, { default: () => h("div", "one") }),
+            default: () => h(LocalizedCarousel, {}, { default: () => h("div", "one") }),
           }),
       }),
     );

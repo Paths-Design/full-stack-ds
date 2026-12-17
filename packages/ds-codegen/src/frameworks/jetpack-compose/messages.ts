@@ -58,6 +58,11 @@ export function kotlinMessage(
   receiver: string = KOTLIN_MESSAGES_VALUE,
 ): string {
   requireNativeParams(ir, message, params);
+  if (message.sourceProp) {
+    const template = kotlinParamName(message.sourceProp);
+    if (message.params.length === 0) return template;
+    return `com.fullstackds.messages.FsdsMessages.format(${template}, mapOf(${message.params.map(name => `${kotlinStringLiteral(name)} to ${params[name]}`).join(", ")}))`;
+  }
   const args = [kotlinStringLiteral(message.catalogKey), kotlinStringLiteral(message.defaultMessage)];
   if (message.params.length > 0) {
     args.push(`mapOf(${message.params.map((name) => `${kotlinStringLiteral(name)} to ${params[name]}`).join(", ")})`);

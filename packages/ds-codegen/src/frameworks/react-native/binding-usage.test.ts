@@ -37,7 +37,8 @@ describe("React Native DOM-metadata usage", () => {
   it("does not read a prop used only by an omitted DOM tab-order binding", () => {
     const body = source(false);
     expect(body).not.toContain("viewportEnabled");
-    expect(body).toContain("contentLabel: contentLabelProp");
+    expect(body).toContain("  contentLabel,");
+    expect(body).not.toContain("contentLabelProp");
     expect(body).toContain("accessibilityLabel={accessibilityLabel ?? contentLabel}");
   });
 

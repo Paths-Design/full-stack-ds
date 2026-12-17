@@ -1,10 +1,11 @@
 id: ORACLE-MUTATION-GODOT-01
 title: 'Regenerate mutation inventory without masking baseline drift'
 mode: fix
-lifecycle_state: active
-worktree: oracle-mutation-godot
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Refresh inventories during mutation and restoration while rejecting baseline drift'
 created_at: '2026-12-17T06:34:03.932Z'
-updated_at: '2026-12-17T06:35:34.772Z'
+updated_at: '2026-12-17T07:41:01.555Z'
 created_by_session: '01a282b4-5293-7022-9ec0-945100bca35d'
 blast_radius:
   modules:
@@ -31,3 +32,12 @@ contracts:
   - name: 'mutation-regeneration'
     type: behavior
     path: 'scripts/contract-oracle-mutation/run.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: c9549445c full offline mutation profile replay in two runs. Four expected root detectors reached their markers and two expected Badge survivors. Zero inconclusive. /private/tmp/fsds-6291/mutation-first-five.md and mutation-last.md
+    recorded_at: "2026-12-17T07:41:00.036Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "node --test scripts/contract-oracle-mutation/run.test.mjs exit 0 including stale inventory and residue. Clean baseline and restoration in /private/tmp/fsds-6291/mutation-evidence.tar.gz. governed:rail and committed-tree-check generated exit 0."
+    recorded_at: "2026-12-17T07:41:00.606Z"

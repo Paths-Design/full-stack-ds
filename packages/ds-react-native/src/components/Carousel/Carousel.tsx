@@ -7,7 +7,6 @@ import { useFsdsTheme } from "../../tokens";
 import { createCarouselStyles } from "./Carousel.styles";
 import { resolveCarouselTokens } from "./Carousel.tokens";
 import { useSequence, SequenceChildren } from "../../primitives/useSequence";
-import { useFsdsMessages } from "../../primitives/messages";
 import { Icon } from "../Icon/Icon";
 import { Pagination } from "../Pagination/Pagination";
 // @generated:end
@@ -25,7 +24,15 @@ export interface CarouselProps {
   autoPlay?: boolean;
   duration?: number | null;
   indicator?: CarouselIndicator;
-  label?: string;
+  label: string;
+  roleDescription: string;
+  rotationStartLabel: string;
+  rotationStopLabel: string;
+  slideRoleDescription: string;
+  slidePositionLabel: string;
+  previousSlideLabel: string;
+  nextSlideLabel: string;
+  chooseSlideLabel: string;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -35,15 +42,19 @@ export interface CarouselProps {
 // @generated:end
 
 // @generated:start component
-const CarouselMessages = { regionLabel: "Featured content", roleDescription: "carousel", rotationStart: "Start slide rotation", rotationStop: "Stop slide rotation", slideRoleDescription: "slide", slidePosition: "{index} of {count}", previousSlide: "Previous slide", nextSlide: "Next slide", chooseSlide: "Choose slide" };
-
 export function Carousel({
   slides = [],
   index: controlledSlide,
   autoPlay = false,
   duration,
   indicator = "pagination",
-  label: labelProp,
+  label,
+  rotationStartLabel,
+  rotationStopLabel,
+  slidePositionLabel,
+  previousSlideLabel,
+  nextSlideLabel,
+  chooseSlideLabel,
   defaultIndex = 0,
   onIndexChange,
   children,
@@ -52,8 +63,6 @@ export function Carousel({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: CarouselProps) {
-  const fsdsMessages = useFsdsMessages("Carousel", CarouselMessages);
-  const label = labelProp ?? fsdsMessages.regionLabel;
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createCarouselStyles(fsdsTheme), [fsdsTheme]);
   const tokens = useMemo(() => resolveCarouselTokens(fsdsTheme), [fsdsTheme]);
@@ -88,17 +97,17 @@ export function Carousel({
         onFocus={sequence.stop}
         onPressIn={sequence.rotatePressIn}
         onPress={sequence.rotate}
-        accessibilityLabel={sequence.playing ? fsdsMessages.rotationStop : fsdsMessages.rotationStart}
+        accessibilityLabel={sequence.playing ? rotationStopLabel : rotationStartLabel}
         accessibilityRole="button"
         accessibilityState={{ disabled: !sequence.valid }}
       >
-        <RNText>{sequence.playing ? fsdsMessages.rotationStop : fsdsMessages.rotationStart}</RNText>
+        <RNText>{sequence.playing ? rotationStopLabel : rotationStartLabel}</RNText>
       </Pressable>
       ) : null}
       <View
         style={styles.viewport}
       >
-        <SequenceChildren sequence={sequence} labels={slides} position={fsdsMessages.slidePosition} />
+        <SequenceChildren sequence={sequence} labels={slides} position={slidePositionLabel} />
       </View>
       <View
         style={styles.controls}
@@ -108,7 +117,7 @@ export function Carousel({
           disabled={!sequence.valid}
           onFocus={sequence.stop}
           onPress={sequence.previous}
-          accessibilityLabel={fsdsMessages.previousSlide}
+          accessibilityLabel={previousSlideLabel}
           accessibilityRole="button"
           accessibilityState={{ disabled: !sequence.valid }}
         >
@@ -119,7 +128,7 @@ export function Carousel({
         </Pressable>
 <MotionPartsProvider value={{ "fill": { effect: "elapsed-width", elapsed: sequence.elapsed, reducedMotion: sequence.reducedMotion, steps: 10, visible: sequence.valid && sequence.timed && ["pagination","both"].includes(indicator ?? ""), activeIndex: sequence.index } }}>
         <Pagination
-          label={fsdsMessages.chooseSlide}
+          label={chooseSlideLabel}
           pages={slides}
           index={slide}
           progress={(indicator === "pagination" ? "elapsed" : (indicator === "next" ? "none" : "elapsed"))}
@@ -132,7 +141,7 @@ export function Carousel({
           disabled={!sequence.valid}
           onFocus={sequence.stop}
           onPress={sequence.next}
-          accessibilityLabel={fsdsMessages.nextSlide}
+          accessibilityLabel={nextSlideLabel}
           accessibilityRole="button"
           accessibilityState={{ disabled: !sequence.valid }}
         >

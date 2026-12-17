@@ -268,7 +268,13 @@ export function godotSequencePlan(ir: ComponentIR) {
   const presentationProps = new Set(sequence.progress.flatMap(binding => binding.when ? [binding.when.axis] : []));
   const variantProps = Object.keys(ir.variants).filter(prop => !presentationProps.has(prop));
   presentationProps.forEach(prop => realized.add(prop));
-  for (const p of ir.styledProps) if (!realized.has(p.name) && !variantProps.includes(p.name)) throw new Error(`GODOT_UNSUPPORTED_PROP: ${ir.name}.${p.name}`);
+  const messageProps = ir.messages.flatMap(message => message.sourceProp ? [message.sourceProp] : []);
+  // A display-only backend cannot expose web role descriptions or a picker-group label.
+  const labelProps: Record<string, string> = {};
+  for (const slot of ["start", "stop", "position"] as const) {
+    const message = namedMessage(ir, sequence.labels[slot]);
+    if (message.sourceProp) labelProps[slot] = message.sourceProp;
+  }
   const nodes: DomNodeIR[] = [];
   const walk = (node: DomNodeIR) => { nodes.push(node); if (!node.componentRef) node.children.forEach(walk); };
   if (ir.dom) walk(ir.dom);
@@ -277,22 +283,23 @@ export function godotSequencePlan(ir: ComponentIR) {
     const host = progress.effect === "elapsed-width" ? "picker" : "next";
     if (sequence.progressHosts[index] !== host) throw new Error(`GODOT_UNSUPPORTED_PROGRESS_HOST: ${ir.name}.${progress.target.part}`);
   }
-  // The pilot has no message catalog: a message-bound name renders its
-  // contract default (named non-claim in docs/architecture/localization.md).
+  // Resolve navigation names through the same prop map as rotation labels.
   const names = Object.fromEntries((["previous", "next"] as const).map(key => {
     const node = nodes.find(n => n.part === sequence[key]);
     const source = nodeTextSource(ir, node, "aria-label");
     const name = source?.kind === "message" && source.ref.params.length === 0
       ? source.ref.message.defaultMessage
       : source ? undefined : node?.attrs["aria-label"];
-    if (!name) throw new Error(`GODOT_UNSUPPORTED_SEQUENCE_LABEL: ${ir.name}.${sequence[key]}`);
+    if (source?.kind === "message" && source.ref.message.sourceProp) labelProps[key] = source.ref.message.sourceProp;
+    if (!name && !labelProps[key]) throw new Error(`GODOT_UNSUPPORTED_SEQUENCE_LABEL: ${ir.name}.${sequence[key]}`);
     return [key, name];
   }));
-  // sequence.labels name messages; the pilot runtime reads them as display
-  // text, so the configuration carries each one's contract default instead.
+  for (const name of Object.values(labelProps)) realized.add(name);
+  for (const name of messageProps) if (!realized.has(name)) variantProps.push(name);
+  for (const p of ir.styledProps) if (!realized.has(p.name) && !variantProps.includes(p.name)) throw new Error(`GODOT_UNSUPPORTED_PROP: ${ir.name}.${p.name}`);
   const labels = Object.fromEntries((["start", "stop", "item", "position"] as const).map(slot =>
     [slot, namedMessage(ir, sequence.labels[slot]).defaultMessage]));
-  return { operation: "sequence", excluded: variantProps, sequence: { ...sequence, labels }, channel, nameProp, names };
+  return { operation: "sequence", excluded: variantProps, sequence: { ...sequence, labels }, channel, nameProp, names, labelProps };
 }
 export function themeColor(ir: ComponentIR): string {
   // Project an authored foreground fallback through normalized CSS/token facts.

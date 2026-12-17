@@ -21,19 +21,19 @@ describe("Toast — unit", () => {
   });
 
   it("renders with default props", () => {
-    const wrapper = mount(Toast as Component, { props: { "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "content" } });
+    const wrapper = mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    mount(Toast as Component, { props: { "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("toast")).toBe(true);
   });
 
   it("merges custom class", () => {
-    mount(Toast as Component, { props: { "open": true }, attrs: { "data-testid": "toast", "class": "custom" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true }, attrs: { "data-testid": "toast", "class": "custom" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("toast")).toBe(true);
@@ -41,54 +41,54 @@ describe("Toast — unit", () => {
   });
 
   it("forwards data-testid to the rendered element", () => {
-    mount(Toast as Component, { props: { "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     expect(document.body.querySelector('[data-testid="toast"]')).not.toBeNull();
   });
 
   it("has the correct ARIA role", () => {
-    mount(Toast as Component, { props: { "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.getAttribute("role")).toBe("region");
   });
 
   it("applies variant=info variant class", () => {
-    mount(Toast as Component, { props: { "open": true, "variant": "info" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "variant": "info" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("toast--info")).toBe(true);
   });
 
   it("applies variant=success variant class", () => {
-    mount(Toast as Component, { props: { "open": true, "variant": "success" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "variant": "success" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("toast--success")).toBe(true);
   });
 
   it("applies variant=warning variant class", () => {
-    mount(Toast as Component, { props: { "open": true, "variant": "warning" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "variant": "warning" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("toast--warning")).toBe(true);
   });
 
   it("applies variant=error variant class", () => {
-    mount(Toast as Component, { props: { "open": true, "variant": "error" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "variant": "error" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("toast--error")).toBe(true);
   });
 
   it("applies politeness=polite variant class", () => {
-    mount(Toast as Component, { props: { "open": true, "politeness": "polite" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "politeness": "polite" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("toast--polite")).toBe(true);
   });
 
   it("applies politeness=assertive variant class", () => {
-    mount(Toast as Component, { props: { "open": true, "politeness": "assertive" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "politeness": "assertive" }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("toast--assertive")).toBe(true);
@@ -96,7 +96,7 @@ describe("Toast — unit", () => {
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    mount(Toast as Component, { props: { "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
@@ -104,7 +104,7 @@ describe("Toast — unit", () => {
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    mount(Toast as Component, { props: { "open": true }, attrs: { "data-testid": "toast", "aria-label": "Test Toast" }, slots: { "default": "<span>content</span>" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true }, attrs: { "data-testid": "toast", "aria-label": "Test Toast" }, slots: { "default": "<span>content</span>" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);
@@ -159,7 +159,7 @@ describe("Toast — action slot", () => {
   // a filled action slot renders exactly one wrapper holding that content
   it("renders exactly one toast__action wrapper containing the passed action content", () => {
     mount(Toast as Component, {
-      props: { "open": true },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "open": true },
       attrs: { "data-testid": "toast" },
       slots: { "default": "content", "action": "<button>Undo</button>" },
       attachTo: document.body,
@@ -172,7 +172,7 @@ describe("Toast — action slot", () => {
   // an unfilled action slot renders no empty action wrapper
   it("renders no toast__action wrapper when the action slot is unfilled", () => {
     mount(Toast as Component, {
-      props: { "open": true },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "open": true },
       attrs: { "data-testid": "toast" },
       slots: { "default": "content" },
       attachTo: document.body,
@@ -189,7 +189,7 @@ describe("Toast — live region roles", () => {
   // the viewport root is a labeled region, live-announced politely by default
   it("marks the viewport root as a labeled region with default polite aria-live", () => {
     mount(Toast as Component, {
-      props: { "open": true },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "open": true },
       attrs: { "data-testid": "toast" },
       slots: { "default": "content" },
       attachTo: document.body,
@@ -203,7 +203,7 @@ describe("Toast — live region roles", () => {
   // politeness="assertive" raises the root's aria-live to assertive
   it("sets aria-live to assertive when politeness is assertive", () => {
     mount(Toast as Component, {
-      props: { "open": true, "politeness": "assertive" },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "open": true, "politeness": "assertive" },
       attrs: { "data-testid": "toast" },
       slots: { "default": "content" },
       attachTo: document.body,
@@ -215,7 +215,7 @@ describe("Toast — live region roles", () => {
   // the open toast item is announced as a status, not an interruptive alert
   it("marks the open item with role=status", () => {
     mount(Toast as Component, {
-      props: { "open": true },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "open": true },
       attrs: { "data-testid": "toast" },
       slots: { "default": "content" },
       attachTo: document.body,
@@ -227,7 +227,7 @@ describe("Toast — live region roles", () => {
   // no part of the rendered toast uses the interruptive alert role
   it("never renders any element with role=alert", () => {
     mount(Toast as Component, {
-      props: { "open": true },
+      props: { regionLabel: "Notifications", dismissLabel: "Dismiss", "open": true },
       attrs: { "data-testid": "toast" },
       slots: { "default": "content" },
       attachTo: document.body,

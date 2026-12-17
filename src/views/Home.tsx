@@ -153,7 +153,15 @@ export function Home({ bundle }: HomeProps) {
 
       <section className="section" aria-label="Explore the system">
         <h2 className="section-title">Explore the system</h2>
-        <Carousel slides={["Browse components", "Explore tokens", "Read the architecture"]} label="Explore the system" duration={null}>
+        <Carousel
+          roleDescription="carousel"
+          rotationStartLabel="Start slide rotation"
+          rotationStopLabel="Stop slide rotation"
+          slideRoleDescription="slide"
+          slidePositionLabel="{index} of {count}"
+          previousSlideLabel="Previous slide"
+          nextSlideLabel="Next slide"
+          chooseSlideLabel="Choose slide" slides={["Browse components", "Explore tokens", "Read the architecture"]} label="Explore the system" duration={null}>
           <Card><h3>Build with composed parts</h3><p>Browse component anatomy, properties, and working examples.</p><a href={buildHref({ kind: "component", name: "Carousel", tab: "design" })}>Explore Carousel</a></Card>
           <Card><h3>Follow a design decision</h3><p>Trace reusable values through the token system.</p><a href="#/tokens">Explore tokens</a></Card>
           <Card><h3>Understand the contract</h3><p>See how shared semantics become framework components.</p><a href="#/architecture">Read the architecture</a></Card>
@@ -213,7 +221,7 @@ export function Home({ bundle }: HomeProps) {
           summary={`Show the ${componentCount} × ${matrixCols.length} targets × components matrix`}
         >
           <div style={{ overflowX: "auto", marginTop: "var(--fsds-core-spacing-size-05)" }}>
-            <Table ariaLabel={`Source coverage matrix — ${componentCount} components × ${matrixCols.length} targets`}>
+            <Table contentLabel="Table content" ariaLabel={`Source coverage matrix — ${componentCount} components × ${matrixCols.length} targets`}>
               <TableHead>
                 <TableRow>
                   <TableHeaderCell scope="col" style={{ textAlign: "left" }}>

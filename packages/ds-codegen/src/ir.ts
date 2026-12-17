@@ -71,7 +71,7 @@ import { buildNativeStyleRules, type NativeStyleRulesIR } from "./native-style-r
 import { resolveIdRelationships } from "./id-relationships.js";
 import { tokenSlug } from "./token-path.js";
 import { buildSequence, type SequenceIR } from "./sequence.js";
-import { buildMessages, validateMessages, type MessageIR } from "./messages.js";
+import { buildMessages, collectDomMessageBindings, validateMessages, type MessageIR } from "./messages.js";
 export type { MessageIR } from "./messages.js";
 import { buildMotionCountdown, type MotionCountdownIR } from "./motion-countdown.js";
 import { buildMotionLoops, type MotionLoopIR } from "./motion-loops.js";
@@ -366,12 +366,13 @@ export type BindingExpression =
       /**
        * A translatable string from the contract `messages` block
        * (`message:<key>` or `message:<key>(<param>=<binding>, ...)`). Each
-       * backend resolves it through its message catalog; the contract
-       * default is the fallback. Params are value-shaped bindings that fill
+       * backend reads the direct source prop when declared and otherwise
+       * resolves it through the catalog. Params are value-shaped bindings that fill
        * the message's `{name}` placeholders.
        */
       kind: "message";
       key: string;
+      sourceProp?: string;
       params: Array<{ name: string; value: BindingExpression }>;
     }
   | { kind: "iterationLocal"; local: "index" | "item"; path?: string[] }
@@ -849,9 +850,8 @@ export interface IdRefAttrIR {
  * reference a labelable element), so the composer instead PROVIDES the
  * generated control id + describedby ids through each framework's ambient
  * context idiom, and participating controls (contract `fieldAssociation:
- * "control"`) consume them onto their root element. Lit is excluded: its
- * components render into shadow roots and idrefs cannot cross the shadow
- * boundary, so no provider/consumer is emitted there.
+ * "control"`) apply them to the rendered control. Lit uses direct element
+ * references to the assigned light DOM nodes across shadow boundaries.
  */
 export interface FieldAssociationProviderIR {
   /** Slug of the slotted control's generated id (used by the label's `for`). */
@@ -901,7 +901,12 @@ export type KeyboardActionOp =
   | "roving-next"
   | "roving-prev"
   | "roving-first"
-  | "roving-last";
+  | "roving-last"
+  | "active-next"
+  | "active-prev"
+  | "active-first"
+  | "active-last"
+  | "active-select";
 
 /**
  * One realized keyboard interaction (FEAT-A11Y-COMPOSITE-KEYBOARD-01),
@@ -943,6 +948,7 @@ export interface DomNodeIR {
   nativeTextChannel?: string;
   /** Accepted string selection for a native radio change request. */
   nativeRadioChannel?: string;
+  segmentedText?: boolean;
   /** Normalized host activation; emitters only lower framework syntax. */
   activation?: ActivationIR;
   /** An ARIA-disabled anchor retains discovery while suppressing native navigation.
@@ -2274,6 +2280,10 @@ export function buildComponentIR(
 
   const messages = buildMessages(contract);
   validateMessages(contract, messages, dom, styledProps, motion.sequence);
+  for (const binding of collectDomMessageBindings(dom)) {
+    const source = messages.find(message => message.key === binding.key)?.sourceProp;
+    if (source) binding.sourceProp = source;
+  }
   const persistentRegionLabel = derivePersistentRegionLabel(dom, styledProps);
 
   return {
@@ -4688,6 +4698,8 @@ export interface ChannelUpdateAccessors {
    * payload (e.g. `e.target.value`, `(event.target as HTMLInputElement).value`).
    */
   eventValue?: string;
+  event?: string;
+  eventTarget?: string;
   /** Rendered operand accessors, one per operation operand (in order). */
   operands: string[];
 }
@@ -4739,6 +4751,30 @@ export function composeChannelUpdateExpression(
   // `{}`/`${}` delimiters where single quotes are equally valid.
   if (op === "setCharAt") {
     const index = operands[0];
+    if (acc.event && acc.eventTarget) {
+      const e = acc.event;
+      return `{
+        const nativeEvent = 'nativeEvent' in ${e} ? ${e}.nativeEvent : ${e};
+        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
+        const target = ${acc.eventTarget};
+        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
+        const current = String(${current} ?? '');
+        const key = 'key' in ${e} ? ${e}.key : '';
+        if (target.disabled) return;
+        if (${e}.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          ${e}.preventDefault();
+          fields[${index} + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+          return;
+        }
+        if (target.readOnly) { target.value = current.charAt(${index}).trim(); return; }
+        if (${e}.type === 'keydown' && key !== 'Backspace') return;
+        if (${e}.type === 'keydown') ${e}.preventDefault();
+        const char = ${e}.type === 'keydown' ? '' : target.value.slice(-1);
+        target.value = current.charAt(${index}).trim();
+        ${setter}((current.padEnd(${index}, ' ').slice(0, ${index}) + (char || ' ') + current.slice(${index} + 1)).trimEnd());
+        if (${e}.type === 'keydown' || char) fields[${index} + (${e}.type === 'keydown' ? -1 : 1)]?.focus();
+      }`;
+    }
     const raw = acc.eventValue ?? "''";
     // Last character of the payload; empty string clears the position.
     const char = `String(${raw} ?? '').slice(-1)`;
@@ -5313,6 +5349,10 @@ export function buildCompositeControlIR(
     );
   }
   target.node.events[event] = update;
+  if (control.interactionModel === "segmented-text") {
+    target.node.segmentedText = true;
+    target.node.events.keydown = update;
+  }
 
   const checked = target.node.bindings.checked;
   const isAcceptedSelection = (binding: BindingExpression) =>
@@ -5407,6 +5447,15 @@ export function buildKeyboardActions(
         }
         break;
       }
+      case "active-next":
+      case "active-prev":
+      case "active-first":
+      case "active-last":
+      case "active-select":
+        if (!parts.some(p => p.details?.focusable === "roving") || !contract.relationships?.some(r => r.from === when && r.attribute === "aria-controls")) {
+          throw new Error(`Contract "${contract.name}": active descendant navigation requires a controlled list and roving options.`);
+        }
+        break;
       case "roving-next":
       case "roving-prev":
       case "roving-first":
@@ -5645,6 +5694,7 @@ export function resolveRovingItemPartName(
  * item set. `undefined` when the contract declares no roving item set.
  */
 export function resolveRovingItemSelector(ir: ComponentIR): string | undefined {
+  if (ir.keyboardActions.some(a => a.op.startsWith("active-"))) return undefined;
   const itemPart = resolveRovingItemPartName(ir);
   if (!itemPart) return undefined;
   const node = findDomNodeByPart(ir.dom, itemPart);
@@ -6160,7 +6210,9 @@ function resolveProps(contract: ComponentContract): ResolvedPropIR[] {
       name: p.name,
       safeName: toSafeIdentifier(p.name),
       type,
-      typeRefs: extractTypeRefs(type),
+      // A portable node has no external type dependency. Its canonical TS
+      // spelling is a rendering choice, distinct from an authored ReactNode.
+      typeRefs: p.propType?.kind === "node" ? [] : extractTypeRefs(type),
       required: p.required ?? false,
       description: p.description,
       defaultExpr: messageDefault === undefined ? defaultExpr(p) : JSON.stringify(messageDefault),

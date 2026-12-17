@@ -9,10 +9,16 @@ const button = (renderer: ReactTestRenderer, label: string) => renderer.root.fin
 const field = (renderer: ReactTestRenderer) => renderer.root.find(node =>
   String(node.type) === "TextInput" && node.props.accessibilityLabel === "Current page");
 
-function mount(props: PageNavigatorProps = {}) {
+function mount(props: Partial<PageNavigatorProps> = {}) {
   const onIndexChange = vi.fn();
   let renderer!: ReactTestRenderer;
-  act(() => { renderer = TestRenderer.create(<PageNavigator pages={pages} onIndexChange={onIndexChange} {...props} />); });
+  act(() => { renderer = TestRenderer.create(<PageNavigator
+    label="Page navigation"
+    pageLabel="Current page"
+    previousLabel="Previous page"
+    nextLabel="Next page"
+    commitLabel="Go"
+    pageCountLabel="of {count}" pages={pages} onIndexChange={onIndexChange} {...props} />); });
   return { renderer, onIndexChange };
 }
 
@@ -44,7 +50,13 @@ describe("PageNavigator bounded navigation", () => {
     act(() => button(renderer, "Next page").props.onPress());
     expect(onIndexChange.mock.calls).toEqual([[2]]);
     expect(field(renderer).props.value).toBe("2");
-    act(() => renderer.update(<PageNavigator pages={pages} index={2} onIndexChange={onIndexChange} />));
+    act(() => renderer.update(<PageNavigator
+      label="Page navigation"
+      pageLabel="Current page"
+      previousLabel="Previous page"
+      nextLabel="Next page"
+      commitLabel="Go"
+      pageCountLabel="of {count}" pages={pages} index={2} onIndexChange={onIndexChange} />));
     expect(field(renderer).props.value).toBe("3");
     expect(button(renderer, "Next page").props.accessibilityState.disabled).toBe(true);
     act(() => renderer.unmount());

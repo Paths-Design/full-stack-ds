@@ -150,7 +150,7 @@ export class SelectComponent {
   selector: "fsds-select-trigger",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="button" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack as="button" role="combobox" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectTriggerComponent {
@@ -166,7 +166,7 @@ export class SelectTriggerComponent {
   selector: "fsds-select-content",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack role="listbox" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectContentComponent {
@@ -182,7 +182,7 @@ export class SelectContentComponent {
   selector: "fsds-select-option",
   standalone: true,
   imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="li" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<fsds-stack as="li" role="option" [ngClass]="classes()"><ng-content /></fsds-stack>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectOptionComponent {

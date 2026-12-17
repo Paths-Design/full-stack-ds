@@ -1,7 +1,6 @@
 <script lang="ts">
 // @generated:start imports
 import { useTruncate } from "./useTruncate.svelte.js";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -15,17 +14,13 @@ interface Props {
   expanded?: boolean;
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  expandText?: string;
-  collapseText?: string;
+  expandText: string;
+  collapseText: string;
   class?: string;
   children?: import('svelte').Snippet;
 }
 
-let { lines, expandable, expanded, defaultExpanded, onExpandedChange, expandText: expandTextProp, collapseText: collapseTextProp, class: className, children }: Props = $props();
-const TruncateMessages = { expand: "Show more", collapse: "Show less" };
-const fsdsMessages = useFsdsMessages("Truncate", TruncateMessages);
-const expandText = $derived(expandTextProp ?? fsdsMessages.current.expand);
-const collapseText = $derived(collapseTextProp ?? fsdsMessages.current.collapse);
+let { lines, expandable, expanded, defaultExpanded, onExpandedChange, expandText, collapseText, class: className, children }: Props = $props();
 // @generated:end
 
 // @generated:start hook

@@ -146,7 +146,7 @@ export function CodeViewer({ code, filename, hits = [], onHitClick, selectedHitI
         </CardHeader>
       )}
       <CardContent>
-      <Toast
+      <Toast regionLabel="Notifications" dismissLabel="Dismiss"
         open={copied}
         onOpenChange={setCopied}
         title="Copied to clipboard"

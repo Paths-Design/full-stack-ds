@@ -43,7 +43,10 @@ enum PostcardNativeTextRules {
 
 /// Emitted through the static-content path: passive article root with a single consumer content region.
 public struct Postcard<Content: View>: View {
-    @Environment(\.fsdsMessages) private var fsdsMessages
+    private let `repostsLabel`: String
+    private let `repliesLabel`: String
+    private let `likesLabel`: String
+    private let `postLabel`: String
     private var fsdsScopes: FsdsComponentTokenScopes {
         PostcardTokens.scopes
     }
@@ -65,6 +68,10 @@ public struct Postcard<Content: View>: View {
     }
 
     public init(
+        `repostsLabel`: String,
+        `repliesLabel`: String,
+        `likesLabel`: String,
+        `postLabel`: String,
         `authorName`: String = "",
         `authorHandle`: String = "",
         `timestamp`: String = "",
@@ -73,6 +80,10 @@ public struct Postcard<Content: View>: View {
         `statsReposts`: String = "",
         @ViewBuilder content: () -> Content
     ) {
+        self.`repostsLabel` = `repostsLabel`
+        self.`repliesLabel` = `repliesLabel`
+        self.`likesLabel` = `likesLabel`
+        self.`postLabel` = `postLabel`
         self.`authorName` = `authorName`
         self.`authorHandle` = `authorHandle`
         self.`timestamp` = `timestamp`
@@ -114,12 +125,12 @@ public struct Postcard<Content: View>: View {
             SwiftUI.Text(verbatim: `authorHandle`)
             SwiftUI.Text(verbatim: `timestamp`)
             content
-            SwiftUI.Text(verbatim: fsdsMessages.string("Postcard.likes", default: "Likes: {count}", params: ["count": `statsLikes`]))
-            SwiftUI.Text(verbatim: fsdsMessages.string("Postcard.replies", default: "Replies: {count}", params: ["count": `statsReplies`]))
-            SwiftUI.Text(verbatim: fsdsMessages.string("Postcard.reposts", default: "Reposts: {count}", params: ["count": `statsReposts`]))
+            SwiftUI.Text(verbatim: FsdsMessages.format(`likesLabel`, ["count": `statsLikes`]))
+            SwiftUI.Text(verbatim: FsdsMessages.format(`repliesLabel`, ["count": `statsReplies`]))
+            SwiftUI.Text(verbatim: FsdsMessages.format(`repostsLabel`, ["count": `statsReposts`]))
         }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(SwiftUI.Text(verbatim: fsdsMessages.string("Postcard.postLabel", default: "Post by {name}", params: ["name": `authorName`])))
+            .accessibilityLabel(SwiftUI.Text(verbatim: FsdsMessages.format(`postLabel`, ["name": `authorName`])))
             .font(nativeTextStyle.fontSize.map { Font.system(size: $0) })
             .fontWeight(nativeTextStyle.fontWeight)
             .padding(.vertical, blockPadding)

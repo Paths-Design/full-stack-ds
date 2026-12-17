@@ -1,5 +1,5 @@
 // Also embedded in the standalone Vue export. Keep this factory self-contained.
-export function createStarter(vue, fsds, starters) {
+export function createStarter(vue, fsds, starters, readStyle = () => ({})) {
   /** @typedef {{ [ref: string]: { props?: Record<string, unknown> & { steps?: {title:string, description:string}[], defaultMonth?: string | Date }, slots?: Record<string, unknown> } }} Tree */
   /** @type {Record<string, Tree>} */
   const recipes = starters;
@@ -9,6 +9,11 @@ export function createStarter(vue, fsds, starters) {
     props: { name: { type: String, required: true } },
     setup(props) {
       const id = 'starter-' + vue.useId().replace(/[^a-zA-Z0-9_-]/g, '-');
+      // Teleports may move the whole component or a single part to body.
+      // Keep the same scope across theme changes so Vue preserves live state.
+      const scope = 'fsds-design-' + id;
+      const rule = vue.computed(() => Object.entries(readStyle() ?? {})
+        .map(([key, value]) => key + ':' + value).join(';'));
       const open = vue.ref(false);
       const step = vue.ref(0);
       function close() {
@@ -33,6 +38,9 @@ export function createStarter(vue, fsds, starters) {
         );
         if (!component) throw Error('Missing FSDS Vue export ' + exportName);
         const { children, ...parameters } = body.props ?? {};
+        if (name === props.name && rule.value) {
+          parameters.class = [parameters.class, scope].filter(Boolean).join(' ');
+        }
         if (parameters.name && name !== 'Icon' && name !== 'Avatar')
           parameters.name = id + '-' + parameters.name;
         for (const key of ['id', 'htmlFor', 'postId']) {
@@ -103,6 +111,7 @@ export function createStarter(vue, fsds, starters) {
               )
             : null,
           content,
+          rule.value ? vue.h('style', '.' + scope + '{' + rule.value + '}') : null,
         ]);
       };
     },

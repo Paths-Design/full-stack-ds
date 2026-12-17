@@ -179,9 +179,7 @@
   },
   "projectedProps": [],
   "defaults": {
-    "maxLines": "3",
-    "showMoreLabel": "\"Show more\"",
-    "showLessLabel": "\"Show less\""
+    "maxLines": "3"
   },
   "excludedProps": [
     "expanded",
@@ -230,7 +228,6 @@
     "interaction trigger trigger (toggle): native activation and refused-state behavior not lowered",
     "textOverflow: native line clamping and expansion not lowered",
     "reduced motion: native preference handling unverified",
-    "messages: 2 translatable message(s) render as contract defaults; no native message catalog",
     "part trigger: declared interactive/focusable; native activation and focus unlowered",
     "expanded: no executable native projection",
     "defaultExpanded: no executable native projection",

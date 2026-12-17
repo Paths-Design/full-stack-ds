@@ -1,16 +1,26 @@
 import type { FsdsMessageCatalog } from "../../message-format";
 
-/**
- * Behavioral contract for the generated components' message catalog, shared
- * by every web runtime (each package supplies a harness that mounts the
- * generated Carousel / PageNavigator under its own provider idiom).
- *
- * Carousel carries each kind of message reference: an attribute bound to a
- * message (`aria-roledescription`), content bound to a message (the rotation
- * button), a message-defaulted prop (`label` → `regionLabel`) and a message
- * passed to a child component (Pagination's `label` ← `chooseSlide`).
- * PageNavigator carries a parameterized content message (`pageCount`).
- */
+// Consumers can read a catalog, then pass each resolved string explicitly.
+export const carouselCopy = {
+  regionLabel: "Featured content", roleDescription: "carousel",
+  rotationStart: "Start slide rotation", rotationStop: "Stop slide rotation",
+  slideRoleDescription: "slide", slidePosition: "{index} of {count}",
+  previousSlide: "Previous slide", nextSlide: "Next slide", chooseSlide: "Choose slide",
+};
+
+export function carouselLabels(text: typeof carouselCopy, label?: string) {
+  return {
+    label: label ?? text.regionLabel, roleDescription: text.roleDescription,
+    rotationStartLabel: text.rotationStart, rotationStopLabel: text.rotationStop,
+    slideRoleDescription: text.slideRoleDescription, slidePositionLabel: text.slidePosition,
+    previousSlideLabel: text.previousSlide, nextSlideLabel: text.nextSlide, chooseSlideLabel: text.chooseSlide,
+  };
+}
+
+export function pageLabels(pageCountLabel: string) {
+  return { pageCountLabel, label: "Page navigation", previousLabel: "Previous page", nextLabel: "Next page", commitLabel: "Go", pageLabel: "Current page" };
+}
+
 export interface CarouselView {
   region: Element;
   rotation: Element;
@@ -39,8 +49,8 @@ const text = (element: Element) => (element.textContent ?? "").trim();
 export function messageCatalogContract(framework: string, harness: MessageCatalogHarness, runner: MessageTestRunner): void {
   const { describe, it, expect } = runner;
 
-  describe(`${framework} generated components resolve text from the message catalog`, () => {
-    it("with no catalog every text is the contract default", async () => {
+  describe(`${framework} consumers pass resolved text to generated components`, () => {
+    it("with no catalog every text comes from the caller", async () => {
       const view = await harness.carousel(undefined);
       expect(view.region.getAttribute("aria-label")).toBe("Featured content");
       expect(view.region.getAttribute("aria-roledescription")).toBe("carousel");
@@ -49,7 +59,7 @@ export function messageCatalogContract(framework: string, harness: MessageCatalo
       expect(view.picker.getAttribute("aria-label")).toBe("Choose slide");
     });
 
-    it("provided keys replace attribute, content and message-defaulted prop text", async () => {
+    it("provided keys replace attribute, content and direct prop text", async () => {
       const view = await harness.carousel({
         Carousel: {
           roleDescription: "carrousel",
@@ -63,7 +73,7 @@ export function messageCatalogContract(framework: string, harness: MessageCatalo
       expect(view.region.getAttribute("aria-label")).toBe("À la une");
     });
 
-    it("keys a partial catalog omits keep their contract default", async () => {
+    it("keys a partial catalog omits keep their caller-supplied value", async () => {
       const view = await harness.carousel({ Carousel: { nextSlide: "Diapositive suivante" } });
       expect(view.next.getAttribute("aria-label")).toBe("Diapositive suivante");
       expect(view.previous.getAttribute("aria-label")).toBe("Previous slide");

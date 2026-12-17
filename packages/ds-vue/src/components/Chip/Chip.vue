@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed } from "vue";
+const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;
 import Button from "../Button/Button.vue";
 // @generated:end
 
@@ -24,7 +25,7 @@ interface Props {
   variant?: ChipVariant;
   size?: ChipSize;
   disabled?: boolean;
-  icon?: unknown;
+  icon?: import('vue').VNodeChild;
   title?: string;
   ariaLabel?: string;
   ariaExpanded?: boolean;
@@ -66,7 +67,7 @@ const classNames = computed(() => [
   <span :class="classNames" :data-testid="props.dataTestid" data-fsds-component="chip" data-fsds-box="">
     <Button :class="'chip__action'" variant="ghost" @click="props.onClick?.()" :type="props.type" :disabled="props.disabled" :ariaLabel="props.ariaLabel" :ariaExpanded="props.ariaExpanded" :ariaPressed="props.ariaPressed">
       <span v-if="props.icon" :class="'chip__icon'" aria-hidden="true">
-        {{ props.icon }}
+        <FsdsNodeContent :value="props.icon" />
       </span>
       <span :class="'chip__text'">
         <slot />

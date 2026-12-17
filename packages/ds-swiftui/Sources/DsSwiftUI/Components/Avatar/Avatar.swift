@@ -28,11 +28,11 @@ public struct Avatar: View {
         AvatarTokens.scopes
     }
     private let src: String?
-    private let name: String?
+    private let name: String
 
     public init(
         src: String? = nil,
-        name: String? = nil
+        name: String
     ) {
         self.src = src
         self.name = name

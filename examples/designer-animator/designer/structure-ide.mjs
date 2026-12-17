@@ -22,6 +22,13 @@ export function expectedStructure(original) {
   sheet.push({
     'fsds.Dialog': {
       usage: 'starter',
+      bindings: {
+        'dialog.design.modal.shape.radius': {
+          kind: 'literal',
+          valueType: 'dimension',
+          value: { value: 17, unit: 'px' },
+        },
+      },
       edits: {
         definition: starters.Dialog.definition,
         values: {
@@ -110,6 +117,13 @@ export async function editStructure(d, w, out) {
   await d.getByLabel('Search library', { exact: true }).fill('dialgo');
   await drag(d.getByRole('button', { name: 'Insert Dialog', exact: true }), 'insert-dialog');
   await expect(d.locator('.page-inspector')).toContainText('fsds.Dialog');
+  const radius = d.locator('[data-binding="dialog.design.modal.shape.radius"]');
+  await radius.getByRole('combobox').click();
+  await radius.locator('[role="option"][data-value="custom"]').click();
+  await radius.getByLabel('Corner radius value', { exact: true }).fill('17');
+  await radius.getByRole('button', { name: 'Apply Corner radius' }).click();
+  await expect(radius).toContainText('17 px');
+  await shot('appearance');
   const properties = d.locator('.contract-properties');
   await properties.getByRole('combobox', { name: 'Size', exact: true }).click();
   await properties.locator('[role="option"][data-value="lg"]').click();
@@ -139,6 +153,7 @@ export async function editStructure(d, w, out) {
     'Insert Button',
     'Move Switch theme',
     'Insert Dialog',
+    'fsds.Dialog / dialog.design.modal.shape.radius',
     'fsds.Dialog / fsds.Dialog/props/size',
     'fsds.Dialog / fsds.Dialog/slots/title',
     'fsds.Dialog / fsds.Dialog/slots/footer/fsds.Button/props/children',

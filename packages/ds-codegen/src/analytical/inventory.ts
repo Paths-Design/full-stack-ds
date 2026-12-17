@@ -20,6 +20,8 @@ export interface ComparisonRequest {
   relation: string;
   population?: Row[];
   measure: string;
+  /** Optional nominal field carrying each observation's unit for this measure. */
+  unitField?: string;
   by: string;
   parent: string;
   filter?: string;
@@ -57,6 +59,17 @@ export function compareSnapshot(request: ComparisonRequest): InventoryCase {
   if (!units || units.length !== 1) return empty("unproven", "One declared unit required");
   const unit = units[0];
   const own = (row: Row, field: string) => Object.prototype.hasOwnProperty.call(row, field);
+  if (request.unitField !== undefined) {
+    const field = request.unitField;
+    if (rel.fields[field]?.transformation !== "nominal" || [by, parent, ...admitted.along].includes(field))
+      return empty("refused", "Expected a separate nominal unit field");
+    let incomplete = false;
+    for (const row of population ?? []) {
+      if (!own(row, field) || typeof row[field] !== "string" || !row[field]) incomplete = true;
+      else if (row[field] !== unit) return empty("refused", "Observation unit contradicts measure unit");
+    }
+    if (incomplete) return empty("unproven", "Missing observation unit");
+  }
   if (population?.some(row => ![...admitted.along, by, parent, measure].every(field => own(row, field))))
     return empty("unproven", "Missing observation binding");
   const source = qualifyRelation(structure, relation, population);
@@ -94,8 +107,12 @@ export function compareSnapshot(request: ComparisonRequest): InventoryCase {
     if (region === undefined) throw new Error("Lost parent binding");
     const extent = extents.get(key) ?? 0;
     if (graphic && (!extents.has(key) || extent / scale !== value)) throw new Error("Metric and readback disagree");
-    const label = typeof key === "number" || !Number.isNaN(Number(key)) ? typeof key + " " + key : key;
-    rows.push({ key, region, value, extent, text: region + " / " + label + ": " + value + " " + unit });
+    // Keep literal strings out of the type-prefix and separator vocabulary.
+    const literal = (s: string) => /^[\p{L}\p{N}_.-]+$/u.test(s) ? s
+      : JSON.stringify(s).replace(/ {2,}/g, spaces => "\\u0020".repeat(spaces.length));
+    const label = typeof key === "number" ? "number " + key
+      : !Number.isNaN(Number(key)) ? "string " + literal(key) : literal(key);
+    rows.push({ key, region, value, extent, text: literal(region) + " / " + label + ": " + value + " " + unit });
   }
   rows.sort((a, b) => (request.order === "ascending" ? 1 : -1) * (a.value - b.value));
   return { name, task, unit, choices, rows, scale, status: "selected", metric: !!graphic,

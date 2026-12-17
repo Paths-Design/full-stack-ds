@@ -13,7 +13,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import com.fullstackds.messages.LocalFsdsMessages
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
@@ -23,7 +22,7 @@ import com.fullstackds.tokens.toFsdsDp
 @Composable
 fun Table(
     modifier: Modifier = Modifier,
-    contentLabel: String = LocalFsdsMessages.current.string("Table.content", "Table content"),
+    contentLabel: String,
     content: @Composable () -> Unit,
 ) {
     val fsdsTheme = LocalFsdsTheme.current

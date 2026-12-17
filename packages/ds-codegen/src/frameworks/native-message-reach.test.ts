@@ -18,32 +18,7 @@ const NATIVE_ROOTS = {
  * semantics slice. The ledger only shrinks: an entry whose key starts
  * resolving must be removed.
  */
-const UNRENDERED = [
-  "compose Breadcrumbs.navigationLabel",
-  "compose Command.dialogLabel",
-  "compose Command.emptyResults",
-  "compose Command.searchLabel",
-  "compose OTP.fieldLabel",
-  "compose OTP.groupLabel",
-  "compose Sheet.close",
-  "compose Toast.dismiss",
-  "compose Toast.regionLabel",
-  "compose Walkthrough.skip",
-  "compose Walkthrough.skipTour",
-  "swiftui Breadcrumbs.navigationLabel",
-  "swiftui Carousel.roleDescription",
-  "swiftui Carousel.slidePosition",
-  "swiftui Carousel.slideRoleDescription",
-  "swiftui Command.dialogLabel",
-  "swiftui Command.emptyResults",
-  "swiftui Command.searchLabel",
-  "swiftui OTP.fieldLabel",
-  "swiftui OTP.groupLabel",
-  "swiftui Sheet.close",
-  "swiftui Toast.dismiss",
-  "swiftui Toast.regionLabel",
-  "swiftui Walkthrough.tourLabel",
-];
+const UNRENDERED = ["compose Sheet.close", "compose Toast.dismiss", "compose Toast.regionLabel", "swiftui Carousel.roleDescription", "swiftui Carousel.slidePosition", "swiftui Carousel.slideRoleDescription", "swiftui Sheet.close", "swiftui Toast.dismiss", "swiftui Toast.regionLabel"];
 
 function committedSource(dir: string): string | null {
   if (!fs.existsSync(dir)) return null;
@@ -58,12 +33,13 @@ describe("native message reach", () => {
   it("every message of an emitted native component resolves through its catalog, or is ledgered as unrendered", () => {
     const unrendered: string[] = [];
     for (const name of allCorpusComponentNames()) {
-      const keys = Object.keys(loadCorpusContract(name).messages ?? {});
+      const messages = loadCorpusContract(name).messages ?? {};
+      const keys = Object.keys(messages);
       for (const [target, root] of Object.entries(NATIVE_ROOTS)) {
         const source = committedSource(path.join(REPO_ROOT, root, name));
         if (source === null) continue;
         for (const key of keys) {
-          if (!source.includes(`"${name}.${key}"`)) unrendered.push(`${target} ${name}.${key}`);
+          if (!source.includes(messages[key]!.sourceProp ?? `"${name}.${key}"`)) unrendered.push(`${target} ${name}.${key}`);
         }
       }
     }
@@ -78,6 +54,7 @@ describe("native message reach", () => {
         const source = committedSource(path.join(REPO_ROOT, root, name));
         if (source === null) continue;
         for (const message of messages) {
+          if (message.sourceProp) continue;
           for (const line of source.split("\n")) {
             if (line.includes(`"${message.defaultMessage}"`) && !line.includes(".string(")) {
               authored.push(`${target} ${name}: ${line.trim()}`);
@@ -89,10 +66,15 @@ describe("native message reach", () => {
     expect(authored).toEqual([]);
   });
 
-  it("a resolved key is a catalog lookup carrying the contract default", () => {
+  it("direct native labels have no implicit catalog fallback", () => {
     const swift = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.swiftui, "Command"))!;
-    const kotlin = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.compose, "Command"))!;
-    expect(swift).toContain('placeholderProp ?? fsdsMessages.string("Command.searchPlaceholder", default: "Search...")');
-    expect(kotlin).toContain('placeholder: String = LocalFsdsMessages.current.string("Command.searchPlaceholder", "Search..."),');
+    const kotlin = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.compose, "Calendar"))!;
+    const command = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.compose, "Command"))!;
+    expect(command).toContain("placeholder: String,");
+    expect(command).toContain("BasicText(text = placeholder");
+    expect(swift).toContain("placeholder: String,");
+    expect(swift).not.toContain('"Search..."');
+    expect(kotlin).toContain("previousMonthLabel: String,");
+    expect(kotlin).not.toContain('"Previous month"');
   });
 });

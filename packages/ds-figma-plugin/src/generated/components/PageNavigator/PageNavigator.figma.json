@@ -139,11 +139,10 @@
       "name": "label",
       "safeName": "label",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible name for this set of choices.",
-      "defaultExpr": "\"Page navigation\"",
-      "nodeKind": null,
-      "defaultMessage": "groupLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "disabled",
@@ -167,41 +166,37 @@
       "name": "pageLabel",
       "safeName": "pageLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Consumer-authored pageLabel text for the composed navigator.",
-      "defaultExpr": "\"Current page\"",
-      "nodeKind": null,
-      "defaultMessage": "pageLabel"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "previousLabel",
       "safeName": "previousLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Consumer-authored previousLabel text for the composed navigator.",
-      "defaultExpr": "\"Previous page\"",
-      "nodeKind": null,
-      "defaultMessage": "previousPage"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "nextLabel",
       "safeName": "nextLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Consumer-authored nextLabel text for the composed navigator.",
-      "defaultExpr": "\"Next page\"",
-      "nodeKind": null,
-      "defaultMessage": "nextPage"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "commitLabel",
       "safeName": "commitLabel",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Consumer-authored commitLabel text for the composed navigator.",
-      "defaultExpr": "\"Go\"",
-      "nodeKind": null,
-      "defaultMessage": "commit"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "showChoices",
@@ -211,48 +206,23 @@
       "description": "Compose clickable position choices alongside the field and bounded controls.",
       "defaultExpr": "false",
       "nodeKind": null
+    },
+    {
+      "name": "pageCountLabel",
+      "safeName": "pageCountLabel",
+      "type": "string",
+      "required": true,
+      "description": "Text after the page number field: the total page count.",
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "messages": [
     {
-      "key": "groupLabel",
-      "catalogKey": "PageNavigator.groupLabel",
-      "defaultMessage": "Page navigation",
-      "description": "Accessible name of the navigator group.",
-      "params": []
-    },
-    {
-      "key": "pageLabel",
-      "catalogKey": "PageNavigator.pageLabel",
-      "defaultMessage": "Current page",
-      "description": "Accessible name of the page number field.",
-      "params": []
-    },
-    {
-      "key": "previousPage",
-      "catalogKey": "PageNavigator.previousPage",
-      "defaultMessage": "Previous page",
-      "description": "Accessible name of the button that moves to the previous page.",
-      "params": []
-    },
-    {
-      "key": "nextPage",
-      "catalogKey": "PageNavigator.nextPage",
-      "defaultMessage": "Next page",
-      "description": "Accessible name of the button that moves to the next page.",
-      "params": []
-    },
-    {
-      "key": "commit",
-      "catalogKey": "PageNavigator.commit",
-      "defaultMessage": "Go",
-      "description": "Text and accessible name of the button that applies the typed page number.",
-      "params": []
-    },
-    {
       "key": "pageCount",
       "catalogKey": "PageNavigator.pageCount",
-      "defaultMessage": "of {count}",
+      "sourceProp": "pageCountLabel",
+      "defaultMessage": "",
       "description": "Text after the page number field: the total page count.",
       "params": [
         "count"

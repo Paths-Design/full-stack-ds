@@ -7,29 +7,36 @@ import { OTPComponent } from "../OTP.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(OTPComponent);
+  fixture.componentInstance["label"] = "placeholder" as never;
+  fixture.componentInstance["fieldLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("OTP — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [OTPComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(OTPComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(OTPComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(OTPComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("otp");
   });
 
   it("applies mode=numeric variant class", () => {
-    const fixture = TestBed.createComponent(OTPComponent);
+    const fixture = createFixture();
     fixture.componentInstance.mode = "numeric";
     expect(classTokens(fixture.componentInstance)).toContain("otp--numeric");
   });
 
   it("applies mode=alphanumeric variant class", () => {
-    const fixture = TestBed.createComponent(OTPComponent);
+    const fixture = createFixture();
     fixture.componentInstance.mode = "alphanumeric";
     expect(classTokens(fixture.componentInstance)).toContain("otp--alphanumeric");
   });
@@ -42,10 +49,11 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [OTPComponent],
-  template: "<fsds-otp [label]=\"label\"></fsds-otp>",
+  template: "<fsds-otp [label]=\"label\" [fieldLabel]=\"fieldLabel\"></fsds-otp>",
 })
 class OTPAxeHost {
   readonly label = "Test OTP";
+  readonly fieldLabel = "placeholder";
 }
 
 describe("OTP — accessibility", () => {

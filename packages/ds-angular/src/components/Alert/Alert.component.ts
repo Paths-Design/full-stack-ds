@@ -1,6 +1,6 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
-import { NgClass, NgIf } from "@angular/common";
+import { NgClass, NgTemplateOutlet, NgIf } from "@angular/common";
 import { StackComponent } from "../../primitives/index.js";
 import { ButtonComponent } from "../Button/Button.component.js";
 // @generated:end
@@ -22,12 +22,12 @@ export type AlertLevel = "inline" | "section" | "page";
 @Component({
   selector: "fsds-alert",
   standalone: true,
-  imports: [NgClass, NgIf, ButtonComponent],
+  imports: [NgClass, NgTemplateOutlet, NgIf, ButtonComponent],
   host: { "data-fsds-component": "alert" },
   template: `<div [ngClass]="classes()" role="alert" data-fsds-box="">
   <ng-container *ngIf="icon">
     <span [ngClass]="'alert__icon'" aria-hidden="true">
-      {{ icon }}
+      <ng-container *ngTemplateOutlet="contentTemplate(icon)"></ng-container>{{ contentText(icon) }}
     </span>
   </ng-container>
   <ng-content />
@@ -38,12 +38,14 @@ export type AlertLevel = "inline" | "section" | "page";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AlertComponent {
+  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }
+  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }
   @Input() intent?: AlertIntent;
   @Input() level?: AlertLevel;
   @Input() dismissible?: boolean;
   @Input() onDismiss?: () => void;
   @Input({ required: true }) dismissLabel!: string;
-  @Input() icon?: unknown;
+  @Input() icon?: import('@angular/core').TemplateRef<unknown> | string | number;
   @Input() class?: string;
 
   classes(): string {

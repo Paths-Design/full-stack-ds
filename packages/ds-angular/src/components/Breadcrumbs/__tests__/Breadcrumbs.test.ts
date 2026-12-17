@@ -7,18 +7,24 @@ import { BreadcrumbsComponent } from "../Breadcrumbs.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(BreadcrumbsComponent);
+  fixture.componentInstance["ariaLabel"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Breadcrumbs — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [BreadcrumbsComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(BreadcrumbsComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(BreadcrumbsComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(BreadcrumbsComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("breadcrumbs");
   });
 });

@@ -24,8 +24,93 @@ interface DemoPropType {
  * combinations.
  */
 
+// Sample copy belongs to the showcase. Library consumers supply their own translations.
+const demoContent: Record<string, DemoProps> = {
+  "Breadcrumbs": {
+    "ariaLabel": "Breadcrumb"
+  },
+  "Calendar": {
+    "previousMonthLabel": "Previous month",
+    "nextMonthLabel": "Next month"
+  },
+  "Carousel": {
+    "label": "Featured content",
+    "roleDescription": "carousel",
+    "rotationStartLabel": "Start slide rotation",
+    "rotationStopLabel": "Stop slide rotation",
+    "slideRoleDescription": "slide",
+    "slidePositionLabel": "{index} of {count}",
+    "previousSlideLabel": "Previous slide",
+    "nextSlideLabel": "Next slide",
+    "chooseSlideLabel": "Choose slide"
+  },
+  "Command": {
+    "placeholder": "Search...",
+    "searchLabel": "Search commands",
+    "emptyMessage": "No results found.",
+    "label": "Command palette"
+  },
+  "Dialog": {
+    "closeLabel": "Close dialog"
+  },
+  "PageNavigator": {
+    "label": "Page navigation",
+    "pageLabel": "Current page",
+    "previousLabel": "Previous page",
+    "nextLabel": "Next page",
+    "commitLabel": "Go",
+    "pageCountLabel": "of {count}"
+  },
+  "Pagination": {
+    "label": "Choose page"
+  },
+  "Postcard": {
+    "postLabel": "Post by {name}",
+    "likesLabel": "Likes: {count}",
+    "repliesLabel": "Replies: {count}",
+    "repostsLabel": "Reposts: {count}"
+  },
+  "RadioGroup": {
+    "options": [{"value": "alpha", "label": "Alpha"}, {"value": "beta", "label": "Beta"}]
+  },
+  "Sheet": {
+    "closeLabel": "Close sheet"
+  },
+  "ShowMore": {
+    "showMoreLabel": "Show more",
+    "showLessLabel": "Show less"
+  },
+  "Shuttle": {
+    "options": ["alpha", "beta", "gamma", "delta", "epsilon"],
+    "availableLabel": "Available",
+    "selectedLabel": "Selected",
+    "addLabel": "Add",
+    "removeLabel": "Remove"
+  },
+  "Table": {
+    "contentLabel": "Table content"
+  },
+  "Toast": {
+    "regionLabel": "Notifications",
+    "dismissLabel": "Dismiss"
+  },
+  "Truncate": {
+    "expandText": "Show more",
+    "collapseText": "Show less"
+  },
+  "Walkthrough": {
+    "steps": [{"anchor": "#step-1", "title": "Welcome to the tour"}, {"anchor": "#step-2", "title": "Browse your dashboard"}, {"anchor": "#step-3", "title": "Configure preferences"}],
+    "label": "Feature tour",
+    "nextLabel": "Next",
+    "skipText": "Skip",
+    "skipLabel": "Skip tour",
+    "previousText": "Previous",
+    "previousStepLabel": "Previous step"
+  }
+};
+
 export function defaultPropsFromContract(component: ComponentBundle): DemoProps {
-  const props: DemoProps = {};
+  const props: DemoProps = structuredClone(demoContent[component.name] ?? {});
   const variants = component.contract.variants ?? {};
   for (const [k, vals] of Object.entries(variants)) {
     if (Array.isArray(vals) && vals.length > 0) props[k] = vals[0];
@@ -379,6 +464,11 @@ export function buildLitDemo(
 export function buildAngularDemo(
   component: ComponentBundle,
 ): string {
+  // The host binds every input, so an omitted input would overwrite its initializer.
+  // Keep contract defaults separate from the launcher's sample labels and content.
+  const defaults = Object.fromEntries(propMembersFromContract(component)
+    .filter(member => member.default !== undefined)
+    .map(member => [member.name, member.default]));
   const props = defaultPropsFromContract(component);
   const componentFile = component.sources.angular?.component;
   if (!componentFile) {
@@ -423,6 +513,7 @@ export function buildAngularDemo(
     `})`,
     `export class HostComponent implements OnDestroy {`,
     `  private readonly cdr = inject(ChangeDetectorRef);`,
+    `  private readonly inputDefaults: PreviewProps = ${JSON.stringify(defaults)};`,
     `  props: PreviewProps = ${JSON.stringify(props)};`,
     ``,
     `  private readonly onConfigMessage = (event: MessageEvent) => {`,
@@ -445,7 +536,7 @@ export function buildAngularDemo(
     `  }`,
     ``,
     `  prop(name: string): any {`,
-    `    return this.props[name];`,
+    `    return Object.prototype.hasOwnProperty.call(this.props, name) ? this.props[name] : this.inputDefaults[name];`,
     `  }`,
     ``,
     `  private applyTokenCss(css: string): void {`,

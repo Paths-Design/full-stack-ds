@@ -83,37 +83,19 @@
       "name": "expandText",
       "safeName": "expandText",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Custom expand button label.",
-      "defaultExpr": "\"Show more\"",
-      "nodeKind": null,
-      "defaultMessage": "expand"
+      "defaultExpr": null,
+      "nodeKind": null
     },
     {
       "name": "collapseText",
       "safeName": "collapseText",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Custom collapse button label.",
-      "defaultExpr": "\"Show less\"",
-      "nodeKind": null,
-      "defaultMessage": "collapse"
-    }
-  ],
-  "messages": [
-    {
-      "key": "expand",
-      "catalogKey": "Truncate.expand",
-      "defaultMessage": "Show more",
-      "description": "Text of the toggle while the text is clamped.",
-      "params": []
-    },
-    {
-      "key": "collapse",
-      "catalogKey": "Truncate.collapse",
-      "defaultMessage": "Show less",
-      "description": "Text of the toggle while the full text is shown.",
-      "params": []
+      "defaultExpr": null,
+      "nodeKind": null
     }
   ],
   "designBindings": [

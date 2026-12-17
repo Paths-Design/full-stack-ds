@@ -4,7 +4,6 @@ import { computed, useId } from "vue";
 import { useDialog } from "./useDialog.js";
 import Icon from "../Icon/Icon.vue";
 import { canActivateInteraction } from "../../primitives/interaction.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -34,13 +33,14 @@ interface Props {
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
+  closeLabel: string;
   class?: string;
   dataTestid?: string;
 }
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   open: undefined,
   defaultOpen: undefined,
   modal: true,
@@ -49,9 +49,6 @@ const fsdsProps = withDefaults(defineProps<Props>(), {
   closeOnEscape: true,
   closeOnBackdropClick: true,
 });
-const DialogMessages = { close: "Close dialog" };
-const fsdsMessages = useFsdsMessages("Dialog", DialogMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, {  });
 // @generated:end
 
 // @generated:start hook
@@ -95,7 +92,7 @@ const instanceId = useId();
           <h2 :class="'dialog__title'" :id="`${instanceId}-title`">
             <slot name="title" />
           </h2>
-          <button v-if="props.dismissible" :class="'dialog__closeButton'" type="button" @click="(e: MouseEvent) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }" :aria-label="fsdsMessages.close">
+          <button v-if="props.dismissible" :class="'dialog__closeButton'" type="button" @click="(e: MouseEvent) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }" :aria-label="props.closeLabel">
             <Icon name="x" size="sm" />
           </button>
         </div>

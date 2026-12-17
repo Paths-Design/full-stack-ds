@@ -1,6 +1,6 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
-import { NgClass, NgIf } from "@angular/common";
+import { NgClass, NgTemplateOutlet, NgIf } from "@angular/common";
 import { ButtonComponent } from "../Button/Button.component.js";
 // @generated:end
 
@@ -22,13 +22,13 @@ export type ChipSize = "small" | "medium" | "large";
 @Component({
   selector: "fsds-chip",
   standalone: true,
-  imports: [NgClass, NgIf, ButtonComponent],
+  imports: [NgClass, NgTemplateOutlet, NgIf, ButtonComponent],
   host: { "data-fsds-component": "chip" },
   template: `<span [ngClass]="classes()" data-fsds-box="">
   <fsds-button [ngClass]="'chip__action'" variant="ghost" (click)="onClick && onClick()" [type]="type" [disabled]="disabled" [ariaLabel]="ariaLabel" [ariaExpanded]="ariaExpanded" [ariaPressed]="ariaPressed">
     <ng-container *ngIf="icon">
       <span [ngClass]="'chip__icon'" aria-hidden="true">
-        {{ icon }}
+        <ng-container *ngTemplateOutlet="contentTemplate(icon)"></ng-container>{{ contentText(icon) }}
       </span>
     </ng-container>
     <span [ngClass]="'chip__text'">
@@ -42,11 +42,13 @@ export type ChipSize = "small" | "medium" | "large";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChipComponent {
+  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }
+  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }
   @Input() type?: ChipType;
   @Input() variant?: ChipVariant;
   @Input() size?: ChipSize;
   @Input() disabled?: boolean;
-  @Input() icon?: unknown;
+  @Input() icon?: import('@angular/core').TemplateRef<unknown> | string | number;
   @Input() title?: string;
   @Input() ariaLabel?: string;
   @Input() ariaExpanded?: boolean;

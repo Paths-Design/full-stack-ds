@@ -29,7 +29,7 @@ interface Props {
   dismissible?: boolean;
   onDismiss?: () => void;
   dismissLabel: string;
-  icon?: unknown;
+  icon?: import('svelte').Snippet | string | number | boolean | null;
   class?: string;
   children?: import('svelte').Snippet;
 }
@@ -55,7 +55,7 @@ const classes = $derived(
 
 <div class={classes} role="alert" data-fsds-component="alert" data-fsds-box="">
   {#if icon}
-  <span class={'alert__icon'} aria-hidden="true">{icon}</span>
+  <span class={'alert__icon'} aria-hidden="true">{#if typeof icon === "function"}{@render icon()}{:else}{icon}{/if}</span>
   {/if}
   {@render children?.()}
   {#if dismissible}

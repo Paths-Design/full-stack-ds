@@ -45,19 +45,19 @@ class CalendarSemanticsTest {
     @Test
     fun theNavControlsMoveTheMonthChannel() = runComposeUiTest {
         val months = mutableListOf<Date>()
-        setContent { Calendar(defaultMonth = day(2031, 3, 1), onMonthChange = { months += it }) }
+        setContent { Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", defaultMonth = day(2031, 3, 1), onMonthChange = { months += it }) }
         onNodeWithText("March 2031").assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
-        onNodeWithContentDescription("Next month").performClick()
+        onNodeWithContentDescription("Mois suivant").performClick()
         onNodeWithText("April 2031").assertExists()
-        onNodeWithContentDescription("Previous month").performClick()
-        onNodeWithContentDescription("Previous month").performClick()
+        onNodeWithContentDescription("Mois précédent").performClick()
+        onNodeWithContentDescription("Mois précédent").performClick()
         onNodeWithText("February 2031").assertExists()
         assertEquals(listOf(day(2031, 4, 1), day(2031, 3, 1), day(2031, 2, 1)), months)
     }
 
     @Test
     fun theGridIsSixWeeksOfSevenNamedDays() = runComposeUiTest {
-        setContent { Calendar(defaultMonth = day(2031, 3, 1)) }
+        setContent { Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", defaultMonth = day(2031, 3, 1)) }
         val grid = onNodeWithContentDescription("March 2031").fetchSemanticsNode()
         val info = grid.config[SemanticsProperties.CollectionInfo]
         assertEquals(6 to 7, info.rowCount to info.columnCount)
@@ -70,7 +70,7 @@ class CalendarSemanticsTest {
     @Test
     fun activationSelectsADayAndReportsIt() = runComposeUiTest {
         val values = mutableListOf<Date?>()
-        setContent { Calendar(defaultMonth = day(2031, 3, 1), onChange = { values += it }) }
+        setContent { Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", defaultMonth = day(2031, 3, 1), onChange = { values += it }) }
         val tenth = onNodeWithContentDescription("Monday, March 10, 2031")
         tenth.assertIsNotSelected()
         tenth.performClick()
@@ -84,7 +84,7 @@ class CalendarSemanticsTest {
         // The parent starts empty, accepts a tap, then clears; the tapped day
         // must not reappear from uncontrolled state when the value is null again.
         var selected by mutableStateOf<Date?>(null)
-        setContent { Calendar(value = selected, defaultMonth = day(2031, 3, 1), onChange = { selected = it }) }
+        setContent { Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", value = selected, defaultMonth = day(2031, 3, 1), onChange = { selected = it }) }
         val tenth = onNodeWithContentDescription("Monday, March 10, 2031")
         tenth.performClick()
         tenth.assertIsSelected()
@@ -94,7 +94,7 @@ class CalendarSemanticsTest {
 
     @Test
     fun aControlledNullHidesTheDefault() = runComposeUiTest {
-        setContent { Calendar(value = null, defaultValue = day(2031, 3, 10), defaultMonth = day(2031, 3, 1)) }
+        setContent { Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", value = null, defaultValue = day(2031, 3, 10), defaultMonth = day(2031, 3, 1)) }
         onNodeWithContentDescription("Monday, March 10, 2031").assertIsNotSelected()
     }
 
@@ -102,7 +102,7 @@ class CalendarSemanticsTest {
     fun aRangePairsTwoActivationsIntoASelectedSpan() = runComposeUiTest {
         val ranges = mutableListOf<List<Date>>()
         setContent {
-            Calendar(defaultMonth = day(2031, 3, 1), mode = CalendarMode.Range, onValuesChange = { ranges += it })
+            Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", defaultMonth = day(2031, 3, 1), mode = CalendarMode.Range, onValuesChange = { ranges += it })
         }
         onNodeWithContentDescription("Wednesday, March 12, 2031").performClick()
         onNodeWithContentDescription("Monday, March 10, 2031").performClick()
@@ -116,7 +116,7 @@ class CalendarSemanticsTest {
     @Test
     fun selectingAnOutsideDayShowsItsMonth() = runComposeUiTest {
         val months = mutableListOf<Date>()
-        setContent { Calendar(defaultMonth = day(2031, 3, 1), onMonthChange = { months += it }) }
+        setContent { Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", defaultMonth = day(2031, 3, 1), onMonthChange = { months += it }) }
         onNodeWithContentDescription("Friday, February 28, 2031").performClick()
         onNodeWithText("February 2031").assertExists()
         assertEquals(listOf(day(2031, 2, 1)), months)
@@ -125,17 +125,17 @@ class CalendarSemanticsTest {
     @Test
     fun boundsDisableTheDaysAndNavigationBeyondThem() = runComposeUiTest {
         setContent {
-            Calendar(defaultMonth = day(2031, 3, 1), minDate = day(2031, 3, 5), maxDate = day(2031, 4, 2))
+            Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", defaultMonth = day(2031, 3, 1), minDate = day(2031, 3, 5), maxDate = day(2031, 4, 2))
         }
-        onNodeWithContentDescription("Previous month").assertIsNotEnabled()
-        onNodeWithContentDescription("Next month").assertIsEnabled()
+        onNodeWithContentDescription("Mois précédent").assertIsNotEnabled()
+        onNodeWithContentDescription("Mois suivant").assertIsEnabled()
         onNodeWithContentDescription("Tuesday, March 4, 2031").assertIsNotEnabled()
         onNodeWithContentDescription("Wednesday, March 5, 2031").assertIsEnabled()
     }
 
     @Test
     fun labelsFollowTheLocale() = runComposeUiTest {
-        setContent { Calendar(defaultMonth = day(2031, 3, 1), locale = "de-DE") }
+        setContent { Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", defaultMonth = day(2031, 3, 1), locale = "de-DE") }
         onNodeWithText("März 2031").assertExists()
         onNodeWithContentDescription("Montag").assertExists()
         // The de-DE week opens on Monday, so the grid starts on February 24.

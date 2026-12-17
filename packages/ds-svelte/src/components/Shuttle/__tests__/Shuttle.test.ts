@@ -17,30 +17,30 @@ const componentAxeOptions = {
 
 describe("Shuttle — unit", () => {
   it("renders with default props", () => {
-    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: { "availableLabel": "placeholder", "selectedLabel": "placeholder", "addLabel": "placeholder", "removeLabel": "placeholder" } });
     expect(container.firstElementChild).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: { "availableLabel": "placeholder", "selectedLabel": "placeholder", "addLabel": "placeholder", "removeLabel": "placeholder" } });
     expect(container.firstElementChild?.className).toContain("shuttle");
   });
 
   it("merges custom class", () => {
-    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: { "class": "custom" } });
+    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: { "availableLabel": "placeholder", "selectedLabel": "placeholder", "addLabel": "placeholder", "removeLabel": "placeholder", "class": "custom" } });
     expect(container.firstElementChild?.className).toContain("shuttle");
     expect(container.firstElementChild?.className).toContain("custom");
   });
 
   it("has the correct ARIA role", () => {
-    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: { "availableLabel": "placeholder", "selectedLabel": "placeholder", "addLabel": "placeholder", "removeLabel": "placeholder" } });
     expect(container.firstElementChild?.getAttribute("role")).toBe("group");
   });
 });
 
 describe("Shuttle — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: { "ariaLabel": "Test Shuttle" } });
+    const { container } = render(Shuttle as unknown as Component<Record<string, unknown>>, { props: { "availableLabel": "placeholder", "selectedLabel": "placeholder", "addLabel": "placeholder", "removeLabel": "placeholder", "ariaLabel": "Test Shuttle" } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

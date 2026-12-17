@@ -1,6 +1,10 @@
 {
   "operation": "sequence",
-  "excluded": [],
+  "excluded": [
+    "roleDescription",
+    "slideRoleDescription",
+    "chooseSlideLabel"
+  ],
   "sequence": {
     "channel": "slide",
     "itemsProp": "slides",
@@ -19,10 +23,10 @@
       "defaultMs": 6000
     },
     "labels": {
-      "start": "Start slide rotation",
-      "stop": "Stop slide rotation",
-      "item": "slide",
-      "position": "{index} of {count}"
+      "start": "",
+      "stop": "",
+      "item": "",
+      "position": ""
     },
     "composition": "resolved",
     "selectors": {
@@ -107,11 +111,27 @@
   },
   "nameProp": "label",
   "names": {
-    "previous": "Previous slide",
-    "next": "Next slide"
+    "previous": "",
+    "next": ""
+  },
+  "labelProps": {
+    "start": "rotationStartLabel",
+    "stop": "rotationStopLabel",
+    "position": "slidePositionLabel",
+    "previous": "previousSlideLabel",
+    "next": "nextSlideLabel"
   },
   "theme": "unconditional foreground fallback only",
   "otherStyling": "unsupported",
-  "excludedProps": [],
+  "excludedProps": [
+    "roleDescription",
+    "slideRoleDescription",
+    "chooseSlideLabel"
+  ],
+  "omissions": [
+    "roleDescription: declined by the sequence shape; no native realization on this target",
+    "slideRoleDescription: declined by the sequence shape; no native realization on this target",
+    "chooseSlideLabel: declined by the sequence shape; no native realization on this target"
+  ],
   "proof": "requires-runtime-witness"
 }

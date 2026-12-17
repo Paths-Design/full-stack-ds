@@ -63,6 +63,30 @@ const ALL_NODES = LOADED.views.get(VIEW_ALL_NODES)!;
 const CONNECTED_SET = LOADED.views.get(VIEW_CONNECTED_SET)!;
 
 const all = graphPreservation(ALL_NODES, SOURCE);
+
+describe("typed node identity", () => {
+  const source = (ids: unknown[], from: unknown, to: unknown) => ({
+    structure: SOURCE.structure,
+    rows: { all_nodes: ids.map(id => ({ id })), links: [{ src: from, dst: to }] },
+  });
+
+  it("distinguishes equal spellings through both serialized graph projections", () => {
+    const graph = graphOf(ALL_NODES, source([1, "1", 0], 1, "1"));
+    const expected = { nodes: [1, "1", 0], edges: [{ from: 1, to: "1" }], isolates: [0] };
+    expect(graph).toEqual(expected);
+    for (const output of Object.values(produceGraph(graph)))
+      expect(recoverGraph(JSON.parse(JSON.stringify(output)))).toEqual(expected);
+  });
+
+  it("rejects coercion, duplicate identities and non-finite or non-scalar keys", () => {
+    expect(() => graphOf(ALL_NODES, source([1], 1, "1"))).toThrow(/does not contain/);
+    expect(() => graphOf(ALL_NODES, source([1, 1], 1, 1))).toThrow(/duplicate/);
+    for (const bad of [NaN, Infinity, null, true, {}, []]) {
+      expect(() => graphOf(ALL_NODES, source([bad], bad, bad))).toThrow(/identity/);
+      expect(() => graphOf(ALL_NODES, source([1], bad, 1))).toThrow(/endpoint/);
+    }
+  });
+});
 const connected = graphPreservation(CONNECTED_SET, SOURCE);
 
 describe("the canonical path: authored, parsed, schema-emitted", () => {

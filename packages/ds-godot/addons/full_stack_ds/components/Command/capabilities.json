@@ -4,10 +4,7 @@
   "modality": "blocking",
   "openTriggers": [],
   "defaults": {
-    "placeholder": "\"Search...\"",
-    "searchLabel": "\"Search commands\"",
-    "emptyMessage": "\"No results found.\"",
-    "label": "\"Command palette\"",
+    "noResults": "false",
     "shouldFilter": "true"
   },
   "excludedProps": [
@@ -17,6 +14,7 @@
     "onSearchChange",
     "placeholder",
     "searchLabel",
+    "noResults",
     "emptyMessage",
     "label",
     "shouldFilter",
@@ -45,6 +43,7 @@
     "onSearchChange: no executable native surface realization",
     "placeholder: no executable native surface realization",
     "searchLabel: no executable native surface realization",
+    "noResults: no executable native surface realization",
     "emptyMessage: no executable native surface realization",
     "label: no executable native surface realization",
     "shouldFilter: no executable native surface realization",

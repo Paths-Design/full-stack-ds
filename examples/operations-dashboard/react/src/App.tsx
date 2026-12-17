@@ -134,7 +134,7 @@ export function App() {
       </div>
 
       {/* Assign workflow — side Sheet. */}
-      <Sheet
+      <Sheet closeLabel="Close sheet"
         open={dash.assignOpen}
         onOpenChange={(open) =>
           open ? actions.openAssign() : actions.closeAssign()
@@ -185,7 +185,7 @@ export function App() {
       </Sheet>
 
       {/* Resolve & close — confirm Dialog. */}
-      <Dialog
+      <Dialog closeLabel="Close dialog"
         open={dash.resolveOpen}
         onOpenChange={(open) =>
           open ? actions.openResolve() : actions.closeResolve()
@@ -222,7 +222,7 @@ export function App() {
       {/* Transient feedback — Toast region. */}
       <div className="ops-toasts" aria-live="polite">
         {dash.toasts.map((t) => (
-          <Toast
+          <Toast regionLabel="Notifications" dismissLabel="Dismiss"
             key={t.id}
             open
             variant={t.variant}
@@ -434,7 +434,7 @@ function QueuePane({ dash }: { dash: ReturnType<typeof useDashboard> }) {
     <Card>
       <CardHeader>Incident queue ({dash.incidents.length})</CardHeader>
       <CardContent>
-        <Table responsive ariaLabel="Incident queue">
+        <Table contentLabel="Table content" responsive ariaLabel="Incident queue">
           <TableHead>
             <TableRow>
               <TableHeaderCell scope="col">ID</TableHeaderCell>

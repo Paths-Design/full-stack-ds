@@ -1,0 +1,55 @@
+id: REL-REGIONAL-ORACLE-01
+title: 'Freeze independent analytical judgments and replay regional inventory against production'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Frozen regional experiment and mutation controls verified with unsupported paths explicit'
+created_at: '2026-12-17T17:55:13.402Z'
+updated_at: '2026-12-17T19:41:20.300Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical-inventory'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/regional'
+    - packages/ds-codegen/src/analytical/inventory.ts
+    - e2e/analytical-inventory.ts
+    - packages/ds-codegen/src/analytical/graph-projection.ts
+    - packages/ds-codegen/src/analytical/graph-projection.test.ts
+    - packages/ds-contracts/analytical-fixtures/graph-experiment.json
+  out: []
+invariants:
+  - 'Independent expectations precede executable changes and never import implementation facts'
+acceptance:
+  - id: A1
+    given: 'regional inputs and hostile neighbours'
+    when: 'inspecting commit ancestry'
+    then: 'explicit populations, claims, membership, outcomes and counterexamples precede implementation'
+  - id: A2
+    given: 'frozen cases'
+    when: 'exercising actual analytical paths'
+    then: 'report expected versus observed facts and distinguish unsupported or missing paths from lawful emptiness'
+  - id: A3
+    given: 'faults in claim induction, selection or identity'
+    when: 'replaying controls'
+    then: 'independently detect wrong outcomes and preserve raw evidence'
+non_functional: {}
+contracts:
+  - name: 'regional'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: git merge-base --is-ancestor verified 588ee8311 before 89682cae3 before ac4ecf82d. git diff --exit-code 588ee8311 e007b5d47 -- scripts/analytical-inventory/regional/experiment.json exited 0. Further frozen cases at 3badcf554 and 7c273603e.
+    recorded_at: "2026-12-17T19:40:14.618Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Node 22 regional/replay.mjs at e007b5d47 exited 0, failures empty. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/regional-main.json and distribution.json retain unsupported relation tasks separately from empty supported enumeration and missing observations. distribution.mjs at 6d5c4df20 exited 1, no numerical cuts or production bin membership."
+    recorded_at: "2026-12-17T19:40:17.828Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "regional/run.mjs at b13bab0ec exit 0. Intact replay byte identical. Claim and selection mutations each exited 1. Earlier baseline failed distinct readout, mixed units and typed graph. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/regional-runtime.tar.gz contains reports, peers and receipt."
+    recorded_at: "2026-12-17T19:40:20.868Z"

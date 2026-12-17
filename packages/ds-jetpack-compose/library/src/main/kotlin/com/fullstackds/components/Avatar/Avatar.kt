@@ -39,7 +39,7 @@ fun Avatar(
     modifier: Modifier = Modifier,
     painter: Painter? = null,
     src: String? = null,
-    name: String? = null,
+    name: String,
     initials: String? = null,
 ) {
     val fsdsTheme = LocalFsdsTheme.current

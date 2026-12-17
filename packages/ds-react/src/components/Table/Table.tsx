@@ -1,6 +1,5 @@
 // @generated:start imports
 import { type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./Table.css";
 // @generated:end
 
@@ -19,7 +18,7 @@ import "./Table.css";
 // @generated:start props
 export interface TableProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaLabel" | "children" | "className" | "contentLabel" | "data-testid" | "responsive"> {
   responsive?: boolean;
-  contentLabel?: string;
+  contentLabel: string;
   ariaLabel?: string;
   className?: string;
   "data-testid"?: string;
@@ -251,19 +250,15 @@ export function TableCell({
 // @generated:end
 
 // @generated:start component
-const TableMessages = { content: "Table content" };
-
 export function Table({
   className,
   "data-testid": testId,
   children,
   responsive = true,
-  contentLabel: contentLabelProp,
+  contentLabel,
   ariaLabel,
   ...rest
 }: TableProps) {
-  const fsdsMessages = useFsdsMessages("Table", TableMessages);
-  const contentLabel = contentLabelProp ?? fsdsMessages.content;
   const classNames = [
     "table",
     className,

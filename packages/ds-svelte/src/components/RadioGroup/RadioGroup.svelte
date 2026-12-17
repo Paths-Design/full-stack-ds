@@ -35,7 +35,7 @@ interface Props {
   class?: string;
 }
 
-let { options = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"}], name, value, defaultValue, onChange, ariaLabel, orientation = "vertical", class: className }: Props = $props();
+let { options = [], name, value, defaultValue, onChange, ariaLabel, orientation = "vertical", class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook

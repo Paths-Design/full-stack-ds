@@ -48,7 +48,7 @@ export function AboutDialog({ open, onOpenChange }: { open: boolean; onOpenChang
   const [tab, setTab] = useState<"about" | "commands">("about");
   if (!open) return null;
   return (
-    <Dialog
+    <Dialog closeLabel="Close dialog"
       open
       onOpenChange={onOpenChange}
       size="md"

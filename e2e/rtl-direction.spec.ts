@@ -97,7 +97,7 @@ for (const framework of ["react", "vue", "svelte", "angular", "lit"] as const) {
   });
 
   test(`${framework}: the dialog close button sits at the inline end of the modal`, async ({ page }) => {
-    await preview(page, framework, "Dialog", { open: true });
+    await preview(page, framework, "Dialog", { open: true, closeLabel: "إغلاق" });
     await expectMirroredAtInlineEnd(page, page.locator(".dialog__closeButton").first(), page.locator(".dialog__modal").first(), 48);
   });
 

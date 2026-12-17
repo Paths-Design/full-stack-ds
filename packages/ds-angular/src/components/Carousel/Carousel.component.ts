@@ -2,7 +2,6 @@
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, effect, signal, ViewChild, type ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass } from "@angular/common";
 import { createSequenceBudget } from "../../primitives/sequence-budget.js";
-import { injectFsdsMessages } from "../../primitives/messages.js";
 import { IconComponent } from "../Icon/Icon.component.js";
 import { PaginationComponent } from "../Pagination/Pagination.component.js";
 import { useCarousel } from "./useCarousel.js";
@@ -21,24 +20,22 @@ export type CarouselIndicator = "pagination" | "next" | "both";
 // @custom:end
 
 // @generated:start component
-const CarouselMessages = { regionLabel: "Featured content", roleDescription: "carousel", rotationStart: "Start slide rotation", rotationStop: "Stop slide rotation", slideRoleDescription: "slide", slidePosition: "{index} of {count}", previousSlide: "Previous slide", nextSlide: "Next slide", chooseSlide: "Choose slide" };
-
 @Component({
   selector: "fsds-carousel",
   standalone: true,
   imports: [NgClass, IconComponent, PaginationComponent],
   host: { "data-fsds-component": "carousel" },
-  template: `<section [ngClass]="classes()" role="region" [attr.aria-label]="(label ?? fsdsMessages().regionLabel)" [attr.aria-roledescription]="fsdsMessages().roleDescription" data-fsds-box="" #sequenceRoot>
+  template: `<section [ngClass]="classes()" role="region" [attr.aria-label]="label" [attr.aria-roledescription]="roleDescription" data-fsds-box="" #sequenceRoot>
   <button [ngClass]="'carousel__rotation'" type="button"></button>
   <div [ngClass]="'carousel__viewport'" aria-live="off" aria-atomic="false">
     <ng-content />
   </div>
   <div [ngClass]="'carousel__controls'">
-    <button [ngClass]="'carousel__previous'" type="button" [attr.aria-label]="fsdsMessages().previousSlide">
+    <button [ngClass]="'carousel__previous'" type="button" [attr.aria-label]="previousSlideLabel">
       <fsds-icon name="arrow-left" size="sm"></fsds-icon>
     </button>
-    <fsds-pagination [ngClass]="'carousel__pagination'" presentation="indicators" [onIndexChange]="sequence.requestIndex" [label]="fsdsMessages().chooseSlide" [pages]="(slides ?? [])" [index]="behavior.slide()" [progress]="((indicator ?? 'pagination') === 'pagination' ? 'elapsed' : ((indicator ?? 'pagination') === 'next' ? 'none' : 'elapsed'))"></fsds-pagination>
-    <button [ngClass]="'carousel__next'" type="button" [attr.aria-label]="fsdsMessages().nextSlide">
+    <fsds-pagination [ngClass]="'carousel__pagination'" presentation="indicators" [onIndexChange]="sequence.requestIndex" [label]="chooseSlideLabel" [pages]="(slides ?? [])" [index]="behavior.slide()" [progress]="((indicator ?? 'pagination') === 'pagination' ? 'elapsed' : ((indicator ?? 'pagination') === 'next' ? 'none' : 'elapsed'))"></fsds-pagination>
+    <button [ngClass]="'carousel__next'" type="button" [attr.aria-label]="nextSlideLabel">
       <span [ngClass]="'carousel__ring'" aria-hidden="true"></span>
       <fsds-icon name="arrow-right" size="sm"></fsds-icon>
     </button>
@@ -47,7 +44,6 @@ const CarouselMessages = { regionLabel: "Featured content", roleDescription: "ca
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CarouselComponent {
-  protected readonly fsdsMessages = injectFsdsMessages("Carousel", CarouselMessages);
   private readonly inputSlides = signal<string[] | undefined>(undefined);
   @Input() get slides(): string[] | undefined { return this.inputSlides(); }
   set slides(value: string[] | undefined) { this.inputSlides.set(value); }
@@ -65,7 +61,23 @@ export class CarouselComponent {
   private readonly inputIndicator = signal<CarouselIndicator | undefined>(undefined);
   @Input() get indicator(): CarouselIndicator | undefined { return this.inputIndicator() ?? "pagination"; }
   set indicator(value: CarouselIndicator | undefined) { this.inputIndicator.set(value); }
-  @Input() label?: string;
+  @Input({ required: true }) label!: string;
+  @Input({ required: true }) roleDescription!: string;
+  private readonly inputRotationStartLabel = signal<string>("");
+  @Input({ required: true }) get rotationStartLabel(): string { return this.inputRotationStartLabel(); }
+  set rotationStartLabel(value: string) { this.inputRotationStartLabel.set(value); }
+  private readonly inputRotationStopLabel = signal<string>("");
+  @Input({ required: true }) get rotationStopLabel(): string { return this.inputRotationStopLabel(); }
+  set rotationStopLabel(value: string) { this.inputRotationStopLabel.set(value); }
+  private readonly inputSlideRoleDescription = signal<string>("");
+  @Input({ required: true }) get slideRoleDescription(): string { return this.inputSlideRoleDescription(); }
+  set slideRoleDescription(value: string) { this.inputSlideRoleDescription.set(value); }
+  private readonly inputSlidePositionLabel = signal<string>("");
+  @Input({ required: true }) get slidePositionLabel(): string { return this.inputSlidePositionLabel(); }
+  set slidePositionLabel(value: string) { this.inputSlidePositionLabel.set(value); }
+  @Input({ required: true }) previousSlideLabel!: string;
+  @Input({ required: true }) nextSlideLabel!: string;
+  @Input({ required: true }) chooseSlideLabel!: string;
   @Input() class?: string;
 
   private destroyRef = inject(DestroyRef);
@@ -84,7 +96,7 @@ export class CarouselComponent {
   private sequenceEffect = effect(() => this.sequence.sync({
     index: this.behavior.slide(), labels: this.slides ?? [], autoPlay: this.autoPlay ?? false,
     presentation: { "indicator": this.indicator },
-    messages: { start: this.fsdsMessages().rotationStart, stop: this.fsdsMessages().rotationStop, item: this.fsdsMessages().slideRoleDescription, position: this.fsdsMessages().slidePosition },
+    messages: { start: this.rotationStartLabel, stop: this.rotationStopLabel, item: this.slideRoleDescription, position: this.slidePositionLabel },
     durationMs: this.duration === undefined ? 6000 : this.duration,
     onIndexChange: (value) => this.behavior.setSlide(value),
   }));

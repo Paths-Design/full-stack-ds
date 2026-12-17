@@ -3,6 +3,7 @@ import { checkInstance, descriptor, canPaint } from './variants.mjs';
 import { elementFor } from './elements.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
 import { applyValues, materialize } from '../../declarative-app/properties.mjs';
+import { bindingStyle } from '../../declarative-app/bindings.mjs';
 import { createStarter } from '../../declarative-app/vue/starter-runtime.mjs';
 
 // Both renderers use the same physical units. No user text is inserted as markup,
@@ -87,20 +88,40 @@ export function emit(view) {
   return renderExport(view, createStarter.toString(), materialize);
 }
 
-export function matchesEmbeddedRenderer(view, code, factory) {
+export function matchesEmbeddedRenderer(view, code, factory, adapter) {
+  if (adapter !== undefined) return renderExport(view, factory, materialize, adapter) === code;
+  if (view.layers.some((l) => l.bindings)) return false;
   return renderExport(view, factory, applyValues) === code;
 }
 
-function renderExport(view, factory, resolveTree) {
+function renderExport(view, factory, resolveTree, adapter) {
   const [frame, ...layers] = view.layers;
   const copy = Object.fromEntries(layers.map((l) => [l.id, l.content]));
   const names = new Set();
   const presets = new Set(view.layers.map((l) => descriptor(l.type)?.preset).filter(Boolean));
+  const bound = layers.filter((l) => l.bindings);
+  const palette = (mode) =>
+    JSON.stringify(
+      Object.fromEntries(
+        bound.map((l) => [
+          l.id,
+          bindingStyle(
+            descriptor(l.type).name,
+            l.bindings,
+            view.appearance.themes[mode],
+            view.appearance.layout,
+          ),
+        ]),
+      ),
+    );
+  const paint = (id) => "(appearanceProps.theme === 'night' ? night : day)['" + id + "']";
   const customized = new Map();
   for (const layer of layers)
-    if (layer.edits) {
+    if (layer.edits || (descriptor(layer.type)?.preset && layer.bindings)) {
       const name = descriptor(layer.type).preset;
       customized.set(layer.id, {
+        name,
+        boundId: layer.bindings && layer.id,
         tag: 'Instance' + customized.size,
         tree: { [name]: resolveTree(starters[name], layer.edits) },
       });
@@ -129,13 +150,27 @@ function renderExport(view, factory, resolveTree) {
           "import '@fsds/tokens.css'",
           "import '@fsds/Button.css'",
         ]),
+    ...(presets.size ? ["import * as Vue from 'vue'", "import * as FSDS from '@fsds/vue'"] : []),
+    ...(bound.length
+      ? [
+          "const appearanceProps = defineProps({ theme: { type: String, default: 'day' } })",
+          'const day = ' + palette('day'),
+          'const night = ' + palette('night'),
+        ]
+      : []),
     ...(presets.size
       ? [
-          "import * as Vue from 'vue'",
-          "import * as FSDS from '@fsds/vue'",
+          ...(adapter && bound.some((l) => descriptor(l.type).preset)
+            ? [
+                '/** @type {(vue: typeof Vue, fsds: typeof FSDS, name: string, readStyle: () => Record<string,string>) => typeof FSDS} */',
+                'const bindSurface = ' + adapter,
+              ]
+            : []),
           ...(customized.size
             ? [
-                "/** @type {(vue: typeof Vue, fsds: typeof FSDS, starters: Record<string, Record<string, object>>) => import('vue').Component} */",
+                adapter !== undefined
+                  ? "/** @type {(vue: typeof Vue, fsds: typeof FSDS, starters: Record<string, Record<string, object>>) => import('vue').Component} */"
+                  : "/** @type {(vue: typeof Vue, fsds: typeof FSDS, starters: Record<string, Record<string, object>>, readStyle?: () => Record<string,string>) => import('vue').Component} */",
                 'const makeStarter = ' + factory,
               ]
             : []),
@@ -148,11 +183,16 @@ function renderExport(view, factory, resolveTree) {
             ')',
           ...Array.from(
             customized.values(),
-            ({ tag, tree }) =>
+            ({ tag, tree, name, boundId }) =>
               'const ' +
               tag +
-              ' = makeStarter(Vue, FSDS, ' +
+              ' = makeStarter(Vue, ' +
+              (adapter && boundId
+                ? "bindSurface(Vue, FSDS, '" + name + "', () => " + paint(boundId) + ')'
+                : 'FSDS') +
+              ', ' +
               JSON.stringify(tree).replaceAll('<', '\\u003c') +
+              (!adapter && boundId ? ', () => ' + paint(boundId) : '') +
               ')',
           ),
         ]
@@ -193,7 +233,17 @@ function renderExport(view, factory, resolveTree) {
         .join('');
       const event = spec.action ? ' @' + spec.action + "=\"$emit('action', '" + l.id + '\')"' : '';
       const open =
-        indent + '  <' + spec.name + props + event + (stretches(l) ? ' style="width: 100%"' : '') + '>';
+        indent +
+        '  <' +
+        spec.name +
+        props +
+        event +
+        (l.bindings
+          ? ' :style="[' + paint(l.id) + (stretches(l) ? ",{width:'100%'}" : '') + ']"'
+          : stretches(l)
+            ? ' style="width: 100%"'
+            : '') +
+        '>';
       const close = '</' + spec.name + '>';
       out.push(indent + '<div ' + a + '>');
       if (spec.preset)

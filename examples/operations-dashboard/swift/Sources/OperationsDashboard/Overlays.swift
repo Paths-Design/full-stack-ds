@@ -66,20 +66,16 @@ struct ResolveDialog: View {
         // FSDS: Dialog — Esc / backdrop dismissal cancels (no state change);
         // confirming removes the item, clears the selection, and raises a
         // Toast.
-        Dialog(
-            open: Binding(
+        Dialog(closeLabel: "Close dialog", open: Binding(
                 get: { controller.resolveOpen },
                 set: { open in open ? controller.openResolve() : controller.closeResolve() }
-            ),
-            title: { Text("Resolve & close incident?") },
-            bodyContent: {
+            ), title: { Text("Resolve & close incident?") }, bodyContent: {
                 if let summary = controller.selectedSummary {
                     Text("This removes \(summary.id) — “\(summary.title)” — from the active queue. This cannot be undone in the demo.")
                 } else {
                     Text("Select an incident first.")
                 }
-            },
-            footer: {
+            }, footer: {
                 Stack(variant: .horizontal, spacing: 8) {
                     FsdsButton(
                         variant: .secondary,
@@ -97,8 +93,7 @@ struct ResolveDialog: View {
                         Text("Resolve & close")
                     }
                 }
-            }
-        )
+            })
     }
 }
 

@@ -103,12 +103,7 @@
     "pages": "[]",
     "defaultIndex": "0",
     "presentation": "\"indicators\"",
-    "label": "\"Page navigation\"",
     "disabled": "false",
-    "pageLabel": "\"Current page\"",
-    "previousLabel": "\"Previous page\"",
-    "nextLabel": "\"Next page\"",
-    "commitLabel": "\"Go\"",
     "showChoices": "false"
   },
   "excludedProps": [
@@ -124,7 +119,8 @@
     "previousLabel",
     "nextLabel",
     "commitLabel",
-    "showChoices"
+    "showChoices",
+    "pageCountLabel"
   ],
   "omissions": [
     "root: attributes (role) not projected natively",
@@ -177,7 +173,7 @@
     "channel page: native number flow not lowered (index/onIndexChange)",
     "paged set page: native position request flow not lowered",
     "reduced motion: native preference handling unverified",
-    "messages: 6 translatable message(s) render as contract defaults; no native message catalog",
+    "messages: 1 translatable message(s) render as contract defaults; no native message catalog",
     "part previous: declared interactive/focusable; native activation and focus unlowered",
     "part input: declared interactive/focusable; native activation and focus unlowered",
     "part next: declared interactive/focusable; native activation and focus unlowered",
@@ -194,7 +190,8 @@
     "previousLabel: bound to the ariaLabel attribute; native attribute projection unverified",
     "nextLabel: bound to the ariaLabel attribute; native attribute projection unverified",
     "commitLabel: bound to the ariaLabel attribute; native attribute projection unverified",
-    "showChoices: declared default is not projected into the generated scene"
+    "showChoices: declared default is not projected into the generated scene",
+    "pageCountLabel: no executable native projection"
   ],
   "theme": "source-bearing anatomy style subset",
   "otherStyling": "unmapped declarations and selectors are named in omissions; scene geometry is not CSS layout parity",

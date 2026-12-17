@@ -10,7 +10,7 @@ describe("Toast React Native", () => {
   it("renders a non-blocking live region without a modal host", () => {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Toast open politeness="assertive" testID="subject">Body</Toast>);
+    renderer = TestRenderer.create(<Toast regionLabel="regionLabel" dismissLabel="dismissLabel" open politeness="assertive" testID="subject">Body</Toast>);
   });
     expect(renderer!.root.findAllByType(Modal)).toHaveLength(0);
     expect(renderer!.root.findAll((node) => node.props.accessibilityLiveRegion === "assertive").length).toBeGreaterThan(0);
@@ -19,7 +19,7 @@ describe("Toast React Native", () => {
   it("hides content when the open channel is false", () => {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Toast open={false} testID="subject">Body</Toast>);
+    renderer = TestRenderer.create(<Toast regionLabel="regionLabel" dismissLabel="dismissLabel" open={false} testID="subject">Body</Toast>);
   });
     expect(renderer!.root.findAll((node) => typeof node.type === "string" && node.props.children === "Body")).toHaveLength(0);
   });
@@ -28,7 +28,7 @@ describe("Toast React Native", () => {
     const seen: boolean[] = [];
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Toast open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Toast>);
+    renderer = TestRenderer.create(<Toast regionLabel="regionLabel" dismissLabel="dismissLabel" open onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Toast>);
   });
     act(() => { vi.advanceTimersByTime(5999); });
     expect(seen).toEqual([]);
@@ -42,7 +42,7 @@ describe("Toast React Native", () => {
     const seen: boolean[] = [];
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Toast open duration={null} onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Toast>);
+    renderer = TestRenderer.create(<Toast regionLabel="regionLabel" dismissLabel="dismissLabel" open duration={null} onOpenChange={(next: boolean) => seen.push(next)} testID="subject">Body</Toast>);
   });
     act(() => { vi.advanceTimersByTime(600000); });
     expect(seen).toEqual([]);

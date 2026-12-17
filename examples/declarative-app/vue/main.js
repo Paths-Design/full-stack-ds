@@ -1,5 +1,5 @@
-import { createApp, h, shallowRef } from "vue";
-import { renderer } from "./render.js";
+import { createApp, shallowRef } from "vue";
+import { renderer, appView } from "./render.js";
 import "@fsds/tokens/tokens.css";
 import "@fsds/vue/styles.css";
 import "../shell.css";
@@ -13,11 +13,6 @@ const render = renderer(state, session);
 
 createApp({
   render() {
-    const { style, mode, current, status, tree } = state.value;
-    return h("div", { style, "data-theme": mode }, [
-      h("section", { key: current }, [
-        status && h("div", { role: "status" }, status), render(tree),
-      ]),
-    ]);
+    return appView(state, render);
   },
 }).mount("#app");

@@ -54,13 +54,18 @@ export type GraphBinding = {
   edges: { relation: string; fromField: string; toField: string };
 };
 
+type NodeKey = string | number;
+type DirectedPair = { from: NodeKey; to: NodeKey };
+const isNodeKey = (value: unknown): value is NodeKey =>
+  typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
+
 export type GraphResult = {
   /** The declared node population, in declared order. */
-  nodes: string[];
+  nodes: NodeKey[];
   /** The incidence, as ordered endpoint pairs. */
-  edges: Array<{ from: string; to: string }>;
+  edges: DirectedPair[];
   /** Nodes that no edge touches. These are the reason the binding must be declared. */
-  isolates: string[];
+  isolates: NodeKey[];
 };
 
 /**
@@ -115,15 +120,16 @@ export function denoteGraph(binding: GraphBinding, source: GraphSource): GraphAd
 
   const nodes = nodeRows.map((r) => {
     const v = r[binding.nodes.keyField];
-    if (typeof v !== "string") refuse(`a row of ${binding.nodes.relation} does not carry a string ${binding.nodes.keyField}`);
+    if (!isNodeKey(v)) refuse(`invalid node identity in ${binding.nodes.relation}.${binding.nodes.keyField}`);
     return v;
   });
   const universe = new Set(nodes);
+  if (universe.size !== nodes.length) refuse(`duplicate node identity in ${binding.nodes.relation}`);
   const edges = edgeRows.map((r) => {
     const from = r[binding.edges.fromField];
     const to = r[binding.edges.toField];
-    if (typeof from !== "string" || typeof to !== "string") {
-      refuse(`a row of ${binding.edges.relation} does not carry string ${binding.edges.fromField}/${binding.edges.toField}`);
+    if (!isNodeKey(from) || !isNodeKey(to)) {
+      refuse(`invalid endpoint in ${binding.edges.relation}.${binding.edges.fromField}/${binding.edges.toField}`);
     }
     // ENDPOINT MEMBERSHIP. A contradictory endpoint is REFUSED, not dropped.
     if (!universe.has(from)) refuse(`${binding.edges.relation}.${binding.edges.fromField} names ${from}, which the selected node universe does not contain`);
@@ -151,7 +157,7 @@ export function graphOf(binding: GraphBinding, source: GraphSource): GraphResult
  * projection this system produces; it is the counterexample the experiment must
  * beat, kept here so the collapse is exhibited rather than asserted.
  */
-export function deriveNodesFromEdges(result: GraphResult): string[] {
+export function deriveNodesFromEdges(result: GraphResult): NodeKey[] {
   return [...new Set(result.edges.flatMap((e) => [e.from, e.to]))].sort();
 }
 
@@ -160,8 +166,8 @@ export function deriveNodesFromEdges(result: GraphResult): string[] {
 /** A relational readback: the two populations, kept apart and explicit. */
 export type RelationalGraphOutput = {
   kind: "relational";
-  nodes: string[];
-  edges: Array<{ from: string; to: string }>;
+  nodes: NodeKey[];
+  edges: DirectedPair[];
 };
 
 /**
@@ -172,7 +178,7 @@ export type RelationalGraphOutput = {
  */
 export type IncidenceOutput = {
   kind: "incidence";
-  entries: Array<{ node: string; incident: Array<{ from: string; to: string }> }>;
+  entries: Array<{ node: NodeKey; incident: DirectedPair[] }>;
 };
 
 export type GraphOutputs = { relational: RelationalGraphOutput; incidence: IncidenceOutput };
@@ -200,7 +206,7 @@ export function decodeIncidence(o: IncidenceOutput): GraphResult {
   // endpoints with a separator maps ("a->b","c") and ("a","b->c") to the same
   // text, so one of two distinct edges would be silently dropped. An ordered
   // pair, JSON-encoded, has no such collision.
-  const seen = new Map<string, { from: string; to: string }>();
+  const seen = new Map<string, DirectedPair>();
   for (const e of o.entries) for (const inc of e.incident) seen.set(JSON.stringify([inc.from, inc.to]), { ...inc });
   const edges = [...seen.values()];
   const touched = new Set(edges.flatMap((e) => [e.from, e.to]));
@@ -221,7 +227,7 @@ export type GraphPreservationReport = {
   relational: { ok: boolean; recovered: GraphResult };
   incidence: { ok: boolean; recovered: GraphResult };
   /** The counterexample: what a node-from-edges representation would report. */
-  derivedFromEdges: { nodes: string[]; distinguishesThePair: boolean };
+  derivedFromEdges: { nodes: NodeKey[]; distinguishesThePair: boolean };
   /**
    * The identity mutation, applied to the PRODUCED incidence output: one entry's
    * node identity moves while the node count and the edge set are held fixed.
@@ -242,7 +248,7 @@ export function isolateRemoved(a: GraphResult): GraphResult | undefined {
 }
 
 /** Mutates the PRODUCED output directly, instead of re-encoding a mutated result. */
-export function renameInOutput<T extends RelationalGraphOutput | IncidenceOutput>(output: T, from: string, to: string): T {
+export function renameInOutput<T extends RelationalGraphOutput | IncidenceOutput>(output: T, from: NodeKey, to: NodeKey): T {
   if (output.kind === "relational") {
     return { ...output, nodes: output.nodes.map((n) => (n === from ? to : n)) } as T;
   }
@@ -439,9 +445,9 @@ export const GRAPH_NON_CLAIMS = [
   "NO CANONICAL-MODEL INTEGRATION. The authority's graph operand declares no node relation, so the binding is an explicit validated PREMISE; the zod model, schema emission and the stage-2 ledgers are untouched. What this slice measures is what the binding OWNS — source selection, key qualification, endpoint membership and the resulting graph object — so that a later placement decision integrates measured semantics rather than a promising shape.",
   "The graph tests construct the source directly and do not invoke the analytical judge, so they establish binding resolution, selection and representation preservation, not graph-specific semantic admission through the full authority.",
   "The two representations differ in shape, not in substrate: both are inspectable data structures, and neither is rendered.",
-  "The key check establishes that the designated field carries `key: true`. It does NOT establish that every supplied identity is unique, and it is NOT a general source-key integrity proof.",
+  "The designated node field must carry `key: true` and have distinct supplied identities. This check cannot establish uniqueness beyond the selected population.",
   "The supplied arrays ARE the selected populations for a snapshot. How a partially fetched population should be interpreted is not established here, and `not observed yet` is not silently read as `outside the universe`.",
-  "The graph-valued result carries STRING identities and directed endpoint pairs. Labels, weights, layout and arbitrary multigraph behaviour have not earned preservation claims merely because their source fields exist.",
+  "This fixture exercises string identities and directed endpoint pairs. Labels, weights, layout and arbitrary multigraph behaviour have not earned preservation claims merely because their source fields exist.",
 ];
 
 /**

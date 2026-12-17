@@ -30,7 +30,7 @@ export interface RadioGroupProps {
 
 // @generated:start component
 export function RadioGroup({
-  options = [{"value":"alpha","label":"Alpha"},{"value":"beta","label":"Beta"}],
+  options = [],
   value: controlledSelection,
   ariaLabel,
   defaultValue = "",

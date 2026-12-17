@@ -6,7 +6,6 @@ import { MotionPart, MotionPartScope } from "../../primitives/motion-parts";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createDialogStyles } from "./Dialog.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 import { Icon } from "../Icon/Icon";
 // @generated:end
 
@@ -29,6 +28,7 @@ export interface DialogProps {
   ariaLabel?: string;
   ariaLabelledby?: string;
   ariaDescribedby?: string;
+  closeLabel: string;
   slots?: {
     title?: ReactNode;
     footer?: ReactNode;
@@ -42,8 +42,6 @@ export interface DialogProps {
 // @generated:end
 
 // @generated:start component
-const DialogMessages = { close: "Close dialog" };
-
 export function Dialog({
   open: controlledOpenness,
   modal = true,
@@ -51,6 +49,7 @@ export function Dialog({
   closeOnEscape = true,
   closeOnBackdropClick = true,
   ariaLabel,
+  closeLabel,
   defaultOpen = false,
   onOpenChange,
   slots,
@@ -60,7 +59,6 @@ export function Dialog({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: DialogProps) {
-  const fsdsMessages = useFsdsMessages("Dialog", DialogMessages);
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createDialogStyles(fsdsTheme), [fsdsTheme]);
   const [uncontrolledOpenness, setUncontrolledOpenness] = useState<boolean>((defaultOpen ?? false) as boolean);
@@ -113,7 +111,7 @@ export function Dialog({
           {dismissible ? (
           <Pressable
             style={styles.closeButton}
-            accessibilityLabel={fsdsMessages.close}
+            accessibilityLabel={closeLabel}
             onPress={() => setOpennessValue(false)}
             accessibilityRole="button"
           >

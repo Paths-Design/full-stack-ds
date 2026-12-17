@@ -113,7 +113,7 @@ export function A2UIDescriptorPanel({ contract }: A2UIDescriptorPanelProps) {
           <h3 className="subsection-title">
             Agent-fillable props ({propEntries.length})
           </h3>
-          <Table className="data-table nutrition-table" ariaLabel="Agent-fillable props">
+          <Table contentLabel="Table content" className="data-table nutrition-table" ariaLabel="Agent-fillable props">
             <TableHead>
               <TableRow>
                 <TableHeaderCell>Prop</TableHeaderCell>
@@ -143,7 +143,7 @@ export function A2UIDescriptorPanel({ contract }: A2UIDescriptorPanelProps) {
           <h3 className="subsection-title">
             Events &amp; channels ({eventEntries.length})
           </h3>
-          <Table className="data-table nutrition-table" ariaLabel="Events and channels">
+          <Table contentLabel="Table content" className="data-table nutrition-table" ariaLabel="Events and channels">
             <TableHead>
               <TableRow>
                 <TableHeaderCell>Key</TableHeaderCell>

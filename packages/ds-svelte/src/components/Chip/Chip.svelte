@@ -29,7 +29,7 @@ interface Props {
   variant?: ChipVariant;
   size?: ChipSize;
   disabled?: boolean;
-  icon?: unknown;
+  icon?: import('svelte').Snippet | string | number | boolean | null;
   title?: string;
   ariaLabel?: string;
   ariaExpanded?: boolean;
@@ -65,7 +65,7 @@ const classes = $derived(
 <span class={classes} data-fsds-component="chip" data-fsds-box="">
   <Button class={'chip__action'} variant="ghost" onClick={onClick} type={type} disabled={disabled} ariaLabel={ariaLabel} ariaExpanded={ariaExpanded} ariaPressed={ariaPressed}>
     {#if icon}
-    <span class={'chip__icon'} aria-hidden="true">{icon}</span>
+    <span class={'chip__icon'} aria-hidden="true">{#if typeof icon === "function"}{@render icon()}{:else}{icon}{/if}</span>
     {/if}
     <span class={'chip__text'}>
       {@render children?.()}

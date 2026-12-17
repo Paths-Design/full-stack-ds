@@ -5,7 +5,6 @@ import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useDateGrid } from "../../primitives/hooks/useDateGrid";
 import { useFsdsTheme } from "../../tokens";
 import { createCalendarStyles } from "./Calendar.styles";
-import { useFsdsMessages } from "../../primitives/messages";
 // @generated:end
 
 // @generated:start types
@@ -29,6 +28,8 @@ export interface CalendarProps {
   maxDate?: Date;
   locale?: string;
   shouldCloseOnSelect?: boolean;
+  previousMonthLabel: string;
+  nextMonthLabel: string;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -38,8 +39,6 @@ export interface CalendarProps {
 // @generated:end
 
 // @generated:start component
-const CalendarMessages = { previousMonth: "Previous month", nextMonth: "Next month" };
-
 export function Calendar({
   caption,
   ariaLabel,
@@ -51,6 +50,8 @@ export function Calendar({
   minDate,
   maxDate,
   locale = "en-US",
+  previousMonthLabel,
+  nextMonthLabel,
   defaultValue = undefined,
   onChange,
   defaultMonth = undefined,
@@ -60,7 +61,6 @@ export function Calendar({
   accessibilityLabel,
   accessibilityLabelledBy,
 }: CalendarProps) {
-  const fsdsMessages = useFsdsMessages("Calendar", CalendarMessages);
   const fsdsTheme = useFsdsTheme();
   const styles = useMemo(() => createCalendarStyles(fsdsTheme), [fsdsTheme]);
   const [uncontrolledValue, setUncontrolledValue] = useState<Date | Date[] | null>((defaultValue ?? undefined) as Date | Date[] | null);
@@ -90,7 +90,7 @@ export function Calendar({
       >
         <Pressable
           style={styles.nav}
-          accessibilityLabel={fsdsMessages.previousMonth}
+          accessibilityLabel={previousMonthLabel}
           disabled={String(dateGrid.state.previousDisabled) === "true"}
           onPress={dateGrid.previous}
           accessibilityRole="button"
@@ -110,7 +110,7 @@ export function Calendar({
         </View>
         <Pressable
           style={styles.nav}
-          accessibilityLabel={fsdsMessages.nextMonth}
+          accessibilityLabel={nextMonthLabel}
           disabled={String(dateGrid.state.nextDisabled) === "true"}
           onPress={dateGrid.next}
           accessibilityRole="button"

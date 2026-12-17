@@ -8,7 +8,7 @@ const items = (renderer: ReactTestRenderer) => renderer.root.findAll(node =>
 describe("Pagination accepted position", () => {
   it("projects uncontrolled selection into the native accessibility state", () => {
     let renderer!: ReactTestRenderer;
-    act(() => { renderer = TestRenderer.create(<Pagination pages={["Same", "Same", "Same"]} defaultIndex={1} />); });
+    act(() => { renderer = TestRenderer.create(<Pagination label="Choose page" pages={["Same", "Same", "Same"]} defaultIndex={1} />); });
     expect(items(renderer).map(item => item.props.accessibilityState.selected)).toEqual([false, true, false]);
     act(() => items(renderer)[2].props.onPress());
     expect(items(renderer).map(item => item.props.accessibilityState.selected)).toEqual([false, false, true]);
@@ -17,11 +17,11 @@ describe("Pagination accepted position", () => {
   it("keeps controlled selection pinned until the consumer acknowledges", () => {
     const onIndexChange = vi.fn();
     let renderer!: ReactTestRenderer;
-    act(() => { renderer = TestRenderer.create(<Pagination pages={["1", "2"]} index={0} onIndexChange={onIndexChange} />); });
+    act(() => { renderer = TestRenderer.create(<Pagination label="Choose page" pages={["1", "2"]} index={0} onIndexChange={onIndexChange} />); });
     act(() => items(renderer)[1].props.onPress());
     expect(onIndexChange.mock.calls).toEqual([[1]]);
     expect(items(renderer).map(item => item.props.accessibilityState.selected)).toEqual([true, false]);
-    act(() => renderer.update(<Pagination pages={["1", "2"]} index={1} onIndexChange={onIndexChange} />));
+    act(() => renderer.update(<Pagination label="Choose page" pages={["1", "2"]} index={1} onIndexChange={onIndexChange} />));
     expect(items(renderer).map(item => item.props.accessibilityState.selected)).toEqual([false, true]);
     act(() => renderer.unmount());
   });

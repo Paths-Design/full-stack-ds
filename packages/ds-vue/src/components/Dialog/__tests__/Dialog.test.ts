@@ -21,19 +21,19 @@ describe("Dialog — unit", () => {
   });
 
   it("renders with default props", () => {
-    const wrapper = mount(Dialog as Component, { props: { "open": true }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" } });
+    const wrapper = mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    mount(Dialog as Component, { props: { "open": true }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("dialog")).toBe(true);
   });
 
   it("merges custom class", () => {
-    mount(Dialog as Component, { props: { "open": true }, attrs: { "data-testid": "dialog", "class": "custom" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "dialog", "class": "custom" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("dialog")).toBe(true);
@@ -41,40 +41,40 @@ describe("Dialog — unit", () => {
   });
 
   it("forwards data-testid to the rendered element", () => {
-    mount(Dialog as Component, { props: { "open": true }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     expect(document.body.querySelector('[data-testid="dialog"]')).not.toBeNull();
   });
 
   it("applies size=sm variant class", () => {
-    mount(Dialog as Component, { props: { "open": true, "size": "sm" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true, "size": "sm" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("dialog--sm")).toBe(true);
   });
 
   it("applies size=md variant class", () => {
-    mount(Dialog as Component, { props: { "open": true, "size": "md" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true, "size": "md" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("dialog--md")).toBe(true);
   });
 
   it("applies size=lg variant class", () => {
-    mount(Dialog as Component, { props: { "open": true, "size": "lg" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true, "size": "lg" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("dialog--lg")).toBe(true);
   });
 
   it("applies size=xl variant class", () => {
-    mount(Dialog as Component, { props: { "open": true, "size": "xl" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true, "size": "xl" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("dialog--xl")).toBe(true);
   });
 
   it("applies size=full variant class", () => {
-    mount(Dialog as Component, { props: { "open": true, "size": "full" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true, "size": "full" }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     expect(root?.classList.contains("dialog--full")).toBe(true);
@@ -82,14 +82,14 @@ describe("Dialog — unit", () => {
 
   it("closes on Escape key", async () => {
     const onOpenChangeSpy = vi.fn();
-    mount(Dialog as Component, { props: { "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 
   it("closes on overlay click", async () => {
     const onOpenChangeSpy = vi.fn();
-    mount(Dialog as Component, { props: { "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "dialog" }, slots: { "default": "content" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     root?.querySelector<HTMLElement>(".dialog__backdrop")?.click();
@@ -100,7 +100,7 @@ describe("Dialog — unit", () => {
 
 describe("Dialog — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    mount(Dialog as Component, { props: { "open": true }, attrs: { "data-testid": "dialog" }, slots: { "default": "<span>content</span>", "title": "<span>Test Dialog title</span>" }, attachTo: document.body });
+    mount(Dialog as Component, { props: { "closeLabel": "placeholder", "open": true }, attrs: { "data-testid": "dialog" }, slots: { "default": "<span>content</span>", "title": "<span>Test Dialog title</span>" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".dialog");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

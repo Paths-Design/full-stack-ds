@@ -1,3 +1,4 @@
+import { nativeConsumerText } from "../native-consumer-text.js";
 /**
  * Jetpack Compose composable emission — the dispatcher.
  *
@@ -35,7 +36,7 @@ import { withKotlinMessages } from "./messages.js";
 import { isBareRuleLeaf, isCenteredSurface, isCoachmarkSurface, isCompoundPartComposer, isCountIteratedFieldGroup, isDateGridSurface, isGlyphHost, isIconDecoratedContent, isInteractiveComposite, isLabeledTextControl, isMediaLeaf, isNamedSlotComposer, isPassiveTreeItem, isProjectedChildrenAction, isReferencedActionComposite, isReferencedContentComposite, isSelectionControl, isStaticContent, isTransferSurface, isValueChannelControl, isViewportEdgeSurface, radioGroupFacts, soleValueChannel } from "../native-emission-class.js";
 
 export function generateJetpackComposeComponentSource(ir: ComponentIR): string {
-  return withKotlinMessages(emitJetpackComposeComponentSource(ir));
+  return nativeConsumerText(ir, withKotlinMessages(emitJetpackComposeComponentSource(ir)), "kotlin");
 }
 
 function emitJetpackComposeComponentSource(

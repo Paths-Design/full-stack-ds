@@ -3,7 +3,6 @@ import { canActivateInteraction } from "../../primitives/interaction.js";
 import { type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import { useShowMore } from "./useShowMore";
-import { useFsdsMessages } from "../../primitives/messages";
 import "./ShowMore.css";
 // @generated:end
 
@@ -25,8 +24,8 @@ export interface ShowMoreProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
   maxLines?: number;
-  showMoreLabel?: string;
-  showLessLabel?: string;
+  showMoreLabel: string;
+  showLessLabel: string;
   className?: string;
   "data-testid"?: string;
   children?: ReactNode;
@@ -74,8 +73,6 @@ export function ShowMoreTrigger({
 // @generated:end
 
 // @generated:start component
-const ShowMoreMessages = { showMore: "Show more", showLess: "Show less" };
-
 export function ShowMore({
   expanded: controlledExpanded,
   defaultExpanded,
@@ -84,13 +81,10 @@ export function ShowMore({
   "data-testid": testId,
   children,
   maxLines = 3,
-  showMoreLabel: showMoreLabelProp,
-  showLessLabel: showLessLabelProp,
+  showMoreLabel,
+  showLessLabel,
   ...rest
 }: ShowMoreProps) {
-  const fsdsMessages = useFsdsMessages("ShowMore", ShowMoreMessages);
-  const showMoreLabel = showMoreLabelProp ?? fsdsMessages.showMore;
-  const showLessLabel = showLessLabelProp ?? fsdsMessages.showLess;
   const { expanded, setExpanded } = useShowMore({
     expanded: controlledExpanded,
     defaultExpanded,

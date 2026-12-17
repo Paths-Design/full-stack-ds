@@ -4,7 +4,6 @@ import { computed, useId } from "vue";
 import { useCommand } from "./useCommand.js";
 import Icon from "../Icon/Icon.vue";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
-import { useFsdsMessages, withFsdsMessageDefaults } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -27,10 +26,11 @@ interface Props {
   search?: string;
   defaultSearch?: string;
   onSearchChange?: (value: string) => void;
-  placeholder?: string;
-  searchLabel?: string;
-  emptyMessage?: string;
-  label?: string;
+  placeholder: string;
+  searchLabel: string;
+  noResults?: boolean;
+  emptyMessage: string;
+  label: string;
   shouldFilter?: boolean;
   filter?: ((value: string, search: string) => number) | undefined;
   class?: string;
@@ -39,14 +39,12 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
-const fsdsProps = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   open: undefined,
   defaultOpen: undefined,
+  noResults: false,
   shouldFilter: true,
 });
-const CommandMessages = { searchPlaceholder: "Search...", searchLabel: "Search commands", emptyResults: "No results found.", dialogLabel: "Command palette" };
-const fsdsMessages = useFsdsMessages("Command", CommandMessages);
-const props = withFsdsMessageDefaults(fsdsProps, fsdsMessages, { placeholder: "searchPlaceholder", searchLabel: "searchLabel", emptyMessage: "emptyResults", label: "dialogLabel" });
 // @generated:end
 
 // @generated:start hook
@@ -83,10 +81,12 @@ const instanceId = useId();
       <div v-if="behavior.open.value" :class="'command__dialog'" role="dialog" aria-modal="true" :aria-label="props.label">
         <div :class="'command__inputWrapper'">
           <Icon :class="'command__searchIcon'" name="search" size="sm" />
-          <input :class="'command__input'" type="search" role="combobox" aria-autocomplete="list" @input="(e) => requestNativeTextChange(e, () => behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => behavior.search.value)" :aria-expanded="behavior.open.value" :aria-label="props.searchLabel" :placeholder="props.placeholder" :value="behavior.search.value" :id="`${instanceId}-input`" :aria-controls="`${instanceId}-list`" />
+          <input :class="'command__input'" type="search" role="combobox" aria-autocomplete="list" @input="(e) => requestNativeTextChange(e, () => behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => behavior.search.value)" @keydown="behavior.handleInputKeydown" :aria-expanded="behavior.open.value" :aria-label="props.searchLabel" :placeholder="props.placeholder" :value="behavior.search.value" :id="`${instanceId}-input`" :aria-controls="`${instanceId}-list`" />
         </div>
         <div :class="'command__list'" role="listbox" :id="`${instanceId}-list`" :aria-labelledby="`${instanceId}-input`">
-          <div :class="'command__empty'"></div>
+          <div v-if="props.noResults" :class="'command__empty'">
+            {{ props.emptyMessage }}
+          </div>
           <slot name="items" />
           <div :class="'command__separator'" role="separator" aria-hidden="true"></div>
         </div>

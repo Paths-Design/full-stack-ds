@@ -19,6 +19,8 @@ export type ChipSize = "small" | "medium" | "large";
 // @custom:end
 
 // @generated:start component
+type FsdsNodeContent = import('lit').TemplateResult | Node | string | number | boolean | null | undefined | Iterable<FsdsNodeContent>;
+
 export class ChipElement extends LitElement {
   static override styles = css`
     :host { display: contents; }
@@ -223,7 +225,7 @@ export class ChipElement extends LitElement {
   @property({ type: String }) variant?: ChipVariant;
   @property({ type: String }) size?: ChipSize;
   @property({ type: Boolean }) disabled?: boolean;
-  @property({ attribute: false }) icon?: unknown;
+  @property({ attribute: false }) icon?: FsdsNodeContent;
   @property({ attribute: 'aria-label', reflect: true })
   override ariaLabel: string | null = null;
   @property({ attribute: 'aria-expanded', reflect: true })

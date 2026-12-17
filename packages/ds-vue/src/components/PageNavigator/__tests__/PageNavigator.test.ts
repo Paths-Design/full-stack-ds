@@ -17,35 +17,35 @@ const componentAxeOptions = {
 
 describe("PageNavigator — unit", () => {
   it("renders with default props", () => {
-    const wrapper = mount(PageNavigator as Component, { props: {}, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
+    const wrapper = mount(PageNavigator as Component, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" }, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
     expect(wrapper.element).toBeTruthy();
   });
 
   it("applies the base CSS class", () => {
-    const wrapper = mount(PageNavigator as Component, { props: {}, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
+    const wrapper = mount(PageNavigator as Component, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" }, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("page-navigator");
   });
 
   it("merges custom class", () => {
-    const wrapper = mount(PageNavigator as Component, { props: {}, attrs: { "data-testid": "page-navigator", "class": "custom" }, slots: { "default": "content" } });
+    const wrapper = mount(PageNavigator as Component, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" }, attrs: { "data-testid": "page-navigator", "class": "custom" }, slots: { "default": "content" } });
     expect(wrapper.classes()).toContain("page-navigator");
     expect(wrapper.classes()).toContain("custom");
   });
 
   it("forwards data-testid to the rendered element", () => {
-    const wrapper = mount(PageNavigator as Component, { props: {}, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
+    const wrapper = mount(PageNavigator as Component, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" }, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
     expect(wrapper.find('[data-testid="page-navigator"]').exists()).toBe(true);
   });
 
   it("has the correct ARIA role", () => {
-    const wrapper = mount(PageNavigator as Component, { props: {}, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
+    const wrapper = mount(PageNavigator as Component, { props: { "label": "placeholder", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" }, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
     expect(wrapper.attributes("role")).toBe("group");
   });
 });
 
 describe("PageNavigator — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(PageNavigator as Component, { props: { "label": "Test PageNavigator" }, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
+    const wrapper = mount(PageNavigator as Component, { props: { "label": "Test PageNavigator", "pageLabel": "placeholder", "previousLabel": "placeholder", "nextLabel": "placeholder", "commitLabel": "placeholder", "pageCountLabel": "placeholder" }, attrs: { "data-testid": "page-navigator" }, slots: { "default": "content" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

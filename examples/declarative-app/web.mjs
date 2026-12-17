@@ -1,13 +1,13 @@
 /* global __APP_DOCUMENT__ */
 import { createRuntime } from "./runtime.mjs";
 
-const bytes = Uint8Array.from(atob(__APP_DOCUMENT__), char => char.charCodeAt(0));
-
-export function webSession(notify, starters) {
-  const dispatch = createRuntime(new TextDecoder().decode(bytes), starters);
+export function webSession(notify, starters, preview) {
+  const initial = preview ? JSON.stringify(preview.source)
+    : new TextDecoder().decode(Uint8Array.from(atob(__APP_DOCUMENT__), char => char.charCodeAt(0)));
+  const dispatch = createRuntime(initial, starters);
   let app = dispatch("read");
-  let current = app.start;
-  let mode = "day";
+  let current = preview?.page ?? app.start;
+  let mode = preview?.mode ?? "day";
   let status = "";
   let generation = 0;
   let timer;
@@ -21,8 +21,8 @@ export function webSession(notify, starters) {
     for (const [key, value] of Object.entries(app.layout)) style["--trail-" + key] = value + "px";
     const page = app.pages.find(page => page.name === current) ?? app.pages.find(page => page.name === app.start);
     current = page.name;
-    document.title = app.title;
-    notify({ current, mode, status, style, tree: page.tree, values, flags,
+    if (!preview) document.title = app.title;
+    notify({ current, mode, status, style, palette, layout: app.layout, tree: page.tree, values, flags,
       scene: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(app.artwork[mode]) });
   }
 
@@ -62,7 +62,7 @@ export function webSession(notify, starters) {
   input.type = "file";
   input.accept = ".json,application/json";
   input.hidden = true;
-  document.body.append(input);
+  if (!preview) document.body.append(input);
   input.onchange = () => {
     const file = input.files[0];
     if (file) follow({ getFile: () => file }, false);
@@ -70,6 +70,10 @@ export function webSession(notify, starters) {
   };
 
   async function open() {
+    if (preview) {
+      status = "Open JSON is available in the built app. Preview uses the current draft.";
+      return publish();
+    }
     if (!window.showOpenFilePicker) return input.click();
     try {
       const [handle] = await window.showOpenFilePicker({
@@ -96,8 +100,11 @@ export function webSession(notify, starters) {
     } else {
       for (const [key, value] of Object.entries(body.set ?? {})) values.set(key, value);
       current = body.goto;
-      document.querySelector("main").focus();
-      window.scrollTo(0, 0);
+      if (preview) preview.navigate();
+      else {
+        document.querySelector("main").focus();
+        window.scrollTo(0, 0);
+      }
     }
     publish();
   }

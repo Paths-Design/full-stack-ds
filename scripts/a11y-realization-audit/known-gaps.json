@@ -1,5 +1,5 @@
 {
-  "$comment": "Known unrealized a11y obligations, each owned by a campaign spec. The rail fails on any unrealized obligation NOT listed here AND on any entry that no longer reproduces (delete it when fixed). This ledger can only shrink truthfully — see scripts/a11y-realization-audit/audit.mjs.",
+  "$comment": "Known unrealized a11y obligations, each owned by a campaign spec. The rail fails on any unrealized obligation NOT listed here AND on any entry that no longer reproduces (delete it when fixed). This ledger can only shrink truthfully \u2014 see scripts/a11y-realization-audit/audit.mjs.",
   "gaps": [
     {
       "component": "Command",
@@ -11,20 +11,6 @@
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
-      "component": "Command",
-      "family": "react",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "react",
-      "class": "keyboard",
-      "key": "ArrowUp",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
       "component": "Field",
       "family": "react",
       "class": "relationship",
@@ -32,7 +18,7 @@
       "from": "control",
       "to": "help",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby — pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
+      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby \u2014 pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
     },
     {
       "component": "Field",
@@ -42,23 +28,7 @@
       "from": "control",
       "to": "error",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby — pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
-    },
-    {
-      "component": "OTP",
-      "family": "react",
-      "class": "keyboard",
-      "key": "ArrowLeft",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "OTP",
-      "family": "react",
-      "class": "keyboard",
-      "key": "ArrowRight",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
+      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby \u2014 pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
     },
     {
       "component": "Table",
@@ -114,20 +84,6 @@
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
-      "component": "Command",
-      "family": "vue",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "vue",
-      "class": "keyboard",
-      "key": "ArrowUp",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
       "component": "Field",
       "family": "vue",
       "class": "relationship",
@@ -135,7 +91,7 @@
       "from": "control",
       "to": "help",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby — pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
+      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby \u2014 pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
     },
     {
       "component": "Field",
@@ -145,23 +101,7 @@
       "from": "control",
       "to": "error",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby — pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
-    },
-    {
-      "component": "OTP",
-      "family": "vue",
-      "class": "keyboard",
-      "key": "ArrowLeft",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "OTP",
-      "family": "vue",
-      "class": "keyboard",
-      "key": "ArrowRight",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
+      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby \u2014 pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
     },
     {
       "component": "Table",
@@ -217,20 +157,6 @@
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
-      "component": "Command",
-      "family": "svelte",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "svelte",
-      "class": "keyboard",
-      "key": "ArrowUp",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
       "component": "Field",
       "family": "svelte",
       "class": "relationship",
@@ -238,7 +164,7 @@
       "from": "control",
       "to": "help",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby — pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
+      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby \u2014 pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
     },
     {
       "component": "Field",
@@ -248,23 +174,7 @@
       "from": "control",
       "to": "error",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby — pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
-    },
-    {
-      "component": "OTP",
-      "family": "svelte",
-      "class": "keyboard",
-      "key": "ArrowLeft",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "OTP",
-      "family": "svelte",
-      "class": "keyboard",
-      "key": "ArrowRight",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
+      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby \u2014 pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
     },
     {
       "component": "Table",
@@ -317,20 +227,6 @@
       "key": "aria-activedescendant",
       "from": "input",
       "to": "item",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "lit",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "lit",
-      "class": "keyboard",
-      "key": "ArrowUp",
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
@@ -341,7 +237,7 @@
       "from": "label",
       "to": "control",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Platform limitation: Lit components render into shadow roots and idrefs cannot cross the shadow boundary, so Field's label→slotted-control association is unrealizable today. Candidate for the ARIA Reference Target proposal when it ships."
+      "note": "The static scan cannot verify cross-root element references or label activation. See e2e/lit-field-association.spec.ts for Chromium control-level evidence. Browsers without reflected ARIA element references remain unverified."
     },
     {
       "component": "Field",
@@ -351,7 +247,7 @@
       "from": "control",
       "to": "help",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Platform limitation: Lit components render into shadow roots and idrefs cannot cross the shadow boundary, so Field's label→slotted-control association is unrealizable today. Candidate for the ARIA Reference Target proposal when it ships."
+      "note": "The static scan cannot verify cross-root element references or label activation. See e2e/lit-field-association.spec.ts for Chromium control-level evidence. Browsers without reflected ARIA element references remain unverified."
     },
     {
       "component": "Field",
@@ -361,23 +257,7 @@
       "from": "control",
       "to": "error",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Platform limitation: Lit components render into shadow roots and idrefs cannot cross the shadow boundary, so Field's label→slotted-control association is unrealizable today. Candidate for the ARIA Reference Target proposal when it ships."
-    },
-    {
-      "component": "OTP",
-      "family": "lit",
-      "class": "keyboard",
-      "key": "ArrowLeft",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "OTP",
-      "family": "lit",
-      "class": "keyboard",
-      "key": "ArrowRight",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
+      "note": "The static scan cannot verify cross-root element references or label activation. See e2e/lit-field-association.spec.ts for Chromium control-level evidence. Browsers without reflected ARIA element references remain unverified."
     },
     {
       "component": "Table",
@@ -433,20 +313,6 @@
       "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
     },
     {
-      "component": "Command",
-      "family": "angular",
-      "class": "keyboard",
-      "key": "ArrowDown",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "Command",
-      "family": "angular",
-      "class": "keyboard",
-      "key": "ArrowUp",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
       "component": "Field",
       "family": "angular",
       "class": "relationship",
@@ -454,7 +320,7 @@
       "from": "control",
       "to": "help",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby — pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
+      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby \u2014 pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
     },
     {
       "component": "Field",
@@ -464,23 +330,7 @@
       "from": "control",
       "to": "error",
       "spec": "FEAT-A11Y-LABEL-ID-ASSOCIATION-01",
-      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby — pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
-    },
-    {
-      "component": "OTP",
-      "family": "angular",
-      "class": "keyboard",
-      "key": "ArrowLeft",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
-    },
-    {
-      "component": "OTP",
-      "family": "angular",
-      "class": "keyboard",
-      "key": "ArrowRight",
-      "part": "field",
-      "spec": "FEAT-A11Y-COMPOSITE-KEYBOARD-01"
+      "note": "Runtime-realized via the field-association context (Field provides, the slotted control binds aria-describedby \u2014 pinned by FieldAssociation tests in each package), but the rail's per-component source scan cannot see the attribute land in the CONSUMER's file. Delete when the rail gains a cross-component delivery check."
     },
     {
       "component": "Table",

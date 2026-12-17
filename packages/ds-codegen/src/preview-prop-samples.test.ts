@@ -18,6 +18,7 @@ describe("build-side preview prop samples", () => {
     expect(projection).toEqual({ values: {
       postId: "Example", author: { name: "Example", handle: "Example", avatar: "Example" },
       timestamp: "Example", stats: { likes: 0, replies: 0, reposts: 0 },
+      postLabel: "Example", likesLabel: "Example", repliesLabel: "Example", repostsLabel: "Example",
     }, unsupported: {} });
     expect(JSON.parse(JSON.stringify(projection))).toEqual(projection);
     expect(JSON.stringify(contract)).toBe(before);

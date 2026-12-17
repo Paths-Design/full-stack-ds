@@ -9,7 +9,6 @@ export type PaginationProgress = "none" | "elapsed";
 // @generated:start imports
 import { usePagination } from "./usePagination.svelte.js";
 import { createReactivePagedSet } from "../../primitives/paging.svelte.js";
-import { useFsdsMessages } from "../../primitives/messages.js";
 // @generated:end
 
 // @custom:start imports
@@ -31,16 +30,13 @@ interface Props {
   defaultIndex?: number;
   onIndexChange?: (index: number) => void;
   presentation?: PaginationPresentation;
-  label?: string;
+  label: string;
   disabled?: boolean;
   progress?: PaginationProgress;
   class?: string;
 }
 
-let { pages = [], index, defaultIndex = 0, onIndexChange, presentation = "indicators", label: labelProp, disabled = false, progress = "none", class: className }: Props = $props();
-const PaginationMessages = { navigationLabel: "Choose page" };
-const fsdsMessages = useFsdsMessages("Pagination", PaginationMessages);
-const label = $derived(labelProp ?? fsdsMessages.current.navigationLabel);
+let { pages = [], index, defaultIndex = 0, onIndexChange, presentation = "indicators", label, disabled = false, progress = "none", class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook
