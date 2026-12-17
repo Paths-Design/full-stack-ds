@@ -51,6 +51,30 @@
       }
     }
   },
+  ".nav-list--vertical > .nav-list__list": {
+    "flex-direction": {
+      "literal": "column",
+      "platforms": ["web"]
+    }
+  },
+  ".nav-list--horizontal > .nav-list__list": {
+    "flex-direction": {
+      "literal": "row",
+      "platforms": ["web"]
+    }
+  },
+  "--vertical __list": {
+    "flex-direction": {
+      "literal": "column",
+      "platforms": ["ios", "android"]
+    }
+  },
+  "--horizontal __list": {
+    "flex-direction": {
+      "literal": "row",
+      "platforms": ["ios", "android"]
+    }
+  },
   "item": {
     "display": {
       "literal": "block",
@@ -169,6 +193,48 @@
       }
     }
   },
+  ".nav-list__item > [href]:focus-visible, .nav-list__item > ::slotted(a:focus-visible)": {
+    "outline-style": {
+      "platforms": [
+        "web"
+      ],
+      "resolvesTo": "semantic.focus.ring.style",
+      "fallback": "solid",
+      "design": {
+        "property": "focus.style",
+        "slot": "nav-list.design.condition-2d0cdb3f2011.focus.style"
+      }
+    },
+    "outline-width": {
+      "platforms": [
+        "web"
+      ],
+      "resolvesTo": "semantic.focus.ring.width",
+      "fallback": "2px",
+      "design": {
+        "property": "focus.width",
+        "slot": "nav-list.design.condition-2d0cdb3f2011.focus.width"
+      }
+    },
+    "outline-color": {
+      "resolvesTo": "nav-list.color.outline.focus",
+      "fallback": "#0566fe",
+      "design": {
+        "property": "focus.color",
+        "slot": "nav-list.design.condition-2d0cdb3f2011.focus.color"
+      }
+    },
+    "outline-offset": {
+      "literal": "-2px",
+      "platforms": [
+        "web"
+      ],
+      "design": {
+        "property": "focus.offset",
+        "slot": "nav-list.design.condition-2d0cdb3f2011.focus.offset"
+      }
+    }
+  },
   ".nav-list__item[aria-current=\"page\"]": {
     "background-color": {
       "literal": "color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, 0.08) * 100%), transparent)",
@@ -186,6 +252,26 @@
       "design": {
         "property": "foreground.color",
         "slot": "nav-list.design.condition-64c35a3ee9a3.foreground.color"
+      }
+    }
+  },
+  ".nav-list__item > [href][aria-current=\"page\"], .nav-list__item > ::slotted(a[aria-current=\"page\"])": {
+    "background-color": {
+      "literal": "color-mix(in srgb, currentColor calc(var(--fsds-nav-list-state-layer-selected, 0.08) * 100%), transparent)",
+      "platforms": [
+        "web"
+      ],
+      "design": {
+        "property": "background.fill",
+        "slot": "nav-list.design.condition-ba44f8b60e53.background.fill"
+      }
+    },
+    "color": {
+      "resolvesTo": "nav-list.color.foreground.current",
+      "fallback": "#141414",
+      "design": {
+        "property": "foreground.color",
+        "slot": "nav-list.design.condition-ba44f8b60e53.foreground.color"
       }
     }
   }

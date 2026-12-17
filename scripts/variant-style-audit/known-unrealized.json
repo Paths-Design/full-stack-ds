@@ -101,15 +101,6 @@
       "note": "structural-behavioral \u2014 Realized by the polymorphic root, not by CSS: the generated source reads `const As = as ?? \"ul\"` and renders `<Stack as={As}>`. The value changes the element. Remedy: None for styling. The redundant list--<tag> carrier could be suppressed for polymorphic-tag axes."
     },
     {
-      "component": "NavList",
-      "axis": "orientation",
-      "value": "horizontal",
-      "carrier": "nav-list--horizontal",
-      "disposition": "no-styling-intent",
-      "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "visual-obligation \u2014 The `list` part hard-codes flex-direction: column, so orientation=horizontal still renders a column. The nav-list--horizontal carrier is emitted and selected by nothing. Remedy: Author .nav-list--horizontal .nav-list__list { flex-direction: row }."
-    },
-    {
       "component": "NavTree",
       "axis": "iconSize",
       "value": "md",
@@ -897,19 +888,6 @@
       "note": "deferred-carrier \u2014 The anchored surface owns placement at runtime (`AnchoredSurface`); the declared placement axis is not projected onto a USS carrier. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
       "adjudication": "deferred-carrier",
       "evidence": "The anchored surface owns placement at runtime (`AnchoredSurface`); the declared placement axis is not projected onto a USS carrier.",
-      "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
-    },
-    {
-      "target": "unity",
-      "component": "NavList",
-      "axis": "orientation",
-      "value": "horizontal",
-      "carrier": "nav-list--horizontal",
-      "disposition": "no-styling-intent",
-      "spec": "UNITY-NAVLIST-01",
-      "note": "deferred-carrier \u2014 The uncarried legacy orientation axis is withheld by the admission; the horizontal modifier has no USS rule selecting it. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
-      "adjudication": "deferred-carrier",
-      "evidence": "The uncarried legacy orientation axis is withheld by the admission; the horizontal modifier has no USS rule selecting it.",
       "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
     },
     {

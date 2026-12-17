@@ -26,6 +26,6 @@ const classes = $derived(["nav-list__item", className].filter(Boolean).join(" ")
 // @custom:end
 </script>
 
-<Stack as="li" class={classes} data-testid={dataTestid}>
+<Stack as="li" role="listitem" class={classes} data-testid={dataTestid}>
   {@render children?.()}
 </Stack>

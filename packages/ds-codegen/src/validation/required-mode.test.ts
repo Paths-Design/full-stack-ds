@@ -589,6 +589,33 @@ describe("verifyManifestAgainstDisk", () => {
     expect(otherCodes).toEqual([]);
   });
 
+  it.each(["changed", "missing"] as const)("rejects a %s native style producer independently of contract and output bytes", (mutation) => {
+    const output = fx.writeGeneratedFile("packages/ds-react-native/src/components/Foo/Foo.tsx");
+    const helper = "packages/ds-codegen/src/native-style-rules.ts";
+    const original = "export const direction = 'column';\n";
+    fx.writeContractFile(helper, original);
+    const base = fx.manifestFor([output]);
+    const manifest: EmissionManifest = {
+      ...base,
+      groups: base.groups.map(group => ({ ...group, framework: "react-native" as const })),
+      emitterSourceSets: {
+        ...EMPTY_EMITTER_SOURCE_SETS,
+        "react-native": {
+          framework: "react-native",
+          sources: [{ path: helper, sha256: sha256OfString(original) }],
+        },
+      },
+    };
+    expect(verifyManifestAgainstDisk({ kind: "ok", manifest }, fx.workspaceRoot)).toEqual([]);
+    if (mutation === "changed") fx.writeContractFile(helper, "export const direction = 'row';\n");
+    else fs.rmSync(path.join(fx.workspaceRoot, helper));
+    const result = verifyManifestAgainstDisk({ kind: "ok", manifest }, fx.workspaceRoot);
+    expect(result.map(({ code, paths }) => ({ code, paths }))).toEqual([{
+      code: mutation === "changed" ? "RAIL_REQUIRE_MANIFEST_EMITTER_SOURCE_HASH_MISMATCH" : "RAIL_REQUIRE_MANIFEST_EMITTER_SOURCE_MISSING",
+      paths: [helper],
+    }]);
+  });
+
   it("dedupes emitter diagnostics across framework sets sharing one source file", () => {
     // Two framework sets (react + vue) both declare the same
     // file (mirrors the cross-framework borrow of
