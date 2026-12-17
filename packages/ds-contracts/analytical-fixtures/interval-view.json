@@ -1,0 +1,51 @@
+{
+  "structure": {
+    "relations": {
+      "stock": {
+        "grain": ["day","warehouse","product"],
+        "fields": {
+          "day":{"transformation":"nominal","key":true},
+          "warehouse":{"transformation":"nominal","key":true},
+          "product":{"transformation":"nominal","key":true},
+          "quantity":{"transformation":"ratio","unit":{"units":["items"]},"additivity":{"kind":"semi-additive","nonAdditiveAlong":["day"]}}
+        }
+      },
+      "locations": {
+        "grain":["id"],
+        "fields":{"id":{"transformation":"nominal","key":true},"region":{"transformation":"nominal"}}
+      },
+      "products": {
+        "grain":["id"],
+        "fields":{"id":{"transformation":"nominal","key":true},"unit":{"transformation":"nominal"}}
+      },
+      "lots": {
+        "grain":["site","sku"],
+        "fields":{"site":{"transformation":"nominal","key":true},"sku":{"transformation":"nominal","key":true}}
+      }
+    }
+  },
+  "binds": {
+    "source":{"relation":"stock","snapshot":"day","at":2,"entity":"warehouse","part":"product","measure":"quantity"},
+    "entities":{"relation":"locations","key":"id","parent":"region"},
+    "parts":{"relation":"products","key":"id","unit":"unit"},
+    "roster":{"relation":"lots","entity":"site","part":"sku"}
+  },
+  "intervals":{"closure":"left-closed","cuts":[0,2,6,9]},
+  "rows":{
+    "locations":[{"id":1,"region":"West"},{"id":"number 1","region":"West"},{"id":"B","region":"East"},{"id":"I","region":"East"}],
+    "products":[{"id":"p","unit":"items"},{"id":"q","unit":"items"},{"id":"m","unit":"kg"}],
+    "lots":[{"site":1,"sku":"p"},{"site":1,"sku":"q"},{"site":"number 1","sku":"p"},{"site":"B","sku":"p"},{"site":"I","sku":"p"}],
+    "stock":[
+      {"day":1,"warehouse":1,"product":"p","quantity":4},
+      {"day":1,"warehouse":1,"product":"q","quantity":2},
+      {"day":1,"warehouse":"number 1","product":"p","quantity":6},
+      {"day":1,"warehouse":"B","product":"p","quantity":0},
+      {"day":1,"warehouse":"I","product":"p","quantity":2},
+      {"day":2,"warehouse":1,"product":"p","quantity":5},
+      {"day":2,"warehouse":1,"product":"q","quantity":3},
+      {"day":2,"warehouse":"number 1","product":"p","quantity":6},
+      {"day":2,"warehouse":"B","product":"p","quantity":0},
+      {"day":2,"warehouse":"I","product":"p","quantity":2}
+    ]
+  }
+}

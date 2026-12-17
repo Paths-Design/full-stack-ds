@@ -19,6 +19,7 @@ import {
   ERASURE_AUTHORITY,
   footprintBasisDigest,
   IDENTITIES,
+  INTERVAL_BASIS,
   INVENTORY_BASIS,
   moduleClosure,
   ownerOf,
@@ -119,6 +120,26 @@ describe("the identities partition the code that can move a verdict", () => {
 });
 
 describe("a digest is an identity, not a checksum of a pile of bytes", () => {
+  it("attributes interval source and schema changes independently of snapshot consumption", () => {
+    const dir = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "interval-authority-"));
+    try {
+      const schema = "analytical-fixtures/interval-view.schema.json";
+      fs.mkdirSync(path.join(dir, "analytical-fixtures"));
+      fs.copyFileSync(path.join(CONTRACTS_DIR, schema), path.join(dir, schema));
+      for (const file of ["interval-view.ts", "inventory.ts"]) fs.copyFileSync(path.join(HERE, file), path.join(dir, file));
+      const digest = () => digestOf(INTERVAL_BASIS, dir, dir);
+      expect(digest()).toBe(digestOf(INTERVAL_BASIS));
+      for (const file of ["interval-view.ts", schema]) {
+        const before = digest();
+        fs.appendFileSync(path.join(dir, file), "\n");
+        expect(digest()).not.toBe(before);
+        expect(digestOf(INVENTORY_BASIS, dir)).toBe(digestOf(INVENTORY_BASIS));
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("isolates snapshot consumer changes from composite meaning and the text probe", () => {
     const dir = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "inventory-authority-"));
     const identities = [INVENTORY_BASIS, COMPOSITE_OUTPUT_BASIS, PEER_TEXT_BASIS, WITNESS_AUTHORITY];

@@ -2,12 +2,26 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { deepStrictEqual, equal } from "node:assert/strict";
-import { expected, digest as regionalDigest } from "./oracle.mjs";
+import { isDeepStrictEqual } from "node:util";
+import { expected, input as sourceData, digest as regionalDigest } from "./oracle.mjs";
+import { deriveIntervals, loadIntervalView, renderIntervalSchema } from "../../../packages/ds-codegen/src/analytical/interval-view.ts";
 import { RelationalStructure } from "../../../packages/ds-codegen/src/analytical/relation-model.ts";
 import { checkDerivations } from "../../../packages/ds-codegen/src/analytical/derivation.ts";
 import { deriveStatus } from "../../../packages/ds-codegen/src/analytical/judgment.ts";
 import { projectionSupport } from "../../../packages/ds-codegen/src/analytical/projection.ts";
+import { digestOf, INTERVAL_BASIS } from "../../../packages/ds-codegen/src/analytical/authority.ts";
 
+if (process.argv[2] === "--schema") {
+  process.stdout.write(renderIntervalSchema());
+} else {
+  observe();
+}
+
+function observe() {
+const view = loadIntervalView();
+deepStrictEqual(view.rows.stock.map(row=>sourceData.stockColumns.map(col=>row[col])),sourceData.stock);
+deepStrictEqual(view.rows.locations.map(row=>[row.id,row.region]),sourceData.locations);
+deepStrictEqual(view.rows.products.map(row=>[row.id,row.unit]),sourceData.products);
 const bytes = readFileSync(new URL("./distribution.json",import.meta.url));
 const digest = createHash("sha256").update(bytes).digest("hex");
 equal(digest,"df346390aeaf6c22a40c5ed28e02f494c6b97c44f011da2d291b88b18cf4d949");
@@ -39,15 +53,42 @@ const cases = Object.entries(predictions.inputs).map(([name,input])=>{
   // Declaration-only control isolates what the engine knows without cuts.
   const control = parse(input.closure ? {closure:input.closure} : {});
   const findings = control.success ? checkDerivations(control.data) : null;
-  return {name,input,want,arithmetic,request:request.success ? {accepted:true}
+  const observed=deriveIntervals({...view,intervals:input});
+  const resolution=name==="missingClosure" ? "refused" : want;
+  const matches=result=>typeof resolution==="string"
+    ? result.kind===resolution && (name!=="missingClosure" || result.reason==="REL_BIN_CLOSURE_UNDECLARED")
+    : result.kind==="qualified" && result.closure===input.closure && result.total===16 &&
+      result.unit===predictions.measure && result.bins.length===want.counts.length &&
+      result.bins.every((bin,i)=>bin.lower===input.cuts[i] && bin.upper===input.cuts[i+1] &&
+        isDeepStrictEqual(bin.members,want.members[i]) && bin.count===want.counts[i] &&
+        bin.density===want.heights[i][0]/want.heights[i][1]);
+  const pass=matches(observed);
+  let controls;
+  if (name==="original" && pass) {
+    const swapped=structuredClone(observed);
+    const [a,b]=swapped.bins;
+    [a.members,b.members]=[b.members,a.members];
+    const counts=structuredClone(observed);
+    for (const bin of counts.bins) bin.density=bin.count;
+    controls={swappedAccepted:matches(swapped),countsAsDensityAccepted:matches(counts)};
+    deepStrictEqual(controls,{swappedAccepted:false,countsAsDensityAccepted:false});
+  }
+  return {name,input,want,arithmetic,observed,pass,controls,
+    predictionMatched:typeof want==="string" ? observed.kind===want : pass,
+    adjudication:name==="missingClosure"?"Declaration error per REL_BIN_CLOSURE_UNDECLARED":undefined,
+    request:request.success ? {accepted:true}
     : {accepted:false,issues:request.error.issues},
     declarationOnly:findings ? {status:deriveStatus([],[],findings),findings} : control.error.issues};
 });
 const support = projectionSupport("relation",predictions.task);
-const blocked = cases.filter(c=>c.arithmetic && !c.request.accepted).map(c=>c.name);
+const blocked = cases.filter(c=>!c.pass).map(c=>c.name);
 console.log(JSON.stringify({revision:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),
   changes:execFileSync("git",["status","--short"],{encoding:"utf8"}).trim(),
-  digest,regionalDigest,cases,support,blocked,
-  observedMembership:null,observedGeometry:null},null,2));
+  digest,regionalDigest,intervalBasis:digestOf(INTERVAL_BASIS),cases,support,blocked,
+  contradictedPredictions:cases.filter(c=>!c.predictionMatched).map(c=>c.name),
+  unobserved:["rendered-geometry"],
+  observedMembership:cases.map(c=>c.observed.kind==="qualified"?c.observed.bins.map(b=>b.members):null),
+  observedGeometry:null},null,2));
 // A boundary probe cannot attest to the missing production consumer.
-if (!support.supported || blocked.length) process.exitCode=1;
+if (blocked.length || (!support.supported && process.argv[2]!=="--derivation-only")) process.exitCode=1;
+}

@@ -1,0 +1,66 @@
+{
+  "basis": "distribution.json, original day-two source, typed interval result",
+  "task": "distribution",
+  "scope": "Two-dimensional rectangular extent and exact interval readback. A visual extent must carry both endpoints in one linear scale and a nonnegative measure from zero. A readback row carries both endpoints, closure, count, density, units and typed members together. No hybrid labels or redundant encodings in this universe.",
+  "universe": {
+    "space": ["cartesian","tabular"],
+    "domain": ["position","text"],
+    "dependent": ["length","text"],
+    "quantity": ["count","density","count+density"],
+    "baseline": ["zero","truncated","none"]
+  },
+  "identityOrder": ["space","domain","dependent","quantity","baseline"],
+  "cases": {
+    "full": {
+      "spaces":["cartesian","tabular"],"channels":["position","length","text"],
+      "expected":["cartesian|position|length|density|zero","tabular|text|text|count+density|none"]
+    },
+    "readback": {
+      "spaces":["cartesian","tabular"],"channels":["position","area","text"],
+      "expected":["tabular|text|text|count+density|none"]
+    },
+    "metric": {
+      "spaces":["cartesian"],"channels":["position","length"],
+      "expected":["cartesian|position|length|density|zero"]
+    },
+    "noExtent": {
+      "spaces":["cartesian"],"channels":["position","area","text"],
+      "expected":[]
+    },
+    "irrelevant": {
+      "spaces":["tabular","cartesian"],"channels":["hue","length","position","text","area"],
+      "expected":["cartesian|position|length|density|zero","tabular|text|text|count+density|none"]
+    },
+    "equalWidths": {
+      "spaces":["cartesian","tabular"],"channels":["position","length","text"],
+      "cuts":[0,3,6,9],
+      "members":[["B","I"],[],[1,"number 1"]],
+      "expected":["cartesian|position|length|count|zero","cartesian|position|length|density|zero","tabular|text|text|count+density|none"]
+    }
+  },
+  "claims": {
+    "common":["interval-extent","declared-closure","frequency-recoverable"],
+    "densityMetric":["area-proportional-to-frequency","density-comparable"],
+    "countMetric":["area-proportional-to-frequency","count-comparable"],
+    "readback":["typed-membership","exact-count","density-recoverable"]
+  },
+  "geometry": {
+    "scaleX":24,"scaleY":120,
+    "units":"CSS pixels relative to the plot origin and shared zero baseline. Each rectangle is [left,width,height].",
+    "original":[[0,48,60],[48,96,30],[144,72,80]],
+    "padded":[[0,72,40],[72,96,30],[168,72,80]],
+    "reversedClosure":[[0,72,80],[72,96,30],[168,72,40]],
+    "emptyInterior":[[0,48,60],[48,24,120],[72,72,0],[144,72,80]],
+    "equalWidthsCount":[[0,72,240],[72,72,0],[144,72,240]],
+    "equalWidthsDensity":[[0,72,80],[72,72,0],[144,72,80]],
+    "densityArea":11520
+  },
+  "falsifiers":[
+    "An area channel alone does not supply a linear extent or zero-based length.",
+    "A nonempty unsupported task or missing evidence cannot be reported as a successful empty search.",
+    "Removing aliases, changing field names and permuting input order preserve program identities.",
+    "Changing closure alone keeps widths and total area while moving boundary keys and heights.",
+    "Swap equal-count memberships, truncate a baseline or distort one width with unchanged readback and require independent detection.",
+    "A supported program with no available lowerer cannot fall back silently to a different program."
+  ]
+}
