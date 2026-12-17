@@ -2137,6 +2137,11 @@ function emitNodeProps(
       accessibilityState.push(`disabled: ${expr}`);
       continue;
     }
+    // A pressable's advisory text supplements its accessible name.
+    if (name === "title" && component === "Pressable") {
+      props.push(`${pad}accessibilityHint={${expr}}`);
+      continue;
+    }
     if (name === "aria-label") {
       if (ir.motion.sequence && node.part === ir.motion.sequence.rotation) continue;
       props.push(
@@ -2389,6 +2394,7 @@ function isSupportedBindingForComponent(name: string, component: string): boolea
   if (name === "aria-describedby" || name === "aria-roledescription") return false;
   if (name === "name" || name === "required" || name === "aria-invalid") return false;
   if (name === "htmlFor" || name === "form") return false;
+  if (name === "title") return component === "Pressable";
   if (name === "type") return component === "TextInput";
   if (component === "RNImage") {
     return ["src", "alt", "width", "height"].includes(name);

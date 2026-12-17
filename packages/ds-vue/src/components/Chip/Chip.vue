@@ -65,7 +65,7 @@ const classNames = computed(() => [
 
 <template>
   <span :class="classNames" :data-testid="props.dataTestid" data-fsds-component="chip" data-fsds-box="">
-    <Button :class="'chip__action'" variant="ghost" @click="props.onClick?.()" :type="props.type" :disabled="props.disabled" :ariaLabel="props.ariaLabel" :ariaExpanded="props.ariaExpanded" :ariaPressed="props.ariaPressed">
+    <Button :class="'chip__action'" variant="ghost" @click="props.onClick?.()" :type="props.type" :title="props.title" :disabled="props.disabled" :ariaLabel="props.ariaLabel" :ariaExpanded="props.ariaExpanded" :ariaPressed="props.ariaPressed">
       <span v-if="props.icon" :class="'chip__icon'" aria-hidden="true">
         <FsdsNodeContent :value="props.icon" />
       </span>

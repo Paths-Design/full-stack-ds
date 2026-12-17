@@ -318,6 +318,13 @@
       "reason": "The referenced component's own styling attributes are not composed for native action chrome; the generated control renders a plain Button carrying the part identity and ignores them."
     },
     {
+      "id": "anatomy-dom-title-binding-refused",
+      "match": ["contract:/anatomy/dom/bindings/title", "contract:/anatomy/dom/**/children/*/bindings/title"],
+      "valueIn": ["prop:title"],
+      "disposition": "refused",
+      "reason": "The DOM title attribute has no UI Toolkit tooltip consumer on either a native or composed action."
+    },
+    {
       "id": "anatomy-composed-action-dynamic",
       "match": ["contract:/anatomy/dom/**/children/ref:*/bindings/**", "contract:/anatomy/dom/**/children/ref:*/events/**", "contract:/anatomy/dom/**/children/ref:*/if", "contract:/anatomy/dom/**/children/ref:*/children/**"],
       "requiresAny": [{ "match": ["contract:/anatomy/dom/**/children/*/events/click"], "valuePattern": "^prop:" }],

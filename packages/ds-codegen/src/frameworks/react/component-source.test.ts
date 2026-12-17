@@ -20,10 +20,11 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
     expect(src).not.toContain("ReactNode");
   });
 
-  it("Button renames title but leaves referenced defaulted props untouched", () => {
+  it("Button forwards title and preserves defaulted props", () => {
     const src = generateReactComponentSource(corpusIR("Button"), STACK_IMPORT);
 
-    expect(src).toContain("title: _title,");
+    expect(src).toMatch(/^ {2}title,$/m);
+    expect(src).toContain("title={title}");
     expect(src).toContain('type = "button",');
     expect(src).toContain('size = "medium",');
     // Button's props interface keeps ReactNode (children).

@@ -63,7 +63,7 @@ const classes = $derived(
 </script>
 
 <span class={classes} data-fsds-component="chip" data-fsds-box="">
-  <Button class={'chip__action'} variant="ghost" onClick={onClick} type={type} disabled={disabled} ariaLabel={ariaLabel} ariaExpanded={ariaExpanded} ariaPressed={ariaPressed}>
+  <Button class={'chip__action'} variant="ghost" onClick={onClick} type={type} title={title} disabled={disabled} ariaLabel={ariaLabel} ariaExpanded={ariaExpanded} ariaPressed={ariaPressed}>
     {#if icon}
     <span class={'chip__icon'} aria-hidden="true">{#if typeof icon === "function"}{@render icon()}{:else}{icon}{/if}</span>
     {/if}

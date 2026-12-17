@@ -113,7 +113,7 @@ function App() {
       React.createElement(Markdown, { content: markdownSource }),
       React.createElement("button", { id: "after-markdown" }, "After Markdown"),
       React.createElement("span", { id: "packed-markdown-approved" }, "وجهة 日本語")),
-    React.createElement(Button, { variant: "primary", size: "large", ariaLabel: "Packed action", disabled, onClick: () => setCount(value => value + 1) }, "Packed action"),
+    React.createElement(Button, { variant: "primary", size: "large", title: "実行", ariaLabel: "Packed action", disabled, onClick: () => setCount(value => value + 1) }, "Packed action"),
     h(Switch, { checked: enabled, onChange: setEnabled }, "Receive updates"),
     h("output", { id: "packed-state" }, enabled ? "on" : "off"),
     h(TextField, { slots: { label: "Release title" }, invalid: true, value: title, onChange: setTitle }),
@@ -227,7 +227,7 @@ createApp({ setup() {
       h("button", { id: "after-markdown" }, "After Markdown"),
       h("span", { id: "packed-markdown-approved" }, "وجهة 日本語"),
     ]),
-    h(Button, { variant: "primary", size: "large", ariaLabel: "Packed action", disabled: disabled.value, onClick: () => { count.value += 1; } }, { default: () => "Packed action" }),
+    h(Button, { variant: "primary", size: "large", title: "実行", ariaLabel: "Packed action", disabled: disabled.value, onClick: () => { count.value += 1; } }, { default: () => "Packed action" }),
     h(Switch, { checked: enabled.value, onChange: v => enabled.value = v }, () => "Receive updates"),
     h("output", { id: "packed-state" }, enabled.value ? "on" : "off"),
     h(TextField, { invalid: true, value: title.value, onChange: v => title.value = v }, { label: () => "Release title" }),
@@ -335,7 +335,7 @@ ${citationData}
       <Postcard {...postcardText(postcardCatalog)} postId="packed-post" author={postcardCurrentAuthor} timestamp="2026-11-01T19:45:47.123456+00:00" stats={postcardStats}><p id="postcard-body">مرحبا 日本語 — Packed post body stays available.</p></Postcard>
     </div>
   </section>
-  <Button variant="primary" size="large" ariaLabel="Packed action" {disabled} onClick={() => { count += 1; }}>Packed action</Button>
+  <Button variant="primary" size="large" title="実行" ariaLabel="Packed action" {disabled} onClick={() => { count += 1; }}>Packed action</Button>
   <Switch checked={enabled} onChange={v => enabled = v}>Receive updates</Switch>
   <output id="packed-state">{enabled ? "on" : "off"}</output>
   <TextField invalid value={title} onChange={v => title = v}>{#snippet label()}Release title{/snippet}</TextField>
@@ -421,7 +421,7 @@ const postcardCatalog = signal<FsdsMessageCatalog>({});
         <fsds-postcard [postLabel]="postText().postLabel" [likesLabel]="postText().likesLabel" [repliesLabel]="postText().repliesLabel" [repostsLabel]="postText().repostsLabel" postId="packed-post" [author]="postcardAuthor()" timestamp="2026-11-01T19:45:47.123456+00:00" [stats]="postcardStats()"><p id="postcard-body">مرحبا 日本語 — Packed post body stays available.</p></fsds-postcard>
       </div>
     </section>
-    <fsds-button variant="primary" size="large" ariaLabel="Packed action" [disabled]="disabled()" [onClick]="activate">Packed action</fsds-button>
+    <fsds-button variant="primary" size="large" title="実行" ariaLabel="Packed action" [disabled]="disabled()" [onClick]="activate">Packed action</fsds-button>
     <fsds-switch [checked]="enabled()" [onChange]="toggleFeed">Receive updates</fsds-switch>
     <output id="packed-state">{{enabled() ? "on" : "off"}}</output>
     <fsds-text-field [invalid]="true" [value]="title()" [onChange]="changeTitle"><span slot="label">Release title</span></fsds-text-field>
@@ -543,7 +543,7 @@ if (StackElement !== RootStack) throw new Error("Public entries have different S
 const stack = new StackElement();
 stack.id = "packed-stack";
 const button = new ButtonElement();
-Object.assign(button, { variant: "primary", size: "large", ariaLabel: "Packed action", disabled: false, textContent: "Packed action" });
+Object.assign(button, { variant: "primary", size: "large", title: "実行", ariaLabel: "Packed action", disabled: false, textContent: "Packed action" });
 const controlProbe = document.createElement("section");
 controlProbe.innerHTML = '<fsds-switch>Receive updates</fsds-switch><output id="packed-state">off</output>' +
   '<fsds-text-field invalid><span slot="label">Release title</span></fsds-text-field><output id="packed-title"></output>' +
@@ -1041,6 +1041,7 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
       try {
         await page.goto(`http://127.0.0.1:${port}/${framework}/`, { waitUntil: "networkidle" });
         const button = page.getByRole("button", { name: "Packed action", exact: true });
+        await expect(button).toHaveAttribute("title", "実行");
         const count = page.locator("#click-count");
         const toggle = page.locator("#toggle-disabled");
         await expect(button).toBeVisible();

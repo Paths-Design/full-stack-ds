@@ -40,7 +40,7 @@ if (process.argv.includes("--watch-only")) {
 }
 
 // The build and payload helpers are exercised before the expensive consumer checks.
-run("module-build-unit", process.execPath, ["--test", join(repo, "scripts/emit-commonjs-facades.test.mjs"), join(repo, "scripts/release-package-check/payload.test.mjs"), join(repo, "packages/ds-iconography/build/ownership.test.mjs")], repo);
+run("module-build-unit", process.execPath, ["--test", join(repo, "scripts/emit-commonjs-facades.test.mjs"), join(repo, "scripts/release-package-check/payload.test.mjs"), join(repo, "scripts/release-package-check/watch.test.mjs"), join(repo, "packages/ds-iconography/build/ownership.test.mjs")], repo);
 
 // Pack runs each package's prepack build before checking its emitted payload.
 const web = process.argv.includes("--web");

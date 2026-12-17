@@ -1785,10 +1785,10 @@ function treeHasChildrenGuard(node: DomNodeIR): boolean {
 
 // Property writes must not name both the generic host and the inner control.
 // Keep the observed attribute so authored markup and attribute updates work.
-function forwardsAriaLabel(node: DomNodeIR): boolean {
-  const label = node.bindings["aria-label"] ?? node.bindings.ariaLabel;
-  return (label?.kind === "prop" && label.prop === "ariaLabel") ||
-    node.children.some(forwardsAriaLabel);
+function forwardsProperty(node: DomNodeIR, prop: string, attribute = prop): boolean {
+  const binding = node.bindings[attribute] ?? node.bindings[prop];
+  return (binding?.kind === "prop" && binding.prop === prop) ||
+    node.children.some(child => forwardsProperty(child, prop, attribute));
 }
 
 function generateDomTreeClassBody(ir: ComponentIR): string {
@@ -1947,9 +1947,19 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   const declared = new Set<string>();
   const rename = litAliasRename(ir);
   for (const p of ir.styledProps) {
+    // HTMLElement.title is inherited but is not reactive. Forward changes to
+    // the bound control without making a property write label the whole host.
+    if (p.name === "title" && forwardsProperty(ir.dom, p.name)) {
+      lines.push(
+        `  @property({ reflect: true, converter: { fromAttribute: (value: string | null) => value ?? "", toAttribute: () => null } })`,
+        `  override title = "";`,
+      );
+      declared.add(p.name);
+      continue;
+    }
     if (LIT_DOM_SKIP_PROPS.has(p.name)) continue;
     const decl = generateLitDomTreePropertyDecl(
-      p, rename, ir.definedTypes, p.name === "ariaLabel" && forwardsAriaLabel(ir.dom),
+      p, rename, ir.definedTypes, p.name === "ariaLabel" && forwardsProperty(ir.dom, p.name, "aria-label"),
     );
     if (decl) {
       lines.push(decl);
@@ -3484,6 +3494,9 @@ function renderLitBinding(
       // attribute-binding form below (host passthrough; ARIAMixin maps aria-*).
       if (refBinding?.kind === "prop") {
         return `.${refBinding.targetProp}=\${${acc}}`;
+      }
+      if (attr === "title" && expr.prop === "title" && !hasPath) {
+        return `title=\${ifDefined(${acc} || undefined)}`;
       }
       // Attribute binding for every other case. The previous default
       // emitted `.${attr}=` (DOM property binding), but Lit's

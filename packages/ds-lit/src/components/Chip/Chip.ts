@@ -226,6 +226,8 @@ export class ChipElement extends LitElement {
   @property({ type: String }) size?: ChipSize;
   @property({ type: Boolean }) disabled?: boolean;
   @property({ attribute: false }) icon?: FsdsNodeContent;
+  @property({ reflect: true, converter: { fromAttribute: (value: string | null) => value ?? "", toAttribute: () => null } })
+  override title = "";
   @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
   @property({ attribute: 'aria-expanded', reflect: true })
@@ -253,7 +255,7 @@ export class ChipElement extends LitElement {
 
   override render() {
     return html`<span class="${this.computeClasses()}" data-fsds-box="">
-  <fsds-button class=${'chip__action'} .variant=${"ghost"} @click=${this.onClick} .type=${this.type} ?disabled=${this.disabled ?? false} .ariaLabel=${this.ariaLabel ?? undefined} .ariaExpanded=${this.ariaExpanded} .ariaPressed=${this.ariaPressed}>
+  <fsds-button class=${'chip__action'} .variant=${"ghost"} @click=${this.onClick} .type=${this.type} .title=${this.title} ?disabled=${this.disabled ?? false} .ariaLabel=${this.ariaLabel ?? undefined} .ariaExpanded=${this.ariaExpanded} .ariaPressed=${this.ariaPressed}>
     ${this.icon ? html`
     <span class=${'chip__icon'} aria-hidden="true">${this.icon}</span>
     ` : nothing}

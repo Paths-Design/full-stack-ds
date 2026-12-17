@@ -7,12 +7,14 @@ it("exposes labeled native press targets and updates one checked choice", () => 
   const change = vi.fn();
   act(() => {
     renderer = TestRenderer.create(<RadioGroup name="colors" defaultValue="red" onChange={change} options={[
-      { value: "red", label: "Red" }, { value: "blue", label: "Blue" },
+      { value: "red", label: "Red", description: "أحمر" }, { value: "blue", label: "Blue" },
       { value: "grey", label: "Unavailable", disabled: true },
     ]} />);
   });
   const radio = (label: string) => renderer!.root.findAllByProps({ accessibilityRole: "radio", accessibilityLabel: label }).at(-1)!;
   expect(radio("Red").props.accessibilityState.checked).toBe(true);
+  expect(radio("Red").props.accessibilityHint).toBe("أحمر");
+  expect(radio("Blue").props.accessibilityHint).toBeUndefined();
   expect(radio("Unavailable").props.disabled).toBe(true);
   expect(JSON.stringify(renderer!.toJSON())).toContain("○ ");
   act(() => radio("Blue").props.onPress());

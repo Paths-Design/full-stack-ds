@@ -67,11 +67,12 @@ impl Render for Chip{fn render(&mut self,window:&mut Window,cx:&mut Context<Self
 
  let style_state=StyleState{variants:&variants,checked:false,disabled:self.disabled,indeterminate:false,hovered:self.hovered,active:self.active,focused:self.focused};
  let ref_action=self.ref_action.get_or_insert_with(||cx.new(|_|crate::components::Button::default().variant("ghost"))).clone();
+ let ref_action__set_title=self.title.clone();
  let ref_action__set_disabled=self.disabled;
  let ref_action__set_aria_label=self.aria_label.clone();
  let ref_action__set_aria_expanded=self.aria_expanded;
  let ref_action__set_aria_pressed=self.aria_pressed;
- ref_action.update(cx,|child,cx|{child.set_disabled(ref_action__set_disabled,cx);child.set_aria_label(ref_action__set_aria_label,cx);child.set_aria_expanded(ref_action__set_aria_expanded,cx);child.set_aria_pressed(ref_action__set_aria_pressed,cx);});
+ ref_action.update(cx,|child,cx|{child.set_title(ref_action__set_title,cx);child.set_disabled(ref_action__set_disabled,cx);child.set_aria_label(ref_action__set_aria_label,cx);child.set_aria_expanded(ref_action__set_aria_expanded,cx);child.set_aria_pressed(ref_action__set_aria_pressed,cx);});
  let ref_action__set_on_click=self.on_click.clone();
  ref_action.update(cx,|child,ctx|child.set_on_click(move |window,cx|{if let Some(handler)=ref_action__set_on_click.clone(){handler(window,cx);}},ctx));
  let ref_dismiss=self.ref_dismiss.get_or_insert_with(||cx.new(|_|crate::components::Button::default().variant("ghost"))).clone();

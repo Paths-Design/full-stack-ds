@@ -128,6 +128,10 @@ describe("Godot bounded lowering", () => {
     if (!plan) throw new Error("Action plan was not selected");
     expect(godotPlan(ir).operation).toBe("action");
     expect(plan.props.action).toBe("onActivate");
+    expect(plan.props.title).toBe("title");
+    const mismatch = structuredClone(ir);
+    mismatch.dom!.bindings.title = { kind: "prop", prop: "ariaLabel" };
+    expect(() => godotActionPlan(mismatch)).toThrow("GODOT_UNSUPPORTED_ACTION_ANATOMY");
     expect(plan.props.loading).toBe("loading");
     expect(plan.excluded).toEqual(["type", "ariaExpanded", "ariaPressed"]);
     expect(plan.styles.find(rule => rule.source === "--secondary")?.declarations).toEqual(expect.arrayContaining([

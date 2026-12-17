@@ -44,6 +44,7 @@ export function Chip({
   size,
   disabled,
   icon,
+  title,
   ariaLabel,
   ariaExpanded,
   ariaPressed,
@@ -71,6 +72,7 @@ export function Chip({
     >
       <Button
         type={type}
+        title={title}
         disabled={disabled}
         ariaLabel={ariaLabel}
         ariaExpanded={ariaExpanded}
