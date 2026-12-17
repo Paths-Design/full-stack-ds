@@ -5,7 +5,7 @@ status: active
 title: Unity UI Toolkit pilot
 owner: "@darianrosebrook"
 updated: 2026-12-17
-verified_at_commit: 0ba41a27d8daad146fc1d3f0933f720446c31d71
+verified_at_commit: b13d19239170a648ec72de57baa32e577e0a5bd2
 governs:
   - packages/ds-codegen/src/frameworks/unity/**
   - packages/ds-unity/Runtime/**
@@ -17,6 +17,8 @@ governs:
 `UNITY-INTERACTIVE-COMPONENTS-01` adds a registered Unity generation target with a bounded component allowlist and a local UPM package. Read [the package README](../../packages/ds-unity/README.md) for installation, supported behavior, commands and limitations.
 
 The anchor scaffold retains its native `Disabled` property and destination-bearing `Activated` event. It does not provide the contract's cancellable anchor callback, browser navigation, ARIA state, or authored DOM tab order; the support boundary records those capabilities separately. `SetEnabled` suppresses native activation but does not establish the Web disabled-link discovery policy.
+
+The support boundary classifies the DOM `title` binding on native and composed actions as refused. The UI Toolkit action does not consume the tooltip text. The generated action still forwards activation and disabled state.
 
 The passive walker omits root HTML `cite` bindings as document metadata. The support boundary classifies the binding and its source prop as refused because UI Toolkit has no implemented citation carrier; the generated container exposes no `Cite` property. Consumer content and carrier-backed axes retain their existing projection. Unhandled passive bindings such as `title` and `href` remain generation errors, as exercised by the citation case in `walker.test.ts`.
 
