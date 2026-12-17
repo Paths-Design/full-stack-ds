@@ -1,4 +1,5 @@
 import path from "node:path";
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadNativeGlyphCatalog } from "../native-glyph-catalog.js";
 import { parseGlyphCommands, projectGlyphPath } from "./glyph-path.js";
@@ -63,7 +64,14 @@ describe("Unity authored glyph path projection", () => {
     const catalog = loadNativeGlyphCatalog(path.resolve(__dirname, "../../../../ds-contracts"));
     const plans = Object.values(catalog).flatMap(icon =>
       Object.values(icon.sizes).flatMap(variant => variant.paths.map(project => projectGlyphPath(project))));
-    expect(plans.length).toBeGreaterThan(80);
+    const iconRoot = path.resolve(__dirname, "../../../../ds-iconography");
+    const inventory = JSON.parse(fs.readFileSync(path.join(iconRoot, "ownership.json"), "utf8"));
+    const sources = inventory.icons.map((row: { contract: string }) => JSON.parse(fs.readFileSync(path.join(iconRoot, row.contract), "utf8")));
+    expect(Object.keys(catalog).sort()).toEqual(sources.map((source: { name: string }) => source.name).sort());
+    const sourcePaths = sources.flatMap((source: { variants: Record<string, { paths: unknown[] }> }) => Object.values(source.variants).flatMap(variant => variant.paths));
+    expect(sourcePaths.length).toBeGreaterThan(0);
+    expect(plans).toHaveLength(sourcePaths.length);
+    expect(plans.every(plan => plan.fillCommands.length > 0)).toBe(true);
     expect([...new Set(plans.flatMap(plan => plan.fillCommands.map(command => command.kind)))].sort())
       .toEqual(["C", "L", "M", "Z"]);
     expect(plans.every(plan => plan.stroke && !plan.fill)).toBe(true);

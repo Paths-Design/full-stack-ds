@@ -1,0 +1,63 @@
+id: DESIGNER-PROPERTIES-01
+title: 'Edit FSDS component properties and slots in Designer and persist the authored Vue application'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Designer properties and slot edits persist and rebuild in Vue.'
+created_at: '2026-12-17T05:11:44.432Z'
+updated_at: '2026-12-17T05:51:48.628Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer and declarative Vue'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator'
+    - 'examples/declarative-app'
+  out: []
+invariants:
+  - 'Admit only contract-compatible edits and preserve surrounding bindings, existing documents and app behavior'
+acceptance:
+  - id: A1
+    given: 'a Designer insertion'
+    when: 'properties and slots are selected'
+    then: 'generated controls and layer entries represent actual component contracts and content'
+  - id: A2
+    given: 'a screen or app page'
+    when: 'edits are reviewed and reopened'
+    then: 'authored JSON preserves the edits and rejects malformed patches without mutating trusted defaults'
+  - id: A3
+    given: 'a saved Vue app and screen'
+    when: 'rebuilt and exercised'
+    then: 'edited values render and existing app behavior survives'
+non_functional: {}
+contracts:
+  - name: 'component-edits'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Both editors inserted, reloaded and compiled all 55 starters and edited real controls and slot content. /private/tmp/fsds-properties/insert-Expv3h/insertion.json and /private/tmp/fsds-properties/unit6.log (contract field census)."
+    recorded_at: "2026-12-17T05:51:12.367Z"
+    command: node examples/designer-animator/designer/insertion-browser.mjs /private/tmp/fsds-properties
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/insertion-browser.mjs
+    commit_sha: "083877de224fde6e6701905c6bd81d3e6f8e1840"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Reset, hostile edits, definition mismatch, locks, independent instances and moves with bindings checked in /private/tmp/fsds-properties/unit6.log. Persisted route.json and project/design.json under /private/tmp/fsds-properties/insert-Expv3h/."
+    recorded_at: "2026-12-17T05:51:14.276Z"
+    command: "node --test examples/designer-animator/designer/*.test.mjs examples/designer-animator/*.test.mjs examples/designer-animator/visual/*.test.mjs"
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/structure.test.mjs
+    commit_sha: "083877de224fde6e6701905c6bd81d3e6f8e1840"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "VS Code reopened a changed Dialog and nested footer. Matching results before and after a Vue build in /private/tmp/fsds-properties/page-ide-AnaR5e/after-behavior.json and before-behavior.json. Edited screen and page DOM incl alt, Card, Tabs and Progress in /private/tmp/fsds-properties/insert-Expv3h/insertion.json."
+    recorded_at: "2026-12-17T05:51:15.840Z"
+    command: node examples/designer-animator/designer/page-ide.mjs /private/tmp/fsds-properties --structure
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-ide.mjs
+    commit_sha: "083877de224fde6e6701905c6bd81d3e6f8e1840"

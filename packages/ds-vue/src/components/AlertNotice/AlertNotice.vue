@@ -59,6 +59,8 @@ const classNames = computed(() => [
       {{ props.icon }}
     </span>
     <slot />
-    <button v-if="props.dismissible" :class="'alert-notice__dismiss'" type="button" @click="props.onDismiss?.()" :aria-label="props.dismissLabel"></button>
+    <button v-if="props.dismissible" :class="'alert-notice__dismiss'" type="button" @click="props.onDismiss?.()" :aria-label="props.dismissLabel">
+      {{ props.dismissLabel }}
+    </button>
   </div>
 </template>

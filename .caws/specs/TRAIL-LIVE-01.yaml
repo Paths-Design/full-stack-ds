@@ -1,0 +1,46 @@
+id: TRAIL-LIVE-01
+title: 'Runtime collection rules and live data across Vue, SwiftUI and Svelte'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified runtime collections, JSON reload and sampled theme parity across three compiled Trailbook targets'
+created_at: '2026-12-15T20:03:58.590Z'
+updated_at: '2026-12-15T20:56:34.125Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Trailbook'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/declarative-app'
+    - 'pnpm-lock.yaml'
+  out: []
+invariants:
+  - 'One authored collection and runtime for all targets without generated pages or code loaded from JSON'
+acceptance:
+  - id: A1
+    given: 'three compiled apps'
+    when: 'replacing and hot reloading data and collection rules'
+    then: 'update without rebuilding, reject invalid updates and preserve coherent state'
+  - id: A2
+    given: 'authored filter sort and derived values'
+    when: 'exercising all targets'
+    then: 'verify matching query results, detail navigation and sampled layout parity in both themes'
+non_functional: {}
+contracts:
+  - name: 'live'
+    type: behavior
+    path: 'examples/declarative-app/spec.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "examples/declarative-app live-browser.mjs verified Vue and Svelte with substituted picker and writable browser file, bad save recovery, removed route, rule and field type changes. SwiftUI --watch live window retained Alder Run on invalid input, refreshed to Alder Falls on valid same ID and changed rules. validation.mjs checked atomic invalid swaps."
+    recorded_at: "2026-12-15T20:56:14.693Z"
+    commit_sha: "694a7ed24dd90c2b88fa1548ab336524ba828e23"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "bash build.sh, node browser.mjs, node live-browser.mjs and node parity.mjs in examples/declarative-app. Sorted and filtered home and details across Vue, Svelte and SwiftUI, 640 logical width day/night vertical token bands. Native window Easy 2 of 3 and mixed distance order then Regions and distinct level count. No glyph parity claim."
+    recorded_at: "2026-12-15T20:56:15.373Z"
+    commit_sha: "694a7ed24dd90c2b88fa1548ab336524ba828e23"

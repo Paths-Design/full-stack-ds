@@ -354,7 +354,7 @@ private fun GlyphLoopStation(reduceMotion: Boolean) {
             Row(horizontalArrangement = Arrangement.spacedBy(48.dp), modifier = Modifier.padding(top = 10.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(
-                        name = "arrow-up-down",
+                        name = "arrow-up",
                         size = IconSize.Lg,
                         modifier = Modifier.graphicsLayer { rotationZ = angle },
                     )
@@ -362,7 +362,7 @@ private fun GlyphLoopStation(reduceMotion: Boolean) {
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(
-                        name = "circle-dot",
+                        name = "circle",
                         size = IconSize.Lg,
                         modifier = Modifier.graphicsLayer {
                             scaleX = revealScale

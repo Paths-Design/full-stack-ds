@@ -59,8 +59,8 @@ static func parse_text(fixture_name: String, text: String) -> Dictionary:
 
 
 ## Canonical lowercase-kebab glyph name for a fixture icon name. The fixtures use
-## component-style PascalCase names ("CircleDot"); the package glyph catalog uses
-## lowercase kebab ids ("circle-dot").
+## component-style PascalCase names ("Circle"); the package glyph catalog uses
+## lowercase kebab ids ("circle").
 static func glyph_name_for(raw: String) -> String:
 	var name := raw.strip_edges()
 	if name.is_empty():

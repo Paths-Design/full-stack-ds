@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "adapterId": "example.web-dom",
+  "targetId": "web-dom",
+  "definition": {
+    "sourceId": "project.components",
+    "definitionId": "definition.button",
+    "version": "example-v2"
+  },
+  "sourceRevision": "example-v2",
+  "component": "Button",
+  "label": "label",
+  "disabled": "disabled",
+  "variant": "tone",
+  "leading": "leading",
+  "capabilities": [
+    "compose-instances",
+    "evaluate-translation",
+    "resolve-project-tokens",
+    "evaluate-discrete-visibility"
+  ],
+  "sources": {
+    "project.motion": "3c6ed4af3935e44dd4dc8255fcb9e3b0e85ba90861be061fa71d56bd0a62505d",
+    "project.defaults": "fefed8a96bdee3e374cc7c40377a563b691b9d8ac579de9d10b8e6e09d401e5f",
+    "project.components": "66cfb0d5d7d9315c3a2fd9a62ea32f71cd454ace50423d5492d8f00784684a6c"
+  },
+  "interruption": "reverse-from-current"
+}

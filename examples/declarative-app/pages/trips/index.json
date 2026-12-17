@@ -1,0 +1,142 @@
+{
+  "name": "my-plans",
+  "operation": "trips.list",
+  "description": "Your saved hikes",
+  "tree": {
+    "fsds.Stack": {
+      "frame": "page",
+      "props": {
+        "variant": "vertical",
+        "children": [
+          {
+            "app.Panorama": {}
+          },
+          {
+            "fsds.Stack": {
+              "frame": "group",
+              "props": {
+                "variant": "vertical",
+                "children": [
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "caption",
+                        "size": "sm",
+                        "weight": "semibold",
+                        "children": "{{account}}  ·  SIGNED IN"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "headline",
+                        "size": "xl",
+                        "weight": "semibold",
+                        "children": "My trips"
+                      }
+                    }
+                  },
+                  {
+                    "fsds.Text": {
+                      "props": {
+                        "variant": "body",
+                        "size": "md",
+                        "weight": "normal",
+                        "children": "Choose a hike to schedule another trip."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$each": {
+              "fsds.Stack": {
+                "frame": "panel",
+                "props": {
+                  "variant": "horizontal",
+                  "children": [
+                    {
+                      "fsds.Stack": {
+                        "frame": "group",
+                        "props": {
+                          "variant": "vertical",
+                          "children": [
+                            {
+                              "fsds.Text": {
+                                "props": {
+                                  "variant": "caption",
+                                  "size": "sm",
+                                  "weight": "semibold",
+                                  "children": "{{date}}"
+                                }
+                              }
+                            },
+                            {
+                              "fsds.Text": {
+                                "props": {
+                                  "variant": "body",
+                                  "size": "md",
+                                  "weight": "normal",
+                                  "children": "{{parentlabel}}"
+                                }
+                              }
+                            },
+                            {
+                              "fsds.Text": {
+                                "props": {
+                                  "variant": "body",
+                                  "size": "md",
+                                  "weight": "normal",
+                                  "children": "{{meeting}}"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "fsds.Button": {
+                        "props": {
+                          "variant": "primary",
+                          "children": "Edit trip"
+                        },
+                        "goto": "edit-plan",
+                        "params": {
+                          "parent": "{{parent}}",
+                          "id": "{{id}}"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "empty": {
+              "fsds.Text": {
+                "props": {
+                  "variant": "body",
+                  "size": "md",
+                  "weight": "normal",
+                  "children": "No trips yet. Pick a hike and choose Schedule a trip."
+                }
+              }
+            }
+          },
+          {
+            "fsds.Button": {
+              "props": {
+                "variant": "secondary",
+                "children": "Explore hikes"
+              },
+              "goto": "home"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

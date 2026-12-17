@@ -21,8 +21,7 @@ public package exports and archive.
 
 ## License
 
-MIT, copyright DesignPaths, LLC. Adapted Lucide and Feather icon geometry keeps
-its upstream notices in THIRD_PARTY_NOTICES.
+MIT, copyright DesignPaths, LLC. The catalog admits repository ownership declarations through `ownership.json`.
 
 This package is the source surface for symbolic icon leaves such as
 `fsds.icon.placeholder`. Component contracts and usage-style composition trees
@@ -30,6 +29,12 @@ should reference those leaves by stable name and size. Target emitters decide
 how the icon becomes a framework-native import, SVG symbol, Android vector,
 React Native component, Swift resource, or Kotlin resource. Figma currently
 carries component descriptor metadata without vector geometry.
+
+## Ownership admission
+
+`ownership.json` binds each admitted name, source path, source declaration, license, aliases and complete size-specific geometry fingerprint. `build/ownership.mjs` rejects missing records, incomplete provenance, changed geometry and name or alias collisions before emission. The emission ledger fingerprints the inventory and validator. Changes to geometry or aliases require an explicit inventory update and review.
+
+The inventory records repository authorship declarations. A matching fingerprint proves that a declaration still describes the admitted geometry. It does not independently establish original authorship. Supporting design sources and authorship evidence remain necessary when a declaration is disputed.
 
 ## Authority Model
 

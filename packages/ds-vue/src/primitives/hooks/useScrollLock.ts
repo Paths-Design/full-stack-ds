@@ -25,6 +25,7 @@ function release(): void {
  * automatic.
  */
 export function useScrollLock(active: Ref<boolean>): void {
+  if (typeof document === "undefined") return;
   let acquired = false;
   watchEffect(() => {
     if (active.value && !acquired) {

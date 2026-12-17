@@ -1,10 +1,11 @@
 id: WEB-ICON-OWNERSHIP-01
 title: 'Admit only declared first-party icon geometry and migrate affected consumers'
 mode: fix
-lifecycle_state: active
-worktree: web-icons-owned
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Owned inventory checks and generated exclusions verified with ledger, rail and consumer suites'
 created_at: '2026-12-14T15:04:01.603Z'
-updated_at: '2026-12-14T17:50:44.685Z'
+updated_at: '2026-12-17T06:22:03.764Z'
 created_by_session: '01a27512-e7de-77b0-b20d-e14c18681a44'
 blast_radius:
   modules:

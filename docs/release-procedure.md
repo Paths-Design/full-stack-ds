@@ -4,6 +4,7 @@ authority: reference
 status: active
 title: Web package release procedure
 owner: "@darianrosebrook"
+updated: 2026-12-14
 ---
 
 # Web package releases

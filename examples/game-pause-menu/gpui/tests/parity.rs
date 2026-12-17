@@ -295,9 +295,9 @@ fn icon_art_is_the_portable_code_tile_language() {
         ("Info", "IN"),
         ("Placeholder", "PL"),
         ("Home", "HO"),
-        ("Baseline", "BL"),
-        ("Alarm", "AL"),
-        ("CircleDot", "CD"),
+        ("Minimize", "BL"),
+        ("TriangleAlert", "AL"),
+        ("Circle", "CD"),
         ("ChevronRight", "CR"),
         ("User", "US"),
     ] {
