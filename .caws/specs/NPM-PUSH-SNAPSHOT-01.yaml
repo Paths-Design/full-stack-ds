@@ -22,6 +22,12 @@ acceptance:
     given: 'integrated local main commit 4a3f1c415'
     when: 'checking and pushing from an isolated checkout'
     then: 'the remote main contains that commit with no later unrelated changes selected by this push'
+  - id: A2
+    given: 'a CI correction integrated into local main with only the reviewed release paths beyond 4a3f1c415'
+    when: 'replaying installed packages and the guarded delivery on that exact revision'
+    then: >-
+      the remote main receives the verified follow-up without publishing other
+      sessions work or creating remote feature refs
 non_functional: {}
 contracts:
   - name: 'push'
