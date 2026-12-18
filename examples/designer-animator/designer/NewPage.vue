@@ -5,11 +5,25 @@ import { Button, Dialog, Input, Label, Select, Stack } from '@fsds/vue';
 const props = defineProps({ doc: Object, pending: Boolean, error: String });
 const { resource, columns } = props.doc.flow.collection;
 const kind = ref('static');
-const dynamic = computed(() => kind.value === 'detail');
-const sources = computed(() =>
-  props.doc.flow.frames.filter((f) => !f.detail && (!dynamic.value || f.repeats.length)),
+const dynamic = computed(() => kind.value !== 'static');
+const relation = computed(() =>
+  props.doc.flow.relations.find((item) => kind.value === 'child:' + item.resource),
 );
-const columnOptions = columns.map((value) => ({ value, label: '{{' + value + '}}' }));
+const sources = computed(() =>
+  props.doc.flow.frames.filter((f) =>
+    relation.value
+      ? f.detail && f.resource === relation.value.parent
+      : !f.detail && (!dynamic.value || f.repeats.length),
+  ),
+);
+const columnOptions = computed(() =>
+  (relation.value?.columns ?? columns).map((value) => ({ value, label: '{{' + value + '}}' })),
+);
+const prefix = computed(() =>
+  relation.value && source.value
+    ? source.value.file.split('/').slice(0, -1).join('/') + '/[' + relation.value.param + ']/'
+    : '',
+);
 const heading = ref(columns.find((key) => key !== 'id') ?? 'id');
 const body = ref('');
 const origin = ref(
@@ -23,7 +37,13 @@ const repeat = computed(() =>
 );
 function selectType(value) {
   kind.value = value;
-  if (!source.value) origin.value = sources.value[0]?.file;
+  const options = relation.value?.columns ?? columns;
+  heading.value = options.find((key) => key !== 'id') ?? 'id';
+  body.value = '';
+  origin.value =
+    sources.value.find((frame) => frame.file === props.doc.file)?.file ??
+    source.value?.file ??
+    sources.value[0]?.file;
 }
 const blocked = computed(() => props.doc.dirty && origin.value !== props.doc.file);
 const emit = defineEmits(['cancel', 'create']);
@@ -49,8 +69,8 @@ function create() {
   const leaf = folders.pop();
   const binding = dynamic.value
     ? {
-        resource,
-        repeat: repeat.value,
+        resource: relation.value?.resource ?? resource,
+        ...(!relation.value && { repeat: repeat.value }),
         heading: heading.value,
         ...(body.value && { body: body.value }),
       }
@@ -84,6 +104,10 @@ function create() {
         :options="[
           { value: 'static', label: 'Static page' },
           { value: 'detail', label: resource + ' · Collection detail' },
+          ...doc.flow.relations.map((item) => ({
+            value: 'child:' + item.resource,
+            label: item.resource + ' · Child of ' + item.parent,
+          })),
         ]"
         :default-open="false"
         @change="selectType"
@@ -104,7 +128,7 @@ function create() {
         placeholder="guides/field-guide"
         @change="route = $event"
       />
-      <small>pages/{{ path || '…' }}{{ dynamic ? '/[id]' : '' }}.json</small>
+      <small>pages/{{ prefix }}{{ path || '…' }}{{ dynamic ? '/[id]' : '' }}.json</small>
       <Stack v-if="dynamic" class="new-fields" variant="horizontal">
         <Stack>
           <Label>Heading</Label>
@@ -163,7 +187,14 @@ function create() {
         placeholder="Open guide"
         @change="text = $event"
       />
-      <p v-if="dynamic && !source" role="alert">
+      <p v-if="relation && !source" role="alert">
+        Create and save a {{ relation.parent }} detail page first.
+      </p>
+      <p v-else-if="relation">
+        Each {{ relation.parent }} record lists its own {{ relation.resource }}. Back returns to that record.
+        Preview and the offline Vue build use public examples from resources.json.
+      </p>
+      <p v-else-if="dynamic && !source" role="alert">
         Add a list page with a repeated Stack for {{ resource }} first.
       </p>
       <p v-else-if="dynamic">

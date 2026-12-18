@@ -63,6 +63,18 @@
       }
     }
   },
+  "examples": {
+    "trips": [
+      { "parent": "fern", "id": "sunrise", "date": "2027-05-08", "meeting": "Cedar bridge", "packed": false },
+      { "parent": "fern", "id": "dusk", "date": "2027-05-16", "meeting": "West gate", "packed": true },
+      { "parent": "mirror", "id": "sunrise", "date": "2027-06-12", "meeting": "Lake overlook", "packed": false }
+    ],
+    "items": [
+      { "parent": "fern", "plan": "sunrise", "id": "kit", "item": "Water filter", "ready": false },
+      { "parent": "fern", "plan": "sunrise", "id": "map", "item": "Trail map", "ready": true },
+      { "parent": "mirror", "plan": "sunrise", "id": "kit", "item": "Trekking poles", "ready": true }
+    ]
+  },
   "feedback": {
     "pending": "Saving…",
     "dirty": "Unsaved changes",

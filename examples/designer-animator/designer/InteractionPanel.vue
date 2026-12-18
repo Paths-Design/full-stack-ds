@@ -4,7 +4,11 @@ import { Button, Select, Stack, Text } from '@fsds/vue';
 const props = defineProps({ layer: Object, doc: Object, disabled: Boolean });
 const emit = defineEmits(['change', 'show']);
 const frames = computed(() =>
-  props.doc.flow.frames.filter((f) => !f.detail || props.layer.repeat || f.file === props.doc.file),
+  props.doc.flow.frames.filter((f) =>
+    props.layer.params
+      ? f.name === props.layer.goto
+      : !f.parentPage && (!f.detail || props.layer.repeat || f.file === props.doc.file),
+  ),
 );
 const actions = {
   theme: 'Switch theme',
@@ -29,6 +33,7 @@ function change(value) {
       ><Text as="h2" weight="semibold">Interaction</Text><small>On click</small></Stack
     >
     <Select
+      v-if="!layer.params"
       trigger-label="Click destination"
       search-label="Search destinations"
       :default-open="false"
@@ -42,10 +47,14 @@ function change(value) {
       Navigate to <b>{{ layer.goto }}</b> · Instant
     </p>
     <p v-else>Action · {{ layer.action }}</p>
+    <template v-if="layer.params">
+      <Text size="sm">Record path</Text>
+      <p v-for="(value, key) in layer.params" :key="key">{{ key }} ← {{ value }}</p>
+    </template>
     <p v-for="(value, key) in layer.set" :key="key">Set {{ key }} to {{ value }}</p>
     <Button v-if="target" size="small" variant="secondary" @click="emit('show')">Show in flow</Button>
     <Button
-      v-if="target && !layer.set"
+      v-if="target && !layer.set && !layer.params"
       size="small"
       variant="ghost"
       :disabled="disabled"

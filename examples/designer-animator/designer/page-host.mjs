@@ -19,6 +19,7 @@ import { isDeepStrictEqual } from 'node:util';
 import ts from 'typescript';
 import { discover, publish } from '../../declarative-app/routes.mjs';
 import { bind, bindList, compile, presentation, wrap } from '../../declarative-app/validate.mjs';
+import { childrenOf, detailGraph, linkParams } from '../../declarative-app/related.mjs';
 import { project } from '../../declarative-app/collection.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
 import { changeBinding, changeShared } from '../../declarative-app/bindings.mjs';
@@ -83,9 +84,21 @@ function newPage({ slug, folders = [], title, label, binding }, draft) {
       'Enter a title and button label of up to 120 characters without braces or control characters.',
     );
   const origin = draft.flow.frames.find((frame) => frame.name === draft.name);
-  requireThat(!origin.detail, 'Link from a static page so the route works without records.');
+  const relation = draft.flow.relations.find((item) => item.resource === binding?.resource);
+  if (relation) {
+    requireThat(
+      origin.detail && origin.resource === relation.parent && !Object.hasOwn(binding, 'repeat'),
+      'Choose a repeated Stack for the main collection or a matching parent detail.',
+    );
+  } else requireThat(!origin.detail, 'Link from a static page so the route works without records.');
   const parts = [...folders, slug];
-  const route = parts.join('/');
+  const prefix = relation
+    ? origin.file
+        .split('/')
+        .slice(0, -1)
+        .concat('[' + relation.param + ']')
+    : [];
+  const route = [...prefix, ...parts].join('/');
   let name = parts.join('-');
   let parent = draft.layers[0];
   const button = (children, goto) => ({ 'fsds.Button': { props: { variant: 'secondary', children }, goto } });
@@ -93,13 +106,13 @@ function newPage({ slug, folders = [], title, label, binding }, draft) {
     'fsds.Text': { props: { variant, size, weight, children } },
   });
   const children = [];
-  const { resource, columns } = draft.flow.collection;
+  const { resource, columns } = relation ?? draft.flow.collection;
   if (binding !== undefined) {
     requireThat(
-      binding?.resource === resource && origin.repeats.includes(binding.repeat),
+      relation || (binding?.resource === resource && origin.repeats.includes(binding.repeat)),
       'Choose a repeated Stack from the collection list.',
     );
-    parent = draft.layers.find((layer) => layer.id === binding.repeat);
+    if (!relation) parent = draft.layers.find((layer) => layer.id === binding.repeat);
     const field = (key) => {
       requireThat(columns.includes(key), 'Choose a column from the collection.');
       return '{{' + key + '}}';
@@ -109,11 +122,33 @@ function newPage({ slug, folders = [], title, label, binding }, draft) {
       text('headline', 'xl', 'semibold', field(binding.heading)),
     );
     if (binding.body !== undefined) children.push(text('body', 'md', 'normal', field(binding.body)));
-    name += '-{{id}}';
+    if (relation) name = [...prefix.filter((part) => !part.startsWith('[')), ...parts].join('-');
+    else name += '-{{id}}';
   } else children.push(text('headline', 'xl', 'semibold', title.trim()));
-  children.push(button('Back', origin.name));
+  const back = button('Back', origin.name);
+  const link = button(label.trim(), name);
+  let insertion = link;
+  if (relation) {
+    back['fsds.Button'].params = linkParams([...relation.params.slice(0, -1), 'id'], relation.param);
+    link['fsds.Button'].params = linkParams([...relation.params, 'id']);
+    insertion = {
+      destination: name,
+      $each: {
+        'fsds.Stack': {
+          frame: 'panel',
+          props: {
+            variant: 'horizontal',
+            children: [text('body', 'md', 'semibold', '{{' + binding.heading + '}}'), link],
+          },
+        },
+      },
+      empty: text('body', 'md', 'normal', 'No ' + resource + ' yet.'),
+    };
+  }
+  children.push(back);
   const page = {
     ...(binding && { operation: resource + '.get' }),
+    ...(relation && { parentPage: origin.name }),
     name,
     description: title.trim(),
     tree: { 'fsds.Stack': { frame: 'sheet', props: { variant: 'vertical', children } } },
@@ -121,7 +156,8 @@ function newPage({ slug, folders = [], title, label, binding }, draft) {
   return {
     file: route + (binding ? '/[id].json' : '.json'),
     source: JSON.stringify(page, null, 2) + '\n',
-    link: button(label.trim(), name),
+    link,
+    insertion,
     parent,
   };
 }
@@ -221,6 +257,7 @@ function layersOf(page) {
       name: props.name,
       action: body.action,
       goto: body.goto,
+      params: body.params,
       set: body.set,
       repeat: path.includes('$each'),
       empty: path.includes('empty'),
@@ -274,8 +311,9 @@ const tokens = (value) => JSON.stringify(value.match(/\{\{[a-z]+\}\}/g) ?? []);
 function frameOf(page, route, file, source, rows, bindings) {
   const layers = layersOf(page);
   const marked = structuredClone(page);
-  const detail = route.param != null;
-  const columns = Object.keys(source.collection.columns);
+  const detail = route.param != null || !!route.parentPage;
+  const relation = source.related?.find((item) => item.page.name === page.name);
+  const columns = relation?.columns ?? Object.keys(source.collection.columns);
   const shared = Object.keys(bindings);
   const byId = new Map();
   for (const layer of layers) {
@@ -284,11 +322,15 @@ function frameOf(page, route, file, source, rows, bindings) {
     layer.ancestorLocked = Boolean(parent?.locked);
     layer.locked = Boolean(layer.design?.locked || layer.ancestorLocked);
     if (layer.design?.name) layer.label = layer.design.name;
-    layer.available = layer.empty ? [] : detail || layer.repeat ? columns : shared;
+    const branch = layer.repeat && get(page, layer.scope.split('/').slice(0, -1));
+    const child =
+      branch?.destination && source.related?.find((item) => item.page.name === branch.destination);
+    layer.available = layer.empty ? [] : child ? child.columns : detail || layer.repeat ? columns : shared;
     byId.set(layer.id, layer);
   }
   const sample = rows[0] ?? Object.fromEntries(columns.map((k) => [k, 'sample']));
-  const resolved = detail ? bind(marked, sample) : bindList([marked], rows, bindings)[0];
+  const bound = detail && source.related ? detailGraph(source, rows, bind).frame(marked) : null;
+  const resolved = bound?.resolved ?? (detail ? bind(marked, sample) : bindList([marked], rows, bindings)[0]);
   function headline(node) {
     const text = node['fsds.Text']?.props;
     if (text?.variant === 'headline') return text.children;
@@ -303,6 +345,9 @@ function frameOf(page, route, file, source, rows, bindings) {
     description: page.description,
     path: route.path,
     detail,
+    resource: relation?.resource ?? source.collection.resource,
+    parentPage: relation?.parentPage,
+    previewName: detail && !(bound?.present ?? rows.length) ? source.start : resolved.name,
     repeats:
       route.operation === source.collection.resource + '.list'
         ? layers
@@ -340,6 +385,7 @@ function renderDraft(input, file) {
     tree,
     flow: {
       root: source.start,
+      relations: childrenOf(source.collection.resource, input.records.resources),
       frames,
       collection: { resource: source.collection.resource, columns: Object.keys(source.collection.columns) },
     },
@@ -408,7 +454,8 @@ function structuralEdit(text, spans, layers, op, files, file, insertion) {
   requireThat(isDeepStrictEqual(JSON.parse(text), page), 'Unexpected structural change');
   // Removing an earlier sibling may change the destination's own path.
   const parent = layersOf(page).find((l) => get(page, l.id.split('/')) === body);
-  const selected = parent.id + '/props/children/' + at + '/' + Object.keys(node)[0];
+  const selected =
+    parent.id + '/props/children/' + at + '/' + (node.$each ? '$each/fsds.Stack' : Object.keys(node)[0]);
   return {
     text,
     selected,
@@ -707,15 +754,7 @@ export function pageSession(folder, file, guard = () => {}) {
     if (op.kind === 'preview') {
       verify();
       const { source } = admitted(draftInput(text));
-      const page = JSON.parse(text);
-      // Match the record shown on the design surface. With no detail record
-      // the real app can only start at its declared entry page.
-      const { rows } = project(source.collection, source.items, {});
-      const name = draft.flow.frames.find((frame) => frame.file === file).detail
-        ? rows.length
-          ? bind(page, rows[0]).name
-          : source.start
-        : page.name;
+      const name = draft.flow.frames.find((frame) => frame.file === file).previewName;
       return { source, page: op.root === true ? source.start : name };
     }
     if (op.kind === 'page') {
@@ -811,7 +850,7 @@ export function pageSession(folder, file, guard = () => {}) {
     } else if (op.kind === 'createPage') {
       checkDisk();
       requireThat(!addition, 'Save or discard your new page first.');
-      const { file: key, source, link, parent } = newPage(op, draft);
+      const { file: key, source, link, parent, insertion } = newPage(op, draft);
       requireThat(
         !Object.hasOwn(base.sources, key) &&
           !existsSync(join(root, 'pages', key)) &&
@@ -819,7 +858,7 @@ export function pageSession(folder, file, guard = () => {}) {
         'That page already exists. Choose another route.',
       );
       const insert = { kind: 'insert', component: 'Button', parent: parent.id, index: parent.count };
-      const next = structuralEdit(text, spans, draft.layers, insert, base.content.files, file, link);
+      const next = structuralEdit(text, spans, draft.layers, insert, base.content.files, file, insertion);
       record(
         next.text,
         next.selected,
@@ -881,6 +920,10 @@ export function pageSession(folder, file, guard = () => {}) {
     } else if (op.kind === 'link') {
       requireThat(layer?.linkable, 'Choose a button to edit its interaction.');
       const destination = draft.flow.frames.find((f) => f.file === op.destination);
+      requireThat(
+        !layer.params && !destination?.parentPage,
+        'Related links carry the route parameters of their record.',
+      );
       const toAction = Object.hasOwn(op, 'action');
       requireThat(
         toAction
