@@ -10,6 +10,8 @@ const git = (...args) => execFileSync("git", args, { encoding:"utf8" }).trim();
 const report = { revision:git("rev-parse","HEAD"), changes:git("status","--short"), digest, cases:{}, failures:[] };
 const check = (id, ok) => { if (!ok) report.failures.push(id); };
 const api = await import("../../../packages/ds-codegen/src/analytical/hierarchy-result.ts");
+const {digestOf,HIERARCHY_BASIS,INVENTORY_BASIS} = await import("../../../packages/ds-codegen/src/analytical/authority.ts");
+report.basis = { hierarchy:digestOf(HIERARCHY_BASIS), inventory:digestOf(INVENTORY_BASIS) };
 function request(spec = plan) {
   const [first, second, measure] = spec.columns;
   const key = { transformation:"nominal", key:true };
