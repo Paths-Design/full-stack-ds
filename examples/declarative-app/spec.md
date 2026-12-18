@@ -35,6 +35,14 @@ To author a page, add a JSON file under a lowercase slug directory, give it a un
 
 Give each primary detail a distinct name prefix followed by `{{id}}`. Prefixes may not contain one another as a leading substring. The [router](routes.mjs) resolves the prefix back to its file path. For example, a Button inside `$each` with `"goto": "guides-notes-{{id}}"` can point at `pages/guides/notes/[id].json` with that name. The [compiler](validate.mjs) expands every template against the same filtered rows. The serialized source keeps a single template in `detail` for a single route and uses an array there for multiple routes. Server navigation carries only the selected record ID, so a single assignment Button across these templates owns the initial form values.
 
+## Related detail templates in offline Vue
+
+A related page uses `operation` for the child resource and `parentPage` for its containing detail template. [Designer](../designer-animator/README.md#follow-a-trip-to-a-packing-item) derives the path from that parent file and the resource's `parentParam`. For example, `pages/hikes/[parent]/journeys/[plan]/gear/[id].json` binds a packing item by hike, trip and item ID. The account routes keep their own names and write operations. Related templates require the Vue build. Server and portable publication reject this extension.
+
+On the parent, a repeat with `destination`, `$each` and `empty` selects children of the current record. Its Button names the destination in `goto` and binds every route key in `params`. On the return Button, the immediate parent's route ID comes from the child’s parent parameter. The remaining ancestor keys pass through. [The resolver](related.mjs) compares the complete ordered tuple before expansion. A filter that hides a hike also hides its descendant pages.
+
+[resources.json](resources.json) declares the resource graph and a separate `examples` map of fictional public rows. A row includes each ancestor parameter, its local `id` and the resource’s typed fields. Publication checks parent membership, rejects duplicate identities within one path and projects boolean display labels. Empty or absent example lists produce the authored empty branch. Never paste private rows here. The Vue bundle contains the projected rows of the referenced resources. It has no account session and performs no database reads.
+
 ## Share an account across clients
 
 After building the apps, run these commands in this directory.

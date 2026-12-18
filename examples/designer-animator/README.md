@@ -34,7 +34,22 @@ To add a destination, open the page that should link to it. Choose **Prototype �
 
 To create a detail page, choose **New page → Page type → hikes · Collection detail**. Enter “Field notes”, set **Route** to `guides/notes`, **Heading** to `{{name}}`, **Body** to `{{description}}`, and the button label to “Notes”. Check that **Link from** shows `index.json`. Choose the repeated item if there is more than one. **Add & connect** creates a draft `pages/guides/notes/[id].json` and a single Button in the repeated Stack. **Preview** opens the list. Try Notes on different rows and return with Back. **Review & save → Apply & save** writes the new template and the list change. Open the frame to continue editing its fields.
 
-Designer offers the primary collection declared in `app.json`. The list needs a repeated Stack. The router checks both populated and empty collections. The detail frame shows sample data with no records, while Preview runs the real empty state. Private resource routes and additional dynamic ancestors remain outside this dialog.
+The primary collection comes from `app.json`. The list needs a repeated Stack. A detail frame can show sample values when there are no records. Preview runs the actual empty state.
+
+#### Follow a trip to a packing item
+
+In **Prototype**, create and save these pages in order. Use **New page**, set the fields below, then **Add & connect → Review & save → Apply & save** for each. Enter only the new route segment. Designer inserts the ancestor folders and displays the full filename before saving.
+
+| Page type | Page title | Route | Heading | Body | Link from | Button label |
+| --- | --- | --- | --- | --- | --- | --- |
+| trips · Child of hikes | Trip details | `journeys` | `{{meeting}}` | `{{date}}` | `hikes/[id].json` | View trip |
+| items · Child of trips | Gear details | `gear` | `{{item}}` | `{{ready}}` | `hikes/[parent]/journeys/[id].json` | View item |
+
+Choose **Preview** on the board. Open Fern Hollow, Cedar bridge and Water filter. Go back twice, return to All hikes and try Mirror Tarn, Lake overlook and Trekking poles. West gate has an empty packing list. Properties shows how the route parameters on each generated Button carry the selected record. To edit the returned fields, open the detail frame.
+
+These read-only pages use the public `examples` rows in [resources.json](../declarative-app/resources.json). Keep private data out of that file. The account list and editor routes belong to the server, so choose distinct paths. Use the Vue build for a project containing these pages.
+
+Run `node "$D/related-browser.mjs"` from the repository root after building Designer, with `D=examples/designer-animator/designer`. Add `--ide` to author in the VS Code extension host. The replay prints the disposable project and evidence directories, reopens the child and checks the rebuilt HTML offline.
 
 To add a second way into each hike, select **Details →** on the home canvas. Choose **Add Button here** in the dock. In **Properties**, choose **Insert variable**, type `Discover `, insert `{{name}}` and apply the template. In **Prototype**, drag the new button's pin onto the hike detail frame. The **Interaction** control also lets you select a destination by keyboard. Check the path and the authored name in Properties, then play from home and try two different rows. Save and inspect `pages/index.json`. The button should carry `"goto": "trail-{{id}}"`. A single edge represents every row generated from that source button.
 
