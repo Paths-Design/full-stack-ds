@@ -98,7 +98,7 @@ export class CalendarComponent {
   @Input() get maxDate(): Date | undefined { return this.inputMaxDate(); }
   set maxDate(value: Date | undefined) { this.inputMaxDate.set(value); }
   private readonly inputLocale = signal<string | undefined>(undefined);
-  @Input() get locale(): string | undefined { return this.inputLocale() ?? "en-US"; }
+  @Input() get locale(): string | undefined { return this.inputLocale(); }
   set locale(value: string | undefined) { this.inputLocale.set(value); }
   @Input() shouldCloseOnSelect?: boolean = true;
   @Input({ required: true }) previousMonthLabel!: string;

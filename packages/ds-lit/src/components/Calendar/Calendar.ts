@@ -222,7 +222,7 @@ export class CalendarElement extends LitElement {
   @property({ type: Boolean }) disabled?: boolean;
   @property({ attribute: false }) minDate?: Date;
   @property({ attribute: false }) maxDate?: Date;
-  @property({ type: String }) locale?: string = "en-US";
+  @property({ type: String }) locale?: string;
   @property({ type: Boolean }) shouldCloseOnSelect?: boolean = true;
   @property({ type: String }) previousMonthLabel!: string;
   @property({ type: String }) nextMonthLabel!: string;
@@ -240,7 +240,7 @@ export class CalendarElement extends LitElement {
     get shouldCloseOnSelect() { return host.shouldCloseOnSelect; },
   });
   }
-  private dateGrid = new DateGridController(this, () => ({ value: this.behavior.value, month: this.behavior.month, mode: (this.mode ?? "single"), locale: (this.locale ?? "en-US"), minDate: this.minDate, maxDate: this.maxDate, disabled: this.disabled, caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
+  private dateGrid = new DateGridController(this, () => ({ value: this.behavior.value, month: this.behavior.month, mode: (this.mode ?? "single"), locale: this.locale, minDate: this.minDate, maxDate: this.maxDate, disabled: this.disabled, caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
 
   override connectedCallback(): void {
     super.connectedCallback();

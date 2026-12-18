@@ -182,6 +182,48 @@
     }
   },
   "content": {
+    "position": {
+      "literal": "absolute",
+      "platforms": [
+        "web"
+      ]
+    },
+    "inset-block-start": {
+      "literal": "100%",
+      "platforms": [
+        "web"
+      ]
+    },
+    "inset-inline-start": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ]
+    },
+    "box-sizing": {
+      "literal": "border-box",
+      "platforms": [
+        "web"
+      ]
+    },
+    "min-inline-size": {
+      "literal": "100%",
+      "platforms": [
+        "web"
+      ]
+    },
+    "max-inline-size": {
+      "literal": "min(100vw, 32rem)",
+      "platforms": [
+        "web"
+      ]
+    },
+    "z-index": {
+      "literal": "10",
+      "platforms": [
+        "web"
+      ]
+    },
     "background-color": {
       "resolvesTo": "select.color.background",
       "fallback": "#ffffff",
@@ -273,6 +315,20 @@
         "property": "spacing.gap",
         "slot": "select.design.content.spacing.gap"
       }
+    }
+  },
+  ".select--top .select__content": {
+    "inset-block-start": {
+      "literal": "auto",
+      "platforms": [
+        "web"
+      ]
+    },
+    "inset-block-end": {
+      "literal": "100%",
+      "platforms": [
+        "web"
+      ]
     }
   },
   "search": {

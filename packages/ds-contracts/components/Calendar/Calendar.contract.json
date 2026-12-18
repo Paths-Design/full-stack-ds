@@ -396,8 +396,7 @@
           "name": "locale",
           "translatable": false,
           "propType": { "kind": "string" },
-          "description": "BCP 47 locale tag for date formatting.",
-          "default": "en-US"
+          "description": "BCP 47 locale tag for date formatting and week ordering. Omitted or invalid tags use the runtime Intl locale."
         },
         {
           "name": "shouldCloseOnSelect",

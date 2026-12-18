@@ -419,6 +419,8 @@ export interface ContractDomNodeIconGlyph {
  * IR builder.
  */
 export interface ContractDomNodeIterate {
+  /** Optional text filter for an array-backed collection. */
+  filter?: { inputPart: string; enabledProp: string; predicateProp: string; textField: string };
   /** Binding expression naming the iteration source prop. e.g. `"prop:length"`. */
   source: string;
   /** `"count"` for N-copy iteration over a number prop; `"array"` for per-item iteration. */

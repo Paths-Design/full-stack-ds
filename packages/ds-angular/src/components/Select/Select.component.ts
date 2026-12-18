@@ -36,11 +36,11 @@ let nextInstanceId = 0;
     <div [ngClass]="'select__content'" #interactionPanel role="listbox" (keydown)="behavior.handleContentKeydown($event)" tabindex="-1" [attr.id]="instanceId + '-content'">
       <ng-container *ngIf="searchable">
         <div [ngClass]="'select__search'">
-          <input [ngClass]="'select__searchInput'" type="text" [attr.aria-label]="searchLabel" [disabled]="disabled" />
+          <input [ngClass]="'select__searchInput'" [value]="collectionQuery" (input)="collectionQuery = $any($event.target).value" type="text" [attr.aria-label]="searchLabel" [disabled]="disabled" />
         </div>
       </ng-container>
       <div [ngClass]="'select__options'">
-        <ng-container *ngFor="let item of (options ?? []); let index = index; trackBy: trackByIndex">
+        <ng-container *ngFor="let item of (visibleItems ?? []); let index = index; trackBy: trackByIndex">
           <button [ngClass]="'select__option'" role="option" type="button" (click)="applyToggleMembershipSelection(item.value, multiple)" (keydown)="behavior.handleOptionKeydown($event, item.value)" tabindex="-1" [attr.aria-selected]="memberOf(item.value, behavior.selection())" [attr.data-value]="item.value" [disabled]="item.disabled" [attr.aria-disabled]="item.disabled">
             <span>
               {{ item.label }}
@@ -104,6 +104,8 @@ export class SelectComponent {
     destroyRef: this.destroyRef,
   })));
   }
+  protected collectionQuery = "";
+  protected get visibleItems() { return (!this.searchable || !this.collectionQuery.trim() ? this.options : (this.options ?? []).filter(item => this.filterFn ? this.filterFn(item, this.collectionQuery) : item.label.toLocaleLowerCase().includes(this.collectionQuery.trim().toLocaleLowerCase()))); }
 
   classes(): string {
     return [

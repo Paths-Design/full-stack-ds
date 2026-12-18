@@ -68,6 +68,37 @@ void [horizontal, vertical, localized, invalid, unknown];`,
 }
 
 export const webCases = [
+  {
+    name: "react-native-host-attributes",
+    source: `
+import type { ListProps, SelectTriggerProps, CodeSnippetProps } from "@fsds/react";
+const ordered: ListProps = { as: "ol", start: 5, reversed: true, type: "A", lang: "ar", dir: "rtl" };
+const unordered: ListProps = { as: "ul", title: "Items" };
+const description: ListProps = { as: "dl", lang: "ja" };
+const trigger: SelectTriggerProps = { type: "button", disabled: true, name: "choice" };
+const code: CodeSnippetProps = { text: "const x = 1", as: "kbd", lang: "en", dir: "ltr", title: "Example" };
+// @ts-expect-error Ordered-list start is numeric.
+const badStart: ListProps = { as: "ol", start: "five" };
+// @ts-expect-error Ordered-list reversal is Boolean.
+const badReverse: ListProps = { as: "ol", reversed: "yes" };
+// @ts-expect-error Ordered-list marker type is an HTML enum.
+const badMarker: ListProps = { as: "ol", type: "random" };
+// @ts-expect-error Native ordered-list attributes require the ordered host.
+const wrongHost: ListProps = { as: "ul", start: 5 };
+// @ts-expect-error Omitting the host selects the default unordered list.
+const defaultHost: ListProps = { start: 5 };
+// @ts-expect-error Native button type is an HTML enum.
+const badButton: SelectTriggerProps = { type: "link" };
+// @ts-expect-error Native disabled is Boolean.
+const badDisabled: SelectTriggerProps = { disabled: "yes" };
+// @ts-expect-error Language metadata is a string.
+const badLanguage: CodeSnippetProps = { text: "x", lang: 42 };
+// @ts-expect-error React requires a string for the native direction attribute.
+const badDirection: CodeSnippetProps = { text: "x", dir: false };
+// @ts-expect-error Native attributes cannot replace required component content.
+const missingText: CodeSnippetProps = { lang: "en" };
+void [ordered, unordered, description, trigger, code, badStart, badReverse, badMarker, wrongHost, defaultHost, badButton, badDisabled, badLanguage, badDirection, missingText];`,
+  },
   ...[["react"], ["vue"], ["svelte"], ["angular", "Component"], ["lit", "Element"]].flatMap(
     ([framework, suffix]) => [...dismissalCases(framework, suffix), navListCase(framework, suffix)],
   ),

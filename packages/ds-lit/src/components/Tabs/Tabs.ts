@@ -550,46 +550,53 @@ export class TabsListElement extends LitElement {
   private _handleKeyDown = (e: KeyboardEvent): void => {
     let ctx: TabsContextValue;
     try { ctx = this._ctx.value; } catch { return; }
-    const tabs = ctx.registeredTabs;
-    if (tabs.length === 0) return;
-    const focused = (e.target as Element | null)?.closest?.('[role="tab"]')?.getAttribute("data-value");
-    const currentIndex = tabs.indexOf(focused && tabs.includes(focused) ? focused : ctx.activeTab);
+    const list = e.currentTarget as HTMLElement;
+    const origin = (e.target as Element | null)?.closest?.('[role="tab"]');
+    if (e.target !== list && (!origin || origin.closest('[role="tablist"]') !== list)) return;
+    const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter((tab) => {
+      if (tab.closest('[role="tablist"]') !== list || tab.matches(':disabled, [disabled], [aria-disabled="true"]')) return false;
+      for (let node: HTMLElement | null = tab; node; node = node.parentElement) {
+        if (node.hidden || node.hasAttribute('inert')) return false;
+        const style = getComputedStyle(node);
+        if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+      }
+      return true;
+    });
+    // Programmatic focus on the list starts at its selected enabled tab.
+    const currentIndex = e.target === list
+      ? tabs.findIndex(tab => tab.getAttribute("aria-selected") === "true")
+      : tabs.findIndex(tab => tab === origin);
+    if (currentIndex < 0) return;
     const isHorizontal = ctx.orientation !== "vertical";
-    const rtl = isRtl(e.currentTarget);
+    const rtl = isRtl(list);
     const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";
     const towardStart = rtl ? e.key === "ArrowRight" : e.key === "ArrowLeft";
     let nextIndex = currentIndex;
     if ((isHorizontal && towardEnd) || (!isHorizontal && e.key === "ArrowDown")) {
-      e.preventDefault();
       nextIndex = ctx.loop ? (currentIndex + 1) % tabs.length : Math.min(currentIndex + 1, tabs.length - 1);
     } else if ((isHorizontal && towardStart) || (!isHorizontal && e.key === "ArrowUp")) {
-      e.preventDefault();
       nextIndex = ctx.loop ? (currentIndex - 1 + tabs.length) % tabs.length : Math.max(currentIndex - 1, 0);
     } else if (e.key === "Home") {
-      e.preventDefault();
       nextIndex = 0;
     } else if (e.key === "End") {
-      e.preventDefault();
       nextIndex = tabs.length - 1;
     } else if (e.key === "Enter" || e.key === " ") {
       if (ctx.activationMode === "manual") {
         e.preventDefault();
-        // Find the currently focused tab host (it has data-value and role="tab").
-        const focusedTab = this.querySelector("[role=\"tab\"]:focus") as HTMLElement | null;
-        const val = focusedTab?.getAttribute("data-value");
-        if (val) ctx.setActiveTab(val);
+        const value = tabs[currentIndex].getAttribute("data-value");
+        if (value !== null) ctx.setActiveTab(value);
       }
       return;
     } else {
       return;
     }
-    const targetValue = tabs[nextIndex];
-    if (ctx.activationMode === "automatic") {
+    e.preventDefault();
+    const target = tabs[nextIndex];
+    const targetValue = target.getAttribute("data-value");
+    if (ctx.activationMode === "automatic" && targetValue !== null) {
       ctx.setActiveTab(targetValue);
     }
-    // Focus the target tab host element (which now has role="tab" on the host).
-    const targetTabHost = this.querySelector(`[data-value="${targetValue}"]`) as HTMLElement | null;
-    targetTabHost?.focus();
+    target.focus();
   };
 
   override connectedCallback(): void {
@@ -606,7 +613,10 @@ export class TabsListElement extends LitElement {
   override render() {
     let orientation = "horizontal";
     try { orientation = this._ctx.value.orientation; } catch { /* no context yet */ }
-    return html`<div class="tabs__list" role="tablist" tabindex="-1" aria-orientation="${orientation}"><slot></slot><span class="tabs__indicator" aria-hidden="true"></span></div>`;
+    this.setAttribute("role", "tablist");
+    this.setAttribute("tabindex", "-1");
+    this.setAttribute("aria-orientation", orientation);
+    return html`<div class="tabs__list"><slot></slot><span class="tabs__indicator" aria-hidden="true"></span></div>`;
   }
 }
 

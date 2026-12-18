@@ -41,6 +41,8 @@ export class SelectBehavior {
       host as ReactiveControllerHost & EventTarget,
       {
         open: opts.open,
+        getAnchor: () => opts.anchorEl,
+        getPanel: () => opts.containerEl,
         defaultOpen: opts.defaultOpen ?? false,
         onOpenChange: opts.onOpenChange,
       },

@@ -1,3 +1,4 @@
+import { selectSearchData, selectSearchReact, selectSearchVue, selectSearchSvelteState, selectSearchSvelte, selectSearchAngularImport, selectSearchAngularFields, selectSearchAngular, selectSearchLit, verifySelectSearch } from "./select-search.mjs";
 import { dismissalData, dismissalReact, dismissalVue, dismissalSvelteState, dismissalSvelte, dismissalAngularFields, dismissalAngular, dismissalLit, verifyDismissal } from "./dismissal.mjs";
 import { exerciseControls } from "./controls.mjs";
 import { rejectExcludedGeometry } from "./geometry.mjs";
@@ -10,6 +11,39 @@ import { pathToFileURL } from "node:url";
 import { crumbsData, crumbsReact, crumbsVue, crumbsSvelteState, crumbsSvelteTemplate, crumbsAngularFields, crumbsAngularTemplate, crumbsLit, verifyBreadcrumbs } from "./breadcrumbs.mjs";
 import { citationData, citationReact, citationVue, citationSvelteState, citationSvelteTemplate, citationAngularTemplate, citationAngularFields, citationLit, verifyBlockquote } from "./blockquote.mjs";
 import { navListData, navListReact, navListVue, navListSvelteState, navListSvelteTemplate, navListAngularFields, navListAngularTemplate, navListLit, verifyNavList } from "./navlist.mjs";
+
+async function verifyDisabledTabs({ page, framework, expect, observation }) {
+  const overview = page.getByRole("tab", { name: "Overview", exact: true });
+  const updates = page.getByRole("tab", { name: "Updates", exact: true });
+  const disabled = ["Unavailable start", "Unavailable middle", "Unavailable end"].map(name => page.getByRole("tab", { name, exact: true }));
+  for (const tab of disabled) {
+    await expect(tab).toBeDisabled();
+    await expect(tab).toHaveAttribute("aria-selected", "false");
+  }
+  if (framework === "lit") {
+    await expect(overview).toHaveJSProperty("localName", "fsds-tabs-tab");
+    await expect(page.getByRole("tablist")).toHaveJSProperty("localName", "fsds-tabs-list");
+  }
+  await overview.focus();
+  const trace = [];
+  const move = async (key, target, value) => {
+    await page.keyboard.press(key);
+    await expect(target).toBeFocused();
+    await expect(target).toHaveAttribute("aria-selected", "true");
+    await expect(target === overview ? updates : overview).toHaveAttribute("aria-selected", "false");
+    for (const tab of disabled) await expect(tab).toHaveAttribute("aria-selected", "false");
+    trace.push({ key, focused: value, selected: value });
+  };
+  await move("ArrowRight", updates, "updates");
+  await expect(page.getByRole("tabpanel").filter({ hasText: "Release details" })).toBeVisible();
+  await move("ArrowRight", overview, "overview");
+  await move("ArrowLeft", updates, "updates");
+  await move("Home", overview, "overview");
+  await move("End", updates, "updates");
+  await move("ArrowLeft", overview, "overview");
+  await expect(page.getByRole("tabpanel").filter({ hasText: "Overview content" })).toBeVisible();
+  observation.tabsDisabled = { disabledPositions: ["start", "middle", "end"], trace, focusHost: framework === "lit" ? "custom-element" : "button" };
+}
 
 const WEB = ["react", "vue", "svelte", "angular", "lit"];
 const MARKDOWN_HEADING = "دليل 日本語";
@@ -57,8 +91,10 @@ import { FsdsMessagesProvider } from "@fsds/react/primitives";
 ${markdownData}
 ${postcardData}
 ${dismissalData}
+${selectSearchData}
 ${citationData}
 ${dismissalReact}
+${selectSearchReact}
 ${citationReact}
 ${crumbsData}
 ${crumbsReact}
@@ -103,6 +139,7 @@ function App() {
   const messages = useFsdsMessages("ReleaseProbe", { label: "Untranslated" });
   return React.createElement("main", null,
     React.createElement(DismissalConsumer),
+    React.createElement(SelectSearchConsumer),
     React.createElement(CitationConsumer),
     React.createElement(CrumbsConsumer),
     React.createElement(NavListConsumer),
@@ -119,7 +156,7 @@ function App() {
     h(TextField, { slots: { label: "Release title" }, invalid: true, value: title, onChange: setTitle }),
     h("output", { id: "packed-title" }, title),
     h(Tabs, { defaultValue: "overview" }, h(TabsList, null,
-      h(TabsTab, { value: "overview" }, "Overview"), h(TabsTab, { value: "updates" }, "Updates")),
+      h(TabsTab, { value: "unavailable-start", disabled: true }, "Unavailable start"), h(TabsTab, { value: "overview" }, "Overview"), h(TabsTab, { value: "unavailable-middle", disabled: true }, "Unavailable middle"), h(TabsTab, { value: "updates" }, "Updates"), h(TabsTab, { value: "unavailable-end", disabled: true }, "Unavailable end")),
       h(TabsPanel, { value: "overview" }, "Overview content"), h(TabsPanel, { value: "updates" }, "Release details")),
     h("button", { id: "open-release", onClick: () => setOpen(true) }, "Preview"),
     h(Dialog, { closeLabel: "Close dialog", open, onOpenChange: setOpen, ariaLabel: "Release preview" }, h("button", null, "Inside")),
@@ -172,8 +209,10 @@ import { provideFsdsMessages } from "@fsds/vue";
 ${markdownData}
 ${postcardData}
 ${dismissalData}
+${selectSearchData}
 ${citationData}
 ${dismissalVue}
+${selectSearchVue}
 ${citationVue}
 ${crumbsData}
 ${crumbsVue}
@@ -216,6 +255,7 @@ createApp({ setup() {
   };
   return () => h("main", null, [
     h(DismissalConsumer),
+    h(SelectSearchConsumer),
     h(CitationConsumer),
     h(CrumbsConsumer),
     h(NavListConsumer),
@@ -233,7 +273,7 @@ createApp({ setup() {
     h(TextField, { invalid: true, value: title.value, onChange: v => title.value = v }, { label: () => "Release title" }),
     h("output", { id: "packed-title" }, title.value),
     h(Tabs, { defaultValue: "overview" }, () => [h(TabsList, null, () => [
-      h(TabsTab, { value: "overview" }, () => "Overview"), h(TabsTab, { value: "updates" }, () => "Updates")]),
+      h(TabsTab, { value: "unavailable-start", disabled: true }, () => "Unavailable start"), h(TabsTab, { value: "overview" }, () => "Overview"), h(TabsTab, { value: "unavailable-middle", disabled: true }, () => "Unavailable middle"), h(TabsTab, { value: "updates" }, () => "Updates"), h(TabsTab, { value: "unavailable-end", disabled: true }, () => "Unavailable end")]),
       h(TabsPanel, { value: "overview" }, () => "Overview content"), h(TabsPanel, { value: "updates" }, () => "Release details")]),
     h("button", { id: "open-release", onClick: () => open.value = true }, "Preview"),
     h(Dialog, { closeLabel: "Close dialog", open: open.value, onOpenChange: v => open.value = v, ariaLabel: "Release preview" }, () => h("button", "Inside")),
@@ -284,8 +324,10 @@ const svelteApp = `<script lang="ts">
   ${markdownData}
   ${postcardData}
   ${dismissalData}
+${selectSearchData}
 ${citationData}
   ${dismissalSvelteState}
+${selectSearchSvelteState}
   ${citationSvelteState}
   ${crumbsData}
   ${crumbsSvelteState}
@@ -315,6 +357,7 @@ ${citationData}
 </script>
 <main>
   ${dismissalSvelte}
+${selectSearchSvelte}
   ${citationSvelteTemplate}
   ${crumbsSvelteTemplate}
   ${navListSvelteTemplate}
@@ -340,7 +383,7 @@ ${citationData}
   <output id="packed-state">{enabled ? "on" : "off"}</output>
   <TextField invalid value={title} onChange={v => title = v}>{#snippet label()}Release title{/snippet}</TextField>
   <output id="packed-title">{title}</output>
-  <Tabs defaultValue="overview"><TabsList><TabsTab value="overview">Overview</TabsTab><TabsTab value="updates">Updates</TabsTab></TabsList>
+  <Tabs defaultValue="overview"><TabsList><TabsTab value="unavailable-start" disabled>Unavailable start</TabsTab><TabsTab value="overview">Overview</TabsTab><TabsTab value="unavailable-middle" disabled>Unavailable middle</TabsTab><TabsTab value="updates">Updates</TabsTab><TabsTab value="unavailable-end" disabled>Unavailable end</TabsTab></TabsList>
     <TabsPanel value="overview">Overview content</TabsPanel><TabsPanel value="updates">Release details</TabsPanel></Tabs>
   <button id="open-release" onclick={() => open = true}>Preview</button>
   <Dialog closeLabel="Close dialog" {open} onOpenChange={v => open = v} ariaLabel="Release preview"><button>Inside</button></Dialog>
@@ -392,15 +435,18 @@ import { AlertComponent, AlertNoticeComponent, ChipComponent, provideFsdsMessage
 ${markdownData}
 ${postcardData}
 ${dismissalData}
+${selectSearchData}
 ${citationData}
 ${crumbsData}
 ${navListData}
 const postcardCatalog = signal<FsdsMessageCatalog>({});
-@Component({ selector: "packed-consumer", standalone: true, imports: [NavListComponent, NavListItemComponent, AlertComponent, AlertNoticeComponent, ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
+${selectSearchAngularImport}
+@Component({ selector: "packed-consumer", standalone: true, imports: [NavListComponent, SearchProbeSelectComponent, NavListItemComponent, AlertComponent, AlertNoticeComponent, ChipComponent, BreadcrumbsComponent, BreadcrumbsItemComponent, BlockquoteComponent, MarkdownComponent, ButtonComponent, IconComponent, NavTreeComponent, SwitchComponent, TextFieldComponent, TabsComponent, TabsListComponent, TabsTabComponent, TabsPanelComponent, DialogComponent, LinksComponent, PostcardComponent, TableComponent, TableCaptionComponent, TableHeadComponent, TableBodyComponent, TableFooterComponent, TableRowComponent, TableHeaderCellComponent, TableCellComponent], template: \`
   <main>
     <ng-template #nodeIcon><svg data-packed-icon="true"><circle r="2" /></svg></ng-template>
     <fsds-chip id="content-chip" [icon]="nodeIcon" dismissLabel="إغلاق">Example</fsds-chip>
     ${dismissalAngular}
+${selectSearchAngular}
     ${citationAngularTemplate}
     ${crumbsAngularTemplate}
     ${navListAngularTemplate}
@@ -426,7 +472,7 @@ const postcardCatalog = signal<FsdsMessageCatalog>({});
     <output id="packed-state">{{enabled() ? "on" : "off"}}</output>
     <fsds-text-field [invalid]="true" [value]="title()" [onChange]="changeTitle"><span slot="label">Release title</span></fsds-text-field>
     <output id="packed-title">{{title()}}</output>
-    <fsds-tabs defaultValue="overview"><fsds-tabs-list><fsds-tabs-tab value="overview">Overview</fsds-tabs-tab><fsds-tabs-tab value="updates">Updates</fsds-tabs-tab></fsds-tabs-list>
+    <fsds-tabs defaultValue="overview"><fsds-tabs-list><fsds-tabs-tab value="unavailable-start" [disabled]="true">Unavailable start</fsds-tabs-tab><fsds-tabs-tab value="overview">Overview</fsds-tabs-tab><fsds-tabs-tab value="unavailable-middle" [disabled]="true">Unavailable middle</fsds-tabs-tab><fsds-tabs-tab value="updates">Updates</fsds-tabs-tab><fsds-tabs-tab value="unavailable-end" [disabled]="true">Unavailable end</fsds-tabs-tab></fsds-tabs-list>
     <fsds-tabs-panel value="overview">Overview content</fsds-tabs-panel><fsds-tabs-panel value="updates">Release details</fsds-tabs-panel></fsds-tabs>
     <button id="open-release" (click)="open.set(true)">Preview</button>
     <fsds-dialog closeLabel="Close dialog" [open]="open()" [onOpenChange]="changeOpen" ariaLabel="Release preview"><button>Inside</button></fsds-dialog>
@@ -473,6 +519,7 @@ class PackedConsumer {
   changeOpen = (v: boolean) => this.open.set(v);
   readonly markdownSource = markdownSource;
   ${dismissalAngularFields}
+${selectSearchAngularFields}
   ${citationAngularFields}
   ${crumbsAngularFields}
   ${navListAngularFields}
@@ -519,8 +566,10 @@ import { StackElement, setFsdsMessages } from "@fsds/lit/primitives";
 ${markdownData}
 ${postcardData}
 ${dismissalData}
+${selectSearchData}
 ${citationData}
 ${dismissalLit}
+${selectSearchLit}
 ${citationLit}
 ${crumbsData}
 ${crumbsLit}
@@ -547,7 +596,7 @@ Object.assign(button, { variant: "primary", size: "large", title: "実行", aria
 const controlProbe = document.createElement("section");
 controlProbe.innerHTML = '<fsds-switch>Receive updates</fsds-switch><output id="packed-state">off</output>' +
   '<fsds-text-field invalid><span slot="label">Release title</span></fsds-text-field><output id="packed-title"></output>' +
-  '<fsds-tabs><fsds-tabs-list><fsds-tabs-tab value="overview">Overview</fsds-tabs-tab><fsds-tabs-tab value="updates">Updates</fsds-tabs-tab></fsds-tabs-list>' +
+  '<fsds-tabs><fsds-tabs-list><fsds-tabs-tab value="unavailable-start" disabled>Unavailable start</fsds-tabs-tab><fsds-tabs-tab value="overview">Overview</fsds-tabs-tab><fsds-tabs-tab value="unavailable-middle" disabled>Unavailable middle</fsds-tabs-tab><fsds-tabs-tab value="updates">Updates</fsds-tabs-tab><fsds-tabs-tab value="unavailable-end" disabled>Unavailable end</fsds-tabs-tab></fsds-tabs-list>' +
   '<fsds-tabs-panel value="overview">Overview content</fsds-tabs-panel><fsds-tabs-panel value="updates">Release details</fsds-tabs-panel></fsds-tabs>' +
   '<button id="open-release">Preview</button><fsds-dialog aria-label="Release preview"><button>Inside</button></fsds-dialog>';
 const feed = controlProbe.querySelector("fsds-switch")!, field = controlProbe.querySelector("fsds-text-field")!, dialog = controlProbe.querySelector("fsds-dialog")!;
@@ -1392,11 +1441,13 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
         }
         await verifyPostcard({ page, framework, evidence, expect, observation });
         await verifyDismissal({ page, framework, evidence, expect, observation });
+        await verifySelectSearch({ page, framework, evidence, expect, observation });
         await verifyBlockquote({ page, framework, evidence, expect, observation });
         await verifyBreadcrumbs({ page, framework, evidence, expect, observation });
         await verifyNavList({ page, framework, evidence, expect, observation });
         await verifyMarkdown({ page, framework, evidence, expect, observation });
         if (framework === "vue") await expect(page.getByRole("button", { name: "SFC action" })).toBeVisible();
+        await verifyDisabledTabs({ page, framework, expect, observation });
         await exerciseControls(page, expect);
         observation.controls = ["switch", "text-field", "tabs", "dialog"];
         await page.screenshot({ path: join(evidence, `packed-${framework}.png`), fullPage: true });

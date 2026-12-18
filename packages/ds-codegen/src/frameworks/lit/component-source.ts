@@ -1,3 +1,5 @@
+import { tabNavigationCandidates } from "../tab-navigation.js";
+import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
 import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
@@ -947,51 +949,38 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(`  private _handleKeyDown = (e: KeyboardEvent): void => {`);
   lines.push(`    let ctx: ${ir.name}ContextValue;`);
   lines.push(`    try { ctx = this._ctx.value; } catch { return; }`);
-  lines.push(`    const tabs = ctx.registeredTabs;`);
-  lines.push(`    if (tabs.length === 0) return;`);
-  // Arrows move on from the focused tab, which manual activation leaves apart
-  // from the selected one. A tab's keydown reaches this host retargeted to the
-  // tab host, which carries role="tab" and data-value.
-  lines.push(`    const focused = (e.target as Element | null)?.closest?.('[role="tab"]')?.getAttribute("data-value");`);
-  lines.push(`    const currentIndex = tabs.indexOf(focused && tabs.includes(focused) ? focused : ctx.activeTab);`);
+  lines.push(`    const list = e.currentTarget as HTMLElement;`);
+  lines.push(...tabNavigationCandidates("    "));
   lines.push(`    const isHorizontal = ctx.orientation !== "vertical";`);
-  // A horizontal list follows the inline direction, read across the shadow
-  // boundary: the arrow pointing toward the inline end moves to the next tab.
-  lines.push(`    const rtl = isRtl(e.currentTarget);`);
+  lines.push(`    const rtl = isRtl(list);`);
   lines.push(`    const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";`);
   lines.push(`    const towardStart = rtl ? e.key === "ArrowRight" : e.key === "ArrowLeft";`);
   lines.push(`    let nextIndex = currentIndex;`);
   lines.push(`    if ((isHorizontal && towardEnd) || (!isHorizontal && e.key === "ArrowDown")) {`);
-  lines.push(`      e.preventDefault();`);
   lines.push(`      nextIndex = ctx.loop ? (currentIndex + 1) % tabs.length : Math.min(currentIndex + 1, tabs.length - 1);`);
   lines.push(`    } else if ((isHorizontal && towardStart) || (!isHorizontal && e.key === "ArrowUp")) {`);
-  lines.push(`      e.preventDefault();`);
   lines.push(`      nextIndex = ctx.loop ? (currentIndex - 1 + tabs.length) % tabs.length : Math.max(currentIndex - 1, 0);`);
   lines.push(`    } else if (e.key === "Home") {`);
-  lines.push(`      e.preventDefault();`);
   lines.push(`      nextIndex = 0;`);
   lines.push(`    } else if (e.key === "End") {`);
-  lines.push(`      e.preventDefault();`);
   lines.push(`      nextIndex = tabs.length - 1;`);
   lines.push(`    } else if (e.key === "Enter" || e.key === " ") {`);
   lines.push(`      if (ctx.activationMode === "manual") {`);
   lines.push(`        e.preventDefault();`);
-  lines.push(`        // Find the currently focused tab host (it has data-value and role="tab").`);
-  lines.push(`        const focusedTab = this.querySelector("[role=\\"tab\\"]:focus") as HTMLElement | null;`);
-  lines.push(`        const val = focusedTab?.getAttribute("data-value");`);
-  lines.push(`        if (val) ctx.setActiveTab(val);`);
+  lines.push(`        const value = tabs[currentIndex].getAttribute("data-value");`);
+  lines.push(`        if (value !== null) ctx.setActiveTab(value);`);
   lines.push(`      }`);
   lines.push(`      return;`);
   lines.push(`    } else {`);
   lines.push(`      return;`);
   lines.push(`    }`);
-  lines.push(`    const targetValue = tabs[nextIndex];`);
-  lines.push(`    if (ctx.activationMode === "automatic") {`);
+  lines.push(`    e.preventDefault();`);
+  lines.push(`    const target = tabs[nextIndex];`);
+  lines.push(`    const targetValue = target.getAttribute("data-value");`);
+  lines.push(`    if (ctx.activationMode === "automatic" && targetValue !== null) {`);
   lines.push(`      ctx.setActiveTab(targetValue);`);
   lines.push(`    }`);
-  lines.push(`    // Focus the target tab host element (which now has role="tab" on the host).`);
-  lines.push(`    const targetTabHost = this.querySelector(\`[data-value="\${targetValue}"]\`) as HTMLElement | null;`);
-  lines.push(`    targetTabHost?.focus();`);
+  lines.push(`    target.focus();`);
   lines.push(`  };`);
   lines.push(``);
   lines.push(`  override connectedCallback(): void {`);
@@ -1021,7 +1010,10 @@ function generateTabsListClass(ir: ComponentIR): string {
   // The tablist is an interactive role hosting the delegated roving keydown
   // (connectedCallback addEventListener); it must be programmatically
   // focusable (APG) but stays out of tab order.
-  lines.push(`    return html\`<div class="${cssClass}" role="tablist" tabindex="-1" aria-orientation="\${orientation}"><slot></slot>${ornamentMarkup}</div>\`;`);
+  lines.push(`    this.setAttribute("role", "tablist");`);
+  lines.push(`    this.setAttribute("tabindex", "-1");`);
+  lines.push(`    this.setAttribute("aria-orientation", orientation);`);
+  lines.push(`    return html\`<div class="${cssClass}"><slot></slot>${ornamentMarkup}</div>\`;`);
   lines.push(`  }`);
   lines.push(`}`);
   lines.push(``);
@@ -2069,6 +2061,10 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
       lines.push(`  private pagedSet = new PagedSetController(this, () => ({ index: this.behavior.${page.channel}, items: this.${page.itemsProp} ?? [],`,
         `    count: ${page.countProp ? `this.${page.countProp}` : "undefined"}, disabled: ${page.disabledProp ? `this.${page.disabledProp}` : "false"}, onIndexChange: (value) => this.behavior.set${capitalizeLit(page.channel)}(value) }));`);
     }
+    if (ir.collectionFilter) {
+      lines.push(`  private collectionQuery = "";`,
+        `  private get visibleItems() { return ${collectionFilterExpression(ir.collectionFilter, "this.", "this.collectionQuery")}; }`);
+    }
     if (ir.dateGrid) {
       lines.push(`  private dateGrid = new DateGridController(this, () => (${dateGridOptions(ir.dateGrid,
         (prop) => defaultAwareLitPropAccessor(prop, styledByName), (channel) => `this.behavior.${channel}`,
@@ -2752,6 +2748,7 @@ function renderLitDomNode(
   }
 
   const attrs: string[] = [];
+  if (node.collectionQueryInput) attrs.push('.value=${this.collectionQuery} @input=${(event: Event) => { this.collectionQuery = (event.currentTarget as HTMLInputElement).value; this.requestUpdate(); }}');
   if (node.focusContainer || node.keyboardPanel) attrs.push(`\${ref(element => { this.interactionPanel = element instanceof HTMLElement ? element : undefined; })}`);
   if (node.keyboardAnchor) attrs.push(`\${ref(element => { this.interactionAnchor = element instanceof HTMLElement ? element : undefined; })}`);
   const classParts: string[] = [];
@@ -3242,7 +3239,7 @@ function renderLitDomNode(
     // `@property` field. Going through `renderLitBindingValue` keeps
     // the dispatch source-uniform.
     // A nested `iter:item.<path>` source names the enclosing iteration's item.
-    const sourceExpr = renderLitBindingValue(source, outerCtx);
+    const sourceExpr = node.iteration.filter ? "this.visibleItems" : renderLitBindingValue(source, outerCtx);
     if (sourceExpr === null) {
       throw new Error(
         `Lit emitter: iteration source could not be lowered (source kind=${source.kind})`,

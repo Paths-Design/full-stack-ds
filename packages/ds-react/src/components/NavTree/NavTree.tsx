@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import { resolveIcon } from "@fsds/iconography";
 import "./NavTree.css";
@@ -18,7 +18,7 @@ export type NavTreeIconSize = "sm" | "md";
 // @custom:end
 
 // @generated:start props
-export interface NavTreeProps {
+export interface NavTreeProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "data-testid" | "href" | "icon" | "iconSize" | "label"> {
   label: string;
   href?: string;
   icon?: string;

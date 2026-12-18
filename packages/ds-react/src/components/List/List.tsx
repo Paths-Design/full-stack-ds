@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type HTMLAttributes, type ReactNode } from "react";
+import { type HTMLAttributes, type OlHTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import "./List.css";
 // @generated:end
@@ -25,7 +25,7 @@ export type ListSize = "sm" | "md" | "lg";
 // @custom:end
 
 // @generated:start props
-export interface ListProps extends Omit<HTMLAttributes<HTMLUListElement>, "as" | "children" | "className" | "data-testid" | "marker" | "size" | "spacing" | "variant"> {
+export type ListProps = {
   as?: ListElement;
   variant?: ListVariant;
   marker?: ListMarker;
@@ -34,7 +34,11 @@ export interface ListProps extends Omit<HTMLAttributes<HTMLUListElement>, "as" |
   className?: string;
   "data-testid"?: string;
   children?: ReactNode;
-}
+} & (
+  | (Omit<HTMLAttributes<HTMLUListElement>, "as" | "children" | "className" | "data-testid" | "marker" | "size" | "spacing" | "variant"> & { as?: "ul" })
+  | (Omit<OlHTMLAttributes<HTMLOListElement>, "as" | "children" | "className" | "data-testid" | "marker" | "size" | "spacing" | "variant"> & { as: "ol" })
+  | (Omit<HTMLAttributes<HTMLElement>, "as" | "children" | "className" | "data-testid" | "marker" | "size" | "spacing" | "variant"> & { as: "dl" })
+);
 // @generated:end
 
 // @generated:start subcomponents

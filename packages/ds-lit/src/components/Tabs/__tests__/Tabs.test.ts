@@ -393,7 +393,9 @@ describe("Tabs — behavioral", () => {
   it("tablist has role=tablist", async () => {
     const { container, listEl } = await renderTabs();
     const inner = listEl.shadowRoot?.querySelector("[role='tablist']");
-    expect(inner).not.toBeNull();
+    expect(inner).toBeNull();
+    expect(listEl.getAttribute("role")).toBe("tablist");
+    expect(listEl.querySelector("[role='tab']")?.closest("[role='tablist']")).toBe(listEl);
     container.remove();
   });
 
@@ -402,8 +404,9 @@ describe("Tabs — behavioral", () => {
     // The tablist hosts the delegated roving keydown (connectedCallback
     // addEventListener); its interactive role demands programmatic
     // focusability while -1 keeps it out of tab order.
-    const inner = listEl.shadowRoot?.querySelector("[role='tablist']");
-    expect(inner?.getAttribute("tabindex")).toBe("-1");
+    expect(listEl.getAttribute("tabindex")).toBe("-1");
+    listEl.focus();
+    expect(document.activeElement).toBe(listEl);
     container.remove();
   });
 
