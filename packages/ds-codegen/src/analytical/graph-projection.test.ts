@@ -207,9 +207,47 @@ describe("qualification: a name that resolves is not a semantic qualification", 
   });
 });
 
+describe("directed occurrences in the incidence peer", () => {
+  const result: GraphResult = {
+    nodes: [1, "1", "i"],
+    edges: [{ from: "1", to: "1" }, { from: 1, to: "1" }, { from: "1", to: 1 },
+      { from: 1, to: "1" }, { from: "1", to: "1" }],
+    isolates: ["i"],
+  };
+  const wire = (): ReturnType<typeof produceGraph>["incidence"] =>
+    JSON.parse(JSON.stringify(produceGraph(result).incidence));
+
+  it("preserves the supplied sequence across repeated pairs, opposite directions and loops", () => {
+    const output = wire();
+    for (const entry of output.entries) entry.incident.reverse();
+    expect(decodeIncidence(output)).toEqual(result);
+    expect(recoverGraph(JSON.parse(JSON.stringify(produceGraph(result).relational)))).toEqual(result);
+  });
+
+  it("refuses incomplete, duplicated, displaced or conflicting endpoint evidence", () => {
+    const corrupt = (change: (output: ReturnType<typeof wire>) => void) => {
+      const output = wire();
+      change(output);
+      expect(() => decodeIncidence(output)).toThrow(/incidence/i);
+    };
+    corrupt(o => { o.entries[0]!.incident.pop(); });
+    corrupt(o => { o.entries[0]!.incident.push(o.entries[0]!.incident[0]!); });
+    corrupt(o => { o.entries[2]!.incident.push(o.entries[0]!.incident.pop()!); });
+    corrupt(o => { o.entries[0]!.incident[0]!.to = "i"; });
+    corrupt(o => { o.entries[1]!.incident.pop(); }); // final self-loop has only one copy
+    corrupt(o => { o.entries[2]!.node = 1; });
+    for (const ordinal of [-1, 0.5, 5, undefined, "1", 2]) {
+      corrupt(o => { Object.assign(o.entries[0]!.incident[0]!, { ordinal }); });
+    }
+    for (const edgeCount of [-1, 4, 6, undefined, "5", Number.MAX_SAFE_INTEGER]) {
+      corrupt(o => { Object.assign(o, { edgeCount }); });
+    }
+  });
+});
+
 describe("the incidence decoder keeps distinct edges distinct", () => {
   it("recovers two edges whose endpoint strings compose to the same joined text", () => {
-    const ambiguous: GraphResult = { nodes: ["a", "b", "c"], edges: [{ from: "a->b", to: "c" }, { from: "a", to: "b->c" }], isolates: [] };
+    const ambiguous: GraphResult = { nodes: ["a", "b", "c", "a->b", "b->c"], edges: [{ from: "a->b", to: "c" }, { from: "a", to: "b->c" }], isolates: ["b"] };
     const decoded = recoverGraph(produceGraph(ambiguous).incidence);
     expect(decoded.edges).toHaveLength(2);
     expect(decoded.edges).toEqual(expect.arrayContaining([{ from: "a->b", to: "c" }, { from: "a", to: "b->c" }]));

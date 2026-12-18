@@ -178,18 +178,26 @@ export type RelationalGraphOutput = {
  */
 export type IncidenceOutput = {
   kind: "incidence";
-  entries: Array<{ node: NodeKey; incident: DirectedPair[] }>;
+  edgeCount: number;
+  /** Each occurrence has a position local to this result, with one copy per distinct endpoint. */
+  entries: Array<{ node: NodeKey; incident: Array<DirectedPair & { ordinal: number }> }>;
 };
 
 export type GraphOutputs = { relational: RelationalGraphOutput; incidence: IncidenceOutput };
 
 export function produceGraph(result: GraphResult): GraphOutputs {
+  const entries: IncidenceOutput["entries"] = result.nodes.map(node => ({ node, incident: [] }));
+  const byNode = new Map(entries.map(entry => [entry.node, entry]));
+  result.edges.forEach(({ from, to }, ordinal) => {
+    const source = byNode.get(from);
+    const target = byNode.get(to);
+    if (!source || !target) throw new Error("incidence endpoint outside the declared universe");
+    source.incident.push({ from, to, ordinal });
+    if (source !== target) target.incident.push({ from, to, ordinal });
+  });
   return {
     relational: { kind: "relational", nodes: [...result.nodes], edges: result.edges.map((e) => ({ ...e })) },
-    incidence: {
-      kind: "incidence",
-      entries: result.nodes.map((node) => ({ node, incident: result.edges.filter((e) => e.from === node || e.to === node).map((e) => ({ ...e })) })),
-    },
+    incidence: { kind: "incidence", edgeCount: result.edges.length, entries },
   };
 }
 
@@ -202,13 +210,28 @@ export function decodeRelationalGraph(o: RelationalGraphOutput): GraphResult {
 /** Recovers the graph from the INCIDENCE output alone. */
 export function decodeIncidence(o: IncidenceOutput): GraphResult {
   const nodes = o.entries.map((e) => e.node);
-  // THE KEY MUST BE COLLISION-FREE UNDER CONCATENATION AMBIGUITY. Joining the
-  // endpoints with a separator maps ("a->b","c") and ("a","b->c") to the same
-  // text, so one of two distinct edges would be silently dropped. An ordered
-  // pair, JSON-encoded, has no such collision.
-  const seen = new Map<string, DirectedPair>();
-  for (const e of o.entries) for (const inc of e.incident) seen.set(JSON.stringify([inc.from, inc.to]), { ...inc });
-  const edges = [...seen.values()];
+  if (!Number.isSafeInteger(o.edgeCount) || o.edgeCount < 0) throw new Error("invalid incidence count");
+  const universe = new Set(nodes);
+  if (universe.size !== nodes.length || !nodes.every(isNodeKey)) throw new Error("invalid incidence node identity");
+  const occurrences = new Map<number, { pair: DirectedPair; owners: Set<NodeKey> }>();
+  for (const { node, incident } of o.entries) {
+    for (const { ordinal, from, to } of incident) {
+      if (!Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal >= o.edgeCount) throw new Error("invalid incidence ordinal");
+      if (!universe.has(from) || !universe.has(to) || (from !== node && to !== node)) throw new Error("misplaced incidence");
+      const record = occurrences.get(ordinal) ?? { pair: { from, to }, owners: new Set<NodeKey>() };
+      if (record.pair.from !== from || record.pair.to !== to) throw new Error("conflicting incidence endpoints");
+      if (record.owners.has(node)) throw new Error("duplicate incidence at endpoint");
+      record.owners.add(node);
+      occurrences.set(ordinal, record);
+    }
+  }
+  // Check the count before allocating from an untrusted wire value.
+  if (occurrences.size !== o.edgeCount) throw new Error("incomplete incidence sequence");
+  const edges = Array.from({ length: occurrences.size }, (_, ordinal) => {
+    const { pair, owners } = occurrences.get(ordinal)!;
+    if (!owners.has(pair.from) || !owners.has(pair.to)) throw new Error("missing incidence endpoint");
+    return pair;
+  });
   const touched = new Set(edges.flatMap((e) => [e.from, e.to]));
   return { nodes, edges, isolates: nodes.filter((n) => !touched.has(n)) };
 }
@@ -497,7 +520,7 @@ export function graphLedger(contractsDir = CONTRACTS_DIR): Record<string, unknow
   const all = graphPreservation(allNodes, source);
   const connected = graphPreservation(connectedSet, source);
 
-  const ambiguous: GraphResult = { nodes: ["a", "b", "c"], edges: [{ from: "a->b", to: "c" }, { from: "a", to: "b->c" }], isolates: [] };
+  const ambiguous: GraphResult = { nodes: ["a", "b", "c", "a->b", "b->c"], edges: [{ from: "a->b", to: "c" }, { from: "a", to: "b->c" }], isolates: ["b"] };
   const ambiguousDecoded = recoverGraph(produceGraph(ambiguous).incidence);
   const missing = denoteGraph(allNodes, { structure: source.structure, rows: { links: source.rows.links } });
 
