@@ -2210,16 +2210,10 @@ describe("C4b — CURRENT evidence standing: what the authority in force now sup
       const s = evidenceStanding(id, support, holds);
       byClass[s.state === "holding" ? s.via : s.state] = (byClass[s.state === "holding" ? s.via : s.state] ?? 0) + 1;
     }
-    // 15, not 11: two closures gained controlled stimuli (their receipt pairs discharge
-    // obligations 3-6), which puts both carriers and the two `#incidence` coordinates their
-    // normalizations forget into the closure-accounted class. Then 14, because a coordinate the
-    // closure form was accounting for earned a witness of its own and moved to `primitive` -- the
-    // classes are a partition, so a coordinate cannot be in both. Accounted is not ratified, and
-    // the assertion below is what keeps the two apart. Then 59: the FIRST witness filed under
-    // the bound-incidence quotient (nest.levels#incidence, the round-25 pair the instrument
-    // refused while the erasure tokenized) moved it to primitive standing, and each of
-    // the stage-2 filings under that repaired standing added one more each.
-    expect(byClass).toEqual({ primitive: 62, "closure-accounted": 10, "required-derived-vocabulary": 3, suspended: 2 });
+    // The bin operand has independent support even though closures also consume it.
+    expect(evidenceStanding("relation.derivedBy.bin.field#incidence", support, holds))
+      .toMatchObject({ state: "holding", via: "primitive" });
+    expect(byClass).toEqual({ primitive: 63, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
     // And the class boundary is real: every closure-accounted coordinate is
     // absent from the primitive set, by construction of `evidenceStanding`.
     for (const id of support.closureAccounted) {

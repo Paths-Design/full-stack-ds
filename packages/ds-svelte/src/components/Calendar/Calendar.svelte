@@ -44,7 +44,7 @@ interface Props {
   class?: string;
 }
 
-let { caption, ariaLabel, ariaLabelledby, month, defaultMonth, onMonthChange, value, defaultValue, onChange, mode = "single", disabled, minDate, maxDate, locale = "en-US", shouldCloseOnSelect = true, previousMonthLabel, nextMonthLabel, class: className }: Props = $props();
+let { caption, ariaLabel, ariaLabelledby, month, defaultMonth, onMonthChange, value, defaultValue, onChange, mode = "single", disabled, minDate, maxDate, locale, shouldCloseOnSelect = true, previousMonthLabel, nextMonthLabel, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook

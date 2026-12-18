@@ -1013,6 +1013,18 @@
             "itemType": {
               "type": "string",
               "description": "TypeScript type of each item, referencing a `types` entry or a builtin. Required when kind='array'."
+            },
+            "filter": {
+              "type": "object",
+              "description": "Filter the rendered array from a text input without mutating the source or current selection.",
+              "additionalProperties": false,
+              "required": ["inputPart", "enabledProp", "predicateProp", "textField"],
+              "properties": {
+                "inputPart": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+                "enabledProp": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+                "predicateProp": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+                "textField": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" }
+              }
             }
           }
         },

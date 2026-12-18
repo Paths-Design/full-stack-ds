@@ -164,6 +164,8 @@ export function dateGridWeekStart(locale: string | undefined): number {
   try {
     const tag = locale ?? new Intl.DateTimeFormat().resolvedOptions().locale;
     if (typeof Intl.Locale !== "function") {
+      // Validate the tag before reading its territory on engines without Intl.Locale.
+      if (locale !== undefined) new Intl.DateTimeFormat(locale);
       region = tagRegion(tag);
     } else {
       const resolved = new Intl.Locale(tag);
@@ -172,7 +174,8 @@ export function dateGridWeekStart(locale: string | undefined): number {
       region = resolved.maximize().region ?? "";
     }
   } catch {
-    return 0;
+    // Invalid explicit tags follow the same runtime locale as date formatting.
+    return locale === undefined ? 0 : dateGridWeekStart(undefined);
   }
   if (SUNDAY_FIRST.has(region)) return 0;
   if (SATURDAY_FIRST.has(region)) return 6;

@@ -5,7 +5,7 @@ status: active
 title: Month date grids
 owner: "@darianrosebrook"
 updated: 2026-12-17
-verified_at_commit: 3eb9c38848ee9fbdeb8c8629fe5534cc14eb98bc
+verified_at_commit: 801f030ec0c6eab26a27276ce38fac743d078d48
 governs:
   - packages/ds-codegen/src/date-grid.ts
   - packages/ds-codegen/src/date/date-grid.ts
@@ -38,6 +38,11 @@ derives the grid from them. No emitter computes a date.
 | `localeProp` | a string prop declared `translatable: false`, carrying a BCP 47 tag |
 | `minProp`, `maxProp` | optional `Date` props bounding the selectable days |
 | `disabledProp`, `captionProp` | optional boolean and string props |
+
+With no locale supplied, Calendar uses the runtime locale. On the web, an
+invalid tag also falls back to that locale for both date formatting and
+the first day of the week. Supply the same explicit locale to the server
+and client when their default locales differ.
 
 The dom binds the core through a closed vocabulary. `dateGrid:caption`,
 `weekdays`, `weeks`, `previousDisabled`, `nextDisabled` and `multiselectable`

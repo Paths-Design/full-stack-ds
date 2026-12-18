@@ -9116,6 +9116,14 @@
     },
     {
       "component": "Select",
+      "sourceKey": ".select--top .select__content",
+      "part": "content",
+      "property": "inset-block-end",
+      "value": "100%",
+      "reason": "uss-scalar"
+    },
+    {
+      "component": "Select",
       "sourceKey": ".select__option[aria-selected=\"true\"]",
       "part": "",
       "property": "",
@@ -9630,8 +9638,32 @@
       "component": "Select",
       "sourceKey": "content",
       "part": "content",
+      "property": "max-inline-size",
+      "value": "min(100vw, 32rem)",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Select",
+      "sourceKey": "content",
+      "part": "content",
+      "property": "min-inline-size",
+      "value": "100%",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Select",
+      "sourceKey": "content",
+      "part": "content",
       "property": "overflow-y",
       "value": "auto",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Select",
+      "sourceKey": "content",
+      "part": "content",
+      "property": "z-index",
+      "value": "10",
       "reason": "uss-property"
     },
     {

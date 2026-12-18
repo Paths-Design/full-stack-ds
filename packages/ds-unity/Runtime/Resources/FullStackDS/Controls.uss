@@ -9070,6 +9070,9 @@
 }
 
 .select__content {
+    position: absolute;
+    top: 100%;
+    left: 0;
     background-color: var(--fsds-select-color-background, #ffffff);
     border-width: var(--fsds-select-size-border, 1px);
     border-radius: var(--fsds-select-size-radius, 6px);
@@ -9079,6 +9082,10 @@
     display: flex;
     flex-direction: column;
     --fsds-gap: var(--fsds-select-size-padding, 4px);
+}
+
+.select--top .select__content {
+    top: auto;
 }
 
 .select__search {

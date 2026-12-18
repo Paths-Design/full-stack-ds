@@ -6,6 +6,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { checkDocument, checkRepository } from "./docs-metadata-check.mjs";
+import { isolateGitFixture } from "./isolate-git-fixture.mjs";
+
+// Git hooks export repository selection variables to all descendant commands.
+// Clear them before any foreign-repository fixture or nested checker runs.
+isolateGitFixture();
 
 function document(overrides = {}) {
   const fields = { doc_id: "REF-FIXTURE", authority: "reference", status: "active", title: "Fixture", owner: "@owner", updated: "2026-11-05", ...overrides };

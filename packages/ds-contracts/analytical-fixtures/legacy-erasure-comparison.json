@@ -7,10 +7,10 @@
  },
  "population": {
   "corpus": 91,
-  "stimuli": 37,
+  "stimuli": 39,
   "synthesized": 90,
-  "total": 218,
-  "membershipDigest": "f6d8cbe17bf9c70c6fc67a3e8698bfc1cb531903b604f1d772e257008324bf94"
+  "total": 220,
+  "membershipDigest": "79c6e79bc780c418f47d321b89ec33cbf351d977990ffe20ae2928ec64664f13"
  },
  "coordinates": {
   "legacy": 171,
@@ -25,14 +25,14 @@
   ],
   "onlyNew": []
  },
- "pairs": 37278,
+ "pairs": 37620,
  "agree": {
-  "count": 26244,
-  "digest": "5c0ca9f934402b62b8072284cfc3fe7020a11e09ea90bd01345fe3819a7234b2"
+  "count": 26476,
+  "digest": "c6bfd5466d6d01e23237b008eb094d17fe11b377e0d4fc1208ee2c30b637ba89"
  },
  "classes": {
   "new-no-plan": {
-   "count": 5886,
+   "count": 5940,
    "plans": [
     "assertion.aggregate.along",
     "assertion.aggregate.field",
@@ -71,7 +71,7 @@
    }
   },
   "only-legacy-coordinate": {
-   "count": 1090,
+   "count": 1100,
    "plans": [
     "assertion.aggregate.along#order",
     "evidence.grainWitness#order",
@@ -88,7 +88,7 @@
    }
   },
   "merge-enum-members:scalar>class:legacy-valid": {
-   "count": 2496,
+   "count": 2522,
    "plans": [
     "assertion.aggregate.nulls:as-zero~as-observed",
     "assertion.aggregate.nulls:exclude~as-observed",
@@ -157,7 +157,7 @@
    }
   },
   "forget-value:absent>hole:legacy-invalid": {
-   "count": 965,
+   "count": 975,
    "plans": [
     "assertion.aggregate.op",
     "assertion.kind",
@@ -179,7 +179,7 @@
    }
   },
   "merge-enum-members:scalar>class:legacy-invalid": {
-   "count": 266,
+   "count": 272,
    "plans": [
     "assertion.kind:aggregate~ratio-comparison",
     "field.additivity.kind:additive~semi-additive",
@@ -250,7 +250,7 @@
    }
   },
   "forget-reference-incidence:scalar>scalar:legacy-valid": {
-   "count": 224,
+   "count": 228,
    "plans": [
     "relation.derivedBy.aggregate-to-grain.from#incidence",
     "relation.derivedBy.aggregate-to-grain.toGrain#incidence",
@@ -1137,6 +1137,20 @@
    "assertion.aggregate.along",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -2668,6 +2682,20 @@
   ],
   [
    "assertion.aggregate.along#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -4189,6 +4217,20 @@
    "assertion.aggregate.field",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -5902,6 +5944,20 @@
   ],
   [
    "assertion.aggregate.op",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "3137cdf54696",
+   "455751ce86eb",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "5bd2bdba0a32",
+   "fbbb1fb809e7",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "8ae58f67f420",
    "42adbf4b67d0",
@@ -6899,6 +6955,20 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "515f8a379a61",
    "87ebf69da5a1",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "f9ee9d19ad84",
+   "b76df8099b94",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "3a7d464e8c8c",
+   "a1ff8ef9ded2",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -8075,6 +8145,20 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "2f8bc0255314",
    "dec223c786c5",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "c162fba06deb",
+   "60f28c919419",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "48f1fe8b34f8",
+   "f75be5656daa",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -10732,6 +10816,20 @@
   ],
   [
    "assertion.aggregate.op:sum~min",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "81ce73536ca8",
+   "e8227b9754ed",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "0bbdefd1ec1a",
+   "d2dbefbc4b47",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "e30ea38f66b2",
    "0ef1dd1153ef",
@@ -11994,6 +12092,20 @@
    "assertion.aggregate.relation",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -13525,6 +13637,20 @@
   ],
   [
    "assertion.kind",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "b5c05f3d9bfe",
+   "34aeeaed368f",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "c13cafb86614",
+   "ef4d071a920c",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "f75ddbfe6c39",
    "bb98d6eb327a",
@@ -15047,6 +15173,20 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
    "f7145fdaba31",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "01d6a01903bd",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "52ee901f0cd6",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -16577,6 +16717,20 @@
   ],
   [
    "assertion.ratio-comparison.field",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -18103,6 +18257,20 @@
   ],
   [
    "assertion.ratio-comparison.relation",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -19624,6 +19792,20 @@
    "evidence.grainWitness",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -21150,6 +21332,20 @@
    "evidence.grainWitness#order",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "only-legacy-coordinate"
   ],
@@ -23269,6 +23465,20 @@
   ],
   [
    "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -24795,6 +25005,20 @@
   ],
   [
    "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -26316,6 +26540,20 @@
    "field.bounds.lower",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -27884,6 +28122,20 @@
    "field.bounds.upper",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -30157,6 +30409,20 @@
   ],
   [
    "field.transformation",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "98675db3b1c9",
+   "5d572cc422b1",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "61d9f62ed2ec",
+   "098ad56f58a3",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "424ccdef52af",
    "4f9d0a6d6364",
@@ -31620,6 +31886,20 @@
   ],
   [
    "field.transformation:interval~ratio",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "b1b999ae8d98",
+   "14e10df2cc73",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "18d0da21f63b",
+   "0920a5d70117",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "3eba8c5cac47",
    "7971a6f63fb0",
@@ -32939,6 +33219,20 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
    "d64f9c62ad18",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "9d849c3f0826",
+   "2a66f796b0fd",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6ff2bc9f1f0d",
+   "ed87f0c7f6ee",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -35960,6 +36254,20 @@
   ],
   [
    "field.transformation:nominal~ratio",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "53ca4ceabd5d",
+   "61fee7ad3826",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "788323612897",
+   "d4273b9f2aaf",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "46b30e79a8ac",
    "43a957561f7d",
@@ -36880,6 +37188,20 @@
    "FX_STOCK_SUM_ALONG_DATE_PATCHED",
    "e7cb35a02e5a",
    "c1093270cd27",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~interval",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "77f6633ff835",
+   "940856b1608b",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~interval",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "ac3704e21861",
+   "b4aa500cc93b",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -37930,6 +38252,20 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "729f463c26df",
    "8c2552c7466f",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "499f1a271872",
+   "5b8fb00b5419",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "75f34388d285",
+   "78e12358427c",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -39399,6 +39735,20 @@
    "field.whole.perRow",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -41238,6 +41588,20 @@
   ],
   [
    "relation.derivedBy.aggregate-to-grain.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -42911,6 +43275,20 @@
   ],
   [
    "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -43793,6 +44171,20 @@
   ],
   [
    "relation.derivedBy.bin.closure:left-closed~right-closed",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "c296c3fd4126",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.bin.closure:left-closed~right-closed",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "f5a4ce951b6c",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.bin.closure:left-closed~right-closed",
    "FX_READINGS_BINNED_NO_CLOSURE",
    "50692027d6a1",
    "10cb4df96ce1",
@@ -44626,6 +45018,20 @@
   ],
   [
    "relation.derivedBy.bin.field",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -45350,6 +45756,20 @@
    "FX_H_READINGS_BINNED_KEEPS_TEMP",
    "aa5b4ac2af5e",
    "619ea3589181",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.bin.field#incidence",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "fcc286499922",
+   "6b97384d8cc0",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.bin.field#incidence",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "fcc286499922",
+   "6b97384d8cc0",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -46215,6 +46635,20 @@
   ],
   [
    "relation.derivedBy.bin.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -46939,6 +47373,20 @@
    "FX_H_READINGS_BINNED_KEEPS_TEMP",
    "389bb1b2ef1d",
    "d0b174a1e46c",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.bin.from#incidence",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "b4a0e0a18fc8",
+   "97a461d9317a",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.bin.from#incidence",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "43f4255f1d79",
+   "6b97384d8cc0",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -47806,6 +48254,20 @@
    "relation.derivedBy.graph.edgeFrom",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -49428,6 +49890,20 @@
   ],
   [
    "relation.derivedBy.graph.edgeTo",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -51040,6 +51516,20 @@
    "relation.derivedBy.graph.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -52664,6 +53154,20 @@
    "relation.derivedBy.graph.value",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -54559,6 +55063,20 @@
   ],
   [
    "relation.derivedBy.join.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -56155,6 +56673,20 @@
   ],
   [
    "relation.derivedBy.join.with",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -57149,6 +57681,20 @@
   ],
   [
    "relation.derivedBy.kind",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "5012d8a65cd4",
+   "4caf5328220c",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "35b9d48e8a38",
+   "f8952504f239",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "43c1707f9972",
    "d436eb584fd1",
@@ -57517,6 +58063,20 @@
    "9d6b27ee8779",
    "02efc8e7d746",
    "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~bin",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "cfcedee3247a",
+   "84b48e6c0471",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~bin",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "a772e0353acc",
+   "75bac3cd2fc1",
+   "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
    "relation.derivedBy.kind:aggregate-to-grain~bin",
@@ -58808,6 +59368,20 @@
   ],
   [
    "relation.derivedBy.kind:bin~graph",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "979dfc49d59f",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~graph",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "9761f6e6fa31",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~graph",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "a1e25454c9f9",
    "318d2cb745ba",
@@ -58962,6 +59536,20 @@
   ],
   [
    "relation.derivedBy.kind:bin~normalize",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "bd3fe8554f2e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~normalize",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "bc0a330e3fe2",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~normalize",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "9d738485d651",
    "c3b296c4be7c",
@@ -59091,6 +59679,20 @@
    "FX_H_READINGS_BINNED_KEEPS_TEMP",
    "d0b174a1e46c",
    "b97765cd0e3f",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~project",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "fd1a4b0784f6",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~project",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "5cee97b15cfb",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -59225,6 +59827,20 @@
    "6b93f9b16afd",
    "8bf9ddbb9d80",
    "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:join~bin",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "b0990642b9ad",
+   "d1e6b2be3980",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~bin",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "223474963915",
+   "48119087092e",
+   "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
    "relation.derivedBy.kind:join~bin",
@@ -60065,6 +60681,20 @@
    "9d6b27ee8779",
    "958c082e2791",
    "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~bin",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "bb8a41201107",
+   "50f9d45b5833",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~bin",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "96ef4d545d74",
+   "3a6ba28e679d",
+   "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
    "relation.derivedBy.kind:nest~bin",
@@ -62203,6 +62833,20 @@
   ],
   [
    "relation.derivedBy.nest.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -63906,6 +64550,20 @@
    "relation.derivedBy.nest.levels",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -65794,6 +66452,20 @@
   ],
   [
    "relation.derivedBy.normalize.field",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -67364,6 +68036,20 @@
    "relation.derivedBy.normalize.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -68958,6 +69644,20 @@
   ],
   [
    "relation.derivedBy.project.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -70535,6 +71235,20 @@
    "relation.derivedBy.project.keep",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -72164,6 +72878,20 @@
   ],
   [
    "relation.derivedBy.project.keep#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "c92ef63abd04",
    "-",
@@ -73690,6 +74418,20 @@
   ],
   [
    "relation.grain",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "2b8f8cec4104",
+   "cfea3df4b2a7",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "c168e086360f",
+   "13fa7e1d2d58",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
    "FX_SHARE_OF_AVERAGE_SCORE_PATCHED",
    "708921d50219",
    "5d68d539eac2",
@@ -75211,6 +75953,20 @@
    "structure.peers[]",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "new-no-plan"
   ],
@@ -76849,6 +77605,20 @@
    "structure.peers[]#order",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "dfb8d5d34da3",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "97a461d9317a",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED",
+   "6b97384d8cc0",
    "-",
    "only-legacy-coordinate"
   ],

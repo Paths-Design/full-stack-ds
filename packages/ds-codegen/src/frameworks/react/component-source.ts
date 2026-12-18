@@ -1,3 +1,5 @@
+import { tabNavigationCandidates } from "../tab-navigation.js";
+import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
 import { dateGridBindingExpression, dateGridOptions, dateGridValueType } from "../../date-grid.js";
@@ -381,6 +383,7 @@ export function generateReactComponentSource(
       runtimeHooks.add("useRef");
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
+    if (ir.collectionFilter) runtimeHooks.add("useState");
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
       runtimeHooks.add("useEffect");
@@ -637,6 +640,11 @@ const HOST_TAG_TO_REACT_ATTRS: Record<string, [string, string]> = {
 };
 
 
+function reactHostAttributes(tag: string): [string, string] {
+  return HOST_TAG_TO_REACT_ATTRS[tag] ?? ["HTMLAttributes", "HTMLElement"];
+}
+
+
 /**
  * Strip a leading `React.` namespace prefix from any reference to a known
  * React DOM identifier. The contract data may carry `React.MouseEventHandler`
@@ -734,10 +742,15 @@ function collectReactImports(ir: ComponentIR): string[] {
   // import scanner picks it up. The DOM element name (`HTMLButtonElement`,
   // etc.) is part of TypeScript's lib.dom — globally available, no import
   // needed.
-  const hostTag = ir.dom?.tag;
-  if (hostTag) {
-    const mapped = HOST_TAG_TO_REACT_ATTRS[hostTag];
-    if (mapped) sources.push(mapped[0]);
+  const hostTags = ir.root.polymorphicTagProp?.allowedTags ?? (ir.dom ? [ir.dom.tag] : []);
+  for (const tag of hostTags) sources.push(reactHostAttributes(tag)[0]);
+  for (const part of ir.compoundParts) {
+    if (part.details?.interactive && part.details.aria?.role) {
+      const tag = part.isExplicitSubcomponent
+        ? part.nativeTag ?? part.semanticElement
+        : part.semanticElement;
+      sources.push(reactHostAttributes(tag ?? "div")[0]);
+    }
   }
 
   const haystack = sources.join(" ");
@@ -787,19 +800,16 @@ function generateTypes(ir: ComponentIR): string {
  * have the same type" errors when the contract intentionally narrows a
  * field (e.g. `type: ButtonType` narrowing the React `type` string union).
  *
- * Returns `null` when the component has no dom tree or the root tag is not
- * registered in HOST_TAG_TO_REACT_ATTRS — the caller falls back to a plain
- * `interface XProps {` line.
+ * Returns `null` when the component has no DOM tree. Native tags without a
+ * specialized React interface inherit the global HTML attribute surface.
  */
 function buildHostAttrsExtendsClause(
   ir: ComponentIR,
   propNames: ReadonlySet<string>,
+  hostTag: string | undefined = ir.dom?.tag,
 ): string | null {
-  const hostTag = ir.dom?.tag;
   if (!hostTag) return null;
-  const mapped = HOST_TAG_TO_REACT_ATTRS[hostTag];
-  if (!mapped) return null;
-  const [reactInterface, elementInterface] = mapped;
+  const [reactInterface, elementInterface] = reactHostAttributes(hostTag);
 
   const omit = new Set<string>();
   for (const p of ir.styledProps) omit.add(p.name);
@@ -831,11 +841,18 @@ function generatePropsInterface(ir: ComponentIR): string {
   const propNames = new Set(ir.styledProps.map((p) => p.name));
   const lines: string[] = [];
 
-  const extendsClause = buildHostAttrsExtendsClause(ir, propNames);
+  // Keep the interface when every allowed host accepts the same attributes.
+  // Distinct host interfaces need a tag discriminator for fields such as ol.start.
+  const tagProp = ir.root.polymorphicTagProp;
+  const polymorphic = tagProp && new Set(tagProp.allowedTags.map(tag => reactHostAttributes(tag)[0])).size > 1
+    ? tagProp : undefined;
+  const extendsClause = polymorphic ? null : buildHostAttrsExtendsClause(ir, propNames);
   lines.push(
-    extendsClause
-      ? `export interface ${ir.name}Props extends ${extendsClause} {`
-      : `export interface ${ir.name}Props {`,
+    polymorphic
+      ? `export type ${ir.name}Props = {`
+      : extendsClause
+        ? `export interface ${ir.name}Props extends ${extendsClause} {`
+        : `export interface ${ir.name}Props {`,
   );
 
   for (const p of ir.styledProps) {
@@ -881,7 +898,17 @@ function generatePropsInterface(ir: ComponentIR): string {
     lines.push(`  };`);
   }
 
-  lines.push(`}`);
+  if (polymorphic) {
+    lines.push(`} & (`);
+    for (const tag of polymorphic.allowedTags) {
+      const attrs = buildHostAttrsExtendsClause(ir, propNames, tag);
+      const optional = tag === polymorphic.defaultTag ? "?" : "";
+      lines.push(`  | (${attrs} & { ${polymorphic.propName}${optional}: "${tag}" })`);
+    }
+    lines.push(`);`);
+  } else {
+    lines.push(`}`);
+  }
   return lines.join("\n");
 }
 
@@ -910,8 +937,15 @@ function reactTableAttrType(attr: NativeTableAttr): string {
 
 function generateSubComponentProps(name: string, part: PartIR): string {
   const subName = `${name}${capitalize(part.name)}`;
+  const hostTag = part.isExplicitSubcomponent
+    ? part.nativeTag ?? part.semanticElement
+    : part.semanticElement;
+  const [reactInterface, elementInterface] = reactHostAttributes(hostTag ?? "div");
+  const extendsClause = part.details?.interactive && part.details.aria?.role
+    ? ` extends ${reactInterface}<${elementInterface}>`
+    : "";
   const lines = [
-    `export interface ${subName}Props${part.details?.interactive && part.details.aria?.role ? " extends React.HTMLAttributes<HTMLElement>" : ''} {`,
+    `export interface ${subName}Props${extendsClause} {`,
     `  children?: ReactNode;`,
     `  className?: string;`,
     `  "data-testid"?: string;`,
@@ -1070,63 +1104,38 @@ function generateCompoundStateSubcomponents(ir: ComponentIR): string {
   lines.push(``);
   lines.push(`  const handleKeyDown = useCallback(`);
   lines.push(`    (e: KeyboardEvent<HTMLDivElement>) => {`);
-  lines.push(`      const tabs = ctx.registeredTabs;`);
-  lines.push(`      if (tabs.length === 0) return;`);
-  // Arrows move on from the focused tab, which manual activation leaves
-  // apart from the selected one.
-  lines.push(`      const focused = (e.target as Element | null)?.closest?.('[role="tab"]')?.getAttribute("data-value");`);
-  lines.push(`      const currentIndex = tabs.indexOf(focused && tabs.includes(focused) ? focused : ctx.${channelName});`);
+  lines.push(`      const list = e.currentTarget as HTMLElement;`);
+  lines.push(...tabNavigationCandidates("      "));
   lines.push(`      const isHorizontal = ctx.${orientation} !== "vertical";`);
-  // A horizontal list follows the inline direction: the arrow pointing toward
-  // the inline end moves to the next tab.
-  lines.push(`      const rtl = isRtl(e.currentTarget);`);
+  lines.push(`      const rtl = isRtl(list);`);
   lines.push(`      const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";`);
   lines.push(`      const towardStart = rtl ? e.key === "ArrowRight" : e.key === "ArrowLeft";`);
   lines.push(`      let nextIndex = currentIndex;`);
-  lines.push(`      if (`);
-  lines.push(`        (isHorizontal && towardEnd) ||`);
-  lines.push(`        (!isHorizontal && e.key === "ArrowDown")`);
-  lines.push(`      ) {`);
-  lines.push(`        e.preventDefault();`);
-  lines.push(`        nextIndex = ctx.loop`);
-  lines.push(`          ? (currentIndex + 1) % tabs.length`);
-  lines.push(`          : Math.min(currentIndex + 1, tabs.length - 1);`);
-  lines.push(`      } else if (`);
-  lines.push(`        (isHorizontal && towardStart) ||`);
-  lines.push(`        (!isHorizontal && e.key === "ArrowUp")`);
-  lines.push(`      ) {`);
-  lines.push(`        e.preventDefault();`);
-  lines.push(`        nextIndex = ctx.loop`);
-  lines.push(`          ? (currentIndex - 1 + tabs.length) % tabs.length`);
-  lines.push(`          : Math.max(currentIndex - 1, 0);`);
+  lines.push(`      if ((isHorizontal && towardEnd) || (!isHorizontal && e.key === "ArrowDown")) {`);
+  lines.push(`        nextIndex = ctx.loop ? (currentIndex + 1) % tabs.length : Math.min(currentIndex + 1, tabs.length - 1);`);
+  lines.push(`      } else if ((isHorizontal && towardStart) || (!isHorizontal && e.key === "ArrowUp")) {`);
+  lines.push(`        nextIndex = ctx.loop ? (currentIndex - 1 + tabs.length) % tabs.length : Math.max(currentIndex - 1, 0);`);
   lines.push(`      } else if (e.key === "Home") {`);
-  lines.push(`        e.preventDefault();`);
   lines.push(`        nextIndex = 0;`);
   lines.push(`      } else if (e.key === "End") {`);
-  lines.push(`        e.preventDefault();`);
   lines.push(`        nextIndex = tabs.length - 1;`);
   lines.push(`      } else if (e.key === "Enter" || e.key === " ") {`);
   lines.push(`        if (ctx.activationMode === "manual") {`);
   lines.push(`          e.preventDefault();`);
-  lines.push(`          const focusedBtn = listRef.current?.querySelector<HTMLButtonElement>("[role=\\"tab\\"]:focus");`);
-  lines.push(`          if (focusedBtn) {`);
-  lines.push(`            const val = focusedBtn.getAttribute("data-value");`);
-  lines.push(`            if (val) ctx.${setterName}(val);`);
-  lines.push(`          }`);
+  lines.push(`          const value = tabs[currentIndex].getAttribute("data-value");`);
+  lines.push(`          if (value !== null) ctx.${setterName}(value);`);
   lines.push(`        }`);
   lines.push(`        return;`);
   lines.push(`      } else {`);
   lines.push(`        return;`);
   lines.push(`      }`);
-  lines.push(`      const targetValue = tabs[nextIndex];`);
-  lines.push(`      if (ctx.activationMode === "automatic") {`);
+  lines.push(`      e.preventDefault();`);
+  lines.push(`      const target = tabs[nextIndex];`);
+  lines.push(`      const targetValue = target.getAttribute("data-value");`);
+  lines.push(`      if (ctx.activationMode === "automatic" && targetValue !== null) {`);
   lines.push(`        ctx.${setterName}(targetValue);`);
   lines.push(`      }`);
-  lines.push(`      // Move focus to the target tab button`);
-  lines.push(`      const btn = listRef.current?.querySelector<HTMLButtonElement>(`);
-  lines.push(`        \`[role="tab"][data-value="\${targetValue}"]\`,`);
-  lines.push(`      );`);
-  lines.push(`      btn?.focus();`);
+  lines.push(`      target.focus();`);
   lines.push(`    },`);
   lines.push(`    [ctx],`);
   lines.push(`  );`);
@@ -2319,6 +2328,10 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  const pagedSet = usePagedSet({ index: ${page.channel}, items: ${page.itemsProp},`,
       `    count: ${page.countProp ?? "undefined"}, disabled: ${page.disabledProp ?? "false"}, onIndexChange: set${capitalize(page.channel)} });`);
   }
+  if (ir.collectionFilter) {
+    lines.push(`  const [collectionQuery, setCollectionQuery] = useState("");`,
+      `  const visibleItems = ${collectionFilterExpression(ir.collectionFilter, "", "collectionQuery")};`);
+  }
   if (ir.dateGrid) lines.push(`  const dateGrid = useDateGrid(${dateGridOptions(ir.dateGrid, (prop) => prop.includes("-") ? toCamelCase(prop) : prop, (channel) => channel, (channel) => `set${capitalize(channel)}`)});`);
   if (ir.transfer) lines.push(`  const transfer = useTransferList(${transferOptions(ir.transfer, (prop) => prop.includes("-") ? toCamelCase(prop) : prop, (channel) => channel, (channel) => `set${capitalize(channel)}`)});`);
   // Ephemeral-surface auto-dismiss: the presence budget flows from the
@@ -2819,6 +2832,7 @@ function renderReactDomNode(
 
   // Build attribute list. Order: static attrs, then bound attrs, then class, then root-only data-testid + ...rest.
   const attrs: string[] = [];
+  if (node.collectionQueryInput) attrs.push('value={collectionQuery} onChange={event => setCollectionQuery(event.currentTarget.value)}');
   const classParts: string[] = [];
 
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -3383,7 +3397,7 @@ function renderReactDomNode(
     // to whatever the destructured local is.
     // A nested iteration's `iter:item.<path>` source names the ENCLOSING
     // iteration's item, so it renders in the scope outside this node.
-    const sourceExpr = renderReactBinding("__iter_source__", source, outerCtx);
+    const sourceExpr = node.iteration.filter ? "visibleItems" : renderReactBinding("__iter_source__", source, outerCtx);
     if (sourceExpr === null) {
       // Should never fire — `parseIterate` only accepts `prop:` and
       // `channel:X.value`, both of which the value renderer handles.

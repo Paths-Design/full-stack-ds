@@ -7,6 +7,11 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { packages, integrity, parseTag, validateCandidate, selectRelease, authorizePublication, supportsReleaseNpm, publicationEnvironment } from "./candidate.mjs";
+import { isolateGitFixture } from "../isolate-git-fixture.mjs";
+
+// Git hooks export repository selection variables to all descendant commands.
+// Clear them before any foreign-repository fixture or nested checker runs.
+isolateGitFixture();
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "fsds-tag-candidate-"));

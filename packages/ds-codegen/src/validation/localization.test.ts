@@ -258,6 +258,8 @@ describe("localization gate admits what is not translatable text", () => {
     const members = contract.props!.designed!.members!;
     const index = members.findIndex((member) => member.name === "locale");
     const locale = members[index];
+    // Exercise the validator with an authored non-text locale default.
+    locale.default = "en-US";
     expect(locale).toMatchObject({ name: "locale", translatable: false, default: "en-US" });
     expect(validateLocalization(contract, corpus)).toEqual([]);
     delete locale.translatable;

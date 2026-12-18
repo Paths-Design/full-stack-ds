@@ -46,7 +46,8 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
     expect(src).toMatch(/^ {2}minDate,$/m);
     expect(src).toMatch(/^ {2}maxDate,$/m);
     expect(src).toMatch(/^ {2}caption,$/m);
-    expect(src).toContain('  locale = "en-US",');
+    expect(src).toMatch(/^ {2}locale,$/m);
+    expect(src).not.toContain('locale = "en-US"');
     expect(src).toContain("const { value, setValue, month, setMonth } = useCalendar({");
     expect(src).not.toMatch(/: _[A-Za-z]+/);
   });

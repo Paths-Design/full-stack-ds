@@ -155,7 +155,13 @@
                   "iterate": {
                     "source": "prop:options",
                     "kind": "array",
-                    "itemType": "SelectOption"
+                    "itemType": "SelectOption",
+                    "filter": {
+                      "inputPart": "searchInput",
+                      "enabledProp": "searchable",
+                      "predicateProp": "filterFn",
+                      "textField": "label"
+                    }
                   },
                   "attrs": {
                     "role": "option",
@@ -360,7 +366,7 @@
               "kind": "boolean"
             }
           },
-          "description": "Custom filter function for search."
+          "description": "Tests each option against the unmodified nonblank search text. Without a predicate, search matches a case-insensitive substring of the label. Blank text shows every option."
         },
         {
           "name": "searchable",

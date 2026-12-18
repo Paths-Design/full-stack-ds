@@ -115,6 +115,30 @@ describe("date grid derivation", () => {
   });
 });
 
+describe("runtime locale fallback", () => {
+  it("uses the runtime locale for omitted and invalid tags while preserving explicit tags", async () => {
+    const DateTimeFormat = Intl.DateTimeFormat;
+    vi.spyOn(Intl, "DateTimeFormat").mockImplementation(function (locale, format) {
+      return new DateTimeFormat(locale ?? "fr-FR", format);
+    } as typeof Intl.DateTimeFormat);
+    vi.resetModules();
+    try {
+      const { computeDateGrid: compute, dateGridWeekStart: weekStart } = await import("./date-grid.js");
+      for (const locale of [undefined, "invalid locale fallback"]) {
+        const grid = compute(options({ locale }), undefined, TODAY);
+        expect(grid.caption).toBe("octobre 2026");
+        expect(grid.weekdays[0].long).toBe("lundi");
+        expect(grid.weeks[0].days[0].key).toBe("2026-09-28");
+        expect(weekStart(locale)).toBe(1);
+      }
+      expect(compute(options({ locale: "en-US" }), undefined, TODAY).caption).toBe("October 2026");
+      expect([weekStart("en-US"), weekStart("ar-EG")]).toEqual([0, 6]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
+
 describe("week start", () => {
   afterEach(() => vi.restoreAllMocks());
   it("reads the locale's first day of the week", () => {

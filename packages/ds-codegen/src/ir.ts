@@ -26,6 +26,7 @@ import type {
   ContractDismissal,
   ContractDismissalTrigger,
   ContractDomNode,
+  ContractDomNodeIterate,
   ContractValueMapBinding,
   ContractEventPayloadField,
   ContractContentTransform,
@@ -519,6 +520,7 @@ export type BindingPredicateOp = "eq" | "contains" | "memberOf";
  * IR resolves the role to whichever lexical name this iteration declared.
  */
 export interface IterationIR {
+  filter?: ContractDomNodeIterate["filter"];
   kind: "count" | "array";
   /** Always normalized to `{ kind: "prop" }`; the source-prop name is on `sourceProp`. */
   source: BindingExpression;
@@ -942,6 +944,8 @@ export interface KeyboardActionIR {
  * its idiomatic representation.
  */
 export interface DomNodeIR {
+  /** This input owns the local query for a filtered array iteration. */
+  collectionQueryInput?: boolean;
   /** Native identity and ARIA naming attributes target this node. */
   receivesNaming?: boolean;
   /** Accepted string channel directly bound to this native value host. */
@@ -1872,6 +1876,7 @@ export interface ComponentIR {
   pagedSet?: PagedSetIR;
   /** Month-grid date selection owned by a date-grid runtime (see date-grid.ts). */
   dateGrid?: DateGridIR;
+  collectionFilter?: CollectionFilterIR;
   /** Dual-listbox transfer owned by a transfer-list runtime (see transfer.ts). */
   transfer?: TransferIR;
 
@@ -2218,6 +2223,7 @@ export function buildComponentIR(
     validateSlotPropNamespaces(dom, styledProps, contract.name);
   }
   // Domain checks run on a DOM whose bindings and iteration scopes are valid.
+  const collectionFilter = resolveCollectionFilter(dom, styledProps);
   const dateGrid = buildDateGridIR(contract, behavior.normalizedChannels, dom);
   const transfer = buildTransferIR(contract, behavior.normalizedChannels, dom);
 
@@ -2320,7 +2326,7 @@ export function buildComponentIR(
     motion,
     pagedSet,
     dateGrid,
-    ...(transfer ? { transfer } : {}),
+    collectionFilter,    ...(transfer ? { transfer } : {}),
     tokenFacts,
     designBindings,
     tokenScopes,
@@ -4204,6 +4210,9 @@ function parseIterate(node: ContractDomNode): IterationIR | undefined {
   if (!node.iterate) return undefined;
   const it = node.iterate;
   const source = parseBindingExpression(it.source);
+  if (it.filter && (it.kind !== "array" || source.kind !== "prop")) {
+    throw new Error("A collection filter requires a prop-backed array.");
+  }
   // Accepted sources:
   //   - `prop:X`        — raw prop reference (must exist; validated later)
   //   - `channel:X.value` — the resolved channel value (must be a known channel)
@@ -4281,6 +4290,7 @@ function parseIterate(node: ContractDomNode): IterationIR | undefined {
     kind: it.kind,
     source,
     sourceProp,
+    filter: it.filter,
     indexVar: it.indexVar ?? "index",
     itemVar: it.kind === "array" ? (it.itemVar ?? "item") : undefined,
     itemType: it.kind === "array" ? it.itemType : undefined,
@@ -7428,3 +7438,43 @@ const DERIVABLE_STATE_TO_PSEUDO: Record<string, string> = {
   pressed: '[aria-pressed="true"]',
   selected: '[aria-selected="true"]',
 };
+
+export interface CollectionFilterIR {
+  sourceProp: string;
+  enabledProp: string;
+  predicateProp: string;
+  textField: string;
+}
+
+function resolveCollectionFilter(dom: DomNodeIR | undefined, props: ResolvedPropIR[]): CollectionFilterIR | undefined {
+  if (!dom) return;
+  const nodes: DomNodeIR[] = [dom];
+  for (const node of nodes) nodes.push(...node.children);
+  const filtered = nodes.filter(node => node.iteration?.filter);
+  if (filtered.length > 1) throw new Error("Only one collection filter can own the local query.");
+  const iteration = filtered[0]?.iteration;
+  if (!iteration?.filter) return;
+  const { inputPart, enabledProp, predicateProp, textField } = iteration.filter;
+  const inputs = nodes.filter(node => node.part === inputPart);
+  if (inputs.length !== 1 || inputs[0].tag !== "input" || inputs[0].iteration) {
+    throw new Error("A collection filter needs a single input part: " + inputPart);
+  }
+  const type = (name: string) => props.find(prop => prop.name === name)?.propType;
+  const predicate = type(predicateProp);
+  if (type(enabledProp)?.kind !== "boolean" || predicate?.kind !== "callback" ||
+      predicate.params.length !== 2 || predicate.params[0].type.kind !== "ref" ||
+      predicate.params[0].type.to !== iteration.itemType || predicate.params[1].type.kind !== "string" ||
+      predicate.returns.kind !== "boolean") {
+    throw new Error("A collection filter needs a boolean gate and an (item, query: string) => boolean predicate.");
+  }
+  inputs[0].collectionQueryInput = true;
+  return { sourceProp: iteration.sourceProp, enabledProp, predicateProp, textField };
+}
+
+/** The query projects only the rendered collection. Empty search preserves order and identity. */
+export function collectionFilterExpression(filter: CollectionFilterIR, base: string, query: string): string {
+  const source = `${base}${filter.sourceProp}`;
+  const predicate = `${base}${filter.predicateProp}`;
+  return `(!${base}${filter.enabledProp} || !${query}.trim() ? ${source} : (${source} ?? []).filter(item => ` +
+    `${predicate} ? ${predicate}(item, ${query}) : item.${filter.textField}.toLocaleLowerCase().includes(${query}.trim().toLocaleLowerCase())))`;
+}

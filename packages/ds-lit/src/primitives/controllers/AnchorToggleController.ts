@@ -4,6 +4,8 @@ import { ControllableStateController } from './ControllableStateController.js';
 export interface AnchorToggleOptions {
   open?: () => boolean | undefined;
   defaultOpen?: boolean;
+  getAnchor?: () => HTMLElement | undefined;
+  getPanel?: () => HTMLElement | undefined;
   onOpenChange?: (value: boolean) => void;
 }
 
@@ -19,10 +21,10 @@ export class AnchorToggleController {
   private state: ControllableStateController<boolean>;
   anchorEl: HTMLElement | null = null;
   panelEl: HTMLElement | null = null;
-  private host: ReactiveControllerHost & EventTarget;
+  private readonly opts: AnchorToggleOptions;
 
   constructor(host: ReactiveControllerHost & EventTarget, opts: AnchorToggleOptions = {}) {
-    this.host = host;
+    this.opts = opts;
     this.state = new ControllableStateController(host, {
       controlled: opts.open,
       defaultValue: opts.defaultOpen ?? false,
@@ -37,19 +39,19 @@ export class AnchorToggleController {
   private _onKeydown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && this.open) {
       this.setOpen(false);
-      this.anchorEl?.focus();
+      (this.opts.getAnchor?.() ?? this.anchorEl)?.focus();
     }
   };
 
   private _onPointerDown = (e: PointerEvent) => {
-    const target = e.target as Node;
-    if (
-      this.open &&
-      this.panelEl && !this.panelEl.contains(target) &&
-      this.anchorEl && !this.anchorEl.contains(target)
-    ) {
-      this.setOpen(false);
-    }
+    if (!this.open) return;
+    const panel = this.opts.getPanel?.() ?? this.panelEl;
+    const anchor = this.opts.getAnchor?.() ?? this.anchorEl;
+    if (!panel || !anchor) return;
+    // The document sees a shadow host as event.target. The composed path
+    // includes the actual anchor and panel for an interaction inside either.
+    const path = e.composedPath();
+    if (!path.includes(panel) && !path.includes(anchor)) this.setOpen(false);
   };
 
   hostConnected() {

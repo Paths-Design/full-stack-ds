@@ -575,7 +575,7 @@ describe("generateSwiftUIComponentSource — final five", () => {
     expect(source).toContain("@ControllableState private var value: ControllableValue<Date?>");
     expect(source).toContain("@ControllableState private var values: ControllableValue<[Date]>");
     expect(source).toContain("@ControllableState private var month: ControllableValue<Date?>");
-    expect(source).toContain('locale: String = "en-US",');
+    expect(source).toContain('locale: String = "",');
     expect(source).toContain("FsdsDateGrid.compute(");
     expect(source).toContain("month: month.value,");
     expect(source).toContain("locale: locale,");

@@ -62,6 +62,8 @@ const behavior = useSelect({
   onOpenChange: () => onOpenChange,
   multiple: () => multiple,
 });
+let collectionQuery = $state("");
+const visibleItems = $derived((!searchable || !collectionQuery.trim() ? options : (options ?? []).filter(item => filterFn ? filterFn(item, collectionQuery) : item.label.toLocaleLowerCase().includes(collectionQuery.trim().toLocaleLowerCase()))));
 // @generated:end
 
 // @generated:start classes
@@ -94,11 +96,11 @@ const instanceId = $props.id();
   <div class={'select__content'} bind:this={behavior.panelRef.el} role="listbox" onkeydown={behavior.handleContentKeydown} tabindex="-1" id={`${instanceId}-content`}>
     {#if searchable}
     <div class={'select__search'}>
-      <input class={'select__searchInput'} type="text" aria-label={searchLabel} disabled={disabled} />
+      <input class={'select__searchInput'} bind:value={collectionQuery} type="text" aria-label={searchLabel} disabled={disabled} />
     </div>
     {/if}
     <div class={'select__options'}>
-      {#each (options ?? []) as item, index (index)}
+      {#each (visibleItems ?? []) as item, index (index)}
       <button class={'select__option'} role="option" type="button" onclick={() => behavior.setSelection(multiple ? ((Array.isArray(behavior.selection) ? behavior.selection : behavior.selection == null ? [] : [behavior.selection]).includes(item.value) ? (Array.isArray(behavior.selection) ? behavior.selection : behavior.selection == null ? [] : [behavior.selection]).filter((v) => v !== item.value) : [...(Array.isArray(behavior.selection) ? behavior.selection : behavior.selection == null ? [] : [behavior.selection]), item.value]) : item.value)} onkeydown={(e) => behavior.handleOptionKeydown(e, item.value)} tabindex="-1" aria-selected={(Array.isArray(behavior.selection) ? behavior.selection.includes(item.value) : item.value === behavior.selection)} data-value={item.value} disabled={item.disabled} aria-disabled={item.disabled}>
         <span>{item.label}</span>
       </button>

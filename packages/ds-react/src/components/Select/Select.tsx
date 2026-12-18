@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type HTMLAttributes, type ReactNode, useId } from "react";
+import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, useId, useState } from "react";
 import { Stack } from "../../primitives";
 import { useSelect } from "./useSelect";
 import "./Select.css";
@@ -45,7 +45,7 @@ export interface SelectProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaD
 // @generated:end
 
 // @generated:start subcomponents
-export interface SelectTriggerProps extends React.HTMLAttributes<HTMLElement> {
+export interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -84,7 +84,7 @@ export function SelectContent({
   );
 }
 
-export interface SelectOptionProps extends React.HTMLAttributes<HTMLElement> {
+export interface SelectOptionProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -121,7 +121,7 @@ export function Select({
   options,
   multiple,
   triggerLabel,
-  filterFn: _filterFn,
+  filterFn,
   searchable,
   empty,
   placeholder,
@@ -143,6 +143,8 @@ export function Select({
     multiple,
   });
 
+  const [collectionQuery, setCollectionQuery] = useState("");
+  const visibleItems = (!searchable || !collectionQuery.trim() ? options : (options ?? []).filter(item => filterFn ? filterFn(item, collectionQuery) : item.label.toLocaleLowerCase().includes(collectionQuery.trim().toLocaleLowerCase())));
   const classNames = [
     "select",
     size && `select--${size}`,
@@ -167,11 +169,11 @@ export function Select({
       <div className="select__content" role="listbox" onKeyDown={handleContentKeydown} tabIndex={-1} ref={panelRef} id={`${instanceId}-content`}>
         {searchable ? (
           <div className="select__search">
-            <input className="select__searchInput" type="text" aria-label={searchLabel} disabled={disabled} />
+            <input className="select__searchInput" value={collectionQuery} onChange={event => setCollectionQuery(event.currentTarget.value)} type="text" aria-label={searchLabel} disabled={disabled} />
           </div>
         ) : null}
         <div className="select__options">
-          {(options ?? []).map((item, index) => (
+          {(visibleItems ?? []).map((item, index) => (
             <button className="select__option" role="option" type="button" onClick={() => setSelection(multiple ? ((Array.isArray(selection) ? selection : selection == null ? [] : [selection]).includes(item.value) ? (Array.isArray(selection) ? selection : selection == null ? [] : [selection]).filter((v) => v !== item.value) : [...(Array.isArray(selection) ? selection : selection == null ? [] : [selection]), item.value]) : item.value)} onKeyDown={(event) => handleOptionKeydown(event, item.value)} tabIndex={-1} aria-selected={(Array.isArray(selection) ? selection.includes(item.value) : item.value === selection)} data-value={item.value} disabled={item.disabled} aria-disabled={item.disabled} key={index}>
               <span>
                 {item.label}

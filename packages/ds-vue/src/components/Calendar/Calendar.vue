@@ -45,7 +45,6 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   mode: "single",
   disabled: undefined,
-  locale: "en-US",
   shouldCloseOnSelect: true,
 });
 // @generated:end

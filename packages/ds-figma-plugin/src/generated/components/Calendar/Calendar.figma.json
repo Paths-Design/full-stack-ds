@@ -188,8 +188,8 @@
       "safeName": "locale",
       "type": "string",
       "required": false,
-      "description": "BCP 47 locale tag for date formatting.",
-      "defaultExpr": "\"en-US\"",
+      "description": "BCP 47 locale tag for date formatting and week ordering. Omitted or invalid tags use the runtime Intl locale.",
+      "defaultExpr": null,
       "nodeKind": null
     },
     {

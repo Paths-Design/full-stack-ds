@@ -479,6 +479,10 @@ function generateClassBody(ir: ComponentIR, bindings: PrimitiveBindings): string
     lines.push(`      host as ReactiveControllerHost & EventTarget,`);
     lines.push(`      {`);
     lines.push(`        open: opts.${openChannel.valueProp},`);
+    if (needsKeyboardPanelBinding(ir)) {
+      lines.push(`        getAnchor: () => opts.anchorEl,`);
+      lines.push(`        getPanel: () => opts.containerEl,`);
+    }
     // Only emit defaultOpen if the contract declares one for this channel.
     // Components like Toast omit `defaultValue` since they have an external
     // controller (ToastProvider) managing state.

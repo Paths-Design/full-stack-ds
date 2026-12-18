@@ -80,7 +80,7 @@ export function Calendar({
   ariaLabelledby,
   minDate,
   maxDate,
-  locale = "en-US",
+  locale,
   shouldCloseOnSelect = true,
   previousMonthLabel,
   nextMonthLabel,

@@ -25,6 +25,11 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isolateGitFixture } from "./isolate-git-fixture.mjs";
+
+// Git hooks export repository selection variables to all descendant commands.
+// Clear them before any foreign-repository fixture or nested checker runs.
+isolateGitFixture();
 
 const SCRIPT_SRC = join(dirname(fileURLToPath(import.meta.url)), "docs-claims-check.mjs");
 const SCRIPT_TEXT = readFileSync(SCRIPT_SRC, "utf8");

@@ -2547,6 +2547,12 @@
       "reason": "The transfer list min-size presentations depend on the authored list markup the runtime recreates without those size slots; they are withheld rather than emitted partially."
     },
     {
+      "id": "styles-logical-minimum-inline-size-refused",
+      "match": ["styles:/*/min-inline-size/**"],
+      "disposition": "refused",
+      "reason": "The USS property table has no logical min-inline-size handler. Controls.unsupported.json records this declaration as uss-property."
+    },
+    {
       "id": "styles-showmore-clamp-refused",
       "match": ["styles:/content/overflow/**", "styles:/content/display/**", "styles:/content/-webkit-box-orient/**", "styles:/content/-webkit-line-clamp/**", "styles:/content/line-clamp/**", "styles:/.show-more--expanded .show-more__content/**"],
       "requiresAny": [{"match": ["contract:/channels/expanded/value"], "valueIn": ["expanded"]}],

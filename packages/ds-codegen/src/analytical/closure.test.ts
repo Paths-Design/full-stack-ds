@@ -146,24 +146,19 @@ describe("the committed closure ledger", () => {
     expect(derivation.filter((d) => d.coordinate.endsWith("#present"))).toEqual([]);
     const cardinality = derivation.filter((d) => d.coordinate.startsWith("relation.derivedBy.join.cardinality"));
     expect(cardinality).toHaveLength(7);
-    // Standing here tracks the SUBTRACTION's verdicts and nothing else: the cardinality leaf is
-    // settled because REL-OPERATOR-LEAF-FACTORING-01 retained it as required derived vocabulary,
-    // and the rest are unresolved. Neither primitive is primitive FOR being in a closure -- which
-    // is the standing the closure form is forbidden to confer.
+    // Only a holding witness or a basis verdict supplies standing.
     expect(derivation.filter((d) => d.standing.state !== "unresolved").map((d) => d.coordinate)).toEqual([
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
+      "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.join.cardinality",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
     ]);
-    // And two ARE primitive, each because a single-coordinate witness ratifies it:
-    // REL-TOPOLOGY-AUTHORED-STIMULUS-01 witnessed the nest-levels ORDER and this slice witnessed the
-    // aggregate TARGET-GRAIN order, so the closures whose footprints contain either now carry the
-    // composite diagnosis rather than an outstanding one. That reading is obligation 8's, and
-    // asserting it here keeps it visible.
+    // Normalization cannot consume an independently necessary operand.
     expect(derivation.filter((d) => d.standing.state === "primitive").map((d) => d.coordinate)).toEqual([
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
+      "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
@@ -218,22 +213,17 @@ describe("adopting the closure form confers no standing", () => {
       else expect(s, `${coordinate} must read its own basis verdict, not the closure`).toEqual({ state: "resolved", disposition: verdict });
     }
     const primitiveDeps = r.dependencies.filter((d) => d.standing.state === "primitive");
-    // Six now, all for the same reason: a holding single-coordinate witness ratifies them.
     expect(primitiveDeps.map((d) => d.coordinate)).toEqual([
       "field.additivity.semi-additive.nonAdditiveAlong#arity",
       "field.additivity.semi-additive.nonAdditiveAlong#incidence",
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
+      "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
     ]);
     const affected = r.checks.filter((c) => c.obligations.find((o) => o.id.startsWith("8-"))!.detail.includes("PRIMITIVE"));
-    // Nineteen, not two. The two additivity closures were already there; witnessing the nest-levels
-    // ORDER put it in six more footprints; witnessing the aggregate TARGET-GRAIN order puts it in
-    // all six `aggregate-to-grain~X` footprints, five of which the ORDER facet does not reach; and
-    // witnessing the normalize FIELD incidence puts it in the two `normalize~X` footprints, which
-    // no earlier filing reached. Those closures carry obligation 8's composite diagnosis rather
-    // than an outstanding one.
+    // Any primitive dependency prevents isolation of its carrier.
     expect(affected.map((c) => c.carrier).sort()).toEqual([
       "field.additivity.kind:additive~semi-additive",
       "field.additivity.kind:semi-additive~ratio-measure",
@@ -243,6 +233,8 @@ describe("adopting the closure form confers no standing", () => {
       "relation.derivedBy.kind:aggregate-to-grain~nest",
       "relation.derivedBy.kind:aggregate-to-grain~normalize",
       "relation.derivedBy.kind:aggregate-to-grain~project",
+      "relation.derivedBy.kind:bin~graph",
+      "relation.derivedBy.kind:bin~project",
       "relation.derivedBy.kind:join~bin",
       "relation.derivedBy.kind:join~graph",
       "relation.derivedBy.kind:join~nest",
@@ -824,6 +816,7 @@ describe("the unresolved dependencies are blocked by EVIDENCE, not by an undecid
       "field.additivity.semi-additive.nonAdditiveAlong#arity",
       "field.additivity.semi-additive.nonAdditiveAlong#incidence",
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
+      "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
@@ -1217,7 +1210,7 @@ describe("a receipt's pair enters a closure only when that closure's own obligat
 });
 
 describe("what actually blocks the closures, decomposed by coordinate kind", () => {
-  it("names the reference-topology facets as the keystone, and separates them from the candidates that block nothing", () => {
+  it("separates dependency shapes from the standing needed to isolate each carrier", () => {
     // The candidate list is not the obligation. Decomposed, the unresolved candidates split four ways,
     // and the closures' unsettled footprints split the same way -- which is what turns an
     // undifferentiated backlog into a targeted one.
@@ -1231,12 +1224,10 @@ describe("what actually blocks the closures, decomposed by coordinate kind", () 
       return out;
     };
 
-    expect(unresolved.length).toBe(68);
-    expect(tally(unresolved)).toEqual({ "reference-topology": 25, "member-absence": 8, leaf: 7, "member-pair": 28 });
+    expect(unresolved.length).toBe(67);
+    expect(tally(unresolved)).toEqual({ "reference-topology": 24, "member-absence": 8, leaf: 7, "member-pair": 28 });
 
-    // EVERY blocked closure depends on at least one reference-topology facet, and sixteen of the
-    // twenty-two on NOTHING ELSE. So those facets are the keystone: settle them and obligation 8
-    // can hold for sixteen carriers that today cannot promote at all.
+    // Shape includes primitive dependencies. Resolving open references alone cannot discharge these.
     const r = checkClosures();
     const shape: Record<string, number> = {};
     const dependents = new Set<string>();
@@ -1249,48 +1240,12 @@ describe("what actually blocks the closures, decomposed by coordinate kind", () 
     }
     expect(shape).toEqual({ "reference-topology": 16, "member-pair+reference-topology": 6 });
 
-    // And only part of the topology facets block anything at all: the rest, and every
-    // non-topology candidate, are a separate obligation that no carrier is waiting on.
-    // Five topology facets left the kernel with the sequence declaration, so the
-    // unresolved topology set is 28 rather than 33.
+    // Only project versus graph lacks a primitive dependency. It still owes sufficiency.
+    expect(r.checks.filter((c) => !c.standing.some((s) => s.standing.state === "primitive")).map((c) => c.carrier))
+      .toEqual(["relation.derivedBy.kind:project~graph"]);
     const topology = unresolved.filter((id) => kindOf(id) === "reference-topology");
-    // 25: the FIRST bound-incidence witness (nest.levels#incidence, rounds
-    // 31-37) moved it out of unresolved for one round; the footprint-aware
-    // classifier put it back, because its erasure takes the sibling ORDER facet
-    // of a surviving list and so does not ratify primitive standing.
-    // 25: the two bounds#incidence facets opened by REL-FIELD-BOUNDS-01 join
-    // them unresolved — nothing witnesses them yet, and their first consumer is
-    // the bounds:row-consistent obligation.
-    expect(topology.length).toBe(25);
-    // Fourteen, not sixteen: two of the sixteen were witnessed -- `relation.derivedBy.nest.levels#order`
-    // by REL-TOPOLOGY-AUTHORED-STIMULUS-01 and `relation.derivedBy.aggregate-to-grain.toGrain#order` by
-    // REL-ORDER-FACET-SEMANTICS-01 -- so neither is unresolved and neither is counted here, while the
-    // closures that depended on them still depend on a PRIMITIVE coordinate and stay blocked.
-    // Twelve: two of the sixteen were witnessed (see above), and two more -- `keep#order` and
-    // `nonAdditiveAlong#order` -- left the kernel with the sequence declaration, so they are
-    // neither unresolved nor in a footprint any more.
-    // Ten: `nest.levels#incidence` is unresolved again after the footprint-aware classifier
-    // demoted it, so it blocks its carriers once more rather than being counted settled -- and
-    // `normalize.field#incidence` LEFT this set by being witnessed, which is the filing that
-    // reaches the `normalize~X` carriers.
-    expect(topology.filter((id) => dependents.has(id)).length).toBe(10);
-    // 48, not 57: three coordinates that blocked nothing are gone from the kernel -- `along#order`,
-    // `peers[]#order` and `grainWitness#order` -- and six more left the unresolved set with a
-    // verdict, so the non-blocking unresolved count falls by nine. Those six are
-    // `evidence.grainWitness#incidence`, `relation.derivedBy.aggregate-to-grain.from#incidence`,
-    // `field.additivity.kind:non-additive~ratio-measure`, `observation.null:censored~suppressed`
-    // and the two orders settled earlier: each blocked no carrier, so filing it moved this count
-    // and no other. `relation.derivedBy.normalize.field#incidence` -- filed after them -- DID block
-    // carriers, so it left this count alone and moved the closures' composite diagnosis instead
-    // (the `affected` list above grows by the two `normalize~X` carriers). The grain
-    // witness coordinate returned to unresolved when its fabricated pair was retired, and
-    // it blocks no carrier either, so this count is back to 49. The bounds
-    // slice\'s two #incidence facets join the UNRESOLVED set but block no
-    // carrier (nothing witnesses them and no closure depends on them yet), so
-    // the non-blocking count rises by FOUR: 49 -> 53. The bounds slice\'s four
-    // unresolved facets (#present and #incidence on lower and upper) block no
-    // carrier — nothing witnesses them and no closure depends on them yet — and
-    // the two bare bounds references are excluded (they are not coordinates).
+    expect(topology.length).toBe(24);
+    expect(topology.filter((id) => dependents.has(id)).length).toBe(9);
     expect(unresolved.filter((id) => !dependents.has(id)).length).toBe(53);
   });
 });

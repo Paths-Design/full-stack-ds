@@ -94,7 +94,7 @@ describe("one definition of primitive support, consumed by every surface", () =>
       const audited = report.witnesses.find((a) => a.witness === id);
       if (audited) expect(audited.standing, `${id} audit standing`).toBe("primitive");
     }
-    expect(ratified.size).toBe(62);
+    expect(ratified.size).toBe(63);
   });
 
   it("the classifier names THREE consequences, and each is exercised by a real witness", () => {
@@ -173,18 +173,10 @@ describe("the footprint-class triage over the live basis candidates", () => {
   it("counts the ratifiable unresolved set and its corpus-moving subset, which is what filing may draw on", () => {
     const ratifiable = unresolved.filter((id) => readSupport([id], footprint, byId).ratifies);
     const moving = ratifiable.filter(movesOnCorpus);
-    // 65 of the 68 unresolved candidates could in principle be ratified (the
-    // other three are the blocked set above). 51 of those 65 actually change a
-    // fixture; the remaining 14 are corpus-dead -- their erasure IS the binding
-    // the corpus writes, a corpus fact and not a defect, which C1e enumerates.
-    //
-    // NON-IDENTITY IS NOT EVIDENCE. Changing a fixture only says the erasure
-    // does something; a witness still needs two stimuli the oracle SEPARATES
-    // that the erasure identifies, and the constructibility triage below
-    // measures that separately -- 16 of the 60 have such a shape at all.
-    expect(unresolved.length).toBe(68);
-    expect(ratifiable.length).toBe(65);
-    expect(moving.length).toBe(51);
+    // A moving erasure still needs a pair with independent, distinct outcomes.
+    expect(unresolved.length).toBe(67);
+    expect(ratifiable.length).toBe(64);
+    expect(moving.length).toBe(50);
     // And the blocked three are NOT in it.
     expect(ratifiable).not.toContain("relation.derivedBy.nest.levels#incidence");
     expect(ratifiable).not.toContain("structure.peers[]#present");
@@ -260,7 +252,7 @@ describe("the constructibility triage: what EVIDENCE each ratifiable candidate h
       expect(bySpecimenShape).toContain("relation.derivedBy.graph.value#incidence");
       // And the remainder have no separating shape at all, which is a corpus gap
       // and not an instrument one.
-      expect(ratifiable.length - bySpecimenShape.length).toBe(48);
+      expect(ratifiable.length - bySpecimenShape.length).toBe(47);
     },
     600_000,
   );

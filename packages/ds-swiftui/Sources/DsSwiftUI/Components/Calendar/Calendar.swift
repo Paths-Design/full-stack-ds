@@ -65,7 +65,7 @@ public struct Calendar: View {
         defaultMonth: Date? = nil,
         onMonthChange: ((Date?) -> Void)? = nil,
         mode: CalendarMode = .single,
-        locale: String = "en-US",
+        locale: String = "",
         caption: String? = nil,
         disabled: Bool = false,
         minDate: Date? = nil,

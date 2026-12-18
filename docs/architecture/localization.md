@@ -5,7 +5,7 @@ status: active
 title: Component message catalogs
 owner: "@darianrosebrook"
 updated: 2026-12-17
-verified_at_commit: 300b1e8be15f7d3043d7fa52a8905736f251ff25
+verified_at_commit: 801f030ec0c6eab26a27276ce38fac743d078d48
 governs:
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-codegen/src/messages.ts
@@ -41,8 +41,9 @@ its own catalog and pass it as a prop.
   value-shaped binding: `message:pageCount(count=paged:count)`.
 - **`defaultMessage: "<key>"`** on a string prop makes the message the prop's
   default. It excludes a literal `default`.
-- **`translatable: false`** marks a string prop whose literal default is not
-  user-facing, such as Calendar's `locale` (`"en-US"`) or an icon name.
+- **`translatable: false`** marks a string prop that carries data such as
+  a BCP 47 locale tag or an icon name. A literal default on this kind of
+  prop does not supply user-facing copy.
 - **Sequence labels** (`sequence.labels.start/stop/item/position`) name
   messages. The sequence runtime is the only writer of the rotation control's
   text and name; `position` takes `index` and `count`.
@@ -139,8 +140,10 @@ project supported direct strings and templates from consumer properties.
 Text derived from a date is formatted, not translated. The `dateGrid` block
 of a [month date grid](date-grid.md) names the prop carrying a BCP 47 tag (`localeProp`, Calendar's
 `locale`); the IR refuses one that is not a string prop declared
-`translatable: false` (`packages/ds-codegen/src/date-grid.ts`). Each family's
-date-grid core formats from that tag:
+`translatable: false` (`packages/ds-codegen/src/date-grid.ts`). Calendar uses
+the runtime locale when the caller omits the tag. The web runtime also
+uses that locale for invalid tags. Each family's date-grid core derives
+the following values from the locale.
 
 - the caption (month and year), each day's number, and its full date as the
   day control's accessible name;

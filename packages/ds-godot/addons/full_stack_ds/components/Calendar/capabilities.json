@@ -295,7 +295,6 @@
   "projectedProps": [],
   "defaults": {
     "mode": "\"single\"",
-    "locale": "\"en-US\"",
     "shouldCloseOnSelect": "true"
   },
   "excludedProps": [
@@ -418,7 +417,7 @@
     "disabled: no executable native projection",
     "minDate: no executable native projection",
     "maxDate: no executable native projection",
-    "locale: declared default is not projected into the generated scene",
+    "locale: no executable native projection",
     "shouldCloseOnSelect: declared default is not projected into the generated scene",
     "previousMonthLabel: no executable native projection",
     "nextMonthLabel: no executable native projection"

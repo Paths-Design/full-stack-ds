@@ -72,7 +72,7 @@ fun Calendar(
     defaultMonth: Date? = null,
     onMonthChange: ((Date) -> Unit)? = null,
     mode: CalendarMode = CalendarMode.Single,
-    locale: String = "en-US",
+    locale: String = "",
     caption: String? = null,
     disabled: Boolean = false,
     minDate: Date? = null,

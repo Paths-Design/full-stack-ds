@@ -49,7 +49,7 @@ export function Calendar({
   disabled,
   minDate,
   maxDate,
-  locale = "en-US",
+  locale,
   previousMonthLabel,
   nextMonthLabel,
   defaultValue = undefined,
