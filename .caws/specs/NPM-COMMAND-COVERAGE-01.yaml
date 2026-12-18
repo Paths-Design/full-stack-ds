@@ -1,9 +1,10 @@
 id: NPM-COMMAND-COVERAGE-01
 title: 'Exercise public Command keyboard behavior in the web coverage suites'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: npm-command-coverage
 created_at: '2026-12-18T05:13:31.584Z'
-updated_at: '2026-12-18T05:13:31.584Z'
+updated_at: '2026-12-18T05:14:02.325Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
