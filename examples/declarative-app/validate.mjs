@@ -1,3 +1,4 @@
+import { detailGraph } from "./related.mjs";
 import { panorama } from "./panorama.mjs";
 import { project } from "./collection.mjs";
 import { validateDesign } from "./layer-design.mjs";
@@ -279,11 +280,12 @@ export function detailTemplates({ detail }) {
   return templates;
 }
 
-function expand(source, items, query) {
+function expand(source, items, query, mode) {
   const { pages, header } = source;
   const { rows, bindings, selection } = project(source.collection, items, query);
   const list = bindList(pages, rows, bindings);
-  const details = detailTemplates(source).flatMap(template => rows.map(item => bind(template, item)));
+  const details = source.related ? detailGraph(source, rows, bind, mode).pages()
+    : detailTemplates(source).flatMap(template => rows.map(item => bind(template, item)));
   const result = [...list, ...details].map(page => wrap(page, header));
   return { pages: result, selection };
 }
@@ -352,7 +354,9 @@ export function validateResolved(raw) {
 }
 
 export function compile(source, query = {}, starters) {
-  shape(source, "collection title start layout themes items header detail pages", "app");
+  const related = Object.hasOwn(source, "related");
+  if (related) assert(starters && Array.isArray(source.related) && source.related.length, "Expected Vue related templates");
+  shape(source, "collection title start layout themes items header detail pages" + (related ? " related" : ""), "app");
   const { title, start, items, themes, layout } = source;
   validateAppearance(layout, themes);
   validateItems(items, source.collection);
@@ -360,7 +364,14 @@ export function compile(source, query = {}, starters) {
   validatePages({ title, start, pages }, false, starters);
   // Validate both branches even if the supplied collection is empty.
   const probe = Object.fromEntries(Object.keys(source.collection.columns).map(key => [key, "sample"]));
-  validatePages({ title, start, pages: expand(source, items.length ? [] : [probe], {}).pages }, false, starters);
+  if (related) {
+    // Even a populated collection may have no children. Exercise every
+    // relation and every empty fallback independently of the current filter.
+    const depth = Math.max(...source.related.map(item => item.params.length));
+    for (let level = 0; level <= depth; level++)
+      validatePages({title,start,pages:expand(source,[probe],{},level).pages}, false, starters);
+  }
+  validatePages({ title, start, pages: expand(source, items.length || related ? [] : [probe], {}).pages }, false, starters);
   const artwork = Object.fromEntries(Object.entries(themes).map(([key, palette]) =>
     [key, panorama(palette, key === "night")]));
   return { title, start, layout, themes, artwork, pages, selection };

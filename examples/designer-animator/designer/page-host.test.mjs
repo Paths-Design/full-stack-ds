@@ -14,7 +14,7 @@ import {
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { root, discover, readSource, publish, locationFor } from '../../declarative-app/routes.mjs';
+import { root, discover, readSource, publish, locationFor, match } from '../../declarative-app/routes.mjs';
 import { createRuntime } from '../../declarative-app/runtime.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
 import { compile } from '../../declarative-app/validate.mjs';
@@ -597,4 +597,185 @@ test('reject invalid template scope, folders, shadowing, locks and a link placed
     JSON.parse(readFileSync(join(dir, 'pages/index.json'), 'utf8')),
     original.files['index.json'],
   );
+});
+
+const hikeFile = 'hikes/[id].json';
+const tripFile = 'hikes/[parent]/journeys/[id].json';
+const gearFile = 'hikes/[parent]/journeys/[plan]/gear/[id].json';
+const journey = {
+  slug: 'journeys',
+  title: 'Trip details',
+  label: 'View trip',
+  binding: { resource: 'trips', heading: 'meeting', body: 'date' },
+};
+const gear = {
+  slug: 'gear',
+  title: 'Gear details',
+  label: 'View item',
+  binding: { resource: 'items', heading: 'item', body: 'ready' },
+};
+function makeRelated(dir) {
+  for (const [file, op] of [
+    [hikeFile, journey],
+    [tripFile, gear],
+  ]) {
+    const s = open(dir, file);
+    s.run('createPage', op);
+    s.apply();
+  }
+  return discover(dir);
+}
+test('review, undo, save and reopen a resource chain with parent-specific variables and navigation', (t) => {
+  const { dir } = fixture(t);
+  const before = discover(dir);
+  const session = open(dir, hikeFile);
+  const next = session.run('createPage', journey);
+  assert.equal(next.newFile, tripFile);
+  assert(
+    next.layers.some(
+      (layer) =>
+        layer.goto === 'hikes-journeys' &&
+        layer.repeat &&
+        layer.available.includes('meeting') &&
+        !layer.available.includes('name'),
+    ),
+  );
+  assert.equal(session.run('undo').dirty, false);
+  assert.equal(session.run('redo').newFile, tripFile);
+  assert.equal(session.run('review').review.creation.file, tripFile);
+  assert.deepEqual(discover(dir), before);
+  session.apply();
+  const parent = open(dir, tripFile);
+  const draft = parent.run('createPage', gear);
+  assert.equal(draft.newFile, gearFile);
+  assert(
+    draft.layers.some(
+      (layer) => layer.repeat && layer.available.includes('item') && !layer.available.includes('meeting'),
+    ),
+  );
+  assert.equal(
+    parent.run('preview').page,
+    parent.read().flow.frames.find((f) => f.file === tripFile).previewName,
+  );
+  parent.apply();
+  const child = open(dir, gearFile);
+  assert(child.layers.some((layer) => layer.goto === 'hikes-journeys' && layer.available.includes('plan')));
+  const input = discover(dir);
+  for (const [file, content] of Object.entries(before.files))
+    if (file !== hikeFile) assert.deepEqual(input.files[file], content);
+  const { source, routes } = publish(input, starters);
+  assert.equal(
+    locationFor(routes, 'hikes-journeys-gear', { parent: 'mirror', plan: 'sunrise', id: 'kit' }),
+    '/hikes/mirror/journeys/sunrise/gear/kit',
+  );
+  assert.throws(() => locationFor(routes, 'hikes-journeys-gear', { plan: 'sunrise', id: 'kit' }), /Missing/);
+  assert.throws(
+    () => locationFor(routes, 'hikes-journeys-gear', { parent: 'fern', plan: 'dusk', id: 'kit' }),
+    /Unknown related record/,
+  );
+  assert.throws(
+    () => locationFor(routes, 'hikes-journeys-gear', { parent: 'mirror', plan: 'sunrise', id: 'map' }),
+    /Unknown related record/,
+  );
+  assert.deepEqual(match(routes, '/hikes/mirror/journeys/sunrise/gear/kit').params, {
+    parent: 'mirror',
+    plan: 'sunrise',
+    id: 'kit',
+  });
+  assert.equal(match(routes, '/hikes/mirror/journeys/sunrise/gear/map'), undefined);
+  assert.equal(match(routes, '/hikes/fern/journeys/dusk/gear/kit'), undefined);
+  const back = child.layers.find((layer) => layer.goto === 'hikes-journeys');
+  assert.deepEqual(back.params, { parent: '{{parent}}', id: '{{plan}}' });
+  assert.throws(() => child.run('link', { id: back.id, action: 'none' }), /Related links/);
+  assert.throws(() => publish(input), /Vue related/);
+  assert(!JSON.stringify(source).includes('Avery Chen'));
+  assert(!JSON.stringify(source).includes('permissions'));
+  const runtime = createRuntime(JSON.stringify(source), starters);
+  const run = (id, title, expected) => {
+    const { pages } = runtime('read');
+    const byName = (name) => pages.find((p) => p.name === name);
+    const body = (page) => page.tree['fsds.Stack'].props.children[1]['fsds.Stack'].props.children;
+    const go = (page, label) =>
+      body(page)
+        .flatMap((n) => n['fsds.Stack']?.props.children ?? [n])
+        .find((node) => node['fsds.Button']?.props.children === label)['fsds.Button'].goto;
+    const root = byName('trail-' + id);
+    const parent = byName(go(root, 'View trip'));
+    assert.equal(body(parent)[1]['fsds.Text'].props.children, title);
+    const child = byName(go(parent, 'View item'));
+    assert.equal(body(child)[1]['fsds.Text'].props.children, expected);
+    assert.equal(go(child, 'Back'), parent.name);
+    assert.equal(go(parent, 'Back'), root.name);
+    return child.name;
+  };
+  const first = run('fern', 'Cedar bridge', 'Water filter');
+  assert.notEqual(first, run('mirror', 'Lake overlook', 'Trekking poles'));
+  assert.equal(
+    runtime('filter').pages.some((page) => JSON.stringify(page).includes('Trekking poles')),
+    false,
+  );
+  assert.equal(
+    runtime('replace', '[]').pages.some((p) => p.name.startsWith('related-')),
+    false,
+  );
+  runtime('reset');
+  run('mirror', 'Lake overlook', 'Trekking poles');
+});
+test('reject forged parent routes, unrelated collections, missing ancestors and mismatched navigation', (t) => {
+  const { dir } = fixture(t);
+  const host = open(dir, hikeFile);
+  assert.throws(() => host.run('createPage', gear), /matching parent/);
+  assert.throws(
+    () => host.run('createPage', { ...journey, binding: { ...journey.binding, heading: 'item' } }),
+    /column/,
+  );
+  assert.equal(host.read().dirty, false);
+  const input = makeRelated(dir);
+  function reject(change, reason) {
+    const draft = structuredClone(input);
+    change(draft);
+    assert.throws(() => publish(draft, starters), reason);
+  }
+  reject((d) => {
+    d.files[gearFile].parentPage = 'trail-{{id}}';
+  }, /parent route/);
+  reject((d) => {
+    d.files[gearFile.replace('[plan]', '[wrong]')] = d.files[gearFile];
+    delete d.files[gearFile];
+  }, /parent route/);
+  reject((d) => {
+    d.records.resources.items.parent = 'items';
+  }, /chain/);
+  reject((d) => {
+    d.records.examples.items[0].parent = 'copper';
+  }, /Unknown example parent/);
+  reject((d) => {
+    d.records.examples.items[0].owner = 'other';
+  }, /columns/);
+  reject((d) => {
+    d.records.examples.items.push(d.records.examples.items[0]);
+  }, /Duplicate example/);
+  reject((d) => {
+    d.files[gearFile].tree['fsds.Stack'].props.children.at(-1)['fsds.Button'].params.id = '{{id}}';
+  }, /parameters/);
+  reject((d) => {
+    d.records.examples.items = [];
+    d.files[gearFile].tree['fsds.Stack'].props.children[1]['fsds.Text'].props.children = '{{meeting}}';
+  }, /unknown binding/);
+  reject((d) => {
+    d.files[tripFile].tree['fsds.Stack'].props.children.at(-1).destination = 'hikes-journeys';
+  }, /related repeat/);
+  reject((d) => {
+    d.records.examples.items.push({
+      parent: 'fern',
+      plan: 'dusk',
+      id: 'book',
+      item: 'Guidebook',
+      ready: false,
+    });
+    d.files[tripFile].tree['fsds.Stack'].props.children.at(-1).empty['fsds.Text'].props.children = '{{item}}';
+  }, /unknown binding/);
+  const empty = structuredClone(input);
+  empty.records.examples = {};
+  assert(!JSON.stringify(compile(publish(empty, starters).source, {}, starters)).includes('Water filter'));
 });
