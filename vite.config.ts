@@ -15,6 +15,14 @@ import { litPreviewPlugin } from "./src/runtime/lit-preview/vite-plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Other checkouts and retained package consumers have their own HTML and
+// tsconfig files. Anchor at this checkout so it can itself be a worktree.
+const separateProjects = [
+  path.join(__dirname, ".caws/worktrees"),
+  path.join(__dirname, ".caws/state/release-evidence"),
+  path.join(__dirname, ".caws/state/dependency-cache"),
+];
+
 // Framework plugins are listed below the React showcase plugin. Their default
 // include patterns are already extension-scoped (`*.vue`, `*.svelte`,
 // `*.svelte.ts`) so they don't claim files outside their workspace; the
@@ -22,6 +30,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // step 2+) will additionally serve `/preview/<fw>/...` routes that compose
 // these transforms.
 export default defineConfig({
+  server: {
+    watch: {
+      ignored(file: string) {
+        const absolute = path.resolve(__dirname, file);
+        return separateProjects.some(dir => absolute === dir || absolute.startsWith(dir + path.sep));
+      },
+    },
+  },
   plugins: [
     // plugin-react's default include is /\.(mdx|js|jsx|ts|tsx)$/ which
     // matches:
