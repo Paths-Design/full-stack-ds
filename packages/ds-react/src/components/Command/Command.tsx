@@ -119,7 +119,7 @@ export function CommandGroupItems({
   );
 }
 
-export interface CommandItemProps extends React.HTMLAttributes<HTMLElement> {
+export interface CommandItemProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;

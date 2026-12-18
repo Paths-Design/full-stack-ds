@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type HTMLAttributes, type ReactNode, useId, useState } from "react";
+import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, useId, useState } from "react";
 import { Stack } from "../../primitives";
 import { useSelect } from "./useSelect";
 import "./Select.css";
@@ -45,7 +45,7 @@ export interface SelectProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaD
 // @generated:end
 
 // @generated:start subcomponents
-export interface SelectTriggerProps extends React.HTMLAttributes<HTMLElement> {
+export interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -84,7 +84,7 @@ export function SelectContent({
   );
 }
 
-export interface SelectOptionProps extends React.HTMLAttributes<HTMLElement> {
+export interface SelectOptionProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode;
   className?: string;
   "data-testid"?: string;

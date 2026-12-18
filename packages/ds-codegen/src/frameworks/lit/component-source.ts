@@ -1,3 +1,4 @@
+import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
@@ -949,20 +950,7 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(`    let ctx: ${ir.name}ContextValue;`);
   lines.push(`    try { ctx = this._ctx.value; } catch { return; }`);
   lines.push(`    const list = e.currentTarget as HTMLElement;`);
-  lines.push(`    const origin = (e.target as Element | null)?.closest?.('[role="tab"]');`);
-  lines.push(`    // Each list owns its rendered tabs; nested lists handle their own events.`);
-  lines.push(`    if (!origin || origin.closest('[role="tablist"]') !== list) return;`);
-  lines.push(`    const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter((tab) => {`);
-  lines.push(`      if (tab.closest('[role="tablist"]') !== list || tab.matches(':disabled, [disabled], [aria-disabled="true"]')) return false;`);
-  lines.push(`      for (let node: HTMLElement | null = tab; node; node = node.parentElement) {`);
-  lines.push(`        if (node.hidden || node.hasAttribute('inert')) return false;`);
-  lines.push(`        const style = getComputedStyle(node);`);
-  lines.push(`        if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;`);
-  lines.push(`      }`);
-  lines.push(`      return true;`);
-  lines.push(`    });`);
-  lines.push(`    const currentIndex = tabs.indexOf(origin as HTMLElement);`);
-  lines.push(`    if (currentIndex < 0) return;`);
+  lines.push(...tabNavigationCandidates("    "));
   lines.push(`    const isHorizontal = ctx.orientation !== "vertical";`);
   lines.push(`    const rtl = isRtl(list);`);
   lines.push(`    const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";`);

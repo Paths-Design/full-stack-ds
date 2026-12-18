@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
 import { prepareHighlightSource } from "../../primitives/highlight/tokenize";
 import "./CodeBlock.css";
@@ -22,7 +22,7 @@ export type CodeBlockTokenType = "comment" | "definition" | "keyword" | "plain" 
 // @custom:end
 
 // @generated:start props
-export interface CodeBlockProps {
+export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "code" | "data-testid" | "highlight" | "language" | "showLineNumbers" | "tokens"> {
   code: string;
   language: CodeBlockLanguage;
   highlight?: boolean;

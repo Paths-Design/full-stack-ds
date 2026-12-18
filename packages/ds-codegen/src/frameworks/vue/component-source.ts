@@ -1,3 +1,4 @@
+import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
@@ -1224,20 +1225,7 @@ export function generateVueCompoundStateParts(
     ``,
     `function handleKeyDown(e: KeyboardEvent): void {`,
     `  const list = e.currentTarget as HTMLElement;`,
-    `  const origin = (e.target as Element | null)?.closest?.('[role="tab"]');`,
-    `  // Each list owns its rendered tabs; nested lists handle their own events.`,
-    `  if (!origin || origin.closest('[role="tablist"]') !== list) return;`,
-    `  const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter((tab) => {`,
-    `    if (tab.closest('[role="tablist"]') !== list || tab.matches(':disabled, [disabled], [aria-disabled="true"]')) return false;`,
-    `    for (let node: HTMLElement | null = tab; node; node = node.parentElement) {`,
-    `      if (node.hidden || node.hasAttribute('inert')) return false;`,
-    `      const style = getComputedStyle(node);`,
-    `      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;`,
-    `    }`,
-    `    return true;`,
-    `  });`,
-    `  const currentIndex = tabs.indexOf(origin as HTMLElement);`,
-    `  if (currentIndex < 0) return;`,
+    ...tabNavigationCandidates("  "),
     `  const isHorizontal = ctx.orientation !== "vertical";`,
     `  const rtl = isRtl(list);`,
     `  const towardEnd = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";`,

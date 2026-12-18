@@ -552,8 +552,7 @@ export class TabsListElement extends LitElement {
     try { ctx = this._ctx.value; } catch { return; }
     const list = e.currentTarget as HTMLElement;
     const origin = (e.target as Element | null)?.closest?.('[role="tab"]');
-    // Each list owns its rendered tabs; nested lists handle their own events.
-    if (!origin || origin.closest('[role="tablist"]') !== list) return;
+    if (e.target !== list && (!origin || origin.closest('[role="tablist"]') !== list)) return;
     const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter((tab) => {
       if (tab.closest('[role="tablist"]') !== list || tab.matches(':disabled, [disabled], [aria-disabled="true"]')) return false;
       for (let node: HTMLElement | null = tab; node; node = node.parentElement) {
@@ -563,7 +562,10 @@ export class TabsListElement extends LitElement {
       }
       return true;
     });
-    const currentIndex = tabs.indexOf(origin as HTMLElement);
+    // Programmatic focus on the list starts at its selected enabled tab.
+    const currentIndex = e.target === list
+      ? tabs.findIndex(tab => tab.getAttribute("aria-selected") === "true")
+      : tabs.findIndex(tab => tab === origin);
     if (currentIndex < 0) return;
     const isHorizontal = ctx.orientation !== "vertical";
     const rtl = isRtl(list);

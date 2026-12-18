@@ -1,4 +1,5 @@
 // @generated:start imports
+import { type HTMLAttributes } from "react";
 import { Stack } from "../../primitives";
 import { useRadioGroup } from "./useRadioGroup";
 import "./RadioGroup.css";
@@ -19,7 +20,7 @@ export type RadioGroupOrientation = "vertical" | "horizontal";
 // @custom:end
 
 // @generated:start props
-export interface RadioGroupProps {
+export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLElement>, "ariaLabel" | "children" | "className" | "data-testid" | "defaultValue" | "name" | "onChange" | "options" | "orientation" | "value"> {
   options?: RadioGroupOption[];
   name: string;
   value?: string;

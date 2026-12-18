@@ -1,4 +1,5 @@
 // @generated:start imports
+import { type HTMLAttributes } from "react";
 import { Stack } from "../../primitives";
 import "./CodeSnippet.css";
 // @generated:end
@@ -16,7 +17,7 @@ export type CodeSnippetElement = "code" | "kbd" | "samp";
 // @custom:end
 
 // @generated:start props
-export interface CodeSnippetProps {
+export interface CodeSnippetProps extends Omit<HTMLAttributes<HTMLElement>, "as" | "children" | "className" | "data-testid" | "text"> {
   text: string;
   as?: CodeSnippetElement;
   className?: string;
