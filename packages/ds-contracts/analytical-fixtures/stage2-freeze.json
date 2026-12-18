@@ -4,8 +4,8 @@
     "fixtures.jsonl": "317507a6a81a65dedc8c8b1cb8a97ee795e378c4c95773e407993478e7d8c193"
   },
   "authority": {
-    "coordinateBasisDigest": "1196a0f0bd79fc2bcbfe4366c133ca1a4d97305f779b667b6dc3106caf7ca163",
-    "erasureAuthorityDigest": "b91ecc00dc935ad4df260a18eb7112d7f7d509ea1ea233ae76d042557cf07176",
+    "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
+    "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
     "witnessAuthorityDigest": "0e439a4d09eec5d9ec50f7e868b6926fe9684b540ace972f7e232dd194ca4eb7",
     "quotientSchemaVersion": 1,
     "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
@@ -913,10 +913,16 @@
   "adjudicated": {},
   "transitions": [
     {
-      "identity": "ruleDigest",
-      "from": "b89c6fbed89bb1852a5f8a57b0dc3580de2461c5637db5a445d41e8154439b26",
-      "to": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91",
-      "reason": "REL-TYPED-FLOW-01 separates typed endpoints. Existing conservation fixtures use ordinary string endpoints. Holdout FX_H_ROUTES_CONSERVED_ONE_EDGE_UNREADABLE still lacks a quantity on c to d. The other holdouts do not require conservation. Baseline conserved and erasure check flags only ruleDigest."
+      "identity": "coordinateBasisDigest",
+      "from": "1196a0f0bd79fc2bcbfe4366c133ca1a4d97305f779b667b6dc3106caf7ca163",
+      "to": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
+      "reason": "REL-ENDPOINT-INCIDENCE-01 declares edgeTo as the distinct sibling of the graph source field. The operand remains a reference to an input field. Coordinate names, operand namespaces and derivation laws are unchanged."
+    },
+    {
+      "identity": "erasureAuthorityDigest",
+      "from": "b91ecc00dc935ad4df260a18eb7112d7f7d509ea1ea233ae76d042557cf07176",
+      "to": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
+      "reason": "REL-ENDPOINT-INCIDENCE-01 prevents source erasure from assigning the surviving target name to both ends of a directed edge. Reordering the flow inputs with the target first exposes the defect. The frozen corpus erasure results agree. Non-confluent joint claims remain inadmissible."
     }
   ]
 }

@@ -121,7 +121,13 @@ export const DERIVATION_OPERANDS: Record<string, Record<string, OperandDecl>> = 
   bin: { from: "relation", field: "field" },
   normalize: { from: "relation", field: "field" },
   project: { from: "relation", keep: { namespace: "field", mirrors: "result.fields" } },
-  graph: { from: "relation", edgeFrom: "field", edgeTo: { namespace: "field", distinctFrom: "edgeFrom" }, value: "field" },
+  graph: {
+    from: "relation",
+    // Either endpoint may be erased alone. The surviving endpoint constrains its replacement.
+    edgeFrom: { namespace: "field", distinctFrom: "edgeTo" },
+    edgeTo: { namespace: "field", distinctFrom: "edgeFrom" },
+    value: "field",
+  },
 };
 
 /**
