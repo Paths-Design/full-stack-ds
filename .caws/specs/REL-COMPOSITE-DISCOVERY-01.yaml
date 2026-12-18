@@ -41,3 +41,12 @@ non_functional: {}
 contracts:
   - name: 'composite-discovery'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "16 frozen domains match including 17 holdout candidates and 3 selected metrics. Clean 360532017 discovery/combined/main/composite-discovery.json"
+    recorded_at: "2026-12-18T06:31:09.225Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/composite-discovery/oracle.mjs
+    commit_sha: "360532017ce29372a0caa52e44557142c1e31417"
