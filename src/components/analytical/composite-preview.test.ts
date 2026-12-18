@@ -49,3 +49,18 @@ it("binds the requested host and discovers unfamiliar bounded members from the r
   structure.relations.sample.fields!.q.additivity = { kind: "non-additive" };
   expect(() => boundedComparison(structure, rows, task)).toThrow(/forbid/);
 });
+
+it("requires complete comparison discovery even when a prefix contains a match", async () => {
+  const { compositeWitnesses } = await import("../../../scripts/analytical-composite-preview.js");
+  const witnesses = compositeWitnesses();
+  for (const name of ["Bounded observations", "Renamed and reordered"]) {
+    const item = witnesses.find(w => w.name === name);
+    expect(item).toMatchObject({ status: "selected", metricStatus: "selected",
+      discovery: { complete: true, considered: 18, eligible: 1 } });
+    expect(item?.readback?.carrier.composition).toEqual(item?.metric?.carrier.composition);
+  }
+  const cut = witnesses.find(w => w.name === "Incomplete comparison");
+  expect(cut).toMatchObject({ status: "incomplete", discovery: { complete: false, considered: 8, eligible: 1 } });
+  expect(cut?.readback).toBeUndefined();
+  expect(cut?.metric).toBeUndefined();
+});

@@ -111,3 +111,23 @@ test("failed and empty selections show disposition without lawful output", async
     await expect(page.locator("[data-readback]")).toHaveCount(0);
   }
 });
+
+test("interrupted discovery clears both peers and returning restores typed panels", async ({ page }, info) => {
+  const root = page.locator("[data-composite-preview]");
+  await root.getByRole("button", { name: "Incomplete comparison", exact: true }).press("Enter");
+  await expect(root.locator("[data-disposition]")).toContainText("incomplete");
+  await expect(root.locator("[data-mark-row], [data-readback], [data-panel]")).toHaveCount(0);
+  await root.getByRole("button", { name: "Bounded observations", exact: true }).press("Enter");
+  await expect(root.locator("[data-panel]")).toHaveCount(2);
+  const result = await observe(page);
+  expect(result.issues).toEqual([]);
+  expect(result.panels.map(p => p.value)).toEqual(["1", 1]);
+  expect(result.marks.filter(m => m.field === "b").map(m => [
+    m.key.find(k => k.field === "site")?.value,
+    m.key.find(k => k.field === "day")?.value,
+    Math.round(m.value),
+  ])).toEqual([["1", 1, 13], [1, 1, 12], [1, 2, 14]]);
+  const path = info.outputPath("restored.json");
+  await (await import("node:fs/promises")).writeFile(path, JSON.stringify(result, null, 2));
+  await info.attach("restored", { path, contentType: "application/json" });
+});

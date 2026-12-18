@@ -4,8 +4,9 @@ authority: architecture
 status: active
 title: Bounded analytical composite output
 owner: "@darianrosebrook"
-updated: 2026-10-01
+updated: 2026-12-17
 governs:
+  - packages/ds-codegen/src/analytical/composite-discovery.ts
   - packages/ds-codegen/src/analytical/projection.ts
   - packages/ds-codegen/src/analytical/composite-selection.ts
   - packages/ds-codegen/src/analytical/composite-artifacts.ts
@@ -18,6 +19,44 @@ readback and a browser realization. Its authority is the qualified relation and
 the judged composition, rather than a chart name or a consumer's reconstruction
 of rows. Stage-2 ratification remains open. This does not establish the [capability contract's](analytical-capability-contract.md)
 M5 text/navigation peers or M6 hostile non-DOM transfer.
+
+## Discovering ordered comparisons
+
+[`discoverComposites`](../../packages/ds-codegen/src/analytical/composite-discovery.ts)
+takes at least two qualified field readings in presentation order. Each reading
+supplies its candidate channels. The target inventory separately states what
+the consumer supports. A missing target channel therefore leaves an inspectable
+unsupported result. An empty requested channel domain yields no assignments.
+
+For each assignment, the search constructs one layer over all readings. It
+also tries every cut between adjacent readings, including no cuts and all
+cuts. Each resulting group is a single view or a layer sharing repeated
+channels. The search repeats the groups over each grain coordinate carried
+by the operands and tries shared and free policies independently per channel.
+When a host cell is available, each candidate is also tried inside that cell.
+The boundary excludes reordered readings, recursive panels, partial host
+placement and autonomous selection of source fields or host programs.
+
+The caller supplies a candidate limit. Only `complete: true` establishes
+exhaustion of that finite domain. The search can grow exponentially with the
+number of readings. A prefix cannot establish uniqueness or absence.
+
+Readback selection judges the proposed tree. A selected readback and its
+metric alternative share one carrier. A disagreement in numerical bounds
+can leave the readback selected while the common metric remains unproven.
+The [frozen oracle](../../scripts/analytical-inventory/composite-discovery/oracle.mjs)
+specifies the expected alternatives independently of search order.
+Run `node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/replay.mjs`
+from the repository root to inspect expected and observed membership, a
+serialized pair of outputs and the interrupted search control.
+
+The showcase's bounded observations and renamed comparison use discovery.
+Their task fixes the partition, a shared positional scale and a retained
+host. Only one eligible metric in an exhausted search permits the preview
+to lower the paired selections. The interruption control clears both
+outputs even when the prefix contains one eligible metric. The adapter
+also constructs explicit control trees to exercise mutations, refusals
+and placements beyond the discovery domain.
 
 ## Boundary repair (`REL-COMPOSITE-OUTPUT-01`)
 
@@ -60,7 +99,7 @@ carrier: datasets retain their full qualified content, and view bindings name
 those datasets by local custody references. The composition tree and every
 judgment origin travel with them. Shared qualification objects have one dataset.
 The carrier records the `compositeOutputBasis` source digest. That identity owns
-projection, selection and recovery without extending stage-2 witness stamps;
+projection, discovery, selection and recovery without extending stage-2 witness stamps;
 it is attribution, not a correctness certificate or environment attestation.
 `selectCompositeRealization` selects another format from the very same carrier
 object without consulting or re-judging source declarations. Lowering accepts

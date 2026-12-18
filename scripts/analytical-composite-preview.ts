@@ -2,6 +2,8 @@ import { inventoryCases, tuesday } from "./analytical-inventory/cases.js";
 import type { Connect, Plugin } from "vite";
 import { compareSnapshot } from "../packages/ds-codegen/src/analytical/inventory.js";
 import type { InventoryCase } from "../packages/ds-codegen/src/analytical/inventory.js";
+import { discoverComposites } from "../packages/ds-codegen/src/analytical/composite-discovery.js";
+import type { CompositeSelection } from "../packages/ds-codegen/src/analytical/composite-selection.js";
 import { RelationalStructure } from "../packages/ds-codegen/src/analytical/relation-model.js";
 import { bindOperation, enumerate, EXPERIMENT_TARGET, qualifyRelation } from "../packages/ds-codegen/src/analytical/projection.js";
 import type { CompositeInput, LayerComposite, Row } from "../packages/ds-codegen/src/analytical/projection.js";
@@ -9,6 +11,7 @@ import { lowerSelectedComposite, selectCompositeProgram, selectCompositeRealizat
 import type { CompositeReadbackArtifact, CompositeMetricArtifact } from "../packages/ds-codegen/src/analytical/composite-artifacts.js";
 
 export interface CompositeWitness {
+  discovery?: { complete: boolean; considered: number; eligible: number };
   inventory?: ReturnType<typeof inventoryCases>;
   name: string; status: string; reason?: string;
   metricStatus?: string; metricReason?: string;
@@ -94,7 +97,7 @@ const liveInventory: Connect.NextHandleFunction = async (request, response) => {
 };
 
 // Repo-owned consumer witnesses, separate from the frozen analytical corpus.
-function request(names: string[], population: Array<Array<string | number>>): CompositeInput {
+function sample(names: string[], population: Array<Array<string | number>>) {
   const [site, day, lo, hi, a, b, label] = names;
   const quantity = { transformation: "ratio", unit: { units: ["u"] } };
   const structure = RelationalStructure.parse({ relations: { observations: { grain: [site, day], fields: {
@@ -103,13 +106,18 @@ function request(names: string[], population: Array<Array<string | number>>): Co
     [b]: { ...quantity, bounds: { lower: lo, upper: hi } }, [label]: { transformation: "nominal" },
   } } } });
   const rows = population.map(values => Object.fromEntries(names.map((field, i) => [field, values[i]])));
-  return boundedComparison(structure, rows, { relation: "observations", by: site, sum: a });
+  return { structure, rows, task: { relation: "observations", by: site, sum: a } };
+}
+
+function request(names: string[], population: Array<Array<string | number>>): CompositeInput {
+  const { structure, rows, task } = sample(names, population);
+  return boundedComparison(structure, rows, task);
 }
 
 // This preview needs a zero-based length host and shared positional ranges.
 // The request supplies the analytical operation. Only a retained program can host it.
-export function boundedComparison(structure: RelationalStructure, rows: Record<string, number | string>[],
-  task: { relation: string; by: string; sum: string }): CompositeInput {
+function comparisonPremises(structure: RelationalStructure, rows: Record<string, number | string>[],
+  task: { relation: string; by: string; sum: string }) {
   const { relation, by, sum } = task;
   const q = qualifyRelation(structure, relation, rows);
   const fields = Object.keys(q.fieldFacts).filter(field => q.fieldFacts[field].bounds);
@@ -118,6 +126,36 @@ export function boundedComparison(structure: RelationalStructure, rows: Record<s
   const candidates = enumerate({ structure, admitted, task: "magnitude-comparison", inventory: EXPERIMENT_TARGET });
   const host = candidates.retained.find(p => p.coordinate === "cartesian" && p.dimension === "position" && p.measure === "length");
   if (!host) throw new Error("Shared positional comparison has no supported length host");
+  return { host, fields, q };
+}
+
+// Search the supplied reading order. The task requires the selected host,
+// the requested panel axis and one metric shared across those panels.
+function discovered(name: string, { structure, rows, task }: ReturnType<typeof sample>, limit = 128): CompositeWitness {
+  const { host, fields, q } = comparisonPremises(structure, rows, task);
+  const search = discoverComposites({
+    structure, inventory: EXPERIMENT_TARGET, limit,
+    readings: fields.map(field => ({ result: q, field, channels: ["position"] })),
+    cell: { host, budget: ["position"], cellBaseline: host.baseline },
+  });
+  const matches = search.candidates.filter(({ metric, composite }) => {
+    if (metric.kind !== "selected" || composite.combinator !== "embed") return false;
+    const part = composite.part;
+    return part.kind === "composite" && part.composite.combinator === "facet"
+      && part.composite.partition === task.by && part.composite.policy.position === "shared";
+  });
+  const discovery = { complete: search.complete, considered: search.candidates.length, eligible: matches.length };
+  if (!search.complete) return { name, discovery, status: "incomplete", reason: "Search limit reached before exhausting alternatives" };
+  if (matches.length !== 1) return { name, discovery, status: "unselected", reason: "Expected one supported shared metric for this comparison" };
+  const [match] = matches;
+  return { ...realize(name, match.readback, match.metric), discovery };
+}
+
+// Fixed control trees remain available for deliberate mutations and negative cases.
+export function boundedComparison(structure: RelationalStructure, rows: Record<string, number | string>[],
+  task: { relation: string; by: string; sum: string }): CompositeInput {
+  const { host, fields, q } = comparisonPremises(structure, rows, task);
+  const { by } = task;
   return { structure, inventory: EXPERIMENT_TARGET, composite: { combinator: "embed", host, budget: ["position"], cellBaseline: host.baseline, part: { kind: "composite", composite: {
     combinator: "facet", partition: by, policy: { position: "shared" }, parts: [{ kind: "composite", composite: {
       combinator: "layer", sharing: { position: "shared" }, parts: fields.map(field => ({ kind: "qualified", result: q, field, channel: "position" })),
@@ -165,10 +203,12 @@ export function expandedCompositeInputs(): Array<{ name: string; input: Composit
 }
 function witness(name: string, input: CompositeInput, kind = "readback"): CompositeWitness {
   const selected = selectCompositeProgram(input, { kind });
+  return realize(name, selected, selected.kind === "selected" ? selectCompositeRealization(selected.program, { kind: "metric" }) : selected);
+}
+function realize(name: string, selected: CompositeSelection, metric: CompositeSelection): CompositeWitness {
   if (selected.kind !== "selected") return { name, status: selected.kind, reason: selected.reason };
   const readback = lowerSelectedComposite(selected.program);
   if (readback.kind !== "composite-readback") throw new Error("readback format lost");
-  const metric = selectCompositeRealization(selected.program, { kind: "metric" });
   if (metric.kind !== "selected") return { name, status: "selected", readback, metricStatus: metric.kind, metricReason: metric.reason };
   if (selected.program.carrier !== metric.program.carrier) throw new Error("consumer outputs lost common custody");
   const geometry = lowerSelectedComposite(metric.program);
@@ -179,8 +219,9 @@ export function compositeWitnesses(): CompositeWitness[] {
   const names = ["site", "day", "lo", "hi", "a", "b", "label"];
   const rows = [[1, 1, 5, 20, 10, 12, "first"], [1, 2, 6, 21, 11, 14, "second"], ["1", 1, 4, 19, 9, 13, "third"]];
   return [
-    { ...witness("Bounded observations", request(names, rows)), inventory: inventoryCases() },
-    witness("Renamed and reordered", request(["zone", "epoch", "floor", "roof", "first_value", "other_value", "caption"], [...rows].reverse())),
+    { ...discovered("Bounded observations", sample(names, rows)), inventory: inventoryCases() },
+    discovered("Renamed and reordered", sample(["zone", "epoch", "floor", "roof", "first_value", "other_value", "caption"], [...rows].reverse())),
+    discovered("Incomplete comparison", sample(names, rows), 8),
     ...expandedCompositeInputs().map(({ name, input }) => witness(name, input)),
     witness("Contradicted bounds", request(names, [[1, 1, 5, 20, 99, 12, "outside"]])),
     witness("Unresolved quantity", request(names, [[1, 1, 5, 20, "unknown", 12, "missing"]])),
