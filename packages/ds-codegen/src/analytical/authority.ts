@@ -190,8 +190,8 @@ const GRAPH_VIEW_BASIS: AuthorityIdentity = {
 export const COMPOSITE_OUTPUT_BASIS: AuthorityIdentity = {
   name: "compositeOutputBasis",
   invalidates: "attribution of composite qualification, selection and recovered output to the source that produced it",
-  entryPoints: ["composite-selection.ts"],
-  owns: ["composite-artifacts.ts", "composite-selection.ts", "projection.ts"],
+  entryPoints: ["composite-discovery.ts"],
+  owns: ["composite-artifacts.ts", "composite-discovery.ts", "composite-selection.ts", "projection.ts"],
   excluded: {
     "authority.ts": "defines the identity and digest utility; it cannot own itself, and correctness is tested independently",
   },
