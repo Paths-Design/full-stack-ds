@@ -507,7 +507,8 @@
       "disposition": "unresolved"
     },
     "relation.derivedBy.bin.field#incidence": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "Binning a quantitative key can collapse distinct positions. Binning the non-key value preserves the key. The single field rebind merges these declarations while the grain:declared obligation distinguishes them. The witness must pass isolation and primitive support."
     },
     "relation.derivedBy.bin.field#present": {
       "disposition": "representation-artifact",

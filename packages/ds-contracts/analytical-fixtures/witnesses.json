@@ -1208,6 +1208,60 @@
     },
     {
       "coordinates": [
+        "relation.derivedBy.bin.field#incidence"
+      ],
+      "a": {
+        "base": "FX_H_READINGS_BINNED_DROPS_TEMP",
+        "patch": [
+          {
+            "set": "structure.relations.readings.fields.reading_id.transformation",
+            "value": "ratio"
+          },
+          {
+            "set": "structure.relations.bucketed.fields.reading_id.transformation",
+            "value": "ratio"
+          },
+          {
+            "set": "structure.relations.bucketed.derivedBy.field",
+            "value": "value"
+          }
+        ],
+        "outcome": {
+          "status": "admissible",
+          "codes": [],
+          "terms": []
+        },
+        "cause": "Binning the measured value leaves the position key untouched. Each input row retains its unique position, so the original grain still holds."
+      },
+      "b": {
+        "base": "FX_H_READINGS_BINNED_DROPS_TEMP",
+        "patch": [
+          {
+            "set": "structure.relations.readings.fields.reading_id.transformation",
+            "value": "ratio"
+          },
+          {
+            "set": "structure.relations.bucketed.fields.reading_id.transformation",
+            "value": "ratio"
+          },
+          {
+            "set": "structure.relations.bucketed.derivedBy.field",
+            "value": "reading_id"
+          }
+        ],
+        "outcome": {
+          "status": "unproven",
+          "codes": [],
+          "terms": [
+            "grain:declared"
+          ]
+        },
+        "cause": "The grain:declared triad requires evidence for an undetermined grain. Positions 11 and 12 metres both map to the left-closed interval starting at 10, while positions 11 and 21 stay distinct. A declaration alone cannot guarantee uniqueness."
+      },
+      "note": "Both readings use a quantitative position key in metres. Only the binned field differs. The row calculation in scripts/analytical-inventory/bin-incidence/expected.json distinguishes a possible collision from an inevitable one."
+    },
+    {
+      "coordinates": [
         "relation.derivedBy.normalize.field#incidence"
       ],
       "a": {
