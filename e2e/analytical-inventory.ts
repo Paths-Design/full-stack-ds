@@ -131,13 +131,33 @@ export function testInventory() {
       expect(upload.status,name).toBe(name==="ambiguousInput"?400:200);
       const standing=root.locator("[data-inventory-standing]");
       await expect(standing).toHaveText(new RegExp("^"+expected.status+"(?: ·|$)"));
+      await expect(standing).toBeVisible();
       const marks=root.locator("[data-inventory-mark]");
       const table=root.getByRole("table",{name:"Stock records"});
       const buttons=root.getByRole("toolbar").getByRole("button");
       const text=root.getByRole("region",{name:"Inventory text"}).getByRole("listitem");
       const navigation=[];
+      let visible;
       if (expected.status==="selected") {
         await expect(text).toHaveText(expected.names!);
+        visible=await root.evaluate(node=>{
+          const read=(selector:string)=>[...node.querySelectorAll<HTMLElement>(selector)].map(el=>
+            el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})?el.innerText.trim():null);
+          return {
+            headers:read("table th"),cells:read("table td"),
+            sentences:read("[aria-label='Inventory text'] li"),
+            scale:read("[data-inventory-scale]"),labels:read("[data-inventory-mark-label]"),
+            values:read("[data-inventory-mark-value]"),
+          };
+        });
+        expect(visible).toEqual({
+          headers:["Region","Location key","Stock (items)"],
+          cells:expected.keys!.flatMap((key,i)=>["West",JSON.stringify(key),String(expected.values![i])]),
+          sentences:expected.names,
+          scale:expected.widths!.length?["2 CSS px per unit · items"]:[],
+          labels:expected.widths!.length?expected.keys!.map(key=>"West / "+JSON.stringify(key)):[],
+          values:expected.widths!.length?expected.values!.map(String):[],
+        });
         await expect(table.locator("tbody tr")).toHaveCount(expected.keys!.length);
         await expect(buttons).toHaveCount(expected.keys!.length);
         await buttons.first().focus();
@@ -162,7 +182,7 @@ export function testInventory() {
       expect(geometry.every(m=>m.visible&&m.left===geometry[0].left&&m.height===geometry[0].height&&m.height>0)).toBe(true);
       const cells=await table.locator("tbody tr").allInnerTexts();
       await info.attach(name+"-observed",{contentType:"application/json",body:JSON.stringify({
-        standing:await standing.innerText(),geometry,navigation,cells,text:await text.allInnerTexts(),
+        standing:await standing.innerText(),geometry,navigation,cells,visible,text:await text.allInnerTexts(),
       })});
       if(name==="alternate"){
         const size=page.viewportSize()!;
