@@ -1,9 +1,11 @@
 id: DESIGNER-CANVAS-PAGES-01
 title: 'Arrange persistent Designer flow frames and author linked Trailbook pages'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Designer frame layout, linked page publication and saved-project refresh verified in the browser, VS Code and an offline Vue rebuild with contributor docs.'
 created_at: '2026-12-17T23:52:32.907Z'
-updated_at: '2026-12-18T00:02:45.006Z'
+updated_at: '2026-12-18T00:28:44.390Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
 blast_radius:
   modules:
