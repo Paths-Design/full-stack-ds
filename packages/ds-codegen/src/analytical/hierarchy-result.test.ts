@@ -49,6 +49,18 @@ it("prevents a copied subtotal or changed input from rewriting either peer", () 
     expect(() => peer({ ...result, groups: [] })).toThrow(/issued/);
 });
 
+it("only reads declared populations even for names inherited from Object", () => {
+  const req = input([]);
+  const { stock, levels, result } = req.structure.relations;
+  levels.derivedBy.from = "constructor";
+  const structure = { relations: { constructor: stock, levels, result } };
+  const run = (rows: object) => deriveHierarchy({ ...req, structure, evidence: { rows } });
+  expect(run({}).kind).toBe("unproven");
+  expect(run({ constructor: [] }).kind).toBe("empty");
+  expect(run({ constructor: [{ store: "a", bin: 1, value: 2 }] }).kind).toBe("selected");
+  expect(deriveHierarchy({ ...req, structure: { relations: { levels, result } }, evidence: { rows: {} } }).kind).toBe("refused");
+});
+
 it("keeps unknown counts distinct from contradiction and overflow", () => {
   const row = { store: "s", bin: 0, value: 1 };
   expect(deriveHierarchy(input([{ ...row, value: { null: "suppressed" } }])).kind).toBe("unproven");
