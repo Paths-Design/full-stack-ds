@@ -73,3 +73,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/endpoint-incidence/replay.mjs
     commit_sha: "348b67058f664a0eafeca345df46d950ec21c747"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Integrated /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/necessity/endpoint/main/affected.json and dependencies.log. Both endpoint coordinates primitive, 22 of 22 closures consume primitive dependencies. All drift checks passed. Completion gates red as required for provisional carriers."
+    recorded_at: "2026-12-18T03:26:16.689Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs packages/ds-codegen/src/analytical/closure.ts
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/subtraction-stage2.json
+    commit_sha: "348b67058f664a0eafeca345df46d950ec21c747"
