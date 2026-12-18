@@ -71,3 +71,11 @@ contracts:
   - name: 'calendar'
     type: behavior
     path: 'packages/ds-contracts/components/Calendar/Calendar.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Packed Chromium checked selected and focused tabs across ArrowRight, ArrowLeft, Home and End with start, middle, and end disabled in all five libraries. See .caws/state/release-evidence/NPM-WEB-PARITY-01/interactions.json and candidate.tgz."
+    recorded_at: "2026-12-18T01:03:27.402Z"
+    command: node scripts/release-package-check/verify.mjs --web --candidate-dir /private/tmp/fsds-parity-6291/candidate
+    exit_code: 0
+    commit_sha: "12aee882bcc547b63e3a23a9f9b6901df94f82b4"
