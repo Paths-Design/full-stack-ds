@@ -5,7 +5,10 @@ import {
   existsSync,
   linkSync,
   lstatSync,
+  mkdirSync,
+  rmdirSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   renameSync,
   unlinkSync,
@@ -64,10 +67,15 @@ function readBoard(root) {
   }
 }
 
-function newPage({ slug, title, label }, draft) {
+// Only the host constructs filenames and operations. Each directory and
+// the leaf slug are separate validated segments, even for a nested route.
+function newPage({ slug, folders = [], title, label, binding }, draft) {
   requireThat(
-    typeof slug === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(slug) && slug !== 'index',
-    'Use a lowercase route starting with a letter, up to 64 letters, numbers or hyphens.',
+    Array.isArray(folders) &&
+      folders.length <= 12 &&
+      [...folders, slug].every((part) => typeof part === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(part)) &&
+      slug !== 'index',
+    'Use a lowercase route starting with a letter in each segment (up to 64 characters).',
   );
   for (const value of [title, label])
     requireThat(
@@ -76,31 +84,45 @@ function newPage({ slug, title, label }, draft) {
     );
   const origin = draft.flow.frames.find((frame) => frame.name === draft.name);
   requireThat(!origin.detail, 'Link from a static page so the route works without records.');
+  const parts = [...folders, slug];
+  const route = parts.join('/');
+  let name = parts.join('-');
+  let parent = draft.layers[0];
   const button = (children, goto) => ({ 'fsds.Button': { props: { variant: 'secondary', children }, goto } });
+  const text = (variant, size, weight, children) => ({
+    'fsds.Text': { props: { variant, size, weight, children } },
+  });
+  const children = [];
+  const { resource, columns } = draft.flow.collection;
+  if (binding !== undefined) {
+    requireThat(
+      binding?.resource === resource && origin.repeats.includes(binding.repeat),
+      'Choose a repeated Stack from the collection list.',
+    );
+    parent = draft.layers.find((layer) => layer.id === binding.repeat);
+    const field = (key) => {
+      requireThat(columns.includes(key), 'Choose a column from the collection.');
+      return '{{' + key + '}}';
+    };
+    children.push(
+      text('caption', 'sm', 'semibold', title.trim()),
+      text('headline', 'xl', 'semibold', field(binding.heading)),
+    );
+    if (binding.body !== undefined) children.push(text('body', 'md', 'normal', field(binding.body)));
+    name += '-{{id}}';
+  } else children.push(text('headline', 'xl', 'semibold', title.trim()));
+  children.push(button('Back', origin.name));
   const page = {
-    name: slug,
+    ...(binding && { operation: resource + '.get' }),
+    name,
     description: title.trim(),
-    tree: {
-      'fsds.Stack': {
-        frame: 'sheet',
-        props: {
-          variant: 'vertical',
-          children: [
-            {
-              'fsds.Text': {
-                props: { variant: 'headline', size: 'xl', weight: 'semibold', children: title.trim() },
-              },
-            },
-            button('Back', origin.name),
-          ],
-        },
-      },
-    },
+    tree: { 'fsds.Stack': { frame: 'sheet', props: { variant: 'vertical', children } } },
   };
   return {
-    file: slug + '.json',
+    file: route + (binding ? '/[id].json' : '.json'),
     source: JSON.stringify(page, null, 2) + '\n',
-    link: button(label.trim(), slug),
+    link: button(label.trim(), name),
+    parent,
   };
 }
 
@@ -278,8 +300,17 @@ function frameOf(page, route, file, source, rows, bindings) {
   return {
     file,
     name: page.name,
+    description: page.description,
     path: route.path,
     detail,
+    repeats:
+      route.operation === source.collection.resource + '.list'
+        ? layers
+            .filter(
+              (layer) => layer.repeat && !layer.empty && layer.branchParent && layer.ref === 'fsds.Stack',
+            )
+            .map((layer) => layer.id)
+        : [],
     title: headline(resolved.tree) ?? page.name,
     layers,
     tree: wrap(resolved, source.header).tree,
@@ -307,7 +338,11 @@ function renderDraft(input, file) {
     title: view.title,
     name,
     tree,
-    flow: { root: source.start, frames },
+    flow: {
+      root: source.start,
+      frames,
+      collection: { resource: source.collection.resource, columns: Object.keys(source.collection.columns) },
+    },
     layout: view.layout,
     themes: view.themes,
     artwork: view.artwork,
@@ -498,12 +533,25 @@ export function pageSession(folder, file, guard = () => {}) {
     const changes = [...entries, ...(layout ? [layout] : [])].filter((entry) => entry.before !== entry.after);
     const lock = join(root, '.designer-page-pending');
     const staged = [],
-      published = [];
+      published = [],
+      created = [];
+    function prepareFolder(file) {
+      let folder = join(root, 'pages');
+      for (const part of file.split('/').slice(0, -1)) {
+        folder = join(folder, part);
+        if (!lstatSync(folder, { throwIfNoEntry: false })) {
+          mkdirSync(folder, { mode: 0o700 });
+          created.push(folder);
+        }
+        requireThat(lstatSync(folder).isDirectory() && realpathSync(folder) === folder, conflict);
+      }
+    }
     let recoverable = true,
       ownsLock = false;
     checkDisk();
     try {
       for (const entry of changes) {
+        if (entry.newPage) prepareFolder(entry.newPage);
         const mode = entry.before === undefined ? 0o600 : lstatSync(entry.path).mode & 0o777;
         const temporary = join(dirname(entry.path), '.designer-' + randomUUID() + '.tmp');
         writeFileSync(temporary, entry.after, { flag: 'wx', mode, flush: true });
@@ -558,6 +606,11 @@ export function pageSession(folder, file, guard = () => {}) {
     } finally {
       for (const entry of staged) if (existsSync(entry.temporary)) unlinkSync(entry.temporary);
       if (ownsLock && recoverable && existsSync(lock)) unlinkSync(lock);
+      if (recoverable && !published.some((entry) => entry.newPage && existsSync(entry.path))) {
+        for (const folder of created.reverse()) {
+          if (realpathSync(folder) === folder && !readdirSync(folder).length) rmdirSync(folder);
+        }
+      }
     }
     if (layout) {
       board = readBoard(root);
@@ -654,16 +707,15 @@ export function pageSession(folder, file, guard = () => {}) {
     if (op.kind === 'preview') {
       verify();
       const { source } = admitted(draftInput(text));
-      const page = base.content.files[file];
+      const page = JSON.parse(text);
       // Match the record shown on the design surface. With no detail record
       // the real app can only start at its declared entry page.
       const { rows } = project(source.collection, source.items, {});
-      const name =
-        source.detail.name === page.name
-          ? rows.length
-            ? bind(source.detail, rows[0]).name
-            : source.start
-          : page.name;
+      const name = draft.flow.frames.find((frame) => frame.file === file).detail
+        ? rows.length
+          ? bind(page, rows[0]).name
+          : source.start
+        : page.name;
       return { source, page: op.root === true ? source.start : name };
     }
     if (op.kind === 'page') {
@@ -721,7 +773,9 @@ export function pageSession(folder, file, guard = () => {}) {
       parse(text);
       const entries = [
         { path: join(root, 'app.json'), before: base.shell, after: shellText },
-        ...(addition ? [{ path: join(root, 'pages', addition.file), after: addition.source }] : []),
+        ...(addition
+          ? [{ path: join(root, 'pages', addition.file), after: addition.source, newPage: addition.file }]
+          : []),
         { path: target, before: base.sources[file], after: text },
       ];
       publishChanges(entries, addition?.point && layoutChange(addition.file, addition.point));
@@ -757,14 +811,13 @@ export function pageSession(folder, file, guard = () => {}) {
     } else if (op.kind === 'createPage') {
       checkDisk();
       requireThat(!addition, 'Save or discard your new page first.');
-      const { file: key, source, link } = newPage(op, draft);
+      const { file: key, source, link, parent } = newPage(op, draft);
       requireThat(
         !Object.hasOwn(base.sources, key) &&
           !existsSync(join(root, 'pages', key)) &&
-          !Object.values(base.content.files).some((page) => page.name === op.slug),
+          !Object.values(base.content.files).some((page) => page.name === link['fsds.Button'].goto),
         'That page already exists. Choose another route.',
       );
-      const parent = draft.layers[0];
       const insert = { kind: 'insert', component: 'Button', parent: parent.id, index: parent.count };
       const next = structuralEdit(text, spans, draft.layers, insert, base.content.files, file, link);
       record(
@@ -774,7 +827,7 @@ export function pageSession(folder, file, guard = () => {}) {
           structural: true,
           path: 'Create pages/' + key,
           before: file,
-          after: link['fsds.Button'].props.children + ' → /' + op.slug,
+          after: link['fsds.Button'].props.children + ' → /' + key.slice(0, -5),
         },
         shellText,
         { file: key, source },

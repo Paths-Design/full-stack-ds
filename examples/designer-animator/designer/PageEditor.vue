@@ -647,7 +647,11 @@ onUnmounted(() => {
         <Button variant="ghost" size="small" title="Review code and save" @click="send({ kind: 'review' })"
           ><Icon name="code" />Review &amp; save</Button
         >
-        <Button ref="returnFocus" class="preview-launch" size="small" @click="send({ kind: 'preview' })"
+        <Button
+          ref="returnFocus"
+          class="preview-launch"
+          size="small"
+          @click="send({ kind: 'preview', root: prototype })"
           ><Icon name="play" />Preview</Button
         >
       </template>
@@ -864,7 +868,6 @@ onUnmounted(() => {
             @pick="selectFrame"
             @connect="selectFrame"
             @open="selectFrame({ file: $event }, true)"
-            @play="send({ kind: 'preview', root: true })"
             @zoom="boardZoom = $event"
           />
           <div

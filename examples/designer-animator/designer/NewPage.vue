@@ -3,11 +3,28 @@ import { computed, ref } from 'vue';
 import { Button, Dialog, Input, Label, Select, Stack } from '@fsds/vue';
 
 const props = defineProps({ doc: Object, pending: Boolean, error: String });
-const sources = computed(() => props.doc.flow.frames.filter((f) => !f.detail));
+const { resource, columns } = props.doc.flow.collection;
+const kind = ref('static');
+const dynamic = computed(() => kind.value === 'detail');
+const sources = computed(() =>
+  props.doc.flow.frames.filter((f) => !f.detail && (!dynamic.value || f.repeats.length)),
+);
+const columnOptions = columns.map((value) => ({ value, label: '{{' + value + '}}' }));
+const heading = ref(columns.find((key) => key !== 'id') ?? 'id');
+const body = ref('');
 const origin = ref(
   sources.value.find((f) => f.file === props.doc.file)?.file ??
     sources.value.find((f) => f.name === props.doc.flow.root).file,
 );
+const source = computed(() => sources.value.find((frame) => frame.file === origin.value));
+const row = ref();
+const repeat = computed(() =>
+  source.value?.repeats.includes(row.value) ? row.value : source.value?.repeats[0],
+);
+function selectType(value) {
+  kind.value = value;
+  if (!source.value) origin.value = sources.value[0]?.file;
+}
 const blocked = computed(() => props.doc.dirty && origin.value !== props.doc.file);
 const emit = defineEmits(['cancel', 'create']);
 const title = ref(''),
@@ -26,6 +43,27 @@ const slug = computed(
       .slice(0, 64),
 );
 const label = computed(() => text.value ?? title.value.trim());
+const path = computed(() => (dynamic.value ? slug.value.replace(/\/\[id\](?:\.json)?$/, '') : slug.value));
+function create() {
+  const folders = path.value.split('/');
+  const leaf = folders.pop();
+  const binding = dynamic.value
+    ? {
+        resource,
+        repeat: repeat.value,
+        heading: heading.value,
+        ...(body.value && { body: body.value }),
+      }
+    : undefined;
+  emit('create', {
+    origin: origin.value,
+    folders,
+    slug: leaf,
+    title: title.value,
+    label: label.value,
+    binding,
+  });
+}
 </script>
 
 <template>
@@ -38,6 +76,18 @@ const label = computed(() => text.value ?? title.value.trim());
   >
     <template #title>New page</template>
     <Stack class="new-page">
+      <Label>Page type</Label>
+      <Select
+        trigger-label="Page type"
+        search-label="Search page types"
+        :value="kind"
+        :options="[
+          { value: 'static', label: 'Static page' },
+          { value: 'detail', label: resource + ' · Collection detail' },
+        ]"
+        :default-open="false"
+        @change="selectType"
+      />
       <Label for="new-title">Page title</Label>
       <Input
         id="new-title"
@@ -51,10 +101,34 @@ const label = computed(() => text.value ?? title.value.trim());
         id="new-route"
         aria-label="Route"
         :value="slug"
-        placeholder="field-guide"
+        placeholder="guides/field-guide"
         @change="route = $event"
       />
-      <small>pages/{{ slug || '…' }}.json</small>
+      <small>pages/{{ path || '…' }}{{ dynamic ? '/[id]' : '' }}.json</small>
+      <Stack v-if="dynamic" class="new-fields" variant="horizontal">
+        <Stack>
+          <Label>Heading</Label>
+          <Select
+            trigger-label="Heading field"
+            search-label="Search heading fields"
+            :options="columnOptions"
+            :default-open="false"
+            :value="heading"
+            @change="heading = $event"
+          />
+        </Stack>
+        <Stack>
+          <Label>Body</Label>
+          <Select
+            trigger-label="Body field"
+            search-label="Search body fields"
+            :options="[{ value: '', label: 'None' }, ...columnOptions]"
+            :default-open="false"
+            :value="body"
+            @change="body = $event"
+          />
+        </Stack>
+      </Stack>
       <Label>Link from</Label>
       <Select
         trigger-label="Link from"
@@ -65,6 +139,22 @@ const label = computed(() => text.value ?? title.value.trim());
         :disabled="doc.dirty"
         @change="origin = $event"
       />
+      <template v-if="dynamic && source?.repeats.length > 1">
+        <Label>Repeated item</Label>
+        <Select
+          trigger-label="Repeated item"
+          search-label="Search repeated items"
+          :options="
+            source.repeats.map((value, i) => ({
+              value,
+              label: i + 1 + ' · ' + source.layers.find((layer) => layer.id === value).label,
+            }))
+          "
+          :default-open="false"
+          :value="repeat"
+          @change="row = $event"
+        />
+      </template>
       <Label for="new-link">Button label</Label>
       <Input
         id="new-link"
@@ -73,18 +163,25 @@ const label = computed(() => text.value ?? title.value.trim());
         placeholder="Open guide"
         @change="text = $event"
       />
-      <p>
+      <p v-if="dynamic && !source" role="alert">
+        Add a list page with a repeated Stack for {{ resource }} first.
+      </p>
+      <p v-else-if="dynamic">
+        Each item in <strong>{{ origin }}</strong> gets a button. It opens the matching {{ resource }} record
+        by ID. Back returns to the list.
+      </p>
+      <p v-else>
         Designer adds a button to the end of <strong>{{ origin }}</strong
         >. The new page links back to it. Choose a static page so the link works with an empty collection.
       </p>
-      <p v-if="blocked" role="alert">Save or discard changes to the detail page first.</p>
+      <p v-if="blocked" role="alert">Save or discard changes to the current page first.</p>
       <p v-if="error" role="alert">{{ error }}</p>
     </Stack>
     <template #footer>
       <Button variant="secondary" :disabled="pending" @click="emit('cancel')">Cancel</Button>
       <Button
-        :disabled="blocked || pending || !title.trim() || !slug || !label.trim()"
-        @click="emit('create', { origin, slug, title, label })"
+        :disabled="blocked || pending || !source || !title.trim() || !path || !label.trim()"
+        @click="create"
         >Add &amp; connect</Button
       >
     </template>
@@ -99,6 +196,14 @@ const label = computed(() => text.value ?? title.value.trim());
   --fsds-input-design-root-border-color: var(--line);
   --fsds-input-design-focus-border-color: #579bff;
   --fsds-input-design-focus-focus-color: #579bff;
+}
+.new-fields {
+  gap: 12px;
+}
+.new-fields > * {
+  min-width: 0;
+  flex: 1;
+  gap: 6px;
 }
 .new-page :deep(input) {
   font: inherit;

@@ -30,7 +30,7 @@ export function publish({ app, files, records }, starters) {
   admit(app.header,"app.json.header");
   const routes = [];
   const pages = [];
-  let detail;
+  const details = [];
   for (const file of Object.keys(files).sort()) {
     if (!file.endsWith(".json")) throw Error("Invalid route " + file);
     const parts = file.slice(0, -5).split("/");
@@ -62,22 +62,26 @@ export function publish({ app, files, records }, starters) {
     const [param] = params;
     const base = param ? path.slice(0, path.lastIndexOf("/")) : path;
     if (param) {
-      if (detail) throw Error("Ambiguous or additional dynamic route " + file);
       if (operation !== app.collection.resource + ".get" || !/^([a-z][a-z0-9-]*)\{\{id\}\}$/.test(page.name)) throw Error("Invalid detail " + file);
-      detail = page;
+      details.push(page);
     } else {
       if (operation !== undefined && operation !== app.collection.resource + ".list") throw Error("Unknown operation " + file);
       pages.push(page);
     }
     routes.push({ ...route, base, param });
   }
-  if (!detail) throw Error("Missing dynamic page");
-  const source = { ...app, pages, detail };
+  if (!details.length) throw Error("Missing dynamic page");
+  // Preserve the serialized single-template shape for existing runtime clients.
+  const source = { ...app, pages, detail: details.length === 1 ? details[0] : details };
   // Publication checks both branches with a representative record. Only
   // offline packaging expands every detail. Each delivered page is validated.
   validateItems(source.items, app.collection);
   compile({ ...source, items: source.items.slice(0, 1) }, {}, starters);
-  const prefix = detail.name.slice(0, -6);
+  const prefixes = details.map(page => page.name.slice(0, -"{{id}}".length));
+  for (const prefix of prefixes) {
+    if (prefixes.some(other => other !== prefix && prefix.startsWith(other)))
+      throw Error("Ambiguous detail name prefix " + prefix);
+  }
   if (new Set(routes.map(r => r.page.name)).size !== routes.length) throw Error("Duplicate page name");
   routes.sort((a,b) => {
     for (let i = 0; i < Math.min(a.segments.length, b.segments.length); i++) {
@@ -86,16 +90,18 @@ export function publish({ app, files, records }, starters) {
     }
     return 0;
   });
+  // A selected record travels without a template id. Its assignment must
+  // have a single author across all detail routes.
+  let assignments = 0;
   for (const route of routes) {
     if (route.family) continue;
-    if (!route.param && route.page.name.startsWith(prefix)) throw Error("Reserved name " + route.page.name);
+    if (!route.param && prefixes.some(prefix => route.page.name.startsWith(prefix))) throw Error("Reserved name " + route.page.name);
     if (!route.param && match(routes, route.path)?.route !== route) throw Error("Route mismatch");
     if (route.operation === app.collection.resource + ".list" && route.page.tree["fsds.Stack"]?.frame !== "page") throw Error("List requires a page stack");
-    let assignments = 0;
     function check(node) {
       if (!node || typeof node !== "object") return;
       if (node["fsds.Button"]?.set && (!route.param || ++assignments > 1)) {
-        throw Error("Server navigation supports a single assignment button on the detail template");
+        throw Error("Server navigation supports a single assignment button across detail templates");
       }
       if ((Object.hasOwn(node, "$each") || ["sort","filter"].includes(node["fsds.Button"]?.action))
         && route.operation !== app.collection.resource + ".list") throw Error("Collection without list operation");
@@ -103,10 +109,11 @@ export function publish({ app, files, records }, starters) {
     }
     check(route.page.tree);
   }
-  const dynamic = routes.find(route => route.param);
   const reserved = new Set(routes.filter(route => !route.params.length).map(route => route.path));
-  for (const item of source.items) {
-    if (reserved.has(dynamic.base + "/" + item.id)) throw Error("Shadowed record " + item.id);
+  for (const dynamic of routes.filter(route => route.param)) {
+    for (const item of source.items) {
+      if (reserved.has(dynamic.base + "/" + item.id)) throw Error("Shadowed record " + item.id);
+    }
   }
   return { routes, source, records };
 }
@@ -135,10 +142,10 @@ export function locationFor(routes, name, params = {}) {
     if (match(routes, path)?.route !== exact) throw Error("Shadowed destination " + name);
     return path;
   }
-  const detail = routes.find(r => r.param);
-  const prefix = detail.page.name.slice(0, -6);
-  const id = name.slice(prefix.length);
-  if (!name.startsWith(prefix) || !slug.test(id)) throw Error("Unknown destination " + name);
+  const detail = routes.find(r => r.param && name.startsWith(r.page.name.slice(0, -"{{id}}".length)));
+  if (!detail) throw Error("Unknown destination " + name);
+  const id = name.slice(detail.page.name.length - "{{id}}".length);
+  if (!slug.test(id)) throw Error("Unknown destination " + name);
   const path = detail.base + "/" + id;
   if (match(routes, path)?.route !== detail) throw Error("Shadowed destination " + name);
   return path;

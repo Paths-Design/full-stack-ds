@@ -4,7 +4,7 @@ import { accountPages, checkDefinitions } from "./account.mjs";
 import { contract } from "./policies.mjs";
 import { createHash } from "node:crypto";
 import { discover, match, locationFor, publish } from "../routes.mjs";
-import { bind, bindList, wrap, validateResolved } from "../validate.mjs";
+import { bind, bindList, detailTemplates, wrap, validateResolved } from "../validate.mjs";
 import { panorama } from "../panorama.mjs";
 import { startAPI } from "./resources.mjs";
 
@@ -74,7 +74,7 @@ export async function release(input = discover(), options = {}) {
       }
       node["fsds.Stack"]?.props.children.forEach(assignments);
     }
-    if (record && !id) assignments(source.detail.tree);
+    if (record && !id) for (const template of detailTemplates(source)) assignments(template.tree);
     function transform(node) {
       const stack = node["fsds.Stack"];
       if (stack) stack.props.children = stack.props.children.map(transform).filter(Boolean);
