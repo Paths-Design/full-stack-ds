@@ -242,16 +242,7 @@
       "carrier": "select--bottom",
       "disposition": "no-styling-intent",
       "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "unresolved-contract-semantics \u2014 The string \"position\" occurs exactly once in Select's contract \u2014 the axis declaration itself. No prop binding, no surface.positioning block, no style block. Unlike the anchored family, Select declares no positioning for a runtime to consume. Remedy: Either declare surface.positioning so the listbox side is runtime-resolved (matching Popover/Tooltip/Walkthrough) or retire the axis."
-    },
-    {
-      "component": "Select",
-      "axis": "position",
-      "value": "top",
-      "carrier": "select--top",
-      "disposition": "no-styling-intent",
-      "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "unresolved-contract-semantics \u2014 The string \"position\" occurs exactly once in Select's contract \u2014 the axis declaration itself. No prop binding, no surface.positioning block, no style block. Unlike the anchored family, Select declares no positioning for a runtime to consume. Remedy: Either declare surface.positioning so the listbox side is runtime-resolved (matching Popover/Tooltip/Walkthrough) or retire the axis."
+      "note": "unresolved-contract-semantics \u2014 Select places the popup below its trigger by default. There is no separate .select--bottom selector. Remedy: Verify the default placement independently of the class."
     },
     {
       "component": "Select",
@@ -260,7 +251,7 @@
       "carrier": "select--auto",
       "disposition": "no-styling-intent",
       "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "unresolved-contract-semantics \u2014 The string \"position\" occurs exactly once in Select's contract \u2014 the axis declaration itself. No prop binding, no surface.positioning block, no style block. Unlike the anchored family, Select declares no positioning for a runtime to consume. Remedy: Either declare surface.positioning so the listbox side is runtime-resolved (matching Popover/Tooltip/Walkthrough) or retire the axis."
+      "note": "unresolved-contract-semantics \u2014 Select places the popup below its trigger by default. There is no separate .select--auto selector. Remedy: Define and exercise automatic placement before claiming collision handling."
     },
     {
       "component": "Tabs",
@@ -1145,22 +1136,9 @@
       "carrier": "select--bottom",
       "disposition": "no-styling-intent",
       "spec": "UNITY-SELECT-01",
-      "note": "deferred-carrier \u2014 The listbox surface owns placement at runtime; the position axis (top/bottom/auto) is not projected onto a USS carrier. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
+      "note": "deferred-carrier \u2014 Controls.uss has no selector for .select--bottom. The top selector alone does not establish native popup placement. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
       "adjudication": "deferred-carrier",
-      "evidence": "The listbox surface owns placement at runtime; the position axis (top/bottom/auto) is not projected onto a USS carrier.",
-      "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
-    },
-    {
-      "target": "unity",
-      "component": "Select",
-      "axis": "position",
-      "value": "top",
-      "carrier": "select--top",
-      "disposition": "no-styling-intent",
-      "spec": "UNITY-SELECT-01",
-      "note": "deferred-carrier \u2014 The listbox surface owns placement at runtime; the position axis (top/bottom/auto) is not projected onto a USS carrier. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
-      "adjudication": "deferred-carrier",
-      "evidence": "The listbox surface owns placement at runtime; the position axis (top/bottom/auto) is not projected onto a USS carrier.",
+      "evidence": "Controls.uss has no selector for .select--bottom. The top selector alone does not establish native popup placement.",
       "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
     },
     {
@@ -1171,9 +1149,9 @@
       "carrier": "select--auto",
       "disposition": "no-styling-intent",
       "spec": "UNITY-SELECT-01",
-      "note": "deferred-carrier \u2014 The listbox surface owns placement at runtime; the position axis (top/bottom/auto) is not projected onto a USS carrier. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
+      "note": "deferred-carrier \u2014 Controls.uss has no selector for .select--auto. The top selector alone does not establish native popup placement. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
       "adjudication": "deferred-carrier",
-      "evidence": "The listbox surface owns placement at runtime; the position axis (top/bottom/auto) is not projected onto a USS carrier.",
+      "evidence": "Controls.uss has no selector for .select--auto. The top selector alone does not establish native popup placement.",
       "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
     },
     {

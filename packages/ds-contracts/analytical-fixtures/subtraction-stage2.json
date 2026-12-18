@@ -522,14 +522,16 @@
       "reason": "REQUIRED-CHILD PRESENCE CROSS-TERM. For a property required by branch k of an optional discriminated holder H, present(p) = present(H) AND branch(H) = k; for one required by every branch, present(p) = present(H). There is no valid state in which the holder exists as branch k while its required property is absent, so this proposition is a derived conjunction of two facts the kernel already carries separately — holder existence in `relation#present`, alternative identity in the `relation.kind:A~B` pairs — and never an independent degree of freedom. It arose because the census propagated holder optionality into required children and emitted a presence facet whenever `optional.self OR optional.holder` held. The census now emits one only when the reference is optional IN its holder, or when nothing else carries that holder's existence. SECOND INSTANCE of the cross-term class the discriminator normal form found: there, 13 member-absence coordinates were 3 holder-presence facts. NOT REMOVED by this verdict: the field's value and topology coordinates (#arity, #order, #incidence), which are what the branch payload actually carries and are adjudicated on their own merits."
     },
     "relation.derivedBy.graph.edgeFrom#incidence": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "CASE_LEAKING_FLOW distinguishes which field supplies the source endpoint. Rebinding that operand alone separates the leaking interior node into terminals while another interior node remains balanced. A holding atomic witness establishes primitive support. Joint erasure is a separate confluence question."
     },
     "relation.derivedBy.graph.edgeFrom#present": {
       "disposition": "representation-artifact",
       "reason": "REQUIRED-CHILD PRESENCE CROSS-TERM. For a property required by branch k of an optional discriminated holder H, present(p) = present(H) AND branch(H) = k; for one required by every branch, present(p) = present(H). There is no valid state in which the holder exists as branch k while its required property is absent, so this proposition is a derived conjunction of two facts the kernel already carries separately — holder existence in `relation#present`, alternative identity in the `relation.kind:A~B` pairs — and never an independent degree of freedom. It arose because the census propagated holder optionality into required children and emitted a presence facet whenever `optional.self OR optional.holder` held. The census now emits one only when the reference is optional IN its holder, or when nothing else carries that holder's existence. SECOND INSTANCE of the cross-term class the discriminator normal form found: there, 13 member-absence coordinates were 3 holder-presence facts. NOT REMOVED by this verdict: the field's value and topology coordinates (#arity, #order, #incidence), which are what the branch payload actually carries and are adjudicated on their own merits."
     },
     "relation.derivedBy.graph.edgeTo#incidence": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "CASE_LEAKING_FLOW distinguishes which field supplies the target endpoint. Rebinding that operand alone separates the leaking interior node into terminals while another interior node remains balanced. A holding atomic witness establishes primitive support. Joint erasure is a separate confluence question."
     },
     "relation.derivedBy.graph.edgeTo#present": {
       "disposition": "representation-artifact",

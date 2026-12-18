@@ -708,12 +708,14 @@ describe("the structure-level namespace — peers binds relations, declared wher
 describe("declared distinctness — with differs from from, edgeTo from edgeFrom", () => {
   const oracle = loadOracle();
 
-  it("the constraint rides on the locator for exactly the two operands the law states", () => {
+  it("the constraint rides on the declared join operand and both graph endpoints", () => {
     expect(plans.get("relation.derivedBy.join.with#incidence")!.locator.operandDistinctFrom).toBe("from");
+    expect(plans.get("relation.derivedBy.graph.edgeFrom#incidence")!.locator.operandDistinctFrom).toBe("edgeTo");
     expect(plans.get("relation.derivedBy.graph.edgeTo#incidence")!.locator.operandDistinctFrom).toBe("edgeFrom");
     // And nothing else: the constraint is a declared LAW fact, not a default.
     const others = [...plans.values()].filter(
-      (p) => p.operation.kind === "forget-reference-incidence" && p.locator.operand && p.id !== "relation.derivedBy.join.with#incidence" && p.id !== "relation.derivedBy.graph.edgeTo#incidence",
+      (p) => p.operation.kind === "forget-reference-incidence" && p.locator.operand &&
+        !["relation.derivedBy.join.with#incidence", "relation.derivedBy.graph.edgeFrom#incidence", "relation.derivedBy.graph.edgeTo#incidence"].includes(p.id),
     );
     expect(others.every((p) => p.locator.operandDistinctFrom === undefined)).toBe(true);
   });
@@ -737,12 +739,29 @@ describe("declared distinctness — with differs from from, edgeTo from edgeFrom
     expect(d.with).not.toBe(d.from);
   });
 
+  it("skips either surviving endpoint even when its field is first in the input", () => {
+    const base = oracle.fixtures.get("FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE")!;
+    for (const [slot, sibling, first] of [["edgeFrom", "edgeTo", "dst"], ["edgeTo", "edgeFrom", "src"]] as const) {
+      const fixture = structuredClone(base);
+      const fields = fixture.structure.relations.edges.fields;
+      fixture.structure.relations.edges.fields = { [first]: fields[first], amount: fields.amount, ...fields };
+      const plan = plans.get(`relation.derivedBy.graph.${slot}#incidence`)!;
+      const image = executePlan(fixture, plan) as unknown as typeof fixture;
+      const edge = image.structure.relations.routed.derivedBy;
+      if (edge?.kind !== "graph") throw new Error("missing graph derivation");
+      expect(edge[sibling]).toBe(first);
+      expect(edge[slot]).toBe("amount");
+      expect(wouldChange(image, plan)).toBe(false);
+    }
+  });
+
   it("on every corpus join and graph fixture the pick differs from the sibling binding", () => {
     // The law holds after erasure everywhere the corpus carries the operator:
     // the images are declarations the boundary can type, and none is a
     // self-join or a degenerate edge.
     for (const [planId, sibling] of [
       ["relation.derivedBy.join.with#incidence", "from"],
+      ["relation.derivedBy.graph.edgeFrom#incidence", "edgeTo"],
       ["relation.derivedBy.graph.edgeTo#incidence", "edgeFrom"],
     ] as const) {
       const plan = plans.get(planId)!;

@@ -150,6 +150,8 @@ describe("the committed closure ledger", () => {
     expect(derivation.filter((d) => d.standing.state !== "unresolved").map((d) => d.coordinate)).toEqual([
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
       "relation.derivedBy.bin.field#incidence",
+      "relation.derivedBy.graph.edgeFrom#incidence",
+      "relation.derivedBy.graph.edgeTo#incidence",
       "relation.derivedBy.join.cardinality",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.nest.levels#order",
@@ -159,6 +161,8 @@ describe("the committed closure ledger", () => {
     expect(derivation.filter((d) => d.standing.state === "primitive").map((d) => d.coordinate)).toEqual([
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
       "relation.derivedBy.bin.field#incidence",
+      "relation.derivedBy.graph.edgeFrom#incidence",
+      "relation.derivedBy.graph.edgeTo#incidence",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
@@ -218,6 +222,8 @@ describe("adopting the closure form confers no standing", () => {
       "field.additivity.semi-additive.nonAdditiveAlong#incidence",
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
       "relation.derivedBy.bin.field#incidence",
+      "relation.derivedBy.graph.edgeFrom#incidence",
+      "relation.derivedBy.graph.edgeTo#incidence",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
@@ -246,6 +252,7 @@ describe("adopting the closure form confers no standing", () => {
       "relation.derivedBy.kind:nest~project",
       "relation.derivedBy.kind:normalize~graph",
       "relation.derivedBy.kind:normalize~project",
+      "relation.derivedBy.kind:project~graph",
     ]);
     for (const c of affected) expect(c.rereadIf).toContain("COMPOSITE CONSTRUCTOR");
   });
@@ -817,6 +824,8 @@ describe("the unresolved dependencies are blocked by EVIDENCE, not by an undecid
       "field.additivity.semi-additive.nonAdditiveAlong#incidence",
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
       "relation.derivedBy.bin.field#incidence",
+      "relation.derivedBy.graph.edgeFrom#incidence",
+      "relation.derivedBy.graph.edgeTo#incidence",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
@@ -1224,8 +1233,8 @@ describe("what actually blocks the closures, decomposed by coordinate kind", () 
       return out;
     };
 
-    expect(unresolved.length).toBe(67);
-    expect(tally(unresolved)).toEqual({ "reference-topology": 24, "member-absence": 8, leaf: 7, "member-pair": 28 });
+    expect(unresolved.length).toBe(65);
+    expect(tally(unresolved)).toEqual({ "reference-topology": 22, "member-absence": 8, leaf: 7, "member-pair": 28 });
 
     // Shape includes primitive dependencies. Resolving open references alone cannot discharge these.
     const r = checkClosures();
@@ -1240,12 +1249,11 @@ describe("what actually blocks the closures, decomposed by coordinate kind", () 
     }
     expect(shape).toEqual({ "reference-topology": 16, "member-pair+reference-topology": 6 });
 
-    // Only project versus graph lacks a primitive dependency. It still owes sufficiency.
-    expect(r.checks.filter((c) => !c.standing.some((s) => s.standing.state === "primitive")).map((c) => c.carrier))
-      .toEqual(["relation.derivedBy.kind:project~graph"]);
+    // Every recorded normalization consumes an independently necessary distinction.
+    expect(r.checks.filter((c) => !c.standing.some((s) => s.standing.state === "primitive"))).toEqual([]);
     const topology = unresolved.filter((id) => kindOf(id) === "reference-topology");
-    expect(topology.length).toBe(24);
-    expect(topology.filter((id) => dependents.has(id)).length).toBe(9);
+    expect(topology.length).toBe(22);
+    expect(topology.filter((id) => dependents.has(id)).length).toBe(7);
     expect(unresolved.filter((id) => !dependents.has(id)).length).toBe(53);
   });
 });

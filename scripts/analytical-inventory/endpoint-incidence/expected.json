@@ -1,0 +1,115 @@
+{
+  "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+  "fields": [
+    "src",
+    "dst",
+    "via_source",
+    "via_target",
+    "amount"
+  ],
+  "rows": [
+    [
+      "a",
+      "b",
+      "a",
+      "y",
+      10
+    ],
+    [
+      "b",
+      "c",
+      "x",
+      "c",
+      7
+    ],
+    [
+      "d",
+      "e",
+      "d",
+      "e",
+      4
+    ],
+    [
+      "e",
+      "f",
+      "e",
+      "f",
+      4
+    ]
+  ],
+  "cases": [
+    [
+      "original",
+      "src",
+      "dst",
+      "illegal",
+      {
+        "b": [
+          10,
+          7
+        ],
+        "e": [
+          4,
+          4
+        ]
+      }
+    ],
+    [
+      "source",
+      "via_source",
+      "dst",
+      "admissible",
+      {
+        "e": [
+          4,
+          4
+        ]
+      }
+    ],
+    [
+      "target",
+      "src",
+      "via_target",
+      "admissible",
+      {
+        "e": [
+          4,
+          4
+        ]
+      }
+    ],
+    [
+      "reverse",
+      "dst",
+      "src",
+      "illegal",
+      {
+        "b": [
+          7,
+          10
+        ],
+        "e": [
+          4,
+          4
+        ]
+      }
+    ]
+  ],
+  "expected": "CASE_LEAKING_FLOW. Freeze all fields and all rows on both sides. Each single slot change should remove the diagnostic REL_FLOW_NOT_CONSERVED at routed.b and pass as its own witness. Each wrong slot should fail. Reversal swaps imbalance and cannot supply a different outcome. Changing the last amount to 3 must reveal routed.e under both alternatives. No inference about row rendering.",
+  "orders": "Permute all five fields on the input relation. Hold the row population and output declaration fixed. Both single erasures must preserve distinct endpoint names, identify their respective stimuli and keep their verdicts across all 120 permutations. Reject a joint pair whenever either image depends on plan order.",
+  "singleEdgeReversal": {
+    "edge": 1,
+    "balance": {
+      "e": [
+        4,
+        4
+      ]
+    },
+    "status": "admissible"
+  },
+  "secondLeak": {
+    "edge": 3,
+    "amount": 3,
+    "subject": "routed.e"
+  }
+}
