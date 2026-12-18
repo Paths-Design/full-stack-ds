@@ -1,9 +1,11 @@
 id: REL-ENUM-RECOVERY-01
 title: 'Require independent retained readings to recover reported analytical enum values'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Require joint retained observations to distinguish each derived enum value while preserving open Stage 2 standings'
 created_at: '2026-12-18T07:25:39.009Z'
-updated_at: '2026-12-18T07:25:41.968Z'
+updated_at: '2026-12-18T07:53:23.290Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
