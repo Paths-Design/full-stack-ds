@@ -93,3 +93,10 @@ evidence:
     command: node /private/tmp/fsds-parity-6291/installed-matrix.cjs /private/tmp/fsds-parity-6291/pack2/fsds-release-packages-QjHJ9D
     exit_code: 0
     commit_sha: "12aee882bcc547b63e3a23a9f9b6901df94f82b4"
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "55 components in five libraries. Baseline exports, prop probes, preview axe triage and targeted installed interactions recorded in .caws/state/release-evidence/NPM-WEB-PARITY-01/assessment.md, component-audit.csv and interactions.json. Production parity remains on hold due to five shared behavior defects. Seven local archives verified and rehearsed without publication."
+    recorded_at: "2026-12-18T01:03:34.777Z"
+    command: node scripts/release-package-check/verify.mjs --web --candidate-dir /private/tmp/fsds-parity-6291/candidate
+    exit_code: 0
+    commit_sha: "12aee882bcc547b63e3a23a9f9b6901df94f82b4"
