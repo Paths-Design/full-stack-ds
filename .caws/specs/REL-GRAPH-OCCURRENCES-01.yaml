@@ -36,3 +36,12 @@ non_functional: {}
 contracts:
   - name: 'graph-occurrences'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Clean a29e80dd9 /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/necessity/pairing/main/committed.json. Directed paths abcdef vs aef preserved from both peers under row and endpoint reversal, including exact supplied edge order."
+    recorded_at: "2026-12-18T04:16:31.019Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/graph-occurrences/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/graph-occurrences/expected.json
+    commit_sha: a29e80dd98744d20a08666f3ec78baf99da58fdf
