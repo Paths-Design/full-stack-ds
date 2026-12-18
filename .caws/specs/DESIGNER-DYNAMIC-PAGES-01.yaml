@@ -2,7 +2,6 @@ id: DESIGNER-DYNAMIC-PAGES-01
 title: 'Author nested static and collection detail routes in Designer with one Preview'
 mode: feature
 lifecycle_state: active
-worktree: designer-dynamic-pages
 created_at: '2026-12-18T00:35:06.646Z'
 updated_at: '2026-12-18T00:35:54.442Z'
 created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
