@@ -44,3 +44,12 @@ non_functional: {}
 contracts:
   - name: 'bin-incidence'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/necessity/bin-main/ result.json, dependencies.log, affected.json and subtraction.log. Clean integrated replay preserved keys 11 and 12 for measured values, merged them to 10 and 10 for position, and separated 10 and 20. Schema owes grain:declared."
+    recorded_at: "2026-12-18T01:04:16.707Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/bin-incidence/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/bin-incidence/expected.json
+    commit_sha: "46a1f850c3e48edf3d37fac344cef9b9369ede15"
