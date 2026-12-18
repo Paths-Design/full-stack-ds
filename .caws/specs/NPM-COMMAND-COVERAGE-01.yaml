@@ -54,3 +54,10 @@ evidence:
     command: "pnpm --filter @fsds/vue exec vitest run src/components/Command/__tests__/Command.keyboard.test.ts"
     exit_code: 0
     commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Vue measured 87.85 percent lines and statements with existing floors and 858 passing tests. See vue-after.log in command-coverage.tgz. Local evidence under .caws/state/release-evidence/NPM-WEB-PARITY-01/
+    recorded_at: "2026-12-18T06:06:40.941Z"
+    command: "pnpm run test:coverage:vue"
+    exit_code: 0
+    commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"
