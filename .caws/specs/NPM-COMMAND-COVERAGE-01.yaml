@@ -10,6 +10,7 @@ blast_radius:
   modules:
     - 'Vue public Command keyboard interaction'
     - 'Svelte public Command keyboard interaction'
+    - 'Svelte Stack host attribute forwarding'
   data_migration: false
 operational_rollback_slo: 5m
 scope:
@@ -19,7 +20,7 @@ scope:
     - packages/ds-codegen/src/frameworks/svelte/primitive-source.ts
   out: []
 invariants:
-  - 'Preserve published runtime bytes, coverage floors and all guard checks.'
+  - 'Preserve coverage floors and all guard checks. Retain Stack layout and owned attributes while passing native attributes to its host.'
 acceptance:
   - id: A1
     given: 'a Vue Command with real slotted options'
@@ -35,6 +36,12 @@ acceptance:
     then: >-
       unavailable options are skipped, composing input stays untouched, and the
       original Svelte coverage thresholds pass
+  - id: A4
+    given: 'a Svelte CommandItem with caller-supplied disabled state, id and click handler'
+    when: 'consuming the installed package'
+    then: >-
+      attributes reach the option and keyboard activation skips disabled items and
+      calls the eligible handler once
 non_functional: {}
 contracts:
   - name: 'Command'
