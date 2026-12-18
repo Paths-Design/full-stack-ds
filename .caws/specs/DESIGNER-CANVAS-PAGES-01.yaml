@@ -79,3 +79,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/README.md
     commit_sha: "75fbd916557c8353c6aaf69d6d85b8b2e0de2f28"
+  - criterion_id: A5
+    status: pass
+    evidence_ref: "/private/tmp/fsds-canvas-pages-proof/page-flow-UGeLAI/workbench/received.json matches published.json and edited.json matches index.json. See observations.json, conflict.png, live-preview.png and other-host.png. Real VS Code change reaches both hosts, invalid saves preserve preview and local draft requires explicit discard."
+    recorded_at: "2026-12-18T00:28:06.789Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-canvas-pages-proof --ide
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/flow-browser.mjs
+    commit_sha: "75fbd916557c8353c6aaf69d6d85b8b2e0de2f28"
