@@ -1,0 +1,28 @@
+id: NPM-SELECT-LEDGER-01
+title: 'Reconcile the Select placement inventory with the emitted web and Unity selectors'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-18T01:57:09.860Z'
+updated_at: '2026-12-18T01:57:09.860Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Variant realization audit'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/variant-style-audit/known-unrealized.json'
+  out: []
+invariants:
+  - 'Only remove independently verified stale entries and preserve the two-way variant gate'
+acceptance:
+  - id: A1
+    given: 'Select top selectors in both CSS and USS'
+    when: 'running the two-way variant audit'
+    then: 'both stale top rows are gone while all unresolved entries stay represented'
+non_functional: {}
+contracts:
+  - name: 'variant'
+    type: behavior
+    path: 'scripts/variant-style-audit/audit.mjs'
