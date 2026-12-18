@@ -1,0 +1,28 @@
+id: NPM-CI-DOC-01
+title: 'Verify the governed CI guide against Git fixture isolation'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-18T01:10:16.985Z'
+updated_at: '2026-12-18T01:10:16.985Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'CI documentation'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'docs/specifications/governed-ci.md'
+  out: []
+invariants:
+  - 'Keep check selection, Git fixture isolation and the documentation freshness gate intact'
+acceptance:
+  - id: A1
+    given: 'the installed Git isolation change and the governed CI guide'
+    when: 'running the fixture and documentation gates'
+    then: 'the documented isolation agrees with current checks and passes freshness and links'
+non_functional: {}
+contracts:
+  - name: 'ci'
+    type: behavior
+    path: 'scripts/isolate-git-fixture.mjs'
