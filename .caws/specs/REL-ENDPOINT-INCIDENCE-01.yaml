@@ -56,3 +56,12 @@ non_functional: {}
 contracts:
   - name: 'endpoint-incidence'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Clean integrated 348b67058. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/necessity/endpoint/main/result.json shows b 10 in 7 out, reversal 7 in 10 out, second leak at e. Both wrong coordinates give NO_COLLISION, both reversals SAME_OUTCOME."
+    recorded_at: "2026-12-18T03:25:54.255Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/endpoint-incidence/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/endpoint-incidence/expected.json
+    commit_sha: "348b67058f664a0eafeca345df46d950ec21c747"
