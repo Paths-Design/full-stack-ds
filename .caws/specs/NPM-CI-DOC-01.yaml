@@ -26,3 +26,11 @@ contracts:
   - name: 'ci'
     type: behavior
     path: 'scripts/isolate-git-fixture.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Git isolation covered repository selectors and outer-repository state. Freshness and metadata fixtures, claims, links, required rail, generated drift, root and framework suites passed. See .caws/state/release-evidence/NPM-CI-DOC-01/validation.tgz."
+    recorded_at: "2026-12-18T01:25:50.428Z"
+    command: "node --test scripts/committed-tree-check.test.mjs && pnpm run docs:check-claims && pnpm run docs:check-links"
+    exit_code: 0
+    commit_sha: a8b903b37d49b94141c5bd2f487c8e3befb93955
