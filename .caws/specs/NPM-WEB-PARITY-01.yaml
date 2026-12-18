@@ -79,3 +79,10 @@ evidence:
     command: node scripts/release-package-check/verify.mjs --web --candidate-dir /private/tmp/fsds-parity-6291/candidate
     exit_code: 0
     commit_sha: "12aee882bcc547b63e3a23a9f9b6901df94f82b4"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "All five installed browser consumers exercised mixed-language custom filtering, query clearing, independent selection, placement, stable sibling coordinates and dismissal. See .caws/state/release-evidence/NPM-WEB-PARITY-01/interactions.json and candidate.tgz."
+    recorded_at: "2026-12-18T01:03:29.274Z"
+    command: node scripts/release-package-check/verify.mjs --web --candidate-dir /private/tmp/fsds-parity-6291/candidate
+    exit_code: 0
+    commit_sha: "12aee882bcc547b63e3a23a9f9b6901df94f82b4"
