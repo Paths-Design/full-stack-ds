@@ -1,9 +1,11 @@
 id: REL-SHOWCASE-WATCH-01
 title: 'Keep unrelated checkout and evidence reloads out of analytical showcase observation'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Exclude nested worktrees and generated evidence and dependency caches while retaining current sources and cold analytical browser execution'
 created_at: '2026-12-18T06:35:14.098Z'
-updated_at: '2026-12-18T06:35:19.842Z'
+updated_at: '2026-12-18T07:11:01.651Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
