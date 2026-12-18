@@ -38,3 +38,12 @@ non_functional: {}
 contracts:
   - name: 'bound-lookup'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: All 13 frozen cases match including equal assignment rejection and repeated right count 7. See lookup/main.json.
+    recorded_at: "2026-12-18T08:28:44.604Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/lookup/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/lookup/replay.mjs
+    commit_sha: "9aa7700ef8770d170025d2ba450ab6e8d6a4249e"
