@@ -1,9 +1,11 @@
 id: REL-ENDPOINT-INCIDENCE-01
 title: 'Isolate source and target incidence under reordered flow declarations'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated single endpoint witnesses held across 120 orderings and all joint claims were refused. Dependent closures remain provisional.'
 created_at: '2026-12-18T00:38:21.221Z'
-updated_at: '2026-12-18T01:54:20.657Z'
+updated_at: '2026-12-18T03:54:01.812Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
