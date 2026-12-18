@@ -33,6 +33,9 @@ const before = disk();
 const report = { errors: [] };
 const host = await serve(folder);
 const browser = await chromium.launch();
+const peer = await serve(folder);
+const observer = await browser.newPage();
+observer.on('pageerror', (e) => report.errors.push(e.message));
 const page = await browser.newPage({ viewport: { width: 1472, height: 1000 } });
 const shot = (name) => page.screenshot({ path: join(out, name + '.png'), animations: 'disabled' });
 page.on('pageerror', (e) => report.errors.push(e.message));
@@ -295,12 +298,30 @@ async function design(d, window) {
   assert(!readdirSync(join(folder, 'pages')).includes('field-guide.json'));
   assert(!readBoard()['field-guide.json']);
   await snap('connected');
+  // A second, independent host sees the saved project while this one has a draft.
+  await observer.goto(peer.url);
+  const other = observer.locator('.app-preview');
+  const play = (name) => observer.getByRole('button', { name, exact: true }).click();
+  await play('Preview');
+  await expect(other.locator('h2')).toHaveText('Find a day hike');
+  await expect(other.getByRole('button', { name: 'Open guide' })).toHaveCount(0);
+  await play('Plan a hike');
+  await play('Day / Night');
+  const route = other.locator('input').first();
+  await route.fill('Redwood trail');
   await press('Review & save');
   await expect(d.getByText('New page · pages/field-guide.json')).toBeVisible();
   await snap('review-create');
   await press('Apply & save');
   await expect(d.locator('.save-status')).toHaveText('Saved');
   assert.deepEqual(readBoard()['field-guide.json'], report.created);
+  await expect(observer.getByText('Reloaded from disk', { exact: true })).toBeVisible({ timeout: 10000 });
+  await expect(route).toHaveValue('Redwood trail');
+  await expect(other.locator('[data-theme]').first()).toHaveAttribute('data-theme', 'night');
+  report.peer = { route: await route.inputValue(), theme: 'night' };
+  await observer.screenshot({ path: join(out, 'other-host.png') });
+  await play('Back');
+  await expect(other.getByRole('button', { name: 'Open guide' })).toBeVisible();
   copyFileSync(boardFile, join(out, 'layout.json'));
   copyFileSync(join(folder, 'pages/field-guide.json'), join(out, 'field-guide.json'));
   await press('Edit frame field-guide.json');
@@ -320,6 +341,8 @@ async function design(d, window) {
   assert.equal(disk()['pages/index.json'], changed);
   assert.deepEqual(await coordsOf(home), report.home);
   await snap('synced-board');
+  await expect(other.getByRole('button', { name: 'Read guide' })).toBeVisible({ timeout: 10000 });
+  await observer.close();
   await press('Play flow');
   await preview.getByRole('button', { name: 'Read guide' }).click();
   await expect(preview.locator('h1')).toHaveText('Field guide');
@@ -426,4 +449,5 @@ try {
   writeFileSync(join(out, 'observations.json'), JSON.stringify(report, null, 2));
   await browser.close();
   host.close();
+  peer.close();
 }
