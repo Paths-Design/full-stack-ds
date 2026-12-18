@@ -53,3 +53,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/graph-occurrences/multiplicity.json
     commit_sha: a29e80dd98744d20a08666f3ec78baf99da58fdf
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Integrated /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/necessity/pairing/main/test.log covers incomplete, conflicting, displaced and duplicate copies and ordinals. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/necessity/pairing/main/regional-clean.json preserves typed nodes and isolated I. 7380 single deletions rejected. Coordinated reordering not authenticated."
+    recorded_at: "2026-12-18T04:16:33.995Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/graph-projection.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/graph-projection.test.ts
+    commit_sha: a29e80dd98744d20a08666f3ec78baf99da58fdf
