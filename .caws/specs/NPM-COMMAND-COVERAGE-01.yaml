@@ -9,6 +9,7 @@ created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
     - 'Vue public Command keyboard interaction'
+    - 'Svelte public Command keyboard interaction'
   data_migration: false
 operational_rollback_slo: 5m
 scope:
@@ -27,6 +28,12 @@ acceptance:
     given: 'the web coverage gate'
     when: 'the Vue suite runs'
     then: 'behavior tests meet the existing line and statement floors'
+  - id: A3
+    given: 'a Svelte Command with projected options'
+    when: 'navigating and activating options through the public component'
+    then: >-
+      unavailable options are skipped, composing input stays untouched, and the
+      original Svelte coverage thresholds pass
 non_functional: {}
 contracts:
   - name: 'Command'
