@@ -42,3 +42,12 @@ non_functional: {}
 contracts:
   - name: 'enum-recovery'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Integrated 25 checks pass. Empty, self-only, substring and insufficient retained pairs rejected. Independent enum/main.json 18 observations matched. Witnessed-only experiment main-settled.json reproduced two collisions."
+    recorded_at: "2026-12-18T07:52:49.521Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/final-quotient.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/final-quotient.test.ts
+    commit_sha: ef59dffb27aac231dda28ec740a3c8f09f1b5ea6
