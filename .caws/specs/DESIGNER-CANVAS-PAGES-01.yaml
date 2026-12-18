@@ -71,3 +71,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/page-host.test.mjs
     commit_sha: "75fbd916557c8353c6aaf69d6d85b8b2e0de2f28"
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "Example README describes Prototype, live sync and both replays. docs/architecture/design/shared-document-model/README.md separates board from graph. /private/tmp/fsds-canvas-pages-proof/links-candidate.log and claims-candidate.log exit 0. Replayed the documented scenario in both hosts."
+    recorded_at: "2026-12-18T00:28:05.112Z"
+    command: "pnpm run docs:check-links"
+    exit_code: 0
+    artifact_path: examples/designer-animator/README.md
+    commit_sha: "75fbd916557c8353c6aaf69d6d85b8b2e0de2f28"
