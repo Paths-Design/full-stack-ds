@@ -53,3 +53,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/bin-incidence/expected.json
     commit_sha: "46a1f850c3e48edf3d37fac344cef9b9369ede15"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/necessity/bin-main/ result.json, dependencies.log, affected.json and subtraction.log. Both isolations discharged. Wrong term, wrong coordinate and identical controls rejected. Primitive support asserted by replay."
+    recorded_at: "2026-12-18T01:04:19.006Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/bin-incidence/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/bin-incidence/replay.mjs
+    commit_sha: "46a1f850c3e48edf3d37fac344cef9b9369ede15"
