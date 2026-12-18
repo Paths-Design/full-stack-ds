@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: endpoint-incidence
 created_at: '2026-12-18T00:38:21.221Z'
-updated_at: '2026-12-18T00:55:01.321Z'
+updated_at: '2026-12-18T00:57:49.158Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -22,6 +22,20 @@ scope:
     - packages/ds-contracts/quotient-image.schema.json
     - packages/ds-contracts/analytical-fixtures/closures-stage2.json
     - packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    - packages/ds-contracts/analytical-fixtures/erasure-footprints.json
+    - packages/ds-contracts/analytical-fixtures/subtraction-stage2.json
+    - packages/ds-contracts/analytical-fixtures/witnesses.json
+    - packages/ds-contracts/analytical-fixtures/legacy-erasure-comparison.json
+    - packages/ds-codegen/src/analytical/closure.test.ts
+    - packages/ds-codegen/src/analytical/necessity.test.ts
+    - packages/ds-codegen/src/analytical/support.test.ts
+    - packages/ds-codegen/src/analytical/erasure-audit.test.ts
+    - packages/ds-codegen/src/analytical/freeze.test.ts
+    - packages/ds-codegen/src/analytical/subtraction.test.ts
+    - packages/ds-codegen/src/analytical/final-quotient.test.ts
+    - packages/ds-codegen/src/analytical/stimulus.test.ts
+    - docs/architecture/analytical-relation-doctrine.md
+    - docs/current-implementation-snapshot.md
   out: []
 invariants:
   - 'Keep authoritative derivation and witness acceptance predicates intact. Only use schema-declared operand laws. Reject non-confluent joint evidence and preserve the independent amount and direction controls.'
