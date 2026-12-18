@@ -33,3 +33,11 @@ contracts:
   - name: 'prepush'
     type: behavior
     path: 'scripts/prepush-scope.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: Normal hook passed and pushed a82259db7..0f9d5470b. Remote main read back at the full commit. Ancestor b8de16b50 and no example-page diff confirmed. Fixture isolation verified on d45cea2c4. Logs in .caws/state/release-evidence/NPM-WEB-PUSH-01/push.tgz and suites.tgz.
+    recorded_at: "2026-12-18T01:01:49.809Z"
+    command: git push origin main
+    exit_code: 0
+    commit_sha: "0f9d5470b47e7bef28dbc0d77811ebf8aaa1f61a"
