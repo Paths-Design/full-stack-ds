@@ -57,3 +57,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/flow-browser.mjs
     commit_sha: "6869f2d50909385f0657d6eceb9f65760924d94a"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "/private/tmp/fsds-dynamic-pages-proof/merged-host.log. Reopen and replace an empty collection, reject malformed segments and columns, mismatched row or resource, name collisions, record shadowing, locked rows and symlink after review. No outside write in that scenario."
+    recorded_at: "2026-12-18T01:14:01.186Z"
+    command: node --test examples/designer-animator/designer/page-host.test.mjs examples/designer-animator/designer/drag.test.mjs
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-host.test.mjs
+    commit_sha: "6869f2d50909385f0657d6eceb9f65760924d94a"
