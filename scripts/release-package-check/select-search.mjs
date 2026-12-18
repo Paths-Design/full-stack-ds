@@ -4,8 +4,8 @@ import { join } from "node:path";
 
 const options = [{ value: "a", label: "Alpha العربية" }, { value: "b", label: "Beta 日本語" }, { value: "c", label: "Gamma français" }];
 const labels = { triggerLabel: "選択 العربية", searchLabel: "検索 العربية", placeholder: "候補を選択" };
-const cases = [{ id: "default", value: "b" }, { id: "custom", value: "a" }];
-const props = entry => `options: selectSearchOptions, defaultValue: "${entry.value}", searchable: true, defaultOpen: true, ...selectSearchLabels${entry.id === "custom" ? ", filterFn: selectSearchFilter" : ""}`;
+const cases = [{ id: "default", value: "b", position: "top" }, { id: "custom", value: "a", position: "bottom" }];
+const props = entry => `options: selectSearchOptions, defaultValue: "${entry.value}", searchable: true, defaultOpen: false, position: "${entry.position}", ...selectSearchLabels${entry.id === "custom" ? ", filterFn: selectSearchFilter" : ""}`;
 
 export const selectSearchData = `
 const selectSearchOptions = ${JSON.stringify(options)};
@@ -37,7 +37,7 @@ const SelectSearchConsumer = { setup() {
 export const selectSearchSvelteState = `import { Select as SearchProbeSelect } from "@fsds/svelte";`;
 export const selectSearchSvelte = `
 <section id="select-search-consumer" lang="ja" dir="rtl">
-  ${cases.map(entry => `<div id="select-search-${entry.id}"><SearchProbeSelect options={selectSearchOptions} defaultValue="${entry.value}" searchable={true} defaultOpen={true} triggerLabel={selectSearchLabels.triggerLabel} searchLabel={selectSearchLabels.searchLabel} placeholder={selectSearchLabels.placeholder}${entry.id === "custom" ? " filterFn={selectSearchFilter}" : ""} /></div>`).join("\n  ")}
+  ${cases.map(entry => `<div id="select-search-${entry.id}"><SearchProbeSelect options={selectSearchOptions} defaultValue="${entry.value}" searchable={true} defaultOpen={false} position="${entry.position}" triggerLabel={selectSearchLabels.triggerLabel} searchLabel={selectSearchLabels.searchLabel} placeholder={selectSearchLabels.placeholder}${entry.id === "custom" ? " filterFn={selectSearchFilter}" : ""} /></div>`).join("\n  ")}
 </section>`;
 export const selectSearchAngularImport = `import { SelectComponent as SearchProbeSelectComponent } from "@fsds/angular";`;
 export const selectSearchAngularFields = `
@@ -47,7 +47,7 @@ readonly selectSearchFilter = selectSearchFilter;
 `;
 export const selectSearchAngular = `
 <section id="select-search-consumer" lang="ja" dir="rtl">
-  ${cases.map(entry => `<div id="select-search-${entry.id}"><fsds-select [options]="selectSearchOptions" defaultValue="${entry.value}" [searchable]="true" [defaultOpen]="true" [triggerLabel]="selectSearchLabels.triggerLabel" [searchLabel]="selectSearchLabels.searchLabel" [placeholder]="selectSearchLabels.placeholder"${entry.id === "custom" ? ' [filterFn]="selectSearchFilter"' : ""}></fsds-select></div>`).join("\n  ")}
+  ${cases.map(entry => `<div id="select-search-${entry.id}"><fsds-select [options]="selectSearchOptions" defaultValue="${entry.value}" [searchable]="true" [defaultOpen]="false" position="${entry.position}" [triggerLabel]="selectSearchLabels.triggerLabel" [searchLabel]="selectSearchLabels.searchLabel" [placeholder]="selectSearchLabels.placeholder"${entry.id === "custom" ? ' [filterFn]="selectSearchFilter"' : ""}></fsds-select></div>`).join("\n  ")}
 </section>`;
 export const selectSearchLit = `
 import { SelectElement as SearchProbeSelectElement } from "@fsds/lit";
@@ -82,9 +82,21 @@ export async function verifySelectSearch({ page, framework, evidence, expect, ob
     await expect(choices(id)).toHaveCount(expected.length);
     if (expected.length) await expect(choices(id)).toHaveText(expected);
   }
-  // Each search is scoped to its own Select; opening one may dismiss another.
+  // Stack two triggers with their popups facing away from one another. Opening
+  // a list must not move its sibling between pointerdown and click.
+  const triggerPositions = () => area.getByRole("combobox").evaluateAll(buttons =>
+    buttons.map(button => button.getBoundingClientRect().top + window.scrollY));
+  const initialPositions = await triggerPositions();
+  for (const entry of cases) await expect(trigger(entry.id)).toHaveAttribute("aria-expanded", "false");
   for (const entry of cases) {
     await open(entry.id);
+    await expect(trigger(entry.id === "default" ? "custom" : "default")).toHaveAttribute("aria-expanded", "false");
+    await expect.poll(triggerPositions).toEqual(initialPositions);
+    const triggerBox = await trigger(entry.id).boundingBox();
+    const panelBox = await holder(entry.id).getByRole("listbox").boundingBox();
+    assert.ok(triggerBox && panelBox);
+    if (entry.position === "top") assert.ok(panelBox.y + panelBox.height <= triggerBox.y + 1);
+    else assert.ok(panelBox.y >= triggerBox.y + triggerBox.height - 1);
     await input(entry.id).fill("");
     await checkOptions(entry.id, options.map(option => option.label));
   }

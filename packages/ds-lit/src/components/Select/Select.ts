@@ -167,6 +167,13 @@ export class SelectElement extends LitElement {
     }
 
     .select__content {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      box-sizing: border-box;
+      min-inline-size: 100%;
+      max-inline-size: min(100vw, 32rem);
+      z-index: 10;
       background-color: var(--fsds-select-design-content-background-fill, var(--fsds-select-color-background, var(--_fsds-select-color-background, #ffffff)));
       border-style: var(--fsds-select-design-content-border-style, solid);
       border-width: var(--fsds-select-design-content-border-width, var(--fsds-select-size-border, var(--_fsds-select-size-border, 1px)));
@@ -179,6 +186,11 @@ export class SelectElement extends LitElement {
       display: flex;
       flex-direction: column;
       gap: var(--fsds-select-design-content-spacing-gap, var(--fsds-select-size-padding, var(--_fsds-select-size-padding, 4px)));
+    }
+
+    .select--top .select__content {
+      inset-block-start: auto;
+      inset-block-end: 100%;
     }
 
     .select__search {
@@ -497,6 +509,13 @@ export class SelectTriggerElement extends LitElement {
     }
 
     .select__content {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      box-sizing: border-box;
+      min-inline-size: 100%;
+      max-inline-size: min(100vw, 32rem);
+      z-index: 10;
       background-color: var(--fsds-select-design-content-background-fill, var(--fsds-select-color-background, var(--_fsds-select-color-background, #ffffff)));
       border-style: var(--fsds-select-design-content-border-style, solid);
       border-width: var(--fsds-select-design-content-border-width, var(--fsds-select-size-border, var(--_fsds-select-size-border, 1px)));
@@ -509,6 +528,11 @@ export class SelectTriggerElement extends LitElement {
       display: flex;
       flex-direction: column;
       gap: var(--fsds-select-design-content-spacing-gap, var(--fsds-select-size-padding, var(--_fsds-select-size-padding, 4px)));
+    }
+
+    .select--top .select__content {
+      inset-block-start: auto;
+      inset-block-end: 100%;
     }
 
     .select__search {
@@ -755,6 +779,13 @@ export class SelectContentElement extends LitElement {
     }
 
     .select__content {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      box-sizing: border-box;
+      min-inline-size: 100%;
+      max-inline-size: min(100vw, 32rem);
+      z-index: 10;
       background-color: var(--fsds-select-design-content-background-fill, var(--fsds-select-color-background, var(--_fsds-select-color-background, #ffffff)));
       border-style: var(--fsds-select-design-content-border-style, solid);
       border-width: var(--fsds-select-design-content-border-width, var(--fsds-select-size-border, var(--_fsds-select-size-border, 1px)));
@@ -767,6 +798,11 @@ export class SelectContentElement extends LitElement {
       display: flex;
       flex-direction: column;
       gap: var(--fsds-select-design-content-spacing-gap, var(--fsds-select-size-padding, var(--_fsds-select-size-padding, 4px)));
+    }
+
+    .select--top .select__content {
+      inset-block-start: auto;
+      inset-block-end: 100%;
     }
 
     .select__search {
@@ -1007,6 +1043,13 @@ export class SelectOptionElement extends LitElement {
     }
 
     .select__content {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      box-sizing: border-box;
+      min-inline-size: 100%;
+      max-inline-size: min(100vw, 32rem);
+      z-index: 10;
       background-color: var(--fsds-select-design-content-background-fill, var(--fsds-select-color-background, var(--_fsds-select-color-background, #ffffff)));
       border-style: var(--fsds-select-design-content-border-style, solid);
       border-width: var(--fsds-select-design-content-border-width, var(--fsds-select-size-border, var(--_fsds-select-size-border, 1px)));
@@ -1019,6 +1062,11 @@ export class SelectOptionElement extends LitElement {
       display: flex;
       flex-direction: column;
       gap: var(--fsds-select-design-content-spacing-gap, var(--fsds-select-size-padding, var(--_fsds-select-size-padding, 4px)));
+    }
+
+    .select--top .select__content {
+      inset-block-start: auto;
+      inset-block-end: 100%;
     }
 
     .select__search {

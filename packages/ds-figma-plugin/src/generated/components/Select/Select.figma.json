@@ -1367,6 +1367,13 @@
       {
         "selector": ".select__content",
         "declarations": {
+          "position": "absolute",
+          "inset-block-start": "100%",
+          "inset-inline-start": "0",
+          "box-sizing": "border-box",
+          "min-inline-size": "100%",
+          "max-inline-size": "min(100vw, 32rem)",
+          "z-index": "10",
           "background-color": "var(--fsds-select-color-background, #ffffff)",
           "border-style": "solid",
           "border-width": "var(--fsds-select-size-border, 1px)",
@@ -1379,6 +1386,13 @@
           "display": "flex",
           "flex-direction": "column",
           "gap": "var(--fsds-select-size-padding, 4px)"
+        }
+      },
+      {
+        "selector": ".select--top .select__content",
+        "declarations": {
+          "inset-block-start": "auto",
+          "inset-block-end": "100%"
         }
       },
       {
