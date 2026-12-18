@@ -45,7 +45,7 @@
  *  3. PRIMITIVE EVIDENCE SURVIVES. Every coordinate a holding single-coordinate
  *     witness ratifies is live and not adjudicated out.
  *  4. REQUIRED DERIVED VOCABULARY stays recoverable: a retained-by-name verdict
- *     must say what it is derivable from in terms of live retained coordinates.
+ *     names a family of independent readings that distinguish all its values.
  *  5. LEDGER AND FACTORIZATION AGREE. Every artifact verdict has a recognized
  *     factorization form, its carriers are live and retained, and the
  *     factorization is TRUE on every specimen and EXERCISED on both sides —
@@ -315,7 +315,7 @@ export function readCoordinate(fixture: Fixture | QuotientImage, plan: ErasurePl
       case "delete-holder":
         return "present";
       case "merge-enum-members": {
-        const one = (x: unknown) => (x === op.from ? "from" : x === op.into ? "into" : "other");
+        const one = (x: unknown) => pairReading(x, op);
         return Array.isArray(v) ? v.map(one).join("|") : one(v);
       }
       case "spell-member-as-absent":
@@ -341,6 +341,38 @@ export function readCoordinate(fixture: Fixture | QuotientImage, plan: ErasurePl
     }
   });
   return tokens.join(";");
+}
+
+const pairReading = (value: unknown, op: { from: string; into: string }) =>
+  value === op.from ? "from" : value === op.into ? "into" : "other";
+
+/** Necessity of one contrast does not imply reconstruction of every member.
+ * The declared family is resolved against this quotient's retained plans.
+ * Test the entire declared domain, including values absent from specimens. */
+export function enumRecoveryProblem(id: string, declaration: string | undefined, ctx: QuotientContext): string | undefined {
+  if (declaration !== `retained-member-pairs(${id})`) return `${id}: unrecognized recovery declaration`;
+  const leaf = ctx.census.find(c => c.id === id && c.kind === "leaf");
+  const plan = ctx.plans.get(id);
+  if (!leaf?.enum || leaf.enum.length < 2 || !plan || !retained(id, ctx))
+    return `${id}: missing retained enum leaf`;
+  const readers = [];
+  for (const c of ctx.census) {
+    if (c.kind !== "member-pair" || c.leaf !== id || !retained(c.id, ctx)) continue;
+    const pair = ctx.plans.get(c.id);
+    if (!pair || pair.id !== c.id || pair.operation.kind !== "merge-enum-members" ||
+        pair.operation.into !== c.members?.[0] || pair.operation.from !== c.members?.[1] ||
+        JSON.stringify(pair.locator) !== JSON.stringify(plan.locator))
+      return `${id}: invalid member reading ${c.id}`;
+    readers.push(pair.operation);
+  }
+  const seen = new Map<string, string>();
+  for (const member of leaf.enum) {
+    const token = readers.map(op => pairReading(member, op)).join("|");
+    const previous = seen.get(token);
+    if (previous !== undefined) return `${id}: retained readings cannot distinguish ${previous} from ${member}`;
+    seen.set(token, member);
+  }
+  return undefined;
 }
 
 export interface Separation {
@@ -492,8 +524,8 @@ export function checkFinalQuotient(spec = "REL-VIEW-ALGEBRA-01", oracle: Oracle 
     for (const [id, v] of Object.entries(ledger.verdicts)) {
       if (v.disposition !== "required-derived-vocabulary") continue;
       rdvChecked++;
-      const named = [...ctx.live].filter((c) => retained(c, ctx) && (v.derivableFrom ?? "").includes(c));
-      if (named.length === 0) rdvProblems.push(`${id}: required-derived-vocabulary derivable from no live retained coordinate (derivableFrom: ${JSON.stringify(v.derivableFrom ?? "")})`);
+      const problem = enumRecoveryProblem(id, v.derivableFrom, ctx);
+      if (problem) rdvProblems.push(problem);
     }
   }
   problems.push(...rdvProblems);

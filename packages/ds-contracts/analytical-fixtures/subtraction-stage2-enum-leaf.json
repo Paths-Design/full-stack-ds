@@ -21,7 +21,7 @@
   "verdicts": {
     "field.temporality.kind": {
       "disposition": "required-derived-vocabulary",
-      "derivableFrom": "field.temporality.kind:instant~interval — the member pair's necessity implies the leaf's at every stimulus pair, because footprint(leaf) strictly contains footprint(pair): erasing the leaf destroys the pair's distinction too, while erasing the pair leaves the leaf's other distinctions intact, so the leaf asserts nothing the pair does not.",
+      "derivableFrom": "retained-member-pairs(field.temporality.kind)",
       "requiredBy": "the emitted fixture schema declares the property and the relation contract vocabulary names it, so the leaf may not simply disappear from the representation even though it confers no independent standing."
     }
   }

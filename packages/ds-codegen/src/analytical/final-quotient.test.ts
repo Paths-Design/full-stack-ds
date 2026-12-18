@@ -20,6 +20,7 @@ import { alphaRename } from "./alpha-rename.js";
 import {
   checkArtifact,
   checkFinalQuotient,
+  enumRecoveryProblem,
   checkSeparation,
   factorizationOf,
   loadQuotientContext,
@@ -43,6 +44,53 @@ const specimen = (id: string, f: Fixture, outcome?: Specimen["outcome"]): Specim
 const withVerdict = (id: string, disposition: "representation-artifact" | "not-yet-admitted"): QuotientContext => ({
   ...ctx,
   verdicts: new Map([...ctx.verdicts, [id, disposition]]),
+});
+
+describe("joint recovery of required enum vocabulary", () => {
+  const kind = "relation.derivedBy.kind";
+  const cardinality = "relation.derivedBy.join.cardinality";
+  const time = "field.temporality.kind";
+  it("rejects prose, a different family and a displaced pair while preserving order independence", () => {
+    const declaration = `retained-member-pairs(${kind})`;
+    expect(enumRecoveryProblem(kind, kind, ctx)).toMatch(/unrecognized/);
+    expect(enumRecoveryProblem(kind, declaration + ".extra", ctx)).toMatch(/unrecognized/);
+    expect(enumRecoveryProblem(kind, `retained-member-pairs(${time})`, ctx)).toMatch(/unrecognized/);
+    const plans = new Map(ctx.plans);
+    const id = kind + ":bin~normalize";
+    plans.set(id, { ...plans.get(id)!, locator: plans.get(cardinality)!.locator });
+    expect(enumRecoveryProblem(kind, declaration, { ...ctx, plans })).toMatch(/invalid member reading/);
+    expect(enumRecoveryProblem(kind, declaration, { ...ctx, census: [...ctx.census].reverse() })).toBeUndefined();
+  });
+  function recover(leaf: string, keep: string[]) {
+    const spec = leaf === time ? "REL-ENUM-FACTORING-01" : "REL-VIEW-ALGEBRA-01";
+    const base = leaf === time ? loadQuotientContext(spec, oracle) : ctx;
+    const verdicts = new Map(base.verdicts);
+    for (const c of base.census) {
+      if (c.leaf === leaf && c.kind === "member-pair" && !keep.includes(c.id))
+        verdicts.set(c.id, "not-yet-admitted");
+    }
+    return checkFinalQuotient(spec, oracle, { ...base, verdicts }).derivedVocabulary;
+  }
+
+  it("rejects self-only and insufficient single-pair recovery in the vocabulary clause itself", () => {
+    for (const [leaf, pair] of [[kind, "aggregate-to-grain~join"], [cardinality, "one-to-one~one-to-many"]]) {
+      for (const kept of [[], [leaf + ":" + pair]]) {
+        const clause = recover(leaf, kept);
+        expect(clause.checked).toBe(2);
+        expect(clause.problems).toHaveLength(1);
+        expect(clause.problems[0].startsWith(leaf + ":")).toBe(true);
+      }
+    }
+  });
+
+  it("accepts sufficient readings without requiring all pairs, and distinguishes the binary case", () => {
+    expect(recover(kind, ["aggregate-to-grain~join", "nest~bin", "normalize~project"].map(p => kind + ":" + p)))
+      .toEqual({ checked: 2, problems: [] });
+    expect(recover(cardinality, ["one-to-one~one-to-many", "one-to-one~many-to-one"].map(p => cardinality + ":" + p)))
+      .toEqual({ checked: 2, problems: [] });
+    expect(recover(time, [time + ":instant~interval"])).toEqual({ checked: 1, problems: [] });
+    expect(recover(time, []).problems).toHaveLength(1);
+  });
 });
 
 describe("the recorded artifacts are factorizations the census performs, not reason strings", () => {

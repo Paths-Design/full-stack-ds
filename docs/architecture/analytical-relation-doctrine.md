@@ -272,6 +272,22 @@ These are the invariants the slices are asked to encode structurally. Each names
 
 18. **A coordinate is emitted only where the declaration carries the fact that distinguishes it from its encoding.** The necessity census derives its propositions from the emitted declaration's SHAPE, and shape alone does not say whether a sequence's order is semantic, whether a required child's presence is independent, or which branch a payload belongs to. Two classes have measured the cost. The `#present` cross-terms on required children: thirteen discriminator member-absences that were three holder-presence facts, fixed by reading `optional.self`/`optional.holder` instead of ancestry. And `#order` on set-valued name lists, where the declaration is a JSON array standing in for a set: permuting each list at its own slot showed `project.keep` and `structure.peers[]` never move a judgment over any committed instance while `nest.levels` does, and the five plain name-list declarations were shape-identical (`{minItems, type: array, items: {$ref: name}}`) so nothing in the emitted schema could tell the census which was which. **Both are now fixed by the same pattern: the declaration carries the fact and the walk refuses to guess.** Every name list states `x-fsds-sequence: "set" | "ordered"`, `listFacets` throws on one that states neither, and the five set-valued order facets left the kernel with `representation-artifact` verdicts while `levels` and `toGrain` kept theirs. The requirement is on the DECLARATION — set versus sequence, optionality, branch identity — and the general form is not "the walk should be cleverer": where the fact is absent the coordinate is a proposition nothing can adjudicate, and it is not repaired by adding corpus the coordinate's own erasure cannot reach.
 
+### Recovering an enum under invariant 17
+
+One necessary contrast establishes that deleting the entire value loses a
+distinction. Recovering the actual member requires a separate check.
+The verdict declaration `retained-member-pairs(leaf)` binds the named enum
+to its live retained member pairs. The final quotient reads each pair at
+the same location as the leaf. Each pair identifies its two members and
+reports every other member as `other`. The joint readings must distinguish
+every declared member, including those absent from the specimens. For
+example, a comparison of aggregate and join alone cannot distinguish bin
+from normalize. A binary enum needs only its single contrast.
+
+This check concerns value recovery within the current quotient. Retained
+coordinates can still await adjudication. Ratification also requires the
+subtraction and closure checks.
+
 ## Judgment conservation across projections
 
 Invariant 13 makes admissibility compositional. This section states what
