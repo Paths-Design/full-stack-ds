@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: composite-discovery
 created_at: '2026-12-18T03:59:17.496Z'
-updated_at: '2026-12-18T04:04:54.696Z'
+updated_at: '2026-12-18T05:10:33.363Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -19,6 +19,9 @@ scope:
     - 'packages/ds-codegen/src/analytical/authority.ts'
     - 'packages/ds-codegen/src/analytical/projection.ts'
     - docs/architecture/analytical-composite-output.md
+    - scripts/analytical-composite-preview.ts
+    - src/components/analytical/composite-preview.test.ts
+    - e2e/analytical-composite.spec.ts
   out: []
 invariants:
   - 'No authored tree or chart identifier selects membership. Judge all generated candidates through existing combinator and selection authorities. Search truncation, unsupported, unproven and contradicted outcomes stay distinct.'
