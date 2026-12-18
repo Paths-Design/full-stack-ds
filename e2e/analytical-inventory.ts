@@ -164,7 +164,13 @@ export function testInventory() {
       await info.attach(name+"-observed",{contentType:"application/json",body:JSON.stringify({
         standing:await standing.innerText(),geometry,navigation,cells,text:await text.allInnerTexts(),
       })});
-      if(name==="alternate")await info.attach("alternate-panel",{contentType:"image/png",body:await root.screenshot()});
+      if(name==="alternate"){
+        const size=page.viewportSize()!;
+        await page.setViewportSize({...size,height:1600});
+        await root.evaluate(node=>node.scrollIntoView({block:"center"}));
+        await info.attach("alternate-panel",{contentType:"image/png",body:await root.screenshot()});
+        await page.setViewportSize(size);
+      }
     }
   });
 

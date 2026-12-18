@@ -39,6 +39,26 @@ object. This is a bounded in-process lookup. General joins, inferred
 cardinality, serialized authority and Stage 2 ratification remain outside
 its [proof scope](analytical-capability-contract.md).
 
+## Browser upload
+
+In the analytical scratch view, open **Analyze a stock file** and upload
+the `input` object from the [browser experiment](../../scripts/analytical-inventory/lookup/web-expected.json).
+The file uses one of two inputs, a flat `population` or a dated `snapshot`.
+The [source declaration](../../scripts/analytical-inventory/regional/source.ts)
+is shared by the regional replay and the upload handler. A stock tuple holds
+day, warehouse, product, quantity and an optional alternate location.
+The location and product catalogs pair each ID with its region or unit.
+The file accepts up to 500 rows per list within the 128 KiB request limit.
+
+Change `snapshot.locationField` from `warehouse` to `alternate` to move
+regional membership while preserving the warehouse key. The optional
+`snapshot.evidence` carries a Boolean `complete` and a `links` array of
+`[[warehouse, product], location]` pairs for the selected day. Omit evidence
+to compute associations from the selected field. A stale pair contradicts
+that field. Incomplete evidence with no contradiction is unproven.
+The browser receives selected comparison rows or a standing with no rows.
+The original matched paths remain in the evaluator.
+
 Run the following from the checkout root. Inspect the actual matched paths
 and assignments alongside the [frozen cases](../../scripts/analytical-inventory/lookup/expected.json).
 

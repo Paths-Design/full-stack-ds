@@ -32,6 +32,7 @@ type Selected = {
 type Failure = { kind: "refused" | "unproven" | "unsupported" | "empty"; reason: string };
 const fail = (kind: Failure["kind"], reason: string): Failure => ({ kind, reason });
 const counts = new WeakMap<Selected, Map<string, number>>();
+const owns = (record: object, field: string) => Object.prototype.hasOwnProperty.call(record,field);
 function freeze<T>(value: T): T {
   if (value && typeof value === "object") {
     for (const child of Object.values(value)) freeze(child);
@@ -48,14 +49,14 @@ export function resolveLookup(input: unknown): Selected | Failure {
   const { relations } = structure;
   if (structure.peers || Object.values(relations).some(r => r.derivedBy))
     return fail("unsupported", "Expected base populations without peer assertions");
-  if (!Object.hasOwn(relations, from) || Object.keys(rows).some(name => !Object.hasOwn(relations, name)))
+  if (!owns(relations, from) || Object.keys(rows).some(name => !owns(relations, name)))
     return fail("refused", "Undeclared population");
   const source = relations[from];
   if (Object.values(source.fields).some(f => f.bounds || f.whole))
     return fail("unsupported", "Cannot project dependent fields across this lookup");
   if (source.grain === "unknown") return fail("unproven", "Missing left grain");
   if (new Set(source.grain).size !== source.grain.length ||
-      source.grain.some(k => !Object.hasOwn(source.fields, k)))
+      source.grain.some(k => !owns(source.fields, k)))
     return fail("refused", "Invalid left grain");
   if (slice && (!source.grain.includes(slice.field) || source.fields[slice.field].transformation !== "nominal"))
     return fail("refused", "Expected a nominal grain slice");
@@ -73,15 +74,15 @@ export function resolveLookup(input: unknown): Selected | Failure {
     fields[name] = { ...field, additivity: remaining.length
       ? {kind:"semi-additive", nonAdditiveAlong:remaining} : {kind:"additive"} };
   }
-  const population = Object.hasOwn(rows, from) ? rows[from] : undefined;
+  const population = owns(rows, from) ? rows[from] : undefined;
   let incompletePaths = !population;
   const selected: Row[] = [];
   const paths = new Map<string, Pair[0]>();
   for (const row of population ?? []) {
-    if (Object.keys(row).some(k => !Object.hasOwn(source.fields,k))) return fail("refused", "Unknown left field");
-    if (slice && !Object.hasOwn(row,slice.field)) { incompletePaths = true; continue; }
+    if (Object.keys(row).some(k => !owns(source.fields,k))) return fail("refused", "Unknown left field");
+    if (slice && !owns(row,slice.field)) { incompletePaths = true; continue; }
     if (slice && row[slice.field] !== slice.value) continue;
-    if (grain.some(k => !Object.hasOwn(row,k))) { incompletePaths = true; continue; }
+    if (grain.some(k => !owns(row,k))) { incompletePaths = true; continue; }
     const path = grain.map(k => row[k]);
     const id = JSON.stringify(path);
     if (paths.has(id)) return fail("refused", "Duplicate left grain");
@@ -95,15 +96,15 @@ export function resolveLookup(input: unknown): Selected | Failure {
   const totals = new Map<string, number>();
   for (const binding of bindings) {
     const { field, take, evidence, cardinality } = binding;
-    if (binding.with === from || !Object.hasOwn(relations,binding.with) ||
-        !Object.hasOwn(source.fields,field) || source.fields[field].transformation !== "nominal" ||
-        field === slice?.field || Object.hasOwn(source.fields,take) || Object.hasOwn(fields,take))
+    if (binding.with === from || !owns(relations,binding.with) ||
+        !owns(source.fields,field) || source.fields[field].transformation !== "nominal" ||
+        field === slice?.field || owns(source.fields,take) || owns(fields,take))
       return fail("refused", "Invalid lookup binding or output collision");
     const right = relations[binding.with];
     if (right.grain === "unknown") return fail("unproven", "Missing right grain");
     if (right.grain.length !== 1) return fail("unsupported", "Expected one right key");
     const [key] = right.grain;
-    if (right.fields[key]?.transformation !== "nominal" || !Object.hasOwn(right.fields,take) || take === key)
+    if (right.fields[key]?.transformation !== "nominal" || !owns(right.fields,take) || take === key)
       return fail("refused", "Invalid right key or attribute");
     const attribute = right.fields[take];
     const count = attribute.transformation === "ratio";
@@ -115,11 +116,11 @@ export function resolveLookup(input: unknown): Selected | Failure {
       : attribute.transformation !== "nominal")
       return fail("unsupported", "Expected a nominal attribute or a single-unit additive count");
     const table = new Map<Pair[1], Row>();
-    const records = Object.hasOwn(rows,binding.with) ? rows[binding.with] : undefined;
+    const records = owns(rows,binding.with) ? rows[binding.with] : undefined;
     let incomplete = !records;
     for (const row of records ?? []) {
-      if (Object.keys(row).some(k => !Object.hasOwn(right.fields,k))) return fail("refused", "Unknown right field");
-      if (!Object.hasOwn(row,key)) { incomplete = true; continue; }
+      if (Object.keys(row).some(k => !owns(right.fields,k))) return fail("refused", "Unknown right field");
+      if (!owns(row,key)) { incomplete = true; continue; }
       if (table.has(row[key])) return fail("refused", "Duplicate right grain");
       table.set(row[key], row);
     }
@@ -143,7 +144,7 @@ export function resolveLookup(input: unknown): Selected | Failure {
         if (evidence.complete && evidence.links) return fail("refused", "Missing match in complete evidence");
         gap = true;
       }
-      if (!Object.hasOwn(row,field)) { gap = true; continue; }
+      if (!owns(row,field)) { gap = true; continue; }
       const endpoint = row[field];
       if (links.has(id) && links.get(id) !== endpoint) return fail("refused", "Match contradicts binding");
       const repeated = used.has(endpoint);
@@ -151,7 +152,7 @@ export function resolveLookup(input: unknown): Selected | Failure {
       used.add(endpoint);
       const match = table.get(endpoint);
       if (!match && !incomplete) return fail("refused", "Unknown right endpoint");
-      if (!match || !Object.hasOwn(match,take)) { gap = true; continue; }
+      if (!match || !owns(match,take)) { gap = true; continue; }
       const value = match[take];
       if (count) {
         if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
