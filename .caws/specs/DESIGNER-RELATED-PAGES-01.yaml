@@ -1,0 +1,41 @@
+id: DESIGNER-RELATED-PAGES-01
+title: 'Author linked parent and child resource detail frames in Designer and rebuild Vue'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-18T01:55:59.317Z'
+updated_at: '2026-12-18T01:55:59.317Z'
+created_by_session: '01a27b10-48a6-7ab2-893c-1df68fd4e7db'
+blast_radius:
+  modules:
+    - 'Designer page authoring and declarative Vue compiler'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'examples/designer-animator'
+    - 'examples/declarative-app'
+    - 'docs/architecture/design/shared-document-model'
+  out: []
+invariants:
+  - 'Derive each ancestry and field binding from declared resources. Account data and write permissions stay server-owned.'
+acceptance:
+  - id: A1
+    given: 'Trailbook resources'
+    when: 'creating a trip detail and child detail through Designer'
+    then: 'reviewed JSON adds nested paths, scoped repeats and a link back to each correct parent'
+  - id: A2
+    given: 'multiple trips with distinct children and an empty branch'
+    when: 'previewing and rebuilding Vue'
+    then: 'each screen shows only its own records and Back returns to the selected trip and hike'
+  - id: A3
+    given: 'invalid relationships or fields and owner-only operations'
+    when: 'publishing a draft or navigating'
+    then: 'invalid references fail closed and no private account records are packaged'
+  - id: A4
+    given: 'an existing Trailbook project'
+    when: 'reopening after save'
+    then: 'original planner and older detail navigation still work and the documented workflow matches Designer'
+non_functional: {}
+contracts:
+  - name: 'related-detail'
+    type: behavior
