@@ -30,3 +30,12 @@ non_functional: {}
 contracts:
   - name: 'showcase-watch'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: integrated-config.log verifies active project paths and three foreign trees. Original ws.log and cold.log recorded wildcard reloads and cache tsconfig resets.
+    recorded_at: "2026-12-18T07:10:30.617Z"
+    command: pnpm exec vitest run src/consumption/showcase-watch.test.ts
+    exit_code: 0
+    artifact_path: src/consumption/showcase-watch.test.ts
+    commit_sha: "9a2e1f8ea217d558d50e89931aa0de29e82ac3f6"
