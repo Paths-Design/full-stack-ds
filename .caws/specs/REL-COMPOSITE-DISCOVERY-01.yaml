@@ -50,3 +50,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/composite-discovery/oracle.mjs
     commit_sha: "360532017ce29372a0caa52e44557142c1e31417"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Interrupted limit 2 visits two without exhaustion. Removing length retains 9 of 26 readbacks. Missing and incompatible units distinguish unproven and refused.
+    recorded_at: "2026-12-18T06:31:11.958Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/composite-discovery/replay.mjs
+    commit_sha: "360532017ce29372a0caa52e44557142c1e31417"
