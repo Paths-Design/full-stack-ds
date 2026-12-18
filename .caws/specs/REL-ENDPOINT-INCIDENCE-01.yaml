@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: endpoint-incidence
 created_at: '2026-12-18T00:38:21.221Z'
-updated_at: '2026-12-18T00:57:49.158Z'
+updated_at: '2026-12-18T01:54:20.657Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -36,6 +36,7 @@ scope:
     - packages/ds-codegen/src/analytical/stimulus.test.ts
     - docs/architecture/analytical-relation-doctrine.md
     - docs/current-implementation-snapshot.md
+    - packages/ds-contracts/analytical-fixtures/interval-view.schema.json
   out: []
 invariants:
   - 'Keep authoritative derivation and witness acceptance predicates intact. Only use schema-declared operand laws. Reject non-confluent joint evidence and preserve the independent amount and direction controls.'
