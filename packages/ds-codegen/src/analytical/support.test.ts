@@ -94,7 +94,7 @@ describe("one definition of primitive support, consumed by every surface", () =>
       const audited = report.witnesses.find((a) => a.witness === id);
       if (audited) expect(audited.standing, `${id} audit standing`).toBe("primitive");
     }
-    expect(ratified.size).toBe(63);
+    expect(ratified.size).toBe(65);
   });
 
   it("the classifier names THREE consequences, and each is exercised by a real witness", () => {
@@ -174,8 +174,8 @@ describe("the footprint-class triage over the live basis candidates", () => {
     const ratifiable = unresolved.filter((id) => readSupport([id], footprint, byId).ratifies);
     const moving = ratifiable.filter(movesOnCorpus);
     // A moving erasure still needs a pair with independent, distinct outcomes.
-    expect(unresolved.length).toBe(67);
-    expect(ratifiable.length).toBe(64);
+    expect(unresolved.length).toBe(65);
+    expect(ratifiable.length).toBe(62);
     expect(moving.length).toBe(50);
     // And the blocked three are NOT in it.
     expect(ratifiable).not.toContain("relation.derivedBy.nest.levels#incidence");
@@ -252,7 +252,7 @@ describe("the constructibility triage: what EVIDENCE each ratifiable candidate h
       expect(bySpecimenShape).toContain("relation.derivedBy.graph.value#incidence");
       // And the remainder have no separating shape at all, which is a corpus gap
       // and not an instrument one.
-      expect(ratifiable.length - bySpecimenShape.length).toBe(47);
+      expect(ratifiable.length - bySpecimenShape.length).toBe(45);
     },
     600_000,
   );

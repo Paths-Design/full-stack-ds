@@ -413,7 +413,7 @@ describe("C1 — coverage: every kernel coordinate is ratified", () => {
       ]);
     }
   });
-  it("witness evidence class: schema-role coordinates witnessed only with rows are exactly the three null-handling distinctions (invariant 9)", () => {
+  it("pins schema-role witnesses that rely on instance rows for null handling or flow balance", () => {
     const hasRows = (w: Witness) =>
       [w.a, w.b].some((s) => {
         const f = resolveSide(s, oracle).fixture;
@@ -427,15 +427,15 @@ describe("C1 — coverage: every kernel coordinate is ratified", () => {
         return ws.length > 0 && ws.every(hasRows);
       })
       .map((c) => c.id);
-    // A handling's distinctions are visible only once a missing value is present; the
-    // leaf itself (handling declared or not) has a schema-class witness. `exclude~<absent>`
-    // joins them: whether a null policy is DECLARED is also only visible with rows.
-    expect(instanceOnly).toEqual([
+    // An endpoint changes conservation only through the observed incidence and amounts.
+    expect(instanceOnly.sort()).toEqual([
       "assertion.aggregate.nulls:exclude~as-zero",
       "assertion.aggregate.nulls:exclude~as-observed",
       "assertion.aggregate.nulls:as-zero~as-observed",
       "assertion.aggregate.nulls:exclude~<absent>",
-    ]);
+      "relation.derivedBy.graph.edgeFrom#incidence",
+      "relation.derivedBy.graph.edgeTo#incidence",
+    ].sort());
   });
 });
 
@@ -1418,7 +1418,7 @@ describe("C1e — no coordinate is un-erasable for a WALK reason", () => {
     // The six relation-valued operands whose canonical rebinding IS the binding
     // the corpus writes.
     "relation.derivedBy.bin.from#incidence": FIRST_DECLARED_RELATION_IS_THE_BINDING,
-    "relation.derivedBy.graph.edgeFrom#incidence": FIRST_DECLARED_RELATION_IS_THE_BINDING,
+    "relation.derivedBy.graph.edgeFrom#incidence": "each corpus source is the first input field distinct from the declared target",
     "relation.derivedBy.graph.from#incidence": FIRST_DECLARED_RELATION_IS_THE_BINDING,
     "relation.derivedBy.join.from#incidence": FIRST_DECLARED_RELATION_IS_THE_BINDING,
     "relation.derivedBy.nest.from#incidence": FIRST_DECLARED_RELATION_IS_THE_BINDING,
@@ -2213,7 +2213,11 @@ describe("C4b — CURRENT evidence standing: what the authority in force now sup
     // The bin operand has independent support even though closures also consume it.
     expect(evidenceStanding("relation.derivedBy.bin.field#incidence", support, holds))
       .toMatchObject({ state: "holding", via: "primitive" });
-    expect(byClass).toEqual({ primitive: 63, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
+    for (const endpoint of ["edgeFrom", "edgeTo"]) {
+      expect(evidenceStanding(`relation.derivedBy.graph.${endpoint}#incidence`, support, holds))
+        .toMatchObject({ state: "holding", via: "primitive" });
+    }
+    expect(byClass).toEqual({ primitive: 65, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
     // And the class boundary is real: every closure-accounted coordinate is
     // absent from the primitive set, by construction of `evidenceStanding`.
     for (const id of support.closureAccounted) {
@@ -2346,11 +2350,7 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
   it("reconciles: every loss is ledgered, and the gains are stage-2 coordinates stage 1 could not have accounted", () => {
     const r = reconcileHistory(accountedNow(), historicalSet, holds);
     expect(r.unexplainedLoss).toEqual([]);
-    // Legitimate gains, REPORTED rather than absorbed: `field.temporality#present` is a holder
-    // fact the STAGE-2 discriminator normal form discovered, and the other four are what the two
-    // receipt-stimulated closures newly account for -- both carriers, and the two `#incidence`
-    // coordinates their normalizations forget. The historical authority is an INPUT, never a
-    // function of the present, so a gain is exactly what must surface here.
+    // Current gains include the independently evidenced endpoint bindings. Keep the historical input fixed.
     expect(r.unexplainedGain).toEqual([
       "assertion.aggregate.along#present",
       "assertion.aggregate.field#incidence",
@@ -2366,6 +2366,8 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "relation.derivedBy.bin.closure",
       "relation.derivedBy.bin.closure:left-closed~<absent>",
       "relation.derivedBy.bin.field#incidence",
+      "relation.derivedBy.graph.edgeFrom#incidence",
+      "relation.derivedBy.graph.edgeTo#incidence",
       "relation.derivedBy.join.cardinality",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.kind",
@@ -2413,6 +2415,8 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "relation.derivedBy.bin.closure",
       "relation.derivedBy.bin.closure:left-closed~<absent>",
       "relation.derivedBy.bin.field#incidence",
+      "relation.derivedBy.graph.edgeFrom#incidence",
+      "relation.derivedBy.graph.edgeTo#incidence",
       "relation.derivedBy.join.cardinality",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.kind",

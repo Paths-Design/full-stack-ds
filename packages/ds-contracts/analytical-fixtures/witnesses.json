@@ -1262,6 +1262,342 @@
     },
     {
       "coordinates": [
+        "relation.derivedBy.graph.edgeFrom#incidence"
+      ],
+      "a": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "set": "structure.relations.edges.fields.via_source",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.edges.fields.via_target",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.routed.fields.via_source",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.routed.fields.via_target",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "evidence.rows.edges",
+            "value": [
+              {
+                "src": "a",
+                "dst": "b",
+                "via_source": "a",
+                "via_target": "y",
+                "amount": 10
+              },
+              {
+                "src": "b",
+                "dst": "c",
+                "via_source": "x",
+                "via_target": "c",
+                "amount": 7
+              },
+              {
+                "src": "d",
+                "dst": "e",
+                "via_source": "d",
+                "via_target": "e",
+                "amount": 4
+              },
+              {
+                "src": "e",
+                "dst": "f",
+                "via_source": "e",
+                "via_target": "f",
+                "amount": 4
+              }
+            ]
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.edgeFrom",
+            "value": "src"
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.edgeTo",
+            "value": "dst"
+          }
+        ],
+        "outcome": {
+          "status": "illegal",
+          "codes": [
+            "REL_FLOW_NOT_CONSERVED"
+          ],
+          "terms": []
+        },
+        "cause": "CASE_LEAKING_FLOW applies at internal node b. Its incoming and outgoing totals differ by three units."
+      },
+      "b": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "set": "structure.relations.edges.fields.via_source",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.edges.fields.via_target",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.routed.fields.via_source",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.routed.fields.via_target",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "evidence.rows.edges",
+            "value": [
+              {
+                "src": "a",
+                "dst": "b",
+                "via_source": "a",
+                "via_target": "y",
+                "amount": 10
+              },
+              {
+                "src": "b",
+                "dst": "c",
+                "via_source": "x",
+                "via_target": "c",
+                "amount": 7
+              },
+              {
+                "src": "d",
+                "dst": "e",
+                "via_source": "d",
+                "via_target": "e",
+                "amount": 4
+              },
+              {
+                "src": "e",
+                "dst": "f",
+                "via_source": "e",
+                "via_target": "f",
+                "amount": 4
+              }
+            ]
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.edgeFrom",
+            "value": "via_source"
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.edgeTo",
+            "value": "dst"
+          }
+        ],
+        "outcome": {
+          "status": "admissible",
+          "codes": [],
+          "terms": []
+        },
+        "cause": "The alternative binding makes b a terminal. Under CASE_LEAKING_FLOW only internal nodes must balance. Node e receives and sends four units."
+      },
+      "note": "Only edgeFrom changes. All amounts, endpoint columns and the independent balanced interior node are shared."
+    },
+    {
+      "coordinates": [
+        "relation.derivedBy.graph.edgeTo#incidence"
+      ],
+      "a": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "set": "structure.relations.edges.fields.via_source",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.edges.fields.via_target",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.routed.fields.via_source",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.routed.fields.via_target",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "evidence.rows.edges",
+            "value": [
+              {
+                "src": "a",
+                "dst": "b",
+                "via_source": "a",
+                "via_target": "y",
+                "amount": 10
+              },
+              {
+                "src": "b",
+                "dst": "c",
+                "via_source": "x",
+                "via_target": "c",
+                "amount": 7
+              },
+              {
+                "src": "d",
+                "dst": "e",
+                "via_source": "d",
+                "via_target": "e",
+                "amount": 4
+              },
+              {
+                "src": "e",
+                "dst": "f",
+                "via_source": "e",
+                "via_target": "f",
+                "amount": 4
+              }
+            ]
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.edgeFrom",
+            "value": "src"
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.edgeTo",
+            "value": "dst"
+          }
+        ],
+        "outcome": {
+          "status": "illegal",
+          "codes": [
+            "REL_FLOW_NOT_CONSERVED"
+          ],
+          "terms": []
+        },
+        "cause": "CASE_LEAKING_FLOW applies at internal node b. Its incoming and outgoing totals differ by three units."
+      },
+      "b": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "set": "structure.relations.edges.fields.via_source",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.edges.fields.via_target",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.routed.fields.via_source",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "structure.relations.routed.fields.via_target",
+            "value": {
+              "transformation": "nominal",
+              "key": true
+            }
+          },
+          {
+            "set": "evidence.rows.edges",
+            "value": [
+              {
+                "src": "a",
+                "dst": "b",
+                "via_source": "a",
+                "via_target": "y",
+                "amount": 10
+              },
+              {
+                "src": "b",
+                "dst": "c",
+                "via_source": "x",
+                "via_target": "c",
+                "amount": 7
+              },
+              {
+                "src": "d",
+                "dst": "e",
+                "via_source": "d",
+                "via_target": "e",
+                "amount": 4
+              },
+              {
+                "src": "e",
+                "dst": "f",
+                "via_source": "e",
+                "via_target": "f",
+                "amount": 4
+              }
+            ]
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.edgeFrom",
+            "value": "src"
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.edgeTo",
+            "value": "via_target"
+          }
+        ],
+        "outcome": {
+          "status": "admissible",
+          "codes": [],
+          "terms": []
+        },
+        "cause": "The alternative binding makes b a terminal. Under CASE_LEAKING_FLOW only internal nodes must balance. Node e receives and sends four units."
+      },
+      "note": "Only edgeTo changes. All amounts, endpoint columns and the independent balanced interior node are shared."
+    },
+    {
+      "coordinates": [
         "relation.derivedBy.normalize.field#incidence"
       ],
       "a": {
