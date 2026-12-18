@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-push-snapshot
 created_at: '2026-12-18T03:22:18.573Z'
-updated_at: '2026-12-18T03:24:03.620Z'
+updated_at: '2026-12-18T06:07:14.359Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -14,6 +14,11 @@ operational_rollback_slo: 5m
 scope:
   in:
     - 'scripts/committed-tree-check.mjs'
+    - packages/ds-codegen/src/frameworks/svelte/primitive-source.ts
+    - packages/ds-svelte/src/primitives/Stack.svelte
+    - packages/ds-svelte/src/components/Command/__tests__/Command.keyboard.test.ts
+    - packages/ds-svelte/src/components/Command/__tests__/CommandKeyboardFixture.svelte
+    - packages/ds-vue/src/components/Command/__tests__/Command.keyboard.test.ts
   out: []
 invariants:
   - 'Preserve other sessions and all checks. Do not change source or send a feature branch to origin.'
