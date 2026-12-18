@@ -1,0 +1,117 @@
+{
+  "question": "Can conservation or independent source and target totals recover directed reachability? Does a common row key suffice instead of adding a new primitive?",
+  "fields": [
+    "transfer",
+    "src",
+    "dst",
+    "via_source",
+    "via_target",
+    "amount"
+  ],
+  "rows": [
+    [
+      1,
+      "a",
+      "b",
+      "d",
+      "e",
+      4
+    ],
+    [
+      2,
+      "b",
+      "c",
+      "b",
+      "c",
+      4
+    ],
+    [
+      3,
+      "c",
+      "d",
+      "c",
+      "d",
+      4
+    ],
+    [
+      4,
+      "d",
+      "e",
+      "a",
+      "b",
+      4
+    ],
+    [
+      5,
+      "e",
+      "f",
+      "e",
+      "f",
+      4
+    ],
+    [
+      6,
+      "f",
+      "a",
+      "f",
+      "a",
+      4
+    ]
+  ],
+  "universe": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "i"
+  ],
+  "cases": [
+    [
+      "src",
+      "dst",
+      "bcdefa",
+      "abcdef",
+      3
+    ],
+    [
+      "src",
+      "via_target",
+      "ecdbfa",
+      "aef",
+      null
+    ],
+    [
+      "via_source",
+      "dst",
+      "ecdbfa",
+      "aef",
+      null
+    ],
+    [
+      "via_source",
+      "via_target",
+      "bcdefa",
+      "abcdef",
+      3
+    ]
+  ],
+  "columns": [
+    "source",
+    "target",
+    "successors in a through f order",
+    "reachable from a including a, sorted",
+    "minimum directed steps a to d"
+  ],
+  "predictions": [
+    "Every binding has one incoming and outgoing transfer per non-isolate, each amount 4. Conservation is admissible for all four. Only i is isolated.",
+    "Both relational and incidence outputs after JSON roundtrip must preserve the keyed directed adjacency and hence the four reachability outcomes, even after independent row reversal. No native path search is assumed.",
+    "Without transfer identifiers the two diagonal cases agree as edge multisets but disagree on endpoints of transfer 1. Do not claim recovery of transfer identity.",
+    "Separate source and target tables retaining transfer identifiers reconstruct exact pairing after order reversal by joining identifiers. Reject duplicate or missing identifiers before this reference join.",
+    "If both endpoints of each transfer reverse, a to d stays 3 on the six-cycle but a to b changes from 1 to 5. Splitting remains unreachable from a to d.",
+    "Increase transfer 1 to 5. Exactly its two endpoints violate conservation, in opposite directions. Reversing source and destination must swap the direction of both imbalances.",
+    "An out-of-universe target must be refused by graph binding. Missing node rows must be unproven. Empty transfers yield seven isolates."
+  ],
+  "boundary": "A collision after reducing to marginals is task-specific information loss. It cannot ratify a primitive if a lossless key-preserving decomposition succeeds. No schema or production behavior changes."
+}

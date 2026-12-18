@@ -1,0 +1,60 @@
+{
+  "prediction": "Add a seventh transfer with key 7 duplicating a→b (key 1), or an additional a→a loop twice under different keys. When graph admission retains both occurrences, both peer outputs must recover the admitted directed multiset, including endpoint multiplicity, or state explicit loss or refusal. Opposite b→a is separate. If the governing result is expressly a set, distinguish that requirement and reject any claim of transfer recovery.",
+  "cases": [
+    [
+      "control",
+      [],
+      6
+    ],
+    [
+      "parallel",
+      [
+        [
+          7,
+          "a",
+          "b"
+        ]
+      ],
+      7
+    ],
+    [
+      "opposite",
+      [
+        [
+          7,
+          "b",
+          "a"
+        ]
+      ],
+      7
+    ],
+    [
+      "loop",
+      [
+        [
+          7,
+          "a",
+          "a"
+        ]
+      ],
+      7
+    ],
+    [
+      "loops",
+      [
+        [
+          7,
+          "a",
+          "a"
+        ],
+        [
+          8,
+          "a",
+          "a"
+        ]
+      ],
+      8
+    ]
+  ],
+  "exclusion": "Already inspected decodeIncidence before this diagnostic. This is a falsifier for suspected loss, not a blind holdout."
+}
