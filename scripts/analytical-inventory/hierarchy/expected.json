@@ -1,0 +1,33 @@
+{
+  "scope": "Exactly two nominal levels and one declared additive count. Group and leaf traversal in increasing numeric then Unicode UTF-16 string order. A subtotal names a prefix of the hierarchy. Every leaf appears once with its full typed path. Only base populations carry evidence.",
+  "columns": ["zone","depot","qty"],
+  "stock": [["north",1,7],["south",1,3],["north","1",5],["south","B",0]],
+  "alternate": [["north",1,5],["south",1,5],["north","1",7],["south","B",0]],
+  "unit": "items",
+  "cases": {
+    "original": [["north",12,[[1,7],["1",5]]],["south",3,[[1,3],["B",0]]]],
+    "rebound": [["north",12,[[1,5],["1",7]]],["south",5,[[1,5],["B",0]]]],
+    "bothReversed": [[1,10,[["north",7],["south",3]]],["1",5,[["north",5]]],["B",0,[["south",0]]]],
+    "holdout": [[2,8,[[3,4],["a/b",4]]],["2",8,[[3,4],["a",4]]]]
+  },
+  "holdout": {
+    "columns":["ward","aisle","boxes"],
+    "unit":"cartons",
+    "stock":[["2","a",4],[2,"a/b",4],["2",3,4],[2,3,4]]
+  },
+  "controls": {
+    "substituteParentAtEqualAmount":"detected",
+    "dropZero":"detected",
+    "rowPermutation":"original",
+    "wrongPrefix":"refused",
+    "reverseLevelsOnly":"refused",
+    "wrongSummedAxis":"refused",
+    "unitContradiction":"refused",
+    "duplicate":"refused",
+    "derivedEvidence":"refused",
+    "missingSource":"unproven",
+    "missingQuantity":"unproven",
+    "empty":"empty",
+    "mean":"unsupported"
+  }
+}
