@@ -54,3 +54,11 @@ evidence:
     exit_code: 0
     artifact_path: packages/ds-codegen/src/analytical/hierarchy-result.test.ts
     commit_sha: b562ccd9347ad25e7b52fd20264ad1229fa7bc8a
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Clean hierarchy/main.json. Traverse issued result, recover typed paths and compare to hand-calculated rows. Changed equal-amount parent and missing zero differ from oracle. No interactive UI claim."
+    recorded_at: "2026-12-18T07:20:55.766Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/hierarchy/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/hierarchy/replay.mjs
+    commit_sha: b562ccd9347ad25e7b52fd20264ad1229fa7bc8a
