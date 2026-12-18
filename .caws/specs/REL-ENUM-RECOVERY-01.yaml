@@ -51,3 +51,11 @@ evidence:
     exit_code: 0
     artifact_path: packages/ds-codegen/src/analytical/final-quotient.test.ts
     commit_sha: ef59dffb27aac231dda28ec740a3c8f09f1b5ea6
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Joint sufficient subsets and their reversals recover seven and four classes. Binary control recovers two. Separate primitive survival still applies.
+    recorded_at: "2026-12-18T07:52:50.930Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/final-quotient.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/final-quotient.test.ts
+    commit_sha: ef59dffb27aac231dda28ec740a3c8f09f1b5ea6
