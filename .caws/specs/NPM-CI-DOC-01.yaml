@@ -1,9 +1,11 @@
 id: NPM-CI-DOC-01
 title: 'Verify the governed CI guide against Git fixture isolation'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified the CI documentation and Git environment isolation against the current guard and fixture checks.'
 created_at: '2026-12-18T01:10:16.985Z'
-updated_at: '2026-12-18T01:10:46.917Z'
+updated_at: '2026-12-18T01:26:37.171Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
