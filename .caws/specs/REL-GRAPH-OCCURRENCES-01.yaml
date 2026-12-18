@@ -1,0 +1,38 @@
+id: REL-GRAPH-OCCURRENCES-01
+title: 'Preserve directed occurrence order and repeated endpoint pairs across graph peers'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-18T02:48:45.702Z'
+updated_at: '2026-12-18T02:48:45.702Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/graph-occurrences'
+    - 'packages/ds-codegen/src/analytical/graph-projection.ts'
+    - 'packages/ds-codegen/src/analytical/graph-projection.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/graph-experiment.json'
+  out: []
+invariants:
+  - 'Preserve typed endpoints, declared node population and isolates. Occurrence order within a graph result confers no persistent transfer identity. Leave Stage 2 judgments untouched.'
+acceptance:
+  - id: A1
+    given: 'four frozen rewirings with identical flow totals'
+    when: 'decoding both serialized graph representations'
+    then: 'recover exact directed pair order and distinguish reachable nodes under permutation and reversal'
+  - id: A2
+    given: 'distinct transfers with repeated pairs and repeated self loops'
+    when: 'projecting and decoding'
+    then: 'both peers preserve the exact admitted sequence with no occurrence lost'
+  - id: A3
+    given: 'damaged incidence copies or ordinals'
+    when: 'recovering from the output alone'
+    then: 'reject ambiguous or inconsistent evidence and retain the regional typed key and isolate controls'
+non_functional: {}
+contracts:
+  - name: 'graph-occurrences'
+    type: behavior
