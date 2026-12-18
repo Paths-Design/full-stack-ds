@@ -37,3 +37,12 @@ non_functional: {}
 contracts:
   - name: 'hierarchy-result'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Frozen 37c09956e. Clean hierarchy/main.json preserves original rows, reversed order, numeric and string identities, zero and equal-amount holdout."
+    recorded_at: "2026-12-18T07:20:52.946Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/hierarchy/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/hierarchy/expected.json
+    commit_sha: b562ccd9347ad25e7b52fd20264ad1229fa7bc8a
