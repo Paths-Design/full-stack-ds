@@ -48,3 +48,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/related-browser.mjs
     commit_sha: "5561c9cf90d1b6eb6a010ca7f5b811e67adb7316"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Merged replay /private/tmp/fsds-related-pages-proof/related-GXdCUt/observations.json shows Fern and Mirror resolve different items for the same local IDs and return to distinct parents in preview and offline Vue. Empty trip and hike asserted. Independent mutation recorded in reparent.json.
+    recorded_at: "2026-12-18T04:08:26.030Z"
+    command: node examples/designer-animator/designer/related-browser.mjs /private/tmp/fsds-related-pages-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/related-browser.mjs
+    commit_sha: "8aaec62c7fc0be26de0be3c4436dfd241547efce"
