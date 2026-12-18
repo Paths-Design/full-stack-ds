@@ -61,7 +61,9 @@ export function generateSvelteStackPrimitiveSource(ir: PrimitiveIR): string {
 
   return `${BANNER}
 <script lang="ts">
-  interface Props {
+  import type { HTMLAttributes } from 'svelte/elements';
+
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, 'class' | 'role'> {
     variant?: ${variantUnion};
     layout?: ${modeUnion};
     as?: keyof HTMLElementTagNameMap;
@@ -83,6 +85,7 @@ export function generateSvelteStackPrimitiveSource(ir: PrimitiveIR): string {
     'data-fsds-component': componentBoundary,
     'data-fsds-box': componentBox,
     children,
+    ...rest
   }: Props = $props();
 
   const classes = $derived(
@@ -90,7 +93,7 @@ export function generateSvelteStackPrimitiveSource(ir: PrimitiveIR): string {
   );
 </script>
 
-<svelte:element this={as} class={classes} {role} data-testid={dataTestid} data-fsds-component={componentBoundary} data-fsds-box={componentBox}>
+<svelte:element this={as} {...rest} class={classes} {role} data-testid={dataTestid} data-fsds-component={componentBoundary} data-fsds-box={componentBox}>
   {@render children?.()}
 </svelte:element>
 
