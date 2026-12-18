@@ -1,9 +1,11 @@
 id: NPM-COMMAND-COVERAGE-01
 title: 'Exercise public Command keyboard behavior in the web coverage suites'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Restored native Svelte host props and verified Command navigation and existing coverage floors in Vue and Svelte. Filtering is a separate open audit finding.'
 created_at: '2026-12-18T05:13:31.584Z'
-updated_at: '2026-12-18T05:26:46.344Z'
+updated_at: '2026-12-18T06:07:13.181Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
