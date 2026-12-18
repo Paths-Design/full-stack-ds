@@ -59,3 +59,11 @@ evidence:
     exit_code: 0
     artifact_path: packages/ds-codegen/src/analytical/final-quotient.test.ts
     commit_sha: ef59dffb27aac231dda28ec740a3c8f09f1b5ea6
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "166 erasures and 130 verdicts match. Footprints zero illegal over 223, 22 consistent closures, final quotient passes. Subtraction and closure gates exit 1 with 65 plus 4 plus 2 unresolved and 22 provisional. No ratification."
+    recorded_at: "2026-12-18T07:52:52.343Z"
+    command: "pnpm run analytical:freeze:check"
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    commit_sha: ef59dffb27aac231dda28ec740a3c8f09f1b5ea6
