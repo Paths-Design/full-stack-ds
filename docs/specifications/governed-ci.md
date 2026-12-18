@@ -4,8 +4,8 @@ authority: spec
 status: implemented
 title: Governed CI and the rail operator workflow
 owner: "@darianrosebrook"
-updated: 2026-12-16
-verified_at_commit: a4abc7c8d456d39d29e3de22f449c996e317c7b9
+updated: 2026-12-17
+verified_at_commit: d45cea2c4323034be6619db510075c58bb697e8c
 governs:
   - package.json
   - pnpm-lock.yaml
@@ -233,6 +233,8 @@ failures, cleanup checks, generated-output checks and the selected audit familie
 ### Documentation gates
 
 CI runs both `pnpm run docs:check-claims` and `pnpm run docs:check-links`. The claims command exercises its freshness and remainder fixtures before checking marked values and verification stamps. The links command runs the metadata fixtures, validates tracked documentation metadata and location, then checks relative links. The metadata check rejects tracked machine-local notes under `docs/internal/`, requires valid frontmatter outside the documented README/archive exemptions, and enforces authority- and status-dependent fields.
+
+Before creating temporary repositories, the freshness, remainder and metadata fixtures call `isolateGitFixture` in `scripts/isolate-git-fixture.mjs`. It clears the repository-local environment variables listed by `git rev-parse --local-env-vars` from the fixture process so its Git commands and subprocesses cannot inherit the invoking hook’s repository selection. If Git cannot supply a valid list, the fixture stops before setup.
 
 The pre-push classifier selects both documentation commands for Markdown changes, codegen changes, top-level `scripts/docs-*.mjs` checkers and fixtures, and `doc-freshness-baseline.json`. This includes changes to the gates' own inputs. Its pause-menu helper, verifier and fixture patterns separately select root regression tests; that flag does not execute the native SDK lanes or pixel checker. Classifier tests cover these routes and nearby non-matching paths. CI remains the authoritative full gate sequence.
 
