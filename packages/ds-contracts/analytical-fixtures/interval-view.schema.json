@@ -702,7 +702,10 @@
           "additionalProperties": false,
           "x-fsds-operands": {
             "from": "relation",
-            "edgeFrom": "field",
+            "edgeFrom": {
+              "namespace": "field",
+              "distinctFrom": "edgeTo"
+            },
             "edgeTo": {
               "namespace": "field",
               "distinctFrom": "edgeFrom"
