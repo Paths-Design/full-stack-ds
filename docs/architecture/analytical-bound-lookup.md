@@ -59,6 +59,27 @@ that field. Incomplete evidence with no contradiction is unproven.
 The browser receives selected comparison rows or a standing with no rows.
 The original matched paths remain in the evaluator.
 
+## Cross-target replay
+
+Use a fresh output directory and a dedicated browser port. Run the commands
+from the same clean checkout. The [transfer observer](../../scripts/analytical-inventory/lookup/verify-transfer.mjs)
+records its checkout and the report digest. Capture the browser checkout
+separately because the report alone cannot establish which server supplied it.
+
+```sh
+out=$(mktemp -d)
+FSDS_E2E_PORT=5337 PLAYWRIGHT_JSON_OUTPUT_FILE="$out/browser.json" pnpm exec playwright test e2e/analytical-composite.spec.ts --workers=1 --reporter=list,json
+node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/lookup/verify-transfer.mjs "$out/browser.json" "$out/transfer" /path/to/Godot
+```
+
+Each engine process receives one regional HTTP result together with its
+standard verifier cases. A malformed upload has no analytical result to
+transfer. The observer compares typed keys, label order, metric dimensions
+and dispositions. It also checks numeric values on the wire. A change to a
+numeric field alone can leave the label and metric unchanged. Headless
+control inspection does not establish speech, pixels or continuous focus
+across separate engine processes.
+
 Run the following from the checkout root. Inspect the actual matched paths
 and assignments alongside the [frozen cases](../../scripts/analytical-inventory/lookup/expected.json).
 
