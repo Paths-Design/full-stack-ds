@@ -1,0 +1,38 @@
+id: REL-ENDPOINT-INCIDENCE-01
+title: 'Isolate source and target incidence under reordered flow declarations'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-18T00:38:21.221Z'
+updated_at: '2026-12-18T00:38:21.221Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/endpoint-incidence'
+    - 'packages/ds-codegen/src/analytical/relation-model.ts'
+    - 'packages/ds-codegen/src/analytical/erasure-plan.test.ts'
+    - 'packages/ds-contracts/relation.contract.schema.json'
+  out: []
+invariants:
+  - 'Keep authoritative derivation and witness acceptance predicates intact. Only use schema-declared operand laws. Reject non-confluent joint evidence and preserve the independent amount and direction controls.'
+acceptance:
+  - id: A1
+    given: 'a leaking route, one balanced interior node and alternate source and target fields'
+    when: 'changing the source or target independently across every field order'
+    then: 'independently predict balances, observe the exact leak and exercise reversal, wrong-coordinate and second-leak controls'
+  - id: A2
+    given: 'the reproduced degenerate source image'
+    when: 'deriving erasure plans from the declared distinctness law'
+    then: 'preserve distinct endpoints in every field ordering and refuse all listing-dependent joint claims'
+  - id: A3
+    given: 'two separate endpoint witnesses'
+    when: 'deriving subtraction and closure standing'
+    then: 'each witness holds independently without promoting any dependent closure and all measured records match the live authority'
+non_functional: {}
+contracts:
+  - name: 'endpoint-incidence'
+    type: behavior
