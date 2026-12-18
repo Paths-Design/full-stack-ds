@@ -55,3 +55,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/regional/replay.mjs
     commit_sha: "9aa7700ef8770d170025d2ba450ab6e8d6a4249e"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Integrated focused tests pass. Left-grain sum refused, duplicate endpoint detected even without quantity, missing path unresolved and unsliced restrictions preserved. No serialized or browser claim."
+    recorded_at: "2026-12-18T08:28:46.426Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/bound-lookup.test.ts packages/ds-codegen/src/analytical/authority.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/bound-lookup.test.ts
+    commit_sha: "9aa7700ef8770d170025d2ba450ab6e8d6a4249e"
