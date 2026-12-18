@@ -1,9 +1,11 @@
 id: NPM-SELECT-LEDGER-01
 title: 'Reconcile the Select placement inventory with the emitted web and Unity selectors'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Reconciled the Select top selector inventory for web and Unity, retaining all unresolved variant findings.'
 created_at: '2026-12-18T01:57:09.860Z'
-updated_at: '2026-12-18T01:57:49.251Z'
+updated_at: '2026-12-18T02:56:11.206Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
