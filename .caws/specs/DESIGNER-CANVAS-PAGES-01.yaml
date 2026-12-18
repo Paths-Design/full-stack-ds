@@ -55,3 +55,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/flow-browser.mjs
     commit_sha: "75fbd916557c8353c6aaf69d6d85b8b2e0de2f28"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Merged replay /private/tmp/fsds-canvas-pages-proof/merged-web.log and VS Code /private/tmp/fsds-canvas-pages-proof/final-ide.log. /private/tmp/fsds-canvas-pages-proof/page-flow-UGeLAI/field-guide.json, build.log and Trailbook.html exercise Read guide, Back and three record assignments offline."
+    recorded_at: "2026-12-18T00:28:01.531Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-canvas-pages-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/flow-browser.mjs
+    commit_sha: "75fbd916557c8353c6aaf69d6d85b8b2e0de2f28"
