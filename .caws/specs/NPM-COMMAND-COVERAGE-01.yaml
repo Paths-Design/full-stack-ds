@@ -46,3 +46,11 @@ contracts:
   - name: 'Command'
     type: behavior
     path: 'packages/ds-contracts/components/Command/Command.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Three Vue component cases verified eligible results, keyboard action delivery, composition and stale active references. See focused.log in command-coverage.tgz. Local evidence under .caws/state/release-evidence/NPM-WEB-PARITY-01/"
+    recorded_at: "2026-12-18T06:06:39.661Z"
+    command: "pnpm --filter @fsds/vue exec vitest run src/components/Command/__tests__/Command.keyboard.test.ts"
+    exit_code: 0
+    commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"
