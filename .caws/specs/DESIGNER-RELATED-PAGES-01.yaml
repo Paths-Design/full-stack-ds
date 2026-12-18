@@ -56,3 +56,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/related-browser.mjs
     commit_sha: "8aaec62c7fc0be26de0be3c4436dfd241547efce"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Merged host tests reject forged ancestry, unknown fields and invalid rows. See /private/tmp/fsds-related-pages-proof/merged-host.log plus independent checks owner-operations.json and related-GXdCUt/paths.json for forbidden operations, negative paths and public-only offline source digest."
+    recorded_at: "2026-12-18T04:08:29.919Z"
+    command: node --test examples/designer-animator/designer/page-host.test.mjs examples/designer-animator/designer/drag.test.mjs
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/page-host.test.mjs
+    commit_sha: "8aaec62c7fc0be26de0be3c4436dfd241547efce"
