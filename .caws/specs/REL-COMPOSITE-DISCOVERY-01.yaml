@@ -1,0 +1,39 @@
+id: REL-COMPOSITE-DISCOVERY-01
+title: 'Discover qualified analytical composites from fields, channel domains and available hosts'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-18T03:59:17.496Z'
+updated_at: '2026-12-18T03:59:17.496Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/composite-discovery'
+    - 'packages/ds-codegen/src/analytical/composite-discovery.ts'
+    - 'packages/ds-codegen/src/analytical/composite-discovery.test.ts'
+    - 'packages/ds-codegen/src/analytical/authority.ts'
+    - 'packages/ds-codegen/src/analytical/projection.ts'
+  out: []
+invariants:
+  - 'No authored tree or chart identifier selects membership. Judge all generated candidates through existing combinator and selection authorities. Search truncation, unsupported, unproven and contradicted outcomes stay distinct.'
+acceptance:
+  - id: A1
+    given: 'frozen qualified fields and finite channel domains with no composition tree'
+    when: 'discovering ordered layers, panel partitions and available cell placements'
+    then: 'match the exact predicted candidate identities and dispositions including nested combinations and a renamed holdout'
+  - id: A2
+    given: 'changed capability, units, keys, evidence and search budget'
+    when: 'deriving alternatives'
+    then: 'expose unsupported, refused, unproven, empty and incomplete search independently'
+  - id: A3
+    given: 'discovered comparable bounded measures'
+    when: 'selecting metric and readback output from the same candidate'
+    then: 'both recovered peers agree on typed observations and panel membership while inconsistent bounds block the metric'
+non_functional: {}
+contracts:
+  - name: 'composite-discovery'
+    type: behavior
