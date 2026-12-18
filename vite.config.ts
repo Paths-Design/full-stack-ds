@@ -20,6 +20,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const separateProjects = [
   path.join(__dirname, ".caws/worktrees"),
   path.join(__dirname, ".caws/state/release-evidence"),
+  path.join(__dirname, ".caws/state/dependency-cache"),
 ];
 
 // Framework plugins are listed below the React showcase plugin. Their default

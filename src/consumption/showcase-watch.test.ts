@@ -11,6 +11,7 @@ it("isolates nested checkout and release fixtures relative to the serving projec
   for (const rel of [
     ".caws/worktrees", ".caws/worktrees/peer/examples/settings/index.html",
     ".caws/state/release-evidence", ".caws/state/release-evidence/run/consumer/tsconfig.json",
+    ".caws/state/dependency-cache", ".caws/state/dependency-cache/project-node_modules/lib/tsconfig.json",
   ]) expect(ignored(path.join(root, rel)), rel).toBe(true);
   for (const rel of [
     ".", "tsconfig.json", "index.html", "src/app.tsx", "packages/ds-react/src/index.ts",
