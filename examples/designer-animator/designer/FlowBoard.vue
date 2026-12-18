@@ -13,7 +13,7 @@ const props = defineProps({
   paint: Object,
   place: Function,
 });
-const emit = defineEmits(['pick', 'open', 'connect', 'play', 'zoom', 'create', 'arrange']);
+const emit = defineEmits(['pick', 'open', 'connect', 'zoom', 'create', 'arrange']);
 const board = ref(),
   world = ref(),
   scale = ref(0.5),
@@ -45,18 +45,43 @@ const frames = computed(() => {
       if (layer.goto) queue.push(frames.find((candidate) => candidate.name === layer.goto));
   }
   for (const f of frames) ordered.add(f);
-  const rows = [],
-    cols = 3;
-  return [...ordered].map((f, i) => {
-    const row = Math.floor(i / cols),
-      height = heights.value[f.file] ?? 720;
-    rows[row] = Math.max(rows[row] ?? 0, height);
+  // Adding an edge can reorder the traversal. Reserve every saved rectangle
+  // before assigning grid cells, including ones later in traversal order.
+  const heightOf = (f) => heights.value[f.file] ?? 720;
+  const fixed = frames
+    .filter((f) => props.doc.positions[f.file])
+    .map((f) => ({
+      ...props.doc.positions[f.file],
+      height: heightOf(f),
+    }));
+  let column = 0,
+    top = 0,
+    rowHeight = 0;
+  function slot(height) {
+    for (;;) {
+      if (column === 3) {
+        top += rowHeight + 152;
+        column = rowHeight = 0;
+      }
+      const x = column++ * (width.value + 144);
+      if (
+        fixed.some(
+          (p) => Math.abs(p.x - x) < width.value + 48 && top < p.y + p.height + 96 && p.y < top + height + 96,
+        )
+      ) {
+        rowHeight = Math.max(rowHeight, height);
+        continue;
+      }
+      rowHeight = Math.max(rowHeight, height);
+      return { x, y: top };
+    }
+  }
+  return [...ordered].map((f) => {
+    const height = heightOf(f);
     return {
       ...f,
-      x: (i % cols) * (width.value + 144),
-      y: rows.slice(0, row).reduce((a, b) => a + b + 152, 0),
       height,
-      ...props.doc.positions[f.file],
+      ...(props.doc.positions[f.file] ?? slot(height)),
       ...(moving.value?.file === f.file && moving.value),
     };
   });
@@ -343,7 +368,6 @@ defineExpose({ fit, zoomBy });
     @wheel.prevent="wheel"
   >
     <Stack variant="horizontal" class="flow-guide"
-      ><Button size="small" @click="emit('play')"><Icon name="play" />Play flow</Button
       ><Button variant="secondary" size="small" :disabled="!!doc.newFile" @click="emit('create')"
         ><Icon name="plus" />New page</Button
       >
@@ -378,18 +402,11 @@ defineExpose({ fit, zoomBy });
       >
         <Stack class="flow-head" variant="horizontal">
           <Button
-            v-if="frame.name === doc.flow.root"
-            size="small"
-            aria-label="Play flow from start"
-            @click="emit('play')"
-            ><Icon name="play" />Flow start</Button
-          >
-          <Button
             size="small"
             variant="ghost"
             :aria-label="'Edit frame ' + frame.file"
             @click="emit('open', frame.file)"
-            >{{ frame.title }} ↗</Button
+            >{{ frame.detail ? frame.description : frame.title }} ↗</Button
           >
           <small>{{ doc.newFile === frame.file ? 'Draft · ' : '' }}{{ frame.path }}</small>
         </Stack>
@@ -501,13 +518,6 @@ defineExpose({ fit, zoomBy });
 }
 .flow-guide .button--ghost {
   color: var(--text);
-}
-.flow-guide .button--primary,
-.flow-head .button--primary {
-  color: #102e46;
-  background: #b4ddfb;
-  border-color: transparent;
-  pointer-events: auto;
 }
 .flow-world article,
 .flow-paper :deep(*) {

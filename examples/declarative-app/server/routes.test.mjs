@@ -156,3 +156,34 @@ test("nested panoramas reach both web adapters and unsupported assignments fail 
   actions["fsds.Stack"].props.children[1]["fsds.Button"].set = { time: "09:45" };
   assert.throws(() => publish(input), /assignment button/);
 });
+
+test("distinct detail templates share records, resolve their own links and preserve the assignment owner", async t => {
+  const input = discover();
+  const { files } = input;
+  const rows = files["index.json"].tree["fsds.Stack"].props.children.find(node => node.$each);
+  rows.$each["fsds.Stack"].props.children.push({
+    "fsds.Button": { props: { variant: "secondary", children: "Notes" }, goto: "guide-{{id}}" },
+  });
+  files["guides/notes/[id].json"] = {
+    operation: "hikes.get", name: "guide-{{id}}", description: "Notes",
+    tree: { "fsds.Stack": { frame: "sheet", props: { variant: "vertical", children: [
+      { "fsds.Text": { props: { variant: "headline", weight: "normal", size: "xl", children: "Notes for {{name}}" } } },
+      { "fsds.Button": { props: { variant: "secondary", children: "Back" }, goto: "home" } },
+    ] } } },
+  };
+  const service = await release(input);
+  t.after(service.close);
+  const list = JSON.stringify(await service.resolve("/"));
+  assert.match(list, /"href":"\/guides\/notes\/mirror"/);
+  assert.match(list, /"href":"\/hikes\/mirror"/);
+  const guide = await service.resolve("/guides/notes/mirror");
+  assert.equal(guide.start, "guide-mirror");
+  assert.match(JSON.stringify(guide), /Notes for Mirror Tarn/);
+  assert.match(JSON.stringify(guide), /"href":"\/"/);
+  assert.equal((await service.resolve("/hikes/mirror")).start, "trail-mirror");
+  const route = await service.resolve("/route", new URLSearchParams("selected=mirror"));
+  assert.match(JSON.stringify(route), /"initial":"Mirror Tarn"/);
+  files["guides/notes/fern.json"] = files["pack.json"];
+  delete files["pack.json"];
+  assert.throws(() => publish(input), /Shadowed record fern/);
+});

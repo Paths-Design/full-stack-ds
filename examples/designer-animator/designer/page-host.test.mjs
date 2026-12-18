@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   readFileSync,
+  existsSync,
   writeFileSync,
   copyFileSync,
   mkdirSync,
@@ -13,7 +14,8 @@ import {
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { root, discover, readSource } from '../../declarative-app/routes.mjs';
+import { root, discover, readSource, publish, locationFor } from '../../declarative-app/routes.mjs';
+import { createRuntime } from '../../declarative-app/runtime.mjs';
 import { starters } from '../../declarative-app/starters.mjs';
 import { compile } from '../../declarative-app/validate.mjs';
 import { pageSession, editablePages } from './page-host.mjs';
@@ -468,4 +470,131 @@ test('creation rejects invalid or conflicting routes, locked origins and competi
   assert.throws(() => run('apply', { review: review.id }), /changed on disk/);
   assert.equal(readFileSync(path, 'utf8'), '{}');
   assert.equal(read(), original);
+});
+
+function detailEdit(session) {
+  const source = session.read().flow.frames.find((frame) => frame.file === 'index.json');
+  return {
+    slug: 'notes',
+    folders: ['guides'],
+    title: 'Field notes',
+    label: 'Notes',
+    binding: { resource: 'hikes', repeat: source.repeats[0], heading: 'name', body: 'description' },
+  };
+}
+
+test('nested static and collection pages publish only on review and survive a new session and new records', (t) => {
+  const { dir } = fixture(t);
+  const entry = open(dir, 'index.json');
+  const path = join(dir, 'pages/guides');
+  const op = detailEdit(entry);
+  const page = 'guides/notes/[id].json';
+  const original = discover(dir);
+  const pending = entry.run('createPage', op);
+  assert.equal(pending.newFile, page);
+  const destination = pending.flow.frames.find((frame) => frame.file === page);
+  assert.equal(destination.path, '/guides/notes/:id');
+  assert.equal(destination.title, original.app.items[0].name);
+  const incoming = pending.layers.find((layer) => layer.goto === destination.name);
+  assert.equal(incoming.parent, op.binding.repeat);
+  assert(incoming.repeat);
+  assert(!existsSync(path));
+  const { review } = entry.run('review');
+  entry.run('undo');
+  assert.throws(() => entry.run('apply', { review: review.id }), /Review/);
+  entry.run('redo');
+  entry.run('discard');
+  assert(!existsSync(path));
+  assert.deepEqual(discover(dir), original);
+  entry.run('createPage', op);
+  entry.apply();
+  const file = JSON.parse(readFileSync(join(dir, 'pages', page), 'utf8'));
+  assert.equal(file.operation, 'hikes.get');
+  assert.equal(file.name, 'guides-notes-{{id}}');
+  const children = file.tree['fsds.Stack'].props.children;
+  assert.equal(children[1]['fsds.Text'].props.children, '{{name}}');
+  assert.equal(children[2]['fsds.Text'].props.children, '{{description}}');
+  assert.equal(children.at(-1)['fsds.Button'].goto, 'home');
+  const opened = open(dir, page);
+  assert.equal(opened.run('preview').page, 'guides-notes-fern');
+  assert.equal(opened.run('preview', { root: true }).page, 'home');
+  const { routes, source } = publish(discover(dir));
+  assert.equal(locationFor(routes, 'trail-mirror'), '/hikes/mirror');
+  assert.equal(locationFor(routes, 'guides-notes-mirror'), '/guides/notes/mirror');
+  const runtime = createRuntime(JSON.stringify(source));
+  const empty = runtime('replace', '[]');
+  assert(!empty.pages.some((p) => p.name.startsWith('guides-notes-')));
+  const item = { ...source.items[0], id: 'new-place', name: 'Fresh {{id}}' };
+  const next = runtime('replace', JSON.stringify({ ...original.app, items: [item] }));
+  assert.match(
+    JSON.stringify(next.pages.find((p) => p.name === 'guides-notes-new-place')),
+    /Fresh \{\{id\}\}/,
+  );
+  assert.match(JSON.stringify(next.pages.find((p) => p.name === 'home')), /guides-notes-new-place/);
+  assert(next.pages.some((p) => p.name === 'trail-new-place'));
+  const nested = open(dir, 'route.json');
+  nested.run('createPage', { ...create, folders: ['guides', 'info'] });
+  nested.apply();
+  const name = 'guides/info/field-guide.json';
+  assert.equal(open(dir, name).run('preview').page, 'guides-info-field-guide');
+  assert.equal(
+    locationFor(publish(discover(dir)).routes, 'guides-info-field-guide'),
+    '/guides/info/field-guide',
+  );
+});
+
+test('empty collection can author a repeated template and later project each record', (t) => {
+  const { dir } = fixture(t);
+  const { app } = discover(dir);
+  writeFileSync(join(dir, 'app.json'), JSON.stringify({ ...app, items: [] }));
+  const s = open(dir, 'index.json');
+  s.run('createPage', detailEdit(s));
+  s.apply();
+  const page = open(dir, 'guides/notes/[id].json');
+  assert.equal(page.run('preview').page, 'home');
+  const records = compile({ ...readSource(dir), items: app.items }).pages;
+  for (const item of app.items) assert(records.some((p) => p.name === 'guides-notes-' + item.id));
+});
+
+test('reject invalid template scope, folders, shadowing, locks and a link placed after review', (t) => {
+  const { dir } = fixture(t);
+  const s = open(dir, 'index.json');
+  const op = detailEdit(s);
+  const original = discover(dir);
+  for (const folders of [['..'], ['x/y'], [''], ['[id]'], ['.'], ['a\\b'], ['a.json'], [null], 'x']) {
+    assert.throws(() => s.run('createPage', { ...op, folders }), /lowercase route/);
+  }
+  for (const patch of [
+    { resource: 'trips' },
+    { repeat: s.layers[0].id },
+    { repeat: 'missing' },
+    { heading: '__proto__' },
+    { body: 'wrong' },
+  ]) {
+    assert.throws(
+      () => s.run('createPage', { ...op, binding: { ...op.binding, ...patch } }),
+      /collection|repeated/,
+    );
+  }
+  assert.throws(() => s.run('createPage', { ...op, folders: [], slug: 'hikes' }), /already exists/);
+  assert.throws(
+    () => s.run('createPage', { ...create, slug: 'fern', folders: ['hikes'] }),
+    /Shadowed record/,
+  );
+  assert.throws(() => s.run('createPage', { ...op, folders: ['trail'] }), /Ambiguous/);
+  assert.equal(s.read().dirty, false);
+  s.run('design', { id: op.binding.repeat, key: 'locked', value: true });
+  assert.throws(() => s.run('createPage', op), /Unlock/);
+  s.run('undo');
+  s.run('createPage', op);
+  const { review } = s.run('review');
+  const outside = join(dir, 'other');
+  mkdirSync(outside);
+  symlinkSync(outside, join(dir, 'pages/guides'));
+  assert.throws(() => s.run('apply', { review: review.id }), /Linked page/);
+  assert.deepEqual(readdirSync(outside), []);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(dir, 'pages/index.json'), 'utf8')),
+    original.files['index.json'],
+  );
 });

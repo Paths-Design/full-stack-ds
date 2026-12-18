@@ -273,11 +273,18 @@ export function bind(template, item) {
   return resolveMembers(template, value => bind(value, item));
 }
 
+export function detailTemplates({ detail }) {
+  const templates = Array.isArray(detail) ? detail : [detail];
+  assert(templates.length > 0, "missing detail template");
+  return templates;
+}
+
 function expand(source, items, query) {
-  const { pages, detail, header } = source;
+  const { pages, header } = source;
   const { rows, bindings, selection } = project(source.collection, items, query);
   const list = bindList(pages, rows, bindings);
-  const result = [...list, ...rows.map(item => bind(detail, item))].map(page => wrap(page, header));
+  const details = detailTemplates(source).flatMap(template => rows.map(item => bind(template, item)));
+  const result = [...list, ...details].map(page => wrap(page, header));
   return { pages: result, selection };
 }
 

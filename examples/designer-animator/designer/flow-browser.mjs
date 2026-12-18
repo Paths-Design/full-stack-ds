@@ -145,8 +145,8 @@ async function design(d, window) {
   await expect(canvas.locator('h1')).toHaveText('Find a day hike');
   await press('Redo');
   await expect(canvas.locator('h2')).toHaveText('Find a day hike');
-  const original = canvas.getByRole('button', { name: 'Details →', exact: true }).first();
-  await original.click();
+  const originalButton = canvas.getByRole('button', { name: 'Details →', exact: true }).first();
+  await originalButton.click();
   await press('Component states');
   await expect(d.getByText('Button · Variant', { exact: true })).toBeVisible();
   await expect(d.getByLabel('Overflow sample', { exact: true })).toHaveValue(/Long trail/);
@@ -201,7 +201,13 @@ async function design(d, window) {
     .locator('[data-flow-link]')
     .evaluateAll((nodes) => nodes.map((n) => ({ ...n.dataset, path: n.getAttribute('d') })));
   await snap('flow-after');
-  await press('Play flow');
+  await expect(d.getByRole('button', { name: /Play flow|Flow start/i })).toHaveCount(0);
+  await expect(d.getByText('Flow start', { exact: true })).toHaveCount(0);
+  await expect(d.getByRole('button', { name: 'Preview', exact: true })).toHaveCount(1);
+  await expect(
+    d.locator('.page-toolbar').getByRole('button', { name: 'Preview', exact: true }),
+  ).toBeVisible();
+  await press('Preview');
   const preview = d.locator('.app-preview');
   await expect(preview).toContainText('Find a day hike');
   await press('Discover Mirror Tarn');
@@ -288,7 +294,7 @@ async function design(d, window) {
   await expect(next).toBeVisible();
   await press('Fit canvas');
   report.created = await dragFrame(next, 42, 20);
-  await press('Play flow');
+  await press('Preview');
   await preview.getByRole('button', { name: 'Open guide' }).click();
   await expect(preview.locator('h1')).toHaveText('Field guide');
   await preview.getByRole('button', { name: 'Back', exact: true }).click();
@@ -343,7 +349,7 @@ async function design(d, window) {
   await snap('synced-board');
   await expect(other.getByRole('button', { name: 'Read guide' })).toBeVisible({ timeout: 10000 });
   await observer.close();
-  await press('Play flow');
+  await press('Preview');
   await preview.getByRole('button', { name: 'Read guide' }).click();
   await expect(preview.locator('h1')).toHaveText('Field guide');
   const guide = join(folder, 'pages/field-guide.json');
@@ -378,6 +384,84 @@ async function design(d, window) {
     retained: 'Local draft',
     reloaded: 'Field guide',
   };
+
+  // Author a second collection template on a nested path. No fixture writes
+  // between opening New page and exercising the rebuilt offline file.
+  const collectionFile = 'guides/notes/[id].json';
+  const notes = join(folder, 'pages', collectionFile);
+  const original = disk();
+  await press('Prototype');
+  await press('New page');
+  const choose = async (name, value) => {
+    await select(name).click();
+    await d.getByRole('option', { name: value, exact: true }).click();
+  };
+  await choose('Page type', 'hikes · Collection detail');
+  await title.fill('Field notes');
+  await d.getByLabel('Route', { exact: true }).fill('guides/notes');
+  await expect(select('Link from')).toContainText('index.json');
+  await expect(select('Heading field')).toContainText('{{name}}');
+  await choose('Body field', '{{description}}');
+  await d.getByLabel('Button label', { exact: true }).fill('Notes');
+  await expect(d.getByText('pages/' + collectionFile, { exact: true })).toBeVisible();
+  await snap('detail-creation');
+  await press('Add & connect');
+  const frame = d.locator('[data-flow-frame="' + collectionFile + '"]');
+  await expect(frame).toBeVisible();
+  await expect(
+    d.locator('[data-flow-source="index.json"][data-flow-destination="' + collectionFile + '"]'),
+  ).toHaveCount(1);
+  await press('Undo');
+  await expect(frame).toHaveCount(0);
+  await press('Redo');
+  await expect(frame).toBeVisible();
+  await press('Fit canvas');
+  await expect(frame.locator('.flow-head')).toContainText('Field notes');
+  report.board = await frames.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return { file: node.dataset.flowFrame, x, y, width, height };
+    }),
+  );
+  for (const [i, a] of report.board.entries())
+    for (const b of report.board.slice(i + 1)) {
+      assert(
+        a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y,
+        'Overlapping frames ' + a.file + ' and ' + b.file,
+      );
+    }
+  await snap('detail-connected');
+  await press('Preview');
+  await preview.getByRole('button', { name: 'Notes', exact: true }).nth(1).click();
+  await expect(preview.locator('h1')).toHaveText('Mirror Tarn');
+  await expect(preview.getByText('Field notes', { exact: true })).toBeVisible();
+  await snap('detail-draft');
+  await press('Back to editing');
+  assert.deepEqual(disk(), original);
+  assert(!readdirSync(join(folder, 'pages')).includes('guides'));
+  await press('Review & save');
+  await expect(d.getByText('New page · pages/' + collectionFile)).toBeVisible();
+  await snap('detail-review');
+  await press('Apply & save');
+  await expect(d.locator('.save-status')).toHaveText('Saved');
+  const saved = JSON.parse(readFileSync(notes, 'utf8'));
+  assert.equal(saved.operation, 'hikes.get');
+  assert.equal(saved.name, 'guides-notes-{{id}}');
+  const index = JSON.parse(disk()['pages/index.json']);
+  const links = index.tree['fsds.Stack'].props.children.find((c) => c.$each).$each['fsds.Stack'].props
+    .children;
+  assert.deepEqual(links.pop(), {
+    'fsds.Button': { props: { variant: 'secondary', children: 'Notes' }, goto: saved.name },
+  });
+  assert.deepEqual(index, JSON.parse(original['pages/index.json']));
+  copyFileSync(notes, join(out, '[id].json'));
+  await press('Edit frame ' + collectionFile);
+  await expect(canvas.locator('h1')).toHaveText('Fern Hollow');
+  await press('Preview');
+  await expect(preview.locator('h1')).toHaveText('Fern Hollow');
+  await expect(preview.getByText('Field notes', { exact: true })).toBeVisible();
+  await press('Back to editing');
+  report.dynamic = { file: collectionFile, name: saved.name, operation: saved.operation, offline: [] };
 }
 try {
   if (ide) {
@@ -391,7 +475,8 @@ try {
   }
   await page.goto(host.url);
   await page.getByRole('button', { name: 'Prototype', exact: true }).click();
-  await expect(page.locator('[data-flow-frame]')).toHaveCount(6);
+  await expect(page.locator('[data-flow-frame]')).toHaveCount(7);
+  await expect(page.locator('[data-flow-frame="guides/notes/[id].json"] h1')).toHaveText('Fern Hollow');
   for (const [file, point] of [
     ['index.json', report.home],
     ['field-guide.json', report.created],
@@ -409,7 +494,7 @@ try {
   );
   const source = JSON.parse(after['pages/index.json']);
   const repeat = source.tree['fsds.Stack'].props.children.find((c) => c.$each).$each;
-  const added = repeat['fsds.Stack'].props.children.at(-1)['fsds.Button'];
+  const added = repeat['fsds.Stack'].props.children.at(-2)['fsds.Button'];
   assert.equal(added.props.children, 'Discover {{name}}');
   assert.equal(added.goto, 'trail-{{id}}');
   assert(!Object.hasOwn(added, 'action'));
@@ -431,6 +516,21 @@ try {
   report.records = [];
   for (const item of JSON.parse(before['app.json']).items) {
     await page.goto(pathToFileURL(artifact).href);
+    await expect(page.locator('h2')).toHaveText('Find a day hike');
+    const row = page
+      .getByText(item.name, { exact: true })
+      .locator('xpath=ancestor::*[.//button[normalize-space()="Notes"]][1]');
+    await row.getByRole('button', { name: 'Notes', exact: true }).click();
+    await expect(page.locator('h1')).toHaveText(item.name);
+    await expect(page.getByText('Field notes', { exact: true })).toBeVisible();
+    await expect(page.getByText(item.description, { exact: true })).toBeVisible();
+    await shot('notes-' + item.id);
+    report.dynamic.offline.push({
+      id: item.id,
+      heading: await page.locator('h1').textContent(),
+      body: item.description,
+    });
+    await button('Back').click();
     await expect(page.locator('h2')).toHaveText('Find a day hike');
     await button('Discover ' + item.name).click();
     await expect(page.locator('h1')).toHaveText(item.name);
