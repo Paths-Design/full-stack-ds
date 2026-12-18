@@ -39,3 +39,11 @@ evidence:
     exit_code: 0
     artifact_path: src/consumption/showcase-watch.test.ts
     commit_sha: "9a2e1f8ea217d558d50e89931aa0de29e82ac3f6"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Clean integrated main at both ends. watch/integrated.json 32 passed none flaky or skipped. stock.json HTTP 200 widths 12 12 4 0. Typed panels restore, no observer issues. watch/ws.log one navigation."
+    recorded_at: "2026-12-18T07:10:32.303Z"
+    command: "FSDS_E2E_PORT=5311 PLAYWRIGHT_JSON_OUTPUT_FILE=\"/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/watch/integrated.json\" pnpm exec playwright test e2e/analytical-composite.spec.ts --workers=1 --reporter=list,json --output \"/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/watch/integrated\""
+    exit_code: 0
+    artifact_path: e2e/analytical-composite.spec.ts
+    commit_sha: "9a2e1f8ea217d558d50e89931aa0de29e82ac3f6"
