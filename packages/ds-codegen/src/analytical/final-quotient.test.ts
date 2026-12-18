@@ -20,6 +20,7 @@ import { alphaRename } from "./alpha-rename.js";
 import {
   checkArtifact,
   checkFinalQuotient,
+  enumRecoveryProblem,
   checkSeparation,
   factorizationOf,
   loadQuotientContext,
@@ -49,6 +50,17 @@ describe("joint recovery of required enum vocabulary", () => {
   const kind = "relation.derivedBy.kind";
   const cardinality = "relation.derivedBy.join.cardinality";
   const time = "field.temporality.kind";
+  it("rejects prose, a different family and a displaced pair while preserving order independence", () => {
+    const declaration = `retained-member-pairs(${kind})`;
+    expect(enumRecoveryProblem(kind, kind, ctx)).toMatch(/unrecognized/);
+    expect(enumRecoveryProblem(kind, declaration + ".extra", ctx)).toMatch(/unrecognized/);
+    expect(enumRecoveryProblem(kind, `retained-member-pairs(${time})`, ctx)).toMatch(/unrecognized/);
+    const plans = new Map(ctx.plans);
+    const id = kind + ":bin~normalize";
+    plans.set(id, { ...plans.get(id)!, locator: plans.get(cardinality)!.locator });
+    expect(enumRecoveryProblem(kind, declaration, { ...ctx, plans })).toMatch(/invalid member reading/);
+    expect(enumRecoveryProblem(kind, declaration, { ...ctx, census: [...ctx.census].reverse() })).toBeUndefined();
+  });
   function recover(leaf: string, keep: string[]) {
     const spec = leaf === time ? "REL-ENUM-FACTORING-01" : "REL-VIEW-ALGEBRA-01";
     const base = leaf === time ? loadQuotientContext(spec, oracle) : ctx;
