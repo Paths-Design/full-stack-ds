@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { input, expected as e, digest, check, checks, controls, distinguishable, canonical } from "./oracle.mjs";
 import { RelationalStructure } from "../../../packages/ds-codegen/src/analytical/relation-model.ts";
 import { compareSnapshot } from "../../../packages/ds-codegen/src/analytical/inventory.ts";
+import { resolveLookup } from "../../../packages/ds-codegen/src/analytical/bound-lookup.ts";
+import { digestOf, LOOKUP_BASIS } from "../../../packages/ds-codegen/src/analytical/authority.ts";
 import { denoteGraph, produceGraph, recoverGraph } from "../../../packages/ds-codegen/src/analytical/graph-projection.ts";
 import { GraphViewFile } from "../../../packages/ds-codegen/src/analytical/graph-view-model.ts";
 import { bindOperation, judgeOperation, enumerate, inducedClaims, evaluateOperation, lower } from "../../../packages/ds-codegen/src/analytical/projection.ts";
@@ -13,16 +15,39 @@ const nominal = { transformation: "nominal" };
 const key = { ...nominal, key: true };
 const count = { transformation: "ratio", unit: { units: ["items"] }, additivity: { kind: "additive" } };
 const relation = (grain, fields) => RelationalStructure.parse({ relations: { stock: { grain, fields } } });
-const structure = relation(["warehouse","product"], { warehouse: key, region: nominal, product: nominal, quantity: count, unit: nominal });
+const products = {grain:["id"],fields:{id:key,unit:nominal}};
+const catalog = input.products.map(([id,unit])=>({id,unit}));
+const unitBinding = {with:"products",field:"product",take:"unit",cardinality:"many-to-one",evidence:{kind:"compute"}};
+const source = RelationalStructure.parse({relations:{
+  stock:{grain:["day","warehouse","product"],fields:{day:nominal,warehouse:key,product:nominal,
+    quantity:{...count,additivity:{kind:"semi-additive",nonAdditiveAlong:["day"]}}}},
+  locations:{grain:["id"],fields:{id:key,region:nominal}}, products,
+}});
+function snapshot(day, stock = input.stock) {
+  const result = resolveLookup({
+    structure:source,
+    from:"stock",slice:{field:"day",value:day},
+    rows:{
+      stock:stock.map(row=>Object.fromEntries(input.stockColumns.map((name,i)=>[name,row[i]]))),
+      locations:input.locations.map(([id,region])=>({id,region})), products:catalog,
+    },
+    bindings:[{with:"locations",field:"warehouse",take:"region",cardinality:"many-to-one",evidence:{kind:"compute"}},unitBinding],
+  });
+  if (result.kind!=="selected") throw Error(JSON.stringify(result));
+  return result;
+}
+raw.lookup = {basis:digestOf(LOOKUP_BASIS),source,day1:snapshot(1),day2:snapshot(2)};
+const {structure,rows:one} = raw.lookup.day1;
+const two = raw.lookup.day2.rows;
+check("same result declaration",structure,raw.lookup.day2.structure);
+for (const day of [1,2]) {
+  const expected = input.stock.filter(row=>row[0]===day).map(([,w,p])=>[w,p]);
+  const {matches} = raw.lookup["day"+day];
+  check("location links day "+day,expected.map(path=>[path,path[0]]),matches.region);
+  check("unit links day "+day,expected.map(path=>[path,path[1]]),matches.unit);
+}
 const request = { name: "regional", structure, relation: "stock", by: "warehouse", parent: "region",
   measure: "quantity", unitField: "unit", order: "descending", task: input.task, target: input.inventory };
-const parents = new Map(input.locations);
-const units = new Map(input.products);
-function snapshot(day) {
-  return input.stock.filter(row => row[0] === day).map(([, warehouse, product, quantity]) =>
-    ({ warehouse, product, quantity, region: parents.get(warehouse), unit: units.get(product) }));
-}
-const one = snapshot(1), two = snapshot(2);
 function observe(name, population, status, changes = {}) {
   const result = compareSnapshot({ ...request, population, ...changes });
   raw[name] = result;
@@ -31,7 +56,8 @@ function observe(name, population, status, changes = {}) {
   return result.rows;
 }
 for (const [name, rows] of [["day1",one],["day2",two],["day2West",two]]) {
-  const result = observe(name, rows, "selected", name === "day2West" ? {filter:"West"} : {});
+  const result = observe(name, rows, "selected", {structure:raw.lookup[name==="day1"?"day1":"day2"].structure,
+    ...(name === "day2West" ? {filter:"West"} : {})});
   check(name + " binding", canonical(e[name]), canonical(result.map(r => [r.key,r.value])));
   check(name + " metric", canonical(e[name].map(([k,v]) => [k,v*e.metricUnitsPerItem])), canonical(result.map(r => [r.key,r.extent])));
   check(name + " unit", e.unit, raw[name].unit);
@@ -54,12 +80,10 @@ observe("invalidUnitBinding", two, "refused", {unitField:"warehouse"});
 observe("renamedUnit", two.map(({unit,...r})=>({...r, denomination:unit})), "selected",
   {unitField:"denomination",structure:relation(["warehouse","product"],{warehouse:key,region:nominal,product:nominal,quantity:count,denomination:nominal})});
 check("renamed unit preserves results",raw.day2.rows,raw.renamedUnit.rows);
-observe("mixedUnit", [...two,{ warehouse:"B", region:"East", product:"m", quantity:1, unit:units.get("m") }], "refused");
+observe("mixedUnit",snapshot(2,[...input.stock,[2,"B","m",1]]).rows,"refused");
 
 const sum = (s, along) => bindOperation(s, { relation:"stock", field:"quantity", op:"sum", along });
-const across = relation(["day","warehouse","product"], {day:nominal,warehouse:key,product:nominal,
-  quantity:{...count,additivity:{kind:"semi-additive",nonAdditiveAlong:["day"]}}});
-raw.across = judgeOperation(across,sum(across,["day","product"]));
+raw.across = judgeOperation(source,sum(source,["day","product"]));
 check("stock over time", "refused", raw.across.kind);
 const admitted = sum(structure,["product"]);
 const judgment = judgeOperation(structure,admitted);
@@ -118,9 +142,11 @@ const transferSum = bindOperation(events,{relation:"transfers",field:"quantity",
 raw.transfers = judgeOperation(events,transferSum);
 check("transfer admission","admitted",raw.transfers.kind);
 check("transfer event keys",e.incidence.map(([id])=>id),transfers.map(r=>r.id));
-check("transfer units",[e.unit,e.unit],transfers.map(r=>units.get(r.product)));
+raw.lookup.transfers = resolveLookup({structure:{relations:{...events.relations,products}},
+  from:"transfers",rows:{transfers,products:catalog},bindings:[unitBinding]});
+check("transfer units",[e.unit,e.unit],raw.lookup.transfers.rows?.map(r=>r.unit));
 if (raw.transfers.kind==="admitted") {
-  raw.transfers.result = evaluateOperation(transferSum,transfers);
+  raw.transfers.result = evaluateOperation(transferSum,raw.lookup.transfers.rows);
   check("transfer total",e.transferTotal,raw.transfers.result.total);
   check("transfer product",[{"key":"p","value":e.transferTotal}],raw.transfers.result.groups);
 }

@@ -36,7 +36,7 @@ const CONTRACTS = path.resolve(HERE, "../../../ds-contracts");
 
 const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-export type AuthorityName = "coordinateBasis" | "erasureAuthority" | "witnessAuthority" | "graphViewBasis" | "compositeOutputBasis" | "peerTextBasis" | "inventoryBasis" | "hierarchyBasis" | "intervalBasis" | "intervalProjectionBasis" | "intervalCompositionBasis";
+export type AuthorityName = "coordinateBasis" | "erasureAuthority" | "witnessAuthority" | "graphViewBasis" | "compositeOutputBasis" | "peerTextBasis" | "inventoryBasis" | "lookupBasis" | "hierarchyBasis" | "intervalBasis" | "intervalProjectionBasis" | "intervalCompositionBasis";
 
 export interface AuthorityIdentity {
   name: AuthorityName;
@@ -219,6 +219,15 @@ export const INVENTORY_BASIS: AuthorityIdentity = {
   artifacts: [],
 };
 
+export const LOOKUP_BASIS: AuthorityIdentity = {
+  name: "lookupBasis",
+  invalidates: "typed source lookup, slice selection, association evidence and distinct right counts",
+  entryPoints: ["bound-lookup.ts"],
+  owns: ["bound-lookup.ts"],
+  excluded: {},
+  artifacts: [],
+};
+
 export const HIERARCHY_BASIS: AuthorityIdentity = {
   name: "hierarchyBasis",
   invalidates: "nested subtotal binding, typed membership and hierarchy peer recovery",
@@ -255,7 +264,7 @@ export const INTERVAL_COMPOSITION_BASIS: AuthorityIdentity = {
   artifacts: [],
 };
 
-export const IDENTITIES: readonly AuthorityIdentity[] = [COORDINATE_BASIS, ERASURE_AUTHORITY, WITNESS_AUTHORITY, GRAPH_VIEW_BASIS, COMPOSITE_OUTPUT_BASIS, PEER_TEXT_BASIS, INVENTORY_BASIS, HIERARCHY_BASIS, INTERVAL_BASIS, INTERVAL_PROJECTION_BASIS, INTERVAL_COMPOSITION_BASIS];
+export const IDENTITIES: readonly AuthorityIdentity[] = [COORDINATE_BASIS, ERASURE_AUTHORITY, WITNESS_AUTHORITY, GRAPH_VIEW_BASIS, COMPOSITE_OUTPUT_BASIS, PEER_TEXT_BASIS, INVENTORY_BASIS, LOOKUP_BASIS, HIERARCHY_BASIS, INTERVAL_BASIS, INTERVAL_PROJECTION_BASIS, INTERVAL_COMPOSITION_BASIS];
 
 /**
  * Production modules that belong to NO identity, each with the reason.

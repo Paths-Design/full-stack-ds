@@ -1,0 +1,48 @@
+---
+doc_id: ARCH-ANALYTICAL-BOUND-LOOKUP-01
+authority: architecture
+status: active
+title: Typed snapshot lookup
+owner: "@darianrosebrook"
+updated: 2026-12-18
+governs:
+  - packages/ds-codegen/src/analytical/bound-lookup.ts
+---
+
+# Typed snapshot lookup
+
+[The lookup evaluator](../../packages/ds-codegen/src/analytical/bound-lookup.ts)
+accepts base relation declarations and scalar rows. An optional equality
+slice fixes one nominal grain dimension. Each binding reads a nominal field
+on the left and matches it by typed equality to the sole grain field of a
+right population. Each selected left path has exactly one match per binding.
+The path uses the surviving grain columns in declaration order. Numbers and
+strings remain distinct. One-to-one also requires unique matched endpoints.
+These checks describe the supplied snapshot. They cannot prove uniqueness
+or coverage in an external population.
+
+Computed mode indexes supplied right rows. Supplied mode additionally checks
+explicit pairs against the binding, including pairs whose quantities agree.
+An incomplete claim cannot establish coverage. An explicit complete list
+missing a known path contradicts that claim. Absent evidence is unproven.
+Only a selected result exposes rows and matches.
+
+The [regional replay](../../scripts/analytical-inventory/regional/replay.mjs)
+declares stock semi-additive along day. The same declaration supplies the
+cross-day refusal and both snapshots. Equality selection fixes the day
+before product aggregation. A restriction along any remaining dimension
+stays on the result. The replay binds region and unit, then passes the issued rows and declaration to
+the inventory comparison. A right count can repeat across left rows.
+The output marks that field non-additive. The distinct count consumer
+counts each matched right key once and accepts only the original issued
+object. This is a bounded in-process lookup. General joins, inferred
+cardinality, serialized authority and Stage 2 ratification remain outside
+its [proof scope](analytical-capability-contract.md).
+
+Run the following from the checkout root. Inspect the actual matched paths
+and assignments alongside the [frozen cases](../../scripts/analytical-inventory/lookup/expected.json).
+
+```sh
+node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/lookup/replay.mjs
+node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/replay.mjs
+```

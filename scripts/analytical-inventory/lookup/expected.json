@@ -1,0 +1,21 @@
+{
+ "scope":"Finite left lookup, unique right sites. Complete means every supplied left row is covered exactly once. Distinguish missing evidence from explicit contradiction. Repeated right endpoints contradict injectivity. The projected stock sum counts each matched site once.",
+ "left":[["a",1,"1",1],["b","1",1,1]],"right":[[1,7],["1",5]],
+ "cases":[
+ ["primary",1,true,true,[["a",1],["b","1"]],["selected",7,5,12]],
+ ["permuted",1,true,true,[["b","1"],["a",1]],["selected",7,5,12]],
+ ["rebound",2,true,true,[["a","1"],["b",1]],["selected",5,7,12]],
+ ["stale",2,true,true,[["a",1],["b","1"]],["refused"]],
+ ["repeated",3,false,true,[["a",1],["b",1]],["selected",7,7,7]],
+ ["injective",3,true,true,[["a",1],["b",1]],["refused"]],
+ ["unknown",1,true,false,[["a",1]],["unproven"]],
+ ["missing",1,true,true,[["a",1]],["refused"]],
+ ["duplicate",1,true,true,[["a",1],["a",1],["b","1"]],["refused"]],
+ ["foreign",1,true,true,[["a",1],["b","x"]],["refused"]],
+ ["absent",1,true,false,null,["unproven"]]
+ ],
+ "holdout":{"left":[["a/b",0,"0"],["a","0",0]],"right":[[0,4],["0",4]],"cases":[
+ ["equal",2,true,true,[["a",0],["a/b","0"]],["selected",4,4,8]],
+ ["wrongEqual",2,true,true,[["a","0"],["a/b",0]],["refused"]]
+ ]}
+}
