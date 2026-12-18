@@ -37,3 +37,11 @@ contracts:
   - name: 'push'
     type: behavior
     path: 'scripts/committed-tree-check.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: The scoped hook passed on the isolated checkout. Git ls-remote and the GitHub API returned 4a3f1c415 on main before the correction. Push CI 50223690083 recorded a Vue coverage miss. The temporary push log did not survive the host restart. See .caws/state/release-evidence/NPM-WEB-PARITY-01/assessment.md.
+    recorded_at: "2026-12-18T06:26:40.023Z"
+    command: "git push https://github.com/Paths-Design/full-stack-ds.git 4a3f1c415f78ea15db09561cc890b513563a6049:refs/heads/main"
+    exit_code: 0
+    commit_sha: "4a3f1c415f78ea15db09561cc890b513563a6049"
