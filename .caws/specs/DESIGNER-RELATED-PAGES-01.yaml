@@ -39,3 +39,12 @@ non_functional: {}
 contracts:
   - name: 'related-detail'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "VS Code added and saved journeys/[id] and journeys/[plan]/gear/[id] with a scoped repeat and Back mappings. See /private/tmp/fsds-related-pages-proof/related-7QyKo3/{hike.json,trip.json,item.json,parameters.png} and ide3.log."
+    recorded_at: "2026-12-18T04:08:22.467Z"
+    command: node examples/designer-animator/designer/related-browser.mjs /private/tmp/fsds-related-pages-proof --ide
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/related-browser.mjs
+    commit_sha: "5561c9cf90d1b6eb6a010ca7f5b811e67adb7316"
