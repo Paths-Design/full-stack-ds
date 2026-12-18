@@ -86,3 +86,10 @@ evidence:
     command: node scripts/release-package-check/verify.mjs --web --candidate-dir /private/tmp/fsds-parity-6291/candidate
     exit_code: 0
     commit_sha: "12aee882bcc547b63e3a23a9f9b6901df94f82b4"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: French Chromium in all five packages showed March 2031 in French and a Monday first day with locale omitted. React SSR also exercised invalid locale and explicit US and Egyptian overrides. See .caws/state/release-evidence/NPM-WEB-PARITY-01/interactions.json and replays.tgz.
+    recorded_at: "2026-12-18T01:03:32.202Z"
+    command: node /private/tmp/fsds-parity-6291/installed-matrix.cjs /private/tmp/fsds-parity-6291/pack2/fsds-release-packages-QjHJ9D
+    exit_code: 0
+    commit_sha: "12aee882bcc547b63e3a23a9f9b6901df94f82b4"
