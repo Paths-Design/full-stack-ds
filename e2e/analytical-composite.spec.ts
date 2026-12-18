@@ -123,5 +123,7 @@ test("interrupted discovery clears both peers and returning restores typed panel
   expect(result.issues).toEqual([]);
   expect(result.panels.map(p => p.value)).toEqual(["1", 1]);
   expect(result.marks.filter(m => m.field === "b").map(m => Math.round(m.value))).toEqual([11, 12, 14]);
-  await info.attach("restored", { body: JSON.stringify(result, null, 2), contentType: "application/json" });
+  const path = info.outputPath("restored.json");
+  await (await import("node:fs/promises")).writeFile(path, JSON.stringify(result, null, 2));
+  await info.attach("restored", { path, contentType: "application/json" });
 });

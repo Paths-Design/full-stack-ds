@@ -50,6 +50,14 @@ Run `node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts
 from the repository root to inspect expected and observed membership, a
 serialized pair of outputs and the interrupted search control.
 
+The showcase's bounded observations and renamed comparison use discovery.
+Their task fixes the partition, a shared positional scale and a retained
+host. Only one eligible metric in an exhausted search permits the preview
+to lower the paired selections. The interruption control clears both
+outputs even when the prefix contains one eligible metric. The adapter
+also constructs explicit control trees to exercise mutations, refusals
+and placements beyond the discovery domain.
+
 ## Boundary repair (`REL-COMPOSITE-OUTPUT-01`)
 
 Qualification snapshots field declarations and freezes its own result. Grain
