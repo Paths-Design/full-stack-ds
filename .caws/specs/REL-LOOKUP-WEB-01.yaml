@@ -1,0 +1,40 @@
+id: REL-LOOKUP-WEB-01
+title: 'Realize typed regional source bindings through inventory upload and browser peers'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-18T08:29:13.164Z'
+updated_at: '2026-12-18T08:29:13.164Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-composite-preview.ts'
+    - 'scripts/analytical-inventory/regional'
+    - 'scripts/analytical-inventory/lookup'
+    - 'src/components/analytical/Inventory.tsx'
+    - 'e2e/analytical-inventory.ts'
+    - 'docs/architecture/analytical-bound-lookup.md'
+  out: []
+invariants:
+  - 'One shared source declaration. No arbitrary analysis inside target, retain flat file boundary and strict upload limits.'
+acceptance:
+  - id: A1
+    given: 'frozen regional source and alternate field'
+    when: 'changing only the location binding'
+    then: 'observe exact key, text, table, keyboard and geometry transitions in Chromium'
+  - id: A2
+    given: 'stale evidence, unknown coverage, absent day, mixed units or ambiguous input'
+    when: 'uploading'
+    then: 'expose correct standing and clear all previous peers'
+  - id: A3
+    given: 'readback capability and recovery'
+    when: 'uploading a selected binding'
+    then: 'preserve identities without unsupported marks and recover metric on restored capability'
+non_functional: {}
+contracts:
+  - name: 'lookup-web'
+    type: behavior
