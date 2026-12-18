@@ -16,11 +16,19 @@ export async function invoke(op) {
       api.postMessage({ id, op });
     });
   } else {
+    const key = document.querySelector('meta[name=session]').content;
+    if (op.kind === 'sync') {
+      const probe = await fetch('/changes', { headers: { 'X-Designer': key } });
+      if (!probe.ok) throw Error('Session unavailable. Reopen the editor.');
+      const { state, error } = await probe.json();
+      if (error) throw Error(error);
+      if (state === false) return { unchanged: true };
+    }
     const response = await fetch('/editor', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Designer': document.querySelector('meta[name=session]').content,
+        'X-Designer': key,
       },
       body: JSON.stringify(op),
     });

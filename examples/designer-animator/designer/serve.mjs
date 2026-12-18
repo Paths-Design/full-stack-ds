@@ -44,6 +44,13 @@ export async function serve(folder = trailbook, project, file) {
       }
       if (req.url === '/favicon.ico') return refuse(204);
       const dispatch = sessions.get(req.headers['x-designer']);
+      // The idle browser only needs a change bit. Keep stale-session checks
+      // and replacement on the serialized editor command path.
+      if (file && dispatch && req.method === 'GET' && req.url === '/changes') {
+        const response = answer(dispatch, { kind: 'changed' });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify(response));
+      }
       if (
         !dispatch ||
         req.url !== '/editor' ||

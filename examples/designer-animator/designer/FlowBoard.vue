@@ -11,14 +11,16 @@ const props = defineProps({
   hand: Boolean,
   view: Object,
   paint: Object,
+  place: Function,
 });
-const emit = defineEmits(['pick', 'open', 'connect', 'play', 'zoom']);
+const emit = defineEmits(['pick', 'open', 'connect', 'play', 'zoom', 'create', 'arrange']);
 const board = ref(),
   world = ref(),
   scale = ref(0.5),
   offset = ref({ x: 0, y: 0 });
 const heights = shallowRef({}),
-  pins = shallowRef([]),
+  measured = shallowRef([]),
+  moving = shallowRef(),
   gesture = shallowRef();
 const arrow = 'arrow-' + useId();
 const width = computed(() => props.doc.layout.width);
@@ -54,13 +56,29 @@ const frames = computed(() => {
       x: (i % cols) * (width.value + 144),
       y: rows.slice(0, row).reduce((a, b) => a + b + 152, 0),
       height,
+      ...props.doc.positions[f.file],
+      ...(moving.value?.file === f.file && moving.value),
     };
   });
 });
-const bounds = computed(() => ({
-  w: Math.max(...frames.value.map((f) => f.x + width.value)),
-  h: Math.max(...frames.value.map((f) => f.y + f.height)),
-}));
+const bounds = computed(() => {
+  const x = Math.min(...frames.value.map((f) => f.x)),
+    y = Math.min(...frames.value.map((f) => f.y));
+  return {
+    x,
+    y,
+    w: Math.max(...frames.value.map((f) => f.x + width.value)) - x,
+    h: Math.max(...frames.value.map((f) => f.y + f.height)) - y,
+  };
+});
+// Measure inside the paper. Moving a frame translates the pins and both ends
+// of its wires in the same render, independent of the viewport transform.
+const pins = computed(() =>
+  measured.value.flatMap((pin) => {
+    const frame = frames.value.find((f) => f.file === pin.file);
+    return frame ? [{ ...pin, x: pin.x + frame.x, y: pin.y + frame.y }] : [];
+  }),
+);
 let observer, raf;
 function schedule() {
   cancelAnimationFrame(raf);
@@ -68,12 +86,12 @@ function schedule() {
 }
 function measure() {
   if (!world.value) return;
-  const origin = world.value.getBoundingClientRect(),
-    next = [],
+  const next = [],
     sizes = {};
   for (const article of world.value.querySelectorAll('[data-flow-frame]')) {
     const file = article.dataset.flowFrame,
       frame = frames.value.find((f) => f.file === file);
+    const origin = article.getBoundingClientRect();
     sizes[file] = article.offsetHeight;
     const seen = new Set();
     for (const el of article.querySelectorAll('[data-flow-node]')) {
@@ -95,7 +113,7 @@ function measure() {
     }
   }
   if (JSON.stringify(sizes) !== JSON.stringify(heights.value)) heights.value = sizes;
-  pins.value = next;
+  measured.value = next;
 }
 function path(a, b) {
   const bend = Math.max(82, Math.abs(b.x - a.x) * 0.42);
@@ -166,10 +184,10 @@ function fit(file) {
     f = frames.value.find((f) => f.file === file),
     w = f ? width.value : bounds.value.w,
     h = f ? f.height : bounds.value.h;
-  const z = Math.max(0.04, Math.min(1, (el.clientWidth - 64) / w, (el.clientHeight - 136) / h));
+  const z = Math.max(0.0001, Math.min(1, (el.clientWidth - 64) / w, (el.clientHeight - 158) / h));
   change(z, {
-    x: (el.clientWidth - w * z) / 2 - (f?.x ?? 0) * z,
-    y: Math.max(66, (el.clientHeight - h * z) / 2) - (f?.y ?? 0) * z,
+    x: (el.clientWidth - w * z) / 2 - (f?.x ?? bounds.value.x) * z,
+    y: Math.max(56 + 58 * z, (el.clientHeight - h * z) / 2) - (f?.y ?? bounds.value.y) * z,
   });
 }
 function local(e) {
@@ -180,34 +198,75 @@ function local(e) {
   };
 }
 function hit({ x, y }) {
-  return frames.value.find((f) => x >= f.x && x <= f.x + width.value && y >= f.y && y <= f.y + f.height);
+  return frames.value.findLast((f) => x >= f.x && x <= f.x + width.value && y >= f.y && y <= f.y + f.height);
 }
+let suppressClick = false;
 function start(e, source) {
   if (!e.isPrimary || gesture.value || e.button > 1) return;
-  if (!source && !props.hand && !e.button && e.target !== board.value && e.target !== world.value) return;
+  suppressClick = false;
+  if (e.target.closest('.flow-guide')) return;
+  const pan = props.hand || e.button === 1;
+  if (pan) source = undefined;
+  const file = !pan && e.target.closest('[data-flow-frame]')?.dataset.flowFrame;
+  const frame = frames.value.find((f) => f.file === file);
+  if (frame && moving.value) return;
   e.preventDefault();
   board.value.focus({ preventScroll: true });
+  // A tap still belongs to the original layer or title button.
+  const capture = frame ? e.target : board.value;
   gesture.value = {
     pointer: e.pointerId,
+    buttons: e.buttons,
+    capture,
     source,
+    frame,
     point: local(e),
     x: e.clientX,
     y: e.clientY,
     offset: offset.value,
   };
-  board.value.setPointerCapture(e.pointerId);
+  capture.setPointerCapture(e.pointerId);
+}
+function placement(g, e) {
+  return {
+    file: g.frame.file,
+    x: Math.round(g.frame.x + (e.clientX - g.x) / scale.value),
+    y: Math.round(g.frame.y + (e.clientY - g.y) / scale.value),
+  };
+}
+function dragged(g, e) {
+  return Math.hypot(e.clientX - g.x, e.clientY - g.y) >= 5;
 }
 function move(e) {
   const g = gesture.value;
   if (!g || g.pointer !== e.pointerId) return;
+  if (!(e.buttons & g.buttons)) return cancel();
   if (g.source) gesture.value = { ...g, point: local(e) };
-  else offset.value = { x: g.offset.x + e.clientX - g.x, y: g.offset.y + e.clientY - g.y };
+  else if (g.frame) {
+    if (moving.value || dragged(g, e)) {
+      suppressClick = true;
+      moving.value = placement(g, e);
+    }
+  } else offset.value = { x: g.offset.x + e.clientX - g.x, y: g.offset.y + e.clientY - g.y };
 }
-function cancel() {
-  const pointer = gesture.value?.pointer;
+function release(g) {
   gesture.value = undefined;
-  if (pointer !== undefined && board.value?.hasPointerCapture(pointer))
-    board.value.releasePointerCapture(pointer);
+  if (g.capture.hasPointerCapture(g.pointer)) g.capture.releasePointerCapture(g.pointer);
+}
+function cancel(e) {
+  const g = gesture.value;
+  if (!g || (e?.pointerId != null && e.pointerId !== g.pointer)) return;
+  if (g.frame) {
+    moving.value = undefined;
+    suppressClick = true;
+  }
+  release(g);
+}
+function click(e) {
+  if (e.detail && suppressClick) {
+    e.stopPropagation();
+    e.preventDefault();
+  }
 }
 function escape(e) {
   if (gesture.value) {
@@ -215,32 +274,49 @@ function escape(e) {
     cancel();
   }
 }
-function end(e) {
+async function end(e) {
   const g = gesture.value;
   if (!g || g.pointer !== e.pointerId) return;
-  const dest = hit(local(e));
-  cancel();
+  release(g);
+  if (g.frame && (moving.value || dragged(g, e))) {
+    suppressClick = true;
+    const pos = placement(g, e);
+    moving.value = pos;
+    try {
+      if (pos.x !== g.frame.x || pos.y !== g.frame.y) await props.place(pos);
+    } finally {
+      moving.value = undefined;
+    }
+    return;
+  }
   if (!g.source) return;
+  const dest = hit(local(e));
   const from = { file: g.source.file, id: g.source.id };
-  if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5) emit('pick', from);
+  if (!dragged(g, e)) emit('pick', from);
   else if (dest) emit('connect', { ...from, destination: dest.file });
 }
 function wheel(e) {
+  if (gesture.value) return;
   if (e.ctrlKey || e.metaKey) {
     const r = board.value.getBoundingClientRect();
     zoomBy(Math.exp(-e.deltaY * 0.004), { x: e.clientX - r.left, y: e.clientY - r.top });
   } else offset.value = { x: offset.value.x - e.deltaX, y: offset.value.y - e.deltaY };
 }
 watch(
-  () => [props.doc, props.theme, props.selection, frames.value],
+  () => [props.doc, props.theme, props.selection, heights.value],
   () => nextTick(schedule),
 );
-onMounted(() => {
-  observer = new ResizeObserver(schedule);
+function observeFrames() {
+  observer.disconnect();
   for (const el of world.value.querySelectorAll('[data-flow-frame]')) observer.observe(el);
-  window.addEventListener('blur', cancel);
   measure();
   nextTick(() => fit());
+}
+watch(() => props.doc.pages.join('/'), observeFrames, { flush: 'post' });
+onMounted(() => {
+  observer = new ResizeObserver(schedule);
+  window.addEventListener('blur', cancel);
+  observeFrames();
 });
 onUnmounted(() => {
   observer?.disconnect();
@@ -260,14 +336,30 @@ defineExpose({ fit, zoomBy });
     @pointermove="move"
     @pointerup="end"
     @pointercancel="cancel"
-    @lostpointercapture.self="cancel"
+    @lostpointercapture="cancel"
+    @click.capture="click"
+    @dblclick.capture="click"
     @keydown.esc="escape"
     @wheel.prevent="wheel"
   >
     <Stack variant="horizontal" class="flow-guide"
       ><Button size="small" @click="emit('play')"><Icon name="play" />Play flow</Button
-      ><span>Drag a pin to a page · Double-click to edit</span></Stack
-    >
+      ><Button variant="secondary" size="small" :disabled="!!doc.newFile" @click="emit('create')"
+        ><Icon name="plus" />New page</Button
+      >
+      <Button
+        v-if="Object.keys(doc.positions).length"
+        variant="ghost"
+        size="small"
+        :disabled="!!doc.newFile"
+        title="Reset saved positions and fit the flow"
+        @click="emit('arrange')"
+        >Auto arrange</Button
+      >
+      <span>{{
+        doc.newFile ? 'Save to edit the new page' : 'Drag frames to move · Drag pins to connect'
+      }}</span>
+    </Stack>
     <div
       ref="world"
       class="flow-world"
@@ -280,6 +372,7 @@ defineExpose({ fit, zoomBy });
         :style="{ left: frame.x + 'px', top: frame.y + 'px', width: width + 'px' }"
         :class="{
           chosen: doc.file === frame.file,
+          moving: moving?.file === frame.file,
           target: gesture?.source && hit(gesture.point)?.file === frame.file,
         }"
       >
@@ -298,7 +391,7 @@ defineExpose({ fit, zoomBy });
             @click="emit('open', frame.file)"
             >{{ frame.title }} ↗</Button
           >
-          <small>{{ frame.path }}</small>
+          <small>{{ doc.newFile === frame.file ? 'Draft · ' : '' }}{{ frame.path }}</small>
         </Stack>
         <div
           class="flow-paper"
@@ -402,12 +495,34 @@ defineExpose({ fit, zoomBy });
   font-size: 12px;
   pointer-events: none;
 }
-.flow-guide .button,
+.flow-guide .button {
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.flow-guide .button--ghost {
+  color: var(--text);
+}
+.flow-guide .button--primary,
 .flow-head .button--primary {
   color: #102e46;
   background: #b4ddfb;
   border-color: transparent;
   pointer-events: auto;
+}
+.flow-world article,
+.flow-paper :deep(*) {
+  cursor: grab;
+}
+.flow-world article.moving {
+  z-index: 1;
+}
+.moving .flow-paper,
+.moving .flow-paper :deep(*),
+.moving .flow-head {
+  cursor: grabbing;
+}
+.moving .flow-paper {
+  outline: 4px solid #78bfff;
 }
 .flow-head {
   position: absolute;
@@ -431,6 +546,9 @@ defineExpose({ fit, zoomBy });
 }
 .flow-head small {
   margin-left: auto;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .flow-head .button :deep(.button__loadingText) {
   overflow: hidden;
@@ -439,10 +557,12 @@ defineExpose({ fit, zoomBy });
 .flow-head .button:focus-visible {
   outline: 4px solid #afe0ff;
 }
-@container (max-width:570px) {
+@container (max-width:620px) {
   .flow-guide span {
-    font-size: 11px;
-    max-width: 150px;
+    display: none;
+  }
+  .flow-guide {
+    gap: 4px;
   }
 }
 .flow-paper[data-theme] {

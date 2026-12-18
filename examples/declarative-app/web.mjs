@@ -4,7 +4,8 @@ import { createRuntime } from "./runtime.mjs";
 export function webSession(notify, starters, preview) {
   const initial = preview ? JSON.stringify(preview.source)
     : new TextDecoder().decode(Uint8Array.from(atob(__APP_DOCUMENT__), char => char.charCodeAt(0)));
-  const dispatch = createRuntime(initial, starters);
+  let dispatch = createRuntime(initial, starters);
+  let resetSource = initial;
   let app = dispatch("read");
   let current = preview?.page ?? app.start;
   let mode = preview?.mode ?? "day";
@@ -96,7 +97,11 @@ export function webSession(notify, starters, preview) {
     if (body.action === "open") return open();
     if (body.action === "theme") mode = mode === "day" ? "night" : "day";
     else if (body.action) {
-      if (body.action === "reset") { stop(); status = ""; }
+      if (body.action === "reset") {
+        stop();
+        status = "";
+        if (preview) dispatch = createRuntime(resetSource, starters);
+      }
       app = dispatch(body.action);
     } else {
       for (const [key, value] of Object.entries(body.set ?? {})) values.set(key, value);
@@ -110,5 +115,13 @@ export function webSession(notify, starters, preview) {
     publish();
   }
   publish();
-  return { activate, update };
+  // Designer replaces only the admitted source. The running session owns
+  // the active route, theme, collection selection and temporary form values.
+  function reload(source) {
+    const raw = JSON.stringify(source);
+    app = dispatch("replace", raw);
+    resetSource = raw;
+    publish();
+  }
+  return preview ? { activate, update, reload } : { activate, update };
 }
