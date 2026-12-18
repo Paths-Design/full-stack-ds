@@ -296,3 +296,176 @@ test('design values, ancestor locks, duplicate and removal survive a source roun
     opacity: 0.65,
   });
 });
+
+test('saved sources hot reload as a unit, keep last good on errors and require a decision on conflict', (t) => {
+  const { dir, target, read } = fixture(t);
+  const session = open(dir);
+  const original = read();
+  const updated = original.replace('Where are you headed?', 'Saved in IDE');
+  assert.notEqual(updated, original);
+  const pristine = session.read();
+  assert.deepEqual(session.run('sync'), { unchanged: true });
+  for (const bad of ['{', original.replace('"goto": "home"', '"goto": "missing"')]) {
+    writeFileSync(target, bad);
+    assert.throws(() => session.run('sync'));
+    assert.deepEqual(session.read(), pristine);
+  }
+  writeFileSync(target, updated);
+  const fresh = session.run('sync', { preview: true });
+  assert.equal(fresh.pageSource, updated);
+  assert(fresh.previewSource.pages.some((page) => JSON.stringify(page).includes('Saved in IDE')));
+  assert.throws(() => session.run('undo', { serial: pristine.serial }), /Stale/);
+  const second = open(dir);
+  session.patch(
+    fresh.layers.find((l) => l.label === 'Saved in IDE'),
+    'children',
+    'My draft',
+  );
+  const id = session.run('review').review.id;
+  second.run('position', { file: 'index.json', x: -44, y: 81 });
+  const layout = session.run('sync');
+  assert(layout.layoutOnly && layout.dirty && layout.positions['index.json'].x === -44);
+  writeFileSync(target, original);
+  assert.deepEqual(session.run('sync'), { conflict: true });
+  assert.throws(() => session.run('reload'), /Confirm/);
+  assert.throws(() => session.run('apply', { review: id }), /changed on disk/);
+  assert(session.read().pageSource.includes('My draft'));
+  assert.equal(read(), original);
+  const reloaded = session.run('reload', { discard: true });
+  assert(!reloaded.dirty && !reloaded.undo && reloaded.pageSource === original);
+  assert.throws(() => session.run('apply', { review: id }), /Review/);
+});
+const create = { slug: 'field-guide', title: 'Field guide', label: 'Open guide' };
+test('a detail template alone cannot make a static page reachable without records', (t) => {
+  const { dir } = fixture(t);
+  const session = open(dir, 'hikes/[id].json');
+  assert.throws(() => session.run('createPage', create), /static page/);
+  assert(!session.read().dirty);
+});
+test('a frame position persists independently of unsaved page edits and stale sessions cannot overwrite it', (t) => {
+  const { dir, read } = fixture(t);
+  const source = read();
+  const session = open(dir),
+    stale = open(dir);
+  const move = { file: 'index.json', x: -122, y: 318 };
+  const path = join(dir, '.designer-flow.json');
+  for (const bad of [
+    { x: NaN },
+    { y: Infinity },
+    { x: 1.3 },
+    { y: -1e12 },
+    { file: '../app.json' },
+    { file: 'trips/[id].json' },
+  ])
+    assert.throws(() => session.run('position', { ...move, ...bad }), /valid frame/);
+  assert(!readdirSync(dir).includes('.designer-flow.json'));
+  const heading = session.layers.find((l) => l.ref === 'fsds.Text');
+  session.patch(heading, 'children', 'Still drafting');
+  assert(session.run('position', move).dirty);
+  const point = { x: -122, y: 318 };
+  const expected = { 'index.json': point };
+  assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')), { version: 1, positions: expected });
+  assert.equal(read(), source);
+  assert.throws(() => stale.run('position', { ...move, x: 456 }), /Board changed/);
+  assert.deepEqual(open(dir, 'pack.json').read().positions, expected);
+  session.run('discard');
+  assert.deepEqual(session.read().positions, expected);
+  assert.equal(session.run('arrange').dirty, false);
+  assert.deepEqual(open(dir).read().positions, {});
+});
+test('a malformed or linked board cannot overwrite files or block source reads', (t) => {
+  const { dir, target, read } = fixture(t);
+  const source = read();
+  const path = join(dir, '.designer-flow.json');
+  for (const setup of [
+    () => symlinkSync(target, path),
+    () => writeFileSync(path, '{"version":2,"positions":{}}'),
+  ]) {
+    setup();
+    const session = open(dir);
+    assert.match(session.read().boardError, /Check the file/);
+    assert.throws(() => session.run('position', { file: 'pack.json', x: 12, y: 4 }), /Check the file/);
+    assert.equal(read(), source);
+    rmSync(path);
+  }
+});
+test('stage page and incoming button together, preview both, undo, discard and publish only reviewed bytes', (t) => {
+  const { dir, read } = fixture(t);
+  const original = read();
+  const session = open(dir);
+  const file = create.slug + '.json';
+  const staged = session.run('createPage', create);
+  assert.equal(staged.newFile, file);
+  assert.equal(staged.layers.at(-1).goto, create.slug);
+  assert.equal(staged.layers.at(-1).label, create.label);
+  assert(
+    staged.flow.frames.some((f) => f.file === file && f.title === create.title && f.path === '/field-guide'),
+  );
+  assert.equal(
+    session.run('preview').source.pages.find((p) => p.name === create.slug).description,
+    create.title,
+  );
+  assert(!editablePages(dir).includes(file));
+  assert.throws(() => session.run('link', { id: staged.selected, action: 'none' }), /unreachable/);
+  assert.equal(session.run('undo').dirty, false);
+  assert(!session.read().pages.includes(file));
+  assert.equal(session.run('redo').newFile, file);
+  session.run('position', { file, x: -1, y: 82 });
+  assert(!session.run('discard').pages.includes(file));
+  assert(!readdirSync(dir).includes('.designer-flow.json'));
+  assert.equal(read(), original);
+  session.run('createPage', create);
+  const review = session.run('review').review;
+  session.run('position', { file, x: 42, y: -7 });
+  assert.throws(() => session.run('apply', { review: review.id }), /Review/);
+  const saved = session.apply();
+  assert(!saved.dirty && !saved.newFile);
+  assert.equal(read(), review.source);
+  const object = JSON.parse(read());
+  const incoming = object.tree['fsds.Stack'].props.children.pop();
+  assert.deepEqual(incoming, {
+    'fsds.Button': { props: { variant: 'secondary', children: create.label }, goto: create.slug },
+  });
+  assert.deepEqual(object, JSON.parse(original));
+  assert.equal(readFileSync(join(dir, 'pages', file), 'utf8'), review.creation.source);
+  const reopened = open(dir, file);
+  assert.deepEqual(reopened.read().positions[file], { x: 42, y: -7 });
+  assert.equal(reopened.layers.at(-1).goto, 'route');
+  assert.equal(reopened.run('preview').page, create.slug);
+});
+test('creation rejects invalid or conflicting routes, locked origins and competing files without publishing a partial graph', (t) => {
+  const { dir, read } = fixture(t);
+  const original = read();
+  const { run, layers } = open(dir);
+  for (const slug of [
+    '../x',
+    'a/b',
+    'a\\b',
+    'home',
+    'pack',
+    'route',
+    'index',
+    'Route',
+    '[id]',
+    'trail-abc',
+    'a.json',
+    '',
+    'a'.repeat(65),
+  ])
+    assert.throws(
+      () => run('createPage', { ...create, slug }),
+      /Use a lowercase|already exists|Reserved name/,
+    );
+  for (const invalid of [{ label: ' ' }, { title: '{{name}}' }, { title: 3 }])
+    assert.throws(() => run('createPage', { ...create, ...invalid }), /Enter a title/);
+  run('design', { id: layers[0].id, key: 'locked', value: true });
+  assert.throws(() => run('createPage', create), /Unlock/);
+  run('undo');
+  run('createPage', create);
+  const { review } = run('review');
+  const path = join(dir, 'pages', review.creation.file);
+  writeFileSync(path, '{}');
+  assert.throws(() => run('apply', { review: review.id }), /changed on disk/);
+  assert.equal(readFileSync(path, 'utf8'), '{}');
+  assert.equal(read(), original);
+});

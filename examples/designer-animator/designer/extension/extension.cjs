@@ -44,6 +44,7 @@ exports.activate = (context) => {
           if (
             local === 'app.json' ||
             local === 'resources.json' ||
+            local === '.designer-flow.json' ||
             (local.startsWith('pages/') && local.endsWith('.json'))
           )
             throw Error('Save or discard the unsaved editor buffer first.');

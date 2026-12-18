@@ -2,6 +2,7 @@
 import { computed, h, nextTick, onMounted, ref, shallowRef, watch, onUnmounted } from 'vue';
 import { Button, Checkbox, Details, Dialog, Input, Label, Select, Stack, Text } from '@fsds/vue';
 import FlowBoard from './FlowBoard.vue';
+import NewPage from './NewPage.vue';
 import VariableInput from './VariableInput.vue';
 import InteractionPanel from './InteractionPanel.vue';
 import LayerDesign from './LayerDesign.vue';
@@ -33,6 +34,7 @@ const message = ref(''),
 const active = computed(() => doc.value?.layers.find((l) => l.id === selection.value));
 watch(selection, () => document.querySelector('.page-inspector')?.scrollTo(0, 0));
 const part = ref('');
+const creating = ref(false);
 const prototype = ref(false),
   board = ref(),
   workspace = ref(),
@@ -117,6 +119,21 @@ function toggleFlow(show) {
   hand.value = false;
   failure.value = message.value = '';
 }
+function startPage() {
+  failure.value = message.value = '';
+  creating.value = true;
+}
+async function createPage({ origin, ...page }) {
+  if (origin !== doc.value.file) {
+    await send({ kind: 'page', file: origin });
+    if (doc.value.file !== origin) return;
+  }
+  await send({ kind: 'createPage', ...page });
+}
+async function arrange() {
+  await send({ kind: 'arrange' });
+  if (!failure.value) board.value?.fit();
+}
 async function selectFrame({ file, id, destination }, edit = false) {
   if (file !== doc.value.file) {
     await send({ kind: 'page', file });
@@ -132,6 +149,7 @@ function command(e) {
     preview.value ||
     modal.value ||
     discardDialog.value ||
+    creating.value ||
     states.value ||
     e.target.closest(
       'textarea,input,select,[contenteditable=true],[role=listbox],[role=combobox],[role=dialog]',
@@ -184,6 +202,7 @@ const libraryTheme = ref(false);
 const preview = shallowRef();
 const live = shallowRef();
 const returnFocus = ref();
+let playback;
 function openPreview(result) {
   const session = webSession(
     (state) => {
@@ -204,11 +223,13 @@ function openPreview(result) {
       },
     },
   );
+  playback = session;
   preview.value = renderer(live, session);
   nextTick(() => document.querySelector('.app-preview')?.focus());
 }
 const Preview = () => appView(live, preview.value);
 function backToEditing() {
+  playback = undefined;
   preview.value = undefined;
   live.value = undefined;
   nextTick(() => returnFocus.value?.$el?.focus());
@@ -387,6 +408,62 @@ function inspect(event) {
   const layer = event.target.closest('[data-layer]');
   if (layer) pick(layer.dataset.layer);
 }
+// Both webview and loopback use the same serial queue. Poll only when idle,
+// so replacing the project cannot race an in-progress layer gesture.
+const syncNotice = ref(''),
+  conflict = ref(false);
+let timer,
+  pressed = false;
+const pointerDown = () => {
+  pressed = true;
+};
+const pointerUp = () => {
+  pressed = false;
+};
+function busy() {
+  return (
+    !doc.value ||
+    pending.value ||
+    pressed ||
+    creating.value ||
+    states.value ||
+    modal.value ||
+    discardDialog.value ||
+    (document.hasFocus() &&
+      document.activeElement?.matches(
+        '.page-inspector input,.page-inspector textarea,[contenteditable=true]',
+      ))
+  );
+}
+async function checkProject() {
+  if (busy()) return;
+  try {
+    const result = await invoke({ kind: 'sync', serial: doc.value.serial, preview: !!playback });
+    conflict.value = !!result.conflict;
+    syncNotice.value = result.conflict ? 'Files changed on disk. Your draft is still here.' : '';
+    if (result.unchanged || result.conflict) return;
+    if (result.layoutOnly) {
+      doc.value = result;
+      return;
+    }
+    replaceProject(result);
+  } catch (error) {
+    syncNotice.value = 'Sync paused · ' + error.message;
+  }
+}
+function replaceProject(result) {
+  const { previewSource, ...next } = result;
+  treeVersion++;
+  doc.value = next;
+  folded.value.clear();
+  selection.value = next.layers[0].id;
+  part.value = query.value = '';
+  review.value = undefined;
+  conflict.value = false;
+  syncNotice.value = failure.value = '';
+  message.value = 'Reloaded from disk';
+  if (previewSource) playback?.reload(previewSource);
+}
 let queue = Promise.resolve();
 let lastFailure = 0,
   treeVersion = 0;
@@ -399,6 +476,7 @@ function send(op) {
       version !== treeVersion &&
       [
         'insert',
+        'createPage',
         'move',
         'patch',
         'property',
@@ -426,14 +504,20 @@ function send(op) {
         return;
       }
       const result = await invoke({ ...op, serial: doc.value?.serial });
-      if (op.kind === 'preview') {
+      if (op.kind === 'reload') {
+        replaceProject(result);
+      } else if (op.kind === 'preview') {
         openPreview(result);
       } else if (result.review) {
         review.value = result.review;
         modal.value = true;
       } else {
         doc.value = result;
-        if (['insert', 'move', 'undo', 'redo', 'discard', 'page', 'duplicate', 'delete'].includes(op.kind)) {
+        if (
+          ['insert', 'move', 'undo', 'redo', 'discard', 'page', 'duplicate', 'delete', 'createPage'].includes(
+            op.kind,
+          )
+        ) {
           treeVersion++;
           folded.value.clear();
           if (op.kind === 'page') centerPage();
@@ -441,10 +525,17 @@ function send(op) {
           query.value = '';
           if (op.kind === 'move') tab.value = 'Layers';
         } else if (op.kind === 'read') pick(result.layers[0].id);
+        if (op.kind === 'createPage') {
+          creating.value = false;
+          toggleFlow(true);
+          message.value = 'Draft connected · Review & save to edit the new page';
+        }
+        if (op.kind === 'position' && result.newFile !== op.file) message.value = 'Frame position saved';
         if (op.kind === 'apply') {
           modal.value = false;
-          message.value =
-            review.value?.shellSource && review.value?.source === review.value?.original
+          message.value = review.value?.creation
+            ? 'Created pages/' + review.value.creation.file + ' · Double-click to edit'
+            : review.value?.shellSource && review.value?.source === review.value?.original
               ? 'Saved to app.json'
               : 'Saved to pages/' + result.file;
         }
@@ -471,7 +562,25 @@ function changed(event) {
 }
 const applyVariable = (key, value) => send({ kind: 'variable', key, value, id: selection.value });
 const discardDialog = ref(false);
-onMounted(() => send({ kind: 'read' }));
+onMounted(() => {
+  send({ kind: 'read' });
+  window.addEventListener('pointerdown', pointerDown, true);
+  for (const event of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(event, pointerUp, true);
+  let checking = false;
+  timer = setInterval(() => {
+    if (checking || document.hidden || busy()) return;
+    checking = true;
+    queue = queue.then(checkProject).finally(() => {
+      checking = false;
+    });
+  }, 900);
+});
+onUnmounted(() => {
+  clearInterval(timer);
+  window.removeEventListener('pointerdown', pointerDown, true);
+  for (const event of ['pointerup', 'pointercancel', 'blur'])
+    window.removeEventListener(event, pointerUp, true);
+});
 </script>
 
 <template>
@@ -543,8 +652,23 @@ onMounted(() => send({ kind: 'read' }));
         >
       </template>
     </Stack>
-    <div v-if="failure || message" class="page-message" :role="failure ? 'alert' : 'status'">
-      {{ failure || message }}
+    <Stack
+      v-if="syncNotice && !creating && !failure"
+      variant="horizontal"
+      class="page-message sync-warning"
+      role="alert"
+    >
+      {{ syncNotice }}
+      <Button v-if="conflict && !preview" size="small" variant="secondary" @click="discardDialog = true"
+        >Reload…</Button
+      >
+    </Stack>
+    <div
+      v-else-if="!creating && (failure || message || (prototype && doc?.boardError))"
+      class="page-message"
+      :role="failure || doc?.boardError ? 'alert' : 'status'"
+    >
+      {{ failure || message || doc?.boardError }}
     </div>
     <main v-if="preview" class="app-preview" tabindex="-1" aria-label="App preview">
       <Preview />
@@ -568,17 +692,28 @@ onMounted(() => send({ kind: 'read' }));
           </Button>
         </Stack>
         <template v-if="tab === 'Layers'">
-          <Select
-            size="sm"
-            class="page-choice"
-            trigger-label="Edit page"
-            search-label="Search pages"
-            :disabled="pending || doc.dirty"
-            :default-open="false"
-            :value="doc.file"
-            :options="doc.pages.map((value) => ({ value, label: value }))"
-            @change="send({ kind: 'page', file: $event })"
-          />
+          <Stack variant="horizontal" class="page-switch">
+            <Select
+              size="sm"
+              class="page-choice"
+              trigger-label="Edit page"
+              search-label="Search pages"
+              :disabled="pending || doc.dirty"
+              :default-open="false"
+              :value="doc.file"
+              :options="doc.pages.map((value) => ({ value, label: value }))"
+              @change="send({ kind: 'page', file: $event })"
+            />
+            <Button
+              variant="ghost"
+              size="small"
+              :disabled="pending || !!doc.newFile"
+              aria-label="Create page"
+              title="New page"
+              @click="startPage"
+              ><Icon name="plus"
+            /></Button>
+          </Stack>
           <small v-if="doc.dirty" class="switch-hint">Save or discard to switch pages.</small>
           <Input
             type="search"
@@ -723,6 +858,9 @@ onMounted(() => send({ kind: 'read' }));
             :hand="panning"
             :view="view"
             :paint="style"
+            :place="(point) => send({ kind: 'position', ...point })"
+            @arrange="arrange"
+            @create="startPage"
             @pick="selectFrame"
             @connect="selectFrame"
             @open="selectFrame({ file: $event }, true)"
@@ -1043,6 +1181,17 @@ onMounted(() => send({ kind: 'read' }));
       :paint="style"
       @close="states = false"
     />
+    <NewPage
+      v-if="creating"
+      :doc="doc"
+      :error="failure"
+      :pending="pending"
+      @create="createPage"
+      @cancel="
+        creating = false;
+        failure = '';
+      "
+    />
     <Dialog
       close-label="Close dialog"
       :open="discardDialog"
@@ -1051,14 +1200,15 @@ onMounted(() => send({ kind: 'read' }));
       aria-label="Discard changes"
     >
       <template #title>Discard edits to {{ doc?.file }}?</template>
-      <p>This discards the changes since your last save.</p>
+      <p v-if="conflict">Discard your draft and load the current files from disk?</p>
+      <p v-else>This discards the changes since your last save.</p>
       <template #footer>
         <Button variant="secondary" @click="discardDialog = false">Cancel</Button>
         <Button
           variant="destructive"
           @click="
             discardDialog = false;
-            send({ kind: 'discard' });
+            send(conflict ? { kind: 'reload', discard: true } : { kind: 'discard' });
           "
           >Discard</Button
         >
@@ -1079,6 +1229,16 @@ onMounted(() => send({ kind: 'read' }));
         <del>{{ change.before }}</del
         ><ins>{{ change.after }}</ins>
       </div>
+      <Details
+        v-if="review?.creation"
+        :summary="'New page · pages/' + review.creation.file"
+        variant="compact"
+      >
+        <pre>{{ review.creation.source }}</pre>
+        <p v-if="review.creation.point">
+          Board position · {{ review.creation.point.x }}, {{ review.creation.point.y }}
+        </p>
+      </Details>
       <Details v-if="review?.source" summary="Compare page JSON" variant="compact">
         <h3>On disk</h3>
         <pre>{{ review.original }}</pre>

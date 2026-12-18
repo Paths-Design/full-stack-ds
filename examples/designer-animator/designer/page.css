@@ -319,6 +319,12 @@
 .page-message[role='alert'] {
   color: #ffccb2;
 }
+.page-message.sync-warning {
+  align-items: center;
+  gap: 10px;
+  max-width: min(600px, 85vw);
+  overflow-wrap: anywhere;
+}
 .page-review .change {
   padding: 14px 0;
   overflow-wrap: anywhere;
@@ -772,9 +778,19 @@
 .app-preview > [data-theme] {
   min-height: 100%;
 }
-.page-sidebar .page-choice {
-  width: 100%;
+.page-sidebar .page-switch {
+  align-items: center;
+  gap: 4px;
   margin-bottom: 8px;
+}
+.page-sidebar .page-choice {
+  flex: 1;
+  min-width: 0;
+}
+.page-sidebar .page-switch > .button {
+  flex: none;
+  width: 28px;
+  color: var(--text);
 }
 .switch-hint {
   display: block;
@@ -941,6 +957,8 @@
 }
 .page-message[role='status'] {
   pointer-events: none;
+  top: auto;
+  bottom: 76px;
 }
 .page-toolbar .button__loadingText {
   display: flex;

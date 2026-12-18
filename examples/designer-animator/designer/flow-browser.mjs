@@ -33,6 +33,9 @@ const before = disk();
 const report = { errors: [] };
 const host = await serve(folder);
 const browser = await chromium.launch();
+const peer = await serve(folder);
+const observer = await browser.newPage();
+observer.on('pageerror', (e) => report.errors.push(e.message));
 const page = await browser.newPage({ viewport: { width: 1472, height: 1000 } });
 const shot = (name) => page.screenshot({ path: join(out, name + '.png'), animations: 'disabled' });
 page.on('pageerror', (e) => report.errors.push(e.message));
@@ -218,17 +221,187 @@ async function design(d, window) {
   await press('Theme');
   await expect(d.getByRole('button', { name: 'Edit Accent', exact: true })).toBeVisible();
   await snap('reopened');
+  await press('Layers');
+  await press('Prototype');
+  await press('Fit canvas');
+  const home = d.locator('[data-flow-frame="index.json"]');
+  const coordsOf = (el) => el.evaluate((e) => ({ x: parseFloat(e.style.left), y: parseFloat(e.style.top) }));
+  const boardFile = join(folder, '.designer-flow.json');
+  const readBoard = () => JSON.parse(readFileSync(boardFile, 'utf8')).positions;
+  const dragFrame = async (frame, dx, dy, cancel = false) => {
+    const box = await frame.boundingBox(),
+      origin = await coordsOf(frame);
+    const scale = box.width / (await frame.evaluate((el) => el.offsetWidth));
+    const x = box.x + box.width * 0.45,
+      y = box.y + box.height * 0.35;
+    await window.mouse.move(x, y);
+    await window.mouse.down();
+    await window.mouse.move(x + dx, y + dy, { steps: 8 });
+    const moved = { x: origin.x + Math.round(dx / scale), y: origin.y + Math.round(dy / scale) };
+    const actual = await coordsOf(frame);
+    assert(
+      Math.abs(actual.x - moved.x) <= 1 && Math.abs(actual.y - moved.y) <= 1,
+      JSON.stringify({ actual, moved, scale }),
+    );
+    if (cancel) await window.keyboard.press('Escape');
+    await window.mouse.up();
+    await expect.poll(() => coordsOf(frame)).toEqual(cancel ? origin : actual);
+    return actual;
+  };
+  const atRest = disk(),
+    oldWire = await wire.getAttribute('d'),
+    fixed = await coordsOf(detail);
+  await dragFrame(home, 20, 15, true);
+  assert.equal(await wire.getAttribute('d'), oldWire);
+  assert(!readdirSync(folder).includes('.designer-flow.json'));
+  report.home = await dragFrame(home, -28, -16);
+  await expect.poll(() => readdirSync(folder)).toContain('.designer-flow.json');
+  assert.deepEqual(readBoard()['index.json'], report.home);
+  assert.deepEqual(await coordsOf(detail), fixed);
+  assert.notEqual(await wire.getAttribute('d'), oldWire);
+  assert.deepEqual(disk(), atRest);
+  await expect(d.locator('.save-status')).toHaveText('Saved');
+  await press('Edit frame hikes/[id].json');
+  await expect(canvas.getByRole('button', { name: 'Plan this hike' })).toBeVisible();
+  await press('Prototype');
+  await press('New page');
+  await expect(select('Link from')).toContainText('index.json');
+  const title = d.getByLabel('Page title', { exact: true });
+  await title.fill('Field guide');
+  report.input = await title.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { text: style.color, background: style.backgroundColor };
+  });
+  assert.deepEqual(report.input, { text: 'rgb(239, 239, 241)', background: 'rgb(35, 37, 41)' });
+  await expect(d.getByLabel('Route', { exact: true })).toHaveValue('field-guide');
+  await d.getByLabel('Button label', { exact: true }).fill('Open guide');
+  await snap('creation');
+  await press('Add & connect');
+  const next = d.locator('[data-flow-frame="field-guide.json"]');
+  await expect(next).toBeVisible();
+  await expect(
+    d.locator('[data-flow-source="index.json"][data-flow-destination="field-guide.json"]'),
+  ).toHaveCount(1);
+  await press('Undo');
+  await expect(next).toHaveCount(0);
+  await press('Redo');
+  await expect(next).toBeVisible();
+  await press('Fit canvas');
+  report.created = await dragFrame(next, 42, 20);
+  await press('Play flow');
+  await preview.getByRole('button', { name: 'Open guide' }).click();
+  await expect(preview.locator('h1')).toHaveText('Field guide');
+  await preview.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(preview.locator('h2')).toHaveText('Find a day hike');
+  await press('Back to editing');
+  assert.deepEqual(disk(), atRest);
+  assert(!readdirSync(join(folder, 'pages')).includes('field-guide.json'));
+  assert(!readBoard()['field-guide.json']);
+  await snap('connected');
+  // A second, independent host sees the saved project while this one has a draft.
+  await observer.goto(peer.url);
+  const other = observer.locator('.app-preview');
+  const play = (name) => observer.getByRole('button', { name, exact: true }).click();
+  await play('Preview');
+  await expect(other.locator('h2')).toHaveText('Find a day hike');
+  await expect(other.getByRole('button', { name: 'Open guide' })).toHaveCount(0);
+  await play('Plan a hike');
+  await play('Day / Night');
+  const route = other.locator('input').first();
+  await route.fill('Redwood trail');
+  await press('Review & save');
+  await expect(d.getByText('New page · pages/field-guide.json')).toBeVisible();
+  await snap('review-create');
+  await press('Apply & save');
+  await expect(d.locator('.save-status')).toHaveText('Saved');
+  assert.deepEqual(readBoard()['field-guide.json'], report.created);
+  await expect(observer.getByText('Reloaded from disk', { exact: true })).toBeVisible({ timeout: 10000 });
+  await expect(route).toHaveValue('Redwood trail');
+  await expect(other.locator('[data-theme]').first()).toHaveAttribute('data-theme', 'night');
+  report.peer = { route: await route.inputValue(), theme: 'night' };
+  await observer.screenshot({ path: join(out, 'other-host.png') });
+  await play('Back');
+  await expect(other.getByRole('button', { name: 'Open guide' })).toBeVisible();
+  copyFileSync(boardFile, join(out, 'layout.json'));
+  copyFileSync(join(folder, 'pages/field-guide.json'), join(out, 'field-guide.json'));
+  await press('Edit frame field-guide.json');
+  await expect(canvas.locator('h1')).toHaveText('Field guide');
+  const published = disk()['pages/index.json'];
+  const changed = published.replace('"Open guide"', '"Read guide"');
+  assert.notEqual(changed, published);
+  writeFileSync(join(out, 'published.json'), published);
+  await press('Prototype');
+  if (ide) writeFileSync(join(out, 'workbench/edit-guide'), 'sync');
+  else writeFileSync(join(folder, 'pages/index.json'), changed);
+  await expect(home.getByRole('button', { name: 'Read guide' })).toBeVisible({ timeout: 15000 });
+  if (ide) {
+    assert.equal(readFileSync(join(out, 'workbench/received.json'), 'utf8'), published);
+    assert.equal(readFileSync(join(out, 'workbench/edited.json'), 'utf8'), changed);
+  }
+  assert.equal(disk()['pages/index.json'], changed);
+  assert.deepEqual(await coordsOf(home), report.home);
+  await snap('synced-board');
+  await expect(other.getByRole('button', { name: 'Read guide' })).toBeVisible({ timeout: 10000 });
+  await observer.close();
+  await press('Play flow');
+  await preview.getByRole('button', { name: 'Read guide' }).click();
+  await expect(preview.locator('h1')).toHaveText('Field guide');
+  const guide = join(folder, 'pages/field-guide.json');
+  const raw = readFileSync(guide, 'utf8');
+  writeFileSync(guide, '{');
+  await expect(d.locator('.sync-warning')).toContainText('Sync paused');
+  await expect(preview.locator('h1')).toHaveText('Field guide');
+  const revised = raw.replaceAll('Field guide', 'Trail guide');
+  writeFileSync(guide, revised);
+  await expect(preview.locator('h1')).toHaveText('Trail guide');
+  await expect(d.locator('.sync-warning')).toHaveCount(0);
+  await snap('live-preview');
+  await press('Back to editing');
+  await press('Edit frame field-guide.json');
+  await canvas.locator('h1').click();
+  await content.fill('Local draft');
+  await content.press('Tab');
+  await expect(canvas.locator('h1')).toHaveText('Local draft');
+  writeFileSync(guide, raw);
+  await expect(d.locator('.sync-warning')).toContainText('Your draft is still here');
+  await expect(canvas.locator('h1')).toHaveText('Local draft');
+  assert.equal(readFileSync(guide, 'utf8'), raw);
+  await snap('conflict');
+  await press('Reload…');
+  await d.getByRole('dialog').getByRole('button', { name: 'Discard', exact: true }).click();
+  await expect(canvas.locator('h1')).toHaveText('Field guide');
+  await expect(d.locator('.save-status')).toHaveText('Saved');
+  report.sync = {
+    source: ide ? 'VS Code WorkspaceEdit' : 'disk',
+    button: 'Read guide',
+    preview: 'Trail guide',
+    retained: 'Local draft',
+    reloaded: 'Field guide',
+  };
 }
 try {
   if (ide) {
     const { workbench } = await import('./workbench.mjs');
     const workspace = join(out, 'workbench');
     mkdirSync(workspace);
-    await workbench(workspace, folder, '.page-paper', design);
+    await workbench(workspace, folder, '.page-paper', design, 'index.json');
   } else {
     await page.goto(host.url);
     await design(page, page);
   }
+  await page.goto(host.url);
+  await page.getByRole('button', { name: 'Prototype', exact: true }).click();
+  await expect(page.locator('[data-flow-frame]')).toHaveCount(6);
+  for (const [file, point] of [
+    ['index.json', report.home],
+    ['field-guide.json', report.created],
+  ]) {
+    const position = await page
+      .locator('[data-flow-frame="' + file + '"]')
+      .evaluate((e) => ({ x: parseFloat(e.style.left), y: parseFloat(e.style.top) }));
+    assert.deepEqual(position, point);
+  }
+  await shot('reopened-board');
   const after = disk();
   assert.deepEqual(
     Object.keys(after).filter((k) => after[k] !== before[k]),
@@ -249,6 +422,12 @@ try {
   copyFileSync(join(folder, 'dist/Trailbook.html'), artifact);
   await page.context().setOffline(true);
   const button = (name) => page.getByRole('button', { name, exact: true });
+  await page.goto(pathToFileURL(artifact).href);
+  await button('Read guide').click();
+  await expect(page.locator('h1')).toHaveText('Field guide');
+  await shot('built-guide');
+  await button('Back').click();
+  await expect(page.locator('h2')).toHaveText('Find a day hike');
   report.records = [];
   for (const item of JSON.parse(before['app.json']).items) {
     await page.goto(pathToFileURL(artifact).href);
@@ -270,4 +449,5 @@ try {
   writeFileSync(join(out, 'observations.json'), JSON.stringify(report, null, 2));
   await browser.close();
   host.close();
+  peer.close();
 }

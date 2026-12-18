@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   existsSync,
+  linkSync,
   lstatSync,
   readFileSync,
   realpathSync,
@@ -27,6 +28,82 @@ function requireThat(ok, message) {
   if (!ok) throw Error(message);
 }
 const conflict = 'Project changed on disk. Keep your draft and reopen the page to reconcile.';
+// Only this editor reads the sidecar. A broken layout must not strand the app.
+const boardFile = '.designer-flow.json';
+function validPoint(point) {
+  return (
+    point &&
+    Object.keys(point).sort().join(',') === 'x,y' &&
+    [point.x, point.y].every((n) => Number.isInteger(n) && Math.abs(n) <= 1000000)
+  );
+}
+function readBoard(root) {
+  const path = join(root, boardFile);
+  try {
+    const stat = lstatSync(path, { throwIfNoEntry: false });
+    if (!stat) return { positions: {} };
+    requireThat(
+      stat.isFile() && stat.nlink === 1 && stat.size <= 1024 * 1024 && realpathSync(path) === path,
+      conflict,
+    );
+    const raw = readFileSync(path, 'utf8');
+    const data = JSON.parse(raw);
+    indexSource(raw);
+    requireThat(
+      data.version === 1 &&
+        Object.keys(data).length === 2 &&
+        data.positions &&
+        typeof data.positions === 'object' &&
+        !Array.isArray(data.positions) &&
+        Object.entries(data.positions).every(([key, point]) => key.endsWith('.json') && validPoint(point)),
+      conflict,
+    );
+    return { raw, positions: data.positions };
+  } catch {
+    return { positions: {}, error: 'Cannot update .designer-flow.json. Check the file and reopen Designer.' };
+  }
+}
+
+function newPage({ slug, title, label }, draft) {
+  requireThat(
+    typeof slug === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(slug) && slug !== 'index',
+    'Use a lowercase route starting with a letter, up to 64 letters, numbers or hyphens.',
+  );
+  for (const value of [title, label])
+    requireThat(
+      typeof value === 'string' && value.trim() && value.length <= 120 && !/[{}\p{Cc}]/u.test(value),
+      'Enter a title and button label of up to 120 characters without braces or control characters.',
+    );
+  const origin = draft.flow.frames.find((frame) => frame.name === draft.name);
+  requireThat(!origin.detail, 'Link from a static page so the route works without records.');
+  const button = (children, goto) => ({ 'fsds.Button': { props: { variant: 'secondary', children }, goto } });
+  const page = {
+    name: slug,
+    description: title.trim(),
+    tree: {
+      'fsds.Stack': {
+        frame: 'sheet',
+        props: {
+          variant: 'vertical',
+          children: [
+            {
+              'fsds.Text': {
+                props: { variant: 'headline', size: 'xl', weight: 'semibold', children: title.trim() },
+              },
+            },
+            button('Back', origin.name),
+          ],
+        },
+      },
+    },
+  };
+  return {
+    file: slug + '.json',
+    source: JSON.stringify(page, null, 2) + '\n',
+    link: button(label.trim(), slug),
+  };
+}
+
 function snapshot(root, ownMarker = false) {
   requireThat(
     ownMarker || !existsSync(join(root, '.designer-page-pending')),
@@ -239,7 +316,7 @@ function renderDraft(input, file) {
 
 // Use the existing array separators and the raw, unbound subtree. Verify the
 // resulting JSON against an independent splice on parsed objects before preview.
-function structuralEdit(text, spans, layers, op, files, file) {
+function structuralEdit(text, spans, layers, op, files, file, insertion) {
   const source = layers.find((l) => l.id === op.id);
   const target = layers.find((l) => l.id === op.parent);
   const problem = dropProblem(op, source, target);
@@ -279,7 +356,7 @@ function structuralEdit(text, spans, layers, op, files, file) {
     if (array === list && index < at) at--;
     before = source.id;
   } else {
-    node = createComponent(op.component, { ...files, [file]: page });
+    node = insertion ?? createComponent(op.component, { ...files, [file]: page });
     const multiline = gap.includes('\n');
     const line = gap.includes('\r\n') ? '\r\n' : '\n';
     const unit = indent.includes('\t') ? '\t' : '  ';
@@ -354,7 +431,9 @@ export function pageSession(folder, file, guard = () => {}) {
     guard();
   }
   verify();
-  let base = snapshot(root);
+  let base = snapshot(root),
+    board = readBoard(root),
+    addition;
   requireThat(typeof file === 'string' && Object.hasOwn(base.sources, file), 'Choose a discovered page');
   let target = join(root, 'pages', file);
   let text = base.sources[file],
@@ -374,23 +453,30 @@ export function pageSession(folder, file, guard = () => {}) {
     ...draft,
     file,
     pageSource: text,
+    newFile: addition?.file,
+    boardError: board.error,
+    positions: addition?.point ? { ...board.positions, [addition.file]: addition.point } : board.positions,
     serial,
     selected,
-    dirty: text !== base.sources[file] || shellText !== base.shell,
+    dirty: !!addition || text !== base.sources[file] || shellText !== base.shell,
     undo: history.length > 0,
     redo: future.length > 0,
   });
-  function draftInput(next, shell = shellText) {
+  function draftInput(next, shell = shellText, extra = addition) {
     indexSource(shell);
     const candidate = {
       ...base.content,
       app: JSON.parse(shell),
-      files: { ...base.content.files, [file]: JSON.parse(next) },
+      files: {
+        ...base.content.files,
+        [file]: JSON.parse(next),
+        ...(extra && { [extra.file]: JSON.parse(extra.source) }),
+      },
     };
     return candidate;
   }
-  function parse(next, shell = shellText) {
-    return renderDraft(draftInput(next, shell), file);
+  function parse(next, shell = shellText, extra = addition) {
+    return renderDraft(draftInput(next, shell, extra), file);
   }
   function changes() {
     const source = base.content.files[file];
@@ -401,12 +487,15 @@ export function pageSession(folder, file, guard = () => {}) {
       }),
     );
   }
-  function replace(candidate) {
-    const shellTarget = join(root, 'app.json');
-    const changes = [
-      { path: shellTarget, before: base.shell, after: shellText },
-      { path: target, before: base.sources[file], after: candidate },
-    ].filter((entry) => entry.before !== entry.after);
+  function layoutChange(key, point) {
+    requireThat(!board.error, board.error);
+    const positions = key ? { ...board.positions, [key]: point } : {};
+    const after = JSON.stringify({ version: 1, positions }, null, 2) + '\n';
+    requireThat(Buffer.byteLength(after) <= 1024 * 1024, 'Board exceeds 1 MiB.');
+    return { path: join(root, boardFile), before: board.raw, after };
+  }
+  function publishChanges(entries, layout) {
+    const changes = [...entries, ...(layout ? [layout] : [])].filter((entry) => entry.before !== entry.after);
     const lock = join(root, '.designer-page-pending');
     const staged = [],
       published = [];
@@ -415,7 +504,7 @@ export function pageSession(folder, file, guard = () => {}) {
     checkDisk();
     try {
       for (const entry of changes) {
-        const mode = lstatSync(entry.path).mode & 0o777;
+        const mode = entry.before === undefined ? 0o600 : lstatSync(entry.path).mode & 0o777;
         const temporary = join(dirname(entry.path), '.designer-' + randomUUID() + '.tmp');
         writeFileSync(temporary, entry.after, { flag: 'wx', mode, flush: true });
         staged.push({ ...entry, temporary });
@@ -429,10 +518,19 @@ export function pageSession(folder, file, guard = () => {}) {
       try {
         verify();
         requireThat(isDeepStrictEqual(snapshot(root, true), base), conflict);
+        if (layout)
+          requireThat(isDeepStrictEqual(readBoard(root), board), 'Board changed on disk. Reopen Designer.');
         for (const entry of staged) {
-          requireThat(readFileSync(entry.path, 'utf8') === entry.before, conflict);
-          renameSync(entry.temporary, entry.path);
-          published.push(entry);
+          if (entry.before === undefined) {
+            // Exclusive publication. A rename could overwrite a competing file.
+            linkSync(entry.temporary, entry.path);
+            published.push(entry);
+            unlinkSync(entry.temporary);
+          } else {
+            requireThat(readFileSync(entry.path, 'utf8') === entry.before, conflict);
+            renameSync(entry.temporary, entry.path);
+            published.push(entry);
+          }
         }
         for (const entry of published)
           requireThat(readFileSync(entry.path, 'utf8') === entry.after, conflict);
@@ -443,6 +541,10 @@ export function pageSession(folder, file, guard = () => {}) {
             readFileSync(entry.path, 'utf8') === entry.after,
             'Conflict during page recovery. Inspect .designer-page-pending.',
           );
+          if (entry.before === undefined) {
+            unlinkSync(entry.path);
+            continue;
+          }
           writeFileSync(entry.temporary, entry.before, {
             flag: 'wx',
             mode: lstatSync(entry.path).mode & 0o777,
@@ -457,28 +559,73 @@ export function pageSession(folder, file, guard = () => {}) {
       for (const entry of staged) if (existsSync(entry.temporary)) unlinkSync(entry.temporary);
       if (ownsLock && recoverable && existsSync(lock)) unlinkSync(lock);
     }
-    base = snapshot(root);
-    requireThat(base.sources[file] === candidate && base.shell === shellText, conflict);
+    if (layout) {
+      board = readBoard(root);
+      requireThat(board.raw === layout.after, conflict);
+    }
   }
   let spans = indexSource(text);
   indexSource(shellText);
-  const current = () => ({ text, shellText, selected, operations });
-  function record(next, pick, edit, shell = shellText) {
+  const current = () => ({ text, shellText, selected, operations, addition });
+  function record(next, pick, edit, shell = shellText, extra = addition) {
     requireThat(Buffer.byteLength(next) <= 2 * 1024 * 1024, 'Edited page exceeds 2 MiB');
     requireThat(Buffer.byteLength(shell) <= 2 * 1024 * 1024, 'Edited app exceeds 2 MiB');
-    const view = parse(next, shell);
+    const view = parse(next, shell, extra);
     history.push(current());
     if (history.length > 100) history.shift();
     future.length = 0;
     text = next;
     shellText = shell;
+    addition = extra;
     draft = view;
     selected = pick;
-    operations = text === base.sources[file] && shellText === base.shell ? [] : [...operations, edit];
+    operations =
+      !addition && text === base.sources[file] && shellText === base.shell ? [] : [...operations, edit];
   }
   return (op) => {
     if (op.kind === 'read') return state();
+    if (op.kind === 'changed') {
+      verify();
+      return !isDeepStrictEqual(snapshot(root), base) || !isDeepStrictEqual(readBoard(root), board);
+    }
     requireThat(op.serial === serial, 'Stale page edit. Reopen the page.');
+    if (op.kind === 'sync' || op.kind === 'reload') {
+      verify();
+      const next = snapshot(root);
+      const layout = readBoard(root);
+      const changed = !isDeepStrictEqual(next, base);
+      if (op.kind === 'sync') {
+        if (!changed && isDeepStrictEqual(layout, board)) return { unchanged: true };
+        if (changed && state().dirty) return { conflict: true };
+        if (!changed) {
+          board = layout;
+          return { ...state(), layoutOnly: true };
+        }
+      }
+      requireThat(!state().dirty || op.discard === true, 'Confirm discard before reloading.');
+      // Validate the complete replacement first. An incomplete editor save
+      // never becomes the baseline for later field patches or publication.
+      const nextFile = Object.hasOwn(next.sources, file)
+        ? file
+        : Object.keys(next.sources).find((k) => next.content.files[k].name === next.content.app.start);
+      const view = renderDraft(next.content, nextFile);
+      const locations = indexSource(next.sources[nextFile]);
+      indexSource(next.shell);
+      const previewSource = op.preview ? admitted(next.content).source : undefined;
+      base = next;
+      board = layout;
+      file = nextFile;
+      target = join(root, 'pages', file);
+      text = next.sources[file];
+      shellText = next.shell;
+      spans = locations;
+      draft = view;
+      selected = review = addition = undefined;
+      history.length = future.length = 0;
+      operations = [];
+      serial++;
+      return { ...state(), previewSource };
+    }
     const layer = draft.layers.find((l) => l.id === op.id);
     if (
       [
@@ -537,6 +684,23 @@ export function pageSession(folder, file, guard = () => {}) {
       serial++;
       return state();
     }
+    if (op.kind === 'position' || op.kind === 'arrange') {
+      const reset = op.kind === 'arrange';
+      const point = { x: op.x, y: op.y };
+      if (reset) requireThat(!addition, 'Save or discard the new page before arranging all frames.');
+      else
+        requireThat(draft.pages.includes(op.file) && validPoint(point), 'Choose a valid frame and position.');
+      if (!reset && addition?.file === op.file) {
+        requireThat(!board.error, board.error);
+        // Nothing for an unpublished page should survive a discard.
+        addition = { ...addition, point };
+      } else {
+        publishChanges([], reset ? layoutChange() : layoutChange(op.file, point));
+      }
+      serial++;
+      review = undefined;
+      return state();
+    }
     if (op.kind === 'review') {
       checkDisk();
       const structural = operations.some((e) => e.structural);
@@ -545,6 +709,7 @@ export function pageSession(folder, file, guard = () => {}) {
       review = {
         id: randomUUID(),
         edits,
+        ...(addition && { creation: addition }),
         ...(structural ? { source: text, original: base.sources[file] } : {}),
         ...(shellText !== base.shell ? { shellSource: shellText, shellOriginal: base.shell } : {}),
       };
@@ -554,7 +719,21 @@ export function pageSession(folder, file, guard = () => {}) {
       requireThat(review && review.id === op.review, 'Review the current page changes first.');
       checkDisk();
       parse(text);
-      replace(text);
+      const entries = [
+        { path: join(root, 'app.json'), before: base.shell, after: shellText },
+        ...(addition ? [{ path: join(root, 'pages', addition.file), after: addition.source }] : []),
+        { path: target, before: base.sources[file], after: text },
+      ];
+      publishChanges(entries, addition?.point && layoutChange(addition.file, addition.point));
+      const saved = snapshot(root);
+      requireThat(
+        saved.sources[file] === text &&
+          saved.shell === shellText &&
+          (!addition || saved.sources[addition.file] === addition.source),
+        conflict,
+      );
+      base = saved;
+      addition = undefined;
       operations = [];
       history.length = 0;
       future.length = 0;
@@ -563,6 +742,7 @@ export function pageSession(folder, file, guard = () => {}) {
       selected = undefined;
       text = base.sources[file];
       shellText = base.shell;
+      addition = undefined;
       draft = parse(text);
       operations = [];
       history.length = 0;
@@ -571,9 +751,34 @@ export function pageSession(folder, file, guard = () => {}) {
       const [from, to] = op.kind === 'undo' ? [history, future] : [future, history];
       requireThat(from.length, 'No history');
       const next = from.at(-1);
-      draft = parse(next.text, next.shellText);
+      draft = parse(next.text, next.shellText, next.addition ?? null);
       to.push(current());
-      ({ text, shellText, selected, operations } = from.pop());
+      ({ text, shellText, selected, operations, addition } = from.pop());
+    } else if (op.kind === 'createPage') {
+      checkDisk();
+      requireThat(!addition, 'Save or discard your new page first.');
+      const { file: key, source, link } = newPage(op, draft);
+      requireThat(
+        !Object.hasOwn(base.sources, key) &&
+          !existsSync(join(root, 'pages', key)) &&
+          !Object.values(base.content.files).some((page) => page.name === op.slug),
+        'That page already exists. Choose another route.',
+      );
+      const parent = draft.layers[0];
+      const insert = { kind: 'insert', component: 'Button', parent: parent.id, index: parent.count };
+      const next = structuralEdit(text, spans, draft.layers, insert, base.content.files, file, link);
+      record(
+        next.text,
+        next.selected,
+        {
+          structural: true,
+          path: 'Create pages/' + key,
+          before: file,
+          after: link['fsds.Button'].props.children + ' → /' + op.slug,
+        },
+        shellText,
+        { file: key, source },
+      );
     } else if (op.kind === 'design') {
       requireThat(layer, 'Select a layer');
       const design = changeDesign(

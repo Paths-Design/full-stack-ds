@@ -19,7 +19,8 @@ exports.run = async () => {
     console.log('Awaiting trust for disposable workspace');
     await new Promise((resolve) => vscode.workspace.onDidGrantWorkspaceTrust(resolve));
   }
-  if (page) await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri));
+  const buffer = page && (await vscode.workspace.openTextDocument(uri));
+  if (buffer) await vscode.window.showTextDocument(buffer);
   await vscode.commands.executeCommand('fsds.openDesigner');
   console.log('Opened Designer in VS Code', vscode.version);
   const flag = resolve(out, 'end');
@@ -34,6 +35,27 @@ exports.run = async () => {
       await vscode.window.showTextDocument(doc);
       if (doc.isDirty) throw Error('Unexpected unsaved changes after Designer apply');
       writeFileSync(resolve(out, 'buffer.json'), doc.getText());
+    }
+    if (
+      page === 'index.json' &&
+      existsSync(resolve(out, 'edit-guide')) &&
+      !existsSync(resolve(out, 'edited.json'))
+    ) {
+      // Keep the very same source buffer open across Designer's coordinated save.
+      if (buffer.isClosed || buffer.isDirty) throw Error('Lost clean IDE source buffer');
+      const at = buffer.getText().indexOf('"Open guide"');
+      if (at >= 0) {
+        writeFileSync(resolve(out, 'received.json'), buffer.getText());
+        const change = new vscode.WorkspaceEdit();
+        change.replace(
+          uri,
+          new vscode.Range(buffer.positionAt(at), buffer.positionAt(at + 12)),
+          '"Read guide"',
+        );
+        if (!(await vscode.workspace.applyEdit(change)) || !(await buffer.save()))
+          throw Error('IDE edit failed');
+        writeFileSync(resolve(out, 'edited.json'), buffer.getText());
+      }
     }
     if (existsSync(marker)) {
       const document = await vscode.workspace.openTextDocument(uri);
