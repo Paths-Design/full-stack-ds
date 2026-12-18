@@ -278,9 +278,9 @@ describe("containment is structural, never a string prefix", () => {
 describe("the witness audit", () => {
   const byVerdict = (v: string) => live.witnesses.filter((w) => w.verdict === v);
 
-  it("classifies all 66 witnesses and leaves none with an unresolved plan", () => {
+  it("classifies all 67 witnesses and leaves none with an unresolved plan", () => {
     // 47 at stage 1.5, plus the stage-2 necessities added by later adjudications.
-    expect(live.witnesses.length).toBe(66);
+    expect(live.witnesses.length).toBe(67);
     expect(byVerdict("unresolved-plan")).toEqual([]);
   });
 
@@ -394,8 +394,8 @@ describe("the witness audit", () => {
     for (const id of two.declared) expect(ledgeredCoordinates.has(id), `${id} is named by a lapsed witness that no adjudication covers`).toBe(true);
   });
 
-  it("leaves the remaining fifty-two atomic, so the correction is bounded", () => {
-    expect(byVerdict("atomic").length).toBe(52);
+  it("leaves the remaining fifty-three atomic, so the correction is bounded", () => {
+    expect(byVerdict("atomic").length).toBe(53);
     for (const w of byVerdict("atomic")) {
       expect(w.declared.length).toBe(1);
       expect(w.actual).toEqual(w.declared);
@@ -462,7 +462,7 @@ describe("the terminal invariant is measured over the population the report name
       expect(bend((x) => { x.scopes.quotientLanguageInvalid.specimens = 112; }), `${side}: wrong scope count`).toEqual([
         // The scope check fires FIRST and names the population it did not check,
         // so the mutation surfaces as the terminal-invariant scope complaint.
-        expect.stringContaining("measured over 112 of 218 specimens"),
+        expect.stringContaining("measured over 112 of 220 specimens"),
       ]);
       // No named population at all: coverage could only be compared by count.
       expect(bend((x) => { delete (x.specimens as unknown as Record<string, unknown>).populationDigest; }), `${side}: no named population`).toEqual([
@@ -627,7 +627,7 @@ describe("the terminal invariant is measured over the population the report name
     // A null recorded scope must not suppress detection of a changed current one.
     const suppressed = run((r, l) => { r.scopes.sourceLanguageDeparture = null; l.scopes.sourceLanguageDeparture.populationDigest = "0".repeat(64); });
     expectProblem(suppressed, "RECORDED", "sourceLanguageDeparture scope is not a scope", "null scope beside a changed current digest");
-    expectProblem(run((r) => { r.scopes.sourceLanguageDeparture.specimens = 999; }), "RECORDED", "sourceLanguageDeparture scope covers 999 specimens, not the 128 authored", "source count 999");
+    expectProblem(run((r) => { r.scopes.sourceLanguageDeparture.specimens = 999; }), "RECORDED", "sourceLanguageDeparture scope covers 999 specimens, not the 130 authored", "source count 999");
     expectProblem(run((r) => { r.specimens.total = 0; r.scopes.quotientLanguageInvalid.specimens = 0; }), "RECORDED", "specimens.total 0 is not corpus + stimuli + synthesized", "total 0 beside unchanged components");
 
     // BOTH-SIDES corruptions of the fields that only had equality comparisons.
@@ -857,7 +857,7 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
   /** An outcome that is genuinely about THIS fixture's content: both halves are required. */
   const isBound = (f: { id: string }, oracle: ReturnType<typeof loadOracle>) => hasOutcome(f, oracle) && contentMatches(f, oracle);
 
-  it("holds 26 ids more than once, every one of them with distinct contents", () => {
+  it("holds 28 ids more than once, every one of them with distinct contents", () => {
     const s = specimens();
     const byId = new Map<string, Set<string>>();
     for (const f of s.fixtures) {
@@ -866,19 +866,18 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
       byId.set(f.id, set);
     }
     const shared = [...byId].filter(([, cs]) => cs.size > 1);
-    expect(s.fixtures.length).toBe(218);
-    // 111, not 110: a filing's patched side is minted with a `_PATCHED` id, so
-    // an authored stimulus contributes an id of its own where the synthesized
-    // specimen it pre-empts carried the base fixture's id.
-    expect(byId.size).toBe(113);
-    expect(shared.length).toBe(27);
+    expect(s.fixtures.length).toBe(220);
+    // Both quantitative bin operands have the same patched id and distinct declarations.
+    expect(byId.get("FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED")?.size).toBe(2);
+    expect(byId.size).toBe(114);
+    expect(shared.length).toBe(28);
     // Not one of them is a benign repeat: every shared id carries two or more DIFFERENT fixtures.
     expect(shared.every(([, cs]) => cs.size > 1)).toBe(true);
     expect(Math.max(...shared.map(([, cs]) => cs.size))).toBe(31);
     expect(shared.map(([id]) => id)).toContain("FX_SURVEY_MEAN_SATISFACTION");
   });
 
-  it("and an id-resolving sweep claims 164 bound specimens where content says 79", () => {
+  it("and an id-resolving sweep claims 165 bound specimens where content says 79", () => {
     const s = specimens();
     const oracle = loadOracle();
     expect(s.fixtures.filter((f) => hasOutcome(f, oracle)).length).toBe(165);
@@ -896,7 +895,7 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
     // the corrected reading rather than a narrower window. The id-resolving version reported two.
     const doc = loadSubtraction();
     const unresolved = doc.basis.candidates.filter((id) => (doc.verdicts[id]?.disposition ?? "unresolved") === "unresolved");
-    expect(unresolved.length).toBe(68);
+    expect(unresolved.length).toBe(67);
 
     const s = specimens();
     const oracle = loadOracle();
