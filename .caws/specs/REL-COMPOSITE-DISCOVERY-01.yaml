@@ -2,7 +2,6 @@ id: REL-COMPOSITE-DISCOVERY-01
 title: 'Discover qualified analytical composites from fields, channel domains and available hosts'
 mode: feature
 lifecycle_state: active
-worktree: composite-discovery
 created_at: '2026-12-18T03:59:17.496Z'
 updated_at: '2026-12-18T05:10:33.363Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
