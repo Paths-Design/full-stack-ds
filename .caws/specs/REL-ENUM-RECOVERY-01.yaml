@@ -1,0 +1,44 @@
+id: REL-ENUM-RECOVERY-01
+title: 'Require independent retained readings to recover reported analytical enum values'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-18T07:25:39.009Z'
+updated_at: '2026-12-18T07:25:39.009Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/final-quotient.ts'
+    - 'packages/ds-codegen/src/analytical/final-quotient.test.ts'
+    - 'packages/ds-codegen/src/analytical/subtraction.ts'
+    - 'packages/ds-contracts/analytical-fixtures/subtraction-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/subtraction-stage2-enum-leaf.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/evidence-map.json'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+  out: []
+invariants:
+  - 'No changes to semantic outcomes, primitive standing, legacy evidence, oracle or closure obligations. Preserve distinction between implied necessity and full recoverability.'
+acceptance:
+  - id: A1
+    given: 'declared enum leaf recovery'
+    when: 'one pair collapses two other values or no independent carrier survives'
+    then: 'reject even if self or substring appears in explanatory prose'
+  - id: A2
+    given: 'live retained members of the declared enum'
+    when: 'their joint reads distinguish every member'
+    then: 'accept independent of order and preserve binary control'
+  - id: A3
+    given: 'authority digest changes'
+    when: 'checking analytical ledgers'
+    then: 'existing outcomes and standings preserved and each drift check passes while open subtraction and closures remain visible'
+non_functional: {}
+contracts:
+  - name: 'enum-recovery'
+    type: behavior
