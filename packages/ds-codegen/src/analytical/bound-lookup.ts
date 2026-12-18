@@ -51,7 +51,7 @@ export function resolveLookup(input: unknown): Selected | Failure {
   if (!Object.hasOwn(relations, from) || Object.keys(rows).some(name => !Object.hasOwn(relations, name)))
     return fail("refused", "Undeclared population");
   const source = relations[from];
-  if (Object.values(source.fields).some(f => f.bounds || f.whole || f.additivity?.kind === "semi-additive"))
+  if (Object.values(source.fields).some(f => f.bounds || f.whole))
     return fail("unsupported", "Cannot project dependent fields across this lookup");
   if (source.grain === "unknown") return fail("unproven", "Missing left grain");
   if (new Set(source.grain).size !== source.grain.length ||
@@ -63,6 +63,16 @@ export function resolveLookup(input: unknown): Selected | Failure {
   if (!grain.length) return fail("unsupported", "Empty result grain");
   const fields = { ...source.fields };
   if (slice) delete fields[slice.field];
+  // Equality selection fixes one axis. No other prohibition is discharged.
+  for (const [name, field] of Object.entries(fields)) {
+    if (field.additivity?.kind !== "semi-additive") continue;
+    const axes = field.additivity.nonAdditiveAlong;
+    if (axes.some(axis => !source.grain.includes(axis)))
+      return fail("refused", "Summation restriction outside the source grain");
+    const remaining = axes.filter(axis => axis !== slice?.field);
+    fields[name] = { ...field, additivity: remaining.length
+      ? {kind:"semi-additive", nonAdditiveAlong:remaining} : {kind:"additive"} };
+  }
   const population = Object.hasOwn(rows, from) ? rows[from] : undefined;
   let incompletePaths = !population;
   const selected: Row[] = [];

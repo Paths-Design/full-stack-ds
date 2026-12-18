@@ -16,7 +16,25 @@ it("replays the frozen typed cases and regional consumer against the live source
   const regional = run("regional");
   expect(regional.failures).toEqual([]);
   expect(regional.raw.lookup.day2.matches.unit).toContainEqual([[1,"q"],"q"]);
+  expect(regional.raw.across.kind).toBe("refused");
+  expect(regional.raw.lookup.source.relations.stock.fields.quantity.additivity.nonAdditiveAlong).toEqual(["day"]);
   expect(regional.raw.daily.map((r:{total:number})=>r.total)).toEqual([14,16]);
+});
+
+it("restricts additivity only along axes still present after a fixed slice",()=>{
+  const req=input();
+  const fields=req.structure.relations.lines.fields;
+  const evaluate=(axes:string[])=>{
+    Object.assign(fields,{qty:{transformation:"ratio",additivity:{kind:"semi-additive",nonAdditiveAlong:axes}}});
+    return resolveLookup({...req,slice:{field:"zone",value:"a"}});
+  };
+  expect(evaluate(["zone"])).toMatchObject({kind:"selected",structure:{relations:{lines:{
+    grain:["item"],fields:{qty:{additivity:{kind:"additive"}}},
+  }}}});
+  expect(evaluate(["zone","item"])).toMatchObject({kind:"selected",structure:{relations:{lines:{
+    fields:{qty:{additivity:{kind:"semi-additive",nonAdditiveAlong:["item"]}}},
+  }}}});
+  expect(evaluate(["foreign"]).kind).toBe("refused");
 });
 
 const key = {transformation:"nominal",key:true};

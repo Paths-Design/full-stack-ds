@@ -28,7 +28,10 @@ missing a known path contradicts that claim. Absent evidence is unproven.
 Only a selected result exposes rows and matches.
 
 The [regional replay](../../scripts/analytical-inventory/regional/replay.mjs)
-binds region and unit, then passes the issued rows and declaration to
+declares stock semi-additive along day. The same declaration supplies the
+cross-day refusal and both snapshots. Equality selection fixes the day
+before product aggregation. A restriction along any remaining dimension
+stays on the result. The replay binds region and unit, then passes the issued rows and declaration to
 the inventory comparison. A right count can repeat across left rows.
 The output marks that field non-additive. The distinct count consumer
 counts each matched right key once and accepts only the original issued

@@ -18,12 +18,14 @@ const relation = (grain, fields) => RelationalStructure.parse({ relations: { sto
 const products = {grain:["id"],fields:{id:key,unit:nominal}};
 const catalog = input.products.map(([id,unit])=>({id,unit}));
 const unitBinding = {with:"products",field:"product",take:"unit",cardinality:"many-to-one",evidence:{kind:"compute"}};
+const source = RelationalStructure.parse({relations:{
+  stock:{grain:["day","warehouse","product"],fields:{day:nominal,warehouse:key,product:nominal,
+    quantity:{...count,additivity:{kind:"semi-additive",nonAdditiveAlong:["day"]}}}},
+  locations:{grain:["id"],fields:{id:key,region:nominal}}, products,
+}});
 function snapshot(day, stock = input.stock) {
   const result = resolveLookup({
-    structure:{relations:{
-      stock:{grain:["day","warehouse","product"],fields:{day:nominal,warehouse:key,product:nominal,quantity:count}},
-      locations:{grain:["id"],fields:{id:key,region:nominal}}, products,
-    }},
+    structure:source,
     from:"stock",slice:{field:"day",value:day},
     rows:{
       stock:stock.map(row=>Object.fromEntries(input.stockColumns.map((name,i)=>[name,row[i]]))),
@@ -34,7 +36,7 @@ function snapshot(day, stock = input.stock) {
   if (result.kind!=="selected") throw Error(JSON.stringify(result));
   return result;
 }
-raw.lookup = {basis:digestOf(LOOKUP_BASIS),day1:snapshot(1),day2:snapshot(2)};
+raw.lookup = {basis:digestOf(LOOKUP_BASIS),source,day1:snapshot(1),day2:snapshot(2)};
 const {structure,rows:one} = raw.lookup.day1;
 const two = raw.lookup.day2.rows;
 check("same result declaration",structure,raw.lookup.day2.structure);
@@ -81,9 +83,7 @@ check("renamed unit preserves results",raw.day2.rows,raw.renamedUnit.rows);
 observe("mixedUnit",snapshot(2,[...input.stock,[2,"B","m",1]]).rows,"refused");
 
 const sum = (s, along) => bindOperation(s, { relation:"stock", field:"quantity", op:"sum", along });
-const across = relation(["day","warehouse","product"], {day:nominal,warehouse:key,product:nominal,
-  quantity:{...count,additivity:{kind:"semi-additive",nonAdditiveAlong:["day"]}}});
-raw.across = judgeOperation(across,sum(across,["day","product"]));
+raw.across = judgeOperation(source,sum(source,["day","product"]));
 check("stock over time", "refused", raw.across.kind);
 const admitted = sum(structure,["product"]);
 const judgment = judgeOperation(structure,admitted);
