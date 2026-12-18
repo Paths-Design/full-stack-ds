@@ -11,10 +11,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isolateGitFixture } from "./isolate-git-fixture.mjs";
+
+// Git hooks export repository selection variables to all descendant commands.
+// Clear them before any foreign-repository fixture or nested checker runs.
+isolateGitFixture();
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "committed-tree-check.mjs");
 const HOOK = join(dirname(fileURLToPath(import.meta.url)), "..", ".githooks", "pre-push");
@@ -205,4 +210,61 @@ test("a usage error exits 2", (t) => {
     assert.equal(result.status, 2, `args ${JSON.stringify(args)}`);
     assert.match(result.stderr, /^usage:/);
   }
+});
+
+test("foreign Git fixtures preserve an inherited outer repository's config, refs and index", t => {
+  const root = mkdtempSync(join(tmpdir(), "git-fixture-isolation-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const outer = join(root, "outer"), inner = join(root, "inner"), hooks = join(root, "hooks");
+  for (const dir of [outer, inner, hooks]) mkdirSync(dir);
+  const git = (cwd, ...args) => {
+    const result = spawnSync("git", ["-c", `core.hooksPath=${hooks}`, ...args], { cwd, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  git(outer, "init", "--quiet", "-b", "main");
+  git(outer, "config", "user.name", "Outer Identity");
+  git(outer, "config", "user.email", "outer@example.invalid");
+  writeFileSync(join(outer, "retained.txt"), "outer content\n");
+  git(outer, "add", ".");
+  git(outer, "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "outer");
+  const snapshot = () => ({
+    config: readFileSync(join(outer, ".git", "config")),
+    index: readFileSync(join(outer, ".git", "index")),
+    head: readFileSync(join(outer, ".git", "HEAD")),
+    refs: git(outer, "for-each-ref", "--format=%(refname) %(objectname)"),
+  });
+  const before = snapshot();
+  const helper = new URL("./isolate-git-fixture.mjs", import.meta.url).href;
+  const source = `
+    import { isolateGitFixture } from ${JSON.stringify(helper)};
+    import { execFileSync } from 'node:child_process';
+    import { writeFileSync } from 'node:fs';
+    isolateGitFixture();
+    const git = (...args) => execFileSync('git', ['-c', ${JSON.stringify('core.hooksPath=' + hooks)}, ...args], { encoding: 'utf8' });
+    git('init', '--quiet', '-b', 'main');
+    git('config', 'user.name', 'Inner Identity');
+    git('config', 'user.email', 'inner@example.invalid');
+    writeFileSync('inner.txt', 'inner content');
+    git('add', '.');
+    git('-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'inner');
+    console.log(git('rev-parse', '--absolute-git-dir').trim());
+  `;
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", source], {
+    cwd: inner,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      GIT_DIR: join(outer, ".git"),
+      GIT_COMMON_DIR: join(outer, ".git"),
+      GIT_WORK_TREE: outer,
+      GIT_INDEX_FILE: join(outer, ".git", "index"),
+      GIT_CONFIG: join(outer, ".git", "config"),
+    },
+  });
+  assert.equal(child.status, 0, child.stderr);
+  assert.equal(realpathSync(child.stdout.trim()), realpathSync(join(inner, ".git")));
+  assert.deepEqual(snapshot(), before);
+  assert.equal(readFileSync(join(outer, "retained.txt"), "utf8"), "outer content\n");
+  assert.match(readFileSync(join(inner, ".git", "config"), "utf8"), /Inner Identity/);
 });

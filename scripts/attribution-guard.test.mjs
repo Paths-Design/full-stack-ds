@@ -27,6 +27,11 @@ import {
   scanIdentities,
   scanMessage,
 } from "./attribution-guard.mjs";
+import { isolateGitFixture } from "./isolate-git-fixture.mjs";
+
+// Git hooks export repository selection variables to all descendant commands.
+// Clear them before any foreign-repository fixture or nested checker runs.
+isolateGitFixture();
 
 const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const GUARD = join(REPO_ROOT, "scripts", "attribution-guard.mjs");
