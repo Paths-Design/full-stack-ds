@@ -46,3 +46,12 @@ contracts:
   - name: 'page-authoring'
     type: behavior
     path: 'examples/designer-animator/designer/page-host.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Clean candidate 4c011e4b0. /private/tmp/fsds-canvas-pages-proof/page-flow-UGeLAI/layout.json and observations.json show index (-166,-95) and field-guide (1052,1071) after zoomed drag. See reopened-board.png. Replay asserts pin movement and cancel."
+    recorded_at: "2026-12-18T00:28:00.377Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-canvas-pages-proof --ide
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/flow-browser.mjs
+    commit_sha: "75fbd916557c8353c6aaf69d6d85b8b2e0de2f28"
