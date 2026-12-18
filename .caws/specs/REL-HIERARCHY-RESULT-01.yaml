@@ -1,0 +1,39 @@
+id: REL-HIERARCHY-RESULT-01
+title: 'Recover declared hierarchy subtotals and typed leaf membership from the bound source'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-18T06:43:48.705Z'
+updated_at: '2026-12-18T06:43:48.705Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/hierarchy-result.ts'
+    - 'packages/ds-codegen/src/analytical/hierarchy-result.test.ts'
+    - 'packages/ds-codegen/src/analytical/authority.ts'
+    - 'scripts/analytical-inventory/hierarchy'
+    - 'docs/architecture/analytical-hierarchy.md'
+  out: []
+invariants:
+  - 'Explicit aggregate-to-grain follows nest to its base. No authored subtotal rows or chart names. Flat comparisons stay independently lawful.'
+acceptance:
+  - id: A1
+    given: 'frozen typed two-level inventory and a renamed holdout'
+    when: 'executing declared nested sums from base evidence alone'
+    then: 'obtain the exact ordered level paths and typed leaf membership and preserve zero under row permutation'
+  - id: A2
+    given: 'changes to source, subtotal grain, nesting order, units, duplicates, missing rows and empty evidence'
+    when: 'judging the hierarchy'
+    then: 'source binding controls output and missing, empty, unsupported and refused cases cannot issue a successful hierarchy'
+  - id: A3
+    given: 'lawful subtotals'
+    when: 'recovering table and traversal from the same result'
+    then: 'independent recovery preserves parent and leaf identity and detects changed associations even with equal amounts'
+non_functional: {}
+contracts:
+  - name: 'hierarchy-result'
+    type: behavior
