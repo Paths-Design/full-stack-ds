@@ -40,3 +40,12 @@ non_functional: {}
 contracts:
   - name: 'detail-flow'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "/private/tmp/fsds-dynamic-pages-proof/page-flow-2SaEgq/detail-creation.png, detail-review.png, index.json and [id].json. VS Code run merged-ide-replay.log saves a single bound button under the list repeat and a reviewed nested template. merged-host.log also verifies independent nested static creation."
+    recorded_at: "2026-12-18T01:13:58.377Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-dynamic-pages-proof --ide
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/flow-browser.mjs
+    commit_sha: "6869f2d50909385f0657d6eceb9f65760924d94a"
