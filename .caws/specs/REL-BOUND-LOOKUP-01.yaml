@@ -1,9 +1,11 @@
 id: REL-BOUND-LOOKUP-01
 title: 'Bind typed lookup evidence to source grain and regional comparison'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Typed lookup matches frozen pairs and supplies both regional snapshots with the original cross-day restriction'
 created_at: '2026-12-18T08:03:46.976Z'
-updated_at: '2026-12-18T08:03:49.863Z'
+updated_at: '2026-12-18T08:29:12.004Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
