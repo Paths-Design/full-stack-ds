@@ -290,7 +290,7 @@ import type { TableHeaderCellProps as R } from "@fsds/react";
 import type { TableHeaderCellProps as V } from "@fsds/vue";
 import type { TableHeaderCellProps as S } from "@fsds/svelte";
 import type { TableHeaderCellAttributes as L } from "@fsds/lit";
-const r: R = { dir: false }; const v: V = { dir: false }; const s: S = { dir: false }; const l: L = { dir: false };
+const r: R = { dir: "backwards" }; const v: V = { dir: "backwards" }; const s: S = { dir: "backwards" }; const l: L = { dir: "backwards" };
 `
   },
   {
