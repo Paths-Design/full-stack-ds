@@ -26,3 +26,11 @@ contracts:
   - name: 'variant'
     type: behavior
     path: 'scripts/variant-style-audit/audit.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Reproduced stale web and Unity top entries and verified each emitted selector. After correction all 108 findings remain ledgered, with zero stale or unledgered, including bottom and auto in both targets. See .caws/state/release-evidence/NPM-SELECT-LEDGER-01/validation.tgz."
+    recorded_at: "2026-12-18T02:55:06.340Z"
+    command: "pnpm run audit:variant-realization"
+    exit_code: 0
+    commit_sha: "5898d59a2f8ef3095844a8faf2b60e161c763a22"
