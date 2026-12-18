@@ -65,3 +65,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/endpoint-incidence/expected.json
     commit_sha: "348b67058f664a0eafeca345df46d950ec21c747"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Integrated /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/necessity/endpoint/main/result.json. Both single witnesses hold in all 120 orders, failedOrders 0 and jointRefusals 120. Baseline ab860f949 had 24 failures."
+    recorded_at: "2026-12-18T03:26:06.071Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/endpoint-incidence/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/endpoint-incidence/replay.mjs
+    commit_sha: "348b67058f664a0eafeca345df46d950ec21c747"
