@@ -1,0 +1,32 @@
+id: NPM-COMMAND-COVERAGE-01
+title: 'Exercise public Command keyboard behavior in the web coverage suites'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-18T05:13:31.584Z'
+updated_at: '2026-12-18T05:13:31.584Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Vue public Command keyboard interaction'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-vue/src'
+  out: []
+invariants:
+  - 'Preserve published runtime bytes, coverage floors and all guard checks.'
+acceptance:
+  - id: A1
+    given: 'a Vue Command with real slotted options'
+    when: 'keyboard navigation and activation are exercised'
+    then: 'active descendant and action delivery skip unavailable options and ignore composition'
+  - id: A2
+    given: 'the web coverage gate'
+    when: 'the Vue suite runs'
+    then: 'behavior tests meet the existing line and statement floors'
+non_functional: {}
+contracts:
+  - name: 'Command'
+    type: behavior
+    path: 'packages/ds-contracts/components/Command/Command.contract.json'
