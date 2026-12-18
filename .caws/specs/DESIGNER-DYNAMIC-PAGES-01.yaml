@@ -65,3 +65,11 @@ evidence:
     exit_code: 0
     artifact_path: examples/designer-animator/designer/page-host.test.mjs
     commit_sha: "6869f2d50909385f0657d6eceb9f65760924d94a"
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "/private/tmp/fsds-dynamic-pages-proof/page-flow-2SaEgq/detail-connected.png and observations.json plus merged-web.log and demo.json. Replays check one Preview, no Play flow or Flow start, correct entry on board vs detail canvas. One earlier IDE run missed pin target after Escape (merged-ide.log). Unchanged replay passed. Docs checked in check-claims.log and check-links.log."
+    recorded_at: "2026-12-18T01:14:02.652Z"
+    command: node examples/designer-animator/designer/flow-browser.mjs /private/tmp/fsds-dynamic-pages-proof
+    exit_code: 0
+    artifact_path: examples/designer-animator/designer/flow-browser.mjs
+    commit_sha: "6869f2d50909385f0657d6eceb9f65760924d94a"
