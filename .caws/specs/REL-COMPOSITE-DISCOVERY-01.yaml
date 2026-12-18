@@ -58,3 +58,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/composite-discovery/replay.mjs
     commit_sha: "360532017ce29372a0caa52e44557142c1e31417"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: Shared carrier pair recovers typed keys. Shifted bounds retain nine readbacks and no metric. Chromium isolated.json at identical analytical bytes records restoration with no issues. Default Vite reload reliability separate.
+    recorded_at: "2026-12-18T06:31:15.027Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/composite-discovery/replay.mjs
+    commit_sha: "360532017ce29372a0caa52e44557142c1e31417"
