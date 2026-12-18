@@ -45,3 +45,10 @@ evidence:
     command: "git push https://github.com/Paths-Design/full-stack-ds.git 4a3f1c415f78ea15db09561cc890b513563a6049:refs/heads/main"
     exit_code: 0
     commit_sha: "4a3f1c415f78ea15db09561cc890b513563a6049"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "The guarded HTTPS push advanced GitHub main from 4a3f1c415 to only its single verified child 54b4af3f3, confirmed by Git ls-remote, GitHub ref API and fetch. Installed Chromium replays passed with two independently installed Svelte peers. See delivery.tgz and merged-command.tgz under .caws/state/release-evidence/NPM-WEB-PARITY-01/."
+    recorded_at: "2026-12-18T06:26:41.910Z"
+    command: "git push https://github.com/Paths-Design/full-stack-ds.git 54b4af3f37add2d74e44eaf26c96d13908c7e0d0:refs/heads/main"
+    exit_code: 0
+    commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"
