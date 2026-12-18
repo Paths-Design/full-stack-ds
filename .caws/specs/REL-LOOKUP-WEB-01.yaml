@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: lookup-web
 created_at: '2026-12-18T08:29:13.164Z'
-updated_at: '2026-12-18T08:29:15.105Z'
+updated_at: '2026-12-18T08:34:30.775Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -19,6 +19,7 @@ scope:
     - 'src/components/analytical/Inventory.tsx'
     - 'e2e/analytical-inventory.ts'
     - 'docs/architecture/analytical-bound-lookup.md'
+    - packages/ds-codegen/src/analytical/bound-lookup.ts
   out: []
 invariants:
   - 'One shared source declaration. No arbitrary analysis inside target, retain flat file boundary and strict upload limits.'
