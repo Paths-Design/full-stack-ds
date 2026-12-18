@@ -45,6 +45,42 @@ const withVerdict = (id: string, disposition: "representation-artifact" | "not-y
   verdicts: new Map([...ctx.verdicts, [id, disposition]]),
 });
 
+describe("joint recovery of required enum vocabulary", () => {
+  const kind = "relation.derivedBy.kind";
+  const cardinality = "relation.derivedBy.join.cardinality";
+  const time = "field.temporality.kind";
+  function recover(leaf: string, keep: string[]) {
+    const spec = leaf === time ? "REL-ENUM-FACTORING-01" : "REL-VIEW-ALGEBRA-01";
+    const base = leaf === time ? loadQuotientContext(spec, oracle) : ctx;
+    const verdicts = new Map(base.verdicts);
+    for (const c of base.census) {
+      if (c.leaf === leaf && c.kind === "member-pair" && !keep.includes(c.id))
+        verdicts.set(c.id, "not-yet-admitted");
+    }
+    return checkFinalQuotient(spec, oracle, { ...base, verdicts }).derivedVocabulary;
+  }
+
+  it("rejects self-only and insufficient single-pair recovery in the vocabulary clause itself", () => {
+    for (const [leaf, pair] of [[kind, "aggregate-to-grain~join"], [cardinality, "one-to-one~one-to-many"]]) {
+      for (const kept of [[], [leaf + ":" + pair]]) {
+        const clause = recover(leaf, kept);
+        expect(clause.checked).toBe(2);
+        expect(clause.problems).toHaveLength(1);
+        expect(clause.problems[0].startsWith(leaf + ":")).toBe(true);
+      }
+    }
+  });
+
+  it("accepts sufficient readings without requiring all pairs, and distinguishes the binary case", () => {
+    expect(recover(kind, ["aggregate-to-grain~join", "nest~bin", "normalize~project"].map(p => kind + ":" + p)))
+      .toEqual({ checked: 2, problems: [] });
+    expect(recover(cardinality, ["one-to-one~one-to-many", "one-to-one~many-to-one"].map(p => cardinality + ":" + p)))
+      .toEqual({ checked: 2, problems: [] });
+    expect(recover(time, [time + ":instant~interval"])).toEqual({ checked: 1, problems: [] });
+    expect(recover(time, []).problems).toHaveLength(1);
+  });
+});
+
 describe("the recorded artifacts are factorizations the census performs, not reason strings", () => {
   it("recognizes every artifact verdict across every basis, in exactly the three forms", () => {
     // A THIRD form arrived with the sequence declaration: a name list whose
