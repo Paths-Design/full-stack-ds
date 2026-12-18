@@ -6,8 +6,7 @@ import { readFileSync } from "node:fs";
 import { loadCensus, loadPlans } from "../../../packages/ds-codegen/src/analytical/census.ts";
 import { checkWitness, loadOracle, loadWitnesses, primitiveRatified, resolveSide } from "../../../packages/ds-codegen/src/analytical/necessity.ts";
 import { judge } from "../../../packages/ds-codegen/src/analytical/engines.ts";
-import { executePlan } from "../../../packages/ds-codegen/src/analytical/erasure-plan.ts";
-import { distinctListingImages } from "../../../packages/ds-codegen/src/analytical/quotient.ts";
+import { executeAll, executePlan } from "../../../packages/ds-codegen/src/analytical/erasure-plan.ts";
 
 const expected = JSON.parse(readFileSync(new URL("./expected.json", import.meta.url), "utf8"));
 const rows = expected.rows.map(values => Object.fromEntries(expected.fields.map((field, i) => [field, values[i]])));
@@ -42,6 +41,12 @@ function observe(fixture, expectedStatus, expectedBalances) {
   assert.equal(judgment.status, expectedStatus);
   const leaks = Object.entries(actual).filter(([, [a, b]]) => a !== b).map(([n]) => [code, "routed." + n]);
   assert.deepEqual(judgment.derivations.map(d => [d.code, d.subject]), leaks);
+  // Conservation status alone cannot distinguish a globally reversed graph.
+  for (const { subject, detail } of judgment.derivations) {
+    const node = subject.slice("routed.".length);
+    const [incoming, outgoing] = actual[node];
+    assert(detail.startsWith(`flow into ${node} is ${incoming} but flow out is ${outgoing},`), detail);
+  }
   return { actual, judgment };
 }
 
@@ -114,7 +119,19 @@ const measured = permutations(Object.keys(fields)).map(order => {
   const both = structuredClone(sides.source);
   both.patch.find(p => p.set.endsWith(".edgeTo")).value = "via_target";
   const joint = check({ coordinates: witnesses.flatMap(w => w.coordinates), a: reorder(sides.original), b: reorder(both), note: "Confluence control" });
-  const images = [joint.a, joint.b].map(s => distinctListingImages(s.fixture, pair).length);
+  // Independently predict the two listings from the first available distinct name.
+  // The images share all other fields, so different endpoint pairs distinguish them.
+  const pick = sibling => order.find(name => name !== sibling);
+  const images = [joint.a, joint.b].map(({ fixture }) => {
+    const { edgeFrom, edgeTo } = fixture.structure.relations.routed.derivedBy;
+    const predicted = [[pick(edgeTo), pick(pick(edgeTo))], [pick(pick(edgeFrom)), pick(edgeFrom)]];
+    const observed = [pair, [...pair].reverse()].map(list => {
+      const d = executeAll(fixture, list).structure.relations.routed.derivedBy;
+      return [d.edgeFrom, d.edgeTo];
+    });
+    assert.deepEqual(observed, predicted);
+    return new Set(predicted.map(p => JSON.stringify(p))).size;
+  });
   const refused = joint.failures.some(f => f.code === "ERASURE_NOT_CONFLUENT");
   assert.equal(refused, images.some(n => n > 1));
   return { order, singles, images, refused };
