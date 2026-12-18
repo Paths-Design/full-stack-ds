@@ -168,12 +168,12 @@
     ],
     "recovered": [
       {
-        "from": "a",
-        "to": "b->c"
-      },
-      {
         "from": "a->b",
         "to": "c"
+      },
+      {
+        "from": "a",
+        "to": "b->c"
       }
     ],
     "bothSurvive": true
