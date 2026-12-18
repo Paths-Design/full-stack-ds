@@ -1,0 +1,32 @@
+id: REL-SHOWCASE-WATCH-01
+title: 'Keep unrelated checkout and evidence reloads out of analytical showcase observation'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-18T06:35:14.098Z'
+updated_at: '2026-12-18T06:35:14.098Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'showcase Vite server'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'vite.config.ts'
+    - 'src/consumption/showcase-watch.test.ts'
+  out: []
+invariants:
+  - 'Current checkout sources retain live updates including inside bound checkouts. No CAWS artifacts are modified.'
+acceptance:
+  - id: A1
+    given: 'nested checkouts and generated release evidence'
+    when: 'resolving showcase watches'
+    then: 'exclude those trees under the serving root but keep active sources and specs observable even when the root itself is a checkout'
+  - id: A2
+    given: 'the integrated showcase'
+    when: 'running the Chromium analytical scenario without preloading'
+    then: 'observe regional stock geometry and focus and restored typed discovery without reloads from foreign checkouts or release evidence'
+non_functional: {}
+contracts:
+  - name: 'showcase-watch'
+    type: behavior
