@@ -47,3 +47,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/lookup/replay.mjs
     commit_sha: "9aa7700ef8770d170025d2ba450ab6e8d6a4249e"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Daily 14 and 16, both sets of source matches, mixed unit refused, same source refuses cross-day sum. Rebind West 8 and 6 to 6 and 2 with stale links refused. See lookup/main-regional.json, source-main.json and main-consumer.json."
+    recorded_at: "2026-12-18T08:28:45.482Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/regional/replay.mjs
+    commit_sha: "9aa7700ef8770d170025d2ba450ab6e8d6a4249e"
