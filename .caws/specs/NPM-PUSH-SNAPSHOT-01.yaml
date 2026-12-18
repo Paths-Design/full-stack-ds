@@ -1,0 +1,28 @@
+id: NPM-PUSH-SNAPSHOT-01
+title: 'Verify and deliver the integrated web release audit from its exact main snapshot'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-18T03:22:18.573Z'
+updated_at: '2026-12-18T03:22:18.573Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Existing main commit and guarded delivery'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/committed-tree-check.mjs'
+  out: []
+invariants:
+  - 'Preserve other sessions and all checks. Do not change source or send a feature branch to origin.'
+acceptance:
+  - id: A1
+    given: 'integrated local main commit 4a3f1c415'
+    when: 'checking and pushing from an isolated checkout'
+    then: 'the remote main contains that commit with no later unrelated changes selected by this push'
+non_functional: {}
+contracts:
+  - name: 'push'
+    type: behavior
+    path: 'scripts/committed-tree-check.mjs'
