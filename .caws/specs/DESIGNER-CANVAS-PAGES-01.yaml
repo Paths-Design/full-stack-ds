@@ -35,6 +35,12 @@ acceptance:
     given: 'a contributor'
     when: 'following the example and architecture docs'
     then: 'layout, route ownership and replay checks are discoverable'
+  - id: A5
+    given: 'An open Designer project'
+    when: 'An editor saves valid, invalid or conflicting input'
+    then: >-
+      Clean sessions reload saved data, invalid input preserves the last good frame
+      and unsaved drafts remain protected
 non_functional: {}
 contracts:
   - name: 'page-authoring'
