@@ -2,7 +2,6 @@ id: NPM-PUSH-SNAPSHOT-01
 title: 'Verify and deliver the integrated web release audit from its exact main snapshot'
 mode: fix
 lifecycle_state: active
-worktree: npm-push-snapshot
 created_at: '2026-12-18T03:22:18.573Z'
 updated_at: '2026-12-18T06:07:14.359Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
