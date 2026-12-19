@@ -1,9 +1,11 @@
 id: NPM-LIT-NATIVE-FORM-01
 title: 'Associate Lit controls with native outer forms and synchronize values and validity'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified Lit native submission, validation, synchronous edits, files, controlled state and form reset for the named controls across three browser engines.'
 created_at: '2026-12-19T22:54:13.557Z'
-updated_at: '2026-12-19T22:54:24.474Z'
+updated_at: '2026-12-19T23:53:01.216Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
