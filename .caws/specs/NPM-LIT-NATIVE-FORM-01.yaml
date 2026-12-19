@@ -39,3 +39,10 @@ evidence:
     command: "node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/sync.mjs /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04 && node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/types.mjs /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04"
     exit_code: 0
     commit_sha: "0400bb787a53f3fa0b0827e355ad73dbdb311f3f"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "All six installed native reference stages and controlled refusal, parent acceptance, silent reset, explicit ownership and disabled survival passed on the same three engines. See .caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/final-forms.log and packed-04/controlled-*.json. Input, TextField, Checkbox, Switch and RadioGroup only."
+    recorded_at: "2026-12-19T23:52:54.834Z"
+    command: node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/extra.mjs /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04 chromium webkit firefox
+    exit_code: 0
+    commit_sha: "0400bb787a53f3fa0b0827e355ad73dbdb311f3f"
