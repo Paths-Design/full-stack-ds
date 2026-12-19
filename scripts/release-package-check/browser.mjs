@@ -1,3 +1,4 @@
+import { verifyInstalledForms } from "./forms.mjs";
 import { selectSearchData, selectSearchReact, selectSearchVue, selectSearchSvelteState, selectSearchSvelte, selectSearchAngularImport, selectSearchAngularFields, selectSearchAngular, selectSearchLit, verifySelectSearch } from "./select-search.mjs";
 import { dismissalData, dismissalReact, dismissalVue, dismissalSvelteState, dismissalSvelte, dismissalAngularFields, dismissalAngular, dismissalLit, verifyDismissal } from "./dismissal.mjs";
 import { exerciseControls } from "./controls.mjs";
@@ -1452,6 +1453,8 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
         observation.controls = ["switch", "text-field", "tabs", "dialog"];
         await page.screenshot({ path: join(evidence, `packed-${framework}.png`), fullPage: true });
         assert.deepEqual(failures, [], framework + ": browser failures");
+        const formReport = await verifyInstalledForms({ repo, consumer, evidence, framework, browser });
+        observation.forms = { ...formReport.forms, passed: formReport.passed };
         observation.passed = true;
         await page.screenshot({ path: join(evidence, "browser-" + framework + ".png") });
         observations.push(observation);

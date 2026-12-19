@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+export const formCases = [
+  ["unnamed", "Input", { ariaLabel: "اختياري" }],
+  ["account", "Input", { name: "account", required: true, ariaLabel: "الحساب" }],
+  ["accepted", "Checkbox", { name: "accepted", ariaLabel: "الموافقة" }],
+  ["explicit", "Checkbox", { name: "explicit", value: "yes", ariaLabel: "تأكيد" }],
+  ["inactive", "Input", { name: "inactive", disabled: true, defaultValue: "never", ariaLabel: "معطل" }],
+  ["city", "TextField", { name: "city", required: true }],
+  ["alerts", "Switch", { name: "alerts", value: "yes" }],
+  ["plan", "RadioGroup", { name: "plan", ariaLabel: "الخطة", options: [{ value: "a", label: "خطة أ" }] }],
+];
+const frameworks = ["react", "vue", "svelte", "angular", "lit"];
+
+export function formSource(framework) {
+  assert.ok(frameworks.includes(framework), "unknown forms framework");
+  const suffix = framework === "angular" ? "Component" : framework === "lit" ? "Element" : "";
+  const names = [...new Set(formCases.map(([, name]) => name))];
+  const imports = names.map(name => name + suffix + " as " + name).join(", ");
+  const data = 'const cases = ' + JSON.stringify(formCases) + '; const host=document.getElementById("library-mount");';
+  const mount = {
+    react: `import React from "react"; import {createRoot} from "react-dom/client";
+createRoot(host).render(cases.map(([id,C,p])=>React.createElement("div",{"data-form-case":id,key:id},
+ React.createElement(components[C],{...p,...(C==="TextField"?{slots:{label:"المدينة"}}:{})},C==="Switch"?"رسائل":undefined))));`,
+    vue: `import {createApp,h} from "vue";
+createApp({render:()=>cases.map(([id,C,p])=>h("div",{"data-form-case":id},[h(components[C],p,C==="TextField"?{label:()=>"المدينة"}:C==="Switch"?{default:()=>"رسائل"}:undefined)]))}).mount(host);`,
+    svelte: `import {mount,createRawSnippet} from "svelte";
+for(const [id,C,p] of cases){const box=document.createElement("div");box.dataset.formCase=id;host.appendChild(box);mount(components[C],{target:box,props:C==="TextField"?{...p,label:createRawSnippet(()=>({render:()=>"<span>المدينة</span>"}))}:p});}`,
+    angular: `import {createApplication} from "@angular/platform-browser"; import {createComponent,provideZonelessChangeDetection} from "@angular/core";
+(async()=>{const app=await createApplication({providers:[provideZonelessChangeDetection()]});for(const [id,C,p] of cases){
+ const box=document.createElement("div");box.dataset.formCase=id;host.appendChild(box);
+ const label=document.createElement("span");label.textContent="المدينة";label.setAttribute("slot","label");
+ const ref=createComponent(components[C],{environmentInjector:app.injector,projectableNodes:[[label]]});
+ for(const [key,v] of Object.entries(p))ref.setInput(key,v);box.appendChild(ref.location.nativeElement);app.attachView(ref.hostView);ref.changeDetectorRef.detectChanges();
+}})();`,
+    lit: `for(const [id,C,p] of cases){const tag="fsds-"+C.replace(/[A-Z]/g,(c,i)=>(i?"-":"")+c.toLowerCase());
+if(!customElements.get(tag))customElements.define(tag,components[C]);
+const box=document.createElement("div");box.dataset.formCase=id;host.appendChild(box);
+const el=new components[C]();Object.assign(el,p);if(C==="TextField"||C==="Switch"){const label=document.createElement("span");label.textContent="المدينة";if(C==="TextField")label.slot="label";el.appendChild(label);}box.appendChild(el);}`,
+  };
+  // JSON configuration keeps the public props identical across all target fixtures.
+  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework];
+}
+
+export const nativeFormMarkup = `<form id="native">
+<div data-form-case="unnamed"><input aria-label="اختياري"></div>
+<div data-form-case="account"><input name="account" required aria-label="الحساب"></div>
+<div data-form-case="accepted"><input type="checkbox" name="accepted" aria-label="الموافقة"></div>
+<div data-form-case="explicit"><input type="checkbox" name="explicit" value="yes" aria-label="تأكيد"></div>
+<div data-form-case="inactive"><input name="inactive" disabled value="never" aria-label="معطل"></div>
+<div data-form-case="city"><label>المدينة<input name="city" required></label></div>
+<div data-form-case="alerts"><label>رسائل<input type="checkbox" role="switch" name="alerts" value="yes"></label></div>
+<div data-form-case="plan"><label>خطة أ<input type="radio" name="plan" value="a"></label></div>
+</form>`;
+
+function sorted(entries) { return [...entries].sort(([a, av], [b, bv]) => a.localeCompare(b) || av.localeCompare(bv)); }
+export function assertFormObservations(report) {
+  assert.equal(report.stages.length, 6, "forms require initial, filled, reset, reassociated, disabled and restored observations");
+  assert.deepEqual(report.errors, [], "form fixture runtime errors");
+  for (const [index, label] of ["initial", "filled", "reset", "reassociated", "disabled", "restored"].entries()) {
+    const { stage, library, native } = report.stages[index];
+    assert.equal(stage, label);
+    assert.equal(native.controls.length, formCases.length, label + ": native controls mounted");
+    assert.equal(library.controls.length, formCases.length, label + ": public controls mounted");
+    assert.equal(native.valid, ["filled", "reassociated", "disabled", "restored"].includes(label), label + ": reference validity");
+    assert.equal(library.valid, native.valid, label + ": outer form validity");
+    assert.deepEqual(sorted(library.data), sorted(native.data), label + ": native submitted entries");
+    for (let i = 0; i < formCases.length; i++) {
+      const control = library.controls[i], reference = native.controls[i];
+      assert.equal(control.case, formCases[i][0], label + ": control identity");
+      for (const key of ["name", "value", "checked", "disabled", "valid", "associated"]) {
+        assert.equal(control[key], reference[key], label + ": " + control.case + "." + key);
+      }
+      assert.ok(!["name", "type", "placeholder"].some(key => control.attributes[key] === "undefined"), label + ": absent attributes cannot become undefined strings");
+    }
+    assert.deepEqual(sorted(report.stages[index].otherLibrary), sorted(report.stages[index].otherNative), label + ": previous form excludes moved controls");
+  }
+  assert.deepEqual(sorted(report.stages[1].native.data), sorted([["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"]]), "native reference expected completed entries");
+  assert.deepEqual(sorted(report.stages[4].native.data), [], "disabled fieldset excludes every native control");
+}
+
+export async function exerciseForms({ page, observation }) {
+  const report = observation.forms ??= { stages: [], errors: [] };
+  const errors = error => report.errors.push(error.message);
+  page.on("pageerror", errors);
+  const wait = () => page.evaluate(() => new Promise(resolveFrame => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+  const snapshot = async stage => {
+    const facts = {};
+    for (const side of ["library", "native"]) {
+      facts[side] = await page.locator("#" + side + (stage === "reassociated" || stage === "disabled" || stage === "restored" ? "-other" : "")).evaluate(form => {
+        function inputs(root) {
+          return [...root.querySelectorAll("*")].flatMap(el => [
+            ...(el.localName === "input" ? [el] : []),
+            ...(el.shadowRoot ? inputs(el.shadowRoot) : []),
+          ]);
+        }
+        return { valid: form.checkValidity(), data: [...new FormData(form)], controls: [...form.querySelectorAll("[data-form-case]")].map(box => {
+          const input = inputs(box)[0];
+          return input ? { case: box.dataset.formCase, name: input.name, value: input.value, checked: input.checked,
+            disabled: input.matches(":disabled"), valid: input.checkValidity(), associated: input.form === form || (() => {
+              let root = input.getRootNode();
+              while (root.host) {
+                if ([...form.elements].includes(root.host)) return true;
+                root = root.host.getRootNode();
+              }
+              return false;
+            })(), innerAssociated: input.form === form,
+            attributes: Object.fromEntries(["name", "type", "placeholder"].map(key => [key, input.getAttribute(key)])) } : { case: box.dataset.formCase, missing: true };
+        }) };
+      });
+    }
+    const otherLibrary = await page.locator("#library").evaluate(el => [...new FormData(el)]);
+    const otherNative = await page.locator("#native").evaluate(el => [...new FormData(el)]);
+    report.stages.push({ stage, ...facts, otherLibrary, otherNative });
+  };
+  const fill = async () => {
+    for (const side of ["native", "library"]) {
+      for (const [id, value] of [["unnamed", "unused"], ["account", "نور"], ["city", "دبي"]]) {
+        await page.locator("#" + side + '-mount [data-form-case="' + id + '"] input').fill(value);
+      }
+      for (const id of ["accepted", "explicit", "alerts", "plan"]) {
+        await page.locator("#" + side + '-mount [data-form-case="' + id + '"] input').focus();
+        await page.keyboard.press("Space");
+      }
+    }
+    await wait();
+  };
+  try {
+    await page.locator('#library [data-form-case="account"] input').waitFor({ state: "attached" });
+    await wait();
+    await snapshot("initial");
+    await fill();
+    await snapshot("filled");
+    await page.evaluate(() => { document.querySelector("#library").reset(); document.querySelector("#native").reset(); });
+    await wait();
+    await snapshot("reset");
+    // A form move must change the controls' actual owner, without remounting.
+    await fill();
+    await page.evaluate(() => { for (const side of ["library", "native"]) document.querySelector("#" + side + "-other fieldset").appendChild(document.querySelector("#" + side + "-mount")); });
+    await wait();
+    await snapshot("reassociated");
+    await page.evaluate(() => document.querySelectorAll("fieldset").forEach(el => { el.disabled = true; }));
+    await wait();
+    await snapshot("disabled");
+    await page.evaluate(() => document.querySelectorAll("fieldset").forEach(el => { el.disabled = false; }));
+    await wait();
+    await snapshot("restored");
+    assertFormObservations(report);
+    return report;
+  } finally { page.off("pageerror", errors); }
+}
+
+export async function verifyInstalledForms({ repo, consumer, evidence, framework, browser }) {
+  assert.ok(frameworks.includes(framework), "unknown forms framework");
+  const tools = createRequire(join(repo, "package.json"));
+  const installed = createRequire(join(consumer, "package.json"));
+  const { build } = createRequire(tools.resolve("vite"))("esbuild");
+  const plugins = [];
+  if (framework === "svelte") {
+    const compiler = installed("svelte/compiler");
+    plugins.push({ name: "forms-svelte", setup(builder) {
+      builder.onLoad({ filter: /\.svelte$/ }, ({ path }) => ({ contents: compiler.compile(readFileSync(path, "utf8"), { filename: path, generate: "client" }).js.code, loader: "js" }));
+      builder.onLoad({ filter: /\.svelte\.js$/ }, ({ path }) => ({ contents: compiler.compileModule(readFileSync(path, "utf8"), { filename: path, generate: "client" }).js.code, loader: "js" }));
+    } });
+  }
+  if (framework === "angular") {
+    const angularTools = createRequire(join(repo, "packages/ds-angular/package.json"));
+    const babel = createRequire(angularTools.resolve("@angular/compiler-cli/package.json"))("@babel/core");
+    const { default: linker } = await import(pathToFileURL(angularTools.resolve("@angular/compiler-cli/linker/babel")).href);
+    plugins.push({ name: "forms-angular", setup(builder) { builder.onLoad({ filter: /\.[cm]?js$/ }, ({ path }) => {
+      const code = readFileSync(path, "utf8");
+      if (code.includes("ngDeclare")) return { contents: babel.transformSync(code, { filename: path, configFile: false, babelrc: false, plugins: [linker] }).code, loader: "js" };
+    }); } });
+  }
+  mkdirSync(evidence, { recursive: true });
+  const observation = { framework, consumer: resolve(consumer), forms: { stages: [], errors: [] } };
+  let ownedBrowser, page;
+  try {
+    const bundle = await build({ stdin: { contents: formSource(framework), resolveDir: consumer }, bundle: true, write: false, metafile: true, plugins, conditions: ["browser", "svelte"], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
+    observation.modules = Object.keys(bundle.metafile.inputs).filter(path => path.includes("@fsds/" + framework + "/dist/"));
+    assert.ok(observation.modules.length, "form fixture must load installed public package");
+    browser ??= ownedBrowser = await tools("@playwright/test").chromium.launch();
+    page = await browser.newPage({ locale: "ar-EG" });
+    page.setDefaultTimeout(15000);
+    await page.setContent('<!doctype html><html lang="ar" dir="rtl"><body><form id="library"><div id="library-mount"></div></form>' + nativeFormMarkup.replace('<form id="native">', '<form id="native"><div id="native-mount">').replace("</form>", "</div></form>") + '<form id="library-other"><fieldset></fieldset></form><form id="native-other"><fieldset></fieldset></form></body></html>');
+    page.on("pageerror", error => observation.forms.errors.push(error.message));
+    await page.addScriptTag({ content: bundle.outputFiles[0].text });
+    await exerciseForms({ page, observation });
+    observation.passed = true;
+    return observation;
+  } catch (error) {
+    observation.error = error.stack ?? String(error);
+    throw error;
+  } finally {
+    if (page) await page.screenshot({ path: join(evidence, "forms-" + framework + ".png"), fullPage: true }).catch(error => { observation.screenshotError = error.message; });
+    writeFileSync(join(evidence, "forms-" + framework + ".json"), JSON.stringify(observation, null, 2));
+    await page?.close();
+    await ownedBrowser?.close();
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const [, , consumer, evidence, ...selected] = process.argv;
+  assert.ok(consumer && evidence, "forms.mjs <installed-consumer> <evidence-dir> [framework ...]");
+  const failures = [];
+  for (const framework of selected.length ? selected : frameworks) {
+    try { await verifyInstalledForms({ repo: process.cwd(), consumer: resolve(consumer), evidence: resolve(evidence), framework }); }
+    catch (error) { failures.push(framework); console.error(framework + ": " + error.message); }
+  }
+  if (failures.length) process.exitCode = 1;
+}
