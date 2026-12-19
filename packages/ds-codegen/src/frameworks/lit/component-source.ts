@@ -1664,6 +1664,12 @@ export function generateLitComponentSource(ir: ComponentIR): string {
 // DOM-tree-driven component (B.2c)
 // ---------------------------------------------------------------------------
 
+function nativeSubmissionChannel(ir: ComponentIR) {
+  if (ir.compositeControl?.nativeRadio) return ir.compositeControl.channel;
+  if (ir.behavior.form?.participates) return ir.formControl?.channel;
+  return undefined;
+}
+
 function generateDomTreeImports(ir: ComponentIR, usesNothing: boolean, usesRef: boolean, usesNativeTemplates = false): string {
   // Import sets derive from emitted-body facts, never per-component lore:
   // `nothing` is referenced only by conditional-hole emissions
@@ -1691,6 +1697,7 @@ function generateDomTreeImports(ir: ComponentIR, usesNothing: boolean, usesRef: 
   // pagedSet whose panel wiring resolves elsewhere), and an unemitted use
   // leaves an unused import behind.
   if (usesRef) lines.push(`import { ref } from 'lit/directives/ref.js';`);
+  if (nativeSubmissionChannel(ir)) lines.push(`import { FormAssociation } from "../../primitives/form-association.js";`);
   if (ir.fieldAssociation?.provides) lines.push(`import { provideField } from "../../primitives/field-association.js";`);
   if (ir.fieldAssociation?.consumerPart) lines.push(`import { consumeField } from "../../primitives/field-association.js";`);
   if (ir.pagedSet) lines.push(`import { PagedSetController } from "../../primitives/controllers/PagingController.js";`);
@@ -1858,6 +1865,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     channelByName,
     styledByName,
     isRoot: true,
+    hasFormAssociation: Boolean(nativeSubmissionChannel(ir)),
     fieldAssociationControlSlug: ir.fieldAssociation?.provides?.controlSlug,
     fieldConsumerPart: ir.fieldAssociation?.consumerPart,
     idRefGatedSlots: collectLitIdRefGatedSlots(ir),
@@ -1904,6 +1912,16 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   lines.push(`export class ${className} extends LitElement {`);
   lines.push(...litStaticStylesLine(ir));
   lines.push(``);
+  const formChannel = nativeSubmissionChannel(ir);
+  if (formChannel) {
+    lines.push(
+      "  static readonly formAssociated = true;",
+      `  private readonly formAssociation = new FormAssociation(this, () => this.behavior.${formChannel.name}State);`,
+      "  formResetCallback() { this.formAssociation.reset(); }",
+      "  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }",
+      "",
+    );
+  }
   if (ir.fieldAssociation) {
     lines.push("  constructor() {", "    super();");
     const provider = ir.fieldAssociation.provides;
@@ -2126,6 +2144,11 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(``);
     lines.push(`  private ${handlerName}(event: Event): void {`);
     lines.push(`    this.behavior.${setter}(${valueExpr});`);
+    if (formChannel?.name === ch.name && ir.formControl?.valueModel === "boolean") {
+      // A parent can decline a change. Lit does not patch a binding whose
+      // accepted value is unchanged, even though the native click toggled it.
+      lines.push(`    (event.target as HTMLInputElement).checked = this.behavior.${ch.name};`);
+    }
     lines.push(`  }`);
   }
 
@@ -2565,6 +2588,7 @@ interface LitRenderContext {
   isRoot: boolean;
   /** Slotted controls receive element references instead of shadow-scoped ids. */
   fieldConsumerPart?: string;
+  hasFormAssociation?: boolean;
   fieldAssociationControlSlug?: string;
   /**
    * Named slots whose presence gates a generated idref
@@ -2906,6 +2930,11 @@ function renderLitDomNode(
         attrs.push(`.value=\${${segment}}`);
         continue;
       }
+    }
+    if (ctx.hasFormAssociation && node.tag === "input" && key === "disabled") {
+      const ownDisabled = renderLitBindingValue(expr, ctx);
+      attrs.push(`?disabled=\${this.formAssociation.disabledByForm || (${ownDisabled} ?? false)}`);
+      continue;
     }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderLitBindingValue(node.disabledActivation.disabled, ctx);
@@ -3548,6 +3577,11 @@ function renderLitBinding(
         // type-checker on the consumer side handles shape.
         const hasPath = expr.path !== undefined && expr.path.length > 0;
         const channelAcc = appendPath(`this.behavior.${ch.name}`, expr.path);
+        // Native activation dirties checkedness. Subsequent controlled
+        // updates must target the live property, not the default attribute.
+        if (attr === "checked" && ctx.hasFormAssociation && !hasPath) {
+          return `.checked=\${${channelAcc}}`;
+        }
         // ARIA attrs are always string-typed at the DOM. For boolean channels
         // (`aria-checked`, `aria-pressed`, `aria-selected`), serialize the
         // value as the explicit `"true"`/`"false"` string the ARIA spec

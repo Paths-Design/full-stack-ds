@@ -33,6 +33,12 @@ export class ControllableStateController<T> {
     return this.opts.controlled?.() ?? this._internal;
   }
 
+  /** Restore the initial uncontrolled value without firing a user change. */
+  reset() {
+    this._internal = this.opts.defaultValue;
+    this.host.requestUpdate();
+  }
+
   set(next: T) {
     requestInteractionChange(this.opts.controlled?.(), next, value => {
       this._internal = value;
