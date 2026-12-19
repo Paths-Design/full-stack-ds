@@ -1019,7 +1019,7 @@
       },
       "serialization": {
         "valueType": "string",
-        "valueSource": "prop:value",
+        "valueSource": "channel:value",
         "omitWhen": "never"
       },
       "validity": {

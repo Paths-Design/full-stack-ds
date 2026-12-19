@@ -11,6 +11,19 @@ import "./OTP.css";
 
 // @generated:start types
 export type OTPMode = "numeric" | "alphanumeric";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -18,8 +31,9 @@ export type OTPMode = "numeric" | "alphanumeric";
 // @custom:end
 
 // @generated:start props
-export interface OTPProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDescribedby" | "children" | "className" | "data-testid" | "defaultValue" | "disabled" | "fieldLabel" | "label" | "length" | "mode" | "onChange" | "onComplete" | "readOnly" | "value"> {
+export interface OTPProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaDescribedby" | "children" | "className" | "data-testid" | "defaultValue" | "disabled" | "fieldLabel" | "label" | "length" | "mode" | "name" | "onChange" | "onComplete" | "readOnly" | "value"> {
   length?: number;
+  name?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
@@ -66,6 +80,7 @@ export function OTP({
   className,
   "data-testid": testId,
   length = 6,
+  name,
   onComplete: _onComplete,
   readOnly,
   label,
@@ -135,6 +150,7 @@ export function OTP({
         }} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} value={(value ?? '').charAt(index).trim()} readOnly={readOnly} key={index} />
       ))}
     </div>
+    {fsdsFormValues(value, 'string', false).map((entry, index) => <input key={index} type="hidden" data-fsds-form-value="" name={name} value={entry} disabled={disabled} />)}
   </Stack>
   );
 }

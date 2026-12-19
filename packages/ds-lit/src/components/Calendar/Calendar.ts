@@ -12,6 +12,19 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 // @generated:start types
 export type CalendarMode = "single" | "range";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -215,6 +228,7 @@ export class CalendarElement extends LitElement {
   @property({ attribute: false }) month?: Date;
   @property({ attribute: false }) defaultMonth?: Date;
   @property({ attribute: false }) onMonthChange?: (month: Date) => void;
+  @property({ type: String }) name?: string;
   @property({ attribute: false }) value?: Date | Date[] | null;
   @property({ attribute: false }) defaultValue?: Date | Date[] | null;
   @property({ attribute: false }) onChange?: (value: Date | Date[] | null) => void;
@@ -288,6 +302,7 @@ export class CalendarElement extends LitElement {
       `)}
     </tbody>
   </table>
+  ${fsdsFormValues(this.behavior.value, 'date', true).map(entry => html`<input type="hidden" data-fsds-form-value="" name=${ifDefined(this.name)} .value=${entry} ?disabled=${this.disabled} />`)}
 </div>`;
   }
 }

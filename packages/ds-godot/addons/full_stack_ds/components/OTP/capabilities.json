@@ -172,6 +172,7 @@
   },
   "excludedProps": [
     "length",
+    "name",
     "value",
     "defaultValue",
     "onChange",
@@ -223,6 +224,7 @@
     "reduced motion: native preference handling unverified",
     "part field: declared interactive/focusable; native activation and focus unlowered",
     "length: drives node iteration; repeated native instances unlowered",
+    "name: no executable native projection",
     "value: no executable native projection",
     "defaultValue: no executable native projection",
     "onChange: callback surface has no native signal projection",

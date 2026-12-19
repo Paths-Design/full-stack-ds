@@ -11,6 +11,19 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 // @generated:start types
 export type OTPMode = "numeric" | "alphanumeric";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -135,6 +148,7 @@ export class OTPElement extends LitElement {
   `;
 
   @property({ type: Number }) length?: number = 6;
+  @property({ type: String }) name?: string;
   @property({ type: String }) value?: string;
   @property({ type: String }) defaultValue?: string;
   @property({ attribute: false }) onChange?: (value: string) => void;
@@ -215,6 +229,7 @@ export class OTPElement extends LitElement {
       }} ?disabled=${this.disabled ?? false} aria-label=${ifDefined(this.fieldLabel)} aria-readonly=${ifDefined(this.readOnly === undefined ? undefined : (this.readOnly ? 'true' : 'false'))} data-otp-index=${index} .value=${(this.behavior.value ?? '').charAt(index).trim()} ?readonly=${this.readOnly ?? false} />
     `)}
   </div>
+  ${fsdsFormValues(this.behavior.value, 'string', false).map(entry => html`<input type="hidden" data-fsds-form-value="" name=${ifDefined(this.name)} .value=${entry} ?disabled=${this.disabled} />`)}
 </div>`;
   }
 }

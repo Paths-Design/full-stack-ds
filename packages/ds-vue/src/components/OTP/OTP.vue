@@ -10,6 +10,19 @@ import { useOTP } from "./useOTP.js";
 
 // @generated:start types
 export type OTPMode = "numeric" | "alphanumeric";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -19,6 +32,7 @@ export type OTPMode = "numeric" | "alphanumeric";
 // @generated:start props
 interface Props {
   length?: number;
+  name?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
@@ -110,5 +124,6 @@ const classNames = computed(() => [
         if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
       }" :disabled="props.disabled" :aria-label="props.fieldLabel" :aria-readonly="props.readOnly" :data-otp-index="index" :value="(behavior.value.value ?? '').charAt(index).trim()" :readonly="props.readOnly" />
     </div>
+    <input v-for="(entry, index) in fsdsFormValues(behavior.value.value, 'string', false)" :key="index" type="hidden" data-fsds-form-value="" :name="props.name" :value="entry" :disabled="props.disabled" />
   </div>
 </template>

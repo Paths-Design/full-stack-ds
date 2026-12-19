@@ -467,7 +467,21 @@
     ],
     "dismissalTriggers": [],
     "events": [],
-    "form": null,
+    "form": {
+      "participates": true,
+      "inputType": "radio",
+      "name": {
+        "prop": "name"
+      },
+      "serialization": {
+        "valueType": "string",
+        "valueSource": "channel:selection",
+        "omitWhen": "empty"
+      },
+      "validity": {
+        "model": "native"
+      }
+    },
     "focus": {
       "strategy": "none",
       "description": "Native radio group behavior: Tab enters the checked choice, arrows move and select enabled choices, Space selects the focused choice."

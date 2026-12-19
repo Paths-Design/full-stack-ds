@@ -12,6 +12,19 @@ import { useCalendar } from "./useCalendar.js";
 
 // @generated:start types
 export type CalendarMode = "single" | "range";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -66,10 +79,12 @@ export type CalendarMode = "single" | "range";
       </ng-container>
     </tbody>
   </table>
+  @for (entry of fsdsFormValues(behavior.value(), 'date', true); track $index) { <input type="hidden" data-fsds-form-value="" [attr.name]="name" [value]="entry" [disabled]="disabled" /> }
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalendarComponent {
+  protected readonly fsdsFormValues = fsdsFormValues;
   private readonly inputCaption = signal<string | undefined>(undefined);
   @Input() get caption(): string | undefined { return this.inputCaption(); }
   set caption(value: string | undefined) { this.inputCaption.set(value); }
@@ -80,6 +95,7 @@ export class CalendarComponent {
   set month(value: Date | undefined) { this.inputMonth.set(value); }
   @Input() defaultMonth?: Date;
   @Input() onMonthChange?: (month: Date) => void;
+  @Input() name?: string;
   private readonly inputValue = signal<Date | Date[] | null | undefined>(undefined);
   @Input() get value(): Date | Date[] | null | undefined { return this.inputValue(); }
   set value(value: Date | Date[] | null | undefined) { this.inputValue.set(value); }

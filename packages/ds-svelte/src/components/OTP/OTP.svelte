@@ -15,6 +15,19 @@ import { useOTP } from "./useOTP.svelte.js";
 
 // @generated:start types
 
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -24,6 +37,7 @@ import { useOTP } from "./useOTP.svelte.js";
 // @generated:start props
 interface Props {
   length?: number;
+  name?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
@@ -37,7 +51,7 @@ interface Props {
   class?: string;
 }
 
-let { length = 6, value, defaultValue, onChange, onComplete, mode = "numeric", disabled, readOnly, label, fieldLabel, ariaDescribedby, class: className }: Props = $props();
+let { length = 6, name, value, defaultValue, onChange, onComplete, mode = "numeric", disabled, readOnly, label, fieldLabel, ariaDescribedby, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -110,4 +124,5 @@ const classes = $derived(
       }} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} value={(behavior.value ?? '').charAt(index).trim()} readonly={readOnly} />
     {/each}
   </div>
+  {#each fsdsFormValues(behavior.value, 'string', false) as entry, index (index)}<input type="hidden" data-fsds-form-value="" name={name} value={entry} disabled={disabled} />{/each}
 </div>

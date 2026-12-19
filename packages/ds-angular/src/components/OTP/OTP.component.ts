@@ -11,6 +11,19 @@ import { useOTP } from "./useOTP.js";
 
 // @generated:start types
 export type OTPMode = "numeric" | "alphanumeric";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -29,11 +42,14 @@ export type OTPMode = "numeric" | "alphanumeric";
       <input [ngClass]="'otp__field'" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" (input)="applySetCharAtValue($event, index)" (keydown)="applySetCharAtValue($event, index)" [disabled]="disabled" [attr.aria-label]="fieldLabel" [attr.aria-readonly]="readOnly" [attr.data-otp-index]="index" [value]="(behavior.value() ?? '').charAt(index).trim()" [readonly]="readOnly" />
     </ng-container>
   </div>
+  @for (entry of fsdsFormValues(behavior.value(), 'string', false); track $index) { <input type="hidden" data-fsds-form-value="" [attr.name]="name" [value]="entry" [disabled]="disabled" /> }
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OTPComponent {
+  protected readonly fsdsFormValues = fsdsFormValues;
   @Input() length?: number = 6;
+  @Input() name?: string;
   private readonly inputValue = signal<string | undefined>(undefined);
   @Input() get value(): string | undefined { return this.inputValue(); }
   set value(value: string | undefined) { this.inputValue.set(value); }
