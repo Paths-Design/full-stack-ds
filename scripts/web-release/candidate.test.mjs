@@ -195,9 +195,23 @@ for (const [label, file, mutate, error] of [
   ["another revision", "react-18.0.0-browser-react.json", r => { r.installation.commit = "d".repeat(40); }, /CANDIDATE_BROWSER/],
   ["another peer report", "react-18.0.0-browser-react.json", r => { r.installation.id = "react-19.2.6"; }, /CANDIDATE_BROWSER/],
   ["missing callback", "vue-3.5.0-browser-vue.json", r => { r.selectSearch.cases[1].queryCalls = []; }, /CANDIDATE_BROWSER/],
+  ["empty navigation observations", "lit-3.0.0-browser-lit.json", r => { r.navList.stages = [null, null]; }, /CANDIDATE_BROWSER/],
+  ["wrong table association", "lit-3.0.0-browser-lit.json", r => { r.table.header.scope = "row"; }, /CANDIDATE_BROWSER/],
+  ["lost keyboard focus", "lit-3.0.0-browser-lit.json", r => { r.markdown.keyboard[0].anchorFocused = false; }, /CANDIDATE_BROWSER/],
   ["wrong active tab", "angular-21.2.13-browser-angular.json", r => { r.tabsDisabled.trace[0].focused = "overview"; }, /CANDIDATE_BROWSER/],
 ]) test("rejects rehashed result with " + label, t => {
   const { root, candidate } = fixture(t);
   rewriteRecord(root, candidate, file, mutate);
   assert.throws(() => validateCandidate(candidate, root), error);
+});
+
+for (const mode of ["truncated", "corrupt"]) test("rejects a rehashed " + mode + " screenshot", t => {
+  const { root, candidate } = fixture(t);
+  const record = candidate.packages[0].qualification.evidence.find(row => row.path.endsWith(".png"));
+  const path = join(root, record.path);
+  const bytes = readFileSync(path);
+  bytes[40] ^= 1;
+  writeFileSync(path, mode === "truncated" ? bytes.subarray(0, 8) : bytes);
+  record.integrity = integrity(readFileSync(path));
+  assert.throws(() => validateCandidate(candidate, root), /CANDIDATE_SCREENSHOT/);
 });

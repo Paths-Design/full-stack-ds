@@ -1271,14 +1271,14 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
             cells: Array.from(element.rows, row => row.cells.length),
             padding: getComputedStyle(cell).paddingLeft,
             span: element.tFoot.rows[0].cells[0].colSpan,
-            header: { headers: header.headers, abbr: header.abbr, lang: header.lang, dir: header.dir, title: header.title, sort: header.getAttribute("aria-sort") },
+            header: { scope: header.scope, headers: header.headers, abbr: header.abbr, lang: header.lang, dir: header.dir, title: header.title, sort: header.getAttribute("aria-sort") },
             cell: { headers: cell.headers, lang: cell.lang, dir: cell.dir, title: cell.title, direction: getComputedStyle(cell).direction },
             referencesResolve: cell.headers.split(/\s+/).every(id => element.querySelector("#" + CSS.escape(id))?.tagName === "TH"),
           };
         });
         assert.deepEqual(observation.table, {
           rows: 4, cells: [1, 2, 2, 1], padding: "11px", span: 2,
-          header: { headers: "header-group", abbr: "Pl.", lang: "fr", dir: "ltr", title: "Nombre de places", sort: "ascending" },
+          header: { scope: "col", headers: "header-group", abbr: "Pl.", lang: "fr", dir: "ltr", title: "Nombre de places", sort: "ascending" },
           cell: { headers: "header-group header-seats row-team-a", lang: "ar", dir: "rtl", title: "المقاعد", direction: "rtl" },
           referencesResolve: true,
         });

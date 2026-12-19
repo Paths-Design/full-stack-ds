@@ -1,7 +1,20 @@
+import { crc32, deflateSync } from "node:zlib";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { peerCases } from "./qualification.mjs";
 import { integrity } from "./candidate.mjs";
+
+function chunk(type, data) {
+  const bytes = Buffer.alloc(12 + data.length);
+  bytes.writeUInt32BE(data.length);
+  bytes.write(type, 4);
+  data.copy(bytes, 8);
+  bytes.writeUInt32BE(crc32(bytes.subarray(4, -4)), bytes.length - 4);
+  return bytes;
+}
+const screenshot = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"),
+  chunk("IHDR", Buffer.from("00000500000002d00802000000", "hex")),
+  chunk("IDAT", deflateSync(Buffer.alloc((1280 * 3 + 1) * 720))), chunk("IEND", Buffer.alloc(0))]);
 
 // Only used by the controlled publisher tests. Each record can be independently
 // corrupted and rehashed without changing the archives or other observations.
@@ -32,8 +45,8 @@ export function fixtureEvidence(root, candidate) {
     add(prefix + "peer-types.json", { Bundler: errors, NodeNext: errors });
     if (framework === "react") add(prefix + "ssr.html", "<button>Hydrate</button>");
     const browser = prefix + "browser-" + framework;
-    add(browser + ".png", Buffer.from("89504e470d0a1a0a", "hex"));
-    const stages = ["initial", "updated"];
+    add(browser + ".png", screenshot);
+
     add(browser + ".json", {
       installation: { id, commit: candidate.commit, archives }, framework, passed: true, failures: [],
       controls: ["switch", "text-field", "tabs", "dialog"], activation: { enabledCounts: [0, 1, 2], disabledCount: 1 },
@@ -48,9 +61,26 @@ export function fixtureEvidence(root, candidate) {
         { id: "custom", query: "秘密", options: ["Beta 日本語"], selectedLabel: "Alpha العربية",
           queryCalls: ["a", "b", "c"].map(value => ({ value, term: "秘密" })) },
       ] },
-      hydrated: framework === "react", contentTemplate: "svg", markdown: { stage: "focused-before-navigation" },
-      table: { rows: 4 }, links: { disabledAX: { disabled: true } }, token: "#440154", icon: { paths: ["M0 0"] },
-      postcard: { stages }, blockquote: { stages }, breadcrumbs: { stages }, navList: { stages },
+      hydrated: framework === "react", contentTemplate: "svg", markdown: { stage: "focused-before-navigation", keyboard: [
+        { input: "Tab from before", anchorFocused: true }, { input: "Tab from anchor", afterFocused: true },
+        { input: "Shift+Tab from after", anchorFocused: true }, { input: "Enter", hash: "#packed-markdown-approved", openedPages: 0 },
+      ] },
+      table: {
+        rows: 4, cells: [1, 2, 2, 1], padding: "11px", span: 2, referencesResolve: true, sameHeaderAfterUpdate: true,
+        header: { headers: "header-group", scope: "col", abbr: "Pl.", lang: "fr", dir: "ltr", title: "Nombre de places", sort: "ascending" },
+        cell: { headers: "header-group header-seats row-team-a", lang: "ar", dir: "rtl", title: "المقاعد", direction: "rtl" },
+      },
+      viewport: { keyboard: ["ltr", "rtl"].map(direction => ({ direction, contentBefore: { fullyVisible: false }, contentAfter: { fullyVisible: true } })) },
+      links: { disabledAX: { disabled: true } }, token: "#440154", icon: { paths: ["M0 0"] },
+      postcard: { stages: ["default-320", "updated-320", "translated-320", "formatted-rtl-320", "formatted-rtl-240", "fallback-rtl-240", "expanded-rtl-240"]
+        .map((stage, i) => ({ stage, width: i < 4 ? 320 : 240, article: { tag: "ARTICLE" } })) },
+      blockquote: { stages: ["undefined", "source", "changed", "empty", "cleared"].map((stage, i) => ({
+        stage, sameElement: true, quote: { tag: "BLOCKQUOTE", cite: [null, "https://example.test/مصدر/日本語?quote=Prêt&edition=2#نص", "../sources/別の引用?edition=3&lang=ar#مقطع", "", null][i] },
+      })) },
+      breadcrumbs: { stages: ["initial", "pipe", "empty", "hostile", "default", "reorder", "translated", "one", "none", "three"]
+        .map((stage, i) => ({ stage, roots: Array([3, 3, 3, 3, 3, 3, 3, 1, 0, 3][i]).fill({ tag: "LI" }) })) },
+      navList: { stages: ["default", "horizontal", "vertical", "horizontal-again", "omitted-again"]
+        .map((stage, i) => ({ stage, list: { tag: "UL", direction: i % 2 ? "row" : "column" }, sameFirstNode: true, items: [{ current: null }, { current: "page" }] })) },
     });
   }
   add("api.json", api);

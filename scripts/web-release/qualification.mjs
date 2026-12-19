@@ -1,3 +1,4 @@
+import { crc32, inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
 
 // Shared with the publisher, which has no workspace install. Qualification
@@ -58,13 +59,68 @@ function checkBrowser(report, framework, identity) {
   if (framework === "react") assert.equal(report.hydrated, true, label + " hydration");
   if (framework === "lit" || framework === "angular") assert.equal(report.contentTemplate, "svg", label + " projected content");
   assert.equal(report.markdown?.stage, "focused-before-navigation", label + " Markdown");
-  assert.equal(report.table?.rows, 4, label + " Table");
+  const keyboard = report.markdown.keyboard;
+  assert.deepEqual(keyboard?.map(step => step.input), ["Tab from before", "Tab from anchor", "Shift+Tab from after", "Enter"], label);
+  assert.deepEqual([keyboard[0].anchorFocused, keyboard[1].afterFocused, keyboard[2].anchorFocused,
+    keyboard[3].hash, keyboard[3].openedPages], [true, true, true, "#packed-markdown-approved", 0], label + " Markdown activation");
+  assert.deepEqual(report.table, {
+    rows: 4, cells: [1, 2, 2, 1], padding: "11px", span: 2,
+    header: { scope: "col", headers: "header-group", abbr: "Pl.", lang: "fr", dir: "ltr", title: "Nombre de places", sort: "ascending" },
+    cell: { headers: "header-group header-seats row-team-a", lang: "ar", dir: "rtl", title: "المقاعد", direction: "rtl" },
+    referencesResolve: true, sameHeaderAfterUpdate: true,
+  }, label + " Table");
+  assert.deepEqual(report.viewport?.keyboard?.map(row => [row.direction, row.contentBefore?.fullyVisible, row.contentAfter?.fullyVisible]),
+    [["ltr", false, true], ["rtl", false, true]], label + " Table scrolling");
   assert.equal(report.links?.disabledAX?.disabled, true, label + " Links");
   assert.equal(report.token, "#440154", label + " token");
   assert.ok(report.icon?.paths?.length > 0, label + " icon");
-  for (const key of ["postcard", "blockquote", "breadcrumbs", "navList"]) {
-    assert.ok(report[key]?.stages?.length > 1, label + " " + key);
+  assert.deepEqual(report.postcard?.stages?.map(row => [row?.stage, row?.width, row?.article?.tag]),
+    ["default-320", "updated-320", "translated-320", "formatted-rtl-320", "formatted-rtl-240", "fallback-rtl-240", "expanded-rtl-240"]
+      .map(stage => [stage, Number(stage.slice(-3)), "ARTICLE"]), label + " Postcard");
+  assert.deepEqual(report.blockquote?.stages?.map(row => [row?.stage, row?.sameElement, row?.quote?.tag, row?.quote?.cite]), [
+    ["undefined", null], ["source", "https://example.test/مصدر/日本語?quote=Prêt&edition=2#نص"],
+    ["changed", "../sources/別の引用?edition=3&lang=ar#مقطع"], ["empty", ""], ["cleared", null],
+  ].map(([stage, cite]) => [stage, true, "BLOCKQUOTE", cite]), label + " Blockquote");
+  assert.deepEqual(report.breadcrumbs?.stages?.map(row => [row?.stage, row?.roots?.map(root => root.tag)]),
+    ["initial", "pipe", "empty", "hostile", "default", "reorder", "translated", "one", "none", "three"]
+      .map(stage => [stage, Array(stage === "one" ? 1 : stage === "none" ? 0 : 3).fill("LI")]), label + " Breadcrumbs");
+  assert.deepEqual(report.navList?.stages?.map(row => [row?.stage, row?.list?.tag, row?.list?.direction,
+    row?.sameFirstNode, row?.items?.map(item => item.current)]),
+    ["default", "horizontal", "vertical", "horizontal-again", "omitted-again"]
+      .map(stage => [stage, "UL", stage.startsWith("horizontal") ? "row" : "column", true, [null, "page"]]), label + " NavList");
+}
+
+// Playwright's fixed 1280x720 viewport yields non-interlaced 8-bit RGB(A).
+// Bound decoding to one frame, including one filter byte per scanline.
+function verifyScreenshot(bytes, id) {
+  const label = "CANDIDATE_SCREENSHOT: " + id;
+  assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", label);
+  const data = [];
+  let stride;
+  for (let offset = 8; offset + 12 <= bytes.length;) {
+    const size = bytes.readUInt32BE(offset);
+    const end = offset + 8 + size;
+    assert.ok(end + 4 <= bytes.length, label);
+    const type = bytes.toString("ascii", offset + 4, offset + 8);
+    assert.equal(crc32(bytes.subarray(offset + 4, end)), bytes.readUInt32BE(end), label);
+    const chunk = bytes.subarray(offset + 8, end);
+    if (offset === 8) {
+      assert.equal(type, "IHDR", label);
+      assert.equal(size, 13, label);
+      assert.deepEqual([chunk.readUInt32BE(), chunk.readUInt32BE(4), chunk[8], ...chunk.subarray(10)], [1280, 720, 8, 0, 0, 0], label);
+      assert.ok(chunk[9] === 2 || chunk[9] === 6, label);
+      stride = 1 + 1280 * (chunk[9] === 2 ? 3 : 4);
+    } else if (type === "IDAT") data.push(chunk);
+    else if (type === "IEND") {
+      assert.ok(data.length && !size && end + 4 === bytes.length, label);
+      const pixels = inflateSync(Buffer.concat(data), { maxOutputLength: 720 * stride });
+      assert.equal(pixels.length, 720 * stride, label);
+      for (let line = 0; line < pixels.length; line += stride) assert.ok(pixels[line] <= 4, label);
+      return;
+    }
+    offset = end + 4;
   }
+  assert.fail(label + " missing image data or terminator");
 }
 
 // Read only digest-checked records. Files merely present on disk do not count.
@@ -112,7 +168,7 @@ export function verifyQualification(candidate, records) {
     }
     if (framework === "react") assert.match(records.get(prefix + "ssr.html").toString(), /<button\b[^>]*>.*Hydrate.*<\/button>/s, label + " SSR");
     const browser = prefix + "browser-" + framework;
-    assert.equal(records.get(browser + ".png").subarray(0, 8).toString("hex"), "89504e470d0a1a0a", label + " screenshot");
+    verifyScreenshot(records.get(browser + ".png"), id);
     checkBrowser(json(browser + ".json"), framework, identity);
   }
 }
