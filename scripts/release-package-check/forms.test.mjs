@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertFormObservations, formCases, formSource } from "./forms.mjs";
+import { assertCompositeObservations, assertFormObservations, formCases, formSource } from "./forms.mjs";
 
 function valid() {
   const names = ["", "account", "accepted", "explicit", "inactive", "city", "alerts", "plan"];
@@ -100,3 +100,35 @@ for(const [label,mutate,pattern] of [
   ["explicit owner loses remote submission",r=>{r.explicit.remote=[]},/includes/],
   ["disabled default is erased",r=>{r.disabledDefault.value=""},/disabled default/],
 ]) test("rejects "+label,()=>{const r=controlled();mutate(r);assert.throws(()=>assertControlledFormObservations(r),pattern)});
+
+const initial = [["stay", "2031-03-07"], ["stay", "2031-03-09"], ["code", "00"]];
+const completed = [...initial.slice(0, 2), ["code", "0012"]];
+const blank = ["0", "0", "", ""];
+const digits = ["0", "0", "1", "2"];
+function validComposite() {
+  return {
+    stages: [
+      ["initial", initial, blank], ["completed", completed, digits], ["disabled", [], digits],
+      ["restored", completed, digits], ["reset", initial, blank],
+    ].map(([stage, data, fields]) => ({ stage, data, fields })),
+    changes: ["001", "0012"],
+    completions: ["0012"],
+  };
+}
+test("accepts repeated local calendar keys and an assembled OTP with leading zeros", () => {
+  assertCompositeObservations(validComposite());
+});
+for (const [name, mutate] of [
+  ["collapsed range", r => { r.stages[0].data.shift(); }],
+  ["misordered dates", r => { r.stages[1].data.reverse(); }],
+  ["per-digit form values", r => { r.stages[1].data.push(["code", "2"]); }],
+  ["no completion", r => { r.completions = []; }],
+  ["completion on reset", r => { r.completions.push("00"); }],
+  ["duplicate change", r => { r.changes.push("0012"); }],
+  ["stale visible digits", r => { r.stages[4].fields = digits; }],
+  ["disabled submission", r => { r.stages[2].data = completed; }],
+]) test("rejects " + name, () => {
+  const observation = structuredClone(validComposite());
+  mutate(observation);
+  assert.throws(() => assertCompositeObservations(observation), /composite/);
+});

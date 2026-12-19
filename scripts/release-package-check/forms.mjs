@@ -16,12 +16,70 @@ export const formCases = [
 ];
 const frameworks = ["react", "vue", "svelte", "angular", "lit"];
 
-export function formSource(framework) {
+function compositeCasesSource() {
+  return `
+    const host=document.getElementById("library-mount");
+    const dates=[new Date(2031,2,7),new Date(2031,2,9)];
+    const calendar={mode:"range",defaultValue:dates,locale:"ar-EG",ariaLabel:"التاريخ",previousMonthLabel:"السابق",nextMonthLabel:"التالي"};
+    const otp={length:4,defaultValue:"00",label:"الرمز",fieldLabel:"رقم"};
+    window.changeCalls=[]; window.completionCalls=[];
+    const cases=[
+      ["range","Calendar",{...calendar,name:"stay"}],
+      ["digits","OTP",{...otp,name:"code",onChange:value=>window.changeCalls.push(value),onComplete:value=>window.completionCalls.push(value)}],
+      ["disabled-day","Calendar",{...calendar,name:"disabled",disabled:true}],
+      ["unnamed-code","OTP",otp],
+    ];`;
+}
+
+export function assertCompositeObservations(observation) {
+  const dates = [["stay", "2031-03-07"], ["stay", "2031-03-09"]];
+  const entries = code => [...dates, ["code", code]];
+  const initial = ["0", "0", "", ""];
+  const filled = ["0", "0", "1", "2"];
+  assert.deepEqual(observation.stages, [
+    { stage: "initial", data: entries("00"), fields: initial },
+    { stage: "completed", data: entries("0012"), fields: filled },
+    { stage: "disabled", data: [], fields: filled },
+    { stage: "restored", data: entries("0012"), fields: filled },
+    { stage: "reset", data: entries("00"), fields: initial },
+  ], "composite submission and visible field reset");
+  assert.deepEqual(observation.changes, ["001", "0012"], "composite change callbacks");
+  assert.deepEqual(observation.completions, ["0012"], "composite OTP completion once per full entry");
+}
+
+async function exerciseCompositeForms(page, report) {
+  const fields = page.locator('[data-form-case="digits"] input[data-otp-index]');
+  const form = page.locator("#library");
+  const capture = async stage => {
+    await page.evaluate(() => new Promise(resolveFrame => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
+    report.stages.push({
+      stage, data: await form.evaluate(element => [...new FormData(element)]),
+      fields: await fields.evaluateAll(elements => elements.map(field => field.value)),
+    });
+  };
+  await fields.nth(3).waitFor({ state: "attached" });
+  await capture("initial");
+  await fields.nth(2).fill("1");
+  await fields.nth(3).fill("2");
+  await capture("completed");
+  await page.locator("#library > fieldset").evaluate(fieldset => { fieldset.disabled = true; });
+  await capture("disabled");
+  await page.locator("#library > fieldset").evaluate(fieldset => { fieldset.disabled = false; });
+  await capture("restored");
+  await form.evaluate(element => element.reset());
+  await capture("reset");
+  report.changes = await page.evaluate(() => window.changeCalls);
+  report.completions = await page.evaluate(() => window.completionCalls);
+  assert.deepEqual(report.errors, [], "composite runtime errors");
+  assertCompositeObservations(report);
+}
+
+export function formSource(framework, composite = false) {
   assert.ok(frameworks.includes(framework), "unknown forms framework");
   const suffix = framework === "angular" ? "Component" : framework === "lit" ? "Element" : "";
-  const names = [...new Set(formCases.map(([, name]) => name))];
+  const names = composite ? ["Calendar", "OTP"] : [...new Set(formCases.map(([, name]) => name))];
   const imports = names.map(name => name + suffix + " as " + name).join(", ");
-  const data = 'const cases = ' + JSON.stringify(formCases) + '; const host=document.getElementById("library-mount"); window.__resetChanges=[]; for(const [id,,props] of cases) if(id==="account"||id==="accepted") props.onChange=value=>window.__resetChanges.push([id,value]);';
+  const data = composite ? compositeCasesSource() : 'const cases = ' + JSON.stringify(formCases) + '; const host=document.getElementById("library-mount"); window.__resetChanges=[]; for(const [id,,props] of cases) if(id==="account"||id==="accepted") props.onChange=value=>window.__resetChanges.push([id,value]);';
   const mount = {
     react: `import React from "react"; import {createRoot} from "react-dom/client";
 createRoot(host).render(cases.map(([id,C,p])=>React.createElement("div",{"data-form-case":id,key:id},
@@ -37,13 +95,13 @@ for(const [id,C,p] of cases){const box=document.createElement("div");box.dataset
  const ref=createComponent(components[C],{environmentInjector:app.injector,projectableNodes:[[label]]});
  for(const [key,v] of Object.entries(p))ref.setInput(key,v);box.appendChild(ref.location.nativeElement);app.attachView(ref.hostView);ref.changeDetectorRef.detectChanges();
 }})();`,
-    lit: `for(const [id,C,p] of cases){const tag="fsds-"+C.replace(/[A-Z]/g,(c,i)=>(i?"-":"")+c.toLowerCase());
+    lit: `for(const [id,C,p] of cases){const tag="fsds-"+C.replace(/([a-z])([A-Z])/g,"$1-$2").toLowerCase();
 if(!customElements.get(tag))customElements.define(tag,components[C]);
 const box=document.createElement("div");box.dataset.formCase=id;host.appendChild(box);
 const el=new components[C]();Object.assign(el,p);if(C==="TextField"||C==="Switch"){const label=document.createElement("span");label.textContent="المدينة";if(C==="TextField")label.slot="label";el.appendChild(label);}box.appendChild(el);}`,
   };
   // JSON configuration keeps the public props identical across all target fixtures.
-  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework] + controlledSource(framework);
+  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework] + (composite ? "" : controlledSource(framework));
 }
 
 function controlledSource(framework) {
@@ -247,7 +305,11 @@ export function assertInstalledFormModules(inputs, { consumer, framework }) {
   return implementation;
 }
 
-export async function verifyInstalledForms({ repo, consumer, evidence, framework, browser }) {
+export const verifyInstalledForms = options => runInstalledForms(options, false);
+export const verifyInstalledCompositeForms = options => runInstalledForms(options, true);
+
+async function runInstalledForms({ repo, consumer, evidence, framework, browser }, composite) {
+  const file = (composite ? "composite-" : "forms-") + framework;
   assert.ok(frameworks.includes(framework), "unknown forms framework");
   const tools = createRequire(join(repo, "package.json"));
   const installed = createRequire(join(consumer, "package.json"));
@@ -276,25 +338,27 @@ export async function verifyInstalledForms({ repo, consumer, evidence, framework
   const observation = { framework, package: { name: packageManifest.name, version: packageManifest.version }, peer: { name: peerManifest.name, version: peerManifest.version }, node: process.versions.node, consumer: resolve(consumer), forms: { stages: [], errors: [] } };
   let ownedBrowser, page;
   try {
-    const bundle = await build({ absWorkingDir: resolve(consumer), tsconfigRaw: { compilerOptions: {} }, stdin: { contents: formSource(framework), resolveDir: consumer }, bundle: true, write: false, metafile: true, plugins, conditions: ["browser", "svelte"], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
+    const bundle = await build({ absWorkingDir: resolve(consumer), tsconfigRaw: { compilerOptions: {} }, stdin: { contents: formSource(framework, composite), resolveDir: consumer }, bundle: true, write: false, metafile: true, plugins, conditions: ["browser", "svelte"], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
     observation.bundleInputs = Object.keys(bundle.metafile.inputs);
     observation.modules = assertInstalledFormModules(bundle.metafile.inputs, { consumer, framework });
     browser ??= ownedBrowser = await tools("@playwright/test").chromium.launch();
     observation.browser = { engine: browser.browserType().name(), version: browser.version() };
     page = await browser.newPage({ locale: "ar-EG" });
     page.setDefaultTimeout(15000);
-    await page.setContent('<!doctype html><html lang="ar" dir="rtl"><body><form id="library"><div id="library-mount"></div></form>' + nativeFormMarkup.replace('<form id="native">', '<form id="native"><div id="native-mount">').replace("</form>", "</div></form>") + '<form id="library-other"><fieldset></fieldset></form><form id="native-other"><fieldset></fieldset></form><form id="controlled"><div id="controlled-mount"></div></form><form id="explicit-owner"></form></body></html>');
+    if (composite) await page.setContent('<!doctype html><html lang="ar" dir="rtl"><body><form id="library"><fieldset id="library-mount"></fieldset></form></body></html>');
+    else await page.setContent('<!doctype html><html lang="ar" dir="rtl"><body><form id="library"><div id="library-mount"></div></form>' + nativeFormMarkup.replace('<form id="native">', '<form id="native"><div id="native-mount">').replace("</form>", "</div></form>") + '<form id="library-other"><fieldset></fieldset></form><form id="native-other"><fieldset></fieldset></form><form id="controlled"><div id="controlled-mount"></div></form><form id="explicit-owner"></form></body></html>');
     page.on("pageerror", error => observation.forms.errors.push(error.message));
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
-    await exerciseForms({ page, observation });
+    if (composite) await exerciseCompositeForms(page, observation.forms);
+    else await exerciseForms({ page, observation });
     observation.passed = true;
     return observation;
   } catch (error) {
     observation.error = error.stack ?? String(error);
     throw error;
   } finally {
-    if (page) await page.screenshot({ path: join(evidence, "forms-" + framework + ".png"), fullPage: true }).catch(error => { observation.screenshotError = error.message; });
-    writeFileSync(join(evidence, "forms-" + framework + ".json"), JSON.stringify(observation, null, 2));
+    if (page) await page.screenshot({ path: join(evidence, file + ".png"), fullPage: true }).catch(error => { observation.screenshotError = error.message; });
+    writeFileSync(join(evidence, file + ".json"), JSON.stringify(observation, null, 2));
     await page?.close();
     await ownedBrowser?.close();
   }
