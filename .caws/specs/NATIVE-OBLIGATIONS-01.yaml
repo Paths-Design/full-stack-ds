@@ -1,0 +1,37 @@
+id: NATIVE-OBLIGATIONS-01
+title: 'Derive auditable native public contract obligations and reject incomplete inventories'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-19T23:54:05.507Z'
+updated_at: '2026-12-19T23:54:05.507Z'
+created_by_session: '01a290b8-6f7b-7fa3-b245-cb2a67ced0fb'
+blast_radius:
+  modules:
+    - 'native release qualification'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/native-release/inventory/'
+  out: []
+invariants:
+  - 'Inventory never implies runtime behavior qualification'
+  - 'Production contracts and target semantics remain unchanged'
+acceptance:
+  - id: A1
+    given: 'current contracts and six native targets'
+    when: 'deriving inventory'
+    then: 'every corpus component and public obligation has source coordinates with admitted and omitted projections distinguished'
+  - id: A2
+    given: 'malformed registry contracts or evidence'
+    when: 'validating inventory'
+    then: 'missing duplicate stale substituted and contradictory records are rejected with specific diagnostics'
+  - id: A3
+    given: 'the current repository'
+    when: 'running inventory and hostile tests'
+    then: 'raw JSON and exact findings are retained without runtime coverage claims'
+non_functional: {}
+contracts:
+  - name: 'native-obligation-inventory'
+    type: contract-test
+    path: 'scripts/native-release/inventory/inventory.test.mjs'
