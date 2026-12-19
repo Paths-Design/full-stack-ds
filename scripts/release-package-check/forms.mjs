@@ -21,7 +21,7 @@ export function formSource(framework) {
   const suffix = framework === "angular" ? "Component" : framework === "lit" ? "Element" : "";
   const names = [...new Set(formCases.map(([, name]) => name))];
   const imports = names.map(name => name + suffix + " as " + name).join(", ");
-  const data = 'const cases = ' + JSON.stringify(formCases) + '; const host=document.getElementById("library-mount");';
+  const data = 'const cases = ' + JSON.stringify(formCases) + '; const host=document.getElementById("library-mount"); window.__resetChanges=[]; for(const [id,,props] of cases) if(id==="account"||id==="accepted") props.onChange=value=>window.__resetChanges.push([id,value]);';
   const mount = {
     react: `import React from "react"; import {createRoot} from "react-dom/client";
 createRoot(host).render(cases.map(([id,C,p])=>React.createElement("div",{"data-form-case":id,key:id},
@@ -127,8 +127,17 @@ export function assertFormObservations(report) {
     }
     assert.deepEqual(sorted(report.stages[index].otherLibrary), sorted(report.stages[index].otherNative), label + ": previous form excludes moved controls");
   }
-  assert.deepEqual(sorted(report.stages[1].native.data), sorted([["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"]]), "native reference expected completed entries");
+
   assert.deepEqual(sorted(report.stages[4].native.data), [], "disabled fieldset excludes every native control");
+  const completed = sorted([["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"]]);
+  for (const index of [1, 3, 5]) assert.deepEqual(sorted(report.stages[index].native.data), completed, "native reference expected completed entries");
+  for (const index of [0, 2]) assert.deepEqual(sorted(report.stages[index].native.data), [["account", ""], ["city", ""]], "empty required controls stay named");
+  for (const row of report.stages.slice(3)) assert.deepEqual(row.otherNative, [], "previous form must be empty after reassociation");
+  assert.deepEqual(report.canceled, { ...report.stages[1], stage: "canceled" }, "canceled reset must leave the entire filled form intact");
+  assert.deepEqual(report.resetCallbacks?.filled, [["account", "نور"], ["accepted", true]], "expected user callbacks before testing reset");
+  for (const key of ["canceled", "reset"]) {
+    assert.deepEqual(report.resetCallbacks[key], report.resetCallbacks.filled, "silent reset must not add a change callback");
+  }
   assertControlledFormObservations(report.controlled);
 }
 
@@ -164,7 +173,9 @@ export async function exerciseForms({ page, observation }) {
     }
     const otherLibrary = await page.locator("#library").evaluate(el => [...new FormData(el)]);
     const otherNative = await page.locator("#native").evaluate(el => [...new FormData(el)]);
-    report.stages.push({ stage, ...facts, otherLibrary, otherNative });
+    const row = { stage, ...facts, otherLibrary, otherNative };
+    if (stage === "canceled") report.canceled = row;
+    else report.stages.push(row);
   };
   const fill = async () => {
     for (const side of ["native", "library"]) {
@@ -184,9 +195,22 @@ export async function exerciseForms({ page, observation }) {
     await snapshot("initial");
     await fill();
     await snapshot("filled");
+    const requests = () => page.evaluate(() => window.__resetChanges);
+    report.resetCallbacks = { filled: await requests() };
+    await page.evaluate(() => {
+      for (const side of ["library", "native"]) {
+        const form = document.getElementById(side);
+        form.addEventListener("reset", event => event.preventDefault(), { once: true });
+        form.reset();
+      }
+    });
+    await wait();
+    await snapshot("canceled");
+    report.resetCallbacks.canceled = await requests();
     await page.evaluate(() => { document.querySelector("#library").reset(); document.querySelector("#native").reset(); });
     await wait();
     await snapshot("reset");
+    report.resetCallbacks.reset = await requests();
     // A form move must change the controls' actual owner, without remounting.
     await fill();
     await page.evaluate(() => { for (const side of ["library", "native"]) document.querySelector("#" + side + "-other fieldset").appendChild(document.querySelector("#" + side + "-mount")); });
