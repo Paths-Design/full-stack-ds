@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from "node:fs";
+import { join, resolve, relative, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const formCases = [
@@ -43,7 +43,55 @@ const box=document.createElement("div");box.dataset.formCase=id;host.appendChild
 const el=new components[C]();Object.assign(el,p);if(C==="TextField"||C==="Switch"){const label=document.createElement("span");label.textContent="المدينة";if(C==="TextField")label.slot="label";el.appendChild(label);}box.appendChild(el);}`,
   };
   // JSON configuration keeps the public props identical across all target fixtures.
-  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework];
+  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework] + controlledSource(framework);
+}
+
+function controlledSource(framework) {
+  const setup = 'window.__formRequests=[]; const controlHost=document.getElementById("controlled-mount"); const textRequest=v=>window.__formRequests.push(["text",v]); const gateRequest=v=>window.__formRequests.push(["gate",v]);';
+  const renderers = {
+    react: 'let parentText="دبي",parentGate=false; const controlRoot=createRoot(controlHost); const renderControlled=()=>controlRoot.render(React.createElement(React.Fragment,null,React.createElement(Input,{name:"controlledText",ariaLabel:"متحكم",value:parentText,onChange:textRequest}),React.createElement(Checkbox,{name:"controlledGate",ariaLabel:"اختيار متحكم",checked:parentGate,onChange:gateRequest}))); window.__acceptForms=()=>{parentText="قبول";parentGate=true;renderControlled()};renderControlled();',
+    vue: 'import {reactive} from "vue";const parentState=reactive({text:"دبي",gate:false});createApp({render:()=>[h(Input,{name:"controlledText",ariaLabel:"متحكم",value:parentState.text,onChange:textRequest}),h(Checkbox,{name:"controlledGate",ariaLabel:"اختيار متحكم",checked:parentState.gate,onChange:gateRequest})]}).mount(controlHost);window.__acceptForms=()=>{parentState.text="قبول";parentState.gate=true};',
+    svelte: 'import {SvelteMap} from "svelte/reactivity";const parentState=new SvelteMap([["text","دبي"],["gate",false]]);mount(Input,{target:controlHost,props:{name:"controlledText",ariaLabel:"متحكم",get value(){return parentState.get("text")},onChange:textRequest}});mount(Checkbox,{target:controlHost,props:{name:"controlledGate",ariaLabel:"اختيار متحكم",get checked(){return parentState.get("gate")},onChange:gateRequest}});window.__acceptForms=()=>{parentState.set("text","قبول");parentState.set("gate",true)};',
+    angular: '(async()=>{const app=await createApplication({providers:[provideZonelessChangeDetection()]});const refs=[];for(const [C,props] of [[Input,{name:"controlledText",ariaLabel:"متحكم",value:"دبي",onChange:textRequest}],[Checkbox,{name:"controlledGate",ariaLabel:"اختيار متحكم",checked:false,onChange:gateRequest}]]){const ref=createComponent(C,{environmentInjector:app.injector});for(const [k,v] of Object.entries(props))ref.setInput(k,v);controlHost.appendChild(ref.location.nativeElement);app.attachView(ref.hostView);ref.changeDetectorRef.detectChanges();refs.push(ref)}window.__acceptForms=()=>{refs[0].setInput("value","قبول");refs[1].setInput("checked",true);refs.forEach(r=>r.changeDetectorRef.detectChanges())}})();',
+    lit: 'const controlledText=Object.assign(new Input(),{name:"controlledText",ariaLabel:"متحكم",value:"دبي",onChange:textRequest});const controlledGate=Object.assign(new Checkbox(),{name:"controlledGate",ariaLabel:"اختيار متحكم",checked:false,onChange:gateRequest});controlHost.append(controlledText,controlledGate);window.__acceptForms=()=>{controlledText.value="قبول";controlledGate.checked=true};',
+  };
+  return setup + renderers[framework];
+}
+
+export function assertControlledFormObservations(result) {
+  assert.deepEqual(result.refused.requests, [["text","رفض"],["gate",true]], "controlled requests preserve callback values");
+  assert.deepEqual(result.refused.values, ["دبي",false], "controlled parent refusal restores DOM");
+  assert.deepEqual(sorted(result.refused.data), [["controlledText","دبي"]], "controlled refused values cannot enter form data");
+  for (const stage of ["accepted","reset"]) {
+    assert.deepEqual(result[stage].values, ["قبول",true], stage + ": accepted controlled state");
+    assert.deepEqual(sorted(result[stage].data), sorted([["controlledText","قبول"],["controlledGate","on"]]), stage + ": controlled submitted values");
+    assert.deepEqual(result[stage].requests, result.refused.requests, stage + ": parent changes and reset cannot emit user callbacks");
+  }
+  assert.deepEqual(result.explicit.owner, [], "explicit owner excludes the containing form");
+  assert.deepEqual(result.explicit.remote, [["account","نور"]], "explicit owner includes the named value");
+  assert.deepEqual(result.disabledDefault, { disabled: true, value: "never" }, "individual disabled default survives fieldset changes");
+}
+
+async function exerciseControlledForms(page, report) {
+  const wait=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const text=page.locator('#controlled input[name="controlledText"]'), gate=page.locator('#controlled input[name="controlledGate"]');
+  await text.waitFor({state:"attached"});
+  const capture=async()=>({ values:[await text.inputValue(),await gate.isChecked()],data:await page.locator("#controlled").evaluate(f=>[...new FormData(f)]),requests:await page.evaluate(()=>window.__formRequests) });
+  const result=report.controlled={};
+  await text.fill("رفض");await gate.focus();await page.keyboard.press("Space");await wait();result.refused=await capture();
+  await page.evaluate(()=>window.__acceptForms());await wait();result.accepted=await capture();
+  await page.locator("#controlled").evaluate(f=>f.reset());await wait();result.reset=await capture();
+  // Native controls use their form attribute. Form-associated custom elements own it on their host.
+  await page.locator('#library-mount [data-form-case="account"] input').evaluate(input=>{
+    let owner=input,root=input.getRootNode();while(root.host){owner=root.host;root=owner.getRootNode()}
+    owner.setAttribute("form","explicit-owner");
+  });
+  await wait();result.explicit={ owner:await page.locator("#library-other").evaluate(f=>[...new FormData(f)].filter(([k])=>k==="account")),remote:await page.locator("#explicit-owner").evaluate(f=>[...new FormData(f)]) };
+  await page.locator("#library-other > fieldset").evaluate(f=>{f.disabled=true});
+  await wait();await page.locator("#library-other > fieldset").evaluate(f=>{f.disabled=false});await wait();
+  const inactive=page.locator('#library-mount [data-form-case="inactive"] input');
+  result.disabledDefault={disabled:await inactive.isDisabled(),value:await inactive.inputValue()};
+  return result;
 }
 
 export const nativeFormMarkup = `<form id="native">
@@ -81,6 +129,7 @@ export function assertFormObservations(report) {
   }
   assert.deepEqual(sorted(report.stages[1].native.data), sorted([["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"]]), "native reference expected completed entries");
   assert.deepEqual(sorted(report.stages[4].native.data), [], "disabled fieldset excludes every native control");
+  assertControlledFormObservations(report.controlled);
 }
 
 export async function exerciseForms({ page, observation }) {
@@ -149,9 +198,29 @@ export async function exerciseForms({ page, observation }) {
     await page.evaluate(() => document.querySelectorAll("fieldset").forEach(el => { el.disabled = false; }));
     await wait();
     await snapshot("restored");
+    await exerciseControlledForms(page, report);
     assertFormObservations(report);
     return report;
   } finally { page.off("pageerror", errors); }
+}
+
+export function assertInstalledFormModules(inputs, { consumer, framework }) {
+  const root = realpathSync(consumer);
+  const packageRoot = join(root, "node_modules/@fsds", framework);
+  assert.equal(realpathSync(packageRoot), packageRoot, "forms package cannot link outside installed consumer");
+  const implementation = [];
+  for (const input of Object.keys(inputs)) {
+    if (input.startsWith("<")) continue;
+    const path = realpathSync(resolve(consumer, input));
+    assert.ok(!/[/\\]packages[/\\]ds-[^/\\]+[/\\]src[/\\]/.test(path), "forms bundle imported workspace implementation: " + path);
+    if (path.includes("/@fsds/" + framework + "/")) {
+      const local = relative(join(packageRoot, "dist"), path);
+      assert.ok(local && !local.startsWith("..") && !isAbsolute(local), "forms implementation escaped installed dist: " + path);
+      implementation.push(path);
+    }
+  }
+  assert.ok(implementation.length, "form fixture must load installed public package");
+  return implementation;
 }
 
 export async function verifyInstalledForms({ repo, consumer, evidence, framework, browser }) {
@@ -183,14 +252,14 @@ export async function verifyInstalledForms({ repo, consumer, evidence, framework
   const observation = { framework, package: { name: packageManifest.name, version: packageManifest.version }, peer: { name: peerManifest.name, version: peerManifest.version }, node: process.versions.node, consumer: resolve(consumer), forms: { stages: [], errors: [] } };
   let ownedBrowser, page;
   try {
-    const bundle = await build({ stdin: { contents: formSource(framework), resolveDir: consumer }, bundle: true, write: false, metafile: true, plugins, conditions: ["browser", "svelte"], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
-    observation.modules = Object.keys(bundle.metafile.inputs).filter(path => path.includes("@fsds/" + framework + "/dist/"));
-    assert.ok(observation.modules.length, "form fixture must load installed public package");
+    const bundle = await build({ absWorkingDir: resolve(consumer), tsconfigRaw: { compilerOptions: {} }, stdin: { contents: formSource(framework), resolveDir: consumer }, bundle: true, write: false, metafile: true, plugins, conditions: ["browser", "svelte"], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
+    observation.bundleInputs = Object.keys(bundle.metafile.inputs);
+    observation.modules = assertInstalledFormModules(bundle.metafile.inputs, { consumer, framework });
     browser ??= ownedBrowser = await tools("@playwright/test").chromium.launch();
     observation.browser = { engine: browser.browserType().name(), version: browser.version() };
     page = await browser.newPage({ locale: "ar-EG" });
     page.setDefaultTimeout(15000);
-    await page.setContent('<!doctype html><html lang="ar" dir="rtl"><body><form id="library"><div id="library-mount"></div></form>' + nativeFormMarkup.replace('<form id="native">', '<form id="native"><div id="native-mount">').replace("</form>", "</div></form>") + '<form id="library-other"><fieldset></fieldset></form><form id="native-other"><fieldset></fieldset></form></body></html>');
+    await page.setContent('<!doctype html><html lang="ar" dir="rtl"><body><form id="library"><div id="library-mount"></div></form>' + nativeFormMarkup.replace('<form id="native">', '<form id="native"><div id="native-mount">').replace("</form>", "</div></form>") + '<form id="library-other"><fieldset></fieldset></form><form id="native-other"><fieldset></fieldset></form><form id="controlled"><div id="controlled-mount"></div></form><form id="explicit-owner"></form></body></html>');
     page.on("pageerror", error => observation.forms.errors.push(error.message));
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
     await exerciseForms({ page, observation });

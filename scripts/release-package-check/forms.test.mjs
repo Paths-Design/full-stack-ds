@@ -8,7 +8,7 @@ function valid() {
   const filled = ["unused", "نور", "on", "yes", "never", "دبي", "yes", "a"];
   const base = formCases.map(([id], i) => ({ case: id, name: names[i], value: initial[i], checked: false,
     disabled: i === 4, valid: ![1, 5].includes(i), associated: true, attributes: { name: names[i] || null, type: null, placeholder: null } }));
-  return { errors: [], stages: ["initial", "filled", "reset", "reassociated", "disabled", "restored"].map(stage => {
+  return { controlled: controlled(), errors: [], stages: ["initial", "filled", "reset", "reassociated", "disabled", "restored"].map(stage => {
     const active = ["filled", "reassociated", "disabled", "restored"].includes(stage);
     const data = stage === "disabled" ? [] : active ?
       [["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"]] : [["account", ""], ["city", ""]];
@@ -46,3 +46,48 @@ test("effective host association permits an unassociated shadow input", () => {
   assertFormObservations(report);
 });
 test("rejects unknown framework", () => assert.throws(() => formSource("native"), /unknown forms framework/));
+
+import { assertInstalledFormModules, assertControlledFormObservations } from "./forms.mjs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createRequire } from "node:module";
+
+test("nested consumer ignores parent workspace aliases and rejects contaminated provenance", async t => {
+  const root=mkdtempSync(join(tmpdir(),"forms-resolution-"));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const consumer=join(root,"consumer"), workspace=join(root,"packages/ds-react/src");
+  mkdirSync(join(consumer,"node_modules/@fsds/react/dist"),{recursive:true});
+  mkdirSync(workspace,{recursive:true});
+  writeFileSync(join(root,"tsconfig.json"),JSON.stringify({compilerOptions:{baseUrl:".",paths:{"@fsds/react":["packages/ds-react/src/index.js"]}}}));
+  writeFileSync(join(workspace,"index.js"),"export const marker='workspace';");
+  writeFileSync(join(consumer,"node_modules/@fsds/react/package.json"),JSON.stringify({name:"@fsds/react",exports:"./dist/index.js"}));
+  writeFileSync(join(consumer,"node_modules/@fsds/react/dist/index.js"),"export const marker='installed';");
+  const require=createRequire(import.meta.url),{build}=createRequire(require.resolve("vite"))("esbuild");
+  const options={absWorkingDir:consumer,stdin:{contents:'import {marker} from "@fsds/react";console.log(marker)',resolveDir:consumer},write:false,bundle:true,metafile:true};
+  const contaminated=await build(options);
+  assert.throws(()=>assertInstalledFormModules(contaminated.metafile.inputs,{consumer,framework:"react"}),/workspace implementation/);
+  const installed=await build({...options,tsconfigRaw:{compilerOptions:{}}});
+  assert.equal(assertInstalledFormModules(installed.metafile.inputs,{consumer,framework:"react"}).length,1);
+});
+
+function controlled() {
+  const requests=[["text","رفض"],["gate",true]];
+  return {
+    refused:{values:["دبي",false],data:[["controlledText","دبي"]],requests},
+    accepted:{values:["قبول",true],data:[["controlledText","قبول"],["controlledGate","on"]],requests:structuredClone(requests)},
+    reset:{values:["قبول",true],data:[["controlledText","قبول"],["controlledGate","on"]],requests:structuredClone(requests)},
+    explicit:{owner:[],remote:[["account","نور"]]},
+    disabledDefault:{disabled:true,value:"never"},
+  };
+}
+test("accepts controlled refusal, parent acceptance and explicit association",()=>assertControlledFormObservations(controlled()));
+for(const [label,mutate,pattern] of [
+  ["refused input enters DOM",r=>{r.refused.values[0]="رفض"},/refusal restores/],
+  ["refused value enters form data",r=>{r.refused.data[0][1]="رفض"},/refused values/],
+  ["parent change emits callback",r=>{r.accepted.requests.push(["gate",true])},/cannot emit/],
+  ["reset loses controlled state",r=>{r.reset.values[0]=""},/accepted controlled/],
+  ["explicit owner retains containing submission",r=>{r.explicit.owner.push(["account","نور"])},/excludes/],
+  ["explicit owner loses remote submission",r=>{r.explicit.remote=[]},/includes/],
+  ["disabled default is erased",r=>{r.disabledDefault.value=""},/disabled default/],
+]) test("rejects "+label,()=>{const r=controlled();mutate(r);assert.throws(()=>assertControlledFormObservations(r),pattern)});
