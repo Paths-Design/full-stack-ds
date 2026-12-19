@@ -177,13 +177,17 @@ export async function verifyInstalledForms({ repo, consumer, evidence, framework
     }); } });
   }
   mkdirSync(evidence, { recursive: true });
-  const observation = { framework, consumer: resolve(consumer), forms: { stages: [], errors: [] } };
+  const packageManifest = JSON.parse(readFileSync(join(consumer, "node_modules/@fsds", framework, "package.json"), "utf8"));
+  const peerName = { react: "react", vue: "vue", svelte: "svelte", angular: "@angular/core", lit: "lit" }[framework];
+  const peerManifest = JSON.parse(readFileSync(join(consumer, "node_modules", peerName, "package.json"), "utf8"));
+  const observation = { framework, package: { name: packageManifest.name, version: packageManifest.version }, peer: { name: peerManifest.name, version: peerManifest.version }, node: process.versions.node, consumer: resolve(consumer), forms: { stages: [], errors: [] } };
   let ownedBrowser, page;
   try {
     const bundle = await build({ stdin: { contents: formSource(framework), resolveDir: consumer }, bundle: true, write: false, metafile: true, plugins, conditions: ["browser", "svelte"], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
     observation.modules = Object.keys(bundle.metafile.inputs).filter(path => path.includes("@fsds/" + framework + "/dist/"));
     assert.ok(observation.modules.length, "form fixture must load installed public package");
     browser ??= ownedBrowser = await tools("@playwright/test").chromium.launch();
+    observation.browser = { engine: browser.browserType().name(), version: browser.version() };
     page = await browser.newPage({ locale: "ar-EG" });
     page.setDefaultTimeout(15000);
     await page.setContent('<!doctype html><html lang="ar" dir="rtl"><body><form id="library"><div id="library-mount"></div></form>' + nativeFormMarkup.replace('<form id="native">', '<form id="native"><div id="native-mount">').replace("</form>", "</div></form>") + '<form id="library-other"><fieldset></fieldset></form><form id="native-other"><fieldset></fieldset></form></body></html>');
