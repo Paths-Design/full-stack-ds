@@ -1,3 +1,4 @@
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -145,7 +146,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir);
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -195,7 +196,7 @@ function generateAngularCompoundStateRootSource(ir: ComponentIR): string {
   const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
   const setterName = `set${capitalize(channelName)}`;
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
 
   // Build @Input declarations
   const propLines: string[] = [];
@@ -452,7 +453,7 @@ function generateAngularDisclosureStateRootSource(ir: ComponentIR): string {
   const hasCollapsible = ir.styledProps.some((p) => p.name === "collapsible");
   const hasDisabled = ir.styledProps.some((p) => p.name === "disabled");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
 
   const propLines: string[] = [];
   const declaredProps = new Set<string>();
@@ -1989,6 +1990,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
     );
   }
+  if (ir.formSubmission) lines.push(`  protected readonly fsdsFormValues = fsdsFormValues;`);
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   // Resolved messages: a computed signal over the injected catalog, read by
   // template (`fsdsMessages().key`) and class (`this.fsdsMessages().key`).
@@ -3179,6 +3181,14 @@ function renderAngularDomNode(
   const renderedChildren = node.children.map((c) =>
     renderAngularDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderAngularBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderAngularBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderAngularBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // IR-DOM-BINDING-CAPABILITY-01: content binding lowers to Angular's
   // `{{ expr }}` interpolation as the element's text content. Mutually
@@ -4057,3 +4067,8 @@ const VOID_HTML_ELEMENTS_ANGULAR = new Set([
   "track",
   "wbr",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `@for (entry of ${values}; track $index) { <input type="hidden" data-fsds-form-value="" [attr.name]="${name}" [value]="entry" [disabled]="${disabled}" /> }`;
+}

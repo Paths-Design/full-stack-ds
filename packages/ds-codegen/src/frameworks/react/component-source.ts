@@ -1,3 +1,4 @@
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -254,7 +255,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + formSerializerSource(ir);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -3258,6 +3259,14 @@ function renderReactDomNode(
   const renderedChildren = node.children.map((c) =>
     renderReactDomNode(c, childCtx, indent + 2),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderReactBinding("value", fact.value, ctx) ?? "undefined";
+    const name = renderReactBinding("value", { kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderReactBinding("value", { kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // ICON-CATALOG-RUNTIME-DELIVERY-01: a glyph node's svg surface comes from
   // the resolved catalog record — data-fsds-icon + viewBox + width/height
@@ -3759,3 +3768,8 @@ const NUMERIC_JSX_ATTRS = new Set([
   "aria-colcount", "aria-colindex", "aria-colspan",
   "aria-rowcount", "aria-rowindex", "aria-rowspan",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `{${values}.map((entry, index) => <input key={index} type="hidden" data-fsds-form-value="" name={${name}} value={entry} disabled={${disabled}} />)}`;
+}

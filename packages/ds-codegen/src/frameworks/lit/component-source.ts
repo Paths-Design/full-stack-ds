@@ -1,3 +1,4 @@
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -1487,7 +1488,7 @@ function generateDisclosureStateSource(ir: ComponentIR): string {
   const multiplePart = getMultipleItemPart(ir);
   let importsBody = generateCompoundStateImports(ir);
   importsBody += `\nimport { toggleInteractionItem } from "../../primitives/interaction.js";`;
-  const typesBody = generateDisclosureContextTypesLit(ir);
+  const typesBody = generateDisclosureContextTypesLit(ir) + formSerializerSource(ir);
 
   const itemNode = ir.dom && itemPart ? litFindDomNode(ir.dom, itemPart.name) : undefined;
   const chevronNode = itemNode?.children?.find(
@@ -1532,7 +1533,7 @@ function generateDisclosureStateSource(ir: ComponentIR): string {
 function generateCompoundStateSource(ir: ComponentIR): string {
   // The tab list's keyboard handler reads the inline direction.
   const importsBody = `${generateCompoundStateImports(ir)}\nimport { isRtl } from '../../primitives/direction/direction.js';`;
-  const typesBody = generateCompoundStateTypes(ir);
+  const typesBody = generateCompoundStateTypes(ir) + formSerializerSource(ir);
   const componentBody = [
     generateCompoundStateRootClass(ir),
     "",
@@ -1583,7 +1584,7 @@ export function generateLitComponentSource(ir: ComponentIR): string {
     return generateCompoundStateSource(ir);
   }
 
-  const typesBody = generateTypes(ir);
+  const typesBody = generateTypes(ir) + formSerializerSource(ir);
   // Lit framework boundary: parts whose native realization is in the
   // HTML table content model set (TABLE_COMPOSITION_TAGS) CANNOT be
   // exported as autonomous custom elements. Autonomous custom elements
@@ -3071,6 +3072,14 @@ function renderLitDomNode(
   const renderedChildren = node.children.map((c) =>
     renderLitDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderLitBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderLitBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderLitBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // IR-DOM-BINDING-CAPABILITY-01: content binding lowers to a `${...}`
   // interpolation as the element's child content. Lit's html`` tagged
@@ -3968,3 +3977,8 @@ const VOID_HTML_ELEMENTS_LIT = new Set([
   "track",
   "wbr",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `\${${values}.map(entry => html\`<input type="hidden" data-fsds-form-value="" name=\${ifDefined(${name})} .value=\${entry} ?disabled=\${${disabled}} />\`)}`;
+}

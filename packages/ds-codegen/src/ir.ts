@@ -1,3 +1,4 @@
+import { buildFormSubmission, type FormSubmissionIR } from "./form-submission.js";
 import { buildDesignBindings, type DesignBindingIR } from './design-properties.js';
 import { buildPagedSetIR, PAGED_VALUES, PAGED_ACTIONS, type PagedSetIR, type PagedValue, type PagedAction } from "./paging.js";
 import { buildDateGridIR, parseDateGridBinding, type DateGridIR, type DateGridValue, type DateGridAction } from "./date-grid.js";
@@ -944,6 +945,7 @@ export interface KeyboardActionIR {
  * its idiomatic representation.
  */
 export interface DomNodeIR {
+  formSubmission?: FormSubmissionIR;
   /** This input owns the local query for a filtered array iteration. */
   collectionQueryInput?: boolean;
   /** Native identity and ARIA naming attributes target this node. */
@@ -1823,6 +1825,7 @@ export interface TextOverflowIR {
 }
 
 export interface ComponentIR {
+  formSubmission?: FormSubmissionIR;
   /** Identity */
   name: string;
   cssPrefix: string;
@@ -2225,6 +2228,8 @@ export function buildComponentIR(
   // Domain checks run on a DOM whose bindings and iteration scopes are valid.
   const collectionFilter = resolveCollectionFilter(dom, styledProps);
   const dateGrid = buildDateGridIR(contract, behavior.normalizedChannels, dom);
+  const formSubmission = buildFormSubmission(contract, dom);
+  if (dom && formSubmission) dom.formSubmission = formSubmission;
   const transfer = buildTransferIR(contract, behavior.normalizedChannels, dom);
 
   // CODEGEN-RECURSIVE-COMPOSITION-01: resolve componentRef nodes into typed
@@ -2326,6 +2331,7 @@ export function buildComponentIR(
     motion,
     pagedSet,
     dateGrid,
+    ...(formSubmission ? { formSubmission } : {}),
     collectionFilter,    ...(transfer ? { transfer } : {}),
     tokenFacts,
     designBindings,

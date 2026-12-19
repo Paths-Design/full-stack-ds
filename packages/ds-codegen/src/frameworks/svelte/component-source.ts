@@ -1,3 +1,4 @@
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -131,7 +132,7 @@ function generateSvelteInstanceSource(ir: ComponentIR): string {
   // the package's own build, before dist exists.
   const importsBody = [`import { Stack } from "../../primitives/index.js";`, ...svelteMessageImports(ir)].join("\n");
 
-  const typesBody = generateTypeAliases(ir);
+  const typesBody = generateTypeAliases(ir) + formSerializerSource(ir);
   const propsBody = generatePropsBlock(ir);
   const classesBody = generateClassesDerived(ir);
 
@@ -368,7 +369,7 @@ function generateSvelteCompoundStateRootSource(ir: ComponentIR): string {
   ].join("\n");
 
   // Type aliases for variant props
-  const typesBody = generateTypeAliases(ir);
+  const typesBody = generateTypeAliases(ir) + formSerializerSource(ir);
 
   // Props interface — styledProps already include value/defaultValue/onValueChange/idBase
   // for Tabs, so we just iterate them. Then add class, data-testid, children.
@@ -1455,7 +1456,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1724,7 +1725,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + formSerializerSource(ir) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -2291,6 +2292,14 @@ function renderSvelteDomNode(
   const renderedChildren = node.children.map((c) =>
     renderSvelteDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderSvelteBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderSvelteBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderSvelteBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // componentRef: render the referenced component by its PascalCase name.
   // Svelte resolves a capitalized tag to an imported component; `attr={expr}`
@@ -3018,3 +3027,8 @@ const ARIA_BOOLEANISH_ATTRS = new Set([
   "aria-readonly",
   "aria-required",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `{#each ${values} as entry, index (index)}<input type="hidden" data-fsds-form-value="" name={${name}} value={entry} disabled={${disabled}} />{/each}`;
+}

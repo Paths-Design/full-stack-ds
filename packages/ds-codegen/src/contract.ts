@@ -871,6 +871,7 @@ export interface ContractSurface {
 }
 
 export interface ContractFormSerialization {
+  encoding?: "date";
   valueType: string;
   valueSource: string;
   omitWhen?: 'unchecked' | 'empty' | 'disabled' | 'never';

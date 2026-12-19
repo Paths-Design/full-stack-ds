@@ -1,3 +1,4 @@
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -129,7 +130,7 @@ export function generateVueComponentSource(ir: ComponentIR): string {
     ...vueMessageImports(ir),
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = generateDefineProps(ir);
   const classesBody = generateClassesComputed(ir);
@@ -602,7 +603,7 @@ function generateVueCompoundStateRootSource(ir: ComponentIR): string {
     `import { use${name}, provide${name}Context } from "./use${name}.js";`,
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
 
   // Build Props interface — same as the standard path but without class logic
   const propNames = new Set(ir.styledProps.map((p) => p.name));
@@ -776,7 +777,7 @@ function generateVueDisclosureStateRootSource(ir: ComponentIR): string {
     `import { use${name}, provide${name}Context } from "./use${name}.js";`,
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
 
   const propNames = new Set(ir.styledProps.map((p) => p.name));
   const propsLines: string[] = [`interface Props {`];
@@ -1660,7 +1661,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...vueMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + formSerializerSource(ir);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
 
@@ -2658,6 +2659,14 @@ function renderVueDomNode(
   const renderedChildren = node.children.map((c) =>
     renderVueDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderVueBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderVueBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderVueBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   const textChildLines = textChildren.map(
     (tc) => `${" ".repeat(childIndent)}${tc}`,
@@ -3284,4 +3293,9 @@ function rewriteAriaBoolean(rendered: string, key: string): string {
     return `:${boundMatch[1]}="${expr} === undefined ? undefined : Boolean(${expr})"`;
   }
   return rendered;
+}
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `<input v-for="(entry, index) in ${values}" :key="index" type="hidden" data-fsds-form-value="" :name="${name}" :value="entry" :disabled="${disabled}" />`;
 }

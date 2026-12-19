@@ -541,6 +541,8 @@
     },
     "serialization": {
       "valueType": "string",
+      "encoding": "date",
+      "multiple": true,
       "valueSource": "channel:value",
       "omitWhen": "empty"
     },
