@@ -1,3 +1,4 @@
+import { checkPostcard, checkBreadcrumbs } from "./composition.mjs";
 import { crc32, inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
 
@@ -74,16 +75,12 @@ function checkBrowser(report, framework, identity) {
   assert.equal(report.links?.disabledAX?.disabled, true, label + " Links");
   assert.equal(report.token, "#440154", label + " token");
   assert.ok(report.icon?.paths?.length > 0, label + " icon");
-  assert.deepEqual(report.postcard?.stages?.map(row => [row?.stage, row?.width, row?.article?.tag]),
-    ["default-320", "updated-320", "translated-320", "formatted-rtl-320", "formatted-rtl-240", "fallback-rtl-240", "expanded-rtl-240"]
-      .map(stage => [stage, Number(stage.slice(-3)), "ARTICLE"]), label + " Postcard");
+  checkPostcard(report.postcard?.stages, label + " Postcard");
   assert.deepEqual(report.blockquote?.stages?.map(row => [row?.stage, row?.sameElement, row?.quote?.tag, row?.quote?.cite]), [
     ["undefined", null], ["source", "https://example.test/مصدر/日本語?quote=Prêt&edition=2#نص"],
     ["changed", "../sources/別の引用?edition=3&lang=ar#مقطع"], ["empty", ""], ["cleared", null],
   ].map(([stage, cite]) => [stage, true, "BLOCKQUOTE", cite]), label + " Blockquote");
-  assert.deepEqual(report.breadcrumbs?.stages?.map(row => [row?.stage, row?.roots?.map(root => root.tag)]),
-    ["initial", "pipe", "empty", "hostile", "default", "reorder", "translated", "one", "none", "three"]
-      .map(stage => [stage, Array(stage === "one" ? 1 : stage === "none" ? 0 : 3).fill("LI")]), label + " Breadcrumbs");
+  checkBreadcrumbs(report.breadcrumbs?.stages, framework, label + " Breadcrumbs");
   assert.deepEqual(report.navList?.stages?.map(row => [row?.stage, row?.list?.tag, row?.list?.direction,
     row?.sameFirstNode, row?.items?.map(item => item.current)]),
     ["default", "horizontal", "vertical", "horizontal-again", "omitted-again"]

@@ -1,3 +1,4 @@
+import { postcardCases, checkPostcard } from "../web-release/composition.mjs";
 import { selectSearchData, selectSearchReact, selectSearchVue, selectSearchSvelteState, selectSearchSvelte, selectSearchAngularImport, selectSearchAngularFields, selectSearchAngular, selectSearchLit, verifySelectSearch } from "./select-search.mjs";
 import { dismissalData, dismissalReact, dismissalVue, dismissalSvelteState, dismissalSvelte, dismissalAngularFields, dismissalAngular, dismissalLit, verifyDismissal } from "./dismissal.mjs";
 import { exerciseControls } from "./controls.mjs";
@@ -857,13 +858,12 @@ async function verifyPostcard({ page, framework, evidence, expect, observation }
   const article = viewport.getByRole("article");
   const stats = viewport.locator(".postcard__stat");
   const body = viewport.locator("#postcard-body");
-  const bodyText = "مرحبا 日本語 — Packed post body stays available.";
-  const author = "ليلى 山田";
+  const bodyText = postcardCases[0].body;
   const stages = [];
   observation.postcard = { stages, limits: "Consumer-supplied formatted text; no automatic number, plural or date formatting; avatar/media and OS screen readers are not qualified." };
   const cdp = await page.context().newCDPSession(page);
   try {
-    const capture = async (stage, expectedStats, expectedName, direction = "ltr", width = 320, expectedAuthor = author, expectedHandle = "@layla.yamada", language = "en") => {
+    const capture = async ({ stage, stats: expectedStats, name: expectedName, direction, width, displayName: expectedAuthor, username: expectedHandle, language }) => {
       await page.setViewportSize({ width: width + 64, height: 960 });
       await viewport.evaluate((element, value) => { element.style.width = value + "px"; }, width);
       await article.waitFor({ state: "visible" });
@@ -930,19 +930,20 @@ async function verifyPostcard({ page, framework, evidence, expect, observation }
         }
       }
     };
-    await capture("default-320", ["Likes: 42", "Replies: 0", "Reposts: 14"], "Post by " + author);
+    await capture(postcardCases[0]);
     await page.locator("#postcard-update").click();
-    await capture("updated-320", ["Likes: 7", "Replies: 3", "Reposts: 0"], "Post by " + author);
+    await capture(postcardCases[1]);
     await page.locator("#postcard-translate").click();
-    await capture("translated-320", ["7 إعجاب", "Replies: 3", "再共有 0 件"], author + " の投稿");
+    await capture(postcardCases[2]);
     await page.locator("#postcard-format").click();
     await page.locator("#postcard-rtl").click();
-    await capture("formatted-rtl-320", ["١٬٢٣٤ إعجاب", "Replies: ٠", "再共有 ١٤ 件"], author + " の投稿", "rtl");
-    await capture("formatted-rtl-240", ["١٬٢٣٤ إعجاب", "Replies: ٠", "再共有 ١٤ 件"], author + " の投稿", "rtl", 240);
+    await capture(postcardCases[3]);
+    await capture(postcardCases[4]);
     await page.locator("#postcard-default").click();
-    await capture("fallback-rtl-240", ["Likes: ١٬٢٣٤", "Replies: ٠", "Reposts: ١٤"], "Post by " + author, "rtl", 240);
+    await capture(postcardCases[5]);
     await page.locator("#postcard-stress").click();
-    await capture("expanded-rtl-240", ["Anzahl der Gefällt-mir-Markierungen: ١٬٢٣٤", "Anzahl der Antworten auf diesen Beitrag: ٠", "Anzahl der Weiterveröffentlichungen: ١٤"], "Veröffentlichung von ليلى التصميم — Internationalization 日本語", "rtl", 240, "ليلى التصميم — Internationalization 日本語", "@internationalization.design.systems.日本語", "de");
+    await capture(postcardCases[6]);
+    checkPostcard(stages, framework + ": Postcard");
   } finally {
     await cdp.detach();
     await page.setViewportSize({ width: 1280, height: 720 });

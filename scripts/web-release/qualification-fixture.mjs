@@ -1,3 +1,4 @@
+import { postcardCases, breadcrumbCases, crumbLabels } from "./composition.mjs";
 import { crc32, deflateSync } from "node:zlib";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -72,13 +73,11 @@ export function fixtureEvidence(root, candidate) {
       },
       viewport: { keyboard: ["ltr", "rtl"].map(direction => ({ direction, contentBefore: { fullyVisible: false }, contentAfter: { fullyVisible: true } })) },
       links: { disabledAX: { disabled: true } }, token: "#440154", icon: { paths: ["M0 0"] },
-      postcard: { stages: ["default-320", "updated-320", "translated-320", "formatted-rtl-320", "formatted-rtl-240", "fallback-rtl-240", "expanded-rtl-240"]
-        .map((stage, i) => ({ stage, width: i < 4 ? 320 : 240, article: { tag: "ARTICLE" } })) },
+      postcard: { stages: postcardCases.map(postcardFixture) },
       blockquote: { stages: ["undefined", "source", "changed", "empty", "cleared"].map((stage, i) => ({
         stage, sameElement: true, quote: { tag: "BLOCKQUOTE", cite: [null, "https://example.test/مصدر/日本語?quote=Prêt&edition=2#نص", "../sources/別の引用?edition=3&lang=ar#مقطع", "", null][i] },
       })) },
-      breadcrumbs: { stages: ["initial", "pipe", "empty", "hostile", "default", "reorder", "translated", "one", "none", "three"]
-        .map((stage, i) => ({ stage, roots: Array([3, 3, 3, 3, 3, 3, 3, 1, 0, 3][i]).fill({ tag: "LI" }) })) },
+      breadcrumbs: { stages: breadcrumbCases.map(row => breadcrumbFixture(framework, row)) },
       navList: { stages: ["default", "horizontal", "vertical", "horizontal-again", "omitted-again"]
         .map((stage, i) => ({ stage, list: { tag: "UL", direction: i % 2 ? "row" : "column" }, sameFirstNode: true, items: [{ current: null }, { current: "page" }] })) },
     });
@@ -93,4 +92,35 @@ export function rewriteRecord(root, candidate, name, mutate) {
   mutate(data);
   writeFileSync(path, JSON.stringify(data));
   for (const row of candidate.packages) row.qualification.evidence.find(record => record.path === name).integrity = integrity(readFileSync(path));
+}
+
+function postcardFixture({ stage, stats, name, direction, width, displayName, username, language, body, iso }) {
+  return {
+    stage, width, stats, body, timestamp: { datetime: iso, text: iso },
+    article: { tag: "ARTICLE", label: name, direction, fontFamily: "Arial", fontSize: "16px" },
+    viewport: { language, width, left: 0, right: width, clientWidth: width, scrollWidth: width },
+    textGeometry: [displayName, username, iso, body, ...stats].map(text => ({
+      text, width: 120, height: 16, scrollWidth: 120, clientWidth: 120, visibility: "visible",
+      rects: [{ left: 8, right: 128 }], clipping: [],
+    })),
+  };
+}
+
+function breadcrumbFixture(framework, { stage, ...expected }) {
+  const { ids, label, language, separator } = expected;
+  const node = (role, value) => ({ role: { value: role }, name: { value }, ignored: false });
+  const content = JSON.stringify(separator).replace("\\n", "\\a ") + ' / ""';
+  return {
+    stage, expected, structure: { tag: "NAV", list: "OL", direction: "rtl", ids },
+    consumer: { width: 240, clientWidth: 240, scrollWidth: 240, language },
+    nativeTabAndEnter: stage === "initial",
+    roots: ids.map((id, index) => ({
+      tag: id === "b" && framework === "lit" ? "FSDS-BREADCRUMBS-ITEM" : "LI",
+      className: "crumb-item crumb-" + id, pseudo: index && separator ? [{ content }] : [],
+      link: { text: crumbLabels[id], href: "#crumb-" + id, title: "Authored " + id, language: "ar", current: id === "c" ? "page" : null },
+    })),
+    ax: [node("navigation", label), node("list", ""), ...ids.flatMap(id => [
+      node("listitem", ""), node("link", crumbLabels[id]), node("StaticText", crumbLabels[id]),
+    ])],
+  };
 }
