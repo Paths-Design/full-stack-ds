@@ -29,8 +29,18 @@ export class ControllableStateController<T> {
     host.addController(this);
   }
 
+  get isControlled(): boolean {
+    return this.opts.controlled?.() !== undefined;
+  }
+
   get value(): T {
     return this.opts.controlled?.() ?? this._internal;
+  }
+
+  /** Restore the initial uncontrolled value without firing a user change. */
+  reset() {
+    this._internal = this.opts.defaultValue;
+    this.host.requestUpdate();
   }
 
   set(next: T) {
