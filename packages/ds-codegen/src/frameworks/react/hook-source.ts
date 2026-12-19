@@ -431,6 +431,7 @@ function generateResultInterface(
     const setter = `set${capitalize(ch.name)}`;
     lines.push(`  ${ch.name}: ${t};`);
     lines.push(`  ${setter}: (next: ${t}) => void;`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`  reset${capitalize(ch.name)}: () => ${t};`);
   }
 
   if (bindings.useFocusTrap || bindings.usePortal || bindings.useAnchorToggle) {
@@ -878,7 +879,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
       ? `options.${ch.defaultValueProp} ?? ${def}`
       : def;
     lines.push(
-      `  const [${ch.name}, ${setter}] = useControllableState<${t}>({`,
+      `  const [${ch.name}, ${setter}${(ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name ? `, reset${capitalize(ch.name)}` : ""}] = useControllableState<${t}>({`,
     );
     lines.push(`    controlled: options.${ch.valueProp},`);
     lines.push(`    defaultValue: ${defaultExpr},`);
@@ -1030,6 +1031,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     } else {
       lines.push(`    ${ch.name},`);
       lines.push(`    ${setter},`);
+      if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`    reset${capitalize(ch.name)},`);
     }
   }
   if (bindings.useAnchorToggle) {
