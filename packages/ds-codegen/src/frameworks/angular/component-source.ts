@@ -3042,7 +3042,13 @@ function renderAngularDomNode(
       refBindingByAttr.get(key),
     );
     if (rendered === null) continue;
-    attrs.push(rendered);
+    // Unset checkbox/radio values retain the native default "on".
+    // Channel-bound text values remain live property bindings.
+    if (node.tag === "input" && key === "value" && expr.kind === "prop") {
+      attrs.push(rendered.replace("[value]", "[attr.value]"));
+    } else {
+      attrs.push(rendered);
+    }
   }
 
   // IR-DOM-CSS-VAR-BINDING-01: lower `cssVarBindings` to Angular's
@@ -3482,6 +3488,8 @@ const ANGULAR_ATTR_BINDING_OVERRIDES_BY_TAG: Record<string, ReadonlySet<string>>
   // DOMString navigation setters stringify undefined. Optional metadata must
   // remove its attribute so the document's ordinary navigation policy applies.
   a: new Set(["target", "rel"]),
+  input: new Set(["name", "type", "placeholder", "form"]),
+  textarea: new Set(["name", "placeholder", "form"]),
   // Quote URL setters stringify undefined; unset source metadata stays absent.
   blockquote: new Set(["cite"]),
   q: new Set(["cite"]),

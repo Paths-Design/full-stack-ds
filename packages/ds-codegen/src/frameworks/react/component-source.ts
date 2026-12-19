@@ -3025,6 +3025,11 @@ function renderReactDomNode(
         continue;
       }
     }
+    if (node.tag === "input" && key === "value" && expr.kind === "prop" &&
+      (node.attrs.type === "checkbox" || node.attrs.type === "radio")) {
+      attrs.push(`value={${renderReactBinding(key, expr, ctx)} ?? "on"}`);
+      continue;
+    }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderReactBinding("aria-disabled", node.disabledActivation.disabled, ctx);
       attrs.push(`href={isActivationDisabled(${disabled}) ? undefined : ${renderReactBinding(key, expr, ctx)}}`);
