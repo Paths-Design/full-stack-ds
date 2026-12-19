@@ -35,3 +35,11 @@ contracts:
   - name: 'installed'
     type: behavior
     path: 'scripts/release-package-check/matrix.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Retained .caws/state/release-evidence/NPM-CONSUMER-QUALIFICATION-01/content-red.log and content.log show the original five false acceptances and 63 passing checks after repair including missing, corrupt, mismatched and rehashed incomplete evidence."
+    recorded_at: "2026-12-19T23:46:32.571Z"
+    command: "node --test scripts/web-release/*.test.mjs"
+    exit_code: 0
+    commit_sha: d13356fc315f1d3eaa0a68b689649c7da723d26a
