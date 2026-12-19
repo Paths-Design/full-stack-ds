@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-form-consumer
 created_at: '2026-12-19T22:39:58.224Z'
-updated_at: '2026-12-19T22:40:04.721Z'
+updated_at: '2026-12-19T22:41:18.151Z'
 created_by_session: '01a29075-148a-79c0-9e17-5a94cf61b44d'
 blast_radius:
   modules:
@@ -15,6 +15,7 @@ scope:
   in:
     - 'scripts/release-package-check/forms.mjs'
     - 'scripts/release-package-check/forms.test.mjs'
+    - scripts/release-package-check/browser.mjs
   out: []
 invariants:
   - 'Consumer form checks enforce native data, validity, reset, and association without masking baseline failures'
