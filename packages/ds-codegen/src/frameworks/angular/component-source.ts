@@ -2196,6 +2196,39 @@ function generateDomTreeComponent(ir: ComponentIR): string {
 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`  protected canActivateInteraction = canActivateInteraction;`);
   if (hasDisabledActivation(ir.dom)) lines.push(`  protected isActivationDisabled = isActivationDisabled;`);
+  const resetControl = ir.formControl;
+  const resetRadio = ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined;
+  const resetChannel = resetControl?.channel ?? resetRadio?.channel;
+  if (resetChannel) {
+    const channel = resetChannel.name;
+    const controlPart = (resetControl ?? resetRadio)!.part.name;
+    const controlClass = controlPart === "root" ? ir.cssPrefix : `${ir.cssPrefix}__${controlPart}`;
+    const read = `this.behavior.${channel}()`;
+    const restore = resetRadio
+      ? `input.checked = input.value === ${read};`
+      : resetControl?.valueModel === "boolean"
+        ? `input.checked = ${read};`
+        : `input.value = ${read} ?? "";`;
+    lines.push(
+      `  protected readonly nativeFormReset = (() => {`,
+      `    const host: HTMLElement = inject(ElementRef).nativeElement;`,
+      `    const destroy = inject(DestroyRef);`,
+      `    const doc = host.ownerDocument;`,
+      `    const reset = (event: Event) => {`,
+      `      const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".${controlClass}"));`,
+      `      if (!controls().some(input => input.form === event.target)) return;`,
+      `      queueMicrotask(() => {`,
+      `        if (event.defaultPrevented || destroy.destroyed) return;`,
+      `        this.behavior.reset${capitalizeAngular(channel)}();`,
+      `        for (const input of controls()) { ${restore} }`,
+      `      });`,
+      `    };`,
+      `    doc.addEventListener("reset", reset, true);`,
+      `    destroy.onDestroy(() => doc.removeEventListener("reset", reset, true));`,
+      `    return true;`,
+      `  })();`,
+    );
+  }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  protected requestNativeText${capitalizeAngular(channel)}(event: Event): void {`,
       `    requestNativeTextChange(event, () => this.behavior.set${capitalizeAngular(channel)}((event.currentTarget as HTMLInputElement).value), () => this.behavior.${channel}(), restore => { if (!this.destroyRef.destroyed) afterNextRender(restore, { injector: this.injector }); });`,
@@ -2289,6 +2322,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(``);
     lines.push(`  protected ${handlerName}(event: Event): void {`);
     lines.push(`    this.behavior.${setter}(${valueExpr});`);
+    if (ch.valueType === "boolean" && ir.formControl?.channel.name === ch.name) {
+      lines.push(
+        `    const target = event.target as HTMLInputElement;`,
+        `    queueMicrotask(() => { if (target.isConnected) target.checked = this.behavior.${ch.name}(); });`,
+      );
+    }
     lines.push(`  }`);
   }
 

@@ -23,3 +23,14 @@ describe("native successful-control metadata", () => {
     expect(source).toContain('checked={checked}');
   });
 });
+
+describe("Angular native reset lifecycle emission", () => {
+  it.each(["Input", "TextField", "Checkbox", "Switch", "RadioGroup"])("binds reset to the current form for %s", name => {
+    const source = generateAngularComponentSource(corpusIR(name));
+    expect(source).toContain('doc.addEventListener("reset", reset, true)');
+    expect(source).toContain('input.form === event.target');
+    expect(source).toContain('event.defaultPrevented || destroy.destroyed');
+    expect(source).toContain('destroy.onDestroy(() => doc.removeEventListener("reset", reset, true))');
+    expect(source).toMatch(/this.behavior.reset(Value|Checked|Selection)\(\)/);
+  });
+});
