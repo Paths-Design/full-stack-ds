@@ -31,3 +31,11 @@ contracts:
   - name: 'form-participation'
     type: behavior
     path: 'packages/ds-lit/src/primitives/form-association.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Immediate text and checkbox callbacks, outer form validation, successful native entries, empty and selected File and omitted button values match the tested references in Chromium 148, Firefox 150 and WebKit 26.4. Raw sync and file observations in .caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04. The 11 focused controller tests also passed."
+    recorded_at: "2026-12-19T23:52:51.446Z"
+    command: "node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/sync.mjs /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04 && node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/types.mjs /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04"
+    exit_code: 0
+    commit_sha: "0400bb787a53f3fa0b0827e355ad73dbdb311f3f"
