@@ -41,6 +41,57 @@ describe("shadow form submission", () => {
     expect(entries()).toEqual([]);
   });
 
+  it("publishes accepted entries and validity before notifying synchronous form readers", async () => {
+    const { entries, setValidity } = capture();
+    const snapshots: unknown[] = [];
+    const host = Object.assign(new InputElement(), {
+      name: "account", required: true,
+      onChange: () => snapshots.push([entries(), setValidity.mock.calls.at(-1)![0]]),
+    });
+    document.body.append(host);
+    await host.updateComplete;
+    const input = host.shadowRoot!.querySelector("input")!;
+    input.value = "نور";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(snapshots).toEqual([[[["account", "نور"]], {}]]);
+    expect(entries()).toEqual([["account", "نور"]]);
+  });
+
+  it("publishes checkbox changes before the callback and before the next frame", async () => {
+    const { entries } = capture();
+    const snapshots: unknown[] = [];
+    const host = Object.assign(new CheckboxElement(), {
+      name: "gate", ariaLabel: "موافقة", onChange: () => snapshots.push(entries()),
+    });
+    document.body.append(host);
+    await host.updateComplete;
+    host.shadowRoot!.querySelector("input")!.click();
+    expect(snapshots).toEqual([[["gate", "on"]]]);
+    expect(entries()).toEqual([["gate", "on"]]);
+  });
+
+  it.each(["button", "reset", "submit", "image"])("omits a non-submitter %s", async type => {
+    const { entries } = capture();
+    const host = Object.assign(new InputElement(), { name: "action", type, value: "go" });
+    document.body.append(host);
+    await host.updateComplete;
+    expect(entries()).toEqual([]);
+  });
+
+  it("submits files, including an empty File for no selection, without writing a synthetic path", async () => {
+    const { entries } = capture();
+    const host = Object.assign(new InputElement(), { name: "upload", type: "file" });
+    document.body.append(host);
+    await host.updateComplete;
+    const input = host.shadowRoot!.querySelector("input")!;
+    expect(entries()).toEqual([["upload", expect.objectContaining({ name: "", size: 0, type: "application/octet-stream" })]]);
+    const file = new File(["FSDS"], "ملف.txt", { type: "text/plain" });
+    Object.defineProperty(input, "files", { configurable: true, value: [file] });
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await host.updateComplete;
+    expect(entries()).toEqual([["upload", expect.objectContaining({ name: "ملف.txt", size: 4, type: "text/plain" })]]);
+  });
+
   it("restores a declined checkbox change and keeps a controlled selection on reset", async () => {
     const { entries } = capture();
     const host = Object.assign(new CheckboxElement(), { name: "gate", checked: false, ariaLabel: "موافقة", onChange: vi.fn() });

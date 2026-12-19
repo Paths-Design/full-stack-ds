@@ -2931,6 +2931,14 @@ function renderLitDomNode(
         continue;
       }
     }
+    if (ctx.hasFormAssociation && node.tag === "input" && key === "value" && node.bindings.type && expr.kind === "channel") {
+      // Browsers forbid replaying a selected file's path. A stable empty
+      // binding leaves the user's FileList intact on subsequent Lit updates.
+      const type = renderLitBindingValue(node.bindings.type, ctx);
+      const value = renderLitBindingValue(expr, ctx);
+      attrs.push(`.value=\${${type}?.toLowerCase() === "file" ? "" : ${value}}`);
+      continue;
+    }
     if (ctx.hasFormAssociation && node.tag === "input" && key === "disabled") {
       const ownDisabled = renderLitBindingValue(expr, ctx);
       attrs.push(`?disabled=\${this.formAssociation.disabledByForm || (${ownDisabled} ?? false)}`);

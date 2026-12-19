@@ -29,6 +29,10 @@ export class ControllableStateController<T> {
     host.addController(this);
   }
 
+  get isControlled(): boolean {
+    return this.opts.controlled?.() !== undefined;
+  }
+
   get value(): T {
     return this.opts.controlled?.() ?? this._internal;
   }
