@@ -327,6 +327,11 @@
           "description": "Called with the first day of the newly visible month when the month controls, a keyboard move or an adjacent-month day change it."
         },
         {
+          "name": "name",
+          "propType": { "kind": "string" },
+          "description": "Form name for native submission of the assembled value."
+        },
+        {
           "name": "value",
           "propType": {
             "kind": "union",
@@ -536,7 +541,7 @@
     },
     "serialization": {
       "valueType": "string",
-      "valueSource": "channel:selection",
+      "valueSource": "channel:value",
       "omitWhen": "empty"
     },
     "validity": {
