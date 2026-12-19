@@ -1,9 +1,11 @@
 id: NPM-CONSUMER-QUALIFICATION-01
 title: 'Require complete installed consumer evidence for web release candidates'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Bound the installed ten-peer checks and substantive browser observations to verified web archives and exercised offline rehearsal.'
 created_at: '2026-12-19T22:36:44.499Z'
-updated_at: '2026-12-19T22:37:38.599Z'
+updated_at: '2026-12-19T23:46:38.927Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
