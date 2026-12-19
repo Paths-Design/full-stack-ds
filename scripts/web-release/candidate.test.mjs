@@ -1,3 +1,4 @@
+import { fixtureEvidence, rewriteRecord } from "./qualification-fixture.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, realpathSync, symlinkSync, rmSync } from "node:fs";
@@ -18,8 +19,6 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "source/package"), { recursive: true });
   const commit = "a".repeat(40);
-  writeFileSync(join(root, "evidence.json"), JSON.stringify({ passed: true, commit }));
-  const evidence = [{ path: "evidence.json", integrity: integrity(readFileSync(join(root, "evidence.json"))) }];
   const rows = packages.map((id, i) => {
     const dependencies = i > 1 ? { "@fsds/iconography": "1.0.0" } : {};
     const manifest = { name: `@fsds/${id}`, version: "1.0.0", dependencies };
@@ -28,9 +27,11 @@ function fixture(t) {
     const result = spawnSync("tar", ["-czf", join(root, archive), "package/package.json"], { cwd: join(root, "source") });
     assert.equal(result.status, 0);
     const hash = integrity(readFileSync(join(root, archive)));
-    return { ...manifest, archive, integrity: hash, qualification: { passed: true, commit, integrity: hash, evidence } };
+    return { ...manifest, archive, integrity: hash, qualification: { passed: true, commit, integrity: hash, evidence: [] } };
   });
-  return { root, candidate: { schemaVersion: 1, commit, toolchain: { node: "22.19.0", pnpm: "10.14.0" }, packages: rows } };
+  const candidate = { schemaVersion: 1, commit, toolchain: { node: "22.19.0", pnpm: "10.14.0" }, packages: rows };
+  fixtureEvidence(root, candidate);
+  return { root, candidate };
 }
 test("all seven real tar archives and bound evidence verify", t => {
   const { root, candidate } = fixture(t);
@@ -64,7 +65,7 @@ for (const [name, mutate, pattern] of [
   ["qualification failure", c => { c.packages[2].qualification.passed = false; }, /CANDIDATE_QUALIFICATION/],
   ["qualification on different bytes", c => { c.packages[2].qualification.integrity = "sha512-wrong"; }, /CANDIDATE_QUALIFICATION/],
   ["qualification on different commit", c => { c.packages[2].qualification.commit = "b".repeat(40); }, /CANDIDATE_QUALIFICATION/],
-  ["changed evidence", c => { c.packages[2].qualification.evidence = [{ path: "evidence.json", integrity: "sha512-wrong" }]; }, /CANDIDATE_EVIDENCE/],
+  ["changed evidence", c => { c.packages[2].qualification.evidence = [{ path: "api.json", integrity: "sha512-wrong" }]; }, /CANDIDATE_EVIDENCE/],
 ]) test(`rejects ${name}`, t => {
   const { root, candidate } = fixture(t);
   mutate(candidate);
@@ -129,6 +130,7 @@ test("CLI publishes the reviewed archive through controlled commands without reb
   git(["update-ref", "refs/remotes/origin/main", commit]);
   candidate.commit = commit;
   for (const row of candidate.packages) row.qualification.commit = commit;
+  fixtureEvidence(root, candidate);
   const manifest = join(root, "candidate.json");
   writeFileSync(manifest, JSON.stringify(candidate));
   const digest = createHash("sha256").update(readFileSync(manifest)).digest("hex");
@@ -170,4 +172,32 @@ throw new Error('unexpected GitHub command');`, { mode: 0o755 });
     const sourceRevision = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
     writeFileSync(join(process.env.FSDS_RELEASE_TEST_EVIDENCE_DIR, "cli-observation.json"), JSON.stringify({ mode: "controlled-cli-test", publicPublication: false, runtimeNode: process.versions.node, sourceRevision, candidateCommit: candidate.commit, npm: state, cli: JSON.parse(result.stdout) }, null, 2));
   }
+});
+
+for (const [name, mutate] of [
+  ["payloads alone", records => records.filter(row => row.path === "payloads.json")],
+  ["missing framework", records => records.filter(row => !row.path.startsWith("lit-"))],
+  ["missing one peer observation", records => records.filter(row => row.path !== "react-18.0.0-browser-react.json")],
+  ["duplicate evidence", records => [...records, records[0]]],
+]) test("refuses " + name + " even when files remain on disk", t => {
+  const { root, candidate } = fixture(t);
+  for (const row of candidate.packages) row.qualification.evidence = mutate(row.qualification.evidence);
+  assert.throws(() => validateCandidate(candidate, root), /CANDIDATE_EVIDENCE/);
+});
+
+for (const [label, file, mutate, error] of [
+  ["failed install", "lit-3.0.0-install.log", r => { r.status = 1; }, /CANDIDATE_INSTALL/],
+  ["wrong peer", "vue-3.5.0-package-lock.json", r => { r.packages["node_modules/vue"].version = "3.5.1"; }, /CANDIDATE_INSTALL/],
+  ["wrong archive in lock", "lit-3.0.0-package-lock.json", r => { r.packages["node_modules/@fsds/lit"].integrity = "other"; }, /CANDIDATE_INSTALL/],
+  ["missing negative type check", "svelte-5.20.0-peer-types.json", r => { r.NodeNext = []; }, /CANDIDATE_TYPES/],
+  ["failed browser", "react-18.0.0-browser-react.json", r => { r.passed = false; }, /CANDIDATE_BROWSER/],
+  ["reported exception", "react-18.0.0-browser-react.json", r => { r.failures = ["pageerror"]; }, /CANDIDATE_BROWSER/],
+  ["another revision", "react-18.0.0-browser-react.json", r => { r.installation.commit = "d".repeat(40); }, /CANDIDATE_BROWSER/],
+  ["another peer report", "react-18.0.0-browser-react.json", r => { r.installation.id = "react-19.2.6"; }, /CANDIDATE_BROWSER/],
+  ["missing callback", "vue-3.5.0-browser-vue.json", r => { r.selectSearch.cases[1].queryCalls = []; }, /CANDIDATE_BROWSER/],
+  ["wrong active tab", "angular-21.2.13-browser-angular.json", r => { r.tabsDisabled.trace[0].focused = "overview"; }, /CANDIDATE_BROWSER/],
+]) test("rejects rehashed result with " + label, t => {
+  const { root, candidate } = fixture(t);
+  rewriteRecord(root, candidate, file, mutate);
+  assert.throws(() => validateCandidate(candidate, root), error);
 });
