@@ -1,9 +1,11 @@
 id: NATIVE-OBLIGATIONS-01
 title: 'Derive auditable native public contract obligations and reject incomplete inventories'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated inventory matches the form contract and rejects contradictory and substituted records without runtime claims.'
 created_at: '2026-12-19T23:54:05.507Z'
-updated_at: '2026-12-19T23:54:10.696Z'
+updated_at: '2026-12-20T14:27:02.891Z'
 created_by_session: '01a290b8-6f7b-7fa3-b245-cb2a67ced0fb'
 blast_radius:
   modules:
