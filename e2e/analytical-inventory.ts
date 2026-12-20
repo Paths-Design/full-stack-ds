@@ -1,4 +1,6 @@
 import { Buffer } from "node:buffer";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
@@ -99,6 +101,99 @@ async function observeInventory(root: Locator, rows: StockRow[], metric = true) 
 }
 
 export function testInventory() {
+  test("bound stock upload preserves typed associations through rebind and recovery", async ({page},info)=>{
+    const bytes = readFileSync("scripts/analytical-inventory/lookup/web-expected.json");
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe("9277f848aa9e18c2cf97fc72eaf9f44b2fcfe8ef968574c0f1e112ab64cd425f");
+    type Expected = {status:string; keys?:Array<number|string>; values?:number[]; widths?:number[]; names?:string[]};
+    const plan = JSON.parse(bytes.toString()) as {
+      input:{snapshot:{stock:Array<Array<string|number>>;day:number;locationField:string};filter:string};
+      cases:Record<string,Expected>;
+    };
+    const root = page.getByRole("region",{name:"Stock inventory",exact:true});
+    await root.getByText("Analyze a stock file",{exact:true}).click();
+    const original = plan.input.snapshot;
+    const alternate = {...original,locationField:"alternate"};
+    const links = original.stock.filter(r=>r[0]===2).map(r=>[[r[1],r[2]],r[1]]);
+    const files:Record<string,unknown> = {
+      warehouse:plan.input, alternate:{...plan.input,snapshot:alternate},
+      stale:{...plan.input,snapshot:{...alternate,evidence:{complete:true,links}}},
+      missing:{...plan.input,snapshot:{...original,evidence:{complete:false,links:links.slice(1)}}},
+      absentDay:{...plan.input,snapshot:{...original,day:3}},
+      mixed:{...plan.input,snapshot:{...original,stock:[...original.stock,[2,1,"m",1,"I"]]}},
+      readback:{...plan.input,snapshot:alternate,capability:"readback"},
+      ambiguousInput:{...plan.input,population:[]}, recovered:plan.input,
+    };
+    expect(Object.keys(files)).toEqual(Object.keys(plan.cases));
+    for (const [name,file] of Object.entries(files)) {
+      const expected=plan.cases[name];
+      const upload=await uploadInventory(page,root,file);
+      await info.attach(name+"-exchange",{contentType:"application/json",body:JSON.stringify(upload)});
+      expect(upload.status,name).toBe(name==="ambiguousInput"?400:200);
+      const standing=root.locator("[data-inventory-standing]");
+      await expect(standing).toHaveText(new RegExp("^"+expected.status+"(?: ·|$)"));
+      await expect(standing).toBeVisible();
+      const marks=root.locator("[data-inventory-mark]");
+      const table=root.getByRole("table",{name:"Stock records"});
+      const buttons=root.getByRole("toolbar").getByRole("button");
+      const text=root.getByRole("region",{name:"Inventory text"}).getByRole("listitem");
+      const navigation=[];
+      let visible;
+      if (expected.status==="selected") {
+        await expect(text).toHaveText(expected.names!);
+        visible=await root.evaluate(node=>{
+          const read=(selector:string)=>[...node.querySelectorAll<HTMLElement>(selector)].map(el=>
+            el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})?el.innerText.trim():null);
+          return {
+            headers:read("table th"),cells:read("table td"),
+            sentences:read("[aria-label='Inventory text'] li"),
+            scale:read("[data-inventory-scale]"),labels:read("[data-inventory-mark-label]"),
+            values:read("[data-inventory-mark-value]"),
+          };
+        });
+        expect(visible).toEqual({
+          headers:["Region","Location key","Stock (items)"],
+          cells:expected.keys!.flatMap((key,i)=>["West",JSON.stringify(key),String(expected.values![i])]),
+          sentences:expected.names,
+          scale:expected.widths!.length?["2 CSS px per unit · items"]:[],
+          labels:expected.widths!.length?expected.keys!.map(key=>"West / "+JSON.stringify(key)):[],
+          values:expected.widths!.length?expected.values!.map(String):[],
+        });
+        await expect(table.locator("tbody tr")).toHaveCount(expected.keys!.length);
+        await expect(buttons).toHaveCount(expected.keys!.length);
+        await buttons.first().focus();
+        for(const [i,key] of expected.keys!.entries()){
+          await expect(table.locator("tbody tr").nth(i).locator("td")).toHaveText(["West",JSON.stringify(key),String(expected.values![i])]);
+          await expect(buttons.nth(i)).toBeFocused();
+          await expect(buttons.nth(i)).toHaveText("West / "+JSON.stringify(key));
+          await expect(root.getByRole("status")).toHaveText(expected.names![i]);
+          navigation.push([await buttons.nth(i).innerText(),await root.getByRole("status").innerText()]);
+          await page.keyboard.press("ArrowRight");
+        }
+        await expect(buttons.first()).toBeFocused();
+      } else {
+        await expect(root.locator("table, [role=toolbar], [role=status], [aria-label='Inventory text']")).toHaveCount(0);
+      }
+      const geometry=await marks.evaluateAll(nodes=>nodes.map(node=>{
+        const {left,width,height}=node.getBoundingClientRect();
+        return {left,width,height,name:node.getAttribute("aria-label"),visible:node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})};
+      }));
+      expect(geometry.map(m=>m.width)).toEqual(expected.widths??[]);
+      expect(geometry.map(m=>m.name)).toEqual(expected.widths?.length?expected.names:[]);
+      expect(geometry.every(m=>m.visible&&m.left===geometry[0].left&&m.height===geometry[0].height&&m.height>0)).toBe(true);
+      const cells=await table.locator("tbody tr").allInnerTexts();
+      await info.attach(name+"-observed",{contentType:"application/json",body:JSON.stringify({
+        standing:await standing.innerText(),geometry,navigation,cells,visible,text:await text.allInnerTexts(),
+      })});
+      if(name==="alternate"){
+        const size=page.viewportSize()!;
+        await page.setViewportSize({...size,height:1600});
+        await root.evaluate(node=>node.scrollIntoView({block:"center"}));
+        await info.attach("alternate-panel",{contentType:"image/png",body:await root.screenshot()});
+        await page.setViewportSize(size);
+      }
+    }
+  });
+
   test("regional stock preserves equal-value keys in text, marks and focus", async ({ page }, info) => {
     const root = page.getByRole("region", { name: "Stock inventory", exact: true });
     await root.getByText("Analyze a stock file", { exact: true }).click();

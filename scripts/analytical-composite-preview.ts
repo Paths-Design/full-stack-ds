@@ -1,6 +1,9 @@
 import { inventoryCases, tuesday } from "./analytical-inventory/cases.js";
+import { hierarchyUpload, type HierarchyUpload } from "./analytical-inventory/hierarchy/upload.js";
 import type { Connect, Plugin } from "vite";
 import { compareSnapshot } from "../packages/ds-codegen/src/analytical/inventory.js";
+import { resolveLookup } from "../packages/ds-codegen/src/analytical/bound-lookup.js";
+import { isRegionalSnapshot, regionalRequest } from "./analytical-inventory/regional/source.js";
 import type { InventoryCase } from "../packages/ds-codegen/src/analytical/inventory.js";
 import { discoverComposites } from "../packages/ds-codegen/src/analytical/composite-discovery.js";
 import type { CompositeSelection } from "../packages/ds-codegen/src/analytical/composite-selection.js";
@@ -19,11 +22,11 @@ export interface CompositeWitness {
 }
 
 export type InventoryDensity = "comfortable" | "compact";
-export type InventoryUpload = { kind: "selection"; result: InventoryCase; density?: InventoryDensity } | { kind: "refused"; reason: string };
+export type InventoryUpload = HierarchyUpload | { kind: "selection"; result: InventoryCase; density?: InventoryDensity } | { kind: "refused"; reason: string };
 
 const inventoryPath = "/__fsds/inventory";
 const uploadLimit = 128 * 1024;
-const uploadFields = new Set(["population", "order", "filter", "capability", "style"]);
+const uploadFields = new Set(["population", "snapshot", "order", "filter", "capability", "style"]);
 const stockFields = new Set(["warehouse", "lot", "region", "quantity"]);
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const text = (value: unknown): value is string => typeof value === "string" && value.length <= 128;
@@ -38,6 +41,10 @@ function stockRows(value: unknown): value is Row[] {
 }
 
 function analyzeUpload(input: unknown): InventoryUpload {
+  if (record(input) && Object.prototype.hasOwnProperty.call(input, "hierarchy")) {
+    const selection = Object.keys(input).length === 1 && hierarchyUpload(input.hierarchy);
+    return selection || { kind: "refused", reason: "Expected one bounded inventory hierarchy" };
+  }
   if (!record(input) || Object.keys(input).some(field => !uploadFields.has(field))) return { kind: "refused", reason: "Unexpected inventory file field" };
   const { population, order, filter, capability, style } = input;
   let density: InventoryDensity | undefined;
@@ -52,6 +59,21 @@ function analyzeUpload(input: unknown): InventoryUpload {
   if (filter !== undefined && !text(filter)) return { kind: "refused", reason: "Expected a region name" };
   if (capability !== undefined && capability !== "readback" && capability !== "metric") return { kind: "refused", reason: "Expected metric or readback capability" };
   const target = capability === "readback" ? { ...tuesday.target, channels: ["position", "text"] as const } : tuesday.target;
+  if ("snapshot" in input) {
+    if ("population" in input || !isRegionalSnapshot(input.snapshot))
+      return {kind:"refused",reason:"Expected one regional snapshot with bounded stock, locations and products"};
+    const selected = resolveLookup(regionalRequest(input.snapshot));
+    if (selected.kind !== "selected") return {kind:"selection",density,result:{
+      name:"Regional snapshot",task:tuesday.task,status:selected.kind,reason:selected.reason,
+      rows:[],metric:false,choices:[],unit:"",scale:0,
+    }};
+    const result = compareSnapshot({
+      name:"Regional snapshot",task:tuesday.task,structure:selected.structure,relation:selected.relation,
+      population:selected.rows,by:"warehouse",parent:"region",measure:"quantity",unitField:"unit",
+      order:order??"descending",filter,target:{...target,channels:[...target.channels]},
+    });
+    return {kind:"selection",result,density};
+  }
   return { kind: "selection", result: compareSnapshot({ ...tuesday, name: "Uploaded snapshot", population,
     order: order ?? "descending", filter, target: { ...target, channels: [...target.channels] } }), density };
 }
@@ -90,7 +112,7 @@ const liveInventory: Connect.NextHandleFunction = async (request, response) => {
   }
   try {
     const result = analyzeUpload(input);
-    send(result.kind === "selection" ? 200 : 400, result);
+    send(result.kind === "refused" ? 400 : 200, result);
   } catch {
     if (!response.destroyed) refuse(500, "Inventory analysis was unavailable");
   }
@@ -239,7 +261,7 @@ export default function analyticalCompositePreview(): Plugin {
       for (const output of Object.values(bundle)) {
         if (output.type !== "chunk") continue;
         for (const [module, info] of Object.entries(output.modules)) {
-          if (info.renderedLength > 0 && /\/analytical\/(projection|relation-model|relation-engine|authority|composite-selection)\.[jt]s$/.test(module)) {
+          if (info.renderedLength > 0 && /\/analytical\/(projection|relation-model|relation-engine|authority|composite-selection|bound-lookup)\.[jt]s$/.test(module)) {
             this.error(`Node analytical module entered the browser bundle: ${module}`);
           }
         }

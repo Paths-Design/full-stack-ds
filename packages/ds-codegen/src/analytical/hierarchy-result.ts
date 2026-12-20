@@ -27,6 +27,7 @@ type Hierarchy = {
 type Failure = { kind: "refused" | "unproven" | "unsupported" | "empty"; reason: string };
 const fail = (kind: Failure["kind"], reason: string): Failure => ({ kind, reason });
 const issued = new WeakSet<Hierarchy>();
+const owns = (record: object, name: string) => Object.prototype.hasOwnProperty.call(record, name);
 
 function compare(a: Key, b: Key): number {
   if (typeof a !== typeof b) return typeof a === "number" ? -1 : 1;
@@ -47,11 +48,11 @@ export function deriveHierarchy(input: unknown): Hierarchy | Failure {
   const nest = nested?.derivedBy;
   if (nest?.kind !== "nest") return fail("refused", "Expected a nested input");
   const source = relations[nest.from];
-  if (!Object.hasOwn(relations, nest.from) || source.derivedBy) return fail("refused", "Expected a base relation");
+  if (!owns(relations, nest.from) || source.derivedBy) return fail("refused", "Expected a base relation");
   if (Object.entries(relations).some(([name, r]) => r.derivedBy && name !== result && name !== aggregate.from))
     return fail("unsupported", "Additional derivations outside the subtotal chain");
   for (const name of Object.keys(evidence?.rows ?? {})) {
-    if (!Object.hasOwn(relations, name) || relations[name].derivedBy)
+    if (!owns(relations, name) || relations[name].derivedBy)
       return fail("refused", "Only declared base populations can supply rows");
   }
   const findings = checkDerivations(structure, evidence);
@@ -68,7 +69,7 @@ export function deriveHierarchy(input: unknown): Hierarchy | Failure {
       assertion.along?.length !== 1 || assertion.along[0] !== child)
     return fail("refused", "Summation must collapse the child axis of the declared grain");
   const quantity = source.fields[field];
-  if (![parent, child, field].every(k => Object.hasOwn(source.fields, k)) || !isDeepStrictEqual(source.fields, nested.fields) ||
+  if (![parent, child, field].every(k => owns(source.fields, k)) || !isDeepStrictEqual(source.fields, nested.fields) ||
       !isDeepStrictEqual(subtotal.fields, { [parent]: source.fields[parent], [field]: quantity }))
     return fail("refused", "Field declarations disagree across the hierarchy");
   if (Object.keys(source.fields).length !== 3) return fail("unsupported", "Additional source fields");
@@ -85,7 +86,7 @@ export function deriveHierarchy(input: unknown): Hierarchy | Failure {
   if (!units?.length) return fail("unproven", "Missing unit");
   if (units.length !== 1 || quantity.unit?.conversions) return fail("unsupported", "Requires one unit");
   const unit = units[0];
-  if (!evidence?.rows || !Object.hasOwn(evidence.rows, nest.from)) return fail("unproven", "Missing source population");
+  if (!evidence?.rows || !owns(evidence.rows, nest.from)) return fail("unproven", "Missing source population");
   const population = evidence.rows[nest.from];
   if (!population.length) return fail("empty", "Empty source population");
   const rows: Row[] = [];
@@ -93,7 +94,7 @@ export function deriveHierarchy(input: unknown): Hierarchy | Failure {
   for (const inputRow of population) {
     const row: Row = {};
     for (const name of [parent, child, field]) {
-      if (!Object.hasOwn(inputRow, name)) { missing = true; continue; }
+      if (!owns(inputRow, name)) { missing = true; continue; }
       const observation = normalizeObservation(inputRow[name]);
       if (observation.unit !== undefined && (name !== field || observation.unit !== unit))
         return fail("refused", "Contradictory observation unit");
@@ -144,11 +145,11 @@ function headings(result: Hierarchy) {
 }
 
 export function hierarchyTable(result: Hierarchy) {
-  return { ...headings(result), rows: result.groups.flatMap(g => g.leaves.map(l => [g.key, l.key, l.value, g.total])) };
+  return { ...headings(result), rows: result.groups.flatMap(g => g.leaves.map(l => [g.key, l.key, l.value, g.total] as const)) };
 }
 
 export function hierarchyTraversal(result: Hierarchy) {
   return { ...headings(result), stops: result.groups.flatMap(g => [
-    [[g.key], g.total], ...g.leaves.map(l => [[g.key, l.key], l.value]),
+    [[g.key], g.total] as const, ...g.leaves.map(l => [[g.key, l.key], l.value] as const),
   ]) };
 }
