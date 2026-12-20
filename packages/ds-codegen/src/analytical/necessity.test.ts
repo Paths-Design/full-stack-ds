@@ -72,6 +72,22 @@ import { type Fixture, loadFixtureValidator } from "./structure.js";
 const oracle = loadOracle();
 
 describe("holdout causes in the necessity oracle", () => {
+  it.each(["a", "b"])("refuses a named typing failure on side %s even when erasure collides", label => {
+    const invalid = { fixture: "FX_H_ORDERS_FLATTENED_REINTERPRETS_AMOUNT" };
+    const valid = { fixture: "FX_H_ORDERS_FLATTENED_DROPS_REGION" };
+    const witness = {
+      coordinates: ["field.transformation:interval~ratio"],
+      a: label === "a" ? invalid : valid,
+      b: label === "b" ? invalid : valid,
+    };
+    const check = checkWitness(witness, kernel, oracle);
+    expect(check.ok).toBe(false);
+    expect(check.failures).toEqual([{
+      code: "OUTCOME_NOT_CORPUS_SUPPLIED",
+      detail: expect.stringContaining(label + ": REL_DERIVATION_RESULT_NOT_DERIVABLE"),
+    }]);
+  });
+
   it("identifies the same conservation debt with absent rows and an unreadable edge", () => {
     for (const id of ["FX_FLOW_DECLARED_CONSERVED_NO_ROWS", "FX_H_ROUTES_CONSERVED_ONE_EDGE_UNREADABLE"]) {
       expect(oracle.outcomeOf(id)?.outcome, id).toEqual({

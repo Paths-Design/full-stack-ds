@@ -339,7 +339,7 @@ export type WitnessFailure =
    */
   | "DIFFERENCE_MISATTRIBUTED"
   /**
-   * The authored side's required outcome is not one the corpus supplies.
+   * The resolved outcome is ineligible as semantic evidence.
    *
    * A witness side may be AUTHORED — a `{base, patch}` pair — but the judgment
    * it is required to produce must be one the corpus already licenses: a
@@ -447,13 +447,10 @@ export function checkWitness(
     failures.push({ code: "IDENTICAL_STIMULI", detail: "the two stimuli are the same representation" });
   }
   if (sameOutcome(a.outcome, b.outcome)) failures.push({ code: "SAME_OUTCOME", detail: JSON.stringify(a.outcome) });
-  // THE EVIDENCE POOL, ENFORCED. An authored side names its own judgment; this
-  // is what keeps that freedom from laundering a well-formedness refusal into a
-  // cause. Oracle-resolved sides need no check — the corpus supplied them by
-  // construction, which is why only the `base` variant is examined.
+  // A holdout can document a typing refusal. Resolving it by fixture id
+  // does not make that refusal evidence for a semantic distinction.
   const pool = corpusSupplied(oracle);
-  for (const [label, side] of [["a", w.a], ["b", w.b]] as const) {
-    if (!("base" in side)) continue;
+  for (const [label, side] of [["a", a], ["b", b]] as const) {
     const outside = outsidePool(side.outcome, pool);
     if (outside) failures.push({ code: "OUTCOME_NOT_CORPUS_SUPPLIED", detail: `${label}: ${outside}` });
   }

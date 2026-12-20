@@ -77,7 +77,14 @@ with no rows, which owes the same proof.
 The [necessity oracle](../../packages/ds-codegen/src/analytical/necessity.ts)
 answers a narrower question than the full judgment. A recorded refusal
 can explain why a declaration fails without qualifying as a witness for
-a semantic distinction. Conversely, equal cause sets can hide a change
+a semantic distinction. Apply that exclusion to both named fixtures and
+hand-adjudicated patches. For example, erasing the difference between
+interval and ratio makes the flattened orders declarations coincide.
+One declaration reinterprets the amount, so its typing failure cannot
+establish the necessity of that distinction. A citation identifies a
+source. Witness eligibility requires a separate check.
+
+Conversely, equal cause sets can hide a change
 of subject. For claims about which result failed, compare the canonical
 occurrences under the same identifier mapping. Exchange the owners while
 holding argument values fixed, then request a single result to check the
