@@ -38,3 +38,12 @@ non_functional: {}
 contracts:
   - name: 'interval-discovery'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Exact bounded alternatives, three metrics, one incomplete prefix and stale associations rejected across layouts. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/integrated-interval.json"
+    recorded_at: "2026-12-20T11:47:10.693Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/interval.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/composite-discovery/interval.mjs
+    commit_sha: "877d28064b84c66bf99ce0578fd4c8610a55b97a"
