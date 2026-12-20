@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: aggregate-binding
 created_at: '2026-12-20T15:48:52.164Z'
-updated_at: '2026-12-20T15:49:00.057Z'
+updated_at: '2026-12-20T16:01:53.437Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -22,6 +22,7 @@ scope:
     - 'docs/architecture/analytical-capability-contract.md'
     - 'docs/architecture/analytical-relation-doctrine.md'
     - 'docs/current-implementation-snapshot.md'
+    - packages/ds-contracts/analytical-fixtures/projection-experiment.json
   out: []
 invariants:
   - 'An omitted dimension cannot turn an aggregate into a source display. A grouped result never implies permission to total it.'
