@@ -32,3 +32,11 @@ contracts:
   - name: 'anchored-dismissal'
     type: behavior
     path: 'packages/ds-contracts/components/Popover/Popover.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Inside presses on ordinary and adopted anchors retain content. Merged main-press.log, gesture/inside-replay.log and gesture/remount-gesture.log in .caws/state/release-evidence/NPM-SURFACE-PRESS-01 include delayed presses and callback updates."
+    recorded_at: "2026-12-20T14:51:35.007Z"
+    command: "pnpm exec vitest run packages/ds-react/src/primitives/surfaces/AnchoredSurfaceController.test.ts packages/ds-react/src/components/Popover/__tests__/Popover.test.tsx --reporter=verbose"
+    exit_code: 0
+    commit_sha: "30a576b67933c98ada58016a1aea7dbc951fb311"
