@@ -138,6 +138,15 @@ describe("native submission contract semantics", () => {
     expect(diagnostic?.message).toMatch(/string|native control/);
   });
 
+  it.each(["string", "number"])("checks an assembled key authored with the legacy %s type", type => {
+    const c = JSON.parse(fs.readFileSync(path.resolve("packages/ds-contracts/components/OTP/OTP.contract.json"), "utf8"));
+    const key = c.props.designed.members.find((m: {name: string}) => m.name === "name");
+    delete key.propType;
+    key.type = type;
+    const pointers = issues(c).map(issue => issue.pointer);
+    expect(pointers).toEqual(type === "string" ? [] : ["/form/name/prop"]);
+  });
+
   it("validates native form metadata throughout the real corpus", () => {
     const root = path.resolve("packages/ds-contracts/components");
     const files = fs.readdirSync(root).map(n => path.join(root, n, `${n}.contract.json`)).filter(p => fs.existsSync(p));

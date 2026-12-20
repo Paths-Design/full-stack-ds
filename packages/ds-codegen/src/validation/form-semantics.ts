@@ -1,5 +1,5 @@
 import { nativeFormCarrier } from "../form-submission.js";
-import type { ComponentContract } from "../contract.js";
+import { getPropMembers, type ComponentContract } from "../contract.js";
 import type { ValidationIssue } from "../validate.js";
 
 /** Native submission metadata must resolve independently of the rendered framework. */
@@ -52,9 +52,8 @@ export function validateFormSemantics(
     issue("name/prop", error);
     return issues;
   }
-  const members = Object.values(contract.props ?? {}).flatMap(bucket => bucket?.members ?? []);
-  const name = members.find(member => member.name === form.name!.prop);
-  if (name?.propType && name.propType.kind !== "string") {
+  const name = getPropMembers(contract).find(member => member.name === form.name!.prop);
+  if ((name?.propType?.kind ?? name?.type?.trim()) !== "string") {
     issue("name/prop", "submission keys require a string prop");
   }
   if (control) {
