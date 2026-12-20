@@ -56,17 +56,17 @@ public final class OtpProbe extends Instrumentation {
     }
     // Drive the actual installed manager with a deliberately obsolete event count.
     // The probe APK compiles against the SDK only, so resolve RN classes in the host.
-    private void staleOwner(EditText field) throws Exception {
+    private void owner(EditText field, int count, String value, boolean stale) throws Exception {
         ClassLoader loader = getTargetContext().getClassLoader();
         Class<?> manager = loader.loadClass("com.fullstackds.input.SettledInputManager");
         Class<?> view = loader.loadClass("com.facebook.react.views.textinput.ReactEditText");
         Class<?> array = loader.loadClass("com.facebook.react.bridge.ReadableArray");
         Class<?> values = loader.loadClass("com.facebook.react.bridge.JavaOnlyArray");
-        if (!Boolean.FALSE.equals(view.getMethod("canUpdateWithEventCount", int.class).invoke(field, 0))) {
-            throw new IllegalStateException("Owner command must be stale");
+        if (Boolean.valueOf(stale).equals(view.getMethod("canUpdateWithEventCount", int.class).invoke(field, count))) {
+            throw new IllegalStateException("Unexpected command freshness");
         }
         Object command = values.getMethod("of", Object[].class)
-            .invoke(null, (Object)new Object[] {0, "", -1, -1});
+            .invoke(null, (Object)new Object[] {count, value, -1, -1});
         manager.getMethod("receiveCommand", view, String.class, array)
             .invoke(manager.getConstructor().newInstance(), field, "setTextAndSelection", command);
     }
@@ -112,6 +112,19 @@ public final class OtpProbe extends Instrumentation {
                         field.autofill(android.view.autofill.AutofillValue.forText(text));
                         ok = text.contentEquals(field.getText());
                         break;
+                    case "ownerBatch":
+                        if (!connection.beginBatchEdit()) throw new IllegalStateException("No owner batch");
+                        owner(field, 0, text, false);
+                        connection.endBatchEdit();
+                        ok = text.contentEquals(field.getText());
+                        break;
+                    case "restart": {
+                        InputConnection prior = connection;
+                        connection = field.onCreateInputConnection(new EditorInfo());
+                        if (connection == null || connection == prior) throw new IllegalStateException("No replacement");
+                        ok = true;
+                        break;
+                    }
                     case "closeDuringComposition": {
                         InputConnection prior = connection;
                         connection = field.onCreateInputConnection(new EditorInfo());
@@ -122,7 +135,7 @@ public final class OtpProbe extends Instrumentation {
                     }
                     case "staleOwner":
                         ok = connection.setComposingText(text, 1);
-                        staleOwner(field);
+                        owner(field, 0, "", true);
                         break;
                     case "composeModern":
                         ok = connection.setComposingText(text, 1, new android.view.inputmethod.TextAttribute.Builder().build());
@@ -221,6 +234,12 @@ public final class OtpProbe extends Instrumentation {
                 edit("commit", "12a456");
             } else if ("receiveClipboard".equals(action) || "autofill".equals(action)) {
                 edit(action, "123456");
+            } else if ("ownerBatch".equals(action)) {
+                edit("ownerBatch", "4");
+            } else if ("restartFinish".equals(action) || "restartCancel".equals(action)) {
+                edit("compose", "7");
+                edit("restart", "7");
+                edit("restartFinish".equals(action) ? "finish" : "commit", "");
             } else if ("insert".equals(action)) {
                 edit("commit", "123456");
             } else throw new IllegalArgumentException(action);

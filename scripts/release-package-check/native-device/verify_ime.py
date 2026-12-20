@@ -7,6 +7,9 @@ from verify_otp import expect, verify_identity
 
 # operation, supplied text, committed owner value
 CASES = {
+    "ownerBatch": [("ownerBatch", "4", "")],
+    "restartFinish": [("compose", "7", ""), ("restart", "7", ""), ("finish", "", "7")],
+    "restartCancel": [("compose", "7", ""), ("restart", "7", ""), ("commit", "", "")],
     "control": [("commit", "2", "2")],
     "receiveClipboard": [("receiveClipboard", "123456", "123456")],
     "autofill": [("autofill", "123456", "123456")],
@@ -54,7 +57,7 @@ def verify_trace(action, records, identity):
         phase = op + ":" + text if i else "initial"
         expect(state["phase"], phase, "phase")
         verify_identity(state, identity)
-        composing = op in ("compose", "composeModern", "staleOwner", "closeDuringComposition")
+        composing = op in ("compose", "composeModern", "staleOwner", "closeDuringComposition", "restart")
         if i:
             raw = records[2 * i - 1]
             expect(raw["operation"], op, "operation")
@@ -71,7 +74,7 @@ def verify_trace(action, records, identity):
             events += '|complete="' + accepted + '"'
         expect(state["labels"][:4], ["NEXT SCENARIO", "accept", 'Parent="' + accepted + '"',
                                       "Events=" + events], phase + " owner and callbacks")
-        displayed = text if composing or op in ("reconnect", "nested") else accepted
+        displayed = text if composing or op in ("reconnect", "nested", "ownerBatch") else accepted
         offset = int(action == "cancelSecond")
         digits = [""] * offset + list(displayed)
         expect(state["digits"], digits + [""] * (6 - len(digits)), phase + " fields")

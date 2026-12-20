@@ -38,6 +38,38 @@ class ImeTraceTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "owner and callbacks"):
                     verify_trace(action, trace, self.identity)
 
+    def test_owner_write_inside_batch_cannot_echo_or_advance(self):
+        raw = dict(self.records[1], operation="ownerBatch", text="4", spanStart="-1", spanEnd="-1")
+        state = dict(self.records[2], phase="ownerBatch:4", digits=list("4") + [""] * 5)
+        trace = [self.records[0], raw, state]
+        verify_trace("ownerBatch", trace, self.identity)
+        state["labels"][3] = 'Events=change="4"'
+        with self.assertRaisesRegex(ValueError, "callbacks"):
+            verify_trace("ownerBatch", trace, self.identity)
+        state["labels"][3] = "Events="
+        state["focus"] = "1"
+        with self.assertRaisesRegex(ValueError, "focus"):
+            verify_trace("ownerBatch", trace, self.identity)
+
+    def test_restart_preserves_the_option_to_cancel_or_finish(self):
+        self.records[1]["text"] = "7"
+        self.records[2].update(phase="compose:7", digits=["7"] + [""] * 5)
+        restart = dict(self.records[1], operation="restart")
+        trace = self.records[:3] + [restart, dict(self.records[2], phase="restart:7"),
+            dict(self.records[3], text=""), dict(self.records[0], phase="commit:", focus="0")]
+        verify_trace("restartCancel", trace, self.identity)
+        restart.update(spanStart="-1", spanEnd="-1")
+        with self.assertRaisesRegex(ValueError, "composing span"):
+            verify_trace("restartCancel", trace, self.identity)
+        restart.update(spanStart="0", spanEnd="1")
+        trace[-2].update(operation="finish", text="7")
+        trace[-1] = dict(self.records[4], phase="finish:", digits=["7"] + [""] * 5)
+        trace[-1]["labels"][2:4] = ['Parent="7"', 'Events=change="7"']
+        verify_trace("restartFinish", trace, self.identity)
+        trace[-1]["labels"][3] = "Events="
+        with self.assertRaisesRegex(ValueError, "callbacks"):
+            verify_trace("restartFinish", trace, self.identity)
+
     def test_requires_an_active_adapter_on_every_edit(self):
         self.records[-2]["active"] = "false"
         with self.assertRaisesRegex(ValueError, "active connection"):
