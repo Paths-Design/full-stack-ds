@@ -35,3 +35,10 @@ contracts:
   - name: 'swiftui-ios'
     type: behavior
     path: 'packages/ds-swiftui/Package.swift'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: Integrated source and manifest matched external library. xcrun swift build --product AppleConsumer --jobs 1 for arm64-apple-ios17.0-simulator and macOS each exited 0 with cached SwiftPM products at 55a91cbad. Raw log .caws/state/release-evidence/NATIVE-OTP-01/swift-integrated-products.log
+    recorded_at: "2026-12-20T14:43:45.709Z"
+    artifact_path: packages/ds-swiftui/Package.swift
+    commit_sha: cd8ea7a781a5486c5532b01e7af3c6b8d8f2635c
