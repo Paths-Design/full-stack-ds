@@ -221,6 +221,7 @@ describe("Unity capability accounting", () => {
       "ledger Shuttle .shuttle__item[aria-selected=\"true\"] (uss-selector)",
       "ledger Skeleton .skeleton:has(.skeleton__stack) (uss-selector)",
       "ledger Skeleton .skeleton:has(.skeleton__stack) .skeleton__shape (uss-selector)",
+      "ledger Spinner @starting-style (uss-selector)",
       "ledger Switch .switch:dir(rtl) .switch__track (uss-selector)",
       "ledger Table selected (uss-selector)",
       "ledger Tabs --pills __tab--active (uss-selector)", "ledger Tabs tab--active (uss-selector)",

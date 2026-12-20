@@ -255,6 +255,27 @@ describe("GPUI native style and control lowering", () => {
     }
     for(const name of ['Checkbox','ToggleSwitch','Divider']) expect(gpuiPlan(buildComponentIR(fixture(name))).childContent).toBe(false);
   });
+  it("keeps a rule's native API bounded when its border token has a web override", () => {
+    const ir = buildComponentIR(fixture("Divider"));
+    ir.name = "AnotherRule";
+    const files = emitter.emitComponent(ir, options);
+    const capabilities = JSON.parse(files.find(file => file.relativePath.endsWith("/capabilities.json"))!.contents);
+    expect(capabilities.operation).toBe("static-anatomy");
+    expect(capabilities.excludedProps).toEqual(expect.arrayContaining(["decorative", "thickness", "title"]));
+    const source = files[0]!.contents;
+    expect(source).toContain("pub fn set_orientation(");
+    expect(source).not.toMatch(/pub (?:fn (?:set_)?)?(?:thickness|decorative|title)\b/);
+    const binding = ir.dom!.cssVarBindings[0]!;
+    expect(gpuiPlan(ir).childContent).toBe(false);
+    for (const bindings of [
+      [{ ...binding, value: { kind: "prop" as const, prop: "title" } }],
+      [{ ...binding, varName: "--fsds-divider-color" }],
+      [binding, { ...binding, varName: "--fsds-divider-color" }],
+    ]) {
+      ir.dom!.cssVarBindings = bindings;
+      expect(() => gpuiPlan(ir)).toThrow("GPUI_UNSUPPORTED_SHAPE");
+    }
+  });
   it('rejects repeated default or named insertion placements before retaining an entity twice',()=>{
     const ir=buildComponentIR(fixture('Stat'));
     ir.dom!.children.push(structuredClone(ir.dom!.children[0]!));
