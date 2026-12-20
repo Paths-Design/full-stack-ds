@@ -953,14 +953,13 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(``);
   lines.push(`  private _ctx = new ContextConsumerController(this, TABS_CTX);`);
   lines.push(``);
-  lines.push(``);
   lines.push(`  // Selection owns entry into the list. While focus is inside, the focused`);
   lines.push(`  // tab is the sole tab stop even when manual activation defers selection.`);
   lines.push(`  private _syncTabStops = (): void => {`);
   lines.push(`    const all = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"]'))`);
   lines.push(`      .filter(tab => tab.closest('[role="tablist"]') === this);`);
   lines.push(`    const enabled = all.filter(tab => !tab.matches(':disabled, [disabled], [aria-disabled="true"]') &&`);
-  lines.push(`      !tab.closest('[hidden], [inert]'));`);
+  lines.push(`      !this.contains(tab.closest('[hidden], [inert]')));`);
   lines.push(`    const focused = all.find(tab => tab.matches(":focus"));`);
   lines.push(`    const target = focused && enabled.includes(focused) ? focused :`);
   lines.push(`      enabled.find(tab => tab.getAttribute("aria-selected") === "true") ?? enabled[0];`);
@@ -970,6 +969,12 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(`    }`);
   lines.push(`    if (focused && focused !== target) target?.focus();`);
   lines.push(`  };`);
+  lines.push(`  override focus(options?: FocusOptions): void {`);
+  lines.push(`    this._syncTabStops();`);
+  lines.push(`    const target = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"][tabindex="0"]'))`);
+  lines.push(`      .find(tab => tab.closest('[role="tablist"]') === this);`);
+  lines.push(`    target?.focus(options);`);
+  lines.push(`  }`);
   lines.push(`  private _tabObserver?: MutationObserver;`);
   lines.push(`  private _afterBlur = (): void => { queueMicrotask(() => { if (this.isConnected) this._syncTabStops(); }); };`);
   lines.push(`  private _handleKeyDown = (e: KeyboardEvent): void => {`);
@@ -1046,11 +1051,9 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(`      orientation = this._ctx.value.orientation;`);
   lines.push(`      modifiers = this._ctx.value.rootModifierClasses ?? "";`);
   lines.push(`    } catch { /* no context yet */ }`);
-  // The tablist is an interactive role hosting the delegated roving keydown
-  // (connectedCallback addEventListener); it must be programmatically
-  // focusable (APG) but stays out of tab order.
+  // Focus belongs to the roving tab. A negative tabindex on a shadow host
+  // also excludes its assigned tabs from sequential entry in some engines.
   lines.push(`    this.setAttribute("role", "tablist");`);
-  lines.push(`    this.setAttribute("tabindex", "-1");`);
   lines.push(`    this.setAttribute("aria-orientation", orientation);`);
   // A descendant selector cannot cross from the root's shadow into the list's.
   // Recreate just the selector ancestry without another root box or token scope.

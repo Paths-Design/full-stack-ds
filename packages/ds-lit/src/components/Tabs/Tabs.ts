@@ -554,14 +554,13 @@ export class TabsListElement extends LitElement {
 
   private _ctx = new ContextConsumerController(this, TABS_CTX);
 
-
   // Selection owns entry into the list. While focus is inside, the focused
   // tab is the sole tab stop even when manual activation defers selection.
   private _syncTabStops = (): void => {
     const all = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"]'))
       .filter(tab => tab.closest('[role="tablist"]') === this);
     const enabled = all.filter(tab => !tab.matches(':disabled, [disabled], [aria-disabled="true"]') &&
-      !tab.closest('[hidden], [inert]'));
+      !this.contains(tab.closest('[hidden], [inert]')));
     const focused = all.find(tab => tab.matches(":focus"));
     const target = focused && enabled.includes(focused) ? focused :
       enabled.find(tab => tab.getAttribute("aria-selected") === "true") ?? enabled[0];
@@ -571,6 +570,12 @@ export class TabsListElement extends LitElement {
     }
     if (focused && focused !== target) target?.focus();
   };
+  override focus(options?: FocusOptions): void {
+    this._syncTabStops();
+    const target = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"][tabindex="0"]'))
+      .find(tab => tab.closest('[role="tablist"]') === this);
+    target?.focus(options);
+  }
   private _tabObserver?: MutationObserver;
   private _afterBlur = (): void => { queueMicrotask(() => { if (this.isConnected) this._syncTabStops(); }); };
   private _handleKeyDown = (e: KeyboardEvent): void => {
@@ -653,7 +658,6 @@ export class TabsListElement extends LitElement {
       modifiers = this._ctx.value.rootModifierClasses ?? "";
     } catch { /* no context yet */ }
     this.setAttribute("role", "tablist");
-    this.setAttribute("tabindex", "-1");
     this.setAttribute("aria-orientation", orientation);
     return html`<div style="display: contents" class=${modifiers}><div class="tabs__list"><slot></slot><span class="tabs__indicator" aria-hidden="true"></span></div></div>`;
   }

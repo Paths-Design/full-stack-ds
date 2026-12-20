@@ -131,6 +131,45 @@ export async function verifyInstalledLitTabs({ repo, consumer, evidence, browser
         assert.equal(tab.panelFocusable, tab.value === selected, state.stage + " panel focus");
       }
     }
+    await page.locator("#sections-panel-a").focus();
+    report.programmatic = { from: await page.evaluate(() => document.activeElement.id) };
+    assert.equal(report.programmatic.from, "sections-panel-a");
+    await list.evaluate(el => el.focus({ preventScroll: true }));
+    report.programmatic.to = await page.evaluate(() => document.activeElement.id);
+    assert.equal(report.programmatic.to, "sections-tab-a");
+    await tabs.nth(2).click();
+    await page.waitForFunction(() => document.getElementById("sections-panel-a").hidden);
+    const nested = await page.evaluate(async () => {
+      const outer = document.querySelector("fsds-tabs");
+      const inner = document.createElement("fsds-tabs");
+      Object.assign(inner, { idBase: "inner", defaultValue: "first" });
+      const list = document.createElement("fsds-tabs-list");
+      list.setAttribute("aria-label", "تفاصيل");
+      inner.append(list);
+      for (const value of ["first", "second"]) {
+        list.append(Object.assign(document.createElement("fsds-tabs-tab"), { value, textContent: value === "first" ? "الأول" : "الثاني" }));
+        inner.append(Object.assign(document.createElement("fsds-tabs-panel"), { value, textContent: value }));
+      }
+      const panel = outer.querySelector("#sections-panel-a");
+      if (!panel.hidden) throw Error("outer panel must start hidden");
+      panel.append(inner);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return [...list.children].map(tab => tab.tabIndex);
+    });
+    await tabs.nth(0).click();
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.locator("#sections-panel-a").focus();
+    await page.keyboard.press("Tab");
+    report.nested = { before: nested, ...await page.evaluate(() => ({
+      entry: document.activeElement?.id,
+      indices: [...document.querySelectorAll('#sections-panel-a [role="tab"]')].map(tab => tab.tabIndex),
+      shown: !document.getElementById('sections-panel-a').hidden,
+    })) };
+    await page.screenshot({ path: join(evidence, "nested-entry.png") });
+    assert.equal(report.nested.shown, true);
+    assert.deepEqual(report.nested.indices, [0, -1]);
+    assert.equal(report.nested.entry, "inner-tab-first");
+    assert.deepEqual(report.errors, []);
     report.passed = true;
   } finally {
     writeFileSync(join(evidence, "tabs.json"), JSON.stringify(report, null, 2));
