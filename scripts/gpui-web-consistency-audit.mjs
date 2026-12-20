@@ -32,6 +32,8 @@
  * Output: docs/internal/gpui-web-consistency/consistency.{json,md} (ignored).
  */
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -90,6 +92,8 @@ const TARGET_CONFIG = {
   svelte: { dir: 'packages/ds-svelte/src/components', handler: /\bon[a-z]+\s*=|on:[a-z]+=/ },
 };
 
+const { parse: parseSvelte } = createRequire(path.join(ROOT, 'packages/ds-svelte/package.json'))('svelte/compiler');
+
 function loadContract(name) {
   const contract = JSON.parse(fs.readFileSync(path.join(componentsDir, name, `${name}.contract.json`), 'utf8'));
   for (const sidecar of ['tokens', 'styles']) {
@@ -123,6 +127,53 @@ function behaviorFacts(ir) {
   const wires = nodes.reduce((sum, node) => sum + Object.keys(node.events ?? {}).length, 0);
   const channels = (ir.behavior?.normalizedChannels ?? []).length;
   return wires + channels + (ir.compositeControl ? 1 : 0) + (ir.surface ? 1 : 0) + (ir.interaction ? 1 : 0);
+}
+
+// For an event delegated to a referenced component the parent emits a callback
+// prop. Match the expression on that component and part, ignoring script text.
+function referencedCallbacks(ir) {
+  return walkNodes(ir).flatMap(node => (node.componentInstance?.events ?? []).flatMap(event =>
+    event.expr.kind === 'prop' && !event.expr.path?.length && event.targetHandlerProp && node.part
+      ? [{ ref: node.componentInstance.ref, part: `${ir.cssPrefix}__${node.part}`, handler: event.targetHandlerProp, prop: event.expr.prop }]
+      : []));
+}
+
+function svelteCallbacksPresent(wires, source) {
+  const { fragment } = parseSvelte(source, { modern: true });
+  const children = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'Component') children.push(node);
+    for (const value of Object.values(node)) visit(value);
+  }
+  visit(fragment);
+  function expression(child, name) {
+    const attr = child.attributes.find(item => item.type === 'Attribute' && item.name === name);
+    return attr?.value.type === 'ExpressionTag' ? attr.value.expression : undefined;
+  }
+  return wires.length > 0 && wires.every(({ ref, part, handler, prop }) => {
+    const hosts = children.filter(child => {
+      const classes = expression(child, 'class');
+      return child.name === ref && classes?.type === 'Literal' && classes.value === part;
+    });
+    if (hosts.length !== 1 || hosts[0].attributes.some(item => item.type === 'SpreadAttribute')) return false;
+    const callback = expression(hosts[0], handler);
+    return callback?.type === 'Identifier' && callback.name === prop;
+  });
+}
+
+function webBehavior(ir, target, config, source) {
+  const count = behaviorFacts(ir);
+  if (count === 0) return 1;
+  if (target === 'svelte') {
+    const wires = referencedCallbacks(ir);
+    if (wires.length) {
+      const component = path.join(ROOT, config.dir, ir.name, `${ir.name}.svelte`);
+      if (!fs.existsSync(component) || !svelteCallbacksPresent(wires, fs.readFileSync(component, 'utf8'))) return 0;
+      if (wires.length === count) return 1;
+    }
+  }
+  return config.handler.test(source) || /use[A-Z][A-Za-z]*\(/.test(source) ? 1 : 0;
 }
 
 /** Declared by-reference children, in anatomy pre-order. */
@@ -189,7 +240,7 @@ function measureComponent(name) {
     row.targets[target] = {
       parts: parts.filter(part => source.includes(part === 'root' ? prefix : `${prefix}__${part}`)).length,
       props: props.filter(prop => new RegExp(`(^|[\\s,{])${prop}\\??\\s*:`).test(propsText)).length,
-      behavior: behavior === 0 ? 1 : config.handler.test(source) || /use[A-Z][A-Za-z]*\(/.test(source) ? 1 : 0,
+      behavior: webBehavior(ir, target, config, source),
       a11y: a11y && /role=|aria-/.test(source) ? 1 : 0,
       refs: renderedRefs,
     };
@@ -322,6 +373,26 @@ function reportMarkdown(document) {
 }
 
 if (MODE === 'self-test') {
+  const callbacks = referencedCallbacks(buildComponentIR(corpus.get('Chip'), { allContracts: corpus }));
+  assert.equal(callbacks.length, 2);
+  const chip = fs.readFileSync(path.join(ROOT, TARGET_CONFIG.svelte.dir, 'Chip/Chip.svelte'), 'utf8');
+  assert.ok(svelteCallbacksPresent(callbacks, chip));
+  const dismissal = 'onClick={onDismiss}';
+  const broken = chip.replace(dismissal, '');
+  const swapped = chip.replace(/onClick=\{(onClick|onDismiss)\}/g, (_, name) =>
+    name === 'onClick' ? dismissal : 'onClick={onClick}');
+  for (const text of [
+    broken,
+    swapped,
+    chip.replace(dismissal, 'onclick={onDismiss}'),
+    chip.replace('chip__dismiss', 'chip__other'),
+    broken + '\n<!-- <Button class={\'chip__dismiss\'} onClick={onDismiss}/> -->\n<button onclick={onDismiss}>{useFsdsMessages()}</button>',
+    chip.replace(dismissal, dismissal + ' {...other}'),
+  ]) {
+    assert.notEqual(text, chip);
+    assert.equal(svelteCallbacksPresent(callbacks, text), false);
+  }
+  console.log('SVELTE_REFERENCE_SELFTEST_PASS: child, part, handler and callback must match together.');
   const current = JSON.parse(JSON.stringify(baselineDocument));
   const baseline = JSON.parse(JSON.stringify(baselineDocument));
   const first = Object.keys(current.components)[0];
