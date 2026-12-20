@@ -33,6 +33,18 @@ class StepTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "callbacks"):
             verify_scenario(dict(accepted, events=accepted["events"] + '|complete="1"'), "delayedFirst-after")
 
+    def test_owner_update_cannot_steal_focus_or_attribute_a_silent_edit(self):
+        moved = dict(labels=["delayedMoved"], cells=["1"] + [""] * 5, parent="1", focused=[2],
+                     events='change="1"|accept="1"')
+        verify_scenario(moved, "delayedMoved-after")
+        with self.assertRaisesRegex(ValueError, "focus"):
+            verify_scenario(dict(moved, focused=[1]), "delayedMoved-after")
+        supplied = dict(labels=["noHandler"], cells=list("123456"), parent="123456", focused=[5],
+                        events='supply="123456"')
+        verify_scenario(supplied, "noHandler-after")
+        with self.assertRaisesRegex(ValueError, "callbacks"):
+            verify_scenario(dict(supplied, events=supplied["events"] + '|complete="123456"'), "noHandler-after")
+
     def test_noneditable_cannot_pass_on_callback_silence_alone(self):
         for scenario in ("disabled", "readOnly"):
             state = dict(labels=[scenario], cells=[""] * 6, parent="", events="",

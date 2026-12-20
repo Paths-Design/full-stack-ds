@@ -110,7 +110,7 @@ describe("segmented focus requests", () => {
     expect(focused).toEqual([1, 2, 0, 0, 1]);
   });
 
-  it.each(["accept", "blur", "mode", "length", "reset"])("delayed first edit respects %s", reason => {
+  it.each(["accept", "blur", "refocus", "mode", "length", "reset"])("delayed first edit respects %s", reason => {
     const requested: string[] = [];
     const onChange = (next: string) => requested.push(next);
     const { renderer, focused } = focusProbe("", onChange);
@@ -122,6 +122,7 @@ describe("segmented focus requests", () => {
     update("");
     expect(requested).toEqual(["1"]);
     expect(focused).toEqual([]);
+    if (reason === "refocus") act(() => { cells(renderer)[2].props.onFocus(); });
     if (reason === "blur") act(() => { cells(renderer)[0].props.onBlur?.(); });
     if (reason === "mode") update("", 3, "alphanumeric");
     if (reason === "length") update("", 4);

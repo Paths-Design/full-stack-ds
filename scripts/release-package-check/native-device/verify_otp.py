@@ -60,15 +60,29 @@ def verify_scenario(state, frame):
     parent = ""
     cells = [""] * 6
     events = []
-    if scenario == "delayedFirst":
+    if scenario == "noHandler":
+        parent = "12345"
+        focus = []
+        if frame.endswith("-request"):
+            focus = [5]
+        elif frame.endswith("-after"):
+            events.append('supply="123456"')
+            parent = "123456"
+            focus = [5]
+        cells = list(parent) + [""] * (6 - len(parent))
+        expect(state["focused"], focus, "controlled focus")
+    elif scenario in ("delayedFirst", "delayedMoved"):
         focus = []
         if frame.endswith("-request"):
             events.append('change="1"')
             focus = [0]
+        elif frame.endswith("-moved"):
+            events.append('change="1"')
+            focus = [2]
         elif frame.endswith("-after"):
             events.extend(['change="1"', 'accept="1"'])
             cells[0] = parent = "1"
-            focus = [1]
+            focus = [2 if scenario == "delayedMoved" else 1]
         expect(state["focused"], focus, "delayed first focus")
     elif scenario in ("refuse", "delayed"):
         parent = "12345"
@@ -124,8 +138,10 @@ def verify(device, captures):
         print(json.dumps({"step": step, "apk": apk_hash, "xml": hashlib.sha256(raw).hexdigest(),
                           **{k: v for k, v in state.items() if k != "labels"}}))
         verify_step(state, "123456"[:i])
-    for scenario in ("refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed", "delayedFirst"):
-        phases = ("before", "request", "after") if scenario in ("delayed", "delayedFirst") else ("before", "after")
+    for scenario in ("refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed", "delayedFirst", "delayedMoved", "noHandler"):
+        phases = ("before", "request", "after") if scenario in ("delayed", "delayedFirst", "noHandler") else ("before", "after")
+        if scenario == "delayedMoved":
+            phases = ("before", "request", "moved", "after")
         for phase in phases:
             frame = scenario + "-" + phase
             raw = (captures / (frame + ".xml")).read_bytes()

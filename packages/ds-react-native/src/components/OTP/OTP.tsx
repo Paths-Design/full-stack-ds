@@ -109,7 +109,10 @@ export function OTP({
               ref={field => { if (field) segmentFields.current.set(index, field); else segmentFields.current.delete(index); }}
               value={value.charAt(index).trim()}
               selectTextOnFocus
-              onFocus={() => { activeSegment.current = index; }}
+              onFocus={() => {
+                activeSegment.current = index;
+                setSegmentRequest(edit => edit?.origin === index ? edit : null);
+              }}
               onBlur={() => {
                 if (activeSegment.current === index) activeSegment.current = null;
                 setSegmentRequest(edit => edit?.origin === index ? null : edit);

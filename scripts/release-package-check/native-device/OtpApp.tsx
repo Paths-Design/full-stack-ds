@@ -4,12 +4,12 @@ import { Icon, OTP } from "@fsds/react-native";
 import { Stack } from "@fsds/react-native/primitives";
 import { FsdsThemeProvider } from "@fsds/react-native/tokens";
 
-const scenarios = ["accept", "refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed", "delayedFirst"] as const;
+const scenarios = ["accept", "refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed", "delayedFirst", "delayedMoved", "noHandler"] as const;
 type Scenario = typeof scenarios[number];
 
 function Entry({ scenario }: { scenario: Scenario }) {
-  const [value, setValue] = useState(scenario === "refuse" || scenario === "delayed" ? "12345" : "");
-  const delayed = scenario === "delayed" || scenario === "delayedFirst";
+  const [value, setValue] = useState(scenario === "refuse" || scenario === "delayed" || scenario === "noHandler" ? "12345" : "");
+  const delayed = scenario === "delayed" || scenario === "delayedFirst" || scenario === "delayedMoved";
   const [pending, setPending] = useState<string>();
   const [events, setEvents] = useState<string[]>([]);
   function record(kind: string, next: string) {
@@ -24,12 +24,18 @@ function Entry({ scenario }: { scenario: Scenario }) {
         mode={scenario === "alphanumeric" ? "alphanumeric" : "numeric"}
         disabled={scenario === "disabled"} readOnly={scenario === "readOnly"}
         value={scenario === "uncontrolled" ? undefined : value}
-        onChange={next => {
+        onChange={scenario === "noHandler" ? undefined : next => {
           record("change", next);
           if (delayed) setPending(next);
           else if (scenario !== "refuse" && scenario !== "uncontrolled") setValue(next);
         }}
         onComplete={next => record("complete", next)} />
+      {scenario === "noHandler" && (
+        <Button title="Supply value" onPress={() => {
+          record("supply", "123456");
+          setValue("123456");
+        }} />
+      )}
       {delayed && (
         <Button title="Accept edit" disabled={pending === undefined} onPress={() => {
           if (pending === undefined) return;
