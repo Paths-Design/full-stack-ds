@@ -33,7 +33,8 @@ export function verifyCompilerRuns(framework, runs) {
       if (issue === "missing") {
         assert.ok(message.includes("Property '" + key + "' is missing") || message.includes("Required input '" + key + "'"), "diagnostic must identify the missing property " + key);
       } else {
-        assert.match(message, /number.+not assignable.+string/);
+        const rejected = issue === "wrong" ? "number" : issue;
+        assert.match(message, new RegExp("'" + rejected + "'.+not assignable.+'string'"), file);
       }
     }
   }

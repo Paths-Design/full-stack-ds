@@ -44,7 +44,8 @@ function reports(framework) {
     const status = group === "positive" ? 0 : ["angular", "svelte"].includes(framework) ? 1 : 2;
     const lines = status === 0 ? [] : files.map(({ file, key, issue, source }) => {
       const missing = issue === "missing";
-      const message = missing ? "Property '" + key + "' is missing in type '{}'." : "Type 'number' is not assignable to type 'string'.";
+      const rejected = issue === "wrong" ? "number" : issue;
+      const message = missing ? "Property '" + key + "' is missing in type '{}'." : "Type '" + rejected + "' is not assignable to type 'string'.";
       const code = missing ? 2741 : 2322;
       const line = source.split("\n").findIndex(l => /^<(OTP|Select) |template: |const bindings: /.test(l)) + 1;
       assert.ok(line > 0);
@@ -64,10 +65,22 @@ function reports(framework) {
 }
 
 for (const framework of ["angular", "vue", "svelte", "react", "lit"]) {
-  test(framework + " requires localized calls and an omission and wrong input for each label", () => {
+  test(framework + " requires localized calls and rejects omissions, numbers, null and undefined", () => {
     const runs = reports(framework);
     assert.equal(runs[0].files.length, 2);
-    assert.equal(runs[1].files.length, 8);
+    assert.equal(runs[1].files.length, 16);
+    for (const key of ["label", "fieldLabel", "triggerLabel", "searchLabel"]) {
+      const inputs = runs[1].files.filter(input => input.key === key);
+      assert.deepEqual(inputs.map(input => input.issue), ["missing", "wrong", "undefined", "null"]);
+      for (const { issue, source } of inputs.slice(2)) {
+        const binding = {
+          react: key + "={" + issue + "}", svelte: key + "={" + issue + "}",
+          angular: "[" + key + ']="' + issue + '"', vue: ":" + key + '="' + issue + '"',
+          lit: '"' + key + '": ' + issue,
+        }[framework];
+        assert.ok(source.includes(binding), binding);
+      }
+    }
     verifyCompilerRuns(framework, runs);
   });
   for (const [name, mutate] of [
@@ -81,6 +94,8 @@ for (const framework of ["angular", "vue", "svelte", "react", "lit"]) {
     ["unrelated property", r => { r[1].stdout = r[1].stdout.replace("'label'", "'value'"); }],
     ["unresolved import", r => { r[1].stdout = r[1].stdout.replace(/NG8008|2741|2345/, "2307"); }],
     ["incorrect primitive", r => { r[1].stdout = r[1].stdout.replace("'number'", "'boolean'"); }],
+    ["unrelated null diagnostic", r => { r[1].stdout = r[1].stdout.replace("'null'", "'undefined'"); }],
+    ["unrelated undefined diagnostic", r => { r[1].stdout = r[1].stdout.replace("'undefined'", "'number'"); }],
     ["unrelated source location", r => { r[1].stdout = r[1].stdout.replace(/\(\d+,|:\d+:13|"line":\d+/, x => x.replace(/\d+/, "61")); }],
   ]) test(framework + " rejects " + name, () => {
     const runs = reports(framework);
@@ -102,9 +117,9 @@ for (const [name, mutate] of [
   ["unparsed output", runs => { runs[0].stdout = runs[0].stdout.replace("\n", "\nfailed to load compiler\n"); }],
   ["wrong invocation", runs => { runs[1].stdout = runs[1].stdout.replace("labels-negative", "labels-positive"); }],
   ["empty input set", runs => { runs[0].stdout = runs[0].stdout.replace("2 FILES", "0 FILES"); }],
-  ["wrong error total", runs => { runs[1].stdout = runs[1].stdout.replace("8 ERRORS", "7 ERRORS"); }],
+  ["wrong error total", runs => { runs[1].stdout = runs[1].stdout.replace("16 ERRORS", "15 ERRORS"); }],
   ["hidden warning", runs => { runs[1].stdout = runs[1].stdout.replace("0 WARNINGS", "1 WARNINGS"); }],
-  ["wrong affected file count", runs => { runs[1].stdout = runs[1].stdout.replace("8 FILES_WITH", "1 FILES_WITH"); }],
+  ["wrong affected file count", runs => { runs[1].stdout = runs[1].stdout.replace("16 FILES_WITH", "1 FILES_WITH"); }],
   ["foreign diagnostic producer", runs => { runs[1].stdout = runs[1].stdout.replace('"source":"ts"', '"source":"css"'); }],
 ]) test("Svelte rejects " + name, () => {
   const runs = reports("svelte");

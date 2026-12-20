@@ -5,13 +5,13 @@ const components = {
 const catalog = JSON.stringify(components);
 const extensions = { react: "tsx", vue: "vue", svelte: "svelte", angular: "ts", lit: "ts" };
 
-function example(framework, name, omit, wrong) {
+function example(framework, name, omit, wrong, value) {
   const labelKeys = Object.keys(components[name]);
   const props = Object.fromEntries(Object.entries(components[name]).filter(([key]) => key !== omit));
-  if (wrong) props[wrong] = 1;
+  if (wrong) props[wrong] = value;
   if (name === "Select") props.options = [];
   const attrs = Object.entries(props).map(([key, value]) => {
-    const expression = JSON.stringify(value);
+    const expression = value === undefined ? "undefined" : JSON.stringify(value);
     if (typeof value === "string") return key + "=" + expression;
     if (framework === "angular") return "[" + key + ']="'+expression+'"';
     if (framework === "vue") return ":" + key + '="'+expression+'"';
@@ -40,7 +40,9 @@ function example(framework, name, omit, wrong) {
     'import { setFsdsMessages } from "@fsds/lit";',
     'setFsdsMessages(' + catalog + ');',
     'type Bindings = Pick<' + name + 'Element, ' + [...labelKeys, ...(name === "Select" ? ["options"] : [])].map(key => JSON.stringify(key)).join(" | ") + '>;',
-    'const bindings: Bindings = ' + JSON.stringify(props) + ';',
+    'const bindings: Bindings = {' + Object.entries(props).map(([key, val]) =>
+      JSON.stringify(key) + ': ' + (val === undefined ? 'undefined' : JSON.stringify(val))
+    ).join(', ') + '};',
     'export const view = Object.assign(new ' + name + 'Element(), bindings);',
   ].join("\n");
   throw new Error("Unsupported type consumer " + framework);
@@ -56,7 +58,9 @@ export function providerCases(framework) {
     add("valid", null, example(framework, name));
     for (const key of Object.keys(labels)) {
       add("missing", key, example(framework, name, key));
-      add("wrong", key, example(framework, name, null, key));
+      add("wrong", key, example(framework, name, null, key, 1));
+      add("undefined", key, example(framework, name, null, key, undefined));
+      add("null", key, example(framework, name, null, key, null));
     }
   }
   return cases;
