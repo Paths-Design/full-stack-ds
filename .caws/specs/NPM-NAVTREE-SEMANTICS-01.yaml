@@ -1,0 +1,31 @@
+id: NPM-NAVTREE-SEMANTICS-01
+title: 'Expose one semantic list item per NavTree in valid lists'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-20T02:44:20.840Z'
+updated_at: '2026-12-20T02:44:20.840Z'
+created_by_session: '01a29153-8325-7eb0-aa66-84838c1bc736'
+blast_radius:
+  modules:
+    - 'Web list semantic hosts'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src'
+    - 'packages/ds-contracts/components/NavTree'
+    - 'packages/ds-angular/src/components/NavTree'
+    - 'packages/ds-lit/src/components/NavTree'
+  out: []
+invariants:
+  - 'One authored navigation item exposes one list item within a valid parent list and preserves projected content and actions'
+acceptance:
+  - id: A1
+    given: 'installed Angular and Lit NavTree in documented lists'
+    when: 'rendering and inspecting DOM and accessible trees'
+    then: 'expose one list item per item with a list parent and no nested duplicate item or invalid ul child'
+non_functional: {}
+contracts:
+  - name: 'navtree-semantics'
+    type: contract-test
+    path: 'packages/ds-codegen/src/navtree-semantics.test.ts'
