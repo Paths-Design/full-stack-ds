@@ -13,6 +13,7 @@ export const formCases = [
   ["city", "TextField", { name: "city", required: true }],
   ["alerts", "Switch", { name: "alerts", value: "yes" }],
   ["plan", "RadioGroup", { name: "plan", ariaLabel: "الخطة", options: [{ value: "a", label: "خطة أ" }] }],
+  ["emptyPlan", "RadioGroup", { name: "emptyPlan", ariaLabel: "الاختيار", options: [{ value: "", label: "بدون خطة" }] }],
 ];
 const frameworks = ["react", "vue", "svelte", "angular", "lit"];
 
@@ -419,6 +420,7 @@ export const nativeFormMarkup = `<form id="native">
 <div data-form-case="city"><label>المدينة<input name="city" required></label></div>
 <div data-form-case="alerts"><label>رسائل<input type="checkbox" role="switch" name="alerts" value="yes"></label></div>
 <div data-form-case="plan"><label>خطة أ<input type="radio" name="plan" value="a"></label></div>
+<div data-form-case="emptyPlan"><label>بدون خطة<input type="radio" name="emptyPlan" value=""></label></div>
 </form>`;
 
 function sorted(entries) { return [...entries].sort(([a, av], [b, bv]) => a.localeCompare(b) || av.localeCompare(bv)); }
@@ -436,6 +438,10 @@ export function assertFormObservations(report) {
     for (let i = 0; i < formCases.length; i++) {
       const control = library.controls[i], reference = native.controls[i];
       assert.equal(control.case, formCases[i][0], label + ": control identity");
+      if (control.case === "emptyPlan") {
+        assert.equal(reference.value, "", label + ": reference must offer the empty radio value");
+        assert.equal(reference.checked, !["initial", "reset"].includes(label), label + ": checked radio differs from absent selection");
+      }
       for (const key of ["name", "value", "checked", "disabled", "valid", "associated"]) {
         assert.equal(control[key], reference[key], label + ": " + control.case + "." + key);
       }
@@ -445,7 +451,7 @@ export function assertFormObservations(report) {
   }
 
   assert.deepEqual(sorted(report.stages[4].native.data), [], "disabled fieldset excludes every native control");
-  const completed = sorted([["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"]]);
+  const completed = sorted([["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"], ["emptyPlan", ""]]);
   for (const index of [1, 3, 5]) assert.deepEqual(sorted(report.stages[index].native.data), completed, "native reference expected completed entries");
   for (const index of [0, 2]) assert.deepEqual(sorted(report.stages[index].native.data), [["account", ""], ["city", ""]], "empty required controls stay named");
   for (const row of report.stages.slice(3)) assert.deepEqual(row.otherNative, [], "previous form must be empty after reassociation");
@@ -510,7 +516,7 @@ export async function exerciseForms({ page, observation }) {
       for (const [id, value] of [["unnamed", "unused"], ["account", "نور"], ["city", "دبي"]]) {
         await page.locator("#" + side + '-mount [data-form-case="' + id + '"] input').fill(value);
       }
-      for (const id of ["accepted", "explicit", "alerts", "plan"]) {
+      for (const id of ["accepted", "explicit", "alerts", "plan", "emptyPlan"]) {
         await page.locator("#" + side + '-mount [data-form-case="' + id + '"] input').focus();
         await page.keyboard.press("Space");
       }

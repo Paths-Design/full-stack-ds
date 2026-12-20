@@ -1,16 +1,16 @@
 import { formCases } from "./forms.mjs";
 
 function valid() {
-  const names = ["", "account", "accepted", "explicit", "inactive", "city", "alerts", "plan"];
-  const initial = ["", "", "on", "yes", "never", "", "yes", "a"];
-  const filled = ["unused", "نور", "on", "yes", "never", "دبي", "yes", "a"];
+  const names = ["", "account", "accepted", "explicit", "inactive", "city", "alerts", "plan", "emptyPlan"];
+  const initial = ["", "", "on", "yes", "never", "", "yes", "a", ""];
+  const filled = ["unused", "نور", "on", "yes", "never", "دبي", "yes", "a", ""];
   const base = formCases.map(([id], i) => ({ case: id, name: names[i], value: initial[i], checked: false,
     disabled: i === 4, valid: ![1, 5].includes(i), associated: true, attributes: { name: names[i] || null, type: null, placeholder: null } }));
   const report = { controlled: controlled(), errors: [], stages: ["initial", "filled", "reset", "reassociated", "disabled", "restored"].map(stage => {
     const active = ["filled", "reassociated", "disabled", "restored"].includes(stage);
     const data = stage === "disabled" ? [] : active ?
-      [["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"]] : [["account", ""], ["city", ""]];
-    const native = { valid: active, data, controls: base.map((c, i) => ({ ...c, value: active ? filled[i] : initial[i], checked: active && [2, 3, 6, 7].includes(i), valid: active || c.valid, disabled: stage === "disabled" || c.disabled })) };
+      [["account", "نور"], ["accepted", "on"], ["explicit", "yes"], ["city", "دبي"], ["alerts", "yes"], ["plan", "a"], ["emptyPlan", ""]] : [["account", ""], ["city", ""]];
+    const native = { valid: active, data, controls: base.map((c, i) => ({ ...c, value: active ? filled[i] : initial[i], checked: active && [2, 3, 6, 7, 8].includes(i), valid: active || c.valid, disabled: stage === "disabled" || c.disabled })) };
     return { stage, native, library: structuredClone(native), otherLibrary: [], otherNative: [] };
   }) };
   report.shadow = {

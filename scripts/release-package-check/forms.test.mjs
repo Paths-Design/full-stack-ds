@@ -155,3 +155,18 @@ for (const [name, alter] of [
   alter(observation);
   assert.throws(() => assertFormObservations(observation), /shadow form reset/);
 });
+
+test("rejects a phantom initial selection when an empty radio value is offered", () => {
+  const report = valid();
+  for (const side of ["library", "native"]) report.stages[0][side].controls.find(c => c.case === "emptyPlan").checked = true;
+  assert.throws(() => assertFormObservations(report), /checked radio differs/);
+});
+
+test("rejects omission of the selected empty radio value even in a matching reference", () => {
+  const report = valid();
+  for (const side of ["library", "native"]) {
+    const row = report.stages[1][side];
+    row.data = row.data.filter(([name]) => name !== "emptyPlan");
+  }
+  assert.throws(() => assertFormObservations(report), /completed entries/);
+});
