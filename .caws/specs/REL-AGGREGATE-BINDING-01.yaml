@@ -42,3 +42,12 @@ non_functional: {}
 contracts:
   - name: 'aggregate-binding'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "main-binding.json refuses missing dimensions, preserves source date groups 14 and 16 and checks product binding."
+    recorded_at: "2026-12-20T17:53:07.424Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/aggregate-binding/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/aggregate-binding/replay.mjs
+    commit_sha: "08c8c77dd5d094ad267b70afdcba900effdb6d86"
