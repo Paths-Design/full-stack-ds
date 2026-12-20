@@ -2,7 +2,6 @@ id: NPM-FORM-CONTRACT-01
 title: 'Reconcile native form metadata and reject dangling references'
 mode: fix
 lifecycle_state: active
-worktree: npm-form-contract
 created_at: '2026-12-19T22:38:25.699Z'
 updated_at: '2026-12-20T12:18:44.909Z'
 created_by_session: '01a29072-e2eb-72f0-9518-0d6e36badea0'
