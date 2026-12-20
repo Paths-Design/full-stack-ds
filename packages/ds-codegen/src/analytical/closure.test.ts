@@ -1233,8 +1233,8 @@ describe("what actually blocks the closures, decomposed by coordinate kind", () 
       return out;
     };
 
-    expect(unresolved.length).toBe(65);
-    expect(tally(unresolved)).toEqual({ "reference-topology": 22, "member-absence": 8, leaf: 7, "member-pair": 28 });
+    expect(unresolved.length).toBe(64);
+    expect(tally(unresolved)).toEqual({ "reference-topology": 22, "member-absence": 8, leaf: 6, "member-pair": 28 });
 
     // Shape includes primitive dependencies. Resolving open references alone cannot discharge these.
     const r = checkClosures();
@@ -1254,7 +1254,7 @@ describe("what actually blocks the closures, decomposed by coordinate kind", () 
     const topology = unresolved.filter((id) => kindOf(id) === "reference-topology");
     expect(topology.length).toBe(22);
     expect(topology.filter((id) => dependents.has(id)).length).toBe(7);
-    expect(unresolved.filter((id) => !dependents.has(id)).length).toBe(53);
+    expect(unresolved.filter((id) => !dependents.has(id)).length).toBe(52);
   });
 });
 

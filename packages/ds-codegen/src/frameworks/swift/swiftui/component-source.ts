@@ -543,7 +543,7 @@ function emitBooleanControlComponent(ir: ComponentIR): string {
   const params = ["checked: Binding<Bool>? = nil,", "defaultChecked: Bool = false,", "onChange: ((Bool) -> Void)? = nil,"];
   if (hasDisabled) params.push("disabled: Bool = false");
   if (hasLabel) {
-    if (!params.at(-1)!.endsWith(",")) params[params.length - 1] += ",";
+    if (!params[params.length - 1]!.endsWith(",")) params[params.length - 1] += ",";
     params.push('ariaLabel: String = ""');
   }
   params[params.length - 1] = params[params.length - 1]!.replace(/,$/, "");
