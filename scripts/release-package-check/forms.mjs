@@ -234,7 +234,62 @@ const box=document.createElement("div");box.dataset.formCase=id;host.appendChild
 const el=new components[C]();Object.assign(el,p);if(id==="deferred")window.acceptDigit=value=>{el.value=value};if(C==="TextField"||C==="Switch"){const label=document.createElement("span");label.textContent="المدينة";if(C==="TextField")label.slot="label";el.appendChild(label);}box.appendChild(el);}`,
   };
   // JSON configuration keeps the public props identical across all target fixtures.
-  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework] + (composite ? "" : controlledSource(framework));
+  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework] + (composite ? "" : controlledSource(framework) + shadowSource(framework));
+}
+
+
+function shadowSource(framework) {
+  const setup = `
+    const shadowHost = document.createElement("div");
+    document.body.append(shadowHost);
+    const shadow = shadowHost.attachShadow({ mode: "open" });
+    const shadowForm = document.createElement("form");
+    shadowForm.id = "shadow-reset";
+    shadow.append(shadowForm);
+    const inputMount = document.createElement("div");
+    shadowForm.append(inputMount);
+    window.shadowChanges = [];
+    const shadowProps = { name: "shadow", defaultValue: "أول", ariaLabel: "الاسم",
+      onChange: value => window.shadowChanges.push(value) };
+  `;
+  return setup + {
+    react: 'createRoot(inputMount).render(React.createElement(Input, shadowProps));',
+    vue: 'createApp({render: () => h(Input, shadowProps)}).mount(inputMount);',
+    svelte: 'mount(Input, {target: inputMount, props: shadowProps});',
+    angular: `(async () => {
+      const app = await createApplication({providers:[provideZonelessChangeDetection()]});
+      const ref = createComponent(Input, {environmentInjector: app.injector, hostElement: inputMount});
+      for (const [key, value] of Object.entries(shadowProps)) ref.setInput(key, value);
+      app.attachView(ref.hostView);
+      ref.changeDetectorRef.detectChanges();
+    })();`,
+    lit: 'inputMount.append(Object.assign(new Input(), shadowProps));',
+  }[framework];
+}
+
+async function shadowReset(page) {
+  const form = page.locator("#shadow-reset");
+  const field = form.locator("input");
+  const settle = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const observe = async () => ({ value: await field.inputValue(),
+    data: await form.evaluate(el => [...new FormData(el)]), changes: await page.evaluate(() => window.shadowChanges) });
+  await field.waitFor({ state: "attached" });
+  const initial = await observe();
+  await field.fill("تعديل");
+  await settle();
+  const edited = await observe();
+  await form.evaluate(el => {
+    el.addEventListener("reset", e => e.preventDefault(), { once: true });
+    el.reset();
+  });
+  await settle();
+  const canceled = await observe();
+  const immediate = await form.evaluate(el => {
+    el.reset();
+    return [...new FormData(el)];
+  });
+  await settle();
+  return { initial, edited, canceled, immediate, reset: await observe() };
 }
 
 function controlledSource(framework) {
@@ -331,6 +386,12 @@ export function assertFormObservations(report) {
   for (const key of ["canceled", "reset"]) {
     assert.deepEqual(report.resetCallbacks[key], report.resetCallbacks.filled, "silent reset must not add a change callback");
   }
+  const shadowEdited = { value: "تعديل", data: [["shadow", "تعديل"]], changes: ["تعديل"] };
+  assert.deepEqual(report.shadow, {
+    initial: { value: "أول", data: [["shadow", "أول"]], changes: [] },
+    edited: shadowEdited, canceled: shadowEdited, immediate: [["shadow", "أول"]],
+    reset: { value: "أول", data: [["shadow", "أول"]], changes: ["تعديل"] },
+  }, "shadow form reset must preserve cancellation and restore defaults without callbacks");
   assertControlledFormObservations(report.controlled);
 }
 
@@ -423,6 +484,7 @@ export async function exerciseForms({ page, observation }) {
     await wait();
     await snapshot("restored");
     await exerciseControlledForms(page, report);
+    report.shadow = await shadowReset(page);
     assertFormObservations(report);
     return report;
   } finally { page.off("pageerror", errors); }

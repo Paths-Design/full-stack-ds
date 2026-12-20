@@ -13,6 +13,13 @@ function valid() {
     const native = { valid: active, data, controls: base.map((c, i) => ({ ...c, value: active ? filled[i] : initial[i], checked: active && [2, 3, 6, 7].includes(i), valid: active || c.valid, disabled: stage === "disabled" || c.disabled })) };
     return { stage, native, library: structuredClone(native), otherLibrary: [], otherNative: [] };
   }) };
+  report.shadow = {
+    initial: { value: "أول", data: [["shadow", "أول"]], changes: [] },
+    edited: { value: "تعديل", data: [["shadow", "تعديل"]], changes: ["تعديل"] },
+    canceled: { value: "تعديل", data: [["shadow", "تعديل"]], changes: ["تعديل"] },
+    immediate: [["shadow", "أول"]],
+    reset: { value: "أول", data: [["shadow", "أول"]], changes: ["تعديل"] },
+  };
   report.immediateReset = { library: [["account", ""], ["city", ""]], native: [["account", ""], ["city", ""]] };
   report.canceled = { ...structuredClone(report.stages[1]), stage: "canceled" };
   report.resetCallbacks = { filled: [["account","نور"],["accepted",true]], canceled: [["account","نور"],["accepted",true]], reset: [["account","نور"],["accepted",true]] };

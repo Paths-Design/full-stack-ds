@@ -130,3 +130,15 @@ for (const [name, mutate] of [
   mutate(observation);
   assert.throws(() => assertCompositeObservations(observation), /composite/);
 });
+
+for (const [name, alter] of [
+  ["omitted", r => { delete r.shadow; }],
+  ["canceled reset lost", r => { r.shadow.canceled.value = "أول"; }],
+  ["stale native default", r => { r.shadow.immediate[0][1] = "تعديل"; }],
+  ["stale display", r => { r.shadow.reset.value = "تعديل"; }],
+  ["reset callback", r => { r.shadow.reset.changes.push("أول"); }],
+]) test("rejects shadow form " + name, () => {
+  const observation = valid();
+  alter(observation);
+  assert.throws(() => assertFormObservations(observation), /shadow form reset/);
+});
