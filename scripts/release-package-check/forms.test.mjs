@@ -170,3 +170,19 @@ test("rejects omission of the selected empty radio value even in a matching refe
   }
   assert.throws(() => assertFormObservations(report), /completed entries/);
 });
+
+for (const [reason, edit] of [
+  ["missing radio states", report => { delete report.radio; }],
+  ["empty radio default lost", report => { report.radio.initial.checked[0] = false; }],
+  ["accepted empty selection overwritten", report => { report.radio.edited.data[1][1] = "x"; }],
+  ["accepted nonempty selection overwritten", report => { report.radio.edited.checked[4] = true; }],
+  ["empty request suppressed", report => { report.radio.edited.requests.pop(); }],
+  ["stale immediate radio entry", report => { report.radio.immediate[0][1] = "x"; }],
+  ["radio reset emits a request", report => { report.radio.reset.requests.push(["emptyDefault", ""]); }],
+]) {
+  test("rejects " + reason, () => {
+    const report = valid();
+    edit(report);
+    assert.throws(() => assertFormObservations(report), /radio|explicit empty default/);
+  });
+}

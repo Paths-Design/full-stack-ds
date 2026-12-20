@@ -272,7 +272,7 @@ const box=document.createElement("div");box.dataset.formCase=id;host.appendChild
 const el=new components[C]();Object.assign(el,p);if(id==="deferred")window.acceptDigit=value=>{el.value=value};if(C==="TextField"||C==="Switch"){const label=document.createElement("span");label.textContent="المدينة";if(C==="TextField")label.slot="label";el.appendChild(label);}box.appendChild(el);}`,
   };
   // JSON configuration keeps the public props identical across all target fixtures.
-  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework] + (composite ? "" : controlledSource(framework) + shadowSource(framework));
+  return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework] + (composite ? "" : controlledSource(framework) + shadowSource(framework) + radioSource(framework));
 }
 
 
@@ -361,6 +361,77 @@ async function shadowReset(page) {
   await settle();
   const movedReset = { ...await observe(), trusted: await form.getAttribute("data-trusted-reset") };
   return { initial, edited, canceled, trustedCanceled, immediate, reset, beforeMove, afterMove, movedReset };
+}
+
+function radioSource(framework) {
+  const setup = `
+    const radioForm = document.createElement("form");
+    radioForm.id = "radio-states";
+    document.body.append(radioForm);
+    window.radioRequests = [];
+    const radioProps = [
+      ["emptyDefault", { defaultValue: "" }],
+      ["acceptedEmpty", { value: "" }],
+      ["acceptedOther", { value: "x" }],
+    ].map(([name, state]) => ({
+      name, ...state, ariaLabel: "خطة " + name,
+      options: [{ value: "", label: "بدون" }, { value: "x", label: "أخرى" }],
+      onChange: value => window.radioRequests.push([name, value]),
+    }));
+  `;
+  return setup + {
+    react: 'createRoot(radioForm).render(radioProps.map(p=>React.createElement(RadioGroup,{...p,key:p.name})));',
+    vue: 'createApp({render:()=>radioProps.map(p=>h(RadioGroup,{...p,key:p.name}))}).mount(radioForm);',
+    svelte: 'for(const props of radioProps)mount(RadioGroup,{target:radioForm,props});',
+    angular: `(async()=>{
+      const app = await createApplication({providers:[provideZonelessChangeDetection()]});
+      for (const p of radioProps) {
+        const ref = createComponent(RadioGroup, {environmentInjector:app.injector});
+        for (const [k,v] of Object.entries(p)) ref.setInput(k,v);
+        radioForm.append(ref.location.nativeElement);
+        app.attachView(ref.hostView);
+        ref.changeDetectorRef.detectChanges();
+      }
+    })();`,
+    lit: 'for(const p of radioProps)radioForm.append(Object.assign(new RadioGroup(),p));',
+  }[framework];
+}
+
+async function exerciseRadioStates(page) {
+  const form = page.locator("#radio-states");
+  const controls = form.locator('input[type="radio"]');
+  const settle = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const capture = async () => ({
+    checked: await controls.evaluateAll(inputs => inputs.map(input => input.checked)),
+    data: await form.evaluate(f => [...new FormData(f)]),
+    requests: await page.evaluate(() => window.radioRequests),
+  });
+  await controls.nth(5).waitFor({state:"attached"});
+  await settle();
+  const initial = await capture();
+  for (const index of [1, 3, 4]) {
+    await controls.nth(index).click();
+    await settle();
+  }
+  const edited = await capture();
+  const immediate = await form.evaluate(f => { f.reset(); return [...new FormData(f)]; });
+  await settle();
+  return { initial, edited, immediate, reset: await capture() };
+}
+
+export function assertRadioObservations(result) {
+  const requests = [["emptyDefault","x"],["acceptedEmpty","x"],["acceptedOther",""]];
+  const selected = [["emptyDefault",""],["acceptedEmpty",""],["acceptedOther","x"]];
+  const initial = [true,false,true,false,false,true];
+  assert.ok(result, "missing controlled radio observations");
+  assert.deepEqual(result.initial, { checked: initial, data: selected, requests: [] }, "explicit empty default and controlled values");
+  assert.deepEqual(result.edited, {
+    checked: [false,true,true,false,false,true],
+    data: [["emptyDefault","x"],...selected.slice(1)],
+    requests,
+  }, "declined radio requests must preserve both empty and nonempty values");
+  assert.deepEqual(result.immediate, selected, "synchronous radio reset restores the explicit default");
+  assert.deepEqual(result.reset, { checked: initial, data: selected, requests }, "radio reset preserves controlled selection without callbacks");
 }
 
 function controlledSource(framework) {
@@ -473,6 +544,7 @@ export function assertFormObservations(report) {
     movedReset: { value: "أول", data: [["shadow", "أول"]], changes: secondEdit.changes, trusted: "true" },
   }, "shadow form reset must preserve cancellation and restore defaults without callbacks");
   assertControlledFormObservations(report.controlled);
+  assertRadioObservations(report.radio);
 }
 
 export async function exerciseForms({ page, observation }) {
@@ -564,6 +636,7 @@ export async function exerciseForms({ page, observation }) {
     await wait();
     await snapshot("restored");
     await exerciseControlledForms(page, report);
+    report.radio = await exerciseRadioStates(page);
     report.shadow = await shadowReset(page);
     assertFormObservations(report);
     return report;

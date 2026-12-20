@@ -13,6 +13,15 @@ function valid() {
     const native = { valid: active, data, controls: base.map((c, i) => ({ ...c, value: active ? filled[i] : initial[i], checked: active && [2, 3, 6, 7, 8].includes(i), valid: active || c.valid, disabled: stage === "disabled" || c.disabled })) };
     return { stage, native, library: structuredClone(native), otherLibrary: [], otherNative: [] };
   }) };
+  const entries = [["emptyDefault",""],["acceptedEmpty",""],["acceptedOther","x"]];
+  const radioRequests = [["emptyDefault","x"],["acceptedEmpty","x"],["acceptedOther",""]];
+  const selected = [true,false,true,false,false,true];
+  report.radio = {
+    initial: { checked: selected, data: entries, requests: [] },
+    edited: { checked: [false,true,true,false,false,true], data: [["emptyDefault","x"],["acceptedEmpty",""],["acceptedOther","x"]], requests: radioRequests },
+    immediate: structuredClone(entries),
+    reset: { checked: [...selected], data: structuredClone(entries), requests: structuredClone(radioRequests) },
+  };
   report.shadow = {
     initial: { value: "أول", data: [["shadow", "أول"]], changes: [] },
     edited: { value: "تعديل", data: [["shadow", "تعديل"]], changes: ["تعديل"] },
