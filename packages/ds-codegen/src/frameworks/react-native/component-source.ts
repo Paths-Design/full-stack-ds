@@ -535,6 +535,10 @@ function emitImports(ir: ComponentIR, component: string): string {
   if (component.includes("<RNText")) rnValueImports.add("Text as RNText");
   else rnValueImports.delete("Text as RNText");
   const reactImports = new Set(["ReactNode"]);
+  if (ir.compositeControl?.interactionModel === "segmented-text") {
+    reactImports.add("useRef");
+    reactImports.add("useLayoutEffect");
+  }
   if (usage.channelSetters.size > 0) {
     reactImports.add("useCallback");
   }
@@ -1069,6 +1073,19 @@ function emitComponent(ir: ComponentIR): string {
     usage.channels.has(candidate.name),
   )) {
     lines.push(...emitChannelState(ir, channel, usage.channelSetters.has(channel.name), usage.channelValues.has(channel.name)));
+  }
+  if (ir.compositeControl?.interactionModel === "segmented-text") {
+    const value = ir.compositeControl.channel.name;
+    lines.push(
+      "  const segmentFields = useRef(new Map<number, TextInput>());",
+      "  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number } | null>(null);",
+      "  useLayoutEffect(() => {",
+      "    if (!segmentRequest) return;",
+      "    setSegmentRequest(null);",
+      `    if (${value} !== segmentRequest.next) return;`,
+      "    segmentFields.current.get(segmentRequest.focus)?.focus();",
+      `  }, [segmentRequest, ${value}]);`,
+    );
   }
   if (ir.pagedSet) {
     const page = ir.pagedSet;
@@ -2259,6 +2276,30 @@ function emitNodeProps(
   for (const [eventName, binding] of Object.entries(node.events)) {
     const eventProp = eventPropFor(component, eventName);
     if (!eventProp) continue;
+    if (node.segmentedText && component === "TextInput" && binding.kind === "channelUpdate" && binding.op === "setCharAt" && eventName === "input") {
+      const index = bindingExpr(binding.operands[0], ir);
+      const current = binding.channel;
+      const setter = `set${capitalize(current)}Value`;
+      const disabled = node.bindings.disabled ? bindingExpr(node.bindings.disabled, ir) : "false";
+      const readOnly = textInputReadOnlyExpr(node, ir) ?? "false";
+      props.push(
+        `${pad}ref={field => { if (field) segmentFields.current.set(${index}, field); else segmentFields.current.delete(${index}); }}`,
+        `${pad}value={${current}.charAt(${index}).trim()}`,
+        `${pad}selectTextOnFocus`,
+        `${pad}onKeyPress={({ nativeEvent: { key } }) => {`,
+        `${pad}  if (${disabled}) return;`,
+        `${pad}  if (key === "ArrowLeft" || (key === "Backspace" && !(${readOnly}) && !${current}.charAt(${index}).trim())) segmentFields.current.get(${index} - 1)?.focus();`,
+        `${pad}  if (key === "ArrowRight") segmentFields.current.get(${index} + 1)?.focus();`,
+        `${pad}}}`,
+        `${pad}onChangeText={text => {`,
+        `${pad}  if (${disabled} || ${readOnly}) return;`,
+        `${pad}  const next = (${current}.padEnd(${index}, " ").slice(0, ${index}) + (text.slice(-1) || " ") + ${current}.slice(${index} + 1)).trimEnd();`,
+        `${pad}  setSegmentRequest({ next, focus: ${index} + (text ? 1 : -1) });`,
+        `${pad}  if (next !== ${current}) ${setter}(next);`,
+        `${pad}}}`,
+      );
+      continue;
+    }
     if (component === "Pressable" && node.tag === "a" && eventProp === "onPress") continue;
     props.push(`${pad}${eventProp}={${eventHandlerExpr(component, eventName, binding, ir, node.activation)}}`);
   }

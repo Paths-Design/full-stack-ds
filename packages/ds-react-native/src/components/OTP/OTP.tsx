@@ -1,7 +1,7 @@
 // @generated:start imports
 import type { StyleProp, ViewStyle } from "react-native";
 import { TextInput, View } from "react-native";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFsdsTheme } from "../../tokens";
 import { createOTPStyles } from "./OTP.styles";
 // @generated:end
@@ -55,6 +55,14 @@ export function OTP({
     onChange?.(next);
   }, [controlledValue, onChange]);
 
+  const segmentFields = useRef(new Map<number, TextInput>());
+  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!segmentRequest) return;
+    setSegmentRequest(null);
+    if (value !== segmentRequest.next) return;
+    segmentFields.current.get(segmentRequest.focus)?.focus();
+  }, [segmentRequest, value]);
   return (
     <View
       testID={testID}
@@ -72,7 +80,20 @@ export function OTP({
               editable={!(disabled || Boolean(readOnly))}
               accessibilityLabel={fieldLabel}
               readOnly={Boolean(readOnly)}
-              onChangeText={(text: string) => setValueValue(String(value ?? '').padEnd(index, ' ').slice(0, index) + String(text ?? '').slice(-1) + String(value ?? '').slice(index + 1))}
+              ref={field => { if (field) segmentFields.current.set(index, field); else segmentFields.current.delete(index); }}
+              value={value.charAt(index).trim()}
+              selectTextOnFocus
+              onKeyPress={({ nativeEvent: { key } }) => {
+                if (disabled) return;
+                if (key === "ArrowLeft" || (key === "Backspace" && !(Boolean(readOnly)) && !value.charAt(index).trim())) segmentFields.current.get(index - 1)?.focus();
+                if (key === "ArrowRight") segmentFields.current.get(index + 1)?.focus();
+              }}
+              onChangeText={text => {
+                if (disabled || Boolean(readOnly)) return;
+                const next = (value.padEnd(index, " ").slice(0, index) + (text.slice(-1) || " ") + value.slice(index + 1)).trimEnd();
+                setSegmentRequest({ next, focus: index + (text ? 1 : -1) });
+                if (next !== value) setValueValue(next);
+              }}
               accessibilityState={{ disabled: disabled }}
             />
           ))}
