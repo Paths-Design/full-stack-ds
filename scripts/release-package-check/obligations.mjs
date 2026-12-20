@@ -129,7 +129,14 @@ export function deriveInventory({ contracts, targets, sources = [], derivationSh
       if (!node || typeof node !== 'object') return;
       if (node.part && !parts.has(node.part)) addDiagnostic(c.name, `${pointer}/part`, `undeclared anatomy part ${node.part}`);
       for (const [key, child] of Object.entries(node)) {
-        if (typeof child === 'string' && !child.startsWith('literal:') && (['bindings', 'events', 'propertyBindings'].some(k => pointer.endsWith('/' + k)) || key === 'content' || pointer.endsWith('/content') || pointer.includes('/content/') || (pointer.endsWith('/iterate') && key === 'source'))) {
+        const bindingNames = ['bindings', 'events', 'propertyBindings', 'cssVariableBindings'];
+        const direct = bindingNames.some(name => pointer.endsWith('/' + name));
+        const mappedSource = key === 'source' && node.kind === 'map' &&
+          bindingNames.some(name => pointer.split('/').at(-2) === name);
+        const readsSource = direct || mappedSource || key === 'content' ||
+          pointer.endsWith('/content') || pointer.includes('/content/') ||
+          (pointer.endsWith('/iterate') && key === 'source');
+        if (readsSource && typeof child === 'string' && !child.startsWith('literal:')) {
           for (const match of child.matchAll(/\b(prop|channel):([A-Za-z_$][\w$]*)/g)) {
             if (!(match[1] === 'prop' ? propNames.has(match[2]) : Object.hasOwn(c.channels ?? {}, match[2]))) addDiagnostic(c.name, `${pointer}/${pointerKey(key)}`, `undeclared ${match[1]} ${match[2]}`);
           }
@@ -230,7 +237,7 @@ function validateDeclarationTypes(contract, issue) {
     const pointer = `/compositeControl/segmentPolicy/${field}`;
     const prop = props.get(policy[field]);
     if (!prop) { issue(pointer, `undeclared prop ${policy[field]}`); continue; }
-    if (expected && !compatible(expected, propDomain(prop))) issue(pointer, 'segmented policy references an incompatible prop type');
+    if (expected && !compatible(propDomain(prop), expected)) issue(pointer, 'segmented policy references an incompatible prop type');
     if (field === 'completionProp') {
       const type = prop.propType ?? prop.type;
       const parameter = type?.kind === 'callback' ? type.params?.[0]?.type : typeof type === 'string' ? /^\(?\s*[^:()]+:\s*([^,)]+)/.exec(type)?.[1] : undefined;
@@ -246,7 +253,9 @@ function validateDeclarationTypes(contract, issue) {
     if (!resolved(expected)) issue(`/channels/${pointerKey(name)}/valueType`, 'channel value type does not resolve');
     for (const field of ['value', 'defaultValue']) {
       const prop = props.get(channel[field]);
-      if (prop && !compatible(expected, propDomain(prop))) issue(`/channels/${pointerKey(name)}/${field}`, 'channel value type is incompatible with referenced prop');
+      // Controlled and default values flow into the channel. The callback
+      // below receives values from the channel, so the two directions differ.
+      if (prop && !compatible(propDomain(prop), expected)) issue(`/channels/${pointerKey(name)}/${field}`, 'channel value type is incompatible with referenced prop');
     }
     const callback = props.get(channel.onChange);
     const typed = callback?.propType ?? callback?.type;

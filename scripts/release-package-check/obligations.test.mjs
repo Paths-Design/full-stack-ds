@@ -173,3 +173,47 @@ for (const [name, mutate, pointer] of [
   const problems = deriveInventory(authority).diagnostics;
   assert.ok(problems.some(problem => problem.pointer === pointer), JSON.stringify(problems));
 });
+
+for (const field of ['value', 'defaultValue']) {
+  test('a widened ' + field + ' cannot supply a narrower channel', () => {
+    const authority = fixture(), c = authority.contracts[0].contract;
+    const channel = c.channels.value;
+    channel.valueType = 'string';
+    if (field === 'defaultValue') {
+      channel.defaultValue = 'initial';
+      c.props.designed.members.push({ name: 'initial', type: 'string | number' });
+    } else {
+      c.props.designed.members[1].type = 'string | number';
+    }
+    const issues = deriveInventory(authority).diagnostics;
+    assert.ok(issues.some(d => d.pointer === '/channels/value/' + field), JSON.stringify(issues));
+  });
+}
+
+test('a change handler accepting additional inputs can handle every channel payload', () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.channels.value.valueType = 'string';
+  c.props.designed.members[2] = { name: 'onChange', type: '(next: string | number) => void' };
+  assert.deepEqual(deriveInventory(authority).diagnostics, []);
+});
+
+for (const [name, path] of [
+  ['Status', ['children', 0, 'bindings', 'name', 'source']],
+  ['Image', ['cssVariableBindings', '--fsds-image-prop-aspect-ratio', 'source']],
+  ['Image', ['cssVariableBindings', '--fsds-image-prop-object-fit']],
+]) test('finds a dangling ' + name + ' binding in ' + path.join('/'), async () => {
+  const { contracts } = await readAuthority(resolve('.'));
+  const record = contracts.find(row => row.contract.name === name);
+  const node = path.slice(0, -1).reduce((child, key) => child[key], record.contract.anatomy.dom);
+  assert.match(node[path.at(-1)], /^prop:/);
+  node[path.at(-1)] = 'prop:missing';
+  const issues = deriveInventory({ contracts: [record], targets: ['react'] }).diagnostics;
+  const pointer = '/anatomy/dom/' + path.join('/');
+  assert.ok(issues.some(d => d.pointer === pointer && d.message === 'undeclared prop missing'), JSON.stringify(issues));
+});
+
+test('mapped literal output and fallback are not source references', () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.anatomy.dom.bindings.title = { kind: 'map', source: 'prop:name', values: { example: 'prop:literal' }, fallback: 'prop:literal' };
+  assert.deepEqual(deriveInventory(authority).diagnostics, []);
+});
