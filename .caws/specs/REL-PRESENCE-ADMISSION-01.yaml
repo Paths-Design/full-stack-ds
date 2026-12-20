@@ -58,3 +58,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/presence-admission/replay.mjs
     commit_sha: "723eed0724d0c8710328e7ec8488432fa5c8afd0"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: main.json accepts product versus unrestricted and unique versus noRows with exact findings. Empty map and same-outcome controls refused.
+    recorded_at: "2026-12-20T18:28:42.805Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/presence-admission/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/presence-admission/replay.mjs
+    commit_sha: "723eed0724d0c8710328e7ec8488432fa5c8afd0"
