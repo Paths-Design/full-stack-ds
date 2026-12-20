@@ -5,12 +5,21 @@ import { source } from "./verify.mjs";
 const progress=()=>({errors:[],calls:[[50,100],[50,100],[50,100],[50,100],[50,100],[50,100]],items:["linear","circular"].flatMap(variant=>["sm","md","lg"].map((size,i)=>({id:variant+"-"+size,text:"قيمة 50",role:{name:"التقدم",value:"50"},track:{width:variant==="circular"?16*(i+1):240,height:variant==="circular"?16*(i+1):2**(i+1)}})))});
 const valid={
  Progress:progress,
- Image:()=>({errors:[],source:fallback,complete:true,naturalWidth:12,alt:"صورة تجريبية"}),
- Divider:()=>({errors:[],decorative:{hidden:true,title:"فاصل",thickness:8},semantic:{role:"separator",orientation:"vertical"}}),
+ Image:()=>({errors:[],source:fallback,complete:true,decoded:true,naturalWidth:12,alt:"صورة تجريبية"}),
+ Divider:()=>({errors:[],decorative:{hidden:true,title:"فاصل",thickness:8},semantic:{role:"separator",orientation:"vertical",thickness:8,title:"فاصل عمودي",separators:1},decorativeCount:0}),
  Spinner:()=>({errors:[],early:{elapsed:40,visible:false},late:{elapsed:3100,visible:true},namedStatuses:1}),
 };
 for(const component of Object.keys(valid))test(component+" accepts expected observable behavior",()=>assertExample(component,valid[component]()));
 for(const [component,label,mutate]of[
+ ["Progress","incorrect formatter arguments",f=>f.calls[0]=[5,10]],
+ ["Progress","repeated size",f=>f.items[4]=f.items[3]],
+ ["Progress","fixed circular diameter",f=>f.items[5].track={width:32,height:32}],
+ ["Image","decode rejected despite completed loading",f=>f.decoded=false],
+ ["Divider","vertical stroke ignored",f=>f.semantic.thickness=1],
+ ["Divider","vertical title ignored",f=>f.semantic.title=""],
+ ["Divider","decorative element still exposed",f=>f.decorativeCount=1],
+ ["Divider","semantic element hidden",f=>f.semantic.separators=0],
+ ["Spinner","negative elapsed time",f=>f.early.elapsed=-12],
  ["Progress","uncalled formatter",f=>f.calls=[]],
  ["Progress","empty formatted value",f=>f.items[0].text=""],
  ["Progress","flat circular geometry",f=>f.items[3].track.height=8],
@@ -51,7 +60,7 @@ for(const framework of ["react","vue","svelte","angular","lit"])test(framework+"
 import {contentCases,assertContent} from "./content.mjs";
 function contentFacts(component) {
  const c=contentCases.find(c=>c.component===component);
- return {errors:[],tag:c.tag,text:component==="Avatar"?"ل":c.text??c.props.text,svgVisible:true,visualOpacity:1,images:0,exposedLabelCount:0,svgBox:{width:24,height:24},injectedChildren:0,associated:true,cite:c.props.cite,href:c.props.href,target:c.props.target,disabled:true,title:c.props.title,actions:[],icons:["check"],rows:3,busy:"true",role:component==="Avatar"?"img":component==="Card"?"group":component==="Skeleton"?"status":null,name:component==="Avatar"?"ليلى":component==="Skeleton"?"جار التحميل":null,summary:"خيارات",states:[true,false,true],expanded:["false","true","false"],lines:1,labels:component==="ShowMore"?["المزيد","أقل","المزيد"]:["توسيع","طي","توسيع"]};
+ return {errors:[],tag:c.tag,text:component==="Avatar"?"ل":c.text??c.props.text,svgVisible:true,visualOpacity:1,images:0,exposedLabelCount:0,svgBox:{width:24,height:24},injectedChildren:0,associated:true,cite:c.props.cite,href:c.props.href,target:c.props.target,disabled:true,title:c.props.title,actions:[],icons:component==="Badge"?["star"]:["check"],rows:3,busy:"true",role:component==="Avatar"?"img":component==="Card"?"group":component==="Skeleton"?"status":null,name:component==="Avatar"?"ليلى":component==="Skeleton"?"جار التحميل":null,summary:"خيارات",states:[true,false,true],expanded:["false","true","false"],lines:1,labels:component==="ShowMore"?["المزيد","أقل","المزيد"]:["توسيع","طي","توسيع"]};
 }
 for(const c of contentCases)test(c.component+" accepts declared public content",()=>assertContent(c.component,contentFacts(c.component)));
 for(const [component,label,mutate]of[
@@ -64,6 +73,8 @@ for(const [component,label,mutate]of[
  ["Avatar","initials ignored",f=>f.text=""],
  ["Skeleton","text line count ignored",f=>f.rows=1],
  ["Status","intent icon ignored",f=>f.icons=["info"]],
+ ["Badge","unrequested intent glyph",f=>f.icons=["check"]],
+ ["Badge","two glyphs for one status",f=>f.icons=["star","check"]],
  ["Badge","status icon absent",f=>f.icons=[]],
  ["Card","grouping role absent",f=>f.role=null],
  ["Details","disclosure does not toggle",f=>f.states=[true,true,true]],

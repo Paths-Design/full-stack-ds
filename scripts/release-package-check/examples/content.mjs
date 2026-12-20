@@ -28,7 +28,7 @@ export function assertContent(component,facts) {
  if(component==="Icon"){assert.equal(facts.svgVisible,true,"decorative glyph is visibly laid out");assert.ok(facts.visualOpacity>0,"decorative glyph is not made transparent");assert.equal(facts.images,0,"decorative icon is absent from image roles");assert.equal(facts.exposedLabelCount,0,"decorative caller label is absent from AX");assert.deepEqual(facts.icons,["check"],"decorative glyph remains rendered");assert.ok(Math.abs(facts.svgBox.width-24)<=1&&Math.abs(facts.svgBox.height-24)<=1,"decorative glyph keeps caller size")}
  if(component==="Details"){assert.equal(facts.summary,"خيارات");assert.deepEqual(facts.states,[true,false,true],"summary pointer and keyboard toggle native disclosure");assert.ok(facts.text.includes("تفاصيل إضافية"),"disclosure contains authored content")}
  if(component==="Avatar"){assert.equal(facts.role,"img");assert.equal(facts.name,"ليلى");assert.equal(facts.text,"ل","explicit initials render without image")}
- if(component==="Badge")assert.ok(facts.icons.includes("check"),"requested success status icon renders");
+ if(component==="Badge")assert.deepEqual(facts.icons,["star"],"a status badge with no explicit icon uses its default star");
  if(component==="Card")assert.equal(facts.role,"group","card exposes content grouping");
  if(component==="Skeleton"){assert.equal(facts.role,"status");assert.equal(facts.busy,"true");assert.equal(facts.rows,3,"declared text lines render");assert.equal(facts.name,"جار التحميل","status is named by caller")}
  if(component==="Status")assert.ok(facts.icons.includes("check"),"success intent selects its catalog icon");

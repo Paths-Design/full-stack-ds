@@ -18,8 +18,10 @@ export function assertExample(component, facts) {
   assert.ok(scenarios.some(s=>s.component===component),"registered example");
   assert.deepEqual(facts.errors, [], component+": runtime errors");
   if(component==="Progress") {
-    assert.equal(facts.items.length,6,"six geometry cases");
+    const expected=entries.filter(e=>e.component==="Progress").map(e=>e.id);
+    assert.deepEqual(facts.items.map(item=>item.id),expected,"one measurement for each variant and size");
     assert.ok(facts.calls.length>=6,"custom formatter must run");
+    for(const args of facts.calls)assert.deepEqual(args,[50,100],"formatter receives current value and maximum");
     for(const item of facts.items) {
       assert.equal(item.text,"قيمة 50","visible formatter output");
       assert.equal(item.role.value,"50","accessible current value");
@@ -29,10 +31,13 @@ export function assertExample(component, facts) {
     }
     const sizes=facts.items.filter(x=>x.id.startsWith("linear")).map(x=>x.track.height);
     assert.ok(sizes[0]<sizes[1]&&sizes[1]<sizes[2],"linear size increases measured thickness");
+    const diameters=facts.items.filter(x=>x.id.startsWith("circular")).map(x=>x.track.width);
+    assert.ok(diameters[0]<diameters[1]&&diameters[1]<diameters[2],"circular size increases diameter");
   }
   if(component==="Image") {
     assert.equal(facts.source,fallback,"failed source switches to supplied fallback");
-    assert.equal(facts.complete,true,"fallback decode completes");
+    assert.equal(facts.complete,true,"fallback loading completes");
+    assert.equal(facts.decoded,true,"the selected image decodes successfully");
     assert.ok(facts.naturalWidth>0,"fallback decodes usable image");
     assert.equal(facts.alt,"صورة تجريبية");
   }
@@ -42,11 +47,15 @@ export function assertExample(component, facts) {
     assert.ok(Math.abs(facts.decorative.thickness-8)<=1,"requested separator thickness");
     assert.equal(facts.semantic.role,"separator","semantic separator role");
     assert.equal(facts.semantic.orientation,"vertical","vertical separator orientation");
+    assert.equal(facts.decorativeCount,0,"no exposed decorative separator");
+    assert.equal(facts.semantic.separators,1,"one exposed semantic separator");
+    assert.equal(facts.semantic.title,"فاصل عمودي","vertical title forwarded");
+    assert.ok(Math.abs(facts.semantic.thickness-8)<=1,"vertical thickness measured across its width");
   }
   if(component==="Spinner") {
-    assert.ok(facts.early.elapsed<3000,"early observation occurs before delay");
+    assert.ok(Number.isFinite(facts.early.elapsed)&&facts.early.elapsed>=0&&facts.early.elapsed<3000,"early observation occurs before delay");
     assert.equal(facts.early.visible,false,"spinner hidden before delay");
-    assert.ok(facts.late.elapsed>=3000,"late observation occurs after delay");
+    assert.ok(Number.isFinite(facts.late.elapsed)&&facts.late.elapsed>=3000,"late observation occurs after delay");
     assert.equal(facts.late.visible,true,"spinner visible after delay");
     assert.equal(facts.namedStatuses,1,"caller label names one loading status");
   }

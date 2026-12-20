@@ -11,14 +11,14 @@ import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdirSync, realpathSync } from "node:fs";
 import { join, resolve, relative, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
-import { scenarios, entries, assertExample } from "./scenarios.mjs";
+import { scenarios, entries, assertExample, fallback } from "./scenarios.mjs";
 
 export function source(framework) {
  const suffix={react:"",vue:"",svelte:"",angular:"Component",lit:"Element"}[framework];
  assert.notEqual(suffix,undefined,"supported framework");
  const names=[...scenarios,...contentCases].map(x=>x.component);
  const imports=names.map(n=>n+suffix+" as "+n).join(",");
- const shared='import {'+imports+'} from "@fsds/'+framework+'";const components={'+names.join(",")+'};window.__formatCalls=[];window.__exampleStarted=performance.now();const entries='+JSON.stringify([...entries,...contentCases])+';for(const e of entries)if(e.component==="Progress")e.props.formatValue=(value,max)=>{window.__formatCalls.push([value,max]);return "قيمة "+value};window.__contentActions=[];for(const e of entries)if(e.component==="Button")e.props.onClick=()=>window.__contentActions.push("run");const host=document.querySelector("main");';
+ const shared='import {'+imports+'} from "@fsds/'+framework+'";const components={'+names.join(",")+'};window.__formatCalls=[];const entries='+JSON.stringify([...entries,...contentCases])+';for(const e of entries)if(e.component==="Progress")e.props.formatValue=(value,max)=>{window.__formatCalls.push([value,max]);return "قيمة "+value};window.__contentActions=[];for(const e of entries)if(e.component==="Button")e.props.onClick=()=>window.__contentActions.push("run");const host=document.querySelector("main");';
  return shared+{
  react:'import React from "react";import {createRoot} from "react-dom/client";createRoot(host).render(entries.map(e=>React.createElement("section",{key:e.id,id:e.id},React.createElement(components[e.component],e.props,e.text))));',
  vue:'import {createApp,h} from "vue";createApp({render:()=>entries.map(e=>h("section",{id:e.id},[h(components[e.component],e.props,e.text?{default:()=>e.text}:undefined)]))}).mount(host);',
@@ -52,20 +52,51 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  await page.addStyleTag({path:installed.resolve("@fsds/tokens/tokens.css")});
  if(framework!=="lit")await page.addStyleTag({path:installed.resolve("@fsds/"+framework+"/styles.css")});
  if(framework==="lit"){await prepareLiteralTree(page);await capture("NavTree","before-upgrade")}
+ await page.addStyleTag({content:"#semantic {height:100px}"});
+ await page.evaluate(()=>{
+   const observer=new MutationObserver(()=>{
+     if(!document.getElementById("spinner"))return;
+     window.__spinnerAttached=performance.now();
+     observer.disconnect();
+   });
+   observer.observe(document.querySelector("main"),{childList:true,subtree:true});
+ });
  await page.addScriptTag({content:bundle.outputFiles[0].text});
  await page.locator("#spinner").waitFor({state:"attached"});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
- const spinner=async()=>({elapsed:await page.evaluate(()=>performance.now()-window.__exampleStarted),visible:await page.locator("#spinner .spinner__visual").isVisible()});
+ const spinner=()=>page.locator("#spinner .spinner__visual").evaluateAll(elements=>({
+   elapsed:performance.now()-window.__spinnerAttached,
+   visible:elements.some(el=>el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})
+     &&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0),
+ }));
  const early=await spinner();
  const progress={errors,items:[],calls:await page.evaluate(()=>window.__formatCalls)};
  for(const e of entries.filter(e=>e.component==="Progress")){
  const root=page.locator("#"+e.id),track=await root.locator(".progress__track").boundingBox(),role=root.getByRole("progressbar");
  progress.items.push({id:e.id,track:track??{width:0,height:0},text:(await root.locator(".progress__value").textContent())?.trim(),role:{name:await role.getAttribute("aria-label"),value:await role.getAttribute("aria-valuenow")}});
  }
- const image=await page.locator("#image img").evaluate(async img=>{await img.decode().catch(()=>{});return{errors:[],source:img.src,complete:img.complete,naturalWidth:img.naturalWidth,alt:img.alt}});
+ const image=await page.locator("#image img").evaluate(async(img,expected)=>{
+   // Decode can reject for the primary image before the error handler switches sources.
+   const deadline=performance.now()+2000;
+   while(img.src!==expected&&performance.now()<deadline)await new Promise(resolve=>setTimeout(resolve,20));
+   const source=img.src;
+   const decoded=await img.decode().then(()=>true,()=>false);
+   return {source:img.src,decoded:decoded&&source===img.src,complete:img.complete,naturalWidth:img.naturalWidth,alt:img.alt};
+ },fallback);
  image.errors=errors;
  const divider={errors};
- for(const id of ["decorative","semantic"])divider[id]=await page.locator("#"+id).locator("hr, .divider").first().evaluate(el=>({hidden:el.getAttribute("aria-hidden")==="true"||["none","presentation"].includes(el.getAttribute("role")),title:el.title,thickness:el.getBoundingClientRect().height,role:el.getAttribute("role")??(el.tagName==="HR"?"separator":null),orientation:el.getAttribute("aria-orientation")??"horizontal"}));
- await page.waitForTimeout(Math.max(0,3100-(await page.evaluate(()=>performance.now()-window.__exampleStarted))));
+ for(const id of ["decorative","semantic"]){
+   const section=page.locator("#"+id);
+   divider[id]=await section.locator("hr, .divider").first().evaluate((el,vertical)=>({
+     hidden:el.getAttribute("aria-hidden")==="true"||["none","presentation"].includes(el.getAttribute("role")),
+     title:el.title,thickness:vertical?el.getBoundingClientRect().width:el.getBoundingClientRect().height,
+     role:el.getAttribute("role")??(el.tagName==="HR"?"separator":null),
+     orientation:el.getAttribute("aria-orientation")??"horizontal",
+   }),id==="semantic");
+   const exposed=await section.getByRole("separator").count();
+   if(id==="semantic")divider.semantic.separators=exposed;
+   else divider.decorativeCount=exposed;
+ }
+ await page.waitForTimeout(Math.max(0,3100-(await page.evaluate(()=>performance.now()-window.__spinnerAttached))));
  const spinnerFacts={errors,early,late:await spinner(),namedStatuses:await page.locator("#spinner").getByRole("status",{name:"جار التحميل",exact:true}).count()};
  for(const [component,facts]of [["Progress",progress],["Image",image],["Divider",divider],["Spinner",spinnerFacts]]){
  const scenario=scenarios.find(s=>s.component===component),cell={component,id:scenario.id,obligationIds:scenario.keys.map(key=>framework+":"+component+":prop:"+encodeURIComponent(key)),facts,passed:false};
