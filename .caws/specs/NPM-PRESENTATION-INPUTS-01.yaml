@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-presentation-inputs
 created_at: '2026-12-20T11:31:20.981Z'
-updated_at: '2026-12-20T11:31:27.827Z'
+updated_at: '2026-12-20T13:26:46.701Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -70,6 +70,17 @@ scope:
     - 'packages/ds-unity/Runtime/Resources/FullStackDS/Controls.uss'
     - 'packages/ds-unity/Runtime/Resources/FullStackDS/Controls.unsupported.json'
     - 'packages/ds-godot/verification/capability-inventory.json'
+    - packages/ds-iconography/icons/Star
+    - packages/ds-iconography/ownership.json
+    - packages/ds-iconography/index.mjs
+    - packages/ds-iconography/index.d.ts
+    - packages/ds-iconography/emission-ledger.json
+    - packages/ds-unity/Runtime/GlyphCatalog.generated.cs
+    - packages/ds-godot/addons/full_stack_ds/runtime/glyph_catalog.json
+    - packages/ds-swiftui/Sources/DsSwiftUI/Glyphs/GlyphCatalog.swift
+    - packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/glyph/FsdsGlyphCatalog.kt
+    - docs/current-implementation-snapshot.md
+    - docs/research-program.md
   out: []
 invariants:
   - 'Web behavior derives from shared contract facts and never infers localized text'
