@@ -54,23 +54,77 @@ public final class OtpProbe extends Instrumentation {
         if (fields.size() != 6) throw new IllegalStateException("Expected six inputs, got " + fields.size());
         sendStatus(1, result);
     }
+    // Drive the actual installed manager with a deliberately obsolete event count.
+    // The probe APK compiles against the SDK only, so resolve RN classes in the host.
+    private void staleOwner(EditText field) throws Exception {
+        ClassLoader loader = getTargetContext().getClassLoader();
+        Class<?> manager = loader.loadClass("com.fullstackds.input.SettledInputManager");
+        Class<?> view = loader.loadClass("com.facebook.react.views.textinput.ReactEditText");
+        Class<?> array = loader.loadClass("com.facebook.react.bridge.ReadableArray");
+        Class<?> values = loader.loadClass("com.facebook.react.bridge.JavaOnlyArray");
+        if (!Boolean.FALSE.equals(view.getMethod("canUpdateWithEventCount", int.class).invoke(field, 0))) {
+            throw new IllegalStateException("Owner command must be stale");
+        }
+        Object command = values.getMethod("of", Object[].class)
+            .invoke(null, (Object)new Object[] {0, "", -1, -1});
+        manager.getMethod("receiveCommand", view, String.class, array)
+            .invoke(manager.getConstructor().newInstance(), field, "setTextAndSelection", command);
+    }
+    private InputConnection currentConnection(EditText field) throws Exception {
+        // The adapter owns this field. Observe the connection installed by
+        // Android during focus, without replacing it from the test thread.
+        java.lang.reflect.Field active = field.getClass().getDeclaredField("activeConnection");
+        active.setAccessible(true);
+        return (InputConnection)active.get(field);
+    }
+
     void edit(String op, String text) {
+        boolean second = "cancelSecond".equals(action) || "backspace".equals(action);
+        EditText field = fields.get(second ? 1 : 0);
+        if (connection == null) {
+            runOnMainSync(() -> field.requestFocusFromTouch());
+            waitForIdleSync();
+            for (int i = 0; i < 100 && connection == null && failure == null; i++) {
+                runOnMainSync(() -> {
+                    try {
+                        if (field.isFocused()) connection = currentConnection(field);
+                    } catch (Exception ex) { failure = ex.toString(); }
+                });
+                if (connection == null) SystemClock.sleep(100);
+            }
+            if (failure != null) throw new IllegalStateException(failure);
+            if (connection == null) throw new IllegalStateException("No active input connection after focus");
+        }
         runOnMainSync(() -> {
             try {
-                boolean second = "cancelSecond".equals(action) || "backspace".equals(action);
-                EditText field = fields.get(second ? 1 : 0);
-                if (connection == null) {
-                    field.requestFocusFromTouch();
-                    connection = field.onCreateInputConnection(new EditorInfo());
-                }
+                if (currentConnection(field) != connection) throw new IllegalStateException("Connection changed before " + op);
                 boolean ok;
                 switch (op) {
+                    case "closeDuringComposition": {
+                        InputConnection prior = connection;
+                        connection = field.onCreateInputConnection(new EditorInfo());
+                        if (connection == null || connection == prior) throw new IllegalStateException("No replacement");
+                        ok = connection.setComposingText(text, 1);
+                        prior.closeConnection();
+                        break;
+                    }
+                    case "staleOwner":
+                        ok = connection.setComposingText(text, 1);
+                        staleOwner(field);
+                        break;
+                    case "composeModern":
+                        ok = connection.setComposingText(text, 1, new android.view.inputmethod.TextAttribute.Builder().build());
+                        break;
+                    case "commitModern":
+                        ok = connection.commitText(text, 1, new android.view.inputmethod.TextAttribute.Builder().build());
+                        break;
                     case "reconnect":
                         InputConnection previous = connection;
                         connection = field.onCreateInputConnection(new EditorInfo());
                         if (connection == null || connection == previous || !connection.beginBatchEdit()) {
                             throw new IllegalStateException("Expected a distinct active batch");
                         }
+                        if (previous.commitText("9", 1)) throw new IllegalStateException("Stale commit accepted");
                         previous.closeConnection();
                         ok = connection.commitText(text, 1);
                         break;
@@ -92,6 +146,8 @@ public final class OtpProbe extends Instrumentation {
                 if (!ok) failure = "InputConnection rejected " + op;
                 Bundle raw = new Bundle();
                 raw.putString("operation", op);
+                raw.putString("view", field.getClass().getName());
+                raw.putBoolean("active", currentConnection(field) == connection);
                 raw.putString("text", field.getText().toString());
                 raw.putInt("spanStart", BaseInputConnection.getComposingSpanStart(field.getText()));
                 raw.putInt("spanEnd", BaseInputConnection.getComposingSpanEnd(field.getText()));
@@ -129,6 +185,15 @@ public final class OtpProbe extends Instrumentation {
             } else if ("compose".equals(action)) {
                 edit("compose", "1");
                 edit("commit", "2");
+            } else if ("closeDuringComposition".equals(action)) {
+                edit("closeDuringComposition", "1");
+                edit("commit", "");
+            } else if ("staleFinish".equals(action) || "staleCancel".equals(action)) {
+                edit("staleOwner", "1");
+                edit("staleFinish".equals(action) ? "finish" : "commit", "");
+            } else if ("modern".equals(action)) {
+                edit("composeModern", "1");
+                edit("commitModern", "2");
             } else if ("reconnect".equals(action)) {
                 edit("reconnect", "1");
                 edit("outer", "2");

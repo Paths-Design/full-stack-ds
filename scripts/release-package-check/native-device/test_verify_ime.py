@@ -18,6 +18,17 @@ class ImeTraceTest(unittest.TestCase):
             state("commit:2", "2", "1", "2", 'change="2"'),
         ]
 
+        for raw in self.records[1::2]:
+            raw.update(active="true", view="com.fullstackds.input.SettledEditText")
+
+    def test_requires_an_active_adapter_on_every_edit(self):
+        self.records[-2]["active"] = "false"
+        with self.assertRaisesRegex(ValueError, "active connection"):
+            verify_trace("compose", self.records, self.identity)
+        self.records[-2].update(active="true", view="android.widget.EditText")
+        with self.assertRaisesRegex(ValueError, "input adapter"):
+            verify_trace("compose", self.records, self.identity)
+
     def test_preedit_is_local_until_replacement_commits(self):
         verify_trace("compose", self.records, self.identity)
         self.records[2]["labels"][3] = 'Events=change="1"'
@@ -71,6 +82,18 @@ class ImeTraceTest(unittest.TestCase):
         self.records[1]["text"] = ""
         with self.assertRaisesRegex(ValueError, "native text"):
             verify_trace("invalid", self.records[:3], self.identity)
+
+    def test_replacement_must_retain_composing_span_and_stale_finish_must_deliver(self):
+        self.records[1].update(operation="closeDuringComposition", spanStart="-1", spanEnd="-1")
+        self.records[2]["phase"] = "closeDuringComposition:1"
+        with self.assertRaisesRegex(ValueError, "composing span"):
+            verify_trace("closeDuringComposition", self.records, self.identity)
+        self.records[1].update(operation="staleOwner", spanStart="0", spanEnd="1")
+        self.records[2]["phase"] = "staleOwner:1"
+        self.records[3].update(operation="finish", text="1")
+        self.records[4] = dict(self.records[2], phase="finish:")
+        with self.assertRaisesRegex(ValueError, "finish: owner and callbacks"):
+            verify_trace("staleFinish", self.records, self.identity)
 
     def test_rejects_noncomposing_control_substitution(self):
         self.records[1]["spanStart"] = "-1"

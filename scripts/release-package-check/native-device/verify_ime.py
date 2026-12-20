@@ -12,6 +12,10 @@ CASES = {
     "invalid": [("commit", "12a456", "")],
     "compose": [("compose", "1", ""), ("commit", "2", "2")],
     "finish": [("compose", "1", ""), ("finish", "", "1")],
+    "closeDuringComposition": [("closeDuringComposition", "1", ""), ("commit", "", "")],
+    "staleFinish": [("staleOwner", "1", ""), ("finish", "", "1")],
+    "staleCancel": [("staleOwner", "1", ""), ("commit", "", "")],
+    "modern": [("composeModern", "1", ""), ("commitModern", "2", "2")],
     "reconnect": [("reconnect", "1", ""), ("outer", "2", "2")],
     "nested": [("nested", "1", ""), ("outer", "2", "2")],
     "backspace": [("delete", "", "")],
@@ -48,10 +52,13 @@ def verify_trace(action, records, identity):
         phase = op + ":" + text if i else "initial"
         expect(state["phase"], phase, "phase")
         verify_identity(state, identity)
+        composing = op in ("compose", "composeModern", "staleOwner", "closeDuringComposition")
         if i:
             raw = records[2 * i - 1]
             expect(raw["operation"], op, "operation")
-            span = ("0", "1") if op == "compose" else ("-1", "-1")
+            expect(raw["active"], "true", "active connection")
+            expect(raw["view"], "com.fullstackds.input.SettledEditText", "input adapter")
+            span = ("0", "1") if composing else ("-1", "-1")
             expect((raw["spanStart"], raw["spanEnd"]), span, "composing span")
             # finishComposingText keeps the last preedit. A rejected edit must
             # still reach the native field before the owner restores it.
@@ -62,7 +69,7 @@ def verify_trace(action, records, identity):
             events += '|complete="' + accepted + '"'
         expect(state["labels"][:4], ["NEXT SCENARIO", "accept", 'Parent="' + accepted + '"',
                                       "Events=" + events], phase + " owner and callbacks")
-        displayed = text if op in ("compose", "reconnect", "nested") else accepted
+        displayed = text if composing or op in ("reconnect", "nested") else accepted
         offset = int(action == "cancelSecond")
         digits = [""] * offset + list(displayed)
         expect(state["digits"], digits + [""] * (6 - len(digits)), phase + " fields")
