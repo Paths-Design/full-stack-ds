@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { observe } from "./analytical-observer";
-import expected from "../scripts/analytical-inventory/composite-discovery/interval.json";
+import { readFileSync } from "node:fs";
+
+const expected: {
+  rows: [string, string, number, number, number, number, number][];
+  originalClose: number[];
+  swapWithinMargins: number[];
+} = JSON.parse(readFileSync(new URL("../scripts/analytical-inventory/composite-discovery/interval.json", import.meta.url), "utf8"));
 
 export function testIntervalComparison() {
   test("interval comparison preserves joint assignments across equal margins and clears stale output", async ({ page }, info) => {
