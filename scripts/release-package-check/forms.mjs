@@ -321,12 +321,45 @@ async function shadowReset(page) {
   });
   await settle();
   const canceled = await observe();
+  // Unlike a call to form.reset(), a browser click can run a microtask
+  // between the capture handler and the canceling listener on the form.
+  await form.evaluate(el => {
+    const button = document.createElement("button");
+    button.type = "reset";
+    button.textContent = "إعادة ضبط";
+    el.append(button);
+    el.addEventListener("reset", event => {
+      event.preventDefault();
+      button.dataset.canceled = String(event.isTrusted && event.defaultPrevented);
+    }, { once: true });
+  });
+  const button = form.getByRole("button", { name: "إعادة ضبط", exact: true });
+  await button.click();
+  await settle();
+  const trustedCanceled = { ...await observe(), prevented: await button.getAttribute("data-canceled") };
   const immediate = await form.evaluate(el => {
     el.reset();
     return [...new FormData(el)];
   });
   await settle();
-  return { initial, edited, canceled, immediate, reset: await observe() };
+  const reset = await observe();
+  await field.fill("جديد");
+  await settle();
+  const beforeMove = await observe();
+  await form.evaluate(el => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    host.attachShadow({ mode: "open" }).append(el);
+    el.addEventListener("reset", event => {
+      el.dataset.trustedReset = String(event.isTrusted);
+    }, { once: true });
+  });
+  await settle();
+  const afterMove = await observe();
+  await button.click();
+  await settle();
+  const movedReset = { ...await observe(), trusted: await form.getAttribute("data-trusted-reset") };
+  return { initial, edited, canceled, trustedCanceled, immediate, reset, beforeMove, afterMove, movedReset };
 }
 
 function controlledSource(framework) {
@@ -424,10 +457,14 @@ export function assertFormObservations(report) {
     assert.deepEqual(report.resetCallbacks[key], report.resetCallbacks.filled, "silent reset must not add a change callback");
   }
   const shadowEdited = { value: "تعديل", data: [["shadow", "تعديل"]], changes: ["تعديل"] };
+  const secondEdit = { value: "جديد", data: [["shadow", "جديد"]], changes: ["تعديل", "جديد"] };
   assert.deepEqual(report.shadow, {
     initial: { value: "أول", data: [["shadow", "أول"]], changes: [] },
     edited: shadowEdited, canceled: shadowEdited, immediate: [["shadow", "أول"]],
+    trustedCanceled: { ...shadowEdited, prevented: "true" },
     reset: { value: "أول", data: [["shadow", "أول"]], changes: ["تعديل"] },
+    beforeMove: secondEdit, afterMove: secondEdit,
+    movedReset: { value: "أول", data: [["shadow", "أول"]], changes: secondEdit.changes, trusted: "true" },
   }, "shadow form reset must preserve cancellation and restore defaults without callbacks");
   assertControlledFormObservations(report.controlled);
 }

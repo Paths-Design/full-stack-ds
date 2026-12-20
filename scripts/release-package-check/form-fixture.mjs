@@ -17,8 +17,12 @@ function valid() {
     initial: { value: "أول", data: [["shadow", "أول"]], changes: [] },
     edited: { value: "تعديل", data: [["shadow", "تعديل"]], changes: ["تعديل"] },
     canceled: { value: "تعديل", data: [["shadow", "تعديل"]], changes: ["تعديل"] },
+    trustedCanceled: { value: "تعديل", data: [["shadow", "تعديل"]], changes: ["تعديل"], prevented: "true" },
     immediate: [["shadow", "أول"]],
     reset: { value: "أول", data: [["shadow", "أول"]], changes: ["تعديل"] },
+    beforeMove: { value: "جديد", data: [["shadow", "جديد"]], changes: ["تعديل", "جديد"] },
+    afterMove: { value: "جديد", data: [["shadow", "جديد"]], changes: ["تعديل", "جديد"] },
+    movedReset: { value: "أول", data: [["shadow", "أول"]], changes: ["تعديل", "جديد"], trusted: "true" },
   };
   report.immediateReset = { library: [["account", ""], ["city", ""]], native: [["account", ""], ["city", ""]] };
   report.canceled = { ...structuredClone(report.stages[1]), stage: "canceled" };
