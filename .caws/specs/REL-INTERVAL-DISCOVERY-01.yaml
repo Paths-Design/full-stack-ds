@@ -1,0 +1,39 @@
+id: REL-INTERVAL-DISCOVERY-01
+title: 'Carry independently bound interval comparisons through unhosted discovery into the showcase'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-20T10:58:08.077Z'
+updated_at: '2026-12-20T10:58:08.077Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-composite-preview.ts'
+    - 'scripts/analytical-inventory/composite-discovery'
+    - 'e2e/analytical-composite.spec.ts'
+    - 'e2e/analytical-interval.ts'
+    - 'docs/architecture/analytical-composite-output.md'
+  out: []
+invariants:
+  - 'Use declared readings and grain. No named form rules or selection from an incomplete prefix. Preserve hosted examples.'
+acceptance:
+  - id: A1
+    given: 'frozen open and close facts'
+    when: 'searching with two position channels and no host'
+    then: 'exact nine alternatives with three metric choices and bounded search incomplete'
+  - id: A2
+    given: 'a requested shared period comparison'
+    when: 'producing real showcase witnesses'
+    then: 'complete discovery yields paired geometry and readback and contradictory or missing evidence clears unsupported output'
+  - id: A3
+    given: 'the production route'
+    when: 'switching between fixed totals, mismatched intervals and recovery'
+    then: 'observe keyed marks and tables against independent facts and preserve readback without unsupported geometry'
+non_functional: {}
+contracts:
+  - name: 'interval-discovery'
+    type: behavior
