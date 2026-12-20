@@ -44,3 +44,10 @@ evidence:
     command: node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIGHT-FORM-01/main-pack/browsers.mjs
     exit_code: 0
     commit_sha: "7f7744d9028b541bc8077b68c9ad1f29996e4efa"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "NPM-LIGHT-FORM-01/main-whole.log, main-shadow.log and main-options.log. Installed resets, cancellation, moved owners and shadow roots in all three engines plus six React option removal checks. Controlled refusal and callback counts verified."
+    recorded_at: "2026-12-20T18:07:57.772Z"
+    command: node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIGHT-FORM-01/main-pack/shadow.mjs
+    exit_code: 0
+    commit_sha: "7f7744d9028b541bc8077b68c9ad1f29996e4efa"
