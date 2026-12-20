@@ -40,3 +40,7 @@ evidence:
     status: pass
     evidence_ref: "bb896c5d6 integrated at 7af500e75: node scripts/native-release/inventory/index.mjs --output .caws/state/release-evidence/NATIVE-OTP-01/inventory-integrated.json and python3 inspect-inventory.py independent comparison exit 0. 166 sources, 412 public API members, 17733 declarations, 330 projections including 3 omissions matched."
     recorded_at: "2026-12-20T14:26:20.333Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "node --test scripts/native-release/inventory/inventory.test.mjs at 7af500e75 exit 0, 33 cases incl missing, duplicate, stale, malformed UTF-8 and contradictory inputs. .caws/state/release-evidence/NATIVE-OTP-01/inventory-integrated-tests.log and inventory-utf8-red.log."
+    recorded_at: "2026-12-20T14:26:21.409Z"
