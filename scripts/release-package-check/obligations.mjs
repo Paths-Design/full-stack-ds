@@ -104,8 +104,14 @@ export function deriveInventory({ contracts, targets, sources = [], derivationSh
         for (const [field, child] of Object.entries(value)) walk(child, `${pointer}/${pointerKey(field)}`, `${key}/${identityKey(field)}`, kind);
       } else add(kind, key, pointer, value);
     };
-    for (const [section, kind] of Object.entries({ types: 'type', dataModel: 'data-model', states: 'state', form: 'form', a11y: 'a11y', messages: 'i18n', rtl: 'i18n', ssr: 'behavior', variants: 'behavior', events: 'behavior', stateMachine: 'behavior', focus: 'behavior', surface: 'behavior', portal: 'behavior', dismissal: 'behavior', interaction: 'behavior', formControl: 'behavior', compositeControl: 'behavior', dateGrid: 'behavior', transfer: 'behavior', sequence: 'behavior', relationships: 'a11y', motion: 'behavior', anatomy: 'behavior', a2ui: 'behavior' })) {
-      if (c[section] !== undefined) walk(c[section], `/${section}`, section, kind);
+    const sections = { pagedSet: 'behavior', fieldAssociation: 'form', morphology: 'behavior', textOverflow: 'behavior', keyframes: 'behavior', types: 'type', dataModel: 'data-model', states: 'state', form: 'form', a11y: 'a11y', messages: 'i18n', rtl: 'i18n', ssr: 'behavior', variants: 'behavior', events: 'behavior', stateMachine: 'behavior', focus: 'behavior', surface: 'behavior', portal: 'behavior', dismissal: 'behavior', interaction: 'behavior', formControl: 'behavior', compositeControl: 'behavior', dateGrid: 'behavior', transfer: 'behavior', sequence: 'behavior', relationships: 'a11y', motion: 'behavior', anatomy: 'behavior', a2ui: 'behavior' };
+    const classified = new Set(['$schema', 'name', 'description', 'layer', 'category', 'cssPrefix', 'props', 'slots', 'channels', ...Object.keys(sections)]);
+    for (const section of Object.keys(c)) if (!classified.has(section)) addDiagnostic(c.name, `/${pointerKey(section)}`, 'unclassified contract section');
+    for (const [section, kind] of Object.entries(sections)) {
+      if (c[section] !== undefined) {
+        add(kind, `${section}/declaration`, `/${section}`, c[section]);
+        walk(c[section], `/${section}`, section, kind);
+      }
     }
     for (const [dimension, spec] of Object.entries(c.states?.dimensions ?? {})) {
       if (spec.initial !== undefined && Array.isArray(spec.values) && !spec.values.includes(spec.initial)) addDiagnostic(c.name, `/states/dimensions/${pointerKey(dimension)}/initial`, `undeclared initial state ${spec.initial}`);
@@ -123,14 +129,16 @@ export function deriveInventory({ contracts, targets, sources = [], derivationSh
       if (!node || typeof node !== 'object') return;
       if (node.part && !parts.has(node.part)) addDiagnostic(c.name, `${pointer}/part`, `undeclared anatomy part ${node.part}`);
       for (const [key, child] of Object.entries(node)) {
-        if (typeof child === 'string' && ['bindings', 'events'].some(k => pointer.endsWith('/' + k))) {
-          const match = /^(prop|channel):([A-Za-z_$][\w$]*)/.exec(child);
-          if (match && !(match[1] === 'prop' ? propNames.has(match[2]) : Object.hasOwn(c.channels ?? {}, match[2]))) addDiagnostic(c.name, `${pointer}/${pointerKey(key)}`, `undeclared ${match[1]} ${match[2]}`);
+        if (typeof child === 'string' && !child.startsWith('literal:') && (['bindings', 'events', 'propertyBindings'].some(k => pointer.endsWith('/' + k)) || key === 'content' || pointer.endsWith('/content') || pointer.includes('/content/') || (pointer.endsWith('/iterate') && key === 'source'))) {
+          for (const match of child.matchAll(/\b(prop|channel):([A-Za-z_$][\w$]*)/g)) {
+            if (!(match[1] === 'prop' ? propNames.has(match[2]) : Object.hasOwn(c.channels ?? {}, match[2]))) addDiagnostic(c.name, `${pointer}/${pointerKey(key)}`, `undeclared ${match[1]} ${match[2]}`);
+          }
         }
         refs(child, `${pointer}/${pointerKey(key)}`);
       }
     };
     refs(c.anatomy?.dom, '/anatomy/dom');
+    validateDeclarationTypes(c, (pointer, message) => addDiagnostic(c.name, pointer, message));
     for (const target of [...targets].sort()) {
       for (const row of rows) obligations.push({ id: [target, c.name, row.kind, identityKey(row.key)].join(':'), target, component: c.name, source: { path, pointer: row.pointer }, kind: row.kind, declaration: row.declaration, declarationSha256: row.declarationSha256, verification: 'unverified' });
     }
@@ -175,4 +183,75 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.log(JSON.stringify({ ...summarize(inventory), findings: inventory.diagnostics }, null, 2));
     process.exitCode = inventory.diagnostics.length ? 1 : 0;
   } catch (error) { console.error(error.stack); process.exitCode = 1; }
+}
+
+function validateDeclarationTypes(contract, issue) {
+  const declarations = contract.types ?? {};
+  const known = new Set(['Date', ...Object.keys(declarations), ...Object.keys(contract.dataModel?.entities ?? {})]);
+  const validateRefs = (node, pointer) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.kind === 'ref' && !known.has(node.to)) issue(pointer + '/to', `unresolved type reference ${node.to}`);
+    for (const [key, value] of Object.entries(node)) validateRefs(value, pointer + '/' + pointerKey(key));
+  };
+  validateRefs(contract.props, '/props');
+  validateRefs(declarations, '/types');
+  const props = new Map(Object.values(contract.props ?? {}).flatMap(bucket => bucket.members ?? []).map(prop => [prop.name, prop]));
+  // Channel claims require a resolved domain. Compiler admission still checks
+  // complete TypeScript signatures and target-specific generic constraints.
+  const domain = (type, seen = new Set()) => {
+    if (!type) return null;
+    if (typeof type === 'string') {
+      const text = type.trim();
+      if (Object.hasOwn(declarations, text) && !seen.has(text)) return domain(declarations[text], new Set([...seen, text]));
+      if (text.includes('|')) {
+        const members = text.split('|').map(t => domain(t, seen));
+        return members.every(Boolean) ? [...new Set(members.flat())] : null;
+      }
+      if (text.endsWith('[]')) return domain(text.slice(0, -2), seen)?.map(item => item + '[]') ?? null;
+      if (/^['"].*['"]$/.test(text)) return ['string'];
+      if (['true', 'false'].includes(text)) return ['boolean'];
+      return ['string', 'number', 'boolean', 'null', 'undefined', 'unknown', 'any', 'Date'].includes(text) ? [text] : null;
+    }
+    if (type.kind === 'ref') return domain(type.to, seen);
+    if (type.kind === 'array') return domain(type.items, seen)?.map(item => item + '[]') ?? null;
+    if (type.kind === 'union') {
+      const members = type.of?.map(t => domain(t, seen)) ?? type.values?.map(v => [v === null ? 'null' : typeof v]);
+      return members?.every(Boolean) ? [...new Set(members.flat())] : null;
+    }
+    if (type.kind === 'literal') return [type.value === null ? 'null' : typeof type.value];
+    return domain(type.kind, seen);
+  };
+  const propDomain = prop => domain(prop?.propType ?? prop?.type);
+  const resolved = members => !!members?.length && !members.some(value => /^(?:any|unknown)(?:\[\])*$/.test(value));
+  const compatible = (expected, actual) => resolved(expected) && resolved(actual) &&
+    expected.filter(value => value !== 'undefined').every(value => actual.includes(value));
+  const policy = contract.compositeControl?.segmentPolicy;
+  if (policy) for (const [field, expected] of [['lengthProp', ['number']], ['modeProp', ['string']], ['completionProp', null]]) {
+    const pointer = `/compositeControl/segmentPolicy/${field}`;
+    const prop = props.get(policy[field]);
+    if (!prop) { issue(pointer, `undeclared prop ${policy[field]}`); continue; }
+    if (expected && !compatible(expected, propDomain(prop))) issue(pointer, 'segmented policy references an incompatible prop type');
+    if (field === 'completionProp') {
+      const type = prop.propType ?? prop.type;
+      const parameter = type?.kind === 'callback' ? type.params?.[0]?.type : typeof type === 'string' ? /^\(?\s*[^:()]+:\s*([^,)]+)/.exec(type)?.[1] : undefined;
+      if (type?.kind !== 'callback' && !(typeof type === 'string' && type.includes('=>'))) issue(pointer, 'segmented completion must reference a callback');
+      const channel = contract.channels?.[contract.compositeControl.channel];
+      if (channel?.onChange === policy[field]) issue(pointer, 'segmented completion must differ from change');
+      const valueType = channel?.valueType == null ? propDomain(props.get(channel?.value)) : domain(channel.valueType);
+      if (!compatible(valueType, domain(parameter))) issue(pointer, 'segmented completion parameter is incompatible with the accepted value');
+    }
+  }
+  for (const [name, channel] of Object.entries(contract.channels ?? {})) {
+    const expected = channel.valueType == null ? propDomain(props.get(channel.value)) : domain(channel.valueType);
+    if (!resolved(expected)) issue(`/channels/${pointerKey(name)}/valueType`, 'channel value type does not resolve');
+    for (const field of ['value', 'defaultValue']) {
+      const prop = props.get(channel[field]);
+      if (prop && !compatible(expected, propDomain(prop))) issue(`/channels/${pointerKey(name)}/${field}`, 'channel value type is incompatible with referenced prop');
+    }
+    const callback = props.get(channel.onChange);
+    const typed = callback?.propType ?? callback?.type;
+    let parameter = typed?.kind === 'callback' ? typed.params?.[0]?.type : undefined;
+    if (!parameter && typeof callback?.type === 'string') parameter = /^\(?\s*[^:()]+:\s*([^,)]+)/.exec(callback.type)?.[1];
+    if (callback && !compatible(expected, domain(parameter))) issue(`/channels/${pointerKey(name)}/onChange`, 'channel value type is incompatible with callback parameter');
+  }
 }

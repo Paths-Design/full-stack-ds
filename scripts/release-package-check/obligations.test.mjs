@@ -6,7 +6,7 @@ import { readAuthority, deriveInventory, assertCompleteInventory, summarize } fr
 function fixture() {
   return { targets: ['react', 'lit'], contracts: [{ path: 'Example.contract.json', contract: {
     name: 'Example', layer: 'compound', anatomy: { parts: ['root'], dom: { tag: 'input', part: 'root', bindings: { value: 'channel:value.value' } } },
-    props: { designed: { members: [{ name: 'name', type: 'string' }, { name: 'value', type: 'string' }, { name: 'onChange', propType: { kind: 'callback' } }] } },
+    props: { designed: { members: [{ name: 'name', type: 'string' }, { name: 'value', type: 'string' }, { name: 'onChange', propType: { kind: 'callback', params: [{ name: 'value', type: {kind: 'string'} }], returns: {kind: 'void'} } }] } },
     channels: { value: { value: 'value', onChange: 'onChange' } }, slots: { label: { required: true } },
     states: { dimensions: { validation: { values: ['valid', 'invalid'], initial: 'valid' } } },
     form: { participates: true, name: { prop: 'name' }, serialization: { valueSource: 'channel:value', valueType: 'string' } },
@@ -86,4 +86,90 @@ test('real authoritative corpus is fully represented in every admitted web targe
   assert.deepEqual(new Set(inventory.targets), new Set(['react', 'vue', 'svelte', 'angular', 'lit']));
   assert.ok(inventory.obligations.some(o => o.id === 'react:Progress:prop:formatValue'));
   assert.ok(inventory.obligations.some(o => o.id === 'lit:OTP:callback:onComplete'));
+});
+
+for (const section of ['pagedSet', 'fieldAssociation', 'morphology', 'textOverflow', 'keyframes']) test('inventories semantic section ' + section, () => {
+  const authority = fixture(); authority.contracts[0].contract[section] = { witness: 'must survive' };
+  const inventory = deriveInventory(authority);
+  assert.ok(inventory.obligations.some(o => o.source.pointer === '/' + section + '/witness'));
+});
+for (const [name, mutate, pointer] of [
+  ['boolean value in string channel', c => { c.channels.value.valueType = 'string'; c.props.designed.members[1].type = 'boolean'; }, '/channels/value/value'],
+  ['number callback in string channel', c => { c.channels.value.valueType = 'string'; c.props.designed.members[2].propType = { kind: 'callback', params: [{ name: 'next', type: { kind: 'number' } }], returns: { kind: 'void' } }; }, '/channels/value/onChange'],
+  ['undeclared structural reference', c => { c.props.designed.members[1].propType = { kind: 'ref', to: 'MissingType' }; }, '/props/designed/members/1/propType/to'],
+  ['missing content prop', c => { c.anatomy.dom.content = 'prop:missing'; }, '/anatomy/dom/content'],
+  ['unclassified semantic section', c => { c.newSemanticFeature = { required: true }; }, '/newSemanticFeature'],
+]) test('detects peer regression ' + name, () => {
+  const authority = fixture(); mutate(authority.contracts[0].contract);
+  assert.ok(deriveInventory(authority).diagnostics.some(d => d.pointer === pointer), pointer);
+});
+
+test('resolves named union aliases, nullable values and callback signatures', () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.types = { NullableText: { kind: 'union', of: [{ kind: 'string' }, { kind: 'literal', value: null }] } };
+  c.props.designed.members[1].propType = { kind: 'ref', to: 'NullableText' };
+  c.props.designed.members[2].propType = { kind: 'callback', params: [{ name: 'next', type: { kind: 'ref', to: 'NullableText' } }] };
+  c.channels.value.valueType = 'string | null';
+  assert.deepEqual(deriveInventory(authority).diagnostics, []);
+});
+
+test('checks nested content bindings and nested type references while preserving literal attributes', () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.anatomy.dom.attrs = { title: 'prop:literal-text' };
+  c.anatomy.dom.content = { transform: 'highlight', source: 'prop:missing' };
+  c.props.designed.members[1].propType = { kind: 'array', items: { kind: 'ref', to: 'MissingItem' } };
+  const issues = deriveInventory(authority).diagnostics;
+  assert.ok(issues.some(d => d.pointer === '/anatomy/dom/content/source'));
+  assert.ok(issues.some(d => d.pointer === '/props/designed/members/1/propType/items/to'));
+  assert.ok(!issues.some(d => d.pointer.includes('/attrs/')));
+});
+
+test('detects incompatible array channel elements', () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.props.designed.members[1].propType = { kind: 'array', items: { kind: 'number' } };
+  c.channels.value.valueType = 'string[]';
+  assert.ok(deriveInventory(authority).diagnostics.some(d => d.pointer === '/channels/value/value'));
+});
+
+test('records empty semantic sections instead of silently losing their source coordinate', () => {
+  const authority = fixture(); authority.contracts[0].contract.keyframes = [];
+  assert.ok(deriveInventory(authority).obligations.some(o => o.source.pointer === '/keyframes'));
+});
+
+for (const field of ['lengthProp', 'modeProp', 'completionProp']) test('rejects dangling segmented policy ' + field, () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.compositeControl = { channel: 'value', segmentPolicy: { lengthProp: 'value', modeProp: 'value', completionProp: 'onChange', [field]: 'missing' } };
+  assert.ok(deriveInventory(authority).diagnostics.some(d => d.pointer === '/compositeControl/segmentPolicy/' + field && /undeclared prop/.test(d.message)));
+});
+
+test('checks segmented policy count and completion types and inventories the policy references', () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.compositeControl = { channel: 'value', segmentPolicy: { lengthProp: 'value', modeProp: 'value', completionProp: 'onChange' } };
+  c.props.designed.members[2].propType = { kind: 'callback', params: [{ name: 'next', type: { kind: 'number' } }] };
+  const inventory = deriveInventory(authority);
+  assert.ok(inventory.diagnostics.some(d => d.pointer === '/compositeControl/segmentPolicy/lengthProp'));
+  assert.ok(inventory.diagnostics.some(d => d.pointer === '/compositeControl/segmentPolicy/completionProp'));
+  for (const field of ['lengthProp', 'modeProp', 'completionProp']) assert.ok(inventory.obligations.some(o => o.source.pointer === '/compositeControl/segmentPolicy/' + field));
+});
+
+test('checks legacy callback parameter types', () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.props.designed.members[2] = { name: 'onChange', type: '(next: number) => void' };
+  c.channels.value.valueType = 'string';
+  assert.ok(deriveInventory(authority).diagnostics.some(d => d.pointer === '/channels/value/onChange'));
+});
+
+for (const [name, mutate, pointer] of [
+  ['unresolvable declared channel domain', c => { c.channels.value.valueType = 'MissingType'; }, '/channels/value/valueType'],
+  ['unchecked public channel value', c => { c.props.designed.members[1] = { name: 'value', type: 'any' }; }, '/channels/value/value'],
+  ['non-callable change prop', c => { c.props.designed.members[2] = { name: 'onChange', type: 'boolean' }; }, '/channels/value/onChange'],
+  ['change callback with no payload', c => { c.props.designed.members[2] = { name: 'onChange', propType: {kind: 'callback', params: [], returns: {kind: 'void'}} }; }, '/channels/value/onChange'],
+  ['unresolved legacy payload type', c => { c.props.designed.members[2] = { name: 'onChange', type: '(next: MissingType) => void' }; }, '/channels/value/onChange'],
+  ['completion alias to change', c => { c.compositeControl = { channel: 'value', segmentPolicy: { lengthProp: 'value', modeProp: 'value', completionProp: 'onChange' } }; }, '/compositeControl/segmentPolicy/completionProp'],
+]) test('rejects ' + name + ' at its authority pointer', () => {
+  const authority = fixture(), c = authority.contracts[0].contract;
+  c.channels.value.valueType = 'string';
+  mutate(c);
+  const problems = deriveInventory(authority).diagnostics;
+  assert.ok(problems.some(problem => problem.pointer === pointer), JSON.stringify(problems));
 });
