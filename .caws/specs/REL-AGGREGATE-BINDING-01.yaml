@@ -1,9 +1,11 @@
 id: REL-AGGREGATE-BINDING-01
 title: 'Separate source reads, dimension sums and independently admissible totals'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated replay distinguishes explicit source display, lawful rollups and prohibited stock totals.'
 created_at: '2026-12-20T15:48:52.164Z'
-updated_at: '2026-12-20T16:01:53.437Z'
+updated_at: '2026-12-20T17:53:54.911Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
