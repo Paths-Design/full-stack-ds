@@ -1,5 +1,5 @@
 import { TextField } from "@fsds/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { renderMarkdownToHtml } from "../docs/markdown";
 import { normalizeDocsPath, slugify } from "../docs/routing";
@@ -75,6 +75,7 @@ function entryMatches(entry: DocsIndexEntry, query: string): boolean {
 
 export function DocsView({ path, fragment = null }: DocsViewProps) {
   const [state, setState] = useState<DocsState>(INITIAL_STATE);
+  const article = useRef<HTMLElement>(null);
   const [query, setQuery] = useState("");
   const isLanding = path === "";
   const route = normalizeDocsPath(`/docs/${path}`);
@@ -137,12 +138,13 @@ export function DocsView({ path, fragment = null }: DocsViewProps) {
   // page content is in the DOM. Unknown slugs are a no-op (authors link
   // GitHub-style; the renderer owns the slug rule).
   useEffect(() => {
-    if (state.page === null || fragment === null || fragment === "") return;
-    const target = document.getElementById(fragment);
-    if (target !== null && typeof target.scrollIntoView === "function") {
+    if (!fragment || !article.current || !state.page || normalizeDocsPath(state.page.route) !== route) return;
+    const headings = article.current.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6");
+    const target = Array.from(headings).find(heading => heading.id === fragment);
+    if (typeof target?.scrollIntoView === "function") {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [state.page, fragment]);
+  }, [state.page, fragment, route]);
 
   const visibleIndex = useMemo(() => {
     if (!query.trim()) return state.index;
@@ -254,7 +256,7 @@ export function DocsView({ path, fragment = null }: DocsViewProps) {
         ) : null}
 
         {state.page !== null ? (
-          <article className="docs-article">
+          <article ref={article} className="docs-article">
             <nav className="docs-breadcrumbs" aria-label="Breadcrumb">
               <a href="#/docs">docs</a>
               {state.page.relPath

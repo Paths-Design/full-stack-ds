@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DocsGraphPayload, DocsIndexEntry, DocsPage } from "../docs/types";
@@ -164,21 +164,40 @@ describe("DocsView reader", () => {
     Element.prototype.scrollIntoView = scrollIntoView;
     stubFetch({
       "/docs-data/index.json": INDEX,
+      "/docs-data/pages/aaaaaaaaaaaaaaaa.json": { ...PAGE, ...INDEX[0], content: "## Intro\n\nWelcome." },
       "/docs-data/pages/bbbbbbbbbbbbbbbb.json": PAGE,
     });
+    const reader = (path: string, fragment: string) => (
+      <>
+        <aside id="showcase-navigation" />
+        <DocsView path={path} fragment={fragment} />
+      </>
+    );
+    const heading = () => within(screen.getByRole("article")).getByRole("heading", { name: "Intro", level: 2 });
     try {
-      const view = render(<DocsView path="architecture/overview" fragment="intro" />);
+      const view = render(reader("architecture/overview", "intro"));
       // A committed heading can be visible before the passive scroll effect runs.
       await waitFor(() => {
-        const target = document.getElementById("intro");
-        expect(target).not.toBeNull();
+        const target = heading();
+        expect(target).toHaveAttribute("id", "intro");
         expect(scrollIntoView).toHaveBeenCalledTimes(1);
         expect(scrollIntoView.mock.contexts[0]).toBe(target);
         expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
       });
-      view.rerender(<DocsView path="architecture/overview" fragment="missing-heading" />);
-      expect(document.getElementById("intro")).not.toBeNull();
-      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      const first = heading();
+      for (const fragment of ["missing-heading", "showcase-navigation"]) {
+        view.rerender(reader("architecture/overview", fragment));
+        expect(heading()).toHaveAttribute("id", "intro");
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      }
+      // Both pages have the same slug. Only the incoming article may scroll.
+      view.rerender(reader("readme", "intro"));
+      await waitFor(() => {
+        expect(screen.getByRole("heading", { name: "Root Readme", level: 1 })).toBeInTheDocument();
+        expect(heading()).not.toBe(first);
+        expect(scrollIntoView).toHaveBeenCalledTimes(2);
+        expect(scrollIntoView.mock.contexts[1]).toBe(heading());
+      });
     } finally {
       Element.prototype.scrollIntoView = original;
     }
