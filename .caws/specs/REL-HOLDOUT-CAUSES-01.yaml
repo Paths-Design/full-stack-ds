@@ -35,3 +35,12 @@ non_functional: {}
 contracts:
   - name: 'holdout-projection'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: The malformed flattened orders pair fails OUTCOME_NOT_CORPUS_SUPPLIED on either side. Catalogued loss of membership remains eligible. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/joined-witness.jsonl and joined-filed.json
+    recorded_at: "2026-12-20T14:35:05.898Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/direct-witness.mjs
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/necessity.test.ts
+    commit_sha: a4ab95e1c5cc34c101d3907580a53d8bdab3cd5f
