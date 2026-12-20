@@ -55,3 +55,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-composite-preview.ts
     commit_sha: "877d28064b84c66bf99ce0578fd4c8610a55b97a"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Production Chromium x/y q1 close 6 to 5 to 6 at fixed margins. Readback-only, missing, contradicted and interrupted controls cleared geometry. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/periodmain-observed.json and periodmain-identity.json"
+    recorded_at: "2026-12-20T11:47:16.264Z"
+    command: node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs periodmain all periodmain
+    exit_code: 0
+    artifact_path: e2e/analytical-interval.ts
+    commit_sha: "877d28064b84c66bf99ce0578fd4c8610a55b97a"
