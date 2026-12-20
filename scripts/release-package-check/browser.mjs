@@ -1084,7 +1084,8 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
     for (const framework of frameworks) {
       const page = await browser.newPage();
       const failures = [];
-      const observation = { framework };
+      const observation = { framework, consumer: realpathSync(consumer), node: process.versions.node,
+        browser: { engine: browser.browserType().name(), version: browser.version() } };
       page.on("pageerror", error => failures.push("pageerror: " + error.message));
       page.on("console", message => { if (message.type() === "error") failures.push("console: " + message.text()); });
       page.on("requestfailed", request => failures.push(`request: ${request.url()}: ${request.failure()?.errorText}`));

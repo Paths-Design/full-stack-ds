@@ -49,16 +49,18 @@ export function fixtureEvidence(root, candidate) {
     const browser = prefix + "browser-" + framework;
     add(browser + ".png", screenshot);
 
+    const runtime = { framework, consumer: "/consumer", node: "22.19.0",
+      browser: { engine: "chromium", version: "148.0.0" } };
     const formIdentity = {
+      ...runtime,
       passed: true, package: { name: "@fsds/" + framework, version: archives["@fsds/" + framework].version },
       peer: { name: Object.keys(peers)[0], version: Object.values(peers)[0] },
-      browser: { engine: "chromium", version: "148.0.0" },
       modules: ["/consumer/node_modules/@fsds/" + framework + "/dist/index.js"],
     };
     add(browser + ".json", {
       forms: { ...formIdentity, forms: valid() },
       composite: { ...formIdentity, forms: { ...validComposite(), errors: [] } },
-      installation: { id, commit: candidate.commit, archives }, framework, passed: true, failures: [],
+      installation: { id, commit: candidate.commit, archives }, ...runtime, passed: true, failures: [],
       controls: ["switch", "text-field", "tabs", "dialog"], activation: { enabledCounts: [0, 1, 2], disabledCount: 1 },
       tabsDisabled: { disabledPositions: ["start", "middle", "end"],
         trace: ["ArrowRight", "ArrowRight", "ArrowLeft", "Home", "End", "ArrowLeft"].map((key, i) => {

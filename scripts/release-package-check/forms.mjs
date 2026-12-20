@@ -812,7 +812,7 @@ async function runInstalledForms({ repo, consumer, evidence, framework, browser 
   const packageManifest = JSON.parse(readFileSync(join(consumer, "node_modules/@fsds", framework, "package.json"), "utf8"));
   const peerName = { react: "react", vue: "vue", svelte: "svelte", angular: "@angular/core", lit: "lit" }[framework];
   const peerManifest = JSON.parse(readFileSync(join(consumer, "node_modules", peerName, "package.json"), "utf8"));
-  const observation = { framework, package: { name: packageManifest.name, version: packageManifest.version }, peer: { name: peerManifest.name, version: peerManifest.version }, node: process.versions.node, consumer: resolve(consumer), forms: { stages: [], errors: [] } };
+  const observation = { framework, package: { name: packageManifest.name, version: packageManifest.version }, peer: { name: peerManifest.name, version: peerManifest.version }, node: process.versions.node, consumer: realpathSync(consumer), forms: { stages: [], errors: [] } };
   let ownedBrowser, page;
   try {
     const bundle = await build({ absWorkingDir: resolve(consumer), tsconfigRaw: { compilerOptions: {} }, stdin: { contents: formSource(framework, composite), resolveDir: consumer }, bundle: true, write: false, metafile: true, plugins, conditions: ["browser", "svelte"], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
