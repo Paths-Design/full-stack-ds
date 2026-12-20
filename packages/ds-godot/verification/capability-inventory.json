@@ -8,11 +8,11 @@
     "counts": {
       "lowered": 9021,
       "pending": 16,
-      "refused": 8748
+      "refused": 8767
     },
     "deadRules": []
   },
-  "variances": 196,
+  "variances": 190,
   "components": [
     {
       "component": "Accordion",
@@ -176,7 +176,7 @@
         },
         {
           "prop": "name",
-          "rule": "prop-glyph-name"
+          "rule": "prop-content-string"
         },
         {
           "prop": "initials",
@@ -326,7 +326,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "831d5472214b7121fabfaa6eea09d2b5031531b8dead5164014a8ce6155e96f9",
+      "contractSha256": "ca1d35f1f386101c01499cd223c242bb3ab75c86caef0f0a7c9de2de5ec702f4",
       "sidecarSha256": {
         "tokens": "51532280a8b8b5a5da1952dc0174f49eb08aa8f21fc08b3bb75ad05d06b909f5",
         "styles": "b4ea922ccdc8e0cca691b3d6d7a07867dfc1b61d4759258bbcc7cd16a3dc36b6"
@@ -340,6 +340,7 @@
           "month",
           "defaultMonth",
           "onMonthChange",
+          "name",
           "value",
           "defaultValue",
           "onChange",
@@ -353,7 +354,7 @@
           "nextMonthLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 96
+        "nonClaimCount": 97
       },
       "variance": [
         {
@@ -405,9 +406,9 @@
         "counts": {
           "lowered": 292,
           "pending": 3,
-          "refused": 320
+          "refused": 325
         },
-        "digest": "f5be531376b164c953d14b978bc970fca6ac0af94ab8a84cae0bd5bd1e98cc2f"
+        "digest": "c232599b8ec8cd73cabd0d78a50907147f83e761fb41aab5172f4ea76431a569"
       }
     },
     {
@@ -514,14 +515,6 @@
         {
           "prop": "defaultChecked",
           "rule": "prop-channel-default"
-        },
-        {
-          "prop": "name",
-          "rule": "prop-glyph-name"
-        },
-        {
-          "prop": "value",
-          "rule": "prop-channel-value"
         },
         {
           "prop": "ariaLabel",
@@ -945,7 +938,7 @@
       "variance": [
         {
           "prop": "name",
-          "rule": "prop-glyph-name"
+          "rule": "prop-content-string"
         },
         {
           "prop": "required",
@@ -1323,7 +1316,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "3f32b4b9823aea0deb4f509c7cc2137400bd5ac821d6515d76efe3ba2f4b4782",
+      "contractSha256": "71372531fe7f2cd65618238640ccf464efd1b278b4bbc057d1b7fa52b64df172",
       "sidecarSha256": {
         "tokens": "1e78d70fbfdcb9740d67ec9d05d4fb568f5399c53e654d61610ecbb688422dd7",
         "styles": "a1f26237f0b002d203bfb4dae056ddfcc5eca027032bc50ef0e5290aea4fad58"
@@ -1332,6 +1325,7 @@
         "operation": "anatomy",
         "excluded": [
           "length",
+          "name",
           "value",
           "defaultValue",
           "onChange",
@@ -1344,7 +1338,7 @@
           "ariaDescribedby"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 45
+        "nonClaimCount": 46
       },
       "variance": [
         {
@@ -1374,11 +1368,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 143,
+          "lowered": 146,
           "pending": 0,
-          "refused": 147
+          "refused": 150
         },
-        "digest": "4ad7194d71e98d54b2335ad37704df83fde55a1bc4b3f763529811a581968549"
+        "digest": "75db4719e7883ebf605629fa9970f54213712fe3f78e6b9bbcabd165fb323f3b"
       }
     },
     {
@@ -1714,7 +1708,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "51ea068b1f7a28a6785bb59af215bc7979db0af21d3b69f0d01e076ab24570df",
+      "contractSha256": "4cecd5c384dcd7d46499da1932c471e4770db57999ae6f1d8cd948b1c979c7c9",
       "sidecarSha256": {
         "tokens": "fd3bc5bd7b670fd3d701046c13dfcdb63822aabc83a52180bb7c43ef8b13266b",
         "styles": "4d2a88d481f37de9135412d90a02f84b0ed6b32c21119ba1a82844cbb5e2efc6"
@@ -1734,10 +1728,6 @@
         "nonClaimCount": 44
       },
       "variance": [
-        {
-          "prop": "name",
-          "rule": "prop-glyph-name"
-        },
         {
           "prop": "value",
           "rule": "prop-channel-value"
@@ -1761,11 +1751,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 88,
+          "lowered": 85,
           "pending": 0,
-          "refused": 113
+          "refused": 123
         },
-        "digest": "031585b98d4dc35076304afee3a3180da72a89858692906d953089e63e30b95e"
+        "digest": "3d369233c7a14b37ff53363a9c38920e35d51b548ad2e4d3508645bf6b7f32bb"
       }
     },
     {
@@ -2149,7 +2139,7 @@
       "emitted": true,
       "operation": "boolean",
       "diagnostic": null,
-      "contractSha256": "e1f90775f9224e333d633cf880ab8fcbc31d40a33eff76c788ee5f0ab1c37973",
+      "contractSha256": "22ee82c7ad08977380e0b1d85a4a25fd47211dde5cd97ffa8c6ac3d297577777",
       "sidecarSha256": {
         "tokens": "69630f8530135f4cddac9ee8951e796c61f82398cb113f01702fa8cfcbb17394",
         "styles": "a73e34f85b3d00d41fa2bf579d1ace45eedb94853f122031591b6393734a4c3f"
@@ -2173,23 +2163,15 @@
         {
           "prop": "size",
           "rule": "prop-variant-axis"
-        },
-        {
-          "prop": "name",
-          "rule": "prop-glyph-name"
-        },
-        {
-          "prop": "value",
-          "rule": "prop-channel-value"
         }
       ],
       "boundary": {
         "counts": {
           "lowered": 272,
           "pending": 0,
-          "refused": 227
+          "refused": 228
         },
-        "digest": "b09b183b3dfd61b9406171404b1632234fd736fba5b2ef29fff0b4c279d7dd7b"
+        "digest": "0438567ad0d1d7af6b31709ecd932aa5096fb53e6dec768a21710f5d3c24928f"
       }
     },
     {
@@ -2315,7 +2297,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "eb905a6e3592bf26cc2225c7268d5edfab29a5598c90b6a79aa2335b845f75a4",
+      "contractSha256": "6d541f4c3d95c31f20fb09ce40bd9ebca6431fea22487609d5f83e08990bbc3e",
       "sidecarSha256": {
         "tokens": "b84e949867a14533b2ae5a95b4e676d3a87a7d5b9f9859741889794ac08b3cd0",
         "styles": "a2631dad2ae7d942ec0a251045818205d180044e64ea8cfd984e046d63e244ce"
@@ -2360,10 +2342,6 @@
         {
           "prop": "required",
           "rule": "prop-validation-state"
-        },
-        {
-          "prop": "name",
-          "rule": "prop-glyph-name"
         }
       ],
       "boundary": {
@@ -2436,7 +2414,7 @@
       "emitted": true,
       "operation": "boolean",
       "diagnostic": null,
-      "contractSha256": "310bacc6e86d13528057574741f125aa3ba1b165eb3c6f2138662c4e55c9cc65",
+      "contractSha256": "3a1b562455e4fc74a382d9183fa2d6c7e044b8d555800a02f0cd8f69cdfe4407",
       "sidecarSha256": {
         "tokens": "bcbca00b3722f4c6be6c1d4d4531df82e7d47ebb21c347321e728d9a6daac5d5",
         "styles": "91d4c97892998242db8204a7741a8270bbe188c596a42dfa69531ca0a0cac7b0"

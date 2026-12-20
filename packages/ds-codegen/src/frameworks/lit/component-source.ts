@@ -1,4 +1,6 @@
 import { formattedPropRead } from "../../formatted-prop.js";
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -802,6 +804,7 @@ function generateCompoundStateTypes(ir: ComponentIR): string {
   lines.push(`  registeredTabs: string[];`);
   lines.push(`  idBase: string;`);
   lines.push(`  orientation: "horizontal" | "vertical";`);
+  lines.push(`  rootModifierClasses?: string;`);
   lines.push(`  activationMode: "automatic" | "manual";`);
   lines.push(`  loop: boolean;`);
   lines.push(`  unmountInactive: boolean;`);
@@ -901,6 +904,9 @@ function generateCompoundStateRootClass(ir: ComponentIR): string {
   lines.push(`      registeredTabs: this.behavior.registeredTabs,`);
   lines.push(`      idBase: this.resolvedIdBase,`);
   lines.push(`      orientation: this.orientation ?? "horizontal",`);
+  lines.push(`      rootModifierClasses: Object.entries(this._rootClasses)`);
+  lines.push(`        .filter(([key, enabled]) => key !== "${ir.classRecipe.base}" && enabled)`);
+  lines.push(`        .map(([key]) => key).join(" "),`);
   lines.push(`      activationMode: this.activationMode ?? "automatic",`);
   lines.push(`      loop: this.loop ?? true,`);
   lines.push(`      unmountInactive: this.unmountInactive ?? true,`);
@@ -914,13 +920,16 @@ function generateCompoundStateRootClass(ir: ComponentIR): string {
     ir.classRecipe.valueModifiers.length > 0 ||
     ir.classRecipe.booleanModifiers.length > 0;
 
+  lines.push(`  private get _rootClasses() {`);
+  lines.push(`    return {`);
+  lines.push(generateClassMapObject(ir));
+  lines.push(`    };`);
+  lines.push(`  }`);
+  lines.push(``);
   lines.push(`  override render() {`);
   if (hasClassMap) {
-    lines.push(`    const classes = {`);
-    lines.push(generateClassMapObject(ir));
-    lines.push(`    };`);
     lines.push(
-      `    return html\`<div data-fsds-box="" class=\${classMap(classes)}><slot></slot></div>\`;`,
+      `    return html\`<div data-fsds-box="" class=\${classMap(this._rootClasses)}><slot></slot></div>\`;`,
     );
   } else {
     lines.push(
@@ -947,6 +956,30 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(``);
   lines.push(`  private _ctx = new ContextConsumerController(this, TABS_CTX);`);
   lines.push(``);
+  lines.push(`  // Selection owns entry into the list. While focus is inside, the focused`);
+  lines.push(`  // tab is the sole tab stop even when manual activation defers selection.`);
+  lines.push(`  private _syncTabStops = (): void => {`);
+  lines.push(`    const all = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"]'))`);
+  lines.push(`      .filter(tab => tab.closest('[role="tablist"]') === this);`);
+  lines.push(`    const enabled = all.filter(tab => !tab.matches(':disabled, [disabled], [aria-disabled="true"]') &&`);
+  lines.push(`      !this.contains(tab.closest('[hidden], [inert]')));`);
+  lines.push(`    const focused = all.find(tab => tab.matches(":focus"));`);
+  lines.push(`    const target = focused && enabled.includes(focused) ? focused :`);
+  lines.push(`      enabled.find(tab => tab.getAttribute("aria-selected") === "true") ?? enabled[0];`);
+  lines.push(`    for (const tab of all) {`);
+  lines.push(`      const index = tab === target ? 0 : -1;`);
+  lines.push(`      if (tab.tabIndex !== index) tab.tabIndex = index;`);
+  lines.push(`    }`);
+  lines.push(`    if (focused && focused !== target) target?.focus();`);
+  lines.push(`  };`);
+  lines.push(`  override focus(options?: FocusOptions): void {`);
+  lines.push(`    this._syncTabStops();`);
+  lines.push(`    const target = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"][tabindex="0"]'))`);
+  lines.push(`      .find(tab => tab.closest('[role="tablist"]') === this);`);
+  lines.push(`    target?.focus(options);`);
+  lines.push(`  }`);
+  lines.push(`  private _tabObserver?: MutationObserver;`);
+  lines.push(`  private _afterBlur = (): void => { queueMicrotask(() => { if (this.isConnected) this._syncTabStops(); }); };`);
   lines.push(`  private _handleKeyDown = (e: KeyboardEvent): void => {`);
   lines.push(`    let ctx: ${ir.name}ContextValue;`);
   lines.push(`    try { ctx = this._ctx.value; } catch { return; }`);
@@ -988,9 +1021,18 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(`    super.connectedCallback();`);
   lines.push(`    this.setAttribute("data-fsds-component", "${ir.cssPrefix}");`);
   lines.push(`    this.addEventListener("keydown", this._handleKeyDown);`);
+  lines.push(`    this.addEventListener("focusin", this._syncTabStops);`);
+  lines.push(`    this.addEventListener("focusout", this._afterBlur);`);
+  lines.push(`    this._tabObserver = new MutationObserver(this._syncTabStops);`);
+  lines.push(`    this._tabObserver.observe(this, { subtree: true, childList: true, attributes: true,`);
+  lines.push(`      attributeFilter: ["role", "aria-disabled", "disabled", "aria-selected", "inert", "hidden"] });`);
+  lines.push(`    void this.updateComplete.then(() => { if (this.isConnected) this._syncTabStops(); });`);
   lines.push(`  }`);
   lines.push(``);
   lines.push(`  override disconnectedCallback(): void {`);
+  lines.push(`    this.removeEventListener("focusin", this._syncTabStops);`);
+  lines.push(`    this.removeEventListener("focusout", this._afterBlur);`);
+  lines.push(`    this._tabObserver?.disconnect();`);
   lines.push(`    this.removeEventListener("keydown", this._handleKeyDown);`);
   lines.push(`    super.disconnectedCallback();`);
   lines.push(`  }`);
@@ -1007,14 +1049,18 @@ function generateTabsListClass(ir: ComponentIR): string {
 
   lines.push(`  override render() {`);
   lines.push(`    let orientation = "horizontal";`);
-  lines.push(`    try { orientation = this._ctx.value.orientation; } catch { /* no context yet */ }`);
-  // The tablist is an interactive role hosting the delegated roving keydown
-  // (connectedCallback addEventListener); it must be programmatically
-  // focusable (APG) but stays out of tab order.
+  lines.push(`    let modifiers = "";`);
+  lines.push(`    try {`);
+  lines.push(`      orientation = this._ctx.value.orientation;`);
+  lines.push(`      modifiers = this._ctx.value.rootModifierClasses ?? "";`);
+  lines.push(`    } catch { /* no context yet */ }`);
+  // Focus belongs to the roving tab. A negative tabindex on a shadow host
+  // also excludes its assigned tabs from sequential entry in some engines.
   lines.push(`    this.setAttribute("role", "tablist");`);
-  lines.push(`    this.setAttribute("tabindex", "-1");`);
   lines.push(`    this.setAttribute("aria-orientation", orientation);`);
-  lines.push(`    return html\`<div class="${cssClass}"><slot></slot>${ornamentMarkup}</div>\`;`);
+  // A descendant selector cannot cross from the root's shadow into the list's.
+  // Recreate just the selector ancestry without another root box or token scope.
+  lines.push(`    return html\`<div style="display: contents" class=\${modifiers}><div class="${cssClass}"><slot></slot>${ornamentMarkup}</div></div>\`;`);
   lines.push(`  }`);
   lines.push(`}`);
   lines.push(``);
@@ -1125,18 +1171,13 @@ function generateTabsPanelClass(ir: ComponentIR): string {
   lines.push(``);
   lines.push(`  private _ctx = new ContextConsumerController(this, TABS_CTX);`);
   lines.push(``);
-  lines.push(`  private _updateHostAttrs(isActive: boolean, unmountInactive: boolean, idBase: string): void {`);
+  lines.push(`  private _updateHostAttrs(isActive: boolean, idBase: string): void {`);
   lines.push(`    this.setAttribute("role", "tabpanel");`);
   lines.push(`    this.setAttribute("id", \`\${idBase}-panel-\${this.value}\`);`);
   lines.push(`    this.setAttribute("aria-labelledby", \`\${idBase}-tab-\${this.value}\`);`);
-  lines.push(`    this.setAttribute("tabindex", "0");`);
-  lines.push(`    if (!unmountInactive) {`);
-  lines.push(`      // Keep all panels in the DOM; toggle hidden attribute.`);
-  lines.push(`      if (isActive) this.removeAttribute("hidden");`);
-  lines.push(`      else this.setAttribute("hidden", "");`);
-  lines.push(`    } else {`);
-  lines.push(`      this.removeAttribute("hidden");`);
-  lines.push(`    }`);
+  // Omitting inactive slot content still leaves its custom-element host in the tab order.
+  lines.push(`    this.setAttribute("tabindex", isActive ? "0" : "-1");`);
+  lines.push(`    this.toggleAttribute("hidden", !isActive);`);
   lines.push(`  }`);
   lines.push(``);
   lines.push(`  override render() {`);
@@ -1149,7 +1190,7 @@ function generateTabsPanelClass(ir: ComponentIR): string {
   lines.push(`      unmountInactive = ctx.unmountInactive;`);
   lines.push(`      idBase = ctx.idBase;`);
   lines.push(`    } catch { /* no context yet */ }`);
-  lines.push(`    this._updateHostAttrs(isActive, unmountInactive, idBase);`);
+  lines.push(`    this._updateHostAttrs(isActive, idBase);`);
   lines.push(`    if (unmountInactive && !isActive) return html\`\`;`);
   lines.push(`    return html\`<div class="${cssClass}"><slot></slot></div>\`;`);
   lines.push(`  }`);
@@ -1488,7 +1529,7 @@ function generateDisclosureStateSource(ir: ComponentIR): string {
   const multiplePart = getMultipleItemPart(ir);
   let importsBody = generateCompoundStateImports(ir);
   importsBody += `\nimport { toggleInteractionItem } from "../../primitives/interaction.js";`;
-  const typesBody = generateDisclosureContextTypesLit(ir);
+  const typesBody = generateDisclosureContextTypesLit(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
 
   const itemNode = ir.dom && itemPart ? litFindDomNode(ir.dom, itemPart.name) : undefined;
   const chevronNode = itemNode?.children?.find(
@@ -1533,7 +1574,7 @@ function generateDisclosureStateSource(ir: ComponentIR): string {
 function generateCompoundStateSource(ir: ComponentIR): string {
   // The tab list's keyboard handler reads the inline direction.
   const importsBody = `${generateCompoundStateImports(ir)}\nimport { isRtl } from '../../primitives/direction/direction.js';`;
-  const typesBody = generateCompoundStateTypes(ir);
+  const typesBody = generateCompoundStateTypes(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const componentBody = [
     generateCompoundStateRootClass(ir),
     "",
@@ -1584,7 +1625,7 @@ export function generateLitComponentSource(ir: ComponentIR): string {
     return generateCompoundStateSource(ir);
   }
 
-  const typesBody = generateTypes(ir);
+  const typesBody = generateTypes(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   // Lit framework boundary: parts whose native realization is in the
   // HTML table content model set (TABLE_COMPOSITION_TAGS) CANNOT be
   // exported as autonomous custom elements. Autonomous custom elements
@@ -1667,6 +1708,8 @@ export function generateLitComponentSource(ir: ComponentIR): string {
 
 function nativeSubmissionChannel(ir: ComponentIR) {
   if (ir.compositeControl?.nativeRadio) return ir.compositeControl.channel;
+  const binding = ir.formSubmission?.value;
+  if (binding?.kind === "channel") return ir.behavior.normalizedChannels.find(ch => ch.name === binding.channel);
   if (ir.behavior.form?.participates) return ir.formControl?.channel;
   return undefined;
 }
@@ -1915,10 +1958,14 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   lines.push(``);
   const formChannel = nativeSubmissionChannel(ir);
   if (formChannel) {
+    const form = ir.formSubmission;
+    const assemble = form
+      ? `, () => ({ name: this.${form.nameProp}, disabled: ${form.disabledProp ? "this." + form.disabledProp : "false"}, values: fsdsFormValues(this.behavior.${formChannel.name}, '${form.encoding}', ${form.omitEmpty}) })`
+      : "";
     lines.push(
       "  static readonly formAssociated = true;",
-      `  private readonly formAssociation = new FormAssociation(this, () => this.behavior.${formChannel.name}State);`,
-      "  formResetCallback() { this.formAssociation.reset(); }",
+      `  private readonly formAssociation = new FormAssociation(this, () => this.behavior.${formChannel.name}State${assemble});`,
+      `  formResetCallback() { ${ir.compositeControl?.segmentPolicy ? "this.segmentEdit.current = undefined; " : ""}this.formAssociation.reset(); }`,
       "  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }",
       "",
     );
@@ -2041,7 +2088,9 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
         lines.push(`    ${ch.defaultValueProp}: this.${ch.defaultValueProp},`);
       }
       lines.push(
-        `    ${ch.changeHandlerProp}: (v) => this.${ch.changeHandlerProp}?.(v),`,
+        ir.formSubmission && ch.name === formChannel?.name
+          ? `    ${ch.changeHandlerProp}: (v) => { this.formAssociation.sync(); this.${ch.changeHandlerProp}?.(v); },`
+          : `    ${ch.changeHandlerProp}: (v) => this.${ch.changeHandlerProp}?.(v),`,
       );
     }
     // Forward dismissal-trigger enabledBy props.
@@ -2086,7 +2135,9 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     }
     if (ir.dateGrid) {
       lines.push(`  private dateGrid = new DateGridController(this, () => (${dateGridOptions(ir.dateGrid,
-        (prop) => defaultAwareLitPropAccessor(prop, styledByName), (channel) => `this.behavior.${channel}`,
+        (prop) => ir.formSubmission?.disabledProp === prop
+          ? `(this.formAssociation.disabledByForm || ${defaultAwareLitPropAccessor(prop, styledByName)})`
+          : defaultAwareLitPropAccessor(prop, styledByName), (channel) => `this.behavior.${channel}`,
         (channel) => `(next) => this.behavior.set${capitalizeLit(channel)}(next)`)}));`);
     }
     if (ir.transfer) {
@@ -2307,6 +2358,14 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
       lines.push(`    this.setAttribute("role", "listitem");`);
     }
     lines.push(`  }`);
+  }
+
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  private readonly segmentEdit: FsdsSegmentEdit = {};`,
+      `  protected readonly segmentObserver = this.addController({ hostUpdated: () => {`,
+      `    if (this.isConnected) fsdsConfirmSegment(this.segmentEdit, this.behavior.${ir.compositeControl.channel.name}, this.${lengthProp}, this.${modeProp}, this.${completionProp});`,
+      `  } });`);
   }
 
   if (selectorAnchor && selectorIdxChannel && selectorPropAcc) {
@@ -2917,6 +2976,9 @@ function renderLitDomNode(
     (node.componentInstance?.bindings ?? []).map((b) => [b.sourceAttr, b]),
   );
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`inputmode=\${this.${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -2928,6 +2990,7 @@ function renderLitDomNode(
         const index = renderLitBindingValue(update.operands[0]!, ctx);
         const current = renderLitBindingValue(expr, ctx);
         const segment = `(${current} ?? '').charAt(${index}).trim()`;
+        if (ctx.hasFormAssociation) attrs.push(`data-fsds-segment=\${${index}}`);
         attrs.push(`.value=\${${segment}}`);
         continue;
       }
@@ -3109,6 +3172,14 @@ function renderLitDomNode(
   const renderedChildren = node.children.map((c) =>
     renderLitDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderLitBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderLitBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderLitBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // IR-DOM-BINDING-CAPABILITY-01: content binding lowers to a `${...}`
   // interpolation as the element's child content. Lit's html`` tagged
@@ -3649,7 +3720,10 @@ function renderLitBinding(
       const setter = `this.behavior.set${capitalizeLit(ch.name)}`;
       const operands = expr.operands.map((o) => renderLitBindingValue(o, ctx));
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e, ${operands[0]}, this.${policy.lengthProp} ?? 0, this.${policy.modeProp}, () => this.behavior.${ch.name}, next => ${setter}(next), this.segmentEdit)`
+        : composeChannelUpdateExpression(expr.op, {
         current: `this.behavior.${ch.name}`,
         setter,
         event: "e",
@@ -4011,3 +4085,8 @@ const VOID_HTML_ELEMENTS_LIT = new Set([
   "track",
   "wbr",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `\${${values}.map(entry => html\`<input type="hidden" data-fsds-form-value="" name=\${ifDefined(${name})} .value=\${entry} ?disabled=\${${disabled}} />\`)}`;
+}

@@ -1,10 +1,11 @@
 id: NATIVE-SWIFTUI-IOS-01
 title: 'Compile generated SwiftUI library for iOS and macOS'
 mode: fix
-lifecycle_state: active
-worktree: native-swiftui-ios
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Public Apple product builds on both targets and the controlled iOS input replay preserves owner authority.'
 created_at: '2026-12-20T01:00:34.075Z'
-updated_at: '2026-12-20T02:13:30.152Z'
+updated_at: '2026-12-20T14:44:38.897Z'
 created_by_session: '01a290f3-fd8d-76a0-9639-3fb05ac35659'
 blast_radius:
   modules:
@@ -36,3 +37,16 @@ contracts:
   - name: 'swiftui-ios'
     type: behavior
     path: 'packages/ds-swiftui/Package.swift'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: Integrated source and manifest matched external library. xcrun swift build --product AppleConsumer --jobs 1 for arm64-apple-ios17.0-simulator and macOS each exited 0 with cached SwiftPM products at 55a91cbad. Raw log .caws/state/release-evidence/NATIVE-OTP-01/swift-integrated-products.log
+    recorded_at: "2026-12-20T14:43:45.709Z"
+    artifact_path: packages/ds-swiftui/Package.swift
+    commit_sha: cd8ea7a781a5486c5532b01e7af3c6b8d8f2635c
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "pnpm exec vitest run component-source.test.ts radio-group.test.ts 57 pass, branch deletions rejected. xcodebuild test-without-building ControlsTest on iOS 26.4.1 exited 0. Disabled taps silent, refusal preserved First and unchecked switch, owner acceptance changed to Next and checked. No macOS UI or VoiceOver claim. Raw log .caws/state/release-evidence/NATIVE-OTP-01/swift-controls-integrated.log"
+    recorded_at: "2026-12-20T14:43:50.835Z"
+    artifact_path: packages/ds-codegen/src/frameworks/swift/swiftui/component-source.test.ts
+    commit_sha: cd8ea7a781a5486c5532b01e7af3c6b8d8f2635c

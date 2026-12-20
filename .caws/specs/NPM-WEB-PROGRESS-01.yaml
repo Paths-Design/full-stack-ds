@@ -1,9 +1,10 @@
 id: NPM-WEB-PROGRESS-01
 title: 'Realize web Progress geometry and localized values'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: npm-web-progress
 created_at: '2026-12-20T03:47:22.758Z'
-updated_at: '2026-12-20T03:47:22.758Z'
+updated_at: '2026-12-20T10:01:45.955Z'
 created_by_session: '01a29188-d0eb-7fb3-93b8-aa7c42e887e1'
 blast_radius:
   modules:
@@ -21,6 +22,16 @@ scope:
     - 'packages/ds-angular/src/components/Progress'
     - 'packages/ds-lit/src/components/Progress'
     - 'src/consumption'
+    - packages/ds-react-native/src/components/Progress
+    - packages/ds-godot/verification/capability-inventory.json
+    - packages/ds-godot/addons/full_stack_ds/components/Progress
+    - packages/ds-unity/Runtime/Components/Progress
+    - packages/ds-gpui/src/components/Progress
+    - packages/ds-swiftui/Sources/DsSwiftUI/Components/Progress
+    - packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Progress
+    - packages/ds-figma-plugin/src/generated/components/Progress
+    - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.unsupported.json
+    - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.uss
   out: []
 invariants:
   - 'Component semantics remain contract driven without component identity branches'

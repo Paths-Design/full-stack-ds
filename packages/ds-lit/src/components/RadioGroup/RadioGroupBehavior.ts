@@ -21,17 +21,17 @@ export interface RadioGroupBehaviorOptions {
 
 // @generated:start hook
 export class RadioGroupBehavior {
-  readonly selectionState: ControllableStateController<string>;
+  readonly selectionState: ControllableStateController<string | undefined>;
 
   constructor(host: ReactiveControllerHost, private opts: RadioGroupBehaviorOptions = {}) {
-    this.selectionState = new ControllableStateController<string>(host, {
+    this.selectionState = new ControllableStateController<string | undefined>(host, {
       controlled: opts.value,
-      defaultValue: opts.defaultValue ?? "",
-      onChange: opts.onChange,
+      defaultValue: opts.defaultValue,
+      onChange: (next) => { if (next !== undefined) opts.onChange?.(next); },
     });
   }
 
-  get selection(): string { return this.selectionState.value; }
+  get selection(): string | undefined { return this.selectionState.value; }
   setSelection(value: string) { this.selectionState.set(value); }
 }
 // @generated:end

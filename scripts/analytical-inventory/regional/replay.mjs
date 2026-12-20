@@ -9,7 +9,7 @@ import { regionalRequest, regionalSource as source, unitBinding, isRegionalSnaps
 import { digestOf, LOOKUP_BASIS } from "../../../packages/ds-codegen/src/analytical/authority.ts";
 import { denoteGraph, produceGraph, recoverGraph } from "../../../packages/ds-codegen/src/analytical/graph-projection.ts";
 import { GraphViewFile } from "../../../packages/ds-codegen/src/analytical/graph-view-model.ts";
-import { bindOperation, judgeOperation, enumerate, inducedClaims, evaluateOperation, lower } from "../../../packages/ds-codegen/src/analytical/projection.ts";
+import { bindOperation, judgeOperation, enumerate, inducedClaims, evaluateOperation, evaluateWithTotal, lower } from "../../../packages/ds-codegen/src/analytical/projection.ts";
 
 const raw = {};
 const nominal = { transformation: "nominal" };
@@ -108,13 +108,18 @@ for (const [name, channels, ids] of [
 raw.faults = controls(raw.both.programs);
 check("truncated",e.truncatedLength,inducedClaims({...raw.both.enumeration.retained[0],measure:"length",baseline:"truncated"},judgment.facts));
 const regions = relation(["region","warehouse","product"], {region:key, warehouse:nominal, product:nominal,quantity:count});
+function withTotal(source, operation, rows) {
+  const evaluation = evaluateWithTotal(source, operation, rows);
+  if (evaluation.kind !== "evaluated") throw Error(JSON.stringify(evaluation));
+  return evaluation.result;
+}
 const rollup = sum(regions,["warehouse","product"]);
 raw.regions = judgeOperation(regions,rollup);
-if (raw.regions.kind==="admitted") raw.regions.result=evaluateOperation(rollup,two);
+if (raw.regions.kind==="admitted") raw.regions.result=withTotal(regions,rollup,two);
 check("regional rollup", canonical(e.day2Regions), canonical((raw.regions.result?.groups??[]).map(g=>[g.key,g.value])));
 check("regional admission","admitted",raw.regions.kind);
 if (raw.regions.kind==="admitted") {
-  raw.daily = [one,two].map(rows=>evaluateOperation(rollup,rows));
+  raw.daily = [one,two].map(rows=>withTotal(regions,rollup,rows));
   check("daily totals",[14,16],raw.daily.map(r=>r.total));
   check("region history",[canonical([["West",12],["East",2]]),canonical(e.day2Regions)],
     raw.daily.map(r=>canonical(r.groups.map(g=>[g.key,g.value]))));
@@ -135,7 +140,7 @@ raw.lookup.transfers = resolveLookup({structure:{relations:{...events.relations,
   from:"transfers",rows:{transfers,products:catalog},bindings:[unitBinding]});
 check("transfer units",[e.unit,e.unit],raw.lookup.transfers.rows?.map(r=>r.unit));
 if (raw.transfers.kind==="admitted") {
-  raw.transfers.result = evaluateOperation(transferSum,raw.lookup.transfers.rows);
+  raw.transfers.result = withTotal(events,transferSum,raw.lookup.transfers.rows);
   check("transfer total",e.transferTotal,raw.transfers.result.total);
   check("transfer product",[{"key":"p","value":e.transferTotal}],raw.transfers.result.groups);
 }

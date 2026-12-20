@@ -1,10 +1,11 @@
 id: REL-HIERARCHY-WEB-01
 title: 'Preserve typed hierarchy paths across upload, readback and focus'
 mode: feature
-lifecycle_state: active
-worktree: hierarchy-web
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Production Chromium preserved typed hierarchy peers and rejected stale replacement at 11e7cb415'
 created_at: '2026-12-20T03:31:32.533Z'
-updated_at: '2026-12-20T03:43:41.457Z'
+updated_at: '2026-12-20T10:48:35.241Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -24,7 +25,10 @@ scope:
     - docs/architecture/analytical-capability-contract.md
     - docs/current-implementation-snapshot.md
     - docs/research-program.md
+    - packages/ds-codegen/src/analytical/hierarchy-result.ts
   out: []
+  support:
+    - README.md
 invariants:
   - 'One issued hierarchy drives both peers. Preserve upload limits, typed path identity, distinct dispositions and prior inventory behavior.'
 acceptance:
@@ -44,3 +48,28 @@ non_functional: {}
 contracts:
   - name: 'hierarchy-web'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Typed depot 1 and string 1 moved from 7/5 to 5/7 in table, text and Tab destinations. Parent 12 and zero persisted. Production Chromium /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/hmain-observed.json and hmain-identity.json"
+    recorded_at: "2026-12-20T10:47:10.910Z"
+    command: "node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs hmain hierarchy hmain 'hierarchy|bound stock upload|regional stock preserves'"
+    exit_code: 0
+    artifact_path: e2e/analytical-hierarchy.ts
+    commit_sha: "11e7cb415f2b184ce8a1e65da7ada44ceabd62d5"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Renamed delimiter and equal totals retained typed paths. Mutated entry, key, flatten, zero, unit and stale destinations detected. Production Chromium /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/hmain-observed.json and hmain-identity.json"
+    recorded_at: "2026-12-20T10:47:14.911Z"
+    command: "node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs hmain hierarchy hmain 'hierarchy|bound stock upload|regional stock preserves'"
+    exit_code: 0
+    artifact_path: e2e/analytical-hierarchy.ts
+    commit_sha: "11e7cb415f2b184ce8a1e65da7ada44ceabd62d5"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Six replacements cleared peers, recovery succeeded and delayed response retained the second binding. Production Chromium /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/hmain-observed.json and hmain-identity.json"
+    recorded_at: "2026-12-20T10:47:18.155Z"
+    command: "node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs hmain hierarchy hmain 'hierarchy|bound stock upload|regional stock preserves'"
+    exit_code: 0
+    artifact_path: e2e/analytical-hierarchy.ts
+    commit_sha: "11e7cb415f2b184ce8a1e65da7ada44ceabd62d5"

@@ -2,9 +2,8 @@ id: NATIVE-IME-01
 title: 'Deliver committed Android input through a composition-aware native adapter'
 mode: fix
 lifecycle_state: active
-worktree: native-ime
 created_at: '2026-12-20T03:33:45.837Z'
-updated_at: '2026-12-20T03:33:58.707Z'
+updated_at: '2026-12-20T10:51:46.075Z'
 created_by_session: '01a2917e-4d94-7cb0-bc77-84905f06a276'
 blast_radius:
   modules:
@@ -17,6 +16,11 @@ scope:
     - 'packages/ds-react-native/src/primitives'
     - 'packages/ds-react-native/package.json'
     - 'packages/ds-react-native/react-native.config.js'
+    - packages/ds-react-native/react-native.config.cjs
+    - packages/ds-react-native/src/test-react-native.tsx
+    - scripts/release-package-check/verify.mjs
+    - scripts/release-package-check/native-input.mjs
+    - scripts/release-package-check/native-input.test.mjs
   out: []
 invariants:
   - 'Provisional IME text cannot change accepted channels or move focus; preserve controlled owner authority'

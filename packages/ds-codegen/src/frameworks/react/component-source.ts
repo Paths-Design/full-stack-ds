@@ -1,4 +1,6 @@
 import { formattedPropRead } from "../../formatted-prop.js";
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -255,7 +257,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -390,6 +392,10 @@ export function generateReactComponentSource(
       runtimeHooks.add("useEffect");
       runtimeHooks.add("useState");
     }
+    if (ir.compositeControl?.segmentPolicy) {
+      runtimeHooks.add("useRef");
+      runtimeHooks.add("useEffect");
+    }
     if (runtimeHooks.size === 0) {
       // CODEGEN-EMIT-LINT-HYGIENE-01: an empty specifier set emits no
       // import line at all — `import { } from "react"` is a syntax finding.
@@ -421,6 +427,7 @@ export function generateReactComponentSource(
     !isCompound &&
     (reactDomRootUsesStack(ir) ||
       (!allCompoundPartsNative && (!ir.dom || ir.compoundParts.length > 0)));
+  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { useNativeFormReset } from "../../primitives/useNativeFormReset";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { useNativeTextValue } from "../../primitives/useNativeTextValue";`);
   if (needsStackImport) {
     importLines.push(`import { Stack } from "${stackImportPath}";`);
@@ -2192,6 +2199,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   for (const ch of channels) {
     hookResultParts.push(ch.name);
     hookResultParts.push(`set${capitalize(ch.name)}`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) hookResultParts.push(`reset${capitalize(ch.name)}`, `get${capitalize(ch.name)}ResetTarget`);
   }
   // FEAT-A11Y-COMPOSITE-KEYBOARD-01: the hook emits one keydown handler per
   // hosting part; the template binds them on the declared nodes.
@@ -2285,6 +2293,16 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(hookOptionsLines.join(",\n") + ",");
     lines.push(`  });`);
     lines.push(``);
+  }
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
+  const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
+  if (resetChannel) lines.push(`  const observeNativeForm = useNativeFormReset(reset${capitalize(resetChannel.name)}, get${capitalize(resetChannel.name)}ResetTarget);`);
+  if (ir.compositeControl?.segmentPolicy) {
+    const channel = ir.compositeControl.channel.name;
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  const segmentEdit = useRef<FsdsSegmentEdit["current"]>(undefined);`);
+    lines.push(`  useEffect(() => { fsdsConfirmSegment(segmentEdit, ${channel}, ${lengthProp}, ${modeProp}, ${completionProp}); }, [${channel}, ${lengthProp}, ${modeProp}, ${completionProp}]);`);
   }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  const nativeText${capitalize(channel)} = useNativeTextValue(${channel}, set${capitalize(channel)});`);
@@ -2506,6 +2524,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     iconGlyphIdents,
     fieldAssociationConsumerPart: ir.fieldAssociation?.consumerPart,
     formControlPart: ir.formControl?.part.name,
+    formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     formControlEvent: ir.formControl?.event,
     formControlCommit: ir.formControl?.commit,
     rootSelectorAnchored: selectorAnchor !== null,
@@ -2654,6 +2673,7 @@ interface ReactRenderContext {
    * events.
    */
   formControlPart?: string;
+  formResetPart?: string;
   formControlEvent?: "input" | "change" | "click";
   formControlCommit?: "input" | "change" | "activation";
   /**
@@ -2965,7 +2985,9 @@ function renderReactDomNode(
       ? `nativeText${capitalize(node.nativeTextChannel)}.onChange`
       : renderReactBinding(jsxEventProp, expr, ctx);
     if (valueExpr === null) continue;
-    attrs.push(`${jsxEventProp}={${valueExpr}}`);
+    if (ctx.formResetPart && node.part === ctx.formResetPart && (reactEventName === "change" || reactEventName === "input")) {
+      attrs.push(`${jsxEventProp}={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = ${valueExpr}; request(event); }}`);
+    } else attrs.push(`${jsxEventProp}={${valueExpr}}`);
   }
 
   if (node.disabledActivation && !node.events.click && !node.activation) {
@@ -3011,6 +3033,9 @@ function renderReactDomNode(
     attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   }
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`inputMode={${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -3025,6 +3050,11 @@ function renderReactDomNode(
         attrs.push(`value={${segment}}`);
         continue;
       }
+    }
+    if (node.tag === "input" && key === "value" && expr.kind === "prop" &&
+      (node.attrs.type === "checkbox" || node.attrs.type === "radio")) {
+      attrs.push(`value={${renderReactBinding(key, expr, ctx)} ?? "on"}`);
+      continue;
     }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderReactBinding("aria-disabled", node.disabledActivation.disabled, ctx);
@@ -3259,6 +3289,14 @@ function renderReactDomNode(
   const renderedChildren = node.children.map((c) =>
     renderReactDomNode(c, childCtx, indent + 2),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderReactBinding("value", fact.value, ctx) ?? "undefined";
+    const name = renderReactBinding("value", { kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderReactBinding("value", { kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // ICON-CATALOG-RUNTIME-DELIVERY-01: a glyph node's svg surface comes from
   // the resolved catalog record — data-fsds-icon + viewBox + width/height
@@ -3642,7 +3680,10 @@ function renderReactBinding(
         renderReactBinding("__channel_update_operand__", o, ctx),
       );
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e.nativeEvent, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => ${ch.name}, next => ${setter}(next), segmentEdit)`
+        : composeChannelUpdateExpression(expr.op, {
         current: ch.name,
         setter,
         // `onInput`'s SyntheticEvent types `target` as the loose `EventTarget`
@@ -3760,3 +3801,8 @@ const NUMERIC_JSX_ATTRS = new Set([
   "aria-colcount", "aria-colindex", "aria-colspan",
   "aria-rowcount", "aria-rowindex", "aria-rowspan",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `{${values}.map((entry, index) => <input key={index} type="hidden" data-fsds-form-value="" name={${name}} value={entry} disabled={${disabled}} />)}`;
+}
