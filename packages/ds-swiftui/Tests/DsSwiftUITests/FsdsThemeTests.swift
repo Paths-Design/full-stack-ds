@@ -409,3 +409,25 @@ final class FsdsSemanticDefaultsTests: XCTestCase {
         )
     }
 }
+
+final class FsdsStrictHexTests: XCTestCase {
+    func testMalformedColorAndEitherAdaptiveEndpointAreRejected() {
+        for source in ["#12zzzz", "#fzz", "#123456zz", "# 12", "#+12", "#0xabc", "#１２３", "#", "#1234", "123456"] {
+            XCTAssertNil(FsdsTokenValue.string(source).color, source)
+            XCTAssertNil(FsdsTokenValue.adaptive(light: source, dark: "#000").color, source)
+            XCTAssertNil(FsdsTokenValue.adaptive(light: "#fff", dark: source).color, source)
+        }
+    }
+
+    func testSupportedHexFormatsAndAlphaChannels() throws {
+        for source in ["#fF0", "#12abEF", "#12345678", "#000", "#00000000"] {
+            XCTAssertNotNil(FsdsTokenValue.string(source).color, source)
+        }
+        let color = try XCTUnwrap(FsdsTokenValue.string("#12345678").color)
+        let native = try XCTUnwrap(NSColor(color).usingColorSpace(.sRGB))
+        XCTAssertEqual(native.redComponent, 18.0 / 255, accuracy: 0.00001)
+        XCTAssertEqual(native.greenComponent, 52.0 / 255, accuracy: 0.00001)
+        XCTAssertEqual(native.blueComponent, 86.0 / 255, accuracy: 0.00001)
+        XCTAssertEqual(native.alphaComponent, 120.0 / 255, accuracy: 0.00001)
+    }
+}
