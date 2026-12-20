@@ -233,7 +233,7 @@ export function Calendar({
         ))}
       </tbody>
     </table>
-    <select multiple hidden data-fsds-form-value="" ref={submission} name={name} disabled={disabled}>{fsdsFormOptions(fsdsFormValues(value, 'date', true), fsdsFormValues(getValueResetTarget(), 'date', true)).map((entry, index) => <option key={index} value={entry.value} data-fsds-default={entry.defaultSelected ? "1" : undefined} ref={option => { if (option) option.selected = entry.selected; }} />)}</select>
+    <select multiple hidden data-fsds-form-value="" ref={submission} name={name} disabled={disabled}>{fsdsFormOptions(fsdsFormValues(value, 'date', true), fsdsFormValues(getValueResetTarget(), 'date', true)).map((entry, index) => <option key={index} value={entry.value} data-fsds-default={entry.defaultSelected ? "1" : undefined} ref={option => { if (option) { option.defaultSelected = entry.defaultSelected; option.selected = entry.selected; } }} />)}</select>
   </div>
   );
 }

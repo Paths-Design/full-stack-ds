@@ -3816,5 +3816,7 @@ function renderFormSubmission(fact: FormSubmissionIR, value: string, name: strin
   const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
   const defaults = `fsdsFormValues(get${capitalize(fact.value.channel)}ResetTarget(), '${fact.encoding}', ${fact.omitEmpty})`;
   const options = `fsdsFormOptions(${values}, ${defaults})`;
-  return `<select multiple hidden data-fsds-form-value="" ref={submission} name={${name}} disabled={${disabled}}>{${options}.map((entry, index) => <option key={index} value={entry.value} data-fsds-default={entry.defaultSelected ? "1" : undefined} ref={option => { if (option) option.selected = entry.selected; }} />)}</select>`;
+  // Native reset can run in a parent's layout effect before the passive
+  // reset observer is attached. Install defaults before live selectedness.
+  return `<select multiple hidden data-fsds-form-value="" ref={submission} name={${name}} disabled={${disabled}}>{${options}.map((entry, index) => <option key={index} value={entry.value} data-fsds-default={entry.defaultSelected ? "1" : undefined} ref={option => { if (option) { option.defaultSelected = entry.defaultSelected; option.selected = entry.selected; } }} />)}</select>`;
 }

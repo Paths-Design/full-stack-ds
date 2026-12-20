@@ -246,7 +246,7 @@ export function OTP({
     <div className="otp__group">
       {Array.from({ length: length }, (_, index) => <input className="otp__field" type="text" autoComplete="one-time-code" maxLength={1} onPaste={(e) => fsdsEditSegment(e.nativeEvent, index, length ?? 0, mode, () => value, next => setValue(next), segmentEdit)} onInput={(e) => fsdsEditSegment(e.nativeEvent, index, length ?? 0, mode, () => value, next => setValue(next), segmentEdit)} onKeyDown={(e) => fsdsEditSegment(e.nativeEvent, index, length ?? 0, mode, () => value, next => setValue(next), segmentEdit)} inputMode={mode === 'alphanumeric' ? 'text' : 'numeric'} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} value={(value ?? '').charAt(index).trim()} readOnly={readOnly} key={index} />)}
     </div>
-    <select multiple hidden data-fsds-form-value="" ref={submission} name={name} disabled={disabled}>{fsdsFormOptions(fsdsFormValues(value, 'string', false), fsdsFormValues(getValueResetTarget(), 'string', false)).map((entry, index) => <option key={index} value={entry.value} data-fsds-default={entry.defaultSelected ? "1" : undefined} ref={option => { if (option) option.selected = entry.selected; }} />)}</select>
+    <select multiple hidden data-fsds-form-value="" ref={submission} name={name} disabled={disabled}>{fsdsFormOptions(fsdsFormValues(value, 'string', false), fsdsFormValues(getValueResetTarget(), 'string', false)).map((entry, index) => <option key={index} value={entry.value} data-fsds-default={entry.defaultSelected ? "1" : undefined} ref={option => { if (option) { option.defaultSelected = entry.defaultSelected; option.selected = entry.selected; } }} />)}</select>
   </Stack>
   );
 }
