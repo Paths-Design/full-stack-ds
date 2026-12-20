@@ -1,5 +1,6 @@
 package com.fullstackds.input;
 
+import android.annotation.TargetApi;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
@@ -7,6 +8,7 @@ import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputConnectionWrapper;
+import android.view.inputmethod.TextAttribute;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.uimanager.ThemedReactContext;
@@ -148,6 +150,28 @@ final class SettledEditText extends ReactEditText {
         if (text.length() == 0) return deletion(() -> super.commitText(text, cursor));
         pendingBackspace = false;
         return transaction(() -> super.commitText(text,cursor));
+      }
+      // InputConnectionWrapper delegates these overloads directly to the base
+      // connection, bypassing the two-argument methods above.
+      @TargetApi(33)
+      @Override public boolean setComposingText(CharSequence text, int cursor, TextAttribute attributes) {
+        pendingBackspace = false;
+        return transaction(() -> super.setComposingText(text, cursor, attributes));
+      }
+      @TargetApi(33)
+      @Override public boolean setComposingRegion(int start, int end, TextAttribute attributes) {
+        return transaction(() -> super.setComposingRegion(start, end, attributes));
+      }
+      @TargetApi(33)
+      @Override public boolean commitText(CharSequence text, int cursor, TextAttribute attributes) {
+        if (text.length() == 0) return deletion(() -> super.commitText(text, cursor, attributes));
+        pendingBackspace = false;
+        return transaction(() -> super.commitText(text, cursor, attributes));
+      }
+      @TargetApi(34)
+      @Override public boolean replaceText(int start, int end, CharSequence text, int cursor, TextAttribute attributes) {
+        pendingBackspace = false;
+        return transaction(() -> super.replaceText(start, end, text, cursor, attributes));
       }
       @Override public boolean deleteSurroundingText(int before,int after) {
         if (before > 0 && after == 0) return deletion(() -> super.deleteSurroundingText(before, after));
