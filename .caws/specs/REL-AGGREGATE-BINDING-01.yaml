@@ -1,10 +1,11 @@
 id: REL-AGGREGATE-BINDING-01
 title: 'Separate source reads, dimension sums and independently admissible totals'
 mode: feature
-lifecycle_state: active
-worktree: aggregate-binding
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated replay distinguishes explicit source display, lawful rollups and prohibited stock totals.'
 created_at: '2026-12-20T15:48:52.164Z'
-updated_at: '2026-12-20T16:01:53.437Z'
+updated_at: '2026-12-20T17:53:54.911Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -43,3 +44,28 @@ non_functional: {}
 contracts:
   - name: 'aggregate-binding'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "main-binding.json refuses missing dimensions, preserves source date groups 14 and 16 and checks product binding."
+    recorded_at: "2026-12-20T17:53:07.424Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/aggregate-binding/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/aggregate-binding/replay.mjs
+    commit_sha: "08c8c77dd5d094ad267b70afdcba900effdb6d86"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: main-binding.json refuses stock and interval totals and evaluates additive control 30. Large unrequested total does not overflow.
+    recorded_at: "2026-12-20T17:53:10.500Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/aggregate-binding/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/aggregate-binding/replay.mjs
+    commit_sha: "08c8c77dd5d094ad267b70afdcba900effdb6d86"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: main-replay.json daily totals 14 and 16 and transfer 5 with no failed checks. main-binding.json blockedInterval refused the retained restriction.
+    recorded_at: "2026-12-20T17:53:14.223Z"
+    command: "node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/replay.mjs && node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/aggregate-binding/replay.mjs"
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/regional/replay.mjs
+    commit_sha: "08c8c77dd5d094ad267b70afdcba900effdb6d86"

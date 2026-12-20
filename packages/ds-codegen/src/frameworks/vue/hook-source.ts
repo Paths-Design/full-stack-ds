@@ -233,6 +233,7 @@ function generateResultInterface(
     const setter = `set${capitalize(ch.name)}`;
     lines.push(`  ${ch.name}: Ref<${acceptedChannelType(ir, ch.name, t)}>;`);
     lines.push(`  ${setter}: (next: ${t}) => void;`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`  reset${capitalize(ch.name)}: () => ${acceptedChannelType(ir, ch.name, t)};`, `  get${capitalize(ch.name)}ResetTarget: () => ${acceptedChannelType(ir, ch.name, t)};`);
   }
 
   if (
@@ -518,7 +519,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
       ? `options.${ch.defaultValueProp}${optional ? "" : ` ?? ${def}`}`
       : optional ? "undefined" : def;
     lines.push(
-      `  const { value: ${ch.name}, set: ${setter} } = useControllableState<${stateType}>({`,
+      `  const { value: ${ch.name}, set: ${setter}${(ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name ? `, reset: reset${capitalize(ch.name)}, getResetTarget: get${capitalize(ch.name)}ResetTarget` : ""} } = useControllableState<${stateType}>({`,
     );
     // options.<valueProp> is itself a getter; pass it directly to the
     // controllable-state primitive (it expects `() => T | undefined`).
@@ -645,6 +646,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     } else {
       lines.push(`    ${ch.name},`);
       lines.push(`    ${setter},`);
+      if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`    reset${capitalize(ch.name)},`, `    get${capitalize(ch.name)}ResetTarget,`);
     }
   }
   if (bindings.useAnchorToggle) {

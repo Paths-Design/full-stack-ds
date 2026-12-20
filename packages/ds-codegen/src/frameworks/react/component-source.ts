@@ -428,6 +428,7 @@ export function generateReactComponentSource(
     !isCompound &&
     (reactDomRootUsesStack(ir) ||
       (!allCompoundPartsNative && (!ir.dom || ir.compoundParts.length > 0)));
+  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { useNativeFormReset } from "../../primitives/useNativeFormReset";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { useNativeTextValue } from "../../primitives/useNativeTextValue";`);
   if (needsStackImport) {
     importLines.push(`import { Stack } from "${stackImportPath}";`);
@@ -2199,6 +2200,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   for (const ch of channels) {
     hookResultParts.push(ch.name);
     hookResultParts.push(`set${capitalize(ch.name)}`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) hookResultParts.push(`reset${capitalize(ch.name)}`, `get${capitalize(ch.name)}ResetTarget`);
   }
   // FEAT-A11Y-COMPOSITE-KEYBOARD-01: the hook emits one keydown handler per
   // hosting part; the template binds them on the declared nodes.
@@ -2301,6 +2303,10 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  });`);
     lines.push(``);
   }
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
+  const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
+  if (resetChannel) lines.push(`  const observeNativeForm = useNativeFormReset(reset${capitalize(resetChannel.name)}, get${capitalize(resetChannel.name)}ResetTarget);`);
   if (ir.compositeControl?.segmentPolicy) {
     const channel = ir.compositeControl.channel.name;
     const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
@@ -2534,6 +2540,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     fieldAssociationConsumerPart: ir.fieldAssociation?.consumerPart,
     fieldAssociationControlSlug: ir.fieldAssociation?.provides?.controlSlug,
     formControlPart: ir.formControl?.part.name,
+    formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     formControlEvent: ir.formControl?.event,
     formControlCommit: ir.formControl?.commit,
     rootSelectorAnchored: selectorAnchor !== null,
@@ -2683,6 +2690,7 @@ interface ReactRenderContext {
    * events.
    */
   formControlPart?: string;
+  formResetPart?: string;
   formControlEvent?: "input" | "change" | "click";
   formControlCommit?: "input" | "change" | "activation";
   /**
@@ -2994,7 +3002,9 @@ function renderReactDomNode(
       ? `nativeText${capitalize(node.nativeTextChannel)}.onChange`
       : renderReactBinding(jsxEventProp, expr, ctx);
     if (valueExpr === null) continue;
-    attrs.push(`${jsxEventProp}={${valueExpr}}`);
+    if (ctx.formResetPart && node.part === ctx.formResetPart && (reactEventName === "change" || reactEventName === "input")) {
+      attrs.push(`${jsxEventProp}={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = ${valueExpr}; request(event); }}`);
+    } else attrs.push(`${jsxEventProp}={${valueExpr}}`);
   }
 
   if (node.disabledActivation && !node.events.click && !node.activation) {
@@ -3057,6 +3067,11 @@ function renderReactDomNode(
         attrs.push(`value={${segment}}`);
         continue;
       }
+    }
+    if (node.tag === "input" && key === "value" && expr.kind === "prop" &&
+      (node.attrs.type === "checkbox" || node.attrs.type === "radio")) {
+      attrs.push(`value={${renderReactBinding(key, expr, ctx)} ?? "on"}`);
+      continue;
     }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderReactBinding("aria-disabled", node.disabledActivation.disabled, ctx);

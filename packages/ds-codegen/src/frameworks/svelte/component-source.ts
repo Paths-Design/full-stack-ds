@@ -1378,6 +1378,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   const importLines: string[] = [];
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) importLines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) importLines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
+  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { createNativeFormReset } from "../../primitives/native-form-reset.js";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
   if (hasHook) {
     importLines.push(`import { use${ir.name} } from "./use${ir.name}.svelte.js";`);
@@ -1596,6 +1597,10 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.dateGrid) {
     hookLines.push(`const dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, jsAccessorFor, (channel) => `${hookVar}.${channel}`, (channel) => `${hookVar}.set${capitalizeSvelte(channel)}`)}));`);
   }
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
+  const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
+  if (resetChannel) hookLines.push(`const nativeFormReset = createNativeFormReset(() => ${hookVar}.reset${capitalizeSvelte(resetChannel.name)}(), () => ${hookVar}.${resetChannel.name}, () => ${hookVar}.get${capitalizeSvelte(resetChannel.name)}ResetTarget());`);
   const hookBody = hookLines.join("\n");
 
   // ICON-CATALOG-RUNTIME-DELIVERY-01: glyph nodes get a size-hints const
@@ -1708,6 +1713,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     cssPrefix: ir.cssPrefix,
     fieldAssociationConsumerPart: assocConsumerPart,
     fieldAssociationControlSlug: assocProvides?.controlSlug,
+    formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootUsePortal,
     rootSelectorAnchored: selectorAnchor !== null,
     countdownPart: ir.motion.countdown?.target.name,
@@ -1819,6 +1825,7 @@ interface SvelteRenderContext {
    */
   fieldAssociationConsumerPart?: string;
   fieldAssociationControlSlug?: string;
+  formResetPart?: string;
   /** When true, attach auto-dismiss pause listeners to the root element. */
   sequence?: boolean;
   autoDismissPause?: boolean;
@@ -1962,6 +1969,7 @@ function renderSvelteDomNode(
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // realization's panel, FEAT-A11Y-COMPOSITE-KEYBOARD-01) both bind the
   // hook's panelRef so script-side focus can enter the revealed surface.
+  if (ctx.formResetPart && node.part === ctx.formResetPart) attrs.push("use:nativeFormReset");
   if (node.focusContainer || node.keyboardPanel) attrs.push(`bind:this={${ctx.hookVar}.panelRef.el}`);
   if (node.keyboardAnchor) attrs.push(`bind:this={${ctx.hookVar}.anchorRef.el}`);
   const classParts: string[] = [];
@@ -2067,6 +2075,12 @@ function renderSvelteDomNode(
       const disabled = renderSvelteBindingValue(node.disabledActivation.disabled, ctx);
       const callback = renderSvelteBindingValue(expr, ctx);
       attrs.push(`onclick={(e) => { if (canActivateInteraction(e, false, isActivationDisabled(${disabled}))) (${callback})?.(e); }}`);
+      continue;
+    }
+    if (eventName === "change" && ctx.formResetPart === node.part && node.tag === "input" &&
+        node.bindings.checked?.kind === "channel" && expr.kind === "channel" &&
+        expr.field === "onChange" && expr.channel === node.bindings.checked.channel) {
+      attrs.push(`onchange={(e) => nativeFormReset.requestChange(e.currentTarget as HTMLInputElement, () => ${ctx.hookVar}.set${capitalizeSvelte(expr.channel)}((e.currentTarget as HTMLInputElement).checked))}`);
       continue;
     }
     if (node.nativeTextChannel && (eventName === "input" || eventName === "change") && expr.kind === "channel" && expr.field === "onChange" && expr.channel === node.nativeTextChannel) {

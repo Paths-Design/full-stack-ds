@@ -19,6 +19,8 @@ export interface UseInputOptions {
 export interface UseInputResult {
   value: string;
   setValue: (next: string) => void;
+  resetValue: () => string;
+  getValueResetTarget: () => string;
 }
 // @generated:end
 
@@ -28,7 +30,7 @@ export interface UseInputResult {
 
 // @generated:start hook
 export function useInput(options: UseInputOptions = {}): UseInputResult {
-  const [value, setValue] = useControllableState<string>({
+  const [value, setValue, resetValue, getValueResetTarget] = useControllableState<string>({
     controlled: options.value,
     defaultValue: options.defaultValue ?? "",
     onChange: options.onChange,
@@ -37,6 +39,8 @@ export function useInput(options: UseInputOptions = {}): UseInputResult {
   return {
     value,
     setValue,
+    resetValue,
+    getValueResetTarget,
   };
 }
 // @generated:end

@@ -1,7 +1,8 @@
 // @generated:start imports
-import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
+import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass } from "@angular/common";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
+import { watchFormReset } from "../../primitives/watch-form-reset.js";
 import { afterNextRender } from "@angular/core";
 import { StackComponent } from "../../primitives/index.js";
 import { useTextField } from "./useTextField.js";
@@ -31,7 +32,7 @@ let nextInstanceId = 0;
   <label [ngClass]="'text-field__label'" [attr.id]="instanceId + '-label'">
     <ng-content select="[slot=label]" />
   </label>
-  <input [ngClass]="'text-field__field'" (input)="requestNativeTextValue($event)" [type]="type" [value]="behavior.value()" [disabled]="disabled" [name]="name" [required]="required" [attr.aria-invalid]="invalid" [attr.aria-labelledby]="instanceId + '-label'" [attr.aria-describedby]="fieldAriaDescribedby" />
+  <input [ngClass]="'text-field__field'" (input)="requestNativeTextValue($event)" [attr.type]="type" [value]="behavior.value()" [disabled]="disabled" [attr.name]="name" [required]="required" [attr.aria-invalid]="invalid" [attr.aria-labelledby]="instanceId + '-label'" [attr.aria-describedby]="fieldAriaDescribedby" />
   <span [ngClass]="'text-field__description'" [attr.id]="instanceId + '-description'">
     <ng-content select="[slot=description]" />
   </span>
@@ -68,6 +69,36 @@ export class TextFieldComponent {
     destroyRef: this.destroyRef,
   })));
   }
+  protected readonly nativeFormReset = (() => {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const destroy = inject(DestroyRef);
+    const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".text-field__field"));
+    const reset = (event: Event) => {
+      const owner = event.target;
+      if (!controls().some(input => input.form === owner)) return;
+      const target = this.behavior.getValueResetTarget();
+      for (const input of controls()) {
+        if (input.form !== owner) continue;
+        input.defaultValue = String(target ?? "");
+      }
+      const finish = () => {
+        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;
+        this.behavior.resetValue();
+        for (const input of controls()) { if (input.form === owner) { input.value = this.behavior.value() ?? ""; } }
+      };
+      // A trusted click can reach this microtask while reset is still in capture.
+      queueMicrotask(() => {
+        if (event.eventPhase === Event.NONE) finish();
+        else setTimeout(finish, 0);
+      });
+    };
+    return () => {
+      if (typeof host.getRootNode !== "function") return;
+      const subscription = watchFormReset(controls, reset, host);
+      destroy.onDestroy(subscription.dispose);
+    };
+  })();
+  ngAfterViewInit(): void { this.nativeFormReset(); }
   protected requestNativeTextValue(event: Event): void {
     requestNativeTextChange(event, () => this.behavior.setValue((event.currentTarget as HTMLInputElement).value), () => this.behavior.value(), restore => { if (!this.destroyRef.destroyed) afterNextRender(restore, { injector: this.injector }); });
   }

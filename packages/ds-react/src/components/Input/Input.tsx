@@ -1,5 +1,6 @@
 // @generated:start imports
 import { type InputHTMLAttributes } from "react";
+import { useNativeFormReset } from "../../primitives/useNativeFormReset";
 import { useNativeTextValue } from "../../primitives/useNativeTextValue";
 import { Stack } from "../../primitives";
 import { useInput } from "./useInput";
@@ -59,12 +60,13 @@ export function Input({
   ...rest
 }: InputProps) {
   const fieldAssociation = useFieldAssociation();
-  const { value, setValue } = useInput({
+  const { value, setValue, resetValue, getValueResetTarget } = useInput({
     value: controlledValue ?? (defaultValue === undefined ? fieldAssociation?.value : undefined),
     defaultValue: defaultValue ?? fieldAssociation?.defaultValue,
     onChange: next => { const child = onChange; const owner = fieldAssociation?.onChange; child?.(next); if (owner !== child) owner?.(next); },
   });
 
+  const observeNativeForm = useNativeFormReset(resetValue, getValueResetTarget);
   const nativeTextValue = useNativeTextValue(value, setValue);
   const classNames = [
     "input",
@@ -76,7 +78,7 @@ export function Input({
     .join(" ");
 
   return (
-  <Stack layout="native" as="input" className={`${classNames}`} onChange={nativeTextValue.onChange} type={type} value={nativeTextValue.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name ?? fieldAssociation?.name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} data-testid={testId} data-fsds-component="input" data-fsds-box="" {...rest} />
+  <Stack layout="native" as="input" className={`${classNames}`} onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = nativeTextValue.onChange; request(event); }} type={type} value={nativeTextValue.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name ?? fieldAssociation?.name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} data-testid={testId} data-fsds-component="input" data-fsds-box="" {...rest} />
   );
 }
 // @generated:end

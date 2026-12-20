@@ -1,5 +1,6 @@
 // @generated:start imports
 import { type LabelHTMLAttributes, type ReactNode } from "react";
+import { useNativeFormReset } from "../../primitives/useNativeFormReset";
 import { Stack } from "../../primitives";
 import { useSwitch } from "./useSwitch";
 import { useFieldAssociation } from "../../primitives/hooks";
@@ -52,12 +53,13 @@ export function Switch({
   ...rest
 }: SwitchProps) {
   const fieldAssociation = useFieldAssociation();
-  const { checked, setChecked } = useSwitch({
+  const { checked, setChecked, resetChecked, getCheckedResetTarget } = useSwitch({
     checked: controlledChecked,
     defaultChecked,
     onChange,
   });
 
+  const observeNativeForm = useNativeFormReset(resetChecked, getCheckedResetTarget);
   const classNames = [
     "switch",
     size && `switch--${size}`,
@@ -70,7 +72,7 @@ export function Switch({
 
   return (
   <Stack layout="native" as="label" className={`${classNames}`} data-testid={testId} data-fsds-component="switch" data-fsds-box="" {...rest}>
-    <input className="switch__input" type="checkbox" role="switch" onChange={(e) => setChecked((e.currentTarget as HTMLInputElement).checked)} checked={checked} disabled={disabled} name={name ?? fieldAssociation?.name} value={value} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} />
+    <input className="switch__input" type="checkbox" role="switch" onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = (e) => setChecked((e.currentTarget as HTMLInputElement).checked); request(event); }} checked={checked} disabled={disabled} name={name ?? fieldAssociation?.name} value={value ?? "on"} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} />
     <span className="switch__track" aria-hidden="true">
       <span className="switch__thumb" />
     </span>

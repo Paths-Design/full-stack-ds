@@ -3,6 +3,7 @@
 import { computed } from "vue";
 import { useRadioGroup } from "./useRadioGroup.js";
 import { requestNativeRadioChange } from "../../primitives/interaction.js";
+import { createNativeFormReset } from "../../primitives/native-form-reset.js";
 // @generated:end
 
 // @custom:start imports
@@ -45,6 +46,7 @@ const behavior = useRadioGroup({
   defaultValue: props.defaultValue,
   onChange: (...args) => props.onChange?.(...args),
 });
+const vNativeFormReset = createNativeFormReset(() => behavior.resetSelection(), () => behavior.selection.value, () => behavior.getSelectionResetTarget());
 // @generated:end
 
 // @generated:start classes
@@ -63,7 +65,7 @@ const classNames = computed(() => [
 <template>
   <fieldset :class="classNames" role="radiogroup" :aria-label="props.ariaLabel" :data-testid="props.dataTestid" data-fsds-component="radio-group" data-fsds-box="">
     <label v-for="(item, index) in (props.options ?? [])" :key="index" :class="'radio-group__item'" :data-checked="(item.value === behavior.selection.value)" :data-disabled="item.disabled" :title="item.description">
-      <input :class="'radio-group__option'" type="radio" @change="(e) => requestNativeRadioChange(e, () => behavior.setSelection(item.value), () => behavior.selection.value)" :name="props.name" :value="item.value" :checked="(item.value === behavior.selection.value)" :disabled="item.disabled" :aria-label="item.label" :aria-checked="(item.value === behavior.selection.value)" />
+      <input :class="'radio-group__option'" v-native-form-reset type="radio" @change="(e) => requestNativeRadioChange(e, () => behavior.setSelection(item.value), () => behavior.selection.value)" :name="props.name" :value="item.value" :checked="(item.value === behavior.selection.value)" :disabled="item.disabled" :aria-label="item.label" :aria-checked="(item.value === behavior.selection.value)" />
       <span :class="'radio-group__label'">
         {{ item.label }}
       </span>

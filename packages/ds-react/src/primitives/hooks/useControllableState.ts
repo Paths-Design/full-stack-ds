@@ -20,7 +20,7 @@ export function useControllableState<T>(options: {
   controlled?: T;
   defaultValue: T;
   onChange?: (value: T) => void;
-}): [T, (next: T | ((prev: T) => T)) => void] {
+}): [T, (next: T | ((prev: T) => T)) => void, () => T, () => T] {
   const { controlled, defaultValue, onChange } = options;
   const isControlled = controlled !== undefined;
 
@@ -47,5 +47,14 @@ export function useControllableState<T>(options: {
     }, onChangeRef.current);
   }, []);
 
-  return [value, setValue];
+  const initial = useRef(defaultValue);
+  const getResetTarget = useCallback(() => isControlledRef.current ? valueRef.current : initial.current, []);
+  const reset = useCallback(() => {
+    if (isControlledRef.current) return valueRef.current;
+    valueRef.current = initial.current;
+    setInternal(initial.current);
+    return initial.current;
+  }, []);
+
+  return [value, setValue, reset, getResetTarget];
 }

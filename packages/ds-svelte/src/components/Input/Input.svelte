@@ -1,5 +1,6 @@
 <script lang="ts">
 // @generated:start imports
+import { createNativeFormReset } from "../../primitives/native-form-reset.js";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
 import { useInput } from "./useInput.svelte.js";
 import { useFieldAssociation } from "../../primitives/index.js";
@@ -35,6 +36,7 @@ const behavior = useInput({
   defaultValue: () => defaultValue ?? fieldAssociation?.()?.defaultValue,
   onChange: () => next => { const child = onChange; const owner = fieldAssociation?.()?.onChange; child?.(next); if (owner !== child) owner?.(next); },
 });
+const nativeFormReset = createNativeFormReset(() => behavior.resetValue(), () => behavior.value, () => behavior.getValueResetTarget());
 // @generated:end
 
 // @generated:start classes
@@ -53,4 +55,4 @@ const classes = $derived(
 // @custom:end
 </script>
 
-<input class={classes} oninput={(e) => requestNativeTextChange(e, () => behavior.setValue((e.currentTarget as HTMLInputElement).value), () => behavior.value)} type={type} value={behavior.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name ?? fieldAssociation?.().name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} id={fieldAssociation?.().controlId} aria-describedby={fieldAssociation?.().describedBy} data-fsds-component="input" data-fsds-box="" />
+<input class={classes} use:nativeFormReset oninput={(e) => requestNativeTextChange(e, () => behavior.setValue((e.currentTarget as HTMLInputElement).value), () => behavior.value)} type={type} value={behavior.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name ?? fieldAssociation?.().name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} id={fieldAssociation?.().controlId} aria-describedby={fieldAssociation?.().describedBy} data-fsds-component="input" data-fsds-box="" />

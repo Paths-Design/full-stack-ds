@@ -17,6 +17,8 @@ export interface UseTextFieldOptions {
 export interface UseTextFieldResult {
   value: Ref<string>;
   setValue: (next: string) => void;
+  resetValue: () => string;
+  getValueResetTarget: () => string;
 }
 // @generated:end
 
@@ -26,7 +28,7 @@ export interface UseTextFieldResult {
 
 // @generated:start hook
 export function useTextField(options: UseTextFieldOptions = {}): UseTextFieldResult {
-  const { value: value, set: setValue } = useControllableState<string>({
+  const { value: value, set: setValue, reset: resetValue, getResetTarget: getValueResetTarget } = useControllableState<string>({
     controlled: options.value,
     defaultValue: options.defaultValue ?? "",
     onChange: options.onChange,
@@ -35,6 +37,8 @@ export function useTextField(options: UseTextFieldOptions = {}): UseTextFieldRes
   return {
     value,
     setValue,
+    resetValue,
+    getValueResetTarget,
   };
 }
 // @generated:end
