@@ -1915,7 +1915,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
       ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${vueIdRefListExpr(assocProvides.describedBy, undefined, "script")},`,
       `}));`,
-      `provideFieldAssociation(fieldAssociationValue);`,
+      `const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);`,
     );
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
@@ -2478,7 +2478,7 @@ function renderVueDomNode(
   for (const refAttr of node.idRefAttrs) {
     if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
         refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
-      attrs.push(`:for="fieldAssociationValue.controlId"`);
+      attrs.push(`:for="fieldLabelTarget"`);
       continue;
     }
     attrs.push(

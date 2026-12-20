@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { h, type Component } from "vue";
+import { h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import Field from "../Field.vue";
 import Input from "../../Input/Input.vue";
@@ -34,6 +34,32 @@ describe("Field ↔ Input association", () => {
       expect(input.element.name).toBe("current");
       expect(input.element.id).toBe("owner");
       expect(wrapper.get("label").element.control).toBe(input.element);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("links the label to a caller ID as the control changes and is replaced", async () => {
+    const id = ref<string | undefined>("child");
+    const generation = ref(0);
+    const wrapper = mount(Field as Component, {
+      attachTo: document.body,
+      props: { name: "account", id: "field-id" },
+      slots: {
+        label: "الحساب",
+        control: () => h(Input as Component, { key: generation.value, ...(id.value && { id: id.value }) }),
+      },
+    });
+    try {
+      for (const expected of ["child", "updated", "field-id", "replacement", "field-id"]) {
+        if (expected === "replacement") generation.value++;
+        id.value = expected === "field-id" ? undefined : expected;
+        await nextTick();
+        const control = wrapper.get("input").element;
+        expect(control.id).toBe(expected);
+        expect(wrapper.get("label").element.control).toBe(control);
+        expect(control.labels?.[0]?.textContent).toBe("الحساب");
+      }
     } finally {
       wrapper.unmount();
     }

@@ -1,6 +1,12 @@
 import {
+  computed,
   inject,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
   provide,
+  shallowRef,
+  useAttrs,
   type ComputedRef,
   type InjectionKey,
 } from "vue";
@@ -29,17 +35,46 @@ export interface FieldAssociation {
   describedBy: string | undefined;
 }
 
-const FIELD_ASSOCIATION_KEY: InjectionKey<ComputedRef<FieldAssociation>> =
+interface FieldContext {
+  association: ComputedRef<FieldAssociation>;
+  setChildId(owner: symbol, id: unknown): void;
+}
+
+const FIELD_ASSOCIATION_KEY: InjectionKey<FieldContext> =
   Symbol("fsds-field-association");
 
 export function provideFieldAssociation(
   value: ComputedRef<FieldAssociation>,
-): void {
-  provide(FIELD_ASSOCIATION_KEY, value);
+): ComputedRef<string> {
+  const childId = shallowRef<string>();
+  let current: symbol | undefined;
+  provide(FIELD_ASSOCIATION_KEY, {
+    association: value,
+    setChildId(owner, id) {
+      if (typeof id === "string" && id) {
+        current = owner;
+        childId.value = id;
+      } else if (owner === current) {
+        current = undefined;
+        childId.value = undefined;
+      }
+    },
+  });
+  return computed(() => childId.value ?? value.value.controlId);
 }
 
 export function useFieldAssociation():
   | ComputedRef<FieldAssociation>
   | undefined {
-  return inject(FIELD_ASSOCIATION_KEY, undefined);
+  const context = inject(FIELD_ASSOCIATION_KEY, undefined);
+  if (!context) return undefined;
+  // A fallthrough ID overrides the native root binding. Attribute changes
+  // are observable in the update hook even though useAttrs is not a ref.
+  const attrs = useAttrs();
+  const owner = Symbol();
+  const sync = () => context.setChildId(owner, attrs.id);
+  onMounted(sync);
+  onUpdated(sync);
+  onBeforeUnmount(() => context.setChildId(owner, undefined));
+  return context.association;
 }

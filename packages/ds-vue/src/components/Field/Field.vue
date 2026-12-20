@@ -72,7 +72,7 @@ const fieldAssociationValue = computed(() => ({
   defaultValue: props.defaultValue,
   describedBy: [slots.help && props.status !== 'invalid' ? `${instanceId}-help` : null, slots.error && props.status === 'invalid' ? `${instanceId}-error` : null].filter(Boolean).join(' ') || undefined,
 }));
-provideFieldAssociation(fieldAssociationValue);
+const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);
 // @generated:end
 
 // @custom:start trailing
@@ -83,7 +83,7 @@ provideFieldAssociation(fieldAssociationValue);
 <template>
   <div :class="classNames" :aria-labelledby="$slots.label ? `${instanceId}-label` : undefined" role="group" :data-testid="props.dataTestid" data-fsds-component="field" data-fsds-box="">
     <div :class="'field__header'">
-      <label :class="'field__label'" :id="`${instanceId}-label`" :for="fieldAssociationValue.controlId">
+      <label :class="'field__label'" :id="`${instanceId}-label`" :for="fieldLabelTarget">
         <slot name="label" />
       </label>
     </div>
