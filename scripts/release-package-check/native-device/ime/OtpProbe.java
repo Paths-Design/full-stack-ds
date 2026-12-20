@@ -125,6 +125,11 @@ public final class OtpProbe extends Instrumentation {
                             throw new IllegalStateException("Expected a distinct active batch");
                         }
                         if (previous.commitText("9", 1)) throw new IllegalStateException("Stale commit accepted");
+                        android.view.inputmethod.TextAttribute attributes = new android.view.inputmethod.TextAttribute.Builder().build();
+                        if (previous.commitText("9", 1, attributes)) throw new IllegalStateException("Stale modern commit accepted");
+                        if (previous.setComposingText("9", 1, attributes)) throw new IllegalStateException("Stale modern composition accepted");
+                        if (previous.setComposingRegion(0, 0, attributes)) throw new IllegalStateException("Stale modern region accepted");
+                        if (previous.replaceText(0, 0, "9", 1, attributes)) throw new IllegalStateException("Stale replacement accepted");
                         previous.closeConnection();
                         ok = connection.commitText(text, 1);
                         break;
