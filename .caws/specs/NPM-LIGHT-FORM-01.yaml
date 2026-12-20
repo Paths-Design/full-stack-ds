@@ -36,3 +36,11 @@ non_functional: {}
 contracts:
   - name: 'native-form'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "NPM-LIGHT-FORM-01/main-pack/SHA512 and main-whole.log. Consumer b14351865 checks browser FormData against native controls. All fifteen engine/framework receipts include accepted=on after edit, absent name attributes and no undefined keys."
+    recorded_at: "2026-12-20T18:07:55.033Z"
+    command: node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIGHT-FORM-01/main-pack/browsers.mjs
+    exit_code: 0
+    commit_sha: "7f7744d9028b541bc8077b68c9ad1f29996e4efa"
