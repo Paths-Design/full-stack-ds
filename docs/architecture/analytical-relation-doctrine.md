@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Typed Analytical Relations and Combinatorial Projection
 owner: "@darianrosebrook"
-updated: 2026-09-15
+updated: 2026-12-20
 governs:
   # Exist after stage 0 / 0.5 (the corpus contract and its integrity checker):
   - packages/ds-contracts/analytical-pack/**
@@ -592,7 +592,9 @@ The doctrine is wrong, and should be narrowed or abandoned, if any of the follow
 
 ## What counts as complete
 
-Two bars, so the lane can neither stop early nor be denied a stopping point.
+State which claim the evidence supports. The
+[capability contract](analytical-capability-contract.md) defines the
+observations required for each milestone.
 
 | Bar | Requires |
 |---|---|
@@ -600,7 +602,17 @@ Two bars, so the lane can neither stop early nor be denied a stopping point.
 | **Projection system functionally complete** (end of stage 5) | Given structure + evidence + task, the legal projection set is enumerable; aliases are generated; combinators type from their parts; task understatement cannot evade channel-induced obligations; tabular and one visual target consume the same IR; a machine-comparable claim set proves the lore oracle; runtime conformance is witnessed against real rows; navigational and textual projections derive from the same source; losses and residues are explicit. |
 | **FSDS substrate experiment complete** (end of stage 6) | The same analytical IR crosses at least one genuinely hostile non-DOM realization after the web proof with zero per-target semantic interpretation; target-pack differences are channel inventories, not relation branches; the rail binds the projection program and the runtime witness without claiming pixel determinism; residue remains non-empty per family. |
 
-The semantic core can be called complete at the first bar without waiting for the third; the project thesis is not settled before the third. Stage 6 is what says whether this taught something about compositional normal forms or merely built a good web analytical grammar.
+Consider the [isolated-node probe](../../scripts/analytical-inventory/graph-occurrences/README.md).
+Removing one of two isolates leaves every edge intact. Predict the surviving
+node from the declared population, then check the result and each decoded
+peer against that prediction. Counting edges misses the change. Comparing
+the peers only to each other can miss a wrong source population.
+
+That check establishes a distinction in the graph result. A claim about
+navigation also needs an observed route to the surviving node. A claim
+about transfer requires the receiving target to preserve that same identity
+without reconstructing the population from incident edges. The FSDS thesis
+requires this last kind of evidence even when the semantic core is settled.
 
 ## What this does not claim
 
