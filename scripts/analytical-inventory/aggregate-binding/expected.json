@@ -1,0 +1,21 @@
+{
+  "premise": "Stock balances are snapshots. Sum disjoint products within a date. A sum without a declared collapse cannot be silently converted to a read. Explicit [] is a display instruction outside the aggregate assertion schema.",
+  "basis": "FX_N_STOCK_SUM_ALONG_PRODUCT",
+  "stock": [
+    {"date": 1, "product": "a", "on_hand": 12},
+    {"date": 1, "product": "b", "on_hand": 2},
+    {"date": 2, "product": "a", "on_hand": 14},
+    {"date": 2, "product": "b", "on_hand": 2}
+  ],
+  "daily": [{"key": 1, "value": 14}, {"key": 2, "value": 16}],
+  "metric": [{"key": 1, "extent": 28}, {"key": 2, "extent": 32}],
+  "omitted": "binding refused",
+  "explicitRead": "preserve both observations without a total",
+  "dateSum": "REL_ADDITIVITY_SUM_SEMIADDITIVE",
+  "stockTotal": "REL_ADDITIVITY_SUM_SEMIADDITIVE",
+  "additiveControlTotal": 30,
+  "overflow": "Two distinct finite maximum observations remain readable. Summing them explicitly under additive semantics must fail.",
+  "interval": "The daily distribution totals 16. Forbidding summation across the retained entity dimension must refuse its total. A snapshot restriction alone is lawful after selection.",
+  "regional": {"days": [14,16], "transfer": 5},
+  "probes": "An unqualified aggregate is not a source display even for an additive field. Observe explicit source reads separately. Count and minimum remain outside sum execution."
+}
