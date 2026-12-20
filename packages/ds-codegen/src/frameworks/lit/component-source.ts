@@ -1,3 +1,4 @@
+import { resultFilterSource } from "../../result-filter.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -351,7 +352,7 @@ function applyLitAliasRename(
 
 function generateTypes(ir: ComponentIR): string {
   const aliases = emitNonReactTypeAliases(ir).join("\n");
-  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir);
+  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir) + resultFilterSource(ir);
 }
 
 // ---------------------------------------------------------------------------
@@ -1910,6 +1911,10 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    lines.push(`  private resultFilterDispose?: () => void;`, `  protected readonly resultFilterObserver = (() => { this.addController({hostUpdated: () => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults(this.renderRoot.querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}, this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}); }, hostDisconnected: () => this.resultFilterDispose?.()}); return true; })();`);
+  }
   lines.push(...litStaticStylesLine(ir));
   lines.push(``);
   const formChannel = nativeSubmissionChannel(ir);

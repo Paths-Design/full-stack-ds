@@ -1,3 +1,4 @@
+import { resultFilterSource } from "../../result-filter.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -145,7 +146,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + resultFilterSource(ir) + (ir.resultFilter ? '\nimport { afterEveryRender } from "@angular/core";\n' : "");
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -1988,6 +1989,11 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
       `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
     );
+  }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    lines.push(`  private resultFilterDispose?: () => void;`,
+      `  protected readonly resultFilterObserver = (() => { const destroy = inject(DestroyRef), host = inject(ElementRef<HTMLElement>); destroy.onDestroy(() => this.resultFilterDispose?.()); return afterEveryRender(() => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults((host.nativeElement as HTMLElement).querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}(), this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}); }); })();`);
   }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   // Resolved messages: a computed signal over the injected catalog, read by

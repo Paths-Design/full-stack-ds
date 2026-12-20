@@ -1,3 +1,4 @@
+import { resultFilterSource } from "../../result-filter.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -254,7 +255,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + resultFilterSource(ir);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -384,6 +385,7 @@ export function generateReactComponentSource(
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
     if (ir.collectionFilter) runtimeHooks.add("useState");
+    if (ir.resultFilter) { runtimeHooks.add("useEffect"); runtimeHooks.add("useState"); }
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
       runtimeHooks.add("useEffect");
@@ -2285,6 +2287,11 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  });`);
     lines.push(``);
   }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter;
+    lines.push(`  const [resultFilterInput, setResultFilterInput] = useState<HTMLElement | null>(null);`,
+      `  useEffect(() => fsdsFilterResults(resultFilterInput, ${f.queryChannel}, ${f.enabledProp}, ${f.predicateProp}, ${JSON.stringify(f.selector)}, ${JSON.stringify(f.valueAttribute)}));`);
+  }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  const nativeText${capitalize(channel)} = useNativeTextValue(${channel}, set${capitalize(channel)});`);
   }
@@ -2832,6 +2839,7 @@ function renderReactDomNode(
 
   // Build attribute list. Order: static attrs, then bound attrs, then class, then root-only data-testid + ...rest.
   const attrs: string[] = [];
+  if (node.resultFilterInput) attrs.push("ref={setResultFilterInput}");
   if (node.collectionQueryInput) attrs.push('value={collectionQuery} onChange={event => setCollectionQuery(event.currentTarget.value)}');
   const classParts: string[] = [];
 

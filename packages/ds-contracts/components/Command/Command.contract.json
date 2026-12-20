@@ -311,14 +311,35 @@
         },
         {
           "name": "shouldFilter",
-          "type": "boolean",
           "description": "When true, items are filtered client-side against the search query.",
-          "default": true
+          "default": true,
+          "propType": {
+            "kind": "boolean"
+          }
         },
         {
           "name": "filter",
-          "type": "((value: string, search: string) => number) | undefined",
-          "description": "Custom filter function. Return a score >= 1 to include the item."
+          "description": "Custom filter function. Return a score >= 1 to include the item.",
+          "propType": {
+            "kind": "callback",
+            "params": [
+              {
+                "name": "value",
+                "type": {
+                  "kind": "string"
+                }
+              },
+              {
+                "name": "search",
+                "type": {
+                  "kind": "string"
+                }
+              }
+            ],
+            "returns": {
+              "kind": "number"
+            }
+          }
         }
       ]
     }
@@ -408,7 +429,7 @@
     "transitions": [
       {
         "name": "open",
-        "trigger": "openness=closed\u2192expanded",
+        "trigger": "openness=closed→expanded",
         "phase": "enter",
         "properties": [
           "opacity",
@@ -419,7 +440,7 @@
       },
       {
         "name": "close",
-        "trigger": "openness=expanded\u2192closed",
+        "trigger": "openness=expanded→closed",
         "phase": "exit",
         "properties": [
           "opacity",
@@ -592,12 +613,20 @@
   "a2ui": {
     "category": "action",
     "usageHints": [
-      "Trigger with \u2318K or a toolbar button",
-      "Register commands with a label and handler \u2014 they appear in the search results",
+      "Trigger with ⌘K or a toolbar button",
+      "Register commands with a label and handler — they appear in the search results",
       "Group commands with Command.Group for visual separation"
     ],
     "children": {
       "allowed": false
     }
+  },
+  "resultFilter": {
+    "inputPart": "input",
+    "itemPart": "item",
+    "queryChannel": "search",
+    "enabledProp": "shouldFilter",
+    "predicateProp": "filter",
+    "valueAttribute": "data-value"
   }
 }

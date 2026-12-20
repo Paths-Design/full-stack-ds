@@ -1,3 +1,4 @@
+import { resultFilterSource } from "../../result-filter.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -1455,7 +1456,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + resultFilterSource(ir);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1579,6 +1580,10 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (ir.dateGrid) {
     hookLines.push(`const dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, jsAccessorFor, (channel) => `${hookVar}.${channel}`, (channel) => `${hookVar}.set${capitalizeSvelte(channel)}`)}));`);
+  }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    hookLines.push(`let resultFilterInput = $state<HTMLElement | null>(null);`, `$effect(() => { const query = ${hookVar}.${f.queryChannel}; const enabled = ${f.enabledProp}; const predicate = ${f.predicateProp}; return fsdsFilterResults(resultFilterInput, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}); });`);
   }
   const hookBody = hookLines.join("\n");
 
@@ -1724,7 +1729,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + resultFilterSource(ir) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -1942,6 +1947,7 @@ function renderSvelteDomNode(
   }
 
   const attrs: string[] = [];
+  if (node.resultFilterInput) attrs.push("bind:this={resultFilterInput}");
   if (node.collectionQueryInput) attrs.push('bind:value={collectionQuery}');
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // realization's panel, FEAT-A11Y-COMPOSITE-KEYBOARD-01) both bind the
