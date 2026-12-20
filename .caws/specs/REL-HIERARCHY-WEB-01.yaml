@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: hierarchy-web
 created_at: '2026-12-20T03:31:32.533Z'
-updated_at: '2026-12-20T03:31:42.280Z'
+updated_at: '2026-12-20T03:43:41.457Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -20,6 +20,10 @@ scope:
     - 'e2e/analytical-hierarchy.ts'
     - 'e2e/analytical-composite.spec.ts'
     - 'docs/architecture/analytical-hierarchy.md'
+    - docs/architecture/analytical-relation-doctrine.md
+    - docs/architecture/analytical-capability-contract.md
+    - docs/current-implementation-snapshot.md
+    - docs/research-program.md
   out: []
 invariants:
   - 'One issued hierarchy drives both peers. Preserve upload limits, typed path identity, distinct dispositions and prior inventory behavior.'
