@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { listComponentContracts } from "../../../packages/ds-codegen/src/contracts-fs.ts";
+import { samples, assertSample } from "./public-inputs.mjs";
 import { scenarios, assertExample } from "./scenarios.mjs";
 import { contentCases, assertContent } from "./content.mjs";
 import { recipes as disclosures, assertDisclosure } from "./disclosures.mjs";
@@ -30,6 +33,7 @@ function definitions(framework) {
     add(entry, assertDisclosure, keys[entry.component], [], Object.keys(entry.tree.props ?? {}));
   }
   const overlayKeys = {
+    Dialog: ["defaultOpen", "ariaLabel", "closeLabel"],
     Sheet: ["defaultOpen", "ariaLabel", "closeLabel"],
     Toast: ["regionLabel", "dismissLabel", "open"],
     Walkthrough: ["steps", "label", "nextLabel", "skipLabel", "previousStepLabel"],
@@ -52,6 +56,13 @@ function definitions(framework) {
   }, ["label"]);
   add({component: "Command", id: "filtered-activation"}, assertInteraction, ["shouldFilter", "filter"]);
   add({component: "OTP", id: "completion"}, assertInteraction, ["length"], ["onChange", "onComplete"]);
+  for (const entry of samples) {
+    add(entry, assertSample, entry.keys, entry.callbacks, Object.keys(entry.props));
+  }
+  const root = fileURLToPath(new URL("../../../packages/ds-contracts/", import.meta.url));
+  const corpus = listComponentContracts(root).map(c => c.name);
+  assert.ok(corpus.length > 0, "component contracts unavailable");
+  assert.deepEqual([...cases.keys()].sort(), corpus.sort(), "each web contract needs an installed example");
   return cases;
 }
 

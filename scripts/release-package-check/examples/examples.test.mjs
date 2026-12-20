@@ -152,8 +152,17 @@ import {createRequire as createFixtureRequire} from "node:module";
 test("interaction client sources parse as JavaScript",async()=>{const require=createFixtureRequire(import.meta.url);const {transform}=createFixtureRequire(require.resolve("vite"))("esbuild");for(const framework of ["react","vue","svelte","angular","lit"])await transform(interactionSource(framework),{loader:"js",format:"esm"})});
 
 import { expectedExamples, observeExample, verifyExampleCoverage, verifyExamples } from "./receipts.mjs";
+import { listComponentContracts } from "../../../packages/ds-codegen/src/contracts-fs.ts";
+import { fileURLToPath as contractsPath } from "node:url";
 
 for (const framework of ["react", "vue", "svelte", "angular", "lit"]) {
+  test(framework + " registers a public example for every discovered web component", () => {
+    const root = contractsPath(new URL("../../../packages/ds-contracts/", import.meta.url));
+    const contracts = listComponentContracts(root).map(item => item.name);
+    assert.ok(contracts.length > 0);
+    assert.deepEqual(expectedExamples(framework).map(item => item.component).sort(), contracts.sort());
+  });
+
   test(framework + " requires each registered scenario exactly once", () => {
     const cells = expectedExamples(framework);
     verifyExampleCoverage(framework, cells.toReversed());
@@ -197,6 +206,33 @@ test("Lit requires evidence of the literal nested composition", () => {
   const flat = {...facts, fixtureKind: "native-flat", items: [{parent:"list"}]};
   assert.equal(observeExample("react", "NavTree", flat).passed, true);
   assert.equal(observeExample("lit", "NavTree", flat).passed, false);
+});
+
+import { samples, expectedOutcome } from "./public-inputs.mjs";
+for (const {component} of samples) {
+  test(component + " rejects dropped observations", () => {
+    const outcome = expectedOutcome(component);
+    assert.ok(Object.keys(outcome).length > 0);
+    assert.equal(observeExample("react", component, {errors: [], outcome}).passed, true);
+    for (const other of samples) {
+      if (other.component === component) continue;
+      const swapped = {errors: [], outcome: expectedOutcome(other.component)};
+      assert.equal(observeExample("react", component, swapped).passed, false, other.component);
+    }
+    for (const key of Object.keys(outcome)) {
+      const partial = {...outcome};
+      delete partial[key];
+      assert.equal(observeExample("react", component, {errors: [], outcome: partial}).passed, false, key);
+    }
+    assert.equal(observeExample("react", component, {errors: ["runtime"], outcome}).passed, false);
+  });
+}
+test("Dialog requires visible content, a dismissed surface and a closed callback", () => {
+  const facts = {errors: [], content: true, visible: [true, false], trace: {changes: [false]}};
+  assert.equal(observeExample("lit", "Dialog", facts).passed, true);
+  for (const change of [{visible: [true, true]}, {content: false}, {trace: {changes: []}}]) {
+    assert.equal(observeExample("lit", "Dialog", {...facts, ...change}).passed, false);
+  }
 });
 
 test("overlay setup props cannot earn credit for effects the scenario does not assert", () => {

@@ -1,3 +1,4 @@
+import {samples,measureSample} from "./public-inputs.mjs";
 import {prepare as prepareLiteralTree} from "./literal-tree.mjs";
 import {source as multipleSource,measure as measureMultiple} from "./multiple.mjs";
 import {source as controlSource,measure as measureControls} from "./controls.mjs";
@@ -12,7 +13,7 @@ import { readFileSync, writeFileSync, mkdirSync, realpathSync } from "node:fs";
 import { join, resolve, relative, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { scenarios, entries, fallback } from "./scenarios.mjs";
-import { observeExample, assertExampleObservations } from "./receipts.mjs";
+import { expectedExamples, observeExample, assertExampleObservations } from "./receipts.mjs";
 
 export function source(framework) {
  const suffix={react:"",vue:"",svelte:"",angular:"Component",lit:"Element"}[framework];
@@ -29,6 +30,7 @@ export function source(framework) {
  }[framework];
 }
 export async function runExamples({repo,consumer,evidence,framework,browser}) {
+ expectedExamples(framework);
  const tools=createRequire(join(repo,"package.json")),installed=createRequire(join(consumer,"package.json"));
  const {build}=createRequire(tools.resolve("vite"))("esbuild"),plugins=[];
  if(framework==="svelte"){const compiler=installed("svelte/compiler");plugins.push({name:"svelte-examples",setup(b){
@@ -40,9 +42,9 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  mkdirSync(evidence,{recursive:true});
  let owned,page;const errors=[],report={schemaVersion:2,framework,consumer,node:process.versions.node,runnerSha256:createHash("sha256").update(readFileSync(new URL(import.meta.url))).digest("hex"),errors,cells:[]};
  try{
- const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework)+await controlSource(framework,{repo,consumer})+multipleSource(framework),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
+ const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework)+await controlSource(framework,{repo,consumer},samples)+multipleSource(framework),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
  const root=realpathSync(consumer),packageRoot=join(root,"node_modules/@fsds",framework),dist=join(packageRoot,"dist");assert.equal(realpathSync(packageRoot),packageRoot,"installed package cannot be workspace link");
- report.runnerModules=Object.fromEntries(["verify.mjs","receipts.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs","controls.mjs","multiple.mjs","literal-tree.mjs","atomic-input.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
+ report.runnerModules=Object.fromEntries(["verify.mjs","receipts.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs","controls.mjs","multiple.mjs","public-inputs.mjs","literal-tree.mjs","atomic-input.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
  report.inputs=Object.keys(bundle.metafile.inputs);report.implementation=[];
  for(const file of report.inputs){if(file.startsWith("<"))continue;const path=realpathSync(resolve(consumer,file));assert.ok(!/[/\\]packages[/\\]ds-[^/\\]+[/\\]src[/\\]/.test(path),"workspace source in installed bundle");if(path.includes("/@fsds/"+framework+"/")){const r=relative(dist,path);assert.ok(r&&!r.startsWith("..")&&!isAbsolute(r),"escaped installed dist");report.implementation.push(path)}}
  assert.ok(report.implementation.length,"installed implementation required");
@@ -117,6 +119,18 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  record(await measureOverlays(page, errors, capture));
  record({Select: await measureMultiple(page, errors, capture)});
  record(await measureControls(page, errors, capture));
+ for (const recipe of samples) {
+   const facts = { errors };
+   try {
+     const root = page.locator("#" + recipe.id);
+     await root.waitFor({state:"attached"});
+     facts.outcome = await measureSample(page, root, recipe);
+   } catch (error) {
+     facts.probeError = error.stack ?? String(error);
+     await capture(recipe.component, "failed");
+   }
+   record({[recipe.component]: facts});
+ }
  record(await measureInteractions(page, errors, capture));
  writeFileSync(join(evidence,"DOM.html"),await page.content());
  const cdp=await page.context().newCDPSession(page);writeFileSync(join(evidence,"AX.json"),JSON.stringify(await cdp.send("Accessibility.getFullAXTree"),null,2));await cdp.detach();
