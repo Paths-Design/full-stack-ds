@@ -371,6 +371,31 @@ Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gat
 for the closure and verdict requirements. The final quotient can separate
 the grounded corpus with unresolved coordinates still available to it.
 
+### Does the declaration matter, and who owns it?
+
+Run the [presence experiment](../../scripts/analytical-inventory/holder-presence/replay.mjs)
+from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/holder-presence/replay.mjs`.
+Freeze the [predictions](../../scripts/analytical-inventory/holder-presence/expected.json)
+before using the judge. Check two different questions.
+
+* **Presence.** Hold the request and every other declaration fixed. Delete
+  exactly one holder. Erasure must change the declared side and leave the
+  absent side untouched. A sum along company conflicts with a restriction
+  along company, while a restriction along market permits this within-market
+  request. A declared bin needs a boundary convention. An independent
+  relation has no bin to adjudicate. In each case the lawful declaration
+  must give the same outcome as absence. Inspect the finding's subject and
+  evidence class, and check that collateral erasure stays inside the holder.
+  Silence about a restriction cannot establish that real stock adds over time.
+* **Ownership.** Move the same declaration between owners while keeping
+  the consumer fixed. Inspect which field is summed or which hierarchy
+  supplies the projection. Erasure changes both inputs, so this exchange
+  cannot serve as the one-sided witness above. Repeat with reversed
+  insertion order. Placing the projection between the candidate owners
+  also changes the sequence of operator kinds. That comparison cannot
+  isolate presence even when the observed failure follows the owner.
+
 ### Which result failed?
 
 The [operator experiment](../../scripts/analytical-inventory/operator-recovery/replay.mjs)

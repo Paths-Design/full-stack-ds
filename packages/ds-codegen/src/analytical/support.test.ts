@@ -94,7 +94,13 @@ describe("one definition of primitive support, consumed by every surface", () =>
       const audited = report.witnesses.find((a) => a.witness === id);
       if (audited) expect(audited.standing, `${id} audit standing`).toBe("primitive");
     }
-    expect(ratified.size).toBe(65);
+    for (const id of ["field.additivity#present", "relation.derivedBy#present"]) {
+      expect(ratified.has(id), id).toBe(true);
+      expect(report.witnesses.find((w) => w.witness === id)).toMatchObject({
+        standing: "primitive", verdict: "subsumes-refinements", outside: [], sibling: [],
+      });
+    }
+    expect(ratified.size).toBe(67);
   });
 
   it("the classifier names THREE consequences, and each is exercised by a real witness", () => {

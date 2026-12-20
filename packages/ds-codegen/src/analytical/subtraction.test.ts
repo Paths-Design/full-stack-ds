@@ -25,7 +25,7 @@ import { specimens } from "./erasure-audit.js";
 import { executePlan, wouldChange } from "./erasure-plan.js";
 import { canonical } from "./quotient.js";
 import { loadBases, orphanedCoordinates, type ExperimentBasis } from "./experiments.js";
-import { FIXTURES_DIR, loadOracle } from "./necessity.js";
+import { FIXTURES_DIR, loadOracle, loadWitnesses, resolveSide } from "./necessity.js";
 import { Derivation } from "./relation-model.js";
 import {
   basesForSpec,
@@ -487,6 +487,19 @@ describe("a PRESENCE witness needs a pair the erasure is a no-op on one side of"
   // CONTENT, and both sides carry rows. The shape that makes the measurement about presence is
   // a pair where the erasure changes one side and not the other -- collision then says that
   // side IS the other minus the holder.
+  it.each(["field.additivity#present", "relation.derivedBy#present"])("deletes exactly one side of %s", (id) => {
+    const oracle = loadOracle();
+    const plan = loadPlans().get(id)!;
+    const matches = loadWitnesses().witnesses.filter((w) => w.coordinates.length === 1 && w.coordinates[0] === id);
+    expect(matches).toHaveLength(1);
+    const pair = matches[0]!;
+    const a = resolveSide(pair.a, oracle).fixture!;
+    const b = resolveSide(pair.b, oracle).fixture!;
+    expect([wouldChange(a, plan), wouldChange(b, plan)]).toEqual([true, false]);
+    expect(canonical(executePlan(a, plan))).toBe(canonical(b));
+    expect(canonical(executePlan(b, plan))).toBe(canonical(b));
+  });
+
   const presencePairs = (s = specimens()): string[] => {
     const plans = loadPlans();
     const oracle = loadOracle();
@@ -533,16 +546,11 @@ describe("a PRESENCE witness needs a pair the erasure is a no-op on one side of"
   // default in the retained 2026-09-19 worktree run
   // (FIX-CLOSURE-LEDGER-AUTHORITY-TIMEOUT-01).
   it("and evidence.rows.*#present has none, so its refusal is a MISSING FIXTURE SHAPE and not a mis-chosen pair", { timeout: 30_000 }, () => {
-    // The population varies rows presence widely -- 162 of 212 specimens carry no `evidence.rows`
-    // at all, and 129 of those are oracle-bound -- so the earlier record's implication that a
-    // better pair could simply be picked is wrong. What the corpus lacks is a fixture that IS
-    // another fixture plus rows, which is the shape collision requires: erasing presence leaves
-    // a row-less fixture unchanged, so colliding with one means the other must equal it exactly
-    // once its rows are gone.
+    // A pair differing only by rows must collide with an unchanged rowless side.
     const s = specimens();
     const oracle = loadOracle();
     const rowless = s.fixtures.filter((f) => (f as unknown as { evidence?: { rows?: unknown } }).evidence?.rows === undefined);
-    expect(rowless.length).toBe(165);
+    expect(rowless.length).toBe(167);
     expect(rowless.filter((f) => oracle.outcomeOf(f.id)).length).toBe(130);
     expect(presencePairs(s)).not.toContain("evidence.rows.*#present");
   });
