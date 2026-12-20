@@ -1,5 +1,6 @@
 // @generated:start imports
 import { type HTMLAttributes } from "react";
+import { useNativeFormReset } from "../../primitives/useNativeFormReset";
 import { Stack } from "../../primitives";
 import { useRadioGroup } from "./useRadioGroup";
 import "./RadioGroup.css";
@@ -50,12 +51,13 @@ export function RadioGroup({
   ariaLabel,
   ...rest
 }: RadioGroupProps) {
-  const { selection, setSelection } = useRadioGroup({
+  const { selection, setSelection, resetSelection, getSelectionResetTarget } = useRadioGroup({
     value: controlledValue,
     defaultValue,
     onChange,
   });
 
+  const observeNativeForm = useNativeFormReset(resetSelection, getSelectionResetTarget);
   const classNames = [
     "radio-group",
     orientation && `radio-group--${orientation}`,
@@ -68,7 +70,7 @@ export function RadioGroup({
   <Stack layout="native" as="fieldset" className={`${classNames}`} role="radiogroup" aria-label={ariaLabel} data-testid={testId} data-fsds-component="radio-group" data-fsds-box="" {...rest}>
     {(options ?? []).map((item, index) => (
       <label className="radio-group__item" data-checked={(item.value === selection)} data-disabled={item.disabled} title={item.description} key={index}>
-        <input className="radio-group__option" type="radio" onChange={() => setSelection(item.value)} name={name} value={item.value} checked={(item.value === selection)} disabled={item.disabled} aria-label={item.label} aria-checked={(item.value === selection)} />
+        <input className="radio-group__option" type="radio" onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = () => setSelection(item.value); request(event); }} name={name} value={item.value} checked={(item.value === selection)} disabled={item.disabled} aria-label={item.label} aria-checked={(item.value === selection)} />
         <span className="radio-group__label">
           {item.label}
         </span>

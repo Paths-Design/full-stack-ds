@@ -2,7 +2,7 @@
   "$comment": "Measured semantic footprints. q is in the footprint of P iff E_q(s) = E_q(t) implies E_P(s) = E_P(t): a COARSENING relation, claimed from locators and operations and then falsified against specimens, never derived by string prefix on coordinate ids. (The earlier reading, `erasing q after P changes nothing`, is recorded in the module doc as rejected: it over-reports on merges.) `dead` names erasures no specimen distinguishes, which is a fact about the specimen set and not a verdict on the coordinate. `sourceLanguageDeparture` counts images that are not unmodified source declarations and is usually expected; `quotientLanguageInvalid` counts images that are not legal quotient images and is always a defect. The witness audit CLASSIFIES; it moves no standing, because a witness whose footprint exceeds what it declares is an adjudication, one at a time.",
   "digests": {
     "fixtures.jsonl": "317507a6a81a65dedc8c8b1cb8a97ee795e378c4c95773e407993478e7d8c193",
-    "witnesses.json": "e2552acc63b4c4d5a5813f211fddae38e124d61ad67e15b5b9acf8aebe75fd3f",
+    "witnesses.json": "457d1ffe06a962c8ff0883ef949a9568bbd2c394bc91877b428b160b1a322db8",
     "closures-stage2.json": "17bd2ca72cf5539aa1127ce504ee57e8b1ae01fc5fedacca755432bc28bf79ee"
   },
   "authority": {
@@ -12,14 +12,14 @@
     "quotientSchemaVersion": 1,
     "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
   },
-  "footprintBasisDigest": "0a16dd75c36b053f312b73993023d295e89f0a77a3cc63ba64941089664225da",
+  "footprintBasisDigest": "64f0d049a3061f8b0202478c6aa059f309e2e2e3bff17ae92475dfacc6501b62",
   "quotientSchemaVersion": 1,
   "specimens": {
     "corpus": 91,
-    "stimuli": 42,
+    "stimuli": 44,
     "synthesized": 90,
-    "total": 223,
-    "populationDigest": "54f37523a254bedbf599b6efbeecdee6ecbc553d11bf4689eed870b202cb7d2e"
+    "total": 225,
+    "populationDigest": "97a9bc1a924bce3b2419040e8735db86a978f28cabe3ea8238109a8ea04e2819"
   },
   "unbuilt": [
     {
@@ -154,91 +154,91 @@
   "sourceLanguageDeparture": [
     {
       "coordinate": "assertion.kind",
-      "specimens": 133,
+      "specimens": 135,
       "error": "/assertions/0/kind must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.kind:aggregate~ratio-comparison",
-      "specimens": 133,
+      "specimens": 135,
       "error": "/assertions/0/kind must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation",
-      "specimens": 133,
+      "specimens": 135,
       "error": "/structure/relations/survey/fields/respondent/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation:nominal~ratio",
-      "specimens": 133,
+      "specimens": 135,
       "error": "/structure/relations/survey/fields/respondent/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "relation.grain",
-      "specimens": 133,
+      "specimens": 135,
       "error": "/structure/relations/survey/grain must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation:nominal~interval",
-      "specimens": 132,
+      "specimens": 134,
       "error": "/structure/relations/survey/fields/respondent/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.aggregate.op",
-      "specimens": 131,
+      "specimens": 133,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation:nominal~ordinal",
-      "specimens": 130,
+      "specimens": 132,
       "error": "/structure/relations/survey/fields/respondent/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation:interval~ratio",
-      "specimens": 124,
+      "specimens": 126,
       "error": "/structure/relations/readings/fields/temp/transformation must be string",
       "specimen": "FX_TEMP_RATIO_COMPARISON"
     },
     {
       "coordinate": "field.transformation:ordinal~ratio",
-      "specimens": 123,
+      "specimens": 125,
       "error": "/structure/relations/survey/fields/satisfaction/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.aggregate.op:sum~min",
-      "specimens": 104,
+      "specimens": 106,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_TEMP_SUM"
     },
     {
       "coordinate": "assertion.aggregate.op:sum~mean",
-      "specimens": 78,
+      "specimens": 79,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.aggregate.op:mean~min",
-      "specimens": 77,
+      "specimens": 78,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.aggregate.op:sum~count",
-      "specimens": 60,
+      "specimens": 61,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_TEMP_SUM"
     },
     {
       "coordinate": "assertion.aggregate.op:count~min",
-      "specimens": 58,
+      "specimens": 59,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_REGION_MAX"
     },
@@ -327,6 +327,12 @@
       "specimen": "FX_NESTED_SUBTOTAL_OFF_HIERARCHY"
     },
     {
+      "coordinate": "field.additivity.kind",
+      "specimens": 16,
+      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
+      "specimen": "FX_STOCK_SUM_ALONG_DATE"
+    },
+    {
       "coordinate": "relation.derivedBy.kind:aggregate-to-grain~project",
       "specimens": 16,
       "error": "/structure/relations/subtotals/derivedBy/kind must be string",
@@ -337,12 +343,6 @@
       "specimens": 16,
       "error": "/structure/relations/bucketed/derivedBy must have required property 'toGrain'",
       "specimen": "FX_READINGS_BINNED_NO_CLOSURE"
-    },
-    {
-      "coordinate": "field.additivity.kind",
-      "specimens": 15,
-      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
-      "specimen": "FX_STOCK_SUM_ALONG_DATE"
     },
     {
       "coordinate": "relation.derivedBy.kind:nest~project",
@@ -399,28 +399,28 @@
       "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
     },
     {
-      "coordinate": "relation.derivedBy.kind:normalize~project",
-      "specimens": 10,
-      "error": "/structure/relations/shares/derivedBy must have required property 'toGrain'",
-      "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
-    },
-    {
       "coordinate": "field.additivity.kind:additive~semi-additive",
-      "specimens": 9,
+      "specimens": 10,
       "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
       "specimen": "FX_STOCK_SUM_ALONG_DATE"
     },
     {
       "coordinate": "field.additivity.kind:semi-additive~non-additive",
-      "specimens": 9,
+      "specimens": 10,
       "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
       "specimen": "FX_STOCK_SUM_ALONG_DATE"
     },
     {
       "coordinate": "field.additivity.kind:semi-additive~ratio-measure",
-      "specimens": 9,
+      "specimens": 10,
       "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
       "specimen": "FX_STOCK_SUM_ALONG_DATE"
+    },
+    {
+      "coordinate": "relation.derivedBy.kind:normalize~project",
+      "specimens": 10,
+      "error": "/structure/relations/shares/derivedBy must have required property 'toGrain'",
+      "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
     },
     {
       "coordinate": "observation.null:absent~suppressed",
@@ -534,12 +534,12 @@
   "quotientLanguageInvalid": [],
   "scopes": {
     "sourceLanguageDeparture": {
-      "specimens": 133,
-      "populationDigest": "a200ab8021b5c76cdc22595d86b46f283978e0a3cb087b56c6e19eff4e996f34"
+      "specimens": 135,
+      "populationDigest": "5864074a083f52c7ec182ac0d815999944393e02772e2d9c30f6db46b0222967"
     },
     "quotientLanguageInvalid": {
-      "specimens": 223,
-      "populationDigest": "54f37523a254bedbf599b6efbeecdee6ecbc553d11bf4689eed870b202cb7d2e"
+      "specimens": 225,
+      "populationDigest": "97a9bc1a924bce3b2419040e8735db86a978f28cabe3ea8238109a8ea04e2819"
     }
   },
   "footprints": {
@@ -1668,6 +1668,40 @@
       "standing": "primitive"
     },
     {
+      "witness": "field.additivity#present",
+      "declared": [
+        "field.additivity#present"
+      ],
+      "actual": [
+        "field.additivity#present",
+        "field.additivity.kind",
+        "field.additivity.kind:additive~non-additive",
+        "field.additivity.kind:additive~ratio-measure",
+        "field.additivity.kind:additive~semi-additive",
+        "field.additivity.kind:non-additive~ratio-measure",
+        "field.additivity.kind:semi-additive~non-additive",
+        "field.additivity.kind:semi-additive~ratio-measure",
+        "field.additivity.semi-additive.nonAdditiveAlong#arity",
+        "field.additivity.semi-additive.nonAdditiveAlong#incidence"
+      ],
+      "collateral": [
+        "field.additivity.kind",
+        "field.additivity.kind:additive~non-additive",
+        "field.additivity.kind:additive~ratio-measure",
+        "field.additivity.kind:additive~semi-additive",
+        "field.additivity.kind:non-additive~ratio-measure",
+        "field.additivity.kind:semi-additive~non-additive",
+        "field.additivity.kind:semi-additive~ratio-measure",
+        "field.additivity.semi-additive.nonAdditiveAlong#arity",
+        "field.additivity.semi-additive.nonAdditiveAlong#incidence"
+      ],
+      "sibling": [],
+      "outside": [],
+      "verdict": "subsumes-refinements",
+      "holds": true,
+      "standing": "primitive"
+    },
+    {
       "witness": "field.base",
       "declared": [
         "field.base"
@@ -2322,6 +2356,134 @@
       "sibling": [],
       "outside": [],
       "verdict": "atomic",
+      "holds": true,
+      "standing": "primitive"
+    },
+    {
+      "witness": "relation.derivedBy#present",
+      "declared": [
+        "relation.derivedBy#present"
+      ],
+      "actual": [
+        "relation.derivedBy#present",
+        "relation.derivedBy.aggregate-to-grain.from#incidence",
+        "relation.derivedBy.aggregate-to-grain.toGrain#arity",
+        "relation.derivedBy.aggregate-to-grain.toGrain#incidence",
+        "relation.derivedBy.aggregate-to-grain.toGrain#order",
+        "relation.derivedBy.bin.closure",
+        "relation.derivedBy.bin.closure:left-closed~<absent>",
+        "relation.derivedBy.bin.closure:left-closed~right-closed",
+        "relation.derivedBy.bin.closure:right-closed~<absent>",
+        "relation.derivedBy.bin.field#incidence",
+        "relation.derivedBy.bin.from#incidence",
+        "relation.derivedBy.graph.edgeFrom#incidence",
+        "relation.derivedBy.graph.edgeTo#incidence",
+        "relation.derivedBy.graph.from#incidence",
+        "relation.derivedBy.graph.requiresConservation",
+        "relation.derivedBy.graph.value#incidence",
+        "relation.derivedBy.graph.value#present",
+        "relation.derivedBy.join.cardinality",
+        "relation.derivedBy.join.cardinality:many-to-one~many-to-many",
+        "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
+        "relation.derivedBy.join.cardinality:one-to-many~many-to-one",
+        "relation.derivedBy.join.cardinality:one-to-one~many-to-many",
+        "relation.derivedBy.join.cardinality:one-to-one~many-to-one",
+        "relation.derivedBy.join.cardinality:one-to-one~one-to-many",
+        "relation.derivedBy.join.from#incidence",
+        "relation.derivedBy.join.with#incidence",
+        "relation.derivedBy.kind",
+        "relation.derivedBy.kind:aggregate-to-grain~bin",
+        "relation.derivedBy.kind:aggregate-to-grain~graph",
+        "relation.derivedBy.kind:aggregate-to-grain~join",
+        "relation.derivedBy.kind:aggregate-to-grain~nest",
+        "relation.derivedBy.kind:aggregate-to-grain~normalize",
+        "relation.derivedBy.kind:aggregate-to-grain~project",
+        "relation.derivedBy.kind:bin~graph",
+        "relation.derivedBy.kind:bin~normalize",
+        "relation.derivedBy.kind:bin~project",
+        "relation.derivedBy.kind:join~bin",
+        "relation.derivedBy.kind:join~graph",
+        "relation.derivedBy.kind:join~nest",
+        "relation.derivedBy.kind:join~normalize",
+        "relation.derivedBy.kind:join~project",
+        "relation.derivedBy.kind:nest~bin",
+        "relation.derivedBy.kind:nest~graph",
+        "relation.derivedBy.kind:nest~normalize",
+        "relation.derivedBy.kind:nest~project",
+        "relation.derivedBy.kind:normalize~graph",
+        "relation.derivedBy.kind:normalize~project",
+        "relation.derivedBy.kind:project~graph",
+        "relation.derivedBy.nest.from#incidence",
+        "relation.derivedBy.nest.levels#arity",
+        "relation.derivedBy.nest.levels#incidence",
+        "relation.derivedBy.nest.levels#order",
+        "relation.derivedBy.normalize.field#incidence",
+        "relation.derivedBy.normalize.from#incidence",
+        "relation.derivedBy.project.from#incidence",
+        "relation.derivedBy.project.keep#arity",
+        "relation.derivedBy.project.keep#incidence"
+      ],
+      "collateral": [
+        "relation.derivedBy.aggregate-to-grain.from#incidence",
+        "relation.derivedBy.aggregate-to-grain.toGrain#arity",
+        "relation.derivedBy.aggregate-to-grain.toGrain#incidence",
+        "relation.derivedBy.aggregate-to-grain.toGrain#order",
+        "relation.derivedBy.bin.closure",
+        "relation.derivedBy.bin.closure:left-closed~<absent>",
+        "relation.derivedBy.bin.closure:left-closed~right-closed",
+        "relation.derivedBy.bin.closure:right-closed~<absent>",
+        "relation.derivedBy.bin.field#incidence",
+        "relation.derivedBy.bin.from#incidence",
+        "relation.derivedBy.graph.edgeFrom#incidence",
+        "relation.derivedBy.graph.edgeTo#incidence",
+        "relation.derivedBy.graph.from#incidence",
+        "relation.derivedBy.graph.requiresConservation",
+        "relation.derivedBy.graph.value#incidence",
+        "relation.derivedBy.graph.value#present",
+        "relation.derivedBy.join.cardinality",
+        "relation.derivedBy.join.cardinality:many-to-one~many-to-many",
+        "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
+        "relation.derivedBy.join.cardinality:one-to-many~many-to-one",
+        "relation.derivedBy.join.cardinality:one-to-one~many-to-many",
+        "relation.derivedBy.join.cardinality:one-to-one~many-to-one",
+        "relation.derivedBy.join.cardinality:one-to-one~one-to-many",
+        "relation.derivedBy.join.from#incidence",
+        "relation.derivedBy.join.with#incidence",
+        "relation.derivedBy.kind",
+        "relation.derivedBy.kind:aggregate-to-grain~bin",
+        "relation.derivedBy.kind:aggregate-to-grain~graph",
+        "relation.derivedBy.kind:aggregate-to-grain~join",
+        "relation.derivedBy.kind:aggregate-to-grain~nest",
+        "relation.derivedBy.kind:aggregate-to-grain~normalize",
+        "relation.derivedBy.kind:aggregate-to-grain~project",
+        "relation.derivedBy.kind:bin~graph",
+        "relation.derivedBy.kind:bin~normalize",
+        "relation.derivedBy.kind:bin~project",
+        "relation.derivedBy.kind:join~bin",
+        "relation.derivedBy.kind:join~graph",
+        "relation.derivedBy.kind:join~nest",
+        "relation.derivedBy.kind:join~normalize",
+        "relation.derivedBy.kind:join~project",
+        "relation.derivedBy.kind:nest~bin",
+        "relation.derivedBy.kind:nest~graph",
+        "relation.derivedBy.kind:nest~normalize",
+        "relation.derivedBy.kind:nest~project",
+        "relation.derivedBy.kind:normalize~graph",
+        "relation.derivedBy.kind:normalize~project",
+        "relation.derivedBy.kind:project~graph",
+        "relation.derivedBy.nest.from#incidence",
+        "relation.derivedBy.nest.levels#arity",
+        "relation.derivedBy.nest.levels#incidence",
+        "relation.derivedBy.nest.levels#order",
+        "relation.derivedBy.normalize.field#incidence",
+        "relation.derivedBy.normalize.from#incidence",
+        "relation.derivedBy.project.from#incidence",
+        "relation.derivedBy.project.keep#arity",
+        "relation.derivedBy.project.keep#incidence"
+      ],
+      "sibling": [],
+      "outside": [],
+      "verdict": "subsumes-refinements",
       "holds": true,
       "standing": "primitive"
     },

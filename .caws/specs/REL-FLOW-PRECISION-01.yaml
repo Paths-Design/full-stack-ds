@@ -1,0 +1,38 @@
+id: REL-FLOW-PRECISION-01
+title: 'Prevent rounded flow totals from claiming exact conservation'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-20T17:56:18.703Z'
+updated_at: '2026-12-20T17:56:18.703Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/derivation.ts'
+    - 'packages/ds-codegen/src/analytical/derivation.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/holdout.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'scripts/analytical-inventory/flow-precision'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+  out: []
+invariants:
+  - 'Retain the independently frozen flow predictions, holdout judgments, typed endpoint identities and prior witness decisions'
+acceptance:
+  - id: A1
+    given: 'safe integer flows with large totals'
+    when: 'checking conservation across orders and direction swaps'
+    then: 'expose the one-unit imbalance at the correct internal node and preserve balanced flows'
+  - id: A2
+    given: 'typed, missing and ordinary edge observations'
+    when: 'replaying the graph and authority checks'
+    then: 'preserve evidence standing and verify the holdout and quotient records without changing outcomes'
+non_functional: {}
+contracts:
+  - name: 'flow-conservation'
+    type: behavior

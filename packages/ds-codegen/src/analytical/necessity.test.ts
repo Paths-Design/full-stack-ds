@@ -2264,7 +2264,7 @@ describe("C4b — CURRENT evidence standing: what the authority in force now sup
       expect(evidenceStanding(`relation.derivedBy.graph.${endpoint}#incidence`, support, holds))
         .toMatchObject({ state: "holding", via: "primitive" });
     }
-    expect(byClass).toEqual({ primitive: 65, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
+    expect(byClass).toEqual({ primitive: 67, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
     // And the class boundary is real: every closure-accounted coordinate is
     // absent from the primitive set, by construction of `evidenceStanding`.
     for (const id of support.closureAccounted) {
@@ -2403,12 +2403,14 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "assertion.aggregate.field#incidence",
       "assertion.aggregate.nulls:exclude~<absent>",
       "evidence.grainWitness#arity",
+      "field.additivity#present",
       "field.additivity.kind:additive~non-additive",
       "field.additivity.kind:non-additive~ratio-measure",
       "field.temporality#present",
       "field.temporality.grain",
       "field.temporality.grain:day~month",
       "observation.null:censored~suppressed",
+      "relation.derivedBy#present",
       "relation.derivedBy.aggregate-to-grain.from#incidence",
       "relation.derivedBy.bin.closure",
       "relation.derivedBy.bin.closure:left-closed~<absent>",
@@ -2452,12 +2454,14 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "assertion.aggregate.field#incidence",
       "assertion.aggregate.nulls:exclude~<absent>",
       "evidence.grainWitness#arity",
+      "field.additivity#present",
       "field.additivity.kind:additive~non-additive",
       "field.additivity.kind:non-additive~ratio-measure",
       "field.temporality#present",
       "field.temporality.grain",
       "field.temporality.grain:day~month",
       "observation.null:censored~suppressed",
+      "relation.derivedBy#present",
       "relation.derivedBy.aggregate-to-grain.from#incidence",
       "relation.derivedBy.bin.closure",
       "relation.derivedBy.bin.closure:left-closed~<absent>",

@@ -129,7 +129,7 @@ export type Row = Record<string, number | string>;
 /** Single-column keys retain their scalar type. Compound keys follow the result grain's column order. */
 export type GroupKey = string | number | readonly (string | number)[];
 export type GroupValue = { key: GroupKey; value: number };
-export type OperationResult = { grain: string[]; groups: GroupValue[]; total: number };
+export type OperationResult = { grain: string[]; groups: GroupValue[] };
 
 /** The admitted assertion, carried into the projection boundary. */
 export type AggregateAssertionDecl = { relation: string; field: string; op: AggregateOp; along?: readonly string[] };
@@ -139,7 +139,14 @@ export function bindOperation(structure: RelationalStructure, assertion: Aggrega
   if (!rel) throw new Error(`the bound operation names relation ${assertion.relation}, which the structure does not declare`);
   const grain = Array.isArray(rel.grain) ? [...rel.grain] : [];
   if (grain.length === 0) throw new Error("the bound operation needs a declared grain: without it the result grain is not established");
-  const along = [...(assertion.along ?? [])].sort();
+  // A schema aggregate with no named axes has no display grain. Only
+  // an explicit empty list at this boundary requests source observations.
+  if (!Object.prototype.hasOwnProperty.call(assertion, "along") || !Array.isArray(assertion.along)) {
+    if (assertion.op !== "sum") throw new Error(`the executable contract is sum, and this operation names ${assertion.op}`);
+    throw new Error("projection requires explicit along dimensions or [] for a source display");
+  }
+  const along = [...assertion.along].sort();
+  if (new Set(along).size !== along.length) throw new Error("duplicate dimension in along");
   const resultGrain = grain.filter((g) => !along.includes(g)).sort();
   if (resultGrain.length === 0) throw new Error("the operation sums over every grain column, so it has no result grain to display");
   return { relation: assertion.relation, field: assertion.field, op: assertion.op, along, resultGrain };
@@ -193,6 +200,10 @@ export function judgeOperation(structure: RelationalStructure, op: BoundOperatio
   const refuse = (reason: string): OperationJudgment => ({ kind: "refused", causes: [], reason });
   const illegal = (causes: string[], reason: string): OperationJudgment => ({ kind: "refused", causes, reason });
   if (op.op !== "sum") return refuse(`the executable contract is sum, and this operation names ${op.op}`);
+  if (!Array.isArray(op.along) || !Array.isArray(op.resultGrain) ||
+      !Object.prototype.hasOwnProperty.call(op, "along") || new Set(op.along).size !== op.along.length) {
+    return refuse("Expected explicit, distinct dimensions and a result grain");
+  }
   const rel = structure.relations[op.relation];
   if (!rel) return refuse(`the operation names relation ${op.relation}, which the structure does not declare`);
   if (!Array.isArray(rel.grain)) {
@@ -312,7 +323,7 @@ export function evaluateOperation(op: BoundOperation, rows: readonly Row[]): Ope
     if (atSourceGrain && previous) throw new Error(`a source-grain display has more than one observation for group ${identity}`);
     const group = previous ?? { key, value: 0 };
     group.value += v;
-    if (!Number.isFinite(group.value)) throw new Error(`the sum of ${op.field} for group ${identity} is not finite`);
+    if (!Number.isFinite(group.value)) throw new RangeError(`the sum of ${op.field} for group ${identity} is not finite`);
     sums.set(identity, group);
   }
   const groups = [...sums.entries()]
@@ -322,9 +333,66 @@ export function evaluateOperation(op: BoundOperation, rows: readonly Row[]): Ope
       return leftLabel.localeCompare(rightLabel) || (leftId < rightId ? -1 : leftId > rightId ? 1 : 0);
     })
     .map(([, group]) => group);
-  const total = groups.reduce((n, g) => n + g.value, 0);
-  if (!Number.isFinite(total)) throw new Error(`the total sum of ${op.field} is not finite`);
-  return { grain: op.resultGrain, groups, total };
+  return { grain: op.resultGrain, groups };
+}
+
+type TotalEvaluation =
+  | Extract<OperationJudgment, { kind: "refused" }>
+  | { kind: "unproven"; reason: string; obligation?: string }
+  | { kind: "evaluated"; result: OperationResult & { total: number } };
+
+/** A grand total collapses the retained grain too. Judge that distinct
+ * assertion against the same slice and population before doing arithmetic. */
+export function evaluateWithTotal(structure: RelationalStructure, op: BoundOperation, rows?: readonly Row[]): TotalEvaluation {
+  const evidence = rows === undefined ? undefined : { rows: { [op.relation]: rows } };
+  const grouped = judgeOperation(structure, op, evidence);
+  if (grouped.kind !== "admitted") return grouped;
+  const refuse = (reason: string, causes: string[] = []): TotalEvaluation => ({ kind: "refused", reason, causes });
+  const { grain, fields } = structure.relations[op.relation];
+  if (!Array.isArray(grain) || grain.some(d => !Object.prototype.hasOwnProperty.call(fields, d))) {
+    return refuse("The total needs declared grain fields");
+  }
+  const field = fields[op.field];
+  const judgment = judge(structure, [sumAssertionFor({ ...op, along: [...grain] }) as never], evidence as never);
+  if (judgment.status === "illegal") {
+    const causes = codesOf(judgment);
+    return refuse("the analytical rules forbid this total: " + causes.join(", "), causes);
+  }
+  if (judgment.status === "unproven") {
+    const obligation = termsOf(judgment)[0] ?? "unknown";
+    return { kind: "unproven", obligation, reason: "unproven total: " + obligation };
+  }
+  if (!field.additivity) return { kind: "unproven", reason: "Missing additivity for total" };
+  if (field.additivity.kind === "semi-additive" && field.additivity.nonAdditiveAlong.some(d => !grain.includes(d))) {
+    return refuse("A restricted dimension lies outside the declared grain");
+  }
+  if (rows === undefined) return { kind: "unproven", reason: "Missing total population" };
+  if (rows.some(row => grain.some(key => !Object.prototype.hasOwnProperty.call(row, key)))) {
+    return { kind: "unproven", obligation: "grain:declared", reason: "Incomplete total input" };
+  }
+  if (rows.some(row => !Object.prototype.hasOwnProperty.call(row, op.field))) {
+    return { kind: "unproven", reason: "Missing measure for total" };
+  }
+  if (rows.some(row => !Number.isFinite(row[op.field]))) {
+    return refuse("The total needs a finite measure on each observation");
+  }
+  const source = qualifyRelation(structure, op.relation, rows);
+  if (source.identity.duplicates.length) return refuse("Duplicate source observation", [DIAG.GRAIN_FANOUT]);
+  if (source.identity.gaps.length) return { kind: "unproven", obligation: "grain:declared", reason: "Incomplete source grain" };
+  if (source.judgment.boundsViolations.length) return refuse("Contradicted source bounds", [QUALIFIED_DIAG.BOUNDS_ROW_VIOLATED]);
+  if (source.judgment.evidenceGaps.length) {
+    return { kind: "unproven", obligation: OBLIGATION.BOUNDS_ROW_CONSISTENT, reason: "Incomplete source bounds" };
+  }
+  let result: OperationResult;
+  try {
+    result = evaluateOperation(op, rows);
+  } catch (error) {
+    if (error instanceof RangeError) return refuse(error.message);
+    throw error;
+  }
+  const total = result.groups.reduce((n, g) => n + g.value, 0);
+  if (!Number.isFinite(total)) return refuse("Total exceeds finite range");
+  return { kind: "evaluated", result: { ...result, total } };
 }
 
 /** A program is a point in the projection product space. */
