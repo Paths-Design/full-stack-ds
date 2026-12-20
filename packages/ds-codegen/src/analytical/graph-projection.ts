@@ -55,6 +55,8 @@ export type GraphBinding = {
 };
 
 type NodeKey = string | number;
+const own = <T>(record: Record<string, T>, name: string): T | undefined =>
+  Object.prototype.hasOwnProperty.call(record, name) ? record[name] : undefined;
 type DirectedPair = { from: NodeKey; to: NodeKey };
 const isNodeKey = (value: unknown): value is NodeKey =>
   typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
@@ -90,27 +92,27 @@ export function denoteGraph(binding: GraphBinding, source: GraphSource): GraphAd
     throw new Error(`the graph binding is refused: ${reason}`);
   };
 
-  const nodeRel = source.structure.relations[binding.nodes.relation];
+  const nodeRel = own(source.structure.relations, binding.nodes.relation);
   if (!nodeRel) refuse(`the node universe names relation ${binding.nodes.relation}, which the structure does not declare`);
-  const edgeRel = source.structure.relations[binding.edges.relation];
+  const edgeRel = own(source.structure.relations, binding.edges.relation);
   if (!edgeRel) refuse(`the incidence names relation ${binding.edges.relation}, which the structure does not declare`);
   if (binding.nodes.relation === binding.edges.relation) {
     refuse("the node universe and the incidence must be different relations: deriving one from the other is what this binding exists to prevent");
   }
 
   // KEY QUALIFICATION. A field that resolves is not thereby an identity.
-  const keyField = nodeRel.fields?.[binding.nodes.keyField];
+  const keyField = own(nodeRel.fields, binding.nodes.keyField);
   if (!keyField) refuse(`the node universe keys on ${binding.nodes.relation}.${binding.nodes.keyField}, which the relation does not declare`);
   if (keyField.key !== true) {
     refuse(`${binding.nodes.relation}.${binding.nodes.keyField} resolves but is not the relation's declared key, so it does not establish a node identity`);
   }
   for (const f of [binding.edges.fromField, binding.edges.toField]) {
-    if (!edgeRel.fields?.[f]) refuse(`the incidence names ${binding.edges.relation}.${f}, which the relation does not declare`);
+    if (!own(edgeRel.fields, f)) refuse(`the incidence names ${binding.edges.relation}.${f}, which the relation does not declare`);
   }
 
   // A MISSING population is CARRIED, never silently empty.
-  const nodeRows = source.rows[binding.nodes.relation];
-  const edgeRows = source.rows[binding.edges.relation];
+  const nodeRows = own(source.rows, binding.nodes.relation);
+  const edgeRows = own(source.rows, binding.edges.relation);
   if (!nodeRows) {
     return { kind: "unproven", obligation: "invariant:population-declared", reason: `no rows are supplied for the node universe ${binding.nodes.relation}` };
   }
@@ -119,15 +121,15 @@ export function denoteGraph(binding: GraphBinding, source: GraphSource): GraphAd
   }
 
   const nodes = nodeRows.map((r) => {
-    const v = r[binding.nodes.keyField];
+    const v = own(r, binding.nodes.keyField);
     if (!isNodeKey(v)) refuse(`invalid node identity in ${binding.nodes.relation}.${binding.nodes.keyField}`);
     return v;
   });
   const universe = new Set(nodes);
   if (universe.size !== nodes.length) refuse(`duplicate node identity in ${binding.nodes.relation}`);
   const edges = edgeRows.map((r) => {
-    const from = r[binding.edges.fromField];
-    const to = r[binding.edges.toField];
+    const from = own(r, binding.edges.fromField);
+    const to = own(r, binding.edges.toField);
     if (!isNodeKey(from) || !isNodeKey(to)) {
       refuse(`invalid endpoint in ${binding.edges.relation}.${binding.edges.fromField}/${binding.edges.toField}`);
     }
@@ -259,7 +261,7 @@ export type GraphPreservationReport = {
 };
 
 /**
- * The pair partner: the same graph with its isolated node removed. A graph with
+ * The pair partner: the same graph with its first isolated node removed. A graph with
  * no isolate has no such neighbour, and returns `undefined` rather than a
  * silently identical copy, so "there is nothing to distinguish here" is a value
  * and not an accident.
@@ -267,7 +269,7 @@ export type GraphPreservationReport = {
 export function isolateRemoved(a: GraphResult): GraphResult | undefined {
   const isolate = a.isolates[0];
   if (isolate === undefined) return undefined;
-  return { nodes: a.nodes.filter((n) => n !== isolate), edges: a.edges.map((e) => ({ ...e })), isolates: [] };
+  return { nodes: a.nodes.filter((n) => n !== isolate), edges: a.edges.map((e) => ({ ...e })), isolates: a.isolates.slice(1) };
 }
 
 /** Mutates the PRODUCED output directly, instead of re-encoding a mutated result. */
@@ -289,7 +291,14 @@ export function graphPreservation(binding: GraphBinding, source: GraphSource): G
   const derivedPair = partner === undefined ? undefined : deriveNodesFromEdges(partner);
 
   const isolate = result.isolates[0];
-  const mutatedOutput = isolate === undefined ? outputs.incidence : renameInOutput(outputs.incidence, isolate, `${isolate}-impostor`);
+  let mutatedOutput = outputs.incidence;
+  if (isolate !== undefined) {
+    const occupied = new Set(result.nodes);
+    const stem = `${isolate}-impostor`;
+    let replacement = stem;
+    for (let i = 1; occupied.has(replacement); i++) replacement = `${stem}-${i}`;
+    mutatedOutput = renameInOutput(outputs.incidence, isolate, replacement);
+  }
   const recoveredMutation = recoverGraph(mutatedOutput);
 
   return {

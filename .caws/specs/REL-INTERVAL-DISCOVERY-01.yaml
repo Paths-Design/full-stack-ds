@@ -1,0 +1,67 @@
+id: REL-INTERVAL-DISCOVERY-01
+title: 'Carry independently bound interval comparisons through unhosted discovery into the showcase'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Independent interval replay and integrated Chromium preserve keyed assignments, readback-only cases, clearing and recovery'
+created_at: '2026-12-20T10:58:08.077Z'
+updated_at: '2026-12-20T11:48:15.439Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-composite-preview.ts'
+    - 'scripts/analytical-inventory/composite-discovery'
+    - 'e2e/analytical-composite.spec.ts'
+    - 'e2e/analytical-interval.ts'
+    - 'docs/architecture/analytical-composite-output.md'
+    - docs/architecture/analytical-relation-doctrine.md
+  out: []
+invariants:
+  - 'Use declared readings and grain. No named form rules or selection from an incomplete prefix. Preserve hosted examples.'
+acceptance:
+  - id: A1
+    given: 'frozen open and close facts'
+    when: 'searching with two position channels and no host'
+    then: 'exact nine alternatives with three metric choices and bounded search incomplete'
+  - id: A2
+    given: 'a requested shared period comparison'
+    when: 'producing real showcase witnesses'
+    then: 'complete discovery yields paired geometry and readback and contradictory or missing evidence clears unsupported output'
+  - id: A3
+    given: 'the production route'
+    when: 'switching between fixed totals, mismatched intervals and recovery'
+    then: 'observe keyed marks and tables against independent facts and preserve readback without unsupported geometry'
+non_functional: {}
+contracts:
+  - name: 'interval-discovery'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Exact bounded alternatives, three metrics, one incomplete prefix and stale associations rejected across layouts. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/integrated-interval.json"
+    recorded_at: "2026-12-20T11:47:10.693Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/interval.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/composite-discovery/interval.mjs
+    commit_sha: "877d28064b84c66bf99ce0578fd4c8610a55b97a"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Default witnesses select period sharing from complete search. Conflicting endpoints retain readback, missing and invalid evidence yield no marks. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/integrated-interval.json"
+    recorded_at: "2026-12-20T11:47:13.571Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/interval.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-composite-preview.ts
+    commit_sha: "877d28064b84c66bf99ce0578fd4c8610a55b97a"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Production Chromium x/y q1 close 6 to 5 to 6 at fixed margins. Readback-only, missing, contradicted and interrupted controls cleared geometry. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/periodmain-observed.json and periodmain-identity.json"
+    recorded_at: "2026-12-20T11:47:16.264Z"
+    command: node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs periodmain all periodmain
+    exit_code: 0
+    artifact_path: e2e/analytical-interval.ts
+    commit_sha: "877d28064b84c66bf99ce0578fd4c8610a55b97a"

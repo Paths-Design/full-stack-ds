@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Typed Analytical Relations and Combinatorial Projection
 owner: "@darianrosebrook"
-updated: 2026-09-15
+updated: 2026-12-20
 governs:
   # Exist after stage 0 / 0.5 (the corpus contract and its integrity checker):
   - packages/ds-contracts/analytical-pack/**
@@ -18,7 +18,23 @@ governs:
 
 # Typed Analytical Relations and Combinatorial Projection
 
-This document is an **architecture doc whose ratification is bounded**: what `status: active` ratifies is that **the L0–L2 kernel survives construction and subtraction** (stage 1.5 of "Order of construction"), and nothing past it. What exists: the **corpus contract** — `packages/ds-contracts/analytical-pack/` (vocabulary, form-name denylist, case schema, corpus) and `packages/ds-codegen/src/analytical/corpus-integrity.ts`, which binds the corpus and this document to each other mechanically (the diagnostic catalogue and the vocabulary appendix below are parsed by it); the stage-1 kernel — one zod model (`packages/ds-codegen/src/analytical/relation-model.ts`) from which `relation.contract.schema.json`, the assertion grammar and the fixture schema are emitted, the answer-free fixtures and their binding ledger (`packages/ds-contracts/analytical-fixtures/`), and the engine (`engines.ts` with `structure.ts` and `judgment.ts`) that adjudicates every stage-1 corpus case three-valued (admissible / illegal / unproven) with exactly the expected diagnostic or obligation; and the stage-1.5 **necessity census** — every independently variable coordinate of the kernel (`census-stage1.json`) carries a witness (`witnesses.json`) or has left the kernel as not-yet-admitted with the stage that may re-earn it (`removals.json`), checked by `necessity.test.ts`. The kernel is exactly what the model emits; a coordinate that is not in it confers no standing. Stage 1.5 closed on one of four outcomes precommitted before any ablation ran — PASS; UNNECESSARY COORDINATES FOUND (remove, rerun conservation); >2-AXIS DEPENDENCY FOUND (stop: the factoring is falsified); FUTURE-ONLY COORDINATE FOUND (remove, record the reintroducing stage) — and the recorded outcome is PASS reached through the second and fourth (`removals.json`), with no dependency needing more than two coordinates. Stage 2 adds the **L3 derivation algebra**: seven typed operators (`aggregate-to-grain`, `join`, `nest`, `bin`, `normalize`, `project`, `graph`) over the same zod authority, and `derivation.ts`, which validates a *declared* result against the grain and the preconditions the operator determines. `OPERATOR_LAWS` states each operator's transition law in one place; `stimulus.ts` binds a closure's stimulus pair to the one occurrence its cited cause explains. Coordinate standing below L4 is decided by quotient rather than by inspection: `census.ts` derives every independently variable coordinate from the emitted fixture schema, `erasure-plan.ts` and `quotient.ts` execute an erasure into the language of `quotient-image.schema.json`, `erasure-audit.ts` measures each erasure's footprint, `closure.ts` discharges the dependent case a tagged union presents, `final-quotient.ts` checks the simultaneous removal set, and `baseline.ts`, `freeze.ts` and `authority.ts` conserve the ledgers those verdicts rest on. The stage-2 close condition is **open** — `subtraction-stage2.json` and its sibling bases still carry unadjudicated candidates — so the algebra is built and stage 2 is not ratified. A **bounded stage-3 experiment** now runs against that open stage-2 basis under the sequencing decision recorded below: `packages/ds-codegen/src/analytical/projection.ts` enumerates projection programs as the product of declared coordinate, channel and task choices, and its test evaluates the doctrine's four precommitted metamorphic controls plus an observer-sensitivity control. It is an experiment, not a ratification: it settles no coordinate, and the realizations, the analytical normal-form candidate (end of stage 3), projection completeness and the FSDS thesis remain provisional and unbuilt, with each later stage re-earning its coordinates with its own witnesses (see `document_governance.md`).
+**Ratification ends at L0–L2.** Stage 2 has an executable derivation algebra
+and open coordinate decisions. Bounded enumeration, composition and runtime
+experiments can expose missing distinctions while those decisions remain
+open. The [implementation snapshot](../current-implementation-snapshot.md)
+records the evidence for each consumer.
+
+The [corpus checker](../../packages/ds-codegen/src/analytical/corpus-integrity.ts)
+reads the diagnostic catalogue and vocabulary appendix below. The
+[relation model](../../packages/ds-codegen/src/analytical/relation-model.ts)
+defines the schemas. The [necessity tests](../../packages/ds-codegen/src/analytical/necessity.test.ts)
+check the stage-one census against witnesses and removals.
+For a proposed derivation, start with the transition in
+[OPERATOR_LAWS](../../packages/ds-codegen/src/analytical/derivation.ts).
+For a proposed removal, inspect the [erasure plan](../../packages/ds-codegen/src/analytical/erasure-plan.ts),
+[closure](../../packages/ds-codegen/src/analytical/closure.ts) and
+[final quotient](../../packages/ds-codegen/src/analytical/final-quotient.ts)
+together. Each answers a different question about what survives.
 
 It extends `normal-form.md`. Read that first.
 
@@ -287,6 +303,73 @@ from normalize. A binary enum needs only its single contrast.
 This check concerns value recovery within the current quotient. Retained
 coordinates can still await adjudication. Ratification also requires the
 subtraction and closure checks.
+
+### A distinction must survive at the result that uses it
+
+Consider two named results with grain `[a,b]`. One comes from a join
+and the other from nesting in the order `a`, then `b`. Always take
+the subtotal from the first result. Exchange the operators between
+the results while keeping the names fixed. The set of operators stays
+the same. The subtotal to `[b]` violates the hierarchy prefix rule
+only when the first result is nested. Subtotaling to `[a]` is the
+control in both orders.
+
+The [subtotal experiment](../../scripts/analytical-inventory/hierarchy/subtotal-swap.mjs)
+checks those schema judgments and compares two sets of readings. The
+current set distinguishes the exchange. With unresolved readings and
+direct derived vocabulary withheld, the grounded corpus still separates
+while the exchanged pair collapses. This is a hypothetical reduction.
+It neither changes a ledger nor establishes that any one pair is necessary.
+Run it from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/hierarchy/subtotal-swap.mjs`.
+
+When proposing a smaller basis, check three claims separately.
+
+1. Recover each declared value at its own occurrence. A locator that
+   first selects by operator already depends on the operator tag.
+   Withholding a direct reading leaves such dependencies in place.
+2. Keep every independently witnessed distinction. A set that recovers
+   the alphabet can still discard a ratified primitive.
+3. Compare grounded outcomes under the joint removal and test an
+   unfamiliar exchange with fixed names and a downstream consequence.
+   Once a case guides a rule change, keep it as a regression and reserve
+   a fresh case for the next generalization claim.
+
+### What a successful comparison can establish
+
+A [period comparison](analytical-composite-output.md#compare-readings-without-a-summary-host)
+can preserve every supplied binding while leaving the necessity of its
+representation open. To test necessity, identify what else disappears
+when a proposed distinction is erased.
+
+For example, inspect `relation.derivedBy.kind:project~graph` in the
+[closure ledger](../../packages/ds-contracts/analytical-fixtures/closures-stage2.json).
+Making the branch payloads alike forgets which fields supply the graph's
+source and target. Either binding can change a flow judgment on its own.
+A collision after deleting those bindings along with the operator tag
+cannot tell us which deletion caused the loss.
+
+Use the following checks before proposing a verdict.
+
+1. Read the stimulus receipt for the exact occurrence and cause. A held
+   receipt supports that association. It does not discharge the dependencies
+   of the erasure.
+2. Run `pnpm run analytical:closures` and inspect the affected coordinates.
+   Follow each to the [witnesses](../../packages/ds-contracts/analytical-fixtures/witnesses.json)
+   and [erasure footprints](../../packages/ds-contracts/analytical-fixtures/erasure-footprints.json).
+   Even a witness naming one coordinate may erase a sibling. For example,
+   erasing nest level incidence also erases level order. The
+   [support rules](../../packages/ds-codegen/src/analytical/support.ts)
+   distinguish that case from erasing only a fact's own refinements.
+3. If a required normalization erases an independently witnessed fact,
+   preserve that witness. Seek a comparison that isolates the proposed
+   distinction or test whether the operator and its arguments must be
+   represented together. More examples of the same joint deletion cannot
+   settle the question.
+
+Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gate`
+for the closure and verdict requirements. The final quotient can separate
+the grounded corpus with unresolved coordinates still available to it.
 
 ## Judgment conservation across projections
 
@@ -592,7 +675,9 @@ The doctrine is wrong, and should be narrowed or abandoned, if any of the follow
 
 ## What counts as complete
 
-Two bars, so the lane can neither stop early nor be denied a stopping point.
+State which claim the evidence supports. The
+[capability contract](analytical-capability-contract.md) defines the
+observations required for each milestone.
 
 | Bar | Requires |
 |---|---|
@@ -600,11 +685,24 @@ Two bars, so the lane can neither stop early nor be denied a stopping point.
 | **Projection system functionally complete** (end of stage 5) | Given structure + evidence + task, the legal projection set is enumerable; aliases are generated; combinators type from their parts; task understatement cannot evade channel-induced obligations; tabular and one visual target consume the same IR; a machine-comparable claim set proves the lore oracle; runtime conformance is witnessed against real rows; navigational and textual projections derive from the same source; losses and residues are explicit. |
 | **FSDS substrate experiment complete** (end of stage 6) | The same analytical IR crosses at least one genuinely hostile non-DOM realization after the web proof with zero per-target semantic interpretation; target-pack differences are channel inventories, not relation branches; the rail binds the projection program and the runtime witness without claiming pixel determinism; residue remains non-empty per family. |
 
-The semantic core can be called complete at the first bar without waiting for the third; the project thesis is not settled before the third. Stage 6 is what says whether this taught something about compositional normal forms or merely built a good web analytical grammar.
+Consider the [isolated-node probe](../../scripts/analytical-inventory/graph-occurrences/README.md).
+Removing one of two isolates leaves every edge intact. Predict the surviving
+node from the declared population, then check the result and each decoded
+peer against that prediction. Counting edges misses the change. Comparing
+the peers only to each other can miss a wrong source population.
+
+That check establishes a distinction in the graph result. A claim about
+navigation also needs an observed route to the surviving node. A claim
+about transfer requires the receiving target to preserve that same identity
+without reconstructing the population from incident edges. The FSDS thesis
+requires this last kind of evidence even when the semantic core is settled.
 
 ## What this does not claim
 
-- It does not claim the projection space, the enumerator, or any realization is built, and it does not claim stage 2 is ratified. The corpus contract and its integrity checker exist; the L0–L2 kernel — relation model, engines, schema emission, and the necessity census — is built and tested, and that kernel is what `status: active` ratifies. The L3 derivation algebra and the erasure, quotient, closure and receipt apparatus are built and tested under an open close condition; nothing past L0–L2 is ratified by this document.
+- The construction and subtraction result applies to L0–L2. Bounded
+  consumers and their runtime witnesses carry the scope stated in the
+  [capability contract](analytical-capability-contract.md). Stage 2
+  ratification, general enumeration and full realization remain open.
 - It does not claim the field algebra is complete, and it does not claim every term in the appendix has earned its place. It claims the *layering* is right, expects the fields to grow, and requires each to carry a necessity witness before stage 1 keeps it.
 - It does not claim that a case's prose is exhausted by its declared terms. The mechanical claim is narrower: every declared vocabulary reference resolves, the vocabulary equals this document's appendix, and no form name appears outside the colloquial field. Semantic completeness is what the structured relation representation of stage 1 provides; prose cannot.
 - It does not tell anyone what "revenue," "temperature," "country," or "customer" *is* in the world. It can say a value has ratio semantics, a currency unit, temporal extent, aggregation rules, provenance, and uncertainty. That is analytical meaning, not denotation. Concept identity, causal structure, and source ontology are deliberately out of scope so that, if a later layer needs them, it is possible to tell which layer did the work.

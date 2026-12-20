@@ -1,0 +1,24 @@
+{
+ "scope":"Day 2 in the frozen regional population. The alternate site exchanges the locations of numeric 1 and I. The quantity association is fixed to each original warehouse. Change only the location binding for the first transition. Observe accessible row names, arrow navigation, table identity and actual geometry in Chromium.",
+ "input":{
+   "snapshot":{
+     "day":2,
+     "locationField":"warehouse",
+     "locations":[[1,"West"],["number 1","West"],["B","East"],["I","East"]],
+     "products":[["p","items"],["q","items"],["m","kg"]],
+     "stock":[[1,1,"p",4,"I"],[1,1,"q",2,"I"],[1,"number 1","p",6,"number 1"],[1,"B","p",0,"B"],[1,"I","p",2,1],[2,1,"p",5,"I"],[2,1,"q",3,"I"],[2,"number 1","p",6,"number 1"],[2,"B","p",0,"B"],[2,"I","p",2,1]]
+   },
+   "filter":"West"
+ },
+ "cases":{
+   "warehouse":{"status":"selected","keys":[1,"number 1"],"values":[8,6],"widths":[16,12],"names":["West / number 1: 8 items","West / \"number 1\": 6 items"]},
+   "alternate":{"status":"selected","keys":["number 1","I"],"values":[6,2],"widths":[12,4],"names":["West / \"number 1\": 6 items","West / I: 2 items"]},
+   "stale":{"status":"refused","marks":0},
+   "missing":{"status":"unproven","marks":0},
+   "absentDay":{"status":"empty","marks":0},
+   "mixed":{"status":"refused","marks":0},
+   "readback":{"status":"selected","keys":["number 1","I"],"values":[6,2],"widths":[],"names":["West / \"number 1\": 6 items","West / I: 2 items"]},
+   "ambiguousInput":{"status":"refused","marks":0},
+   "recovered":{"status":"selected","keys":[1,"number 1"],"values":[8,6],"widths":[16,12],"names":["West / number 1: 8 items","West / \"number 1\": 6 items"]}
+ }
+}
