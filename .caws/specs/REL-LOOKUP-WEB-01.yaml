@@ -49,3 +49,11 @@ evidence:
     exit_code: 0
     artifact_path: e2e/analytical-inventory.ts
     commit_sha: "89f903761a603c4585a16ada604778507a1b6fd5"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "web/stable.json and stable-observed.json. Refused stale and mixed, unproven missing, empty absent day, ambiguous 400 without carrier. All five clear previous marks and rows."
+    recorded_at: "2026-12-20T03:21:31.106Z"
+    command: node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs stable focused stable
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/lookup/web-expected.json
+    commit_sha: "89f903761a603c4585a16ada604778507a1b6fd5"
