@@ -371,6 +371,16 @@ Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gat
 for the closure and verdict requirements. The final quotient can separate
 the grounded corpus with unresolved coordinates still available to it.
 
+### Can the result itself be summed?
+
+Authorization to collapse one axis says nothing about collapsing the
+axes left in the result. Check the grain again for every subtotal and
+grand total. Selecting one date discharges a time restriction for that
+snapshot only. Displaying several dates preserves the separate balances.
+Even a total hidden from the final graphic can invalidate an otherwise
+lawful display if computing it overflows. See the
+[binding and total checks](analytical-capability-contract.md#which-operation-reaches-the-consumer).
+
 ### Does the declaration matter, and who owns it?
 
 Run the [presence experiment](../../scripts/analytical-inventory/holder-presence/replay.mjs)
