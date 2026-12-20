@@ -48,5 +48,6 @@ export function assertExample(component, facts) {
     assert.equal(facts.early.visible,false,"spinner hidden before delay");
     assert.ok(facts.late.elapsed>=3000,"late observation occurs after delay");
     assert.equal(facts.late.visible,true,"spinner visible after delay");
+    assert.equal(facts.namedStatuses,1,"caller label names one loading status");
   }
 }
