@@ -280,7 +280,7 @@ describe("the witness audit", () => {
 
   it("classifies the filed witnesses and leaves none with an unresolved plan", () => {
     // 47 at stage 1.5, plus the stage-2 necessities added by later adjudications.
-    expect(live.witnesses.length).toBe(71);
+    expect(live.witnesses.length).toBe(72);
     expect(byVerdict("unresolved-plan")).toEqual([]);
   });
 
@@ -298,6 +298,7 @@ describe("the witness audit", () => {
       "assertion.kind + assertion.aggregate.op",
       "assertion.kind:aggregate~ratio-comparison + assertion.aggregate.op",
       "evidence.grainWitness#present",
+      "evidence.rows.*#present",
       "field.additivity#present",
       "field.additivity.kind",
       "field.temporality#present",
@@ -440,7 +441,7 @@ describe("the terminal invariant is measured over the population the report name
       expect(bend((x) => { x.scopes.quotientLanguageInvalid.specimens = 112; }), `${side}: wrong scope count`).toEqual([
         // The scope check fires FIRST and names the population it did not check,
         // so the mutation surfaces as the terminal-invariant scope complaint.
-        expect.stringContaining("measured over 112 of 225 specimens"),
+        expect.stringContaining("measured over 112 of 227 specimens"),
       ]);
       // No named population at all: coverage could only be compared by count.
       expect(bend((x) => { delete (x.specimens as unknown as Record<string, unknown>).populationDigest; }), `${side}: no named population`).toEqual([
@@ -605,7 +606,7 @@ describe("the terminal invariant is measured over the population the report name
     // A null recorded scope must not suppress detection of a changed current one.
     const suppressed = run((r, l) => { r.scopes.sourceLanguageDeparture = null; l.scopes.sourceLanguageDeparture.populationDigest = "0".repeat(64); });
     expectProblem(suppressed, "RECORDED", "sourceLanguageDeparture scope is not a scope", "null scope beside a changed current digest");
-    expectProblem(run((r) => { r.scopes.sourceLanguageDeparture.specimens = 999; }), "RECORDED", "sourceLanguageDeparture scope covers 999 specimens, not the 135 authored", "source count 999");
+    expectProblem(run((r) => { r.scopes.sourceLanguageDeparture.specimens = 999; }), "RECORDED", "sourceLanguageDeparture scope covers 999 specimens, not the 137 authored", "source count 999");
     expectProblem(run((r) => { r.specimens.total = 0; r.scopes.quotientLanguageInvalid.specimens = 0; }), "RECORDED", "specimens.total 0 is not corpus + stimuli + synthesized", "total 0 beside unchanged components");
 
     // BOTH-SIDES corruptions of the fields that only had equality comparisons.
@@ -844,14 +845,16 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
       byId.set(f.id, set);
     }
     const shared = [...byId].filter(([, cs]) => cs.size > 1);
-    expect(s.fixtures.length).toBe(225);
+    expect(s.fixtures.length).toBe(227);
     // Both quantitative bin operands have the same patched id and distinct declarations.
     expect(byId.get("FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED")?.size).toBe(2);
     expect(byId.get("FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED")?.size).toBe(3);
     expect(byId.size).toBe(115);
+    expect(byId.get("FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED")?.size).toBe(2);
+    expect(byId.get("FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED")?.size).toBe(4);
     expect(byId.get("FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED")?.size).toBe(2);
     expect(byId.get("FX_READINGS_BINNED_NO_CLOSURE_PATCHED")?.size).toBe(2);
-    expect(shared.length).toBe(31);
+    expect(shared.length).toBe(32);
     // Not one of them is a benign repeat: every shared id carries two or more DIFFERENT fixtures.
     expect(shared.every(([, cs]) => cs.size > 1)).toBe(true);
     expect(Math.max(...shared.map(([, cs]) => cs.size))).toBe(31);
@@ -868,12 +871,10 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
     expect(s.fixtures.filter((f) => hasOutcome(f, oracle) && !contentMatches(f, oracle)).length).toBe(86);
   });
 
-  it("reduces the discriminating set to ONE, and that one is not a witness for presence either", () => {
-    // Restricting to content-bound specimens can only REMOVE pairs, never add one, so this is
-    // the corrected reading rather than a narrower window. The id-resolving version reported two.
+  it("finds no discriminating unresolved pair among content-bound specimens", () => {
     const doc = loadSubtraction();
     const unresolved = doc.basis.candidates.filter((id) => (doc.verdicts[id]?.disposition ?? "unresolved") === "unresolved");
-    expect(unresolved.length).toBe(65);
+    expect(unresolved.length).toBe(64);
 
     const s = specimens();
     const oracle = loadOracle();
@@ -907,10 +908,8 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
       const carries = (i: number) => JSON.stringify(s.fixtures[i]).includes(`"${holder}"`);
       if (hits.some(([i, j]) => carries(i) !== carries(j))) varying.push(id);
     }
-    expect(witnessable).toEqual(["evidence.rows.*#present"]);
-    // ...and it fails the presence test, so NO unresolved candidate is blocked by the instrument
-    // or by a badly chosen pair. The remaining work is corpus coverage, and a new case that makes
-    // one of these discriminating will fail this assertion rather than pass quietly.
+    expect(witnessable).toEqual([]);
+    expect(doc.verdicts["evidence.rows.*#present"]?.disposition).toBe("witnessed");
     expect(varying).toEqual([]);
   }, 120_000);
 });

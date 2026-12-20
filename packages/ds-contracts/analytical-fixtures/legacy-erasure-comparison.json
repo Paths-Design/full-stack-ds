@@ -7,10 +7,10 @@
  },
  "population": {
   "corpus": 91,
-  "stimuli": 44,
+  "stimuli": 46,
   "synthesized": 90,
-  "total": 225,
-  "membershipDigest": "64f0d049a3061f8b0202478c6aa059f309e2e2e3bff17ae92475dfacc6501b62"
+  "total": 227,
+  "membershipDigest": "856735dfb20d018eff3d1bf88b9324f3211056ba47d5cefc0f793a40c7d6f6b7"
  },
  "coordinates": {
   "legacy": 171,
@@ -25,14 +25,14 @@
   ],
   "onlyNew": []
  },
- "pairs": 38475,
+ "pairs": 38817,
  "agree": {
-  "count": 27069,
-  "digest": "af504ca99066c08a1f5a017fdb76ab3ab6265654a2bc831495ce4aaaa3afe991"
+  "count": 27313,
+  "digest": "34735d55d390b10c18f13a5fbefea65df2b1458a8b94c7deda7a1c1ab06278b0"
  },
  "classes": {
   "new-no-plan": {
-   "count": 6075,
+   "count": 6129,
    "plans": [
     "assertion.aggregate.along",
     "assertion.aggregate.field",
@@ -71,7 +71,7 @@
    }
   },
   "only-legacy-coordinate": {
-   "count": 1125,
+   "count": 1135,
    "plans": [
     "assertion.aggregate.along#order",
     "evidence.grainWitness#order",
@@ -88,7 +88,7 @@
    }
   },
   "merge-enum-members:scalar>class:legacy-valid": {
-   "count": 2569,
+   "count": 2591,
    "plans": [
     "assertion.aggregate.nulls:as-zero~as-observed",
     "assertion.aggregate.nulls:exclude~as-observed",
@@ -157,7 +157,7 @@
    }
   },
   "forget-value:absent>hole:legacy-invalid": {
-   "count": 999,
+   "count": 1008,
    "plans": [
     "assertion.aggregate.op",
     "assertion.kind",
@@ -179,7 +179,7 @@
    }
   },
   "merge-enum-members:scalar>class:legacy-invalid": {
-   "count": 291,
+   "count": 292,
    "plans": [
     "assertion.kind:aggregate~ratio-comparison",
     "field.additivity.kind:additive~semi-additive",
@@ -216,8 +216,23 @@
     ]
    }
   },
+  "delete-holder:absent>empty-evidence:legacy-valid": {
+   "count": 1,
+   "plans": [
+    "evidence.grainWitness#present"
+   ],
+   "law": "a whole optional declaration is forgotten by deletion; a required declaration cannot be forgotten by deletion",
+   "disposition": "Deleting grainWitness leaves its parent evidence container intact. The pinned walker also prunes the empty parent. Both images are legal and differ only in parent presence.",
+   "sample": {
+    "plan": "evidence.grainWitness#present",
+    "specimen": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+    "diff": [
+     "evidence: (absent) -> {}"
+    ]
+   }
+  },
   "forget-value:absent>hole:legacy-valid": {
-   "count": 53,
+   "count": 54,
    "plans": [
     "field.additivity.kind",
     "field.temporality.kind"
@@ -953,6 +968,13 @@
   ],
   [
    "assertion.aggregate.along",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -1221,6 +1243,13 @@
    "assertion.aggregate.along",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -2528,6 +2557,13 @@
   ],
   [
    "assertion.aggregate.along#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -2796,6 +2832,13 @@
    "assertion.aggregate.along#order",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "only-legacy-coordinate"
   ],
@@ -4103,6 +4146,13 @@
   ],
   [
    "assertion.aggregate.field",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -4371,6 +4421,13 @@
    "assertion.aggregate.field",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -5860,6 +5917,13 @@
   ],
   [
    "assertion.aggregate.op",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "f1a9e7b0fa88",
+   "0b469133230a",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "0e30bfccc3a8",
    "061110f007b1",
@@ -6129,6 +6193,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "d56443055f01",
    "3ccb7f309114",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d12606348539",
+   "1d9d5ca2b7af",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -9164,6 +9235,13 @@
   ],
   [
    "assertion.aggregate.op:sum~count",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "7999199c3a7e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~count",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "dd1d3fe61581",
@@ -9265,6 +9343,13 @@
    "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
    "b0ef2435dcc1",
    "d6239ef3d7e2",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~count",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "62575d8fac98",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -9836,6 +9921,13 @@
   ],
   [
    "assertion.aggregate.op:sum~mean",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "22a9226bf59b",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~mean",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "9e2875bf82cf",
@@ -9986,6 +10078,13 @@
    "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
    "b0ef2435dcc1",
    "e1f5d3fa7d94",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~mean",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "b7ea08abab1f",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -10886,6 +10985,13 @@
   ],
   [
    "assertion.aggregate.op:sum~min",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "d9bd8c4a9326",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "7c237e48956c",
@@ -11106,6 +11212,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "faf63d1354a2",
    "8db6708e0313",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "84a88308f203",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -12153,6 +12266,13 @@
   ],
   [
    "assertion.aggregate.relation",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -12421,6 +12541,13 @@
    "assertion.aggregate.relation",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -13728,6 +13855,13 @@
   ],
   [
    "assertion.kind",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "fba9152d1f26",
+   "859f18d96998",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "6784412627f1",
    "463fa1bf972e",
@@ -13997,6 +14131,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "5d76839e8b31",
    "7cd3e3160684",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "ce97beaa03d3",
+   "ab6f2ff5f842",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -15303,6 +15444,13 @@
   ],
   [
    "assertion.kind:aggregate~ratio-comparison",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "b76d51cdc143",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "26c717799d22",
@@ -15572,6 +15720,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
    "ff755c58bdc4",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "8e7dd4beb5cb",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -16878,6 +17033,13 @@
   ],
   [
    "assertion.ratio-comparison.field",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -17146,6 +17308,13 @@
    "assertion.ratio-comparison.field",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -18453,6 +18622,13 @@
   ],
   [
    "assertion.ratio-comparison.relation",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -18721,6 +18897,13 @@
    "assertion.ratio-comparison.relation",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -20028,6 +20211,13 @@
   ],
   [
    "evidence.grainWitness",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -20296,6 +20486,13 @@
    "evidence.grainWitness",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -21598,6 +21795,13 @@
    "evidence.grainWitness#order",
    "FX_P_OHLC",
    "d22efbf3bb86",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
    "-",
    "only-legacy-coordinate"
   ],
@@ -21871,6 +22075,13 @@
    "evidence.grainWitness#order",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "only-legacy-coordinate"
   ],
@@ -22540,6 +22751,13 @@
    "only-legacy-coordinate"
   ],
   [
+   "evidence.grainWitness#present",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "155182860468",
+   "a58062062c02",
+   "delete-holder:absent>empty-evidence:legacy-valid"
+  ],
+  [
    "field.additivity.kind",
    "FX_STOCK_SUM_ALONG_DATE",
    "ec06d3f0c2c6",
@@ -22594,6 +22812,13 @@
    "7e2a0fe25eb6",
    "d0068386dd28",
    "forget-value:absent>hole:legacy-valid"
+  ],
+  [
+   "field.additivity.kind",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "327f99e4e329",
+   "e8d69936853c",
+   "forget-value:absent>hole:legacy-invalid"
   ],
   [
    "field.additivity.kind",
@@ -22828,6 +23053,13 @@
   ],
   [
    "field.additivity.kind:additive~semi-additive",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "e5296bc009e7",
+   "02e6941b6ab6",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "field.additivity.kind:additive~semi-additive",
    "FX_GDP_PER_CAPITA_ROLLUP_MEAN_PATCHED",
    "ab3fe73867b0",
    "43cbe07d5038",
@@ -22982,6 +23214,13 @@
   ],
   [
    "field.additivity.kind:semi-additive~non-additive",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "a2d8dc874175",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.additivity.kind:semi-additive~non-additive",
    "FX_GDP_PER_CAPITA_ROLLUP_MEAN_PATCHED",
    "9fc88a50e198",
    "34f25896118a",
@@ -23104,6 +23343,13 @@
    "FX_H_INVENTORY_VALUE_UNKNOWN_UNIT",
    "4fcdb45ff7bc",
    "72e9ccbd277c",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.additivity.kind:semi-additive~ratio-measure",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "e261db4bf59a",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -23794,6 +24040,13 @@
   ],
   [
    "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -24062,6 +24315,13 @@
    "field.additivity.semi-additive.nonAdditiveAlong",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -25369,6 +25629,13 @@
   ],
   [
    "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -25637,6 +25904,13 @@
    "field.additivity.semi-additive.nonAdditiveAlong#order",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "only-legacy-coordinate"
   ],
@@ -26944,6 +27218,13 @@
   ],
   [
    "field.bounds.lower",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -27212,6 +27493,13 @@
    "field.bounds.lower",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -28561,6 +28849,13 @@
   ],
   [
    "field.bounds.upper",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -28829,6 +29124,13 @@
    "field.bounds.upper",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -29716,6 +30018,13 @@
   ],
   [
    "field.temporality.kind",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "169f14b917f4",
+   "bb02a54e4d66",
+   "forget-value:absent>hole:legacy-valid"
+  ],
+  [
+   "field.temporality.kind",
    "FX_N_SURVIVAL_MEAN_EXCLUDE_CENSORED_PATCHED",
    "f34fad997ef1",
    "ef61d6d8ef26",
@@ -30041,6 +30350,13 @@
    "FX_P_OHLC",
    "a9940454161d",
    "cc9211026f15",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.temporality.kind:instant~interval",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "ee100aed6022",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -30878,6 +31194,13 @@
   ],
   [
    "field.transformation",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "f18fd1261c0b",
+   "319bf1ad3afb",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "c07f81b598f5",
    "27105267ec74",
@@ -31147,6 +31470,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "6b5defba1733",
    "2ce54b7f95b4",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "0a80b896565d",
+   "762280a8086b",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -32397,6 +32727,13 @@
   ],
   [
    "field.transformation:interval~ratio",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "0cdc1ee63f49",
+   "93e2acf4081e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "b49731f60f60",
    "cb3517f6d723",
@@ -32659,6 +32996,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "7881c8196e1c",
    "30174cef1cb0",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "7df7a86cbda7",
+   "97a9538f08b9",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -33762,6 +34106,13 @@
   ],
   [
    "field.transformation:nominal~interval",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "aeb66ac9669a",
+   "11cb35631fca",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "50e3647cb5ab",
@@ -34031,6 +34382,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
    "395faff08169",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "432a8ce02531",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -35316,6 +35674,13 @@
   ],
   [
    "field.transformation:nominal~ordinal",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "83de308fc3fc",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "c4b667faeb90",
@@ -35571,6 +35936,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
    "2b6c368db57a",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "5ef368cfffe4",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -36863,6 +37235,13 @@
   ],
   [
    "field.transformation:nominal~ratio",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "347edb6d352d",
+   "aba31662ad3f",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "3053ff4c6ac6",
    "ef953deeebcf",
@@ -37132,6 +37511,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "d2c106e8d888",
    "d5614ba7645e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "2be209c23a57",
+   "9c815dfb3c14",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -37986,6 +38372,13 @@
    "FX_P_OHLC",
    "74a81f186238",
    "0d52d269a33e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~interval",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "57f610abedff",
+   "978b31b7770d",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -38914,6 +39307,13 @@
   ],
   [
    "field.transformation:ordinal~ratio",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "bb648cc507ab",
+   "25e0b88e5a2b",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "51026530fee1",
    "32618e0f91be",
@@ -39169,6 +39569,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "98f47dd7eff8",
    "c8dc6cee8ae9",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "6c7be9c7fd1f",
+   "a908e185671d",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -40419,6 +40826,13 @@
   ],
   [
    "field.whole.perRow",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -40687,6 +41101,13 @@
    "field.whole.perRow",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -42302,6 +42723,13 @@
   ],
   [
    "relation.derivedBy.aggregate-to-grain.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -42570,6 +42998,13 @@
    "relation.derivedBy.aggregate-to-grain.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -44024,6 +44459,13 @@
   ],
   [
    "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -44292,6 +44734,13 @@
    "relation.derivedBy.aggregate-to-grain.toGrain",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -45802,6 +46251,13 @@
   ],
   [
    "relation.derivedBy.bin.field",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -46070,6 +46526,13 @@
    "relation.derivedBy.bin.field",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -47454,6 +47917,13 @@
   ],
   [
    "relation.derivedBy.bin.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -47722,6 +48192,13 @@
    "relation.derivedBy.bin.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -49113,6 +49590,13 @@
   ],
   [
    "relation.derivedBy.graph.edgeFrom",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -49381,6 +49865,13 @@
    "relation.derivedBy.graph.edgeFrom",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -50800,6 +51291,13 @@
   ],
   [
    "relation.derivedBy.graph.edgeTo",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -51068,6 +51566,13 @@
    "relation.derivedBy.graph.edgeTo",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -52487,6 +52992,13 @@
   ],
   [
    "relation.derivedBy.graph.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -52755,6 +53267,13 @@
    "relation.derivedBy.graph.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -54181,6 +54700,13 @@
   ],
   [
    "relation.derivedBy.graph.value",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -54449,6 +54975,13 @@
    "relation.derivedBy.graph.value",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -56141,6 +56674,13 @@
   ],
   [
    "relation.derivedBy.join.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -56409,6 +56949,13 @@
    "relation.derivedBy.join.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -57786,6 +58333,13 @@
   ],
   [
    "relation.derivedBy.join.with",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -58054,6 +58608,13 @@
    "relation.derivedBy.join.with",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -64128,6 +64689,13 @@
   ],
   [
    "relation.derivedBy.nest.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -64396,6 +64964,13 @@
    "relation.derivedBy.nest.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -65885,6 +66460,13 @@
   ],
   [
    "relation.derivedBy.nest.levels",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -66153,6 +66735,13 @@
    "relation.derivedBy.nest.levels",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -67817,6 +68406,13 @@
   ],
   [
    "relation.derivedBy.normalize.field",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -68085,6 +68681,13 @@
    "relation.derivedBy.normalize.field",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -69441,6 +70044,13 @@
   ],
   [
    "relation.derivedBy.normalize.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -69709,6 +70319,13 @@
    "relation.derivedBy.normalize.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -71079,6 +71696,13 @@
   ],
   [
    "relation.derivedBy.project.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -71347,6 +71971,13 @@
    "relation.derivedBy.project.from",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -72710,6 +73341,13 @@
   ],
   [
    "relation.derivedBy.project.keep",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -72978,6 +73616,13 @@
    "relation.derivedBy.project.keep",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -74383,6 +75028,13 @@
   ],
   [
    "relation.derivedBy.project.keep#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -74651,6 +75303,13 @@
    "relation.derivedBy.project.keep#order",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "only-legacy-coordinate"
   ],
@@ -75958,6 +76617,13 @@
   ],
   [
    "relation.grain",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "5ca2238314a7",
+   "87fd0ce5033f",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "8737fecb4544",
    "47868b9751c0",
@@ -76227,6 +76893,13 @@
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "eab99b464be3",
    "fa1f62b3efe4",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "6b1935073e80",
+   "389203e0c6d7",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -77533,6 +78206,13 @@
   ],
   [
    "structure.peers[]",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -77801,6 +78481,13 @@
    "structure.peers[]",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "new-no-plan"
   ],
@@ -79220,6 +79907,13 @@
   ],
   [
    "structure.peers[]#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -79488,6 +80182,13 @@
    "structure.peers[]#order",
    "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
    "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
    "-",
    "only-legacy-coordinate"
   ],

@@ -116,6 +116,20 @@ describe("every divergence is read under its law, and an unknown shape is not fi
     expect(c.disposition).toMatch(/not scored as agreement/);
   });
 
+  it("attributes only the exact empty evidence parent to grain witness deletion", () => {
+    const pair = { ...base(), operation: "delete-holder", coordinate: "evidence.grainWitness#present",
+      legacyImage: { id: "x" }, newImage: { id: "x", evidence: {} } };
+    const result = classifyDivergence(pair);
+    expect(result.class).toBe("delete-holder:absent>empty-evidence:legacy-valid");
+    expect(result.diff).toEqual(["evidence: (absent) -> {}"]);
+    for (const change of [
+      { coordinate: "evidence.rows.*#present" },
+      { newImage: { id: "x", evidence: [] } },
+      { newImage: { id: "x", evidence: {}, other: {} } },
+      { legacyValidInSourceSchema: null },
+    ]) expect(classifyDivergence({ ...pair, ...change }).disposition).toMatch(/^UNCLASSIFIED/);
+  });
+
   it("an unforeseen shape is labelled UNCLASSIFIED rather than given a disposition", () => {
     // A scalar becoming a one-element list: the leaf `.r.x` vanishes and `.r.x.0`
     // appears, so the mechanical signature is two shapes, and no law entry

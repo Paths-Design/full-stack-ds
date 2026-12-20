@@ -1,19 +1,10 @@
 /**
  * Necessity-witness harness (REL-FIELD-ALGEBRA-02 Phase B, invariants 5-8).
  *
- * External to the engine by construction: nothing here imports `engines.ts`
- * or `judgment.ts`. A witness's required outcomes come from the frozen oracle
- * (corpus cases, their admissible neighbours, obligation triads), from the
- * pre-harness holdout expectations, or from a hand adjudication that cites its
- * cause; never from engine output. What the harness proves is a property of
- * the REPRESENTATION: two structures the oracle must tell apart become
- * indistinguishable once a coordinate is erased.
- *
- * Coordinate states are exactly two (invariant 4): `ratified` (a witness in
- * `witnesses.json` holds for it) or `not-yet-admitted` (an entry in
- * `removals.json`). Stage-1 coordinates the kernel carries under another name
- * (the D6 factorization, merged enum members) are mapped to the kernel
- * coordinate that witnesses them; the map is data in `removals.json`.
+ * Expected outcomes come from corpus cases, their neighbours, triads,
+ * holdouts or a hand adjudication. The engine checks authored patches
+ * against those expectations. A collision must be attributable to the
+ * named distinction. Primitive standing also requires a support check.
  */
 import * as fs from "node:fs";
 import { Ajv } from "ajv";
@@ -329,7 +320,8 @@ export type WitnessFailure =
   /**
    * The collision is over a difference the witness does not name.
    *
-   * The measured instance: a bound incidence erasure lands on ONE arrangement
+   * Deleting two occupied holders can conflate different contents.
+   * Likewise, a bound incidence erasure lands on ONE arrangement
    * of declared names, so it destroys the arrangement collaterally — and a
    * pair whose sides hold the SAME occupant multiset at one list slot differs
    * in nothing but the arrangement, which is `#order`'s degree of freedom. A
@@ -497,8 +489,23 @@ export function checkWitness(
     }
     if (failures.some(f => f.code === "ERASURE_NOT_CONFLUENT")) return { ok: false, failures, isolation, a, b };
   }
-  if (canonical(eraseAll(a.fixture, coords)) !== canonical(eraseAll(b.fixture, coords))) {
+  const leftImage = canonical(eraseAll(a.fixture, coords));
+  const rightImage = canonical(eraseAll(b.fixture, coords));
+  if (leftImage !== rightImage) {
     failures.push({ code: "NO_COLLISION", detail: `erasing ${w.coordinates.join(" + ")} does not identify the stimuli` });
+  } else if (coords.length === 1 && planFor(coords[0]!)?.operation.kind === "delete-holder") {
+    // A primitive presence witness needs a literal absent neighbour in the
+    // canonical representation. A pair of occupied holders can collide just
+    // because deletion discards their contents. Joint witnesses use the
+    // separate minimality and combined isolation checks below.
+    const leftChanged = canonical(a.fixture) !== leftImage;
+    const rightChanged = canonical(b.fixture) !== rightImage;
+    if (leftChanged === rightChanged) {
+      failures.push({
+        code: "DIFFERENCE_MISATTRIBUTED",
+        detail: `${coords[0]!.id}: presence erasure must leave exactly one side unchanged`,
+      });
+    }
   }
   if (coords.length === 2) {
     for (const c of coords) {
