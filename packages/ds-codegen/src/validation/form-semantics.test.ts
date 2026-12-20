@@ -68,6 +68,30 @@ describe("native submission contract semantics", () => {
     expect(issues(c).map(i => i.pointer)).toEqual(["/form/name", "/form/formProp", "/form/required", "/form/serialization"]);
   });
 
+  it.each([
+    ["OTP", "encoding", "date"],
+    ["OTP", "valueSource", "static:invalid"],
+    ["OTP", "valueSource", "prop:value"],
+    ["OTP", "multiple", true],
+    ["OTP", "omitWhen", "unchecked"],
+    ["Calendar", "multiple", false],
+    ["Calendar", "multiple", undefined],
+    ["Calendar", "encoding", undefined],
+    ["Calendar", "valueSource", "channel:month"],
+    ["Calendar", "omitWhen", "never"],
+    ["Switch", "omitWhen", "never"],
+    ["Checkbox", "valueSource", "channel:checked"],
+    ["Input", "valueSource", "prop:name"],
+    ["TextField", "omitWhen", "empty"],
+    ["RadioGroup", "omitWhen", "empty"],
+    ["RadioGroup", "valueType", "number"],
+  ] as const)("rejects %s serialization %s = %s inconsistent with its value carrier", (name, key, value) => {
+    const c = JSON.parse(fs.readFileSync(path.resolve("packages/ds-contracts/components", name, name + ".contract.json"), "utf8")) as ComponentContract;
+    c.name = "RenamedControl";
+    Object.assign(c.form!.serialization!, { [key]: value });
+    expect(issues(c).map(i => i.pointer)).toContain("/form/serialization/" + key);
+  });
+
   it("validates native form metadata throughout the real corpus", () => {
     const root = path.resolve("packages/ds-contracts/components");
     const files = fs.readdirSync(root).map(n => path.join(root, n, `${n}.contract.json`)).filter(p => fs.existsSync(p));
