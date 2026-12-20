@@ -1,0 +1,40 @@
+id: NPM-WEB-PROGRESS-01
+title: 'Realize web Progress geometry and localized values'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-20T03:47:22.758Z'
+updated_at: '2026-12-20T03:47:22.758Z'
+created_by_session: '01a29188-d0eb-7fb3-93b8-aa7c42e887e1'
+blast_radius:
+  modules:
+    - 'Progress contract and web lowering'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/Progress'
+    - 'packages/ds-contracts/component.contract.schema.json'
+    - 'packages/ds-codegen/src'
+    - 'packages/ds-react/src/components/Progress'
+    - 'packages/ds-vue/src/components/Progress'
+    - 'packages/ds-svelte/src/components/Progress'
+    - 'packages/ds-angular/src/components/Progress'
+    - 'packages/ds-lit/src/components/Progress'
+    - 'src/consumption'
+  out: []
+invariants:
+  - 'Component semantics remain contract driven without component identity branches'
+acceptance:
+  - id: A1
+    given: 'installed web consumers with explicit localized labels and formatters'
+    when: 'determinate zero and fifty or indeterminate values are rendered'
+    then: 'value visibility and accessibility reflect inputs and custom formatter receives value and maximum'
+  - id: A2
+    given: 'linear and circular variants at each size'
+    when: 'rendered in Chromium with normal and reduced motion'
+    then: 'geometry differs by variant and size and indeterminate motion respects reduced motion'
+non_functional: {}
+contracts:
+  - name: 'Progress'
+    type: behavior
+    path: 'packages/ds-contracts/components/Progress/Progress.contract.json'
