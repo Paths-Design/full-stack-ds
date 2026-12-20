@@ -2,7 +2,22 @@ import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 import { providerCases } from "./fixtures.mjs";
 
-export function verifyCompilerRuns(framework, runs) {
+export function compilerConfig(framework, mode, files) {
+  assert.ok(["Bundler", "NodeNext"].includes(mode), "unknown compiler configuration");
+  return {
+    compilerOptions: {
+      target: "ES2022", module: mode === "Bundler" ? "ESNext" : "NodeNext", moduleResolution: mode, types: [],
+      strict: true, noEmit: true, skipLibCheck: false, isolatedModules: true, verbatimModuleSyntax: true,
+      ...(framework === "react" ? { jsx: "react-jsx" } : {}),
+      ...(framework === "angular" ? { experimentalDecorators: true, useDefineForClassFields: false } : {}),
+    },
+    ...(framework === "angular" ? { angularCompilerOptions: { strictTemplates: true } } : {}),
+    ...(framework === "vue" ? { vueCompilerOptions: { strictTemplates: true } } : {}),
+    include: files.map(c => "./" + c.file),
+  };
+}
+
+export function verifyCompilerRuns(framework, runs, mode = "Bundler") {
   const matrix = providerCases(framework);
   assert.equal(runs.length, 2, "require both positive and negative compiler runs");
   for (const [index, group] of ["positive", "negative"].entries()) {
@@ -11,6 +26,7 @@ export function verifyCompilerRuns(framework, runs) {
     assert.equal(run.group, group);
     const cases = matrix.filter(c => (c.issue === "valid") === (group === "positive"));
     assert.deepEqual(run.files, cases, "type consumer fixture drift");
+    assert.deepEqual(run.config, compilerConfig(framework, mode, cases), "compiler configuration drift");
     assert.ok(!run.error && run.signal === null, "compiler must exit normally");
     const errors = framework === "svelte"
       ? svelteDiagnostics(run)

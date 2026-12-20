@@ -38,7 +38,7 @@ test("the imported compiler rejects accepted omissions and retains both reports"
   }
 });
 
-function reports(framework) {
+function reports(framework, mode = "Bundler") {
   return ["positive", "negative"].map(group => {
     const files = providerCases(framework).filter(c => (c.issue === "valid") === (group === "positive"));
     const status = group === "positive" ? 0 : ["angular", "svelte"].includes(framework) ? 1 : 2;
@@ -60,11 +60,36 @@ function reports(framework) {
       lines.unshift("166 START " + JSON.stringify(directory));
       lines.push("168 COMPLETED " + files.length + " FILES " + errors + " ERRORS 0 WARNINGS " + errors + " FILES_WITH_PROBLEMS");
     }
-    return { framework, group, files, directory, signal: null, stdout: lines.join("\n"), stderr: "", status };
+    const config = {
+      compilerOptions: {
+        target: "ES2022", module: mode === "Bundler" ? "ESNext" : "NodeNext", moduleResolution: mode, types: [],
+        strict: true, noEmit: true, skipLibCheck: false, isolatedModules: true, verbatimModuleSyntax: true,
+        ...(framework === "react" ? { jsx: "react-jsx" } : {}),
+        ...(framework === "angular" ? { experimentalDecorators: true, useDefineForClassFields: false } : {}),
+      },
+      ...(framework === "angular" ? { angularCompilerOptions: { strictTemplates: true } } : {}),
+      ...(framework === "vue" ? { vueCompilerOptions: { strictTemplates: true } } : {}),
+      include: files.map(c => "./" + c.file),
+    };
+    return { framework, group, files, config, directory, signal: null, stdout: lines.join("\n"), stderr: "", status };
   });
 }
 
 for (const framework of ["angular", "vue", "svelte", "react", "lit"]) {
+  test(framework + " rejects Bundler receipts substituted for NodeNext", () => {
+    verifyCompilerRuns(framework, reports(framework, "NodeNext"), "NodeNext");
+    assert.throws(() => verifyCompilerRuns(framework, reports(framework), "NodeNext"), /compiler configuration/);
+  });
+  for (const [name, mutate] of [
+    ["disabled strictness", config => { config.compilerOptions.strict = false; }],
+    ["skipLibCheck", config => { config.compilerOptions.skipLibCheck = true; }],
+    ["source alias", config => { config.compilerOptions.paths = { "@fsds/*": ["../../packages/ds-*/src"] }; }],
+    ["missing valid input", config => { config.include.pop(); }],
+  ]) test(framework + " rejects " + name, () => {
+    const runs = reports(framework);
+    mutate(runs[0].config);
+    assert.throws(() => verifyCompilerRuns(framework, runs), /compiler configuration/);
+  });
   test(framework + " requires localized calls and rejects omissions, numbers, null and undefined", () => {
     const runs = reports(framework);
     assert.equal(runs[0].files.length, 2);
