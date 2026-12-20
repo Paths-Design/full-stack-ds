@@ -60,7 +60,12 @@ for(const framework of ["react","vue","svelte","angular","lit"])test(framework+"
 import {contentCases,assertContent} from "./content.mjs";
 function contentFacts(component) {
  const c=contentCases.find(c=>c.component===component);
- return {errors:[],tag:c.tag,text:component==="Avatar"?"ل":c.text??c.props.text,svgVisible:true,visualOpacity:1,images:0,exposedLabelCount:0,svgBox:{width:24,height:24},injectedChildren:0,associated:true,cite:c.props.cite,href:c.props.href,target:c.props.target,disabled:true,title:c.props.title,actions:[],icons:component==="Badge"?["star"]:["check"],rows:3,busy:"true",role:component==="Avatar"?"img":component==="Card"?"group":component==="Skeleton"?"status":null,name:component==="Avatar"?"ليلى":component==="Skeleton"?"جار التحميل":null,summary:"خيارات",states:[true,false,true],expanded:["false","true","false"],lines:1,labels:component==="ShowMore"?["المزيد","أقل","المزيد"]:["توسيع","طي","توسيع"]};
+  const badge = component === "Badge" ? {
+    svgBox: {width:16,height:16}, iconHidden:"true", accessibleText:"تم",
+    mutedIcons:[], mutedText:"خطأ", successBackground:"rgb(0, 80, 0)", dangerBackground:"rgb(180, 0, 0)",
+    successToken:"rgb(0, 80, 0)", dangerToken:"rgb(180, 0, 0)",
+  } : {};
+ return {errors:[],tag:c.tag,text:component==="Avatar"?"ل":c.text??c.props.text,svgVisible:true,visualOpacity:1,images:0,exposedLabelCount:0,svgBox:{width:24,height:24},...badge,injectedChildren:0,associated:true,cite:c.props.cite,href:c.props.href,target:c.props.target,disabled:true,title:c.props.title,actions:[],icons:component==="Badge"?["star"]:["check"],rows:3,busy:"true",role:component==="Avatar"?"img":component==="Card"?"group":component==="Skeleton"?"status":null,name:component==="Avatar"?"ليلى":component==="Skeleton"?"جار التحميل":null,summary:"خيارات",states:[true,false,true],expanded:["false","true","false"],lines:1,labels:component==="ShowMore"?["المزيد","أقل","المزيد"]:["توسيع","طي","توسيع"]};
 }
 for(const c of contentCases)test(c.component+" accepts declared public content",()=>assertContent(c.component,contentFacts(c.component)));
 for(const [component,label,mutate]of[
@@ -76,6 +81,14 @@ for(const [component,label,mutate]of[
  ["Badge","unrequested intent glyph",f=>f.icons=["check"]],
  ["Badge","two glyphs for one status",f=>f.icons=["star","check"]],
  ["Badge","status icon absent",f=>f.icons=[]],
+ ["Badge","default size silently replaced by medium",f=>f.svgBox={width:20,height:20}],
+ ["Badge","decoration exempted from hiding",f=>f.iconHidden=null],
+ ["Badge","status text missing from the accessibility tree",f=>f.accessibleText=""],
+ ["Badge","explicitly suppressed icon displayed",f=>f.mutedIcons=["star"]],
+ ["Badge","comparison content missing",f=>f.mutedText=""],
+ ["Badge","success background ignored",f=>f.successBackground=f.dangerBackground],
+ ["Badge","danger background ignored",f=>f.dangerBackground=f.successBackground],
+ ["Badge","unresolved status colors",f=>{f.successBackground=f.successToken=undefined}],
  ["Card","grouping role absent",f=>f.role=null],
  ["Details","disclosure does not toggle",f=>f.states=[true,true,true]],
  ["Text","wrong semantic element",f=>f.tag="SPAN"],

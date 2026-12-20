@@ -28,7 +28,22 @@ export function assertContent(component,facts) {
  if(component==="Icon"){assert.equal(facts.svgVisible,true,"decorative glyph is visibly laid out");assert.ok(facts.visualOpacity>0,"decorative glyph is not made transparent");assert.equal(facts.images,0,"decorative icon is absent from image roles");assert.equal(facts.exposedLabelCount,0,"decorative caller label is absent from AX");assert.deepEqual(facts.icons,["check"],"decorative glyph remains rendered");assert.ok(Math.abs(facts.svgBox.width-24)<=1&&Math.abs(facts.svgBox.height-24)<=1,"decorative glyph keeps caller size")}
  if(component==="Details"){assert.equal(facts.summary,"خيارات");assert.deepEqual(facts.states,[true,false,true],"summary pointer and keyboard toggle native disclosure");assert.ok(facts.text.includes("تفاصيل إضافية"),"disclosure contains authored content")}
  if(component==="Avatar"){assert.equal(facts.role,"img");assert.equal(facts.name,"ليلى");assert.equal(facts.text,"ل","explicit initials render without image")}
- if(component==="Badge")assert.deepEqual(facts.icons,["star"],"a status badge with no explicit icon uses its default star");
+ if(component==="Badge"){
+  assert.deepEqual(facts.icons,["star"],"a status badge with no explicit icon uses its default star");
+  assert.equal(facts.svgVisible,true,"the default icon is visible");
+  assert.deepEqual(facts.svgBox,{width:16,height:16},"the small star renders at the declared size");
+  assert.equal(facts.iconHidden,"true","the decoration is hidden from assistive technology");
+  assert.equal(facts.images,0,"the decoration exposes no image");
+  assert.equal(facts.accessibleText,scenario.text,"the label remains accessible");
+  assert.equal(facts.mutedText,"خطأ","the comparison badge was mounted");
+  assert.deepEqual(facts.mutedIcons,[],"showStatusIcon=false suppresses the default");
+  for(const intent of ["success","danger"]){
+   const token=facts[intent+"Token"];
+   assert.ok(typeof token==="string"&&token.length>0&&token!=="rgba(0, 0, 0, 0)","resolved background for "+intent);
+   assert.equal(facts[intent+"Background"],token,"the badge uses the "+intent+" color");
+  }
+  assert.notEqual(facts.successBackground,facts.dangerBackground,"intents are visually distinct");
+ }
  if(component==="Card")assert.equal(facts.role,"group","card exposes content grouping");
  if(component==="Skeleton"){assert.equal(facts.role,"status");assert.equal(facts.busy,"true");assert.equal(facts.rows,3,"declared text lines render");assert.equal(facts.name,"جار التحميل","status is named by caller")}
  if(component==="Status")assert.ok(facts.icons.includes("check"),"success intent selects its catalog icon");
@@ -51,6 +66,31 @@ export async function measureContent(page,errors,capture) {
    Object.assign(facts,await root.locator(selector).first().evaluate(el=>({tag:el.tagName,text:el.textContent.trim(),injectedChildren:el.children.length,cite:el.getAttribute("cite"),href:el.getAttribute("href"),target:el.getAttribute("target"),disabled:el.disabled,title:el.title,associated:el.control?.id==="label-target",role:el.getAttribute("role"),name:el.getAttribute("aria-label"),busy:el.getAttribute("aria-busy")})));
    facts.text=await root.evaluate(composedText);facts.injectedChildren=await root.locator("b").count();
    facts.rows=await root.locator(".skeleton__row").count();facts.icons=await root.locator("svg[data-fsds-icon]").evaluateAll(es=>es.map(e=>e.getAttribute("data-fsds-icon")));
+   if(c.component==="Badge"){
+    const muted=page.locator("#badge-muted");
+    const glyph=root.locator(".badge__icon svg[data-fsds-icon]");
+    facts.svgVisible=await glyph.isVisible();
+    const box=await glyph.boundingBox();
+    facts.svgBox=box&&{width:box.width,height:box.height};
+    facts.iconHidden=await root.locator(".badge__icon").getAttribute("aria-hidden");
+    facts.images=await root.getByRole("img").count();
+    facts.labelSnapshot=await root.ariaSnapshot();
+    facts.accessibleText=facts.labelSnapshot.match(/^\s*- text: (.+)$/m)?.[1];
+    facts.mutedText=await muted.evaluate(composedText);
+    facts.mutedIcons=await muted.locator("svg").evaluateAll(nodes=>nodes.map(node=>node.getAttribute("data-fsds-icon")));
+    for(const [intent,example] of [["success",root],["danger",muted]]){
+     const colors=await example.locator(".badge").evaluate((badge,intent)=>{
+      const reference=document.createElement("span");
+      reference.style.backgroundColor="var(--fsds-semantic-color-background-"+intent+"-subtle)";
+      document.body.append(reference);
+      try{return {background:getComputedStyle(badge).backgroundColor,token:getComputedStyle(reference).backgroundColor}}
+      finally{reference.remove()}
+     },intent);
+     facts[intent+"Background"]=colors.background;
+     facts[intent+"Token"]=colors.token;
+    }
+    await capture?.("Badge","status");
+   }
    if(["ShowMore","Truncate"].includes(c.component)){const button=root.getByRole("button");facts.text=await root.locator(c.component==="ShowMore"?".show-more__content":".truncate__content").evaluate(composedText);facts.expanded=[await button.getAttribute("aria-expanded")];facts.labels=[(await button.innerText()).trim()];facts.lines=await root.locator(c.component==="ShowMore"?".show-more__content":".truncate__content").evaluate(el=>Number(getComputedStyle(el).getPropertyValue(el.classList.contains("show-more__content")?"--fsds-show-more-content-max-lines":"--fsds-truncate-content-lines")));await button.click();await expect(button).toHaveAttribute("aria-expanded","true",{timeout:10000});facts.expanded.push(await button.getAttribute("aria-expanded"));facts.labels.push((await button.innerText()).trim());await button.click();await expect(button).toHaveAttribute("aria-expanded","false",{timeout:10000});facts.expanded.push(await button.getAttribute("aria-expanded"));facts.labels.push((await button.innerText()).trim())}
    if(c.component==="Icon"){facts.svgVisible=await root.locator("svg").isVisible();facts.visualOpacity=await root.locator("svg").evaluate(el=>{let opacity=1;for(let node=el;node;node=node.parentElement??node.getRootNode()?.host)opacity*=Number(getComputedStyle(node).opacity);return opacity});facts.images=await root.getByRole("img").count();facts.svgBox=await root.locator("svg").boundingBox()??{width:0,height:0};const cdp=await page.context().newCDPSession(page);const {nodes}=await cdp.send("Accessibility.getFullAXTree");facts.exposedLabelCount=nodes.filter(n=>!n.ignored&&n.name?.value===c.props.ariaLabel).length;await cdp.detach();await capture?.("Icon","decorative")}
    if(c.component==="Details"){const el=root.locator("details"),summary=el.locator("summary");facts.summary=(await summary.innerText()).trim();facts.states=[await el.evaluate(e=>e.open)];await summary.click();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));facts.states.push(await el.evaluate(e=>e.open));await summary.focus();await page.keyboard.press("Space");await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));facts.states.push(await el.evaluate(e=>e.open))}

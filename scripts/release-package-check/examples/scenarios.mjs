@@ -13,6 +13,7 @@ export const entries = [
   { id:"decorative",component:"Divider",props:{decorative:true,thickness:"8px",title:"فاصل"} },
   { id:"semantic",component:"Divider",props:{orientation:"vertical",thickness:"8px",title:"فاصل عمودي"} },
   { id:"spinner",component:"Spinner",props:{showAfterMs:3000,label:"جار التحميل"} },
+  { id:"badge-muted",component:"Badge",props:{variant:"status",intent:"danger",showStatusIcon:false},text:"خطأ" },
 ];
 export function assertExample(component, facts) {
   assert.ok(scenarios.some(s=>s.component===component),"registered example");
