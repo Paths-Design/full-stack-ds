@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type HTMLAttributes, type ReactNode, useId, useMemo } from "react";
+import { isValidElement, type HTMLAttributes, type ReactNode, useId, useMemo } from "react";
 import { Stack } from "../../primitives";
 import { useField } from "./useField";
 import { FieldAssociationContext } from "../../primitives/hooks";
@@ -73,8 +73,8 @@ export function Field({
   disabled,
   className,
   "data-testid": testId,
-  name: _name,
-  id: _id,
+  name,
+  id,
   required: _required,
   readOnly: _readOnly,
   validate: _validate,
@@ -82,7 +82,7 @@ export function Field({
   slots,
   ...rest
 }: FieldProps) {
-  const { value: _value, setValue: _setValue } = useField({
+  const { value, setValue: _setValue } = useField({
     value: controlledValue,
     defaultValue,
     onChange,
@@ -99,19 +99,27 @@ export function Field({
 
   const instanceId = useId();
 
+  const slottedControl = slots?.["control"];
+  const childId = isValidElement<{ id?: unknown }>(slottedControl) ? slottedControl.props.id : undefined;
+  const controlId = (typeof childId === "string" && childId) || id;
+  const fieldValue = controlledValue === undefined ? undefined : value;
   const fieldAssociationValue = useMemo(
     () => ({
-      controlId: `${instanceId}-control`,
+      controlId: controlId || (name ? name.replace(/\s+/g, "-") + "-" : "") + `${instanceId}-control`,
+      name: name,
+      value: fieldValue,
+      onChange: onChange,
+      defaultValue: defaultValue,
       describedBy: [slots?.help && status !== "invalid" ? `${instanceId}-help` : null, slots?.error && status === "invalid" ? `${instanceId}-error` : null].filter(Boolean).join(" ") || undefined,
     }),
-    [instanceId, slots?.help, status, slots?.error],
+    [instanceId, slots?.help, status, slots?.error, name, controlId, fieldValue, onChange, defaultValue],
   );
 
   return (
   <FieldAssociationContext.Provider value={fieldAssociationValue}>
     <Stack layout="native" className={`${classNames}`} aria-labelledby={slots?.label ? `${instanceId}-label` : undefined} role="group" data-testid={testId} data-fsds-component="field" data-fsds-box="" {...rest}>
       <div className="field__header">
-        <label className="field__label" id={`${instanceId}-label`} htmlFor={`${instanceId}-control`}>
+        <label className="field__label" id={`${instanceId}-label`} htmlFor={fieldAssociationValue.controlId}>
           {slots?.label}
         </label>
       </div>

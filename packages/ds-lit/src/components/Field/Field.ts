@@ -166,7 +166,13 @@ export class FieldElement extends LitElement {
 
   constructor() {
     super();
-    provideField(this, "control", "label", () => [...(this.status !== 'invalid' ? ["help"] : []), ...(this.status === 'invalid' ? ["error"] : [])]);
+    provideField(this, "control", "label", () => [...(this.status !== 'invalid' ? ["help"] : []), ...(this.status === 'invalid' ? ["error"] : [])], () => ({
+      controlId: this.id || (this.name ? this.name.replace(/\s+/g, "-") + "-" : "") + "control",
+      name: this.name,
+      value: this.value,
+      onChange: this.onChange,
+      defaultValue: this.defaultValue,
+    }));
   }
 
   @property({ type: String }) name!: string;

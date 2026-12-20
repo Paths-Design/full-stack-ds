@@ -1,5 +1,6 @@
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -1676,9 +1677,17 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   // identifier resolution prefers the prop in that case (silently rendering
   // stale data). `behavior.open` is unambiguous.
   const hookLines: string[] = [];
+  if (assocConsumerPart) hookLines.push(`const fieldAssociation = useFieldAssociation();`);
   if (hasHook) {
     hookLines.push(`const behavior = use${ir.name}({`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "props." + propAccess(prop), "fieldAssociation?.value");
+        hookLines.push(`  ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) hookLines.push(`  ${ch.defaultValueProp}: ${adapter.initial},`);
+        hookLines.push(`  ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       hookLines.push(`  ${ch.valueProp}: () => props.${propAccess(ch.valueProp)},`);
       if (ch.defaultValueProp) {
         hookLines.push(`  ${ch.defaultValueProp}: props.${propAccess(ch.defaultValueProp)},`);
@@ -1895,16 +1904,14 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (needsInstanceId) fieldAssocLines.push(`const instanceId = useId();`);
   if (providerNeedsSlots) fieldAssocLines.push(`const slots = useSlots();`);
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, prop => "props." + propAccess(prop), vueGeneratedIdExpr(assocProvides.controlSlug));
     fieldAssocLines.push(
       `const fieldAssociationValue = computed(() => ({`,
-      `  controlId: ${vueGeneratedIdExpr(assocProvides.controlSlug)},`,
+      ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${vueIdRefListExpr(assocProvides.describedBy, undefined, "script")},`,
       `}));`,
       `provideFieldAssociation(fieldAssociationValue);`,
     );
-  }
-  if (assocConsumerPart) {
-    fieldAssocLines.push(`const fieldAssociation = useFieldAssociation();`);
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
 
@@ -1926,6 +1933,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     rootPolymorphicTag: ir.root.polymorphicTagProp,
     iconGlyphIdents,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
     rootSelectorAnchored: selectorAnchor !== null,
     // FEAT-A11Y-COMPOSITE-KEYBOARD-01: keyboard-action facts for the walker's
     // `@keydown` lowering and roving-item tabindex rules.
@@ -2072,6 +2080,7 @@ interface VueRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
   /**
    * Selector-anchored root panel: the root element gets the anchored
    * position wiring (`:ref`, fixed-position `:style`, `:data-placement`)
@@ -2429,6 +2438,10 @@ function renderVueDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`:name="${renderVueBindingValue(expr, ctx)} ?? fieldAssociation?.name"`);
+      continue;
+    }
     const rendered = renderVueBinding(vueAttrName(key), expr, ctx);
     if (rendered === null) continue;
     // ARIA boolean-ish attributes have type `Booleanish`. Boolean sources
@@ -2455,6 +2468,11 @@ function renderVueDomNode(
     attrs.push(`:id="${vueGeneratedIdExpr(node.generatedIdSlug)}"`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`:for="fieldAssociationValue.controlId"`);
+      continue;
+    }
     attrs.push(
       `:${refAttr.attribute}="${vueIdRefListExpr(refAttr.refs, refAttr.passthroughProp, "template")}"`,
     );

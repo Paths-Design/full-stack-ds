@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Field } from "../Field";
 import { Input } from "../../Input/Input";
 
@@ -12,6 +12,66 @@ import { Input } from "../../Input/Input";
  * slotted Input binds them on its root element.
  */
 describe("Field ↔ Input association", () => {
+  it("associates the explicit id, name, default and edit handler with the native input", async () => {
+    const request = vi.fn();
+    const { container } = render(<form>
+      <Field name="account" id="account-identity" defaultValue="قبل" onChange={request} status="invalid" slots={{
+        label: "الحساب", control: <Input required invalid />, error: "الحساب مطلوب", help: "المساعدة",
+      }} />
+    </form>);
+    const input = screen.getByRole("textbox", { name: "الحساب", description: "الحساب مطلوب" }) as HTMLInputElement;
+    const form = container.querySelector("form")!;
+    const data = () => Array.from(new FormData(form).entries());
+    expect(input.id).toBe("account-identity");
+    expect(container.querySelector("label")!.control).toBe(input);
+    expect(input.required).toBe(true);
+    expect(input.value).toBe("قبل");
+    expect(data()).toEqual([["account", "قبل"]]);
+    fireEvent.change(input, { target: { value: "بعد" } });
+    expect(data()).toEqual([["account", "بعد"]]);
+    form.addEventListener("reset", event => event.preventDefault(), { once: true });
+    await act(async () => form.reset());
+    expect(input.value).toBe("بعد");
+    await act(async () => {
+      form.reset();
+      expect(data()).toEqual([["account", "قبل"]]);
+    });
+    expect(input.value).toBe("قبل");
+    expect(request.mock.calls).toEqual([["بعد"]]);
+  });
+
+  it("keeps a refused change out of the control until the field owner accepts it", () => {
+    const request = vi.fn();
+    const example = (value: string) => <form>
+      <Field name="account" value={value} onChange={request} slots={{ label: "البريد", control: <Input /> }} />
+    </form>;
+    const { rerender } = render(example("قبل"));
+    const input = screen.getByRole("textbox", { name: "البريد" }) as HTMLInputElement;
+    expect(input.value).toBe("قبل");
+    fireEvent.change(input, { target: { value: "بعد" } });
+    expect(input.value).toBe("قبل");
+    expect(new FormData(input.form!).get("account")).toBe("قبل");
+    rerender(example("بعد"));
+    expect(new FormData(input.form!).get("account")).toBe("بعد");
+    expect(request.mock.calls).toEqual([["بعد"]]);
+  });
+
+  it("leaves explicit child values and names intact and disambiguates identical field names", () => {
+    render(<>
+      <Field name="account" defaultValue="مبدئي" slots={{
+        label: "الأول", control: <Input name="child" defaultValue="صريح" />,
+      }} />
+      <Field name="account" slots={{ label: "الثاني", control: <Input /> }} />
+    </>);
+    const first = screen.getByRole("textbox", { name: "الأول" }) as HTMLInputElement;
+    const second = screen.getByRole("textbox", { name: "الثاني" }) as HTMLInputElement;
+    expect(first.value).toBe("صريح");
+    expect(first.name).toBe("child");
+    expect(second.name).toBe("account");
+    expect(first.id).toContain("account");
+    expect(second.id).toContain("account");
+    expect(first.id).not.toBe(second.id);
+  });
   it("wires label[for] → slotted input id through the association context", () => {
     const { container } = render(
       <Field
@@ -82,12 +142,13 @@ describe("Field ↔ Input association", () => {
   });
 
   it("lets an explicit consumer id override the generated one", () => {
-    render(
+    const { container } = render(
       <Field
         name="email"
-        slots={{ control: <Input data-testid="control" id="my-id" /> }}
+        slots={{ label: "الحساب", control: <Input data-testid="control" id="my-id" /> }}
       />,
     );
     expect(screen.getByTestId("control").getAttribute("id")).toBe("my-id");
+    expect(container.querySelector("label")!.control).toBe(screen.getByTestId("control"));
   });
 });

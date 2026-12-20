@@ -26,10 +26,10 @@ let nextInstanceId = 0;
   standalone: true,
   imports: [NgClass, NgIf],
   providers: [FieldAssociationService],
-  host: { "data-fsds-component": "field" },
+  host: { "data-fsds-component": "field", "[attr.id]": "null" },
   template: `<div [ngClass]="classes()" [attr.aria-labelledby]="instanceId + '-label'" data-fsds-box="" role="group">
   <div [ngClass]="'field__header'">
-    <label [ngClass]="'field__label'" [attr.id]="instanceId + '-label'" [attr.for]="instanceId + '-control'">
+    <label [ngClass]="'field__label'" [attr.id]="instanceId + '-label'" [attr.for]="fieldAssociation.current?.controlId">
       <ng-content select="[slot=label]" />
     </label>
   </div>
@@ -53,8 +53,12 @@ let nextInstanceId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldComponent {
-  @Input({ required: true }) name!: string;
-  @Input() id?: string;
+  private readonly inputName = signal<string>("");
+  @Input({ required: true }) get name(): string { return this.inputName(); }
+  set name(value: string) { this.inputName.set(value); }
+  private readonly inputId = signal<string | undefined>(undefined);
+  @Input() get id(): string | undefined { return this.inputId(); }
+  set id(value: string | undefined) { this.inputId.set(value); }
   @Input() required?: boolean;
   @Input() disabled?: boolean;
   @Input() readOnly?: boolean;
@@ -69,8 +73,12 @@ export class FieldComponent {
   @Input() class?: string;
 
   protected readonly instanceId = `fsds-field-${nextInstanceId++}`;
-  private fieldAssociation = inject(FieldAssociationService).connect(() => ({
-    controlId: `${this.instanceId}-control`,
+  protected fieldAssociation = inject(FieldAssociationService).connect(() => ({
+    controlId: this.id || (this.name ? this.name.replace(/\s+/g, "-") + "-" : "") + `${this.instanceId}-control`,
+    name: this.name,
+    value: this.value,
+    onChange: this.onChange,
+    defaultValue: this.defaultValue,
     describedBy: [this.status !== 'invalid' ? `${this.instanceId}-help` : null, this.status === 'invalid' ? `${this.instanceId}-error` : null].filter(Boolean).join(" ") || undefined,
   }));
 

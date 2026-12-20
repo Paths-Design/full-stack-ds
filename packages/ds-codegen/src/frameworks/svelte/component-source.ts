@@ -1,5 +1,6 @@
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -1461,9 +1462,17 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
+  if (assocConsumerPart) hookLines.push(`const fieldAssociation = useFieldAssociation();`);
   if (hasHook) {
     hookLines.push(`const ${hookVar} = use${ir.name}({`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, jsAccessorFor, "fieldAssociation?.()");
+        hookLines.push(`  ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) hookLines.push(`  ${ch.defaultValueProp}: () => ${adapter.initial},`);
+        hookLines.push(`  ${ch.changeHandlerProp}: () => ${adapter.request},`);
+        continue;
+      }
       const accessor = jsAccessorFor(ch.valueProp);
       hookLines.push(`  ${ch.valueProp}: () => ${accessor},`);
       if (ch.defaultValueProp) {
@@ -1674,16 +1683,14 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     fieldAssocLines.push(`const instanceId = $props.id();`);
   }
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, jsAccessorFor, svelteGeneratedIdExpr(assocProvides.controlSlug));
     fieldAssocLines.push(
       `const fieldAssociationValue = $derived({`,
-      `  controlId: ${svelteGeneratedIdExpr(assocProvides.controlSlug)},`,
+      ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${svelteIdRefListExpr(assocProvides.describedBy, undefined, hookVar)},`,
       `});`,
       `provideFieldAssociation(() => fieldAssociationValue);`,
     );
-  }
-  if (assocConsumerPart) {
-    fieldAssocLines.push(`const fieldAssociation = useFieldAssociation();`);
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
 
@@ -1700,6 +1707,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     isRoot: true,
     cssPrefix: ir.cssPrefix,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
     rootUsePortal,
     rootSelectorAnchored: selectorAnchor !== null,
     countdownPart: ir.motion.countdown?.target.name,
@@ -1810,6 +1818,7 @@ interface SvelteRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
   /** When true, attach auto-dismiss pause listeners to the root element. */
   sequence?: boolean;
   autoDismissPause?: boolean;
@@ -2166,6 +2175,10 @@ function renderSvelteDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`name={${renderSvelteBindingValue(expr, ctx)} ?? fieldAssociation?.().name}`);
+      continue;
+    }
     const rendered = renderSvelteBinding(svelteAttrName(key), expr, ctx, node.tag);
     if (rendered === null) continue;
     attrs.push(rendered);
@@ -2177,6 +2190,11 @@ function renderSvelteDomNode(
     attrs.push(`id={${svelteGeneratedIdExpr(node.generatedIdSlug)}}`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`for={fieldAssociationValue.controlId}`);
+      continue;
+    }
     attrs.push(
       `${refAttr.attribute}={${svelteIdRefListExpr(refAttr.refs, refAttr.passthroughProp, ctx.hookVar)}}`,
     );

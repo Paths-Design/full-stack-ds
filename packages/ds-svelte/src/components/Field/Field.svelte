@@ -68,7 +68,11 @@ const classes = $derived(
 // @generated:start fieldAssociation
 const instanceId = $props.id();
 const fieldAssociationValue = $derived({
-  controlId: `${instanceId}-control`,
+  controlId: id || (name ? name.replace(/\s+/g, "-") + "-" : "") + `${instanceId}-control`,
+  name: name,
+  value: value,
+  onChange: onChange,
+  defaultValue: defaultValue,
   describedBy: [help && status !== 'invalid' ? `${instanceId}-help` : null, error && status === 'invalid' ? `${instanceId}-error` : null].filter(Boolean).join(' ') || undefined,
 });
 provideFieldAssociation(() => fieldAssociationValue);
@@ -81,7 +85,7 @@ provideFieldAssociation(() => fieldAssociationValue);
 
 <div class={classes} aria-labelledby={label ? `${instanceId}-label` : undefined} data-fsds-component="field" data-fsds-box="" role="group">
   <div class={'field__header'}>
-    <label class={'field__label'} id={`${instanceId}-label`} for={`${instanceId}-control`}>
+    <label class={'field__label'} id={`${instanceId}-label`} for={fieldAssociationValue.controlId}>
       {@render label?.()}
     </label>
   </div>

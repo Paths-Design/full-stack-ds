@@ -58,10 +58,11 @@ export function Input({
   ariaLabelledby,
   ...rest
 }: InputProps) {
+  const fieldAssociation = useFieldAssociation();
   const { value, setValue } = useInput({
-    value: controlledValue,
-    defaultValue,
-    onChange,
+    value: controlledValue ?? (defaultValue === undefined ? fieldAssociation?.value : undefined),
+    defaultValue: defaultValue ?? fieldAssociation?.defaultValue,
+    onChange: next => { const child = onChange; const owner = fieldAssociation?.onChange; child?.(next); if (owner !== child) owner?.(next); },
   });
 
   const nativeTextValue = useNativeTextValue(value, setValue);
@@ -74,10 +75,8 @@ export function Input({
     .filter(Boolean)
     .join(" ");
 
-  const fieldAssociation = useFieldAssociation();
-
   return (
-  <Stack layout="native" as="input" className={`${classNames}`} onChange={nativeTextValue.onChange} type={type} value={nativeTextValue.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} data-testid={testId} data-fsds-component="input" data-fsds-box="" {...rest} />
+  <Stack layout="native" as="input" className={`${classNames}`} onChange={nativeTextValue.onChange} type={type} value={nativeTextValue.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name ?? fieldAssociation?.name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} data-testid={testId} data-fsds-component="input" data-fsds-box="" {...rest} />
   );
 }
 // @generated:end

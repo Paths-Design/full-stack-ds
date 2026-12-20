@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from "@jest/globals";
-import { Component } from "@angular/core";
+import { Component, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { FieldComponent } from "../Field.component";
 import { InputComponent } from "../../Input/Input.component";
@@ -14,7 +14,7 @@ import { InputComponent } from "../../Input/Input.component";
 @Component({
   standalone: true,
   imports: [FieldComponent, InputComponent],
-  template: `<fsds-field name="email" [status]="status">
+  template: `<fsds-field [name]="fieldName()" [id]="controlId()" [value]="value()" [onChange]="request" [status]="status">
     <span slot="label">Email address</span>
     <fsds-input slot="control" data-testid="control"></fsds-input>
     <span slot="help">Help text.</span>
@@ -22,6 +22,11 @@ import { InputComponent } from "../../Input/Input.component";
   </fsds-field>`,
 })
 class HostComponent {
+  readonly fieldName = signal("email");
+  readonly controlId = signal<string | undefined>(undefined);
+  readonly value = signal<string | undefined>(undefined);
+  edits: string[] = [];
+  request = (next: string) => this.edits.push(next);
   status?: "idle" | "validating" | "valid" | "invalid";
 }
 
@@ -44,6 +49,33 @@ describe("Field ↔ Input association", () => {
     const forId = label?.getAttribute("for");
     expect(forId).toBeTruthy();
     expect(input?.getAttribute("id")).toBe(forId);
+  });
+
+  it("reflects accepted text and the current control identity on the projected input", () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    const owner = fixture.componentInstance;
+    owner.value.set("قبل");
+    owner.controlId.set("account");
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const input = host.querySelector("input")!;
+    expect(input.id).toBe("account");
+    expect(input.name).toBe("email");
+    expect(input.value).toBe("قبل");
+    expect(host.querySelector("label")!.control).toBe(input);
+    input.value = "بعد";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    fixture.detectChanges();
+    expect(owner.edits).toEqual(["بعد"]);
+    expect(input.value).toBe("قبل");
+    owner.value.set("بعد");
+    owner.controlId.set("current");
+    owner.fieldName.set("updated");
+    fixture.detectChanges();
+    expect(input.value).toBe("بعد");
+    expect(input.name).toBe("updated");
+    expect(input.id).toBe("current");
+    expect(host.querySelector("label")!.control).toBe(input);
   });
 
   it("delivers the help id to the control's aria-describedby while not invalid", () => {

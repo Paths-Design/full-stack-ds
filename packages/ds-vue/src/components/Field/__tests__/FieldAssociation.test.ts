@@ -12,6 +12,33 @@ import Input from "../../Input/Input.vue";
  * and a slotted Input binds them on its root element.
  */
 describe("Field ↔ Input association", () => {
+  it("delivers identity and updates to the current controlled text", async () => {
+    const edits: string[] = [];
+    const request = (value: string) => edits.push(value);
+    const wrapper = mount(Field as Component, {
+      attachTo: document.body,
+      props: { name: "email", id: "account", value: "قبل", onChange: request },
+      slots: { label: "الحساب", control: () => h(Input as Component, { onChange: request }) },
+    });
+    try {
+      const input = wrapper.get("input");
+      expect(input.element.id).toBe("account");
+      expect(input.element.name).toBe("email");
+      expect(input.element.value).toBe("قبل");
+      expect(wrapper.get("label").element.control).toBe(input.element);
+      await input.setValue("بعد");
+      expect(edits).toEqual(["بعد"]);
+      expect(input.element.value).toBe("قبل");
+      await wrapper.setProps({ id: "owner", name: "current", value: "بعد" });
+      expect(input.element.value).toBe("بعد");
+      expect(input.element.name).toBe("current");
+      expect(input.element.id).toBe("owner");
+      expect(wrapper.get("label").element.control).toBe(input.element);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("wires label[for] → slotted input id through provide/inject", () => {
     const wrapper = mount(Field as Component, {
       props: { name: "email" },

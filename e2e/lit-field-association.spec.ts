@@ -11,7 +11,7 @@ for (const [tag, role] of [["input", "textbox"], ["checkbox", "checkbox"], ["swi
       field.innerHTML = `<span slot="label">المدينة</span><fsds-${tag} slot="control"></fsds-${tag}><span slot="help">المساعدة</span><span slot="error">خطأ</span>`;
       document.body.append(field);
     }, tag);
-    const field = page.locator("#probe");
+    const field = page.locator("fsds-field#probe");
     const input = field.getByRole(role);
     // Element references reflect as empty ID strings. Inspect the browser's
     // accessibility tree for the exact native input, including after replacement.
@@ -27,6 +27,9 @@ for (const [tag, role] of [["input", "textbox"], ["checkbox", "checkbox"], ["swi
       return { role: node?.role?.value, name: node?.name?.value, description: node?.description?.value ?? "" };
     }
     await expect.poll(() => ax()).toEqual({ role, name: "المدينة", description: "المساعدة" });
+    await expect(input).toHaveAttribute("id", "probe");
+    await expect(input).toHaveAttribute("name", "sample");
+    await expect(input).not.toBeFocused();
     await field.locator('[slot="label"]').click();
     await expect(input).toBeFocused();
     if (tag !== "input") await expect(input).toBeChecked();
@@ -44,7 +47,13 @@ for (const [tag, role] of [["input", "textbox"], ["checkbox", "checkbox"], ["swi
       el.append(replacement);
     });
     await expect.poll(() => ax("#detached-control")).toEqual({ role, name: "", description: "" });
+    const oldInput = page.locator("#detached-control input");
+    await expect(oldInput).toHaveCount(1);
+    await expect(oldInput).not.toHaveAttribute("name", /.+/);
+    await expect(oldInput).not.toHaveAttribute("id", /.+/);
     await expect.poll(() => ax()).toMatchObject({ name: "المدينة" });
+    await expect(input).toHaveAttribute("name", "sample");
+    await expect(input).toHaveAttribute("id", "probe");
     const control = field.locator('[slot="control"]');
     await control.evaluate(host => {
       document.body.insertAdjacentHTML("beforeend", '<span id="caller-label">Caller</span><span id="caller-hint">Hint</span>');

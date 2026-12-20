@@ -45,10 +45,11 @@ const props = withDefaults(defineProps<Props>(), {
 // @generated:end
 
 // @generated:start hook
+const fieldAssociation = useFieldAssociation();
 const behavior = useInput({
-  value: () => props.value,
-  defaultValue: props.defaultValue,
-  onChange: (...args) => props.onChange?.(...args),
+  value: () => props.value ?? (props.defaultValue === undefined ? fieldAssociation?.value?.value : undefined),
+  defaultValue: props.defaultValue ?? fieldAssociation?.value?.defaultValue,
+  onChange: next => { const child = props.onChange; const owner = fieldAssociation?.value?.onChange; child?.(next); if (owner !== child) owner?.(next); },
 });
 // @generated:end
 
@@ -61,15 +62,11 @@ const classNames = computed(() => [
 ].filter(Boolean).join(" "));
 // @generated:end
 
-// @generated:start fieldAssociation
-const fieldAssociation = useFieldAssociation();
-// @generated:end
-
 // @custom:start trailing
 
 // @custom:end
 </script>
 
 <template>
-  <input :class="classNames" @input="(e) => requestNativeTextChange(e, () => behavior.setValue((e.currentTarget as HTMLInputElement).value), () => behavior.value.value)" :type="props.type" :value="behavior.value.value" :disabled="props.disabled" :aria-invalid="props.invalid" :placeholder="props.placeholder" :name="props.name" :required="props.required" :aria-label="props.ariaLabel" :aria-labelledby="props.ariaLabelledby" :id="fieldAssociation?.controlId" :aria-describedby="fieldAssociation?.describedBy" :data-testid="props.dataTestid" data-fsds-component="input" data-fsds-box="" />
+  <input :class="classNames" @input="(e) => requestNativeTextChange(e, () => behavior.setValue((e.currentTarget as HTMLInputElement).value), () => behavior.value.value)" :type="props.type" :value="behavior.value.value" :disabled="props.disabled" :aria-invalid="props.invalid" :placeholder="props.placeholder" :name="props.name ?? fieldAssociation?.name" :required="props.required" :aria-label="props.ariaLabel" :aria-labelledby="props.ariaLabelledby" :id="fieldAssociation?.controlId" :aria-describedby="fieldAssociation?.describedBy" :data-testid="props.dataTestid" data-fsds-component="input" data-fsds-box="" />
 </template>

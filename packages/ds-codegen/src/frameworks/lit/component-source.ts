@@ -1,5 +1,6 @@
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -1970,6 +1971,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     );
   }
   if (ir.fieldAssociation) {
+    if (ir.fieldAssociation.consumerPart) lines.push("  private readonly fieldAssociation: ReturnType<typeof consumeField>;");
     lines.push("  constructor() {", "    super();");
     const provider = ir.fieldAssociation.provides;
     if (provider && ir.dom) {
@@ -1978,16 +1980,18 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
       collect(ir.dom);
       const slot = (part?: DomNodeIR) => part?.children.find(n => n.slotName)?.slotName;
       const label = slot(parts.find(n => n.idRefAttrs.some(a => a.attribute === "for" && a.refs.some(r => r.slug === provider.controlSlug))));
-      const control = slot(parts.find(n => n.part === provider.controlSlug));
+      const control = provider.controlSlot;
       if (!control || !label) throw new Error(`Missing field association slots in ${ir.name}`);
       const descriptions = provider.describedBy.map(ref => {
         const guard = litIdRefGuardExpr({ ...ref, slotGate: undefined });
         const name = JSON.stringify(ref.slotGate ?? ref.slug);
         return guard ? `...(${guard} ? [${name}] : [])` : name;
       });
-      lines.push(`    provideField(this, ${JSON.stringify(control)}, ${JSON.stringify(label)}, () => [${descriptions.join(", ")}]);`);
+      const adapter = fieldProviderAdapter(provider, prop => "this." + prop, JSON.stringify(provider.controlSlug));
+      lines.push(`    provideField(this, ${JSON.stringify(control)}, ${JSON.stringify(label)}, () => [${descriptions.join(", ")}], () => ({`,
+        ...adapter.entries.map(entry => "      " + entry), "    }));");
     }
-    if (ir.fieldAssociation.consumerPart) lines.push("    consumeField(this);");
+    if (ir.fieldAssociation.consumerPart) lines.push("    this.fieldAssociation = consumeField(this);");
     lines.push("  }", "");
   }
   // Resolved messages: the controller re-renders the host when the global
@@ -2076,12 +2080,35 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   if (hasBehavior) {
     lines.push(``);
     lines.push(`  private initializedBehavior?: ${ir.name}Behavior;`);
+    const fieldText = channels.find(ch => ch.name === ir.fieldAssociation?.consumerTextChannel);
+    if (fieldText) lines.push("  private fieldOwner?: Element;");
     lines.push(`  private get behavior(): ${ir.name}Behavior {`);
+    if (fieldText) {
+      // A field default belongs to its provider. Do not retain its edit or
+      // reset target when the same control moves to another field.
+      lines.push(
+        "    const owner = this.fieldAssociation.current?.owner;",
+        "    if (owner !== this.fieldOwner) {",
+        "      this.fieldOwner = owner;",
+        `      if (this.initializedBehavior${fieldText.defaultValueProp ? " && this." + fieldText.defaultValueProp + " === undefined" : ""}) {`,
+        `        this.removeController(this.initializedBehavior.${fieldText.name}State);`,
+        "        this.initializedBehavior = undefined;",
+        "      }",
+        "    }",
+      );
+    }
     if (ir.interaction?.focusContainer || domHasKeyboardPanel(ir) || ir.behavior.normalizedDismissalTriggers.some(trigger => dismissalGateProps(trigger).length)) lines.push(`    const host = this;`);
     lines.push(`    return this.initializedBehavior ??= new ${ir.name}Behavior(this, {`);
     if (ir.interaction?.focusContainer || domHasKeyboardPanel(ir)) lines.push(`    get containerEl() { return host.interactionPanel; },`);
     if (domHasKeyboardPanel(ir)) lines.push(`    get anchorEl() { return host.interactionAnchor; },`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "this." + prop, "this.fieldAssociation.current");
+        lines.push(`    ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) lines.push(`    ${ch.defaultValueProp}: ${adapter.initial},`);
+        lines.push(`    ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       lines.push(`    ${ch.valueProp}: () => this.${ch.valueProp},`);
       if (ch.defaultValueProp) {
         lines.push(`    ${ch.defaultValueProp}: this.${ch.defaultValueProp},`);
@@ -2983,6 +3010,10 @@ function renderLitDomNode(
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
   }
   for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "name" && node.part && node.part === ctx.fieldConsumerPart) {
+      attrs.push(`name=\${ifDefined(${renderLitBindingValue(expr, ctx)} ?? this.fieldAssociation.current?.name)}`);
+      continue;
+    }
     if (key === "value" && node.segmentedText) {
       const update = node.events.input;
       if (update?.kind === "channelUpdate") {
@@ -3033,7 +3064,9 @@ function renderLitDomNode(
   // targets and lowered idref attributes on sources. Lit ids are
   // shadow-root-scoped, so plain literals suffice (no instance
   // namespace). Slotted controls use the field controller across roots.
-  if (node.part && node.part === ctx.fieldConsumerPart) attrs.push("data-fsds-field-control");
+  if (node.part && node.part === ctx.fieldConsumerPart) {
+    attrs.push("data-fsds-field-control", "id=${ifDefined(this.fieldAssociation.current?.controlId)}");
+  }
   if (node.generatedIdSlug !== undefined) {
     attrs.push(`id="${ctx.classRecipe}-${node.generatedIdSlug}"`);
   }

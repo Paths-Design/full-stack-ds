@@ -45,6 +45,7 @@ const props = withDefaults(defineProps<Props>(), {
 // @generated:end
 
 // @generated:start hook
+const fieldAssociation = useFieldAssociation();
 const behavior = useCheckbox({
   checked: () => props.checked,
   defaultChecked: props.defaultChecked,
@@ -62,10 +63,6 @@ const classNames = computed(() => [
 ].filter(Boolean).join(" "));
 // @generated:end
 
-// @generated:start fieldAssociation
-const fieldAssociation = useFieldAssociation();
-// @generated:end
-
 // @custom:start trailing
 
 // @custom:end
@@ -73,7 +70,7 @@ const fieldAssociation = useFieldAssociation();
 
 <template>
   <label :class="classNames" :data-testid="props.dataTestid" data-fsds-component="checkbox" data-fsds-box="">
-    <input :class="'checkbox__input'" type="checkbox" @change="(e) => behavior.setChecked((e.target as HTMLInputElement).checked)" :checked="behavior.checked.value" :disabled="props.disabled" :name="props.name" :value="props.value" :aria-label="props.ariaLabel" :aria-labelledby="props.ariaLabelledby" :aria-checked="(props.indeterminate ? 'mixed' : behavior.checked.value)" :indeterminate="props.indeterminate" :id="fieldAssociation?.controlId" :aria-describedby="fieldAssociation?.describedBy" />
+    <input :class="'checkbox__input'" type="checkbox" @change="(e) => behavior.setChecked((e.target as HTMLInputElement).checked)" :checked="behavior.checked.value" :disabled="props.disabled" :name="props.name ?? fieldAssociation?.name" :value="props.value" :aria-label="props.ariaLabel" :aria-labelledby="props.ariaLabelledby" :aria-checked="(props.indeterminate ? 'mixed' : behavior.checked.value)" :indeterminate="props.indeterminate" :id="fieldAssociation?.controlId" :aria-describedby="fieldAssociation?.describedBy" />
     <span :class="'checkbox__indicator'" aria-hidden="true"></span>
   </label>
 </template>

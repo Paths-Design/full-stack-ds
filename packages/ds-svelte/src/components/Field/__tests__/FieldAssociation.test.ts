@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Component } from "svelte";
-import { render } from "@testing-library/svelte";
+import { fireEvent, render } from "@testing-library/svelte";
 import Fixture from "./FieldAssociationFixture.svelte";
 import Input from "../../Input/Input.svelte";
 
@@ -11,6 +11,21 @@ import Input from "../../Input/Input.svelte";
  * getter over a $derived), and a slotted Input binds them on its root.
  */
 describe("Field ↔ Input association", () => {
+  it("applies the composer default and routes an edit to its owner once", async () => {
+    const edits: string[] = [];
+    const { container } = render(Fixture, {
+      props: { id: "account", defaultValue: "قبل", onChange: (value: string) => edits.push(value) },
+    });
+    const input = container.querySelector("input")!;
+    expect(input.id).toBe("account");
+    expect(input.name).toBe("email");
+    expect(container.querySelector("label")!.control).toBe(input);
+    expect(input.value).toBe("قبل");
+    await fireEvent.input(input, { target: { value: "بعد" } });
+    expect(input.value).toBe("بعد");
+    expect(edits).toEqual(["بعد"]);
+  });
+
   it("wires label[for] → slotted input id through context", () => {
     const { container } = render(
       Fixture as unknown as Component<Record<string, unknown>>,

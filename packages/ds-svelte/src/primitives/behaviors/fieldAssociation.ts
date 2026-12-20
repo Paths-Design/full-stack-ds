@@ -18,6 +18,10 @@ import { getContext, setContext } from 'svelte';
  * control renders no generated ids — standalone usage is unchanged.
  */
 export interface FieldAssociation {
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
   /** Generated id for the slotted control element (the label's `for` target). */
   controlId: string;
   /** Space-joined describedby id list, or undefined when nothing applies. */

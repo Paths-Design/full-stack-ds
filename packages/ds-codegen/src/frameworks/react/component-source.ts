@@ -1,5 +1,6 @@
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -385,6 +386,7 @@ export function generateReactComponentSource(
       runtimeHooks.add("useRef");
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
+    if (ir.fieldAssociation?.provides?.controlSlot) runtimeHooks.add("isValidElement");
     if (ir.collectionFilter) runtimeHooks.add("useState");
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
@@ -2223,6 +2225,13 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   const hookOptionsLines: string[] = [];
   for (const ch of channels) {
     const controlledAlias = controlledAliasFor(ch.valueProp);
+    if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+      const adapter = fieldTextAdapter(ch, prop => prop === ch.valueProp ? controlledAlias : prop, "fieldAssociation");
+      hookOptionsLines.push(`    ${ch.valueProp}: ${adapter.value}`);
+      if (ch.defaultValueProp) hookOptionsLines.push(`    ${ch.defaultValueProp}: ${adapter.initial}`);
+      hookOptionsLines.push(`    ${ch.changeHandlerProp}: ${adapter.request}`);
+      continue;
+    }
     hookOptionsLines.push(`    ${ch.valueProp}: ${controlledAlias}`);
     if (ch.defaultValueProp) {
       hookOptionsLines.push(`    ${ch.defaultValueProp}`);
@@ -2285,6 +2294,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   lines.push(`  ${destructured.join(",\n  ")}`);
   lines.push(`}: ${name}Props) {`);
   lines.push(...reactMessagePrologue(ir));
+  if (ir.fieldAssociation?.consumerPart) lines.push(`  const fieldAssociation = useFieldAssociation();`);
   if (channels.length > 0) {
     lines.push(`  const { ${hookResultParts.join(", ")} } = use${name}({`);
     lines.push(hookOptionsLines.join(",\n") + ",");
@@ -2416,10 +2426,6 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  const instanceId = useId();`);
     lines.push(``);
   }
-  if (ir.fieldAssociation?.consumerPart) {
-    lines.push(`  const fieldAssociation = useFieldAssociation();`);
-    lines.push(``);
-  }
   if (ir.fieldAssociation?.provides) {
     const provides = ir.fieldAssociation.provides;
     // Memoized so the context value is referentially stable across
@@ -2430,11 +2436,21 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
       if (ref.slotGate) deps.push(`slots?.${ref.slotGate}`);
       if (ref.when) deps.push(ref.when.prop);
     }
+    const { controlSlot, controlIdProp, textChannel } = provides;
+    if (controlSlot) {
+      lines.push(`  const slottedControl = slots?.[${JSON.stringify(controlSlot)}];`);
+      lines.push(`  const childId = isValidElement<{ id?: unknown }>(slottedControl) ? slottedControl.props.id : undefined;`);
+      lines.push(`  const controlId = (typeof childId === "string" && childId) || ${controlIdProp ?? "undefined"};`);
+    }
+    if (textChannel) {
+      lines.push(`  const fieldValue = ${controlledAliasFor(textChannel.valueProp)} === undefined ? undefined : ${textChannel.name};`);
+    }
+    const adapter = fieldProviderAdapter(controlSlot ? { ...provides, controlIdProp: "controlId" } : provides,
+      prop => prop === textChannel?.valueProp ? "fieldValue" : prop, reactGeneratedIdExpr(provides.controlSlug));
+    deps.push(...adapter.dependencies);
     lines.push(`  const fieldAssociationValue = useMemo(`);
     lines.push(`    () => ({`);
-    lines.push(
-      `      controlId: ${reactGeneratedIdExpr(provides.controlSlug)},`,
-    );
+    lines.push(...adapter.entries.map(entry => "      " + entry));
     lines.push(
       `      describedBy: ${reactIdRefListExpr(provides.describedBy, undefined)},`,
     );
@@ -2516,6 +2532,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     propertyBindingRefs,
     iconGlyphIdents,
     fieldAssociationConsumerPart: ir.fieldAssociation?.consumerPart,
+    fieldAssociationControlSlug: ir.fieldAssociation?.provides?.controlSlug,
     formControlPart: ir.formControl?.part.name,
     formControlEvent: ir.formControl?.event,
     formControlCommit: ir.formControl?.commit,
@@ -2657,6 +2674,7 @@ interface ReactRenderContext {
    * non-labelable wrapper root.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
   /**
    * Form-control event identity. React's idiomatic text-entry notification is
    * `onChange` even when the contract's semantic commit is per-input; keeping
@@ -3066,6 +3084,10 @@ function renderReactDomNode(
       continue;
     }
     const jsxKey = jsxAttrName(key);
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`name={${valueExpr} ?? fieldAssociation?.name}`);
+      continue;
+    }
     if (node.receivesNaming && (key === "aria-label" || key === "aria-describedby")) {
       const native = key === "aria-label" ? "controlLabel" : "controlDescribedBy";
       attrs.push(`${key}={${native} ?? ${valueExpr}}`);
@@ -3139,6 +3161,11 @@ function renderReactDomNode(
     attrs.push(`id={${reactGeneratedIdExpr(node.generatedIdSlug)}}`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push("htmlFor={fieldAssociationValue.controlId}");
+      continue;
+    }
     attrs.push(
       `${jsxAttrName(refAttr.attribute)}={${reactIdRefListExpr(refAttr.refs, refAttr.passthroughProp)}}`,
     );

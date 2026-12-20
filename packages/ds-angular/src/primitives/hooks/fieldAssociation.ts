@@ -15,6 +15,10 @@ import { Injectable } from '@angular/core';
  * generated ids — unchanged behavior outside a composer.
  */
 export interface FieldAssociation {
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
   /** Generated id for the projected control element (the label's `for` target). */
   controlId: string;
   /** Space-joined describedby id list, or undefined when nothing applies. */
