@@ -59,10 +59,16 @@ describe("segmented channel projection", () => {
 
   it.each(["disabled", "readOnly"])("rejects edits while %s", flag => {
     const events: string[] = [];
-    const renderer = mountOtp({ [flag]: true, defaultValue: "12", length: 3,
+    const renderer = mountOtp({ disabled: false, readOnly: false, [flag]: true, defaultValue: "12", length: 3,
       onChange: (value: string) => events.push(value),
       onComplete: (value: string) => events.push(value) });
     expect(cells(renderer)[2].props.editable).toBe(false);
+    // RN TextInput gives readOnly precedence over editable when supplied.
+    const { editable, readOnly } = cells(renderer)[2].props;
+    expect(readOnly === undefined ? editable : !readOnly).toBe(false);
+    // Android BaseViewManager also writes isEnabled when disabled is supplied.
+    expect(cells(renderer)[2].props.accessibilityState?.disabled)
+      .toBe(flag === "disabled" ? true : undefined);
     input(renderer, 2, "3");
     expect(events).toEqual([]);
     expect(displayed(renderer)).toEqual(["1","2",""]);
@@ -110,5 +116,86 @@ describe("segmented focus requests", () => {
     act(() => renderer.update(<OTP label="Verification" fieldLabel="Digit" value="1" length={3} />));
     expect(focused).toEqual([]);
     expect(displayed(renderer)).toEqual(["1", "", ""]);
+  });
+});
+
+describe("segmented input policy", () => {
+  function transcript(props: Record<string, unknown> = {}) {
+    const events: string[] = [];
+    const renderer = mountOtp({ ...props,
+      onChange: (next: string) => events.push("change " + next),
+      onComplete: (next: string) => events.push("complete " + next),
+    });
+    return { renderer, events };
+  }
+
+  it("preserves complete-code insertion and reports only accepted changes in order", () => {
+    const { renderer, events } = transcript();
+    const fields = cells(renderer);
+    expect(fields[0].props.autoComplete).toBe("one-time-code");
+    expect(fields[1].props.autoComplete).toBe("off");
+    expect(fields[0].props.inputMode).toBe("numeric");
+    input(renderer, 0, "123456");
+    expect(displayed(renderer)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    input(renderer, 0, "123456");
+    expect(events).toEqual(["change 123456", "complete 123456"]);
+    input(renderer, 2, "");
+    expect(displayed(renderer)).toEqual(["1", "2", "", "4", "5", "6"]);
+    expect(events.slice(2)).toEqual(["change 12 456"]);
+    input(renderer, 2, "0");
+    expect(events.slice(3)).toEqual(["change 120456", "complete 120456"]);
+  });
+
+  it("rejects invalid or overflowing inserts atomically and supports localized digits", () => {
+    const { renderer, events } = transcript({ length: 3 });
+    input(renderer, 0, "1a3");
+    input(renderer, 1, "123");
+    input(renderer, 0, "𝟘");
+    expect(events).toEqual([]);
+    input(renderer, 0, "٠١٢");
+    expect(events).toEqual(["change ٠١٢", "complete ٠١٢"]);
+    expect(displayed(renderer)).toEqual(["٠", "١", "٢"]);
+  });
+
+  it("accepts letters only in alphanumeric mode and preserves the suffix", () => {
+    const { renderer, events } = transcript({ length: 4, defaultValue: "0  9", mode: "alphanumeric" });
+    expect(cells(renderer)[1].props.inputMode).toBe("text");
+    input(renderer, 1, "!!");
+    input(renderer, 1, "Aß");
+    expect(events).toEqual(["change 0Aß9", "complete 0Aß9"]);
+  });
+
+  it("does not complete a refused edit after an intervening controlled reset", () => {
+    const { renderer, events } = transcript({ value: "12345" });
+    input(renderer, 5, "6");
+    expect(displayed(renderer)).toEqual(["1", "2", "3", "4", "5", ""]);
+    expect(events).toEqual(["change 123456"]);
+    act(() => renderer.update(<OTP label="Code" fieldLabel="Digit" value=""
+      onComplete={value => events.push("reset " + value)} />));
+    act(() => renderer.update(<OTP label="Code" fieldLabel="Digit" value="123456"
+      onComplete={value => events.push("late " + value)} />));
+    expect(events).toEqual(["change 123456"]);
+  });
+
+  it("observes delayed acceptance once using the current owner callback", () => {
+    const { renderer, events } = transcript({ value: "12345" });
+    input(renderer, 5, "6");
+    for (const value of ["12345", "123456", "123456"]) {
+      act(() => renderer.update(<OTP label="Code" fieldLabel="Digit" value={value}
+        onComplete={code => events.push("accepted " + code)} />));
+    }
+    expect(events).toEqual(["change 123456", "accepted 123456"]);
+  });
+
+  it.each(["mode", "length", "request"])("cancels a pending completion on changed %s", reason => {
+    const { renderer, events } = transcript({ value: "12345" });
+    input(renderer, 5, "6");
+    const complete = (code: string) => events.push("unexpected " + code);
+    if (reason === "request") input(renderer, 5, "7");
+    else act(() => renderer.update(<OTP label="Code" fieldLabel="Digit" value="12345"
+      length={reason === "length" ? 7 : 6} mode={reason === "mode" ? "alphanumeric" : "numeric"}
+      onComplete={complete} />));
+    act(() => renderer.update(<OTP label="Code" fieldLabel="Digit" value="123456" onComplete={complete} />));
+    expect(events).toEqual(reason === "request" ? ["change 123456", "change 123457"] : ["change 123456"]);
   });
 });
