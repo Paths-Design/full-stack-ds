@@ -40,19 +40,17 @@ export interface AnchoredSurfaceControllerOptions {
  */
 export class AnchoredSurfaceController extends SurfaceController {
   private listenerCleanups: Array<() => void> = [];
-  /**
-   * Timestamp of the last pointerdown that landed inside the surface
-   * (anchor ∪ content). Read by the blur-dismissal deferred branch:
-   * `relatedTarget === null` focusouts that follow an inside
-   * pointerdown by less than POINTER_GRACE_MS are treated as clicks on
-   * non-focusable elements (keep open), not tab-outs (close).
-   *
-   * Using a timestamp rather than a tick-flag because microtask FIFO
-   * ordering doesn't reliably let a flag set by pointerdown survive
-   * past the deferred focusout check.
-   */
-  protected lastInsidePointerdownAt = 0;
-  protected static readonly POINTER_GRACE_MS = 50;
+  // A physical press owns the focusout until release even when a consumer
+  // runs a slow mousedown handler. A buttonless event has only a short grace.
+  private press: "inside" | "dismissed" | undefined;
+  private lastInsidePointerdownAt = -Infinity;
+  private static readonly POINTER_GRACE_MS = 50;
+  private generation = 0;
+
+  private readonly endPress = () => {
+    this.press = undefined;
+    this.lastInsidePointerdownAt = -Infinity;
+  };
 
   constructor(private readonly anchoredOptions: AnchoredSurfaceControllerOptions) {
     super({
@@ -70,6 +68,8 @@ export class AnchoredSurfaceController extends SurfaceController {
   }
 
   unmount(): void {
+    this.generation++;
+    this.endPress();
     for (const cleanup of this.listenerCleanups) cleanup();
     this.listenerCleanups = [];
   }
@@ -93,6 +93,24 @@ export class AnchoredSurfaceController extends SurfaceController {
     return Boolean(
       (anchor && anchor.contains(node)) || (content && content.contains(node)),
     );
+  }
+
+  /** Native focusout and adopted React onBlur use the same surface boundary. */
+  handleFocusOut(next: EventTarget | null): void {
+    const options = this.anchoredOptions;
+    if (!options.isOpen() || this.press === "dismissed") return;
+    if (next !== null) {
+      if (!this.isInsideSurface(next)) options.setOpen(false);
+      return;
+    }
+    const generation = this.generation;
+    const inside = this.press === "inside";
+    queueMicrotask(() => {
+      if (generation !== this.generation || !options.isOpen() || inside) return;
+      if (this.isInsideSurface(document.activeElement)) return;
+      if (Date.now() - this.lastInsidePointerdownAt < AnchoredSurfaceController.POINTER_GRACE_MS) return;
+      options.setOpen(false);
+    });
   }
 
   private installOpenTriggers(): void {
@@ -150,46 +168,7 @@ export class AnchoredSurfaceController extends SurfaceController {
     // interactive content (Tooltip): Tooltip content has no
     // focusable descendants, so the content listener never fires.
     if (dismissal.includes("blur")) {
-      // Boundary semantics: close only when focus truly leaves the
-      // surface. The fast path uses `relatedTarget` — if it's inside
-      // the surface, do nothing. If it's outside, close.
-      //
-      // `relatedTarget === null` is ambiguous: it happens both on
-      // tab-out (focus going to body, surface should close) AND on
-      // click on a non-focusable element inside the surface (focus
-      // also goes to body, but surface should stay open because the
-      // pointer landed inside). The fallback path defers the close
-      // decision by one microtask, then checks whether
-      // `document.activeElement` is still inside the surface or — if
-      // a click is in flight — whether the most recent pointerdown
-      // target was inside. This makes the predicate purely about
-      // boundary, with no timing-based heuristic.
-      const onFocusOut = (e: FocusEvent) => {
-        if (!this.anchoredOptions.isOpen()) return;
-        if (e.relatedTarget !== null) {
-          if (this.isInsideSurface(e.relatedTarget)) return;
-          close();
-          return;
-        }
-        // Defer to next microtask so document.activeElement settles.
-        // Then disambiguate: if focus moved to a node inside the
-        // surface, do nothing. If focus fell back to body but a
-        // pointerdown landed inside the surface within the grace
-        // window, treat as click on non-focusable inside (keep open).
-        // Otherwise, true tab-out — close.
-        queueMicrotask(() => {
-          if (!this.anchoredOptions.isOpen()) return;
-          const active = document.activeElement;
-          if (this.isInsideSurface(active)) return;
-          if (
-            Date.now() - this.lastInsidePointerdownAt <
-            AnchoredSurfaceController.POINTER_GRACE_MS
-          ) {
-            return;
-          }
-          close();
-        });
-      };
+      const onFocusOut = (event: FocusEvent) => this.handleFocusOut(event.relatedTarget);
       if (anchor && !handlerMode) {
         anchor.addEventListener("focusout", onFocusOut);
         this.listenerCleanups.push(() =>
@@ -235,6 +214,9 @@ export class AnchoredSurfaceController extends SurfaceController {
       const onPointer = (e: MouseEvent) => {
         if (!this.anchoredOptions.isOpen()) return;
         if (this.isInsideSurface(e.target)) return;
+        // A controlled consumer can keep the surface mounted. The focusout
+        // caused by this same press must not dispatch another close request.
+        if (e.buttons && dismissal.includes("blur")) this.press = "dismissed";
         close();
       };
       document.addEventListener("mousedown", onPointer);
@@ -243,19 +225,22 @@ export class AnchoredSurfaceController extends SurfaceController {
       );
     }
 
-    // Track inside-pointerdown timestamp for the blur-dismissal
-    // deferred branch (see onFocusOut above). Capture phase so the
-    // controller sees the pointer regardless of stopPropagation.
     if (dismissal.includes("blur")) {
-      const onPointerInside = (e: MouseEvent) => {
-        if (this.isInsideSurface(e.target)) {
-          this.lastInsidePointerdownAt = Date.now();
-        }
+      const onPress = (event: MouseEvent) => {
+        this.endPress();
+        if (!this.isInsideSurface(event.target)) return;
+        if (event.buttons) this.press = "inside";
+        else this.lastInsidePointerdownAt = Date.now();
       };
-      document.addEventListener("mousedown", onPointerInside, true);
-      this.listenerCleanups.push(() =>
-        document.removeEventListener("mousedown", onPointerInside, true),
-      );
+      document.addEventListener("mousedown", onPress, true);
+      const endings = ["mouseup", "pointercancel", "keydown"] as const;
+      for (const name of endings) document.addEventListener(name, this.endPress, true);
+      window.addEventListener("blur", this.endPress);
+      this.listenerCleanups.push(() => {
+        document.removeEventListener("mousedown", onPress, true);
+        for (const name of endings) document.removeEventListener(name, this.endPress, true);
+        window.removeEventListener("blur", this.endPress);
+      });
     }
   }
 }

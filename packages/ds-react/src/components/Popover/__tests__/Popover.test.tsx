@@ -525,4 +525,141 @@ describe("Popover — consumer handler preservation (asChild path)", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 });
+
+describe("Popover inside presses and blur dismissal", () => {
+  function openSurface(adopted: boolean) {
+    const onOpenChange = vi.fn();
+    render(<>
+      <Popover open onOpenChange={onOpenChange}>
+        <Popover.Trigger asChild={adopted}>
+          {adopted ? <button type="button">فتح</button> : "فتح"}
+        </Popover.Trigger>
+        <Popover.Content>
+          <input aria-label="حقل" />
+          <div data-testid="space">نص</div>
+        </Popover.Content>
+      </Popover>
+      <button type="button">خارج</button>
+    </>);
+    return {
+      onOpenChange,
+      trigger: screen.getByRole("button", { name: "فتح" }),
+      field: screen.getByRole("textbox"),
+      space: screen.getByTestId("space"),
+      outside: screen.getByRole("button", { name: "خارج" }),
+    };
+  }
+
+  it.each([
+    [false, "field", 85],
+    [false, "trigger", 85],
+    [true, "trigger", 0],
+    [true, "trigger", 85],
+  ] as const)("keeps the surface open during a press with adopted=%s, origin=%s, elapsed=%i", async (adopted, origin, elapsed) => {
+    const surface = openSurface(adopted);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(10_000);
+    try {
+      await act(async () => {
+        surface[origin].focus();
+        fireEvent.mouseDown(surface.space, { buttons: 1 });
+        clock.mockReturnValue(10_000 + elapsed);
+        surface[origin].blur();
+        await Promise.resolve();
+      });
+      expect(document.activeElement).toBe(document.body);
+      expect(surface.onOpenChange).not.toHaveBeenCalled();
+      fireEvent.mouseUp(surface.space);
+      await act(async () => {
+        surface.field.focus();
+        surface.outside.focus();
+      });
+      expect(surface.onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it.each(["release", "cancel", "keyboard"] as const)("does not retain an inside press after %s", async end => {
+    const { field, space, onOpenChange } = openSurface(false);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(10_000);
+    try {
+      await act(async () => {
+        field.focus();
+        fireEvent.mouseDown(space, { buttons: 1 });
+        if (end === "release") fireEvent.mouseUp(space);
+        if (end === "cancel") fireEvent.pointerCancel(space);
+        if (end === "keyboard") fireEvent.keyDown(field, { key: "Tab" });
+        field.blur();
+      });
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it.each([false, true])("uses current dismissal settings and callbacks after rerender, adopted=%s", async adopted => {
+    const first = vi.fn();
+    const next = vi.fn();
+    const view = (blur: boolean, outside: boolean, change: (open: boolean) => void) => (
+      <>
+        <Popover open closeOnBlur={blur} closeOnOutsideClick={outside} onOpenChange={change}>
+          <Popover.Trigger asChild={adopted}>
+            {adopted ? <button type="button">فتح</button> : "فتح"}
+          </Popover.Trigger>
+          <Popover.Content><input aria-label="حقل" /></Popover.Content>
+        </Popover>
+        <button type="button">خارج</button>
+      </>
+    );
+    const { rerender } = render(view(true, true, first));
+    const field = screen.getByRole("textbox");
+    const outside = screen.getByRole("button", { name: "خارج" });
+    rerender(view(true, true, next));
+    await act(async () => { field.focus(); outside.focus(); });
+    expect(first).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledExactlyOnceWith(false);
+    next.mockClear();
+    rerender(view(false, false, next));
+    expect(screen.getByRole("textbox")).toBe(field);
+    await act(async () => {
+      field.focus();
+      fireEvent.mouseDown(outside, { buttons: 1 });
+      outside.focus();
+      fireEvent.mouseUp(outside);
+    });
+    expect(next).not.toHaveBeenCalled();
+    rerender(view(true, false, next));
+    await act(async () => { field.focus(); outside.focus(); });
+    expect(next).toHaveBeenCalledExactlyOnceWith(false);
+    expect(first).not.toHaveBeenCalled();
+  });
+
+  it("dismisses mounted content while the trigger ref is pending", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <>
+        <Popover open onOpenChange={onOpenChange}>
+          <Popover.Content><input aria-label="حقل" /></Popover.Content>
+        </Popover>
+        <button type="button">خارج</button>
+      </>,
+    );
+    // The portal exists but positioning waits for the trigger ref.
+    const input = screen.getByRole("textbox", { hidden: true });
+    expect(input.closest("[data-popover-content]")).toHaveStyle({ visibility: "hidden" });
+    fireEvent.mouseDown(screen.getByRole("button", { name: "خارج" }), { buttons: 1 });
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("requests only one dismissal when an outside press also moves focus", async () => {
+    const { field, outside, onOpenChange } = openSurface(false);
+    await act(async () => {
+      field.focus();
+      fireEvent.mouseDown(outside, { buttons: 1 });
+      outside.focus();
+      fireEvent.mouseUp(outside);
+    });
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+});
 // @custom:end
