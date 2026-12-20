@@ -50,3 +50,11 @@ contracts:
   - name: 'form-semantics'
     type: contract-test
     path: 'packages/ds-codegen/src/validation/form-semantics.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Merged main semantic tests reject missing, misdirected and mistyped key and channel references and conflicting serialization. See .caws/state/release-evidence/NPM-FORM-CONTRACT-01/form-semantic-main.log, form-corpus-main.log and grace-window-{rail,drift,root,frameworks}.log. Runtime reset is a separate consumer criterion."
+    recorded_at: "2026-12-20T14:33:01.103Z"
+    command: "pnpm exec vitest run packages/ds-codegen/src/validation/form-semantics.test.ts packages/ds-codegen/src/form-submission.test.ts packages/ds-codegen/src/radio-selection.test.ts --reporter=verbose"
+    exit_code: 0
+    commit_sha: "584f77d888d9f1cb4c359b0a39a60c007cf5614e"
