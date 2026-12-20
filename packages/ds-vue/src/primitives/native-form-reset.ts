@@ -11,12 +11,17 @@ function bindNativeReset(input: HTMLInputElement | HTMLTextAreaElement, reset: (
       else if (input instanceof HTMLInputElement && input.type === "radio") input.defaultChecked = input.value === target;
       else input.defaultValue = String(target ?? "");
     }
-    queueMicrotask(() => {
+    const finish = () => {
       if (!active || event.defaultPrevented || !input.isConnected || input.form !== owner) return;
       const value = reset();
       if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = Boolean(value);
       else if (input instanceof HTMLInputElement && input.type === "radio") input.checked = input.value === value;
       else input.value = String(value ?? "");
+    };
+    // A trusted click can reach this microtask while reset is still in capture.
+    queueMicrotask(() => {
+      if (event.eventPhase === Event.NONE) finish();
+      else setTimeout(finish, 0);
     });
   };
   const restoreChecked = () => queueMicrotask(() => {
@@ -25,8 +30,19 @@ function bindNativeReset(input: HTMLInputElement | HTMLTextAreaElement, reset: (
     }
   });
   input.addEventListener("change", restoreChecked);
+  // A reset inside a different shadow tree does not reach the original root.
+  const form = input.form;
+  const moved = (event: Event) => {
+    if (!event.composedPath().includes(root)) listener(event);
+  };
+  form?.addEventListener("reset", moved, true);
   root.addEventListener("reset", listener, true);
-  return () => { active = false; root.removeEventListener("reset", listener, true); input.removeEventListener("change", restoreChecked); };
+  return () => {
+    active = false;
+    root.removeEventListener("reset", listener, true);
+    form?.removeEventListener("reset", moved, true);
+    input.removeEventListener("change", restoreChecked);
+  };
 }
 
 export function createNativeFormReset(reset: () => unknown, read?: () => unknown, getResetTarget?: () => unknown) {

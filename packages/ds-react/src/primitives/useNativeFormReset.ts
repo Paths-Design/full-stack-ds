@@ -22,13 +22,14 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
       observed.clear();
     };
   }, []);
-  return (control: NativeControl) => {
-    controls.current.add(control);
-    const root = control.getRootNode();
+  const observe = (root: Node) => {
     if (roots.current.has(root)) return;
     const listener = (event: Event) => {
       // A shadow-tree event can lose its target after dispatch. Keep the original form.
       const owner = event.target;
+      // The form travels with a relocated subtree. Its root handles the usual case.
+      if (root === owner && event.composedPath().some(node =>
+        node !== owner && node instanceof Node && roots.current.has(node))) return;
       if (![...controls.current].some(input => input.form === owner)) return;
       if (targetReader.current) {
         const target = targetReader.current();
@@ -42,7 +43,7 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
           } else input.defaultValue = String(target ?? "");
         }
       }
-      queueMicrotask(() => {
+      const finish = () => {
         if (event.defaultPrevented || !active.current ||
           ![...controls.current].some(input => input.isConnected && input.form === owner)) return;
         const value = acceptedReset.current();
@@ -55,9 +56,19 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
             }
           } else input.value = String(value ?? "");
         }
+      };
+      // A trusted click can reach this microtask while reset is still in capture.
+      queueMicrotask(() => {
+        if (event.eventPhase === Event.NONE) finish();
+        else setTimeout(finish, 0);
       });
     };
     roots.current.set(root, listener);
     root.addEventListener("reset", listener, true);
+  };
+  return (control: NativeControl) => {
+    controls.current.add(control);
+    observe(control.getRootNode());
+    if (control.form) observe(control.form);
   };
 }

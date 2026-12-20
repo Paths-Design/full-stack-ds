@@ -36,6 +36,13 @@ describe("Angular native reset lifecycle emission", () => {
     expect(source).toContain('destroy.onDestroy(() => root.removeEventListener("reset", reset, true))');
     const deferred = source.slice(source.indexOf("queueMicrotask(() => {", source.indexOf("const owner = event.target;")));
     expect(deferred.split("});")[0]).not.toContain("event.target");
+    expect(deferred).toContain("if (event.eventPhase === Event.NONE) finish();");
+    expect(deferred).toContain("else setTimeout(finish, 0);");
+    expect(source).toContain("if (!event.composedPath().includes(root)) reset(event);");
+    expect(source).toContain('form.addEventListener("reset", moved, true)');
+    expect(source).toContain('destroy.onDestroy(() => form.removeEventListener("reset", moved, true))');
+    const finish = source.slice(source.indexOf("const finish = () => {", source.indexOf("const owner = event.target;")));
+    expect(finish.split("};")[0]).not.toContain("event.target");
     expect(source).toMatch(/this.behavior.reset(Value|Checked|Selection)\(\)/);
   });
 });

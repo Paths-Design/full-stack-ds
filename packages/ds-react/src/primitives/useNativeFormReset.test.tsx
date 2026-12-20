@@ -100,3 +100,32 @@ describe("React native form reset", () => {
   });
 
 });
+
+it("follows a relocated form once and detaches on unmount", async () => {
+  const host = document.createElement("div");
+  const form = document.createElement("form");
+  const input = document.createElement("input");
+  document.body.append(host, form);
+  form.append(input);
+  const reset = vi.fn(() => "initial");
+  const view = renderHook(() => useNativeFormReset(reset));
+  try {
+    view.result.current(input);
+    form.reset();
+    await Promise.resolve();
+    expect(reset).toHaveBeenCalledTimes(1);
+    host.attachShadow({ mode: "open" }).append(form);
+    input.value = "edited";
+    form.reset();
+    await Promise.resolve();
+    expect(reset).toHaveBeenCalledTimes(2);
+    expect(input.value).toBe("initial");
+    view.unmount();
+    form.reset();
+    await Promise.resolve();
+    expect(reset).toHaveBeenCalledTimes(2);
+  } finally {
+    form.remove();
+    host.remove();
+  }
+});

@@ -108,3 +108,43 @@ describe("Svelte composed native checkbox requests", () => {
     expect(input.checked).toBe(false); destroy(); input.remove();
   });
 });
+
+describe.each(["vue", "svelte"])("%s native reset after moving the form", framework => {
+  it("follows the same form to another shadow root without duplicate or post-disposal notifications", async () => {
+    const host = document.createElement("div");
+    const form = document.createElement("form");
+    const input = document.createElement("input");
+    document.body.append(form, host);
+    form.append(input);
+    const reset = vi.fn(() => "initial");
+    const vue = vueReset(reset);
+    let dispose: () => void;
+    if (framework === "vue") {
+      vue.mounted(input);
+      dispose = () => vue.unmounted(input);
+    } else dispose = svelteReset(reset)(input).destroy;
+    try {
+      form.reset();
+      await Promise.resolve();
+      expect(reset).toHaveBeenCalledTimes(1);
+      host.attachShadow({ mode: "open" }).append(form);
+      input.value = "edited";
+      form.addEventListener("reset", event => event.preventDefault(), { once: true });
+      form.reset();
+      await Promise.resolve();
+      expect(input.value).toBe("edited");
+      expect(reset).toHaveBeenCalledTimes(1);
+      form.reset();
+      await Promise.resolve();
+      expect(reset).toHaveBeenCalledTimes(2);
+      expect(input.value).toBe("initial");
+      dispose();
+      form.reset();
+      await Promise.resolve();
+      expect(reset).toHaveBeenCalledTimes(2);
+    } finally {
+      host.remove();
+      form.remove();
+    }
+  });
+});

@@ -59,23 +59,37 @@ export class InputComponent {
   protected readonly nativeFormReset = (() => {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     const destroy = inject(DestroyRef);
+    const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".input"));
     const reset = (event: Event) => {
       const owner = event.target;
-      const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".input"));
       if (!controls().some(input => input.form === owner)) return;
       const target = this.behavior.getValueResetTarget();
       for (const input of controls()) {
         if (input.form !== owner) continue;
         input.defaultValue = String(target ?? "");
       }
-      queueMicrotask(() => {
+      const finish = () => {
         if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;
         this.behavior.resetValue();
         for (const input of controls()) { if (input.form === owner) { input.value = this.behavior.value() ?? ""; } }
+      };
+      // A trusted click can reach this microtask while reset is still in capture.
+      queueMicrotask(() => {
+        if (event.eventPhase === Event.NONE) finish();
+        else setTimeout(finish, 0);
       });
     };
     return () => {
+      if (typeof host.getRootNode !== "function") return;
       const root = host.getRootNode();
+      const moved = (event: Event) => {
+        if (!event.composedPath().includes(root)) reset(event);
+      };
+      for (const form of new Set(controls().map(input => input.form))) {
+        if (!form) continue;
+        form.addEventListener("reset", moved, true);
+        destroy.onDestroy(() => form.removeEventListener("reset", moved, true));
+      }
       root.addEventListener("reset", reset, true);
       destroy.onDestroy(() => root.removeEventListener("reset", reset, true));
     };
