@@ -320,26 +320,7 @@
         {
           "name": "filter",
           "description": "Custom filter function. Return a score >= 1 to include the item.",
-          "propType": {
-            "kind": "callback",
-            "params": [
-              {
-                "name": "value",
-                "type": {
-                  "kind": "string"
-                }
-              },
-              {
-                "name": "search",
-                "type": {
-                  "kind": "string"
-                }
-              }
-            ],
-            "returns": {
-              "kind": "number"
-            }
-          }
+          "type": "((value: string, search: string) => number) | undefined"
         }
       ]
     }

@@ -88,3 +88,13 @@ it('projects a detached portal tree before it is attached', () => {
   expect(f.items[1].style.display).toBe('none');
   dispose(); expect(f.items[1].style.display).toBe(''); f.host.remove();
 });
+
+it('preserves the explicit undefined union and rejects an invalid legacy predicate', async () => {
+  const { generateReactComponentSource } = await import('./frameworks/react/component-source.js');
+  expect(generateReactComponentSource(ir, '../../primitives/stack')).toContain('filter?: ((value: string, search: string) => number) | undefined');
+  const copy = structuredClone(contract);
+  copy.props.styled.members.find((p: {name:string}) => p.name === 'filter').type = '(value: string, search: string) => boolean';
+  expect(() => buildComponentIR(copy)).toThrow(/number predicate/);
+  copy.props.styled.members.find((p: {name:string}) => p.name === 'filter').type = '(value: string, search: string) => number | undefined';
+  expect(() => buildComponentIR(copy)).toThrow(/number predicate/);
+});

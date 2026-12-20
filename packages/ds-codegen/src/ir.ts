@@ -2237,7 +2237,12 @@ export function buildComponentIR(
     if (contract.channels?.[resultFilter.queryChannel]?.valueType !== "string") throw new Error("resultFilter requires a string query channel");
     if (!styledProps.some(p => p.name === resultFilter.enabledProp && (p.type === "boolean" || p.propType.kind === "boolean"))) throw new Error("resultFilter requires a boolean enabled prop");
     const predicate = styledProps.find(p => p.name === resultFilter.predicateProp)?.propType;
-    if (predicate?.kind !== "callback" || predicate.params.length !== 2 || predicate.params.some(p => p.type.kind !== "string") || predicate.returns.kind !== "number") throw new Error("resultFilter requires a (value: string, search: string) => number predicate");
+    const numericPredicate = predicate?.kind === "callback" && predicate.params.length === 2 && predicate.params.every(p => p.type.kind === "string") && predicate.returns.kind === "number";
+    // Legacy styled signatures retain their explicit undefined union in public declarations.
+    const legacySignature = predicate?.kind === "fallback" ? predicate.raw.replace(/\s/g, "") : "";
+    const parameters = String.raw`\([A-Za-z_$][\w$]*:string,[A-Za-z_$][\w$]*:string\)=>number`;
+    const legacyPredicate = new RegExp("^(?:" + parameters + "|\\(" + parameters + "\\)(?:\\|undefined)?)$").test(legacySignature);
+    if (!numericPredicate && !legacyPredicate) throw new Error("resultFilter requires a (value: string, search: string) => number predicate");
   }
   const collectionFilter = resolveCollectionFilter(dom, styledProps);
   const dateGrid = buildDateGridIR(contract, behavior.normalizedChannels, dom);
