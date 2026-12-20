@@ -16,6 +16,8 @@ export interface UseRadioGroupOptions {
 export interface UseRadioGroupResult {
   readonly selection: string | undefined;
   setSelection(next: string): void;
+  resetSelection(): string | undefined;
+  getSelectionResetTarget(): string | undefined;
 }
 // @generated:end
 
@@ -34,6 +36,8 @@ export function useRadioGroup(opts: UseRadioGroupOptions = {}): UseRadioGroupRes
   return {
     get selection() { return selectionState.value; },
     setSelection(v) { selectionState.set(v); },
+    resetSelection() { return selectionState.reset(); },
+    getSelectionResetTarget() { return selectionState.getResetTarget(); },
   };
 }
 // @generated:end

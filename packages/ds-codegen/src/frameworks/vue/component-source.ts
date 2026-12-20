@@ -1653,6 +1653,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) importLines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) importLines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
+  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { createNativeFormReset } from "../../primitives/native-form-reset.js";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
   if (ir.pagedSet) importLines.push(`import { usePagedSet } from "../../primitives/hooks/usePaging.js";`);
   if (ir.compositeControl?.segmentPolicy) importLines.push(`import { watchPostEffect as watchSegment } from "vue";`);
@@ -1747,6 +1748,10 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.dateGrid) {
     hookLines.push(`const dateGrid = useDateGrid(() => (${dateGridOptions(ir.dateGrid, (prop) => `props.${prop}`, (channel) => `behavior.${channel}.value`, (channel) => `behavior.set${capitalize(channel)}`)}));`);
   }
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
+  const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
+  if (resetChannel) hookLines.push(`const vNativeFormReset = createNativeFormReset(() => behavior.reset${capitalize(resetChannel.name)}(), () => behavior.${resetChannel.name}.value, () => behavior.get${capitalize(resetChannel.name)}ResetTarget());`);
   const hookBody = hookLines.join("\n");
 
   // FEAT-MARKDOWN-CONTENT-TRANSFORM-01 — Vue lowering of the markdown
@@ -1926,6 +1931,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     rootPolymorphicTag: ir.root.polymorphicTagProp,
     iconGlyphIdents,
     fieldAssociationConsumerPart: assocConsumerPart,
+    formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootSelectorAnchored: selectorAnchor !== null,
     // FEAT-A11Y-COMPOSITE-KEYBOARD-01: keyboard-action facts for the walker's
     // `@keydown` lowering and roving-item tabindex rules.
@@ -2072,6 +2078,7 @@ interface VueRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  formResetPart?: string;
   /**
    * Selector-anchored root panel: the root element gets the anchored
    * position wiring (`:ref`, fixed-position `:style`, `:data-placement`)
@@ -2229,6 +2236,7 @@ function renderVueDomNode(
   if (node.collectionQueryInput) attrs.push('v-model="collectionQuery"');
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // action's post-open focus target) both receive the interaction panel ref.
+  if (ctx.formResetPart && node.part === ctx.formResetPart) attrs.push("v-native-form-reset");
   if (node.focusContainer || node.keyboardPanel) attrs.push(`:ref="bindInteractionPanel"`);
   if (node.keyboardAnchor) attrs.push(`:ref="bindInteractionAnchor"`);
   const classParts: string[] = [];

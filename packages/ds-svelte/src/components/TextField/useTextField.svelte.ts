@@ -16,6 +16,8 @@ export interface UseTextFieldOptions {
 export interface UseTextFieldResult {
   readonly value: string;
   setValue(next: string): void;
+  resetValue(): string;
+  getValueResetTarget(): string;
 }
 // @generated:end
 
@@ -34,6 +36,8 @@ export function useTextField(opts: UseTextFieldOptions = {}): UseTextFieldResult
   return {
     get value() { return valueState.value; },
     setValue(v) { valueState.set(v); },
+    resetValue() { return valueState.reset(); },
+    getValueResetTarget() { return valueState.getResetTarget(); },
   };
 }
 // @generated:end
