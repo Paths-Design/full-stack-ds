@@ -34,6 +34,13 @@ describe("interval grain and complete bound populations", () => {
     f.binds.source.at = 1;
     expect(run(f)).toMatchObject({ kind:"qualified", total:14, groups:expect.arrayContaining([{key:1,parent:"West",value:6}]) });
   });
+  it("removes only the selected snapshot from the restrictions on a distribution total", () => {
+    for (const axes of [["warehouse"], ["day", "warehouse"]]) {
+      const f = fixture();
+      f.structure.relations.stock.fields.quantity.additivity = { kind: "semi-additive", nonAdditiveAlong: axes };
+      expect(run(f)).toMatchObject({ kind: "refused", reason: expect.stringContaining("REL_ADDITIVITY_SUM_SEMIADDITIVE") });
+    }
+  });
   it("separates missing evidence, explicit empty populations, and a dropped lot", () => {
     const f = fixture();
     f.rows.stock.splice(6,1);

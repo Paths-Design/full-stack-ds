@@ -53,6 +53,7 @@ import {
   decodeReadback,
   enumerate,
   evaluateOperation,
+  evaluateWithTotal,
   lawfulRelationPrograms,
   partitionAdmitsSummation,
   classifyAtomicProgram,
@@ -402,7 +403,8 @@ describe("aggregate group identity", () => {
     ];
     const expected = new Set([{ key: 1, value: 8 }, { key: "1", value: 11 }]);
     const evaluated = evaluateOperation(admitted, rows);
-    expect(evaluated.total).toBe(19);
+    expect(evaluated).not.toHaveProperty("total");
+    expect(evaluated.groups.reduce((n, g) => n + g.value, 0)).toBe(19);
     expect(evaluateOperation(admitted, [...rows].reverse())).toEqual(evaluated);
     const outputs = produce(evaluated, METRIC_UNITS_PER_VALUE);
     expect(new Set(recover(outputs.readback))).toEqual(expected);
@@ -425,7 +427,8 @@ describe("aggregate group identity", () => {
     ]);
     const expected = new Set([{ key: ["a|b", "c"], value: 8 }, { key: ["a", "b|c"], value: 11 }]);
     expect(evaluated.grain).toEqual(["date", "product"]);
-    expect(evaluated.total).toBe(19);
+    expect(evaluated).not.toHaveProperty("total");
+    expect(evaluated.groups.reduce((n, g) => n + g.value, 0)).toBe(19);
     const outputs = produce(evaluated, METRIC_UNITS_PER_VALUE);
     const recovered = recover(outputs.readback);
     expect(new Set(recovered)).toEqual(expected);
@@ -448,11 +451,13 @@ describe("aggregate group identity", () => {
     expect(() => evaluateOperation(admitted, [empty, { date: NaN, on_hand: 3 }])).toThrow(/result-grain field date needs a string or finite number/);
   });
 
-  it("rejects non-finite measures and overflow within or across groups", () => {
+  it("rejects per-group overflow without summing across unrelated groups", () => {
     expect(() => evaluateOperation(admitted, [{ date: "a", on_hand: Infinity }])).toThrow(/numeric on_hand with a finite value/);
     const first = { date: "a", on_hand: Number.MAX_VALUE };
     expect(() => evaluateOperation(admitted, [first, { ...first }])).toThrow(/for group "a" is not finite/);
-    expect(() => evaluateOperation(admitted, [first, { ...first, date: "b" }])).toThrow(/total sum of on_hand is not finite/);
+    const separate = evaluateOperation(admitted, [first, { ...first, date: "b" }]);
+    expect(separate.groups.map(g => g.value)).toEqual([Number.MAX_VALUE, Number.MAX_VALUE]);
+    expect(separate).not.toHaveProperty("total");
   });
 });
 
@@ -461,6 +466,25 @@ describe("source-grain displays and aggregate assertions", () => {
   const fields = (amount: FieldDecl): RelationalStructure => ({
     relations: { sample: { grain: ["day"], fields: { day: { transformation: "nominal" }, amount } } },
   });
+  it("requires an explicit display request and checks totals against the retained axis", () => {
+    const source = fields({ transformation: "ratio", additivity: { kind: "semi-additive", nonAdditiveAlong: ["day"] } });
+    const rows = [{ day: 1, amount: 14 }, { day: 2, amount: 16 }];
+    expect(judge(source, [sum])).toMatchObject({ status: "illegal", diagnostics: [{ code: DIAG.SUM_SEMIADDITIVE }] });
+    for (const request of [sum, { ...sum, along: undefined }, Object.assign(Object.create({ along: [] }), sum)]) {
+      expect(() => bindOperation(source, request)).toThrow(/explicit along/);
+    }
+    const display = bindOperation(source, { ...sum, along: [] });
+    expect(evaluateOperation(display, rows)).toEqual({ grain: ["day"], groups: [{ key: 1, value: 14 }, { key: 2, value: 16 }] });
+    expect(evaluateWithTotal(source, display, rows)).toMatchObject({ kind: "refused", causes: [DIAG.SUM_SEMIADDITIVE] });
+    expect(evaluateWithTotal(fields({ transformation: "ratio" }), display, rows)).toMatchObject({ kind: "unproven" });
+    const additive = fields({ transformation: "ratio", additivity: { kind: "additive" } });
+    expect(evaluateWithTotal(additive, display, rows)).toMatchObject({ kind: "evaluated", result: { total: 30 } });
+    expect(evaluateWithTotal(additive, display, rows.map(r => ({ ...r, amount: Number.MAX_VALUE })))).toMatchObject({ kind: "refused", reason: "Total exceeds finite range" });
+    expect(evaluateWithTotal(additive, display, [rows[0]!,rows[0]!])).toMatchObject({ kind: "refused", causes: [DIAG.GRAIN_FANOUT] });
+    expect(evaluateWithTotal(additive, display, [{ amount: 5 }])).toMatchObject({ kind: "unproven" });
+    expect(evaluateWithTotal(additive, { ...display, resultGrain: ["amount"] }, rows)).toMatchObject({ kind: "refused" });
+  });
+
   const guarded = [
     ["directional non-additivity", { transformation: "ratio", additivity: { kind: "semi-additive", nonAdditiveAlong: ["day"] } }, DIAG.SUM_SEMIADDITIVE],
     ["rate averaging", { transformation: "ratio", additivity: { kind: "ratio-measure" } }, DIAG.RATIO_MEASURE_AVERAGED],
@@ -1573,18 +1597,19 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
     // See OHLC_PROBE_NON_CLAIMS for what that leaves unestablished.
     const probes = ["FX_P_CATEGORICAL_VS_RATIO", "FX_P_GRAPH_ISOLATED_NODE", "FX_P_HIERARCHY", "FX_P_BINNED_INTERVAL", "FX_P_OHLC"];
     const oracle = loadOracle();
-    const run = (id: string) => {
+    const run = (id: string, display = false) => {
       const fixture = oracle.fixtures.get(id);
       if (!fixture) return { id, reached: false, reason: "not in the oracle" };
       const s = fixture.structure as RelationalStructure;
       const aggregate = fixture.assertions.find((a) => a.kind === "aggregate") as AggregateAssertionDecl | undefined;
       if (!aggregate) return { id, reached: false, reason: "no aggregate assertion to bind" };
-      const op = bindOperation(s, aggregate);
+      let op: ReturnType<typeof bindOperation>;
       // ADMISSION THROWS on a refusal, so an unreachable probe arrives as an
       // exception rather than a value. Catching it here is what keeps a probe
       // that never ran from reading as one that ran and found nothing.
       let admission: ReturnType<typeof admitOperation>;
       try {
+        op = bindOperation(s, display ? { ...aggregate, along: [] } : aggregate);
         admission = admitOperation(s, op, fixture.evidence);
       } catch (err) {
         return { id, reached: false, reason: (err as Error).message };
@@ -1593,7 +1618,14 @@ describe("M2 — the RELATION-valued candidate space: soundness, completeness, s
       const e = enumerate({ structure: s, admitted: op, task: "magnitude-comparison", inventory: EXPERIMENT_TARGET, partitionDimension: admission.facts.resultGrain[0] });
       return { id, reached: true, retained: relationMembership(e) };
     };
-    const results = probes.map(run);
+    const authored = probes.map(id => run(id));
+    expect(authored.map(r => r.reached)).toEqual([false, false, false, false, false]);
+    expect(authored.map(r => r.reason)).toEqual([
+      expect.stringMatching(/explicit along/), expect.stringMatching(/names count/),
+      expect.stringMatching(/explicit along/), expect.stringMatching(/explicit along/), expect.stringMatching(/names min/),
+    ]);
+    // A separately requested source display is a different operation.
+    const results = probes.map(id => run(id, true));
     for (const r of results) expect(r.reason ?? "reached", `${r.id} must report a disposition`).toBeTruthy();
 
     // THREE reach the projection rules; TWO are stopped BEFORE them, by the
@@ -1725,7 +1757,7 @@ const metered = (a?: UnitDecl, b?: UnitDecl): RelationalStructure =>
   }) as unknown as RelationalStructure;
 
 const meteredPart = (s: RelationalStructure, relation: string): Program => {
-  const op = bindOperation(s, { relation, field: "reading", op: "sum" });
+  const op = bindOperation(s, { relation, field: "reading", op: "sum", along: [] });
   const admission = admitOperation(s, op);
   if (admission.kind !== "admitted") throw new Error(`${relation} is not admitted: ${JSON.stringify(admission)}`);
   return { coordinate: "cartesian", dimension: "text", measure: "length", baseline: "zero", task: "magnitude-comparison", claims: [], operation: op };
@@ -2309,7 +2341,7 @@ describe("RESTART piece 2: series identity through the consumer", () => {
     const bbb = out.groups.find((g) => g.key === "BBB")!.value;
     expect(aaa).toBeCloseTo(10.6 + 11.1, 10);
     expect(bbb).toBeCloseTo(20.3 + 20.9, 10);
-    expect(aaa).not.toBeCloseTo(out.total, 10);
+    expect(aaa).not.toBeCloseTo(aaa + bbb, 10);
   });
 
   it("the SWAP moves each symbol's row while every per-period sum over symbol is bit-identical", () => {
@@ -2321,7 +2353,7 @@ describe("RESTART piece 2: series identity through the consumer", () => {
     const before = evaluateOperation(aggregateOp, rows);
     const after = evaluateOperation(aggregateOp, swapped);
     expect(after.groups).toEqual(before.groups);
-    expect(after.total).toBe(before.total);
+    expect(after).not.toHaveProperty("total");
   });
 
   it("the aggregate path's blindness to the swap is RECORDED AS A LOSS, not repaired", () => {
@@ -2529,8 +2561,9 @@ describe("RESTART piece 5: the source-grain qualified relation", () => {
     expect(after.groups).toEqual(before.groups);
     const beforeP = evaluateOperation(bindOperation(struct, { relation: "candles", field: "close", op: "sum", along: [] }), pop);
     const afterP = evaluateOperation(bindOperation(struct, { relation: "candles", field: "close", op: "sum", along: [] }), marginPerturb(pop));
-    // (along: [] would produce a single total; the PERIOD margins also cancel.)
-    expect(afterP.total).toBe(beforeP.total);
+    expect(afterP.groups).not.toEqual(beforeP.groups);
+    const sumValues = (groups: typeof beforeP.groups) => groups.reduce((n, g) => n + g.value, 0);
+    expect(sumValues(afterP.groups)).toBeCloseTo(sumValues(beforeP.groups), 10);
   });
 
   it("A3: selection is a declared-lowering fact — unsupported, nothing-to-realize, selected — never derived from observation count", () => {
