@@ -75,6 +75,22 @@ export async function verifyInstalledLitTabs({ repo, consumer, evidence, browser
     await capture("vertical");
     await page.keyboard.press("ArrowUp");
     await capture("manual-focus");
+    const focusState = () => list.evaluate(el => ({
+      active: document.activeElement.id,
+      stops: [...el.querySelectorAll('[role="tab"]')].filter(t => t.tabIndex === 0).map(t => t.value),
+      selected: [...el.querySelectorAll('[aria-selected="true"]')].map(t => t.value),
+      changes: [...window.changes],
+    }));
+    await page.keyboard.press("Tab");
+    report.manualExit = await focusState();
+    await page.screenshot({ path: join(evidence, "manual-tab.png") });
+    assert.deepEqual(report.manualExit, { active: "sections-panel-c", stops: ["c"], selected: ["c"], changes: ["c"] });
+    await tabs.nth(2).focus();
+    await tabs.nth(2).evaluate(el => { el.disabled = true; return el.updateComplete; });
+    await page.keyboard.press("ArrowUp");
+    report.disabledActive = await focusState();
+    assert.deepEqual(report.disabledActive, { active: "sections-tab-a", stops: ["a"], selected: ["c"], changes: ["c"] });
+    await tabs.nth(2).evaluate(el => { el.disabled = false; return el.updateComplete; });
     await page.keyboard.press("Enter");
     await capture("enter");
     await page.keyboard.press("ArrowDown");
@@ -108,7 +124,7 @@ export async function verifyInstalledLitTabs({ repo, consumer, evidence, browser
       for (const tab of state.tabs) {
         assert.equal(tab.selected, String(tab.value === selected), state.stage + " selection");
         assert.equal(tab.focused, tab.value === focused, state.stage + " focus");
-        assert.equal(tab.index, tab.value === selected ? 0 : -1, state.stage + " tab stop");
+        assert.equal(tab.index, tab.value === (focused ?? selected) ? 0 : -1, state.stage + " tab stop");
         assert.equal(tab.panelVisible, tab.value === selected, state.stage + " content");
         assert.equal(tab.slotted, i === 7 || tab.value === selected, state.stage + " slot presence");
         assert.equal(tab.panelHidden, tab.value !== selected, state.stage + " hidden hosts");

@@ -554,6 +554,25 @@ export class TabsListElement extends LitElement {
 
   private _ctx = new ContextConsumerController(this, TABS_CTX);
 
+
+  // Selection owns entry into the list. While focus is inside, the focused
+  // tab is the sole tab stop even when manual activation defers selection.
+  private _syncTabStops = (): void => {
+    const all = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"]'))
+      .filter(tab => tab.closest('[role="tablist"]') === this);
+    const enabled = all.filter(tab => !tab.matches(':disabled, [disabled], [aria-disabled="true"]') &&
+      !tab.closest('[hidden], [inert]'));
+    const focused = all.find(tab => tab.matches(":focus"));
+    const target = focused && enabled.includes(focused) ? focused :
+      enabled.find(tab => tab.getAttribute("aria-selected") === "true") ?? enabled[0];
+    for (const tab of all) {
+      const index = tab === target ? 0 : -1;
+      if (tab.tabIndex !== index) tab.tabIndex = index;
+    }
+    if (focused && focused !== target) target?.focus();
+  };
+  private _tabObserver?: MutationObserver;
+  private _afterBlur = (): void => { queueMicrotask(() => { if (this.isConnected) this._syncTabStops(); }); };
   private _handleKeyDown = (e: KeyboardEvent): void => {
     let ctx: TabsContextValue;
     try { ctx = this._ctx.value; } catch { return; }
@@ -610,9 +629,18 @@ export class TabsListElement extends LitElement {
     super.connectedCallback();
     this.setAttribute("data-fsds-component", "tabs");
     this.addEventListener("keydown", this._handleKeyDown);
+    this.addEventListener("focusin", this._syncTabStops);
+    this.addEventListener("focusout", this._afterBlur);
+    this._tabObserver = new MutationObserver(this._syncTabStops);
+    this._tabObserver.observe(this, { subtree: true, childList: true, attributes: true,
+      attributeFilter: ["role", "aria-disabled", "disabled", "aria-selected", "inert", "hidden"] });
+    void this.updateComplete.then(() => { if (this.isConnected) this._syncTabStops(); });
   }
 
   override disconnectedCallback(): void {
+    this.removeEventListener("focusin", this._syncTabStops);
+    this.removeEventListener("focusout", this._afterBlur);
+    this._tabObserver?.disconnect();
     this.removeEventListener("keydown", this._handleKeyDown);
     super.disconnectedCallback();
   }
