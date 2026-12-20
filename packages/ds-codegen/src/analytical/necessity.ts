@@ -186,7 +186,7 @@ export function corpusSupplied(oracle: Oracle): { codes: Set<string>; terms: Set
  * `admissible` is always in the pool — it is the absence of a finding, which is
  * what a legal near-neighbour supplies. The two refusals are the interesting
  * ones: an `illegal` that names no diagnostic (the shape a boundary refusal takes
- * at the engine, which sees no corpus cause) and any `REL_DERIVATION_*` code
+ * at the engine, which sees no corpus cause) and any `DERIVATION_DIAG` code
  * named explicitly. Both say the declaration does not type, not that the
  * coordinate carries a distinction the corpus can decide.
  */
@@ -194,7 +194,8 @@ export function outsidePool(outcome: Outcome, pool: { codes: Set<string>; terms:
   if (outcome.status === "admissible") return undefined;
   if (outcome.status === "illegal") {
     if (outcome.codes.length === 0) return "illegal names no diagnostic, so no cause is cited";
-    const boundary = outcome.codes.filter((c) => c.startsWith("REL_DERIVATION_"));
+    const refusals = new Set<string>(Object.values(DERIVATION_DIAG));
+    const boundary = outcome.codes.filter((c) => refusals.has(c));
     if (boundary.length > 0) return `${boundary.join(", ")} is a well-formedness refusal, which carries no corpus case`;
     const unknown = outcome.codes.filter((c) => !pool.codes.has(c));
     if (unknown.length > 0) return `${unknown.join(", ")} is not a diagnostic the corpus asserts`;
@@ -345,7 +346,7 @@ export type WitnessFailure =
    * it is required to produce must be one the corpus already licenses: a
    * diagnostic from the catalogue, an obligation term the triads carry, or
    * `admissible`, which is the ABSENCE of a finding. The boundary's own
-   * well-formedness refusals (`REL_DERIVATION_*`) are deliberately not in that
+   * well-formedness refusals (`DERIVATION_DIAG`) are deliberately not in that
    * pool, and neither is an `illegal` that names no code at all: a pair whose
    * whole distinction IS a refusal is evidence that one of the two declarations
    * does not type, not evidence about the coordinate it cites.
@@ -470,7 +471,11 @@ export function checkWitness(
       failures.push({ code: "OUTCOME_NOT_OBSERVED", detail: `${label}: the engine threw on this stimulus (${(e as Error).message.slice(0, 80)})` });
     }
   }
-  if (failures.length > 0 || coords.length !== w.coordinates.length) return { ok: false, failures, isolation, a, b };
+  // An ineligible outcome precludes admission, but a structurally valid
+  // stimulus can still expose an independent isolation failure.
+  if (failures.some(f => f.code !== "OUTCOME_NOT_CORPUS_SUPPLIED") || coords.length !== w.coordinates.length) {
+    return { ok: false, failures, isolation, a, b };
+  }
   // CONFLUENCE BEFORE COLLISION. A 2-set's collision is read off ONE composed
   // image per stimulus. If the composition depends on the order the two plans
   // are listed in, there is no such image, and the set is refused as evidence
@@ -490,7 +495,7 @@ export function checkWitness(
         });
       }
     }
-    if (failures.length > 0) return { ok: false, failures, isolation, a, b };
+    if (failures.some(f => f.code === "ERASURE_NOT_CONFLUENT")) return { ok: false, failures, isolation, a, b };
   }
   if (canonical(eraseAll(a.fixture, coords)) !== canonical(eraseAll(b.fixture, coords))) {
     failures.push({ code: "NO_COLLISION", detail: `erasing ${w.coordinates.join(" + ")} does not identify the stimuli` });

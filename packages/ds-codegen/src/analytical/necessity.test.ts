@@ -72,6 +72,12 @@ import { type Fixture, loadFixtureValidator } from "./structure.js";
 const oracle = loadOracle();
 
 describe("holdout causes in the necessity oracle", () => {
+  it("allows the catalogued membership diagnostic despite its shared prefix", () => {
+    const outcome = oracle.outcomeOf("FX_PROJECT_DROPS_NEST_LEVEL")!.outcome;
+    expect(outcome.codes).toEqual(["REL_DERIVATION_DISCARDS_MEMBERSHIP"]);
+    expect(outsidePool(outcome, corpusSupplied(oracle))).toBeUndefined();
+  });
+
   it.each(["a", "b"])("refuses a named typing failure on side %s even when erasure collides", label => {
     const invalid = { fixture: "FX_H_ORDERS_FLATTENED_REINTERPRETS_AMOUNT" };
     const valid = { fixture: "FX_H_ORDERS_FLATTENED_DROPS_REGION" };
@@ -991,9 +997,9 @@ describe("C3 — the harness is falsified", () => {
       // b is clean and the same erasure introduces nothing there either, so the
       // clean side is discharged and the hostile side is what cannot be settled.
       expect(r.isolation.find((i) => i.side === "b" && i.coordinate === relInc.id)!.result).toMatchObject({ state: "discharged", by: ["no-introduced-finding", "quotient-legal", "slot-local"] });
-      // The ONLY reason it is refused. Everything else about this witness holds.
+      // The typing refusal and the unsettled isolation each disqualify it.
       expect(r.ok).toBe(false);
-      expect(codes).toEqual(["ERASURE_ISOLATION_UNEVALUATED"]);
+      expect(codes).toEqual(["OUTCOME_NOT_CORPUS_SUPPLIED", "ERASURE_ISOLATION_UNEVALUATED"]);
     });
 
     it("a definite structural refutation outranks an unsettled engine comparison", () => {
