@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type HTMLAttributes } from "react";
+import { type CSSProperties, type HTMLAttributes } from "react";
 import { Stack } from "../../primitives";
 import "./Spinner.css";
 // @generated:end
@@ -44,7 +44,7 @@ export function Spinner({
   ariaHidden,
   label,
   inline: _inline,
-  showAfterMs: _showAfterMs,
+  showAfterMs,
   ...rest
 }: SpinnerProps) {
   const classNames = [
@@ -57,7 +57,7 @@ export function Spinner({
     .join(" ");
 
   return (
-  <Stack layout="native" className={`${classNames}`} aria-label={label} aria-hidden={ariaHidden} role="status" data-testid={testId} data-fsds-component="spinner" data-fsds-box="" {...rest}>
+  <Stack layout="native" className={`${classNames}`} aria-label={label} aria-hidden={ariaHidden} role="status" data-testid={testId} data-fsds-component="spinner" data-fsds-box="" {...rest} style={{ "--fsds-spinner-delay": showAfterMs, ...rest.style } as CSSProperties}>
     <span className="spinner__visual" aria-hidden="true" />
   </Stack>
   );

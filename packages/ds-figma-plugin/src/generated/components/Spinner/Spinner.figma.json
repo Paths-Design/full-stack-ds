@@ -83,6 +83,21 @@
   ],
   "designBindings": [
     {
+      "property": "motion.delay",
+      "group": "motion",
+      "valueType": "duration",
+      "slot": "spinner.design.root.motion.delay",
+      "cssVar": "--fsds-spinner-design-root-motion-delay",
+      "cssProperty": "transition-delay",
+      "selectorKey": "root",
+      "part": "root",
+      "defaultValue": "calc(max(0, var(--fsds-spinner-delay, 0)) * 1ms)",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".spinner"
+    },
+    {
       "property": "motion.duration",
       "group": "motion",
       "valueType": "duration",
@@ -447,8 +462,17 @@
           "height": "var(--fsds-box-model-height)",
           "min-height": "var(--fsds-box-model-min-height)",
           "max-height": "var(--fsds-box-model-max-height)",
+          "transition-property": "visibility",
+          "transition-delay": "calc(max(0, var(--fsds-spinner-delay, 0)) * 1ms)",
           "transition-duration": "var(--fsds-spinner-anim-duration, 800ms)"
         }
+      },
+      {
+        "selector": ".spinner",
+        "declarations": {
+          "visibility": "hidden"
+        },
+        "startingStyle": true
       },
       {
         "selector": ".spinner__visual",

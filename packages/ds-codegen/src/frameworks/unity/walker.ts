@@ -10,6 +10,7 @@
  * item-group option vocabulary, applied only when the ItemGroup behavior was
  * selected by fact.
  */
+import { isRuleThicknessOverride } from "../native-emission-class.js";
 import type { ComponentIR, DomNodeIR, PartIR, ResolvedPropIR } from "../../ir.js";
 import { isGuardedActionChrome } from "../native-emission-class.js";
 import { resolveAnchoredSurfacePolicy } from "../../semantics.js";
@@ -667,7 +668,12 @@ function assertPassiveAnatomy(ir: ComponentIR, node: DomNodeIR | undefined, glyp
   // role/aria and DOM tab-order attributes, `data-*` attributes on any node, and the
   // root's field-association and citation attributes (htmlFor, form, cite). The admission boundary
   // classifies their leaves.
-  const unsupportedBindings = Object.entries(node.bindings).some(([attribute]) => {
+  // DOM rule metadata has no native API. The passive-rule boundary
+  // withholds the title and the CSS override of the authored border token.
+  // Keep unrelated, projected and redirected bindings fail-closed.
+  const rule = node === ir.dom && node.tag === "hr";
+  const unsupportedBindings = Object.entries(node.bindings).some(([attribute, binding]) => {
+    if (rule && attribute === "title" && binding.kind === "prop" && binding.prop === attribute && !binding.path?.length) return false;
     if (attribute === "role" || attribute === "tabindex" || attribute.startsWith("aria-")) return false;
     if (/^data-[a-z][a-z0-9-]*$/.test(attribute)) return false;
     const rootMetadataBinding = node === ir.dom && (attribute === "htmlFor" || attribute === "form" || attribute === "cite");
@@ -680,7 +686,8 @@ function assertPassiveAnatomy(ir: ComponentIR, node: DomNodeIR | undefined, glyp
   const unhandled = unsupportedBindings || Object.keys(node.propertyBindings).length || Object.keys(node.events).length ||
     node.componentRef !== undefined || (node.iconGlyph !== undefined && !glyphNode) || node.activation !== undefined || node.focusContainer === true ||
     !!node.keyboardActions?.length || node.keyboardPanel === true || node.keyboardAnchor === true ||
-    node.cssVarBindings.some(binding => !isOwnedProjectedCollectionCssBinding(node, binding)) ||
+    (node.cssVarBindings.some(binding => !isOwnedProjectedCollectionCssBinding(node, binding)) &&
+      !(rule && isRuleThicknessOverride(ir))) ||
     node.generatedIdSlug !== undefined || !!node.idRefAttrs.length || node.nativeTextChannel !== undefined || node.nativeRadioChannel !== undefined ||
     (node.content !== undefined && !(node === ir.dom && textProp !== undefined && "kind" in node.content && node.content.kind === "prop" && node.content.prop === textProp) &&
       (node === ir.dom || (node.part !== undefined && ir.compoundParts.some(part => part.name === node.part)) ||

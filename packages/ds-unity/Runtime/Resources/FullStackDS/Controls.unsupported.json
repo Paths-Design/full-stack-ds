@@ -10164,10 +10164,34 @@
     },
     {
       "component": "Spinner",
+      "sourceKey": "@starting-style",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "Spinner",
+      "sourceKey": "root",
+      "part": "root",
+      "property": "transition-delay",
+      "value": "calc(max(0, var(--fsds-spinner-delay, 0)) * 1ms)",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Spinner",
       "sourceKey": "root",
       "part": "root",
       "property": "transition-duration",
       "value": "800ms",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Spinner",
+      "sourceKey": "root",
+      "part": "root",
+      "property": "transition-property",
+      "value": "visibility",
       "reason": "uss-property"
     },
     {

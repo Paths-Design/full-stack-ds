@@ -1,6 +1,8 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
 import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { styleMap } from 'lit/directives/style-map.js';
 // @generated:end
 
 // @custom:start imports
@@ -98,7 +100,7 @@ export class DividerElement extends LitElement {
     }
 
     .divider--vertical {
-      width: 1px;
+      width: 0;
       height: auto;
       align-self: stretch;
       min-height: 1em;
@@ -117,6 +119,8 @@ export class DividerElement extends LitElement {
   @property({ attribute: false }) orientation?: "horizontal" | "vertical";
   @property({ type: Boolean }) decorative?: boolean;
   @property({ type: String }) thickness?: string;
+  @property({ reflect: true, converter: { fromAttribute: (value: string | null) => value ?? "", toAttribute: () => null } })
+  override title = "";
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -131,7 +135,7 @@ export class DividerElement extends LitElement {
   }
 
   override render() {
-    return html`<hr class="${this.computeClasses()}" data-fsds-box="" />`;
+    return html`<hr class="${this.computeClasses()}" .role=${(this.decorative ? "presentation" : "separator")} aria-hidden=${(this.decorative ? "true" : "false")} aria-orientation=${ifDefined(this.orientation)} title=${ifDefined(this.title || undefined)} style=${styleMap({ '--fsds-divider-size-thickness': this.thickness === undefined ? undefined : String(this.thickness) })} data-fsds-box="" />`;
   }
 }
 
