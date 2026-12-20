@@ -43,3 +43,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/operator-recovery/replay.mjs
     commit_sha: e3ba4e1ecf155017eafecebe1a3639aac69f5d3e
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Verified actual graph readings in both directions and empty masked readings, with membership loss at flat only when dropping a nested level. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/op-main-clean.json"
+    recorded_at: "2026-12-20T14:21:27.278Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/operator-recovery/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/operator-recovery/replay.mjs
+    commit_sha: e3ba4e1ecf155017eafecebe1a3639aac69f5d3e
