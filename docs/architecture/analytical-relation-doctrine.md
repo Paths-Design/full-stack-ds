@@ -371,6 +371,38 @@ Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gat
 for the closure and verdict requirements. The final quotient can separate
 the grounded corpus with unresolved coordinates still available to it.
 
+### Which result failed?
+
+The [operator experiment](../../scripts/analytical-inventory/operator-recovery/replay.mjs)
+asks which information identifies an operator after withholding its tag.
+Run it from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/operator-recovery/replay.mjs`.
+
+An argument's role carries information. The same list of field names can
+mean a target grain, hierarchy levels or fields to keep. Consistently
+renaming those roles preserves the distinction. Retaining only the list
+loses it. Conversely, a bin with no boundary convention and a normalization
+can have identical named arguments. The replay preserves their explicit
+contrast at the result that owns the arguments. It tests recovery of valid
+declarations, not admission of arbitrary untagged data.
+
+Read the `subtotals` cases in the JSON output together.
+
+* `all` requests the same subtotal from every result. Exchanging the
+  operators moves the error to another subtotal. The status and code set
+  stay fixed. The [outcome comparison](../../packages/ds-codegen/src/analytical/final-quotient.ts)
+  skips equal outcomes, so inspect the subject in each canonical judgment.
+* `one` keeps a single request. The same exchange can change legality,
+  making the distinction visible even to the status and code comparison.
+* `control` keeps a legal hierarchy prefix. No subtotal should fail.
+
+The reduced reading set is a sensitivity control. It withholds unresolved
+coordinates and required derived vocabulary. A loss under that intervention
+does not establish a failure of the live basis or identify a unique repair.
+Any proposed replacement must preserve the result association as well as
+the arguments. A locator that filters on the missing tag cannot show how
+to reconstruct it.
+
 ## Judgment conservation across projections
 
 Invariant 13 makes admissibility compositional. This section states what
