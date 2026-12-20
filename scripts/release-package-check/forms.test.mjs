@@ -1,7 +1,7 @@
 import { valid, controlled, validComposite, digits, completed } from "./form-fixture.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertCompositeObservations, assertFormObservations, formCases, formSource } from "./forms.mjs";
+import { assertCompositeObservations, assertFormObservations, formSource } from "./forms.mjs";
 
 test("accepts complete successful native equivalence", () => assertFormObservations(valid()));
 for (const [name, mutate, message] of [
@@ -173,6 +173,13 @@ test("rejects omission of the selected empty radio value even in a matching refe
 
 for (const [reason, edit] of [
   ["missing radio states", report => { delete report.radio; }],
+  ["missing new owner", r => { delete r.radio.newOwner; }],
+  ["radio remains with the previous form", r => { r.radio.newOwner.previous.push(["emptyDefault","x"]); }],
+  ["previous owner resets moved selection", r => { r.radio.newOwner.oldReset.checked[0] = true; }],
+  ["new owner ignores cancellation", r => { r.radio.newOwner.canceled.data[0][1] = ""; }],
+  ["new owner submits stale edit", r => { r.radio.newOwner.immediate[0][1] = "x"; }],
+  ["new owner loses checked radios", r => { r.radio.newOwner.reset.checked.fill(false); }],
+  ["new owner suppresses subsequent request", r => { r.radio.newOwner.again.requests.pop(); }],
   ["empty radio default lost", report => { report.radio.initial.checked[0] = false; }],
   ["accepted empty selection overwritten", report => { report.radio.edited.data[1][1] = "x"; }],
   ["accepted nonempty selection overwritten", report => { report.radio.edited.checked[4] = true; }],

@@ -16,7 +16,17 @@ function valid() {
   const entries = [["emptyDefault",""],["acceptedEmpty",""],["acceptedOther","x"]];
   const radioRequests = [["emptyDefault","x"],["acceptedEmpty","x"],["acceptedOther",""]];
   const selected = [true,false,true,false,false,true];
+  const initialRadio = {owner: "radio-original", checked: [...selected], data: structuredClone(entries), requests: []};
+  const edited = {owner: initialRadio.owner, checked: [false,true,true,false,false,true],
+    data: [["emptyDefault","x"],["acceptedEmpty",""],["acceptedOther","x"]], requests: [["emptyDefault","x"]]};
+  const moved = {...structuredClone(edited), owner: "radio-new"};
   report.radio = {
+    newOwner: {
+      initial: initialRadio, edited, moved, previous: [], oldReset: structuredClone(moved), canceled: structuredClone(moved),
+      immediate: structuredClone(entries),
+      reset: {...structuredClone(initialRadio), owner: moved.owner, requests: [["emptyDefault","x"]]},
+      again: {...structuredClone(moved), requests: [["emptyDefault","x"],["emptyDefault","x"]]},
+    },
     initial: { checked: selected, data: entries, requests: [] },
     edited: { checked: [false,true,true,false,false,true], data: [["emptyDefault","x"],["acceptedEmpty",""],["acceptedOther","x"]], requests: radioRequests },
     immediate: structuredClone(entries),
