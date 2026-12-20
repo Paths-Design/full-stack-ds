@@ -76,6 +76,14 @@ export function assertCompositeObservations(observation) {
     deferred: edit(filled, 3, "numeric", [["change", "0012"], ["complete", "0012"]]),
     readOnly: edit(initial, 2, "numeric", []),
   }, "composite accepted edits, focus, paste and completion");
+  const requested = [["change", "0012"], ["complete", "0012"], ["change", "0013"]];
+  const unchanged = { fields: ["0", "0", "1", ""], events: requested };
+  assert.deepEqual(observation.afterReset, {
+    requested: unchanged,
+    restored: unchanged,
+    external: { fields: ["0", "0", "1", "3"], events: requested },
+    canceled: { fields: ["0", "0", "1", "4"], events: [...requested, ["change", "0014"], ["complete", "0014"]] },
+  }, "composite pending edit survives only a canceled reset");
 }
 
 async function exerciseSegmentedEdits(page) {
@@ -195,6 +203,35 @@ async function exerciseCompositeForms(page, report) {
     return [...new FormData(element)];
   });
   await capture("reset");
+  // A successful reset ends an unaccepted edit. A later prop assignment
+  // can display the same code, but cannot complete that abandoned user action.
+  const controlled = page.locator('[data-form-case="deferred"] input[data-otp-index]');
+  const state = async () => {
+    await settle();
+    return {
+      fields: await controlled.evaluateAll(elements => elements.map(field => field.value)),
+      events: await page.evaluate(() => window.edits.deferred),
+    };
+  };
+  const ownerValue = async value => {
+    await page.evaluate(next => window.acceptDigit(next), value);
+    return state();
+  };
+  await ownerValue("001");
+  await controlled.nth(3).fill("3");
+  report.afterReset = { requested: await state() };
+  await form.evaluate(element => element.reset());
+  report.afterReset.restored = await state();
+  report.afterReset.external = await ownerValue("0013");
+  await ownerValue("001");
+  await controlled.nth(3).fill("4");
+  await settle();
+  await form.evaluate(element => {
+    element.addEventListener("reset", event => event.preventDefault(), { once: true });
+    element.reset();
+  });
+  await settle();
+  report.afterReset.canceled = await ownerValue("0014");
   report.range.calls = await page.evaluate(() => window.rangeCalls);
   report.changes = await page.evaluate(() => window.changeCalls);
   report.completions = await page.evaluate(() => window.completionCalls);

@@ -59,6 +59,12 @@ function validComposite() {
       fields: ["0","0","1","2"],
     },
     moved: { previous: [], current: [["stay", "2031-03-10"], ["stay", "2031-03-12"], ["code", "0012"]], fields: ["0","0","1","2"] },
+    afterReset: {
+      requested: { fields: ["0","0","1",""], events: [["change","0012"],["complete","0012"],["change","0013"]] },
+      restored: { fields: ["0","0","1",""], events: [["change","0012"],["complete","0012"],["change","0013"]] },
+      external: { fields: ["0","0","1","3"], events: [["change","0012"],["complete","0012"],["change","0013"]] },
+      canceled: { fields: ["0","0","1","4"], events: [["change","0012"],["complete","0012"],["change","0013"],["change","0014"],["complete","0014"]] },
+    },
     editing: {
       rejected: { fields: ["", "", "", ""], focus: 0, mode: "numeric", events: [] },
       composing: { focus: 0, events: [] },
