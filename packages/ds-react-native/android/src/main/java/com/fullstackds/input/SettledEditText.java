@@ -65,7 +65,7 @@ final class SettledEditText extends ReactEditText {
   }
   private boolean canNavigate() {
     Editable text = getText();
-    return !detached && isFocused() && !applyingOwner && depth == 0
+    return !detached && restartStart < 0 && isFocused() && !applyingOwner && depth == 0
         && BaseInputConnection.getComposingSpanStart(text) < 0
         && BaseInputConnection.getComposingSpanEnd(text) < 0;
   }
@@ -79,6 +79,10 @@ final class SettledEditText extends ReactEditText {
   }
 
   @Override public boolean onKeyDown(int key, KeyEvent event) {
+    // During connection replacement the editable temporarily has no spans.
+    // Do not let the platform move focus or edit the unmarked preedit either.
+    if (restartStart >= 0 && (key == KeyEvent.KEYCODE_DPAD_LEFT
+        || key == KeyEvent.KEYCODE_DPAD_RIGHT || key == KeyEvent.KEYCODE_DEL)) return true;
     if (canNavigate() && batchDepth == 0) {
       if (key == KeyEvent.KEYCODE_DEL && length() == 0) {
         navigate("Backspace");
