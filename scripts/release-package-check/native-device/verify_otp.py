@@ -1,0 +1,79 @@
+"""Check raw UIAutomator observations from the packed Android OTP fixture."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from xml.etree import ElementTree
+
+APP = "com.fsdspackedconsumer"
+
+
+def expect(actual, expected, label):
+    if actual != expected:
+        raise ValueError(f"{label}: expected {expected!r}, received {actual!r}")
+
+
+def observe(xml):
+    nodes = [n for n in ElementTree.fromstring(xml).iter("node") if n.get("package") == APP]
+    fields = [n for n in nodes if n.get("class") == "android.widget.EditText"]
+    labels = [n.get("text", "") for n in nodes if n not in fields]
+
+    def read(prefix):
+        matches = [label[len(prefix):] for label in labels if label.startswith(prefix)]
+        expect(len(matches), 1, prefix + " label count")
+        return matches[0]
+
+    return {
+        "cells": [f.get("text") for f in fields],
+        "focused": [i for i, f in enumerate(fields) if f.get("focused") == "true"],
+        "parent": json.loads(read("Parent=")),
+        "events": read("Events="),
+        "labels": labels,
+    }
+
+
+def verify_step(state, digits):
+    if "accept" not in state["labels"]:
+        raise ValueError("Expected accepting owner")
+    expected = list(digits) + [""] * (6 - len(digits))
+    expect(state["cells"], expected, "visible digits")
+    expect(state["parent"], digits, "accepted value")
+    events = [f'change="{digits[:end]}"' for end in range(1, len(digits) + 1)]
+    if len(digits) == 6:
+        events.append(f'complete="{digits}"')
+    expect(state["events"], "|".join(events), "ordered callbacks")
+    expect(state["focused"], [min(len(digits), 5)], "native input focus")
+
+
+def verify(device, captures):
+    built = json.loads((device / "built.json").read_text())
+    installed = json.loads((device / "installed.json").read_text())
+    expect(installed["applicationId"], APP, "application")
+    expect(installed["identity"], built["identity"], "installed build")
+    apk_hash = hashlib.sha256((device / "installed-base.apk").read_bytes()).hexdigest()
+    expect(apk_hash, installed["apkSha256"], "pulled APK")
+    expect(apk_hash, built["apk"]["sha256"], "built APK")
+    inputs = built["inputs"]
+    expect(inputs["fixture"], hashlib.sha256(Path(__file__).with_name("OtpApp.tsx").read_bytes()).hexdigest(), "fixture")
+    labels = observe((captures / "initial.xml").read_bytes())["labels"]
+    for prefix, value in [("Source", inputs["source"]["candidate"])] + [
+        (label, next(p["sha256"] for p in inputs["payloads"] if p["name"] == package))
+        for label, package in (("Native package", "@fsds/react-native"), ("Icon package", "@fsds/iconography"))
+    ]:
+        expect(labels.count(f"{prefix}: {value}"), 1, prefix + " identity")
+    for i in range(7):
+        step = "focused" if i == 0 else f"key{i}"
+        raw = (captures / (step + ".xml")).read_bytes()
+        state = observe(raw)
+        print(json.dumps({"step": step, "apk": apk_hash, "xml": hashlib.sha256(raw).hexdigest(),
+                          **{k: v for k, v in state.items() if k != "labels"}}))
+        verify_step(state, "123456"[:i])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("device", type=Path)
+    parser.add_argument("captures", type=Path)
+    args = parser.parse_args()
+    verify(args.device, args.captures)
+
