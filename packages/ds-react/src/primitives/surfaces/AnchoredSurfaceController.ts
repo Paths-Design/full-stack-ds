@@ -60,7 +60,10 @@ export class AnchoredSurfaceController extends SurfaceController {
   }
 
   mount(): void {
-    this.unmount();
+    // A ref or options change can rebind listeners between mousedown and
+    // focusout. Keep the physical press as long as blur remains enabled.
+    this.detachListeners();
+    if (!this.anchoredOptions.dismissal.includes("blur")) this.endPress();
     if (!this.anchoredOptions.handlerMode) {
       this.installOpenTriggers();
     }
@@ -68,8 +71,12 @@ export class AnchoredSurfaceController extends SurfaceController {
   }
 
   unmount(): void {
-    this.generation++;
     this.endPress();
+    this.detachListeners();
+  }
+
+  private detachListeners(): void {
+    this.generation++;
     for (const cleanup of this.listenerCleanups) cleanup();
     this.listenerCleanups = [];
   }

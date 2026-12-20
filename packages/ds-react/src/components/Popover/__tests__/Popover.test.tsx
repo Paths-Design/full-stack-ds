@@ -634,6 +634,39 @@ describe("Popover inside presses and blur dismissal", () => {
     expect(first).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])("keeps press ownership across an option update, inside=%s", async inside => {
+    const onOpenChange = vi.fn();
+    const view = (outside: boolean) => (
+      <>
+        <Popover open closeOnBlur closeOnOutsideClick={outside} onOpenChange={onOpenChange}>
+          <Popover.Trigger>فتح</Popover.Trigger>
+          <Popover.Content>
+            <input aria-label="حقل" />
+            <div>مساحة</div>
+          </Popover.Content>
+        </Popover>
+        <button type="button">خارج</button>
+      </>
+    );
+    const { rerender } = render(view(true));
+    const field = screen.getByRole("textbox");
+    const outside = screen.getByRole("button", { name: "خارج" });
+    const target = inside ? screen.getByText("مساحة") : outside;
+    field.focus();
+    fireEvent.mouseDown(target, { buttons: 1 });
+    rerender(view(false));
+    expect(screen.getByRole("textbox")).toBe(field);
+    await act(async () => {
+      if (inside) field.blur();
+      else outside.focus();
+      fireEvent.mouseUp(target);
+    });
+    expect(onOpenChange.mock.calls).toEqual(inside ? [] : [[false]]);
+    onOpenChange.mockClear();
+    await act(async () => { field.focus(); outside.focus(); });
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
   it("dismisses mounted content while the trigger ref is pending", () => {
     const onOpenChange = vi.fn();
     render(

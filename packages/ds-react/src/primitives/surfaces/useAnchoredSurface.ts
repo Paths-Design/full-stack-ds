@@ -220,8 +220,8 @@ export function useAnchoredSurface(
   const dismissalKey = dismissal.join(",");
   useEffect(() => {
     remount();
-    return () => controllerRef.current?.unmount();
   }, [openTriggersKey, dismissalKey, remount]);
+  useEffect(() => () => controllerRef.current?.unmount(), []);
 
   const getTriggerHandlers = useCallback((): SurfaceTriggerHandlers => {
     const handlers: SurfaceTriggerHandlers = {};
