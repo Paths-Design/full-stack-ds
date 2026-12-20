@@ -33,6 +33,48 @@ const displayed = (renderer: ReactTestRenderer) =>
 const input = (renderer: ReactTestRenderer, index: number, value: string) =>
   act(() => { cells(renderer)[index].props.onChangeText(value); });
 
+describe("rapid key events across native focus handoff", () => {
+  function key(renderer: ReactTestRenderer, index: number, character: string, nativeText: string) {
+    const field = cells(renderer)[index];
+    field.props.onKeyPress({ nativeEvent: { key: character } });
+    field.props.onChangeText(nativeText);
+  }
+
+  it("keeps the fourth key received by the old cell while focus is moving", () => {
+    const trace: string[] = [];
+    const r = mountOtp({ onChange: (v: string) => trace.push(v), onComplete: (v: string) => trace.push("complete " + v) });
+    act(() => { cells(r)[0].props.onFocus(); });
+    act(() => { key(r, 0, "1", "1"); key(r, 0, "2", "12"); key(r, 0, "3", "123"); });
+    // Fabric has reconciled cell 0 to "1", but focus 3 has not arrived.
+    act(() => {
+      key(r, 0, "4", "14");
+      cells(r)[0].props.onBlur();
+      cells(r)[3].props.onFocus();
+      key(r, 3, "5", "5");
+      key(r, 3, "6", "56");
+    });
+    expect(trace).toEqual(["1", "12", "123", "1234", "12345", "123456", "complete 123456"]);
+    expect(displayed(r)).toEqual(Array.from("123456"));
+  });
+
+  it("does not carry a refused key, a paste, or an explicit focus change into the next edit", () => {
+    const requests: string[] = [];
+    const r = mountOtp({ value: "", onChange: (v: string) => requests.push(v) });
+    act(() => { cells(r)[0].props.onFocus(); });
+    act(() => key(r, 0, "1", "1"));
+    act(() => key(r, 0, "2", "2"));
+    expect(requests).toEqual(["1", "2"]);
+    const u = mountOtp();
+    act(() => { cells(u)[0].props.onFocus(); });
+    act(() => key(u, 0, "1", "1"));
+    input(u, 0, "45");
+    expect(displayed(u).join("")).toBe("45");
+    act(() => { cells(u)[4].props.onFocus(); });
+    act(() => key(u, 4, "7", "7"));
+    expect(displayed(u)).toEqual(["4", "5", "", "", "7", ""]);
+  });
+});
+
 describe("segmented channel projection", () => {
   it("projects default state, preserves interior holes and trims trailing holes", () => {
     const events: string[] = [];

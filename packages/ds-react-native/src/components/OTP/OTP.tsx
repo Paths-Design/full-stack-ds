@@ -1,6 +1,6 @@
 // @generated:start imports
 import type { StyleProp, TextInput, ViewStyle } from "react-native";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { SettledTextInput } from "../../primitives/settled-text-input";
 import { useFsdsTheme } from "../../tokens";
@@ -62,8 +62,12 @@ export function OTP({
   const segmentPattern = useMemo(() => mode === "alphanumeric" ? /^[\p{L}\p{Nd}]+$/u : /^\p{Nd}+$/u, [mode]);
   const segmentFields = useRef(new Map<number, Pick<TextInput, 'focus'>>());
   const activeSegment = useRef<number | null>(null);
+  // iOS may deliver additional keys to the old field before native focus catches up.
+  const typedKey = useRef<{ index: number; key: string } | null>(null);
+  const typing = useRef<{ next: string; cursor: number; target: number | null; length: number; mode: string } | null>(null);
   const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; previous: string; length?: number; mode?: string } | null>(null);
   useLayoutEffect(() => {
+    if (typing.current && (typing.current.next !== value || typing.current.length !== length || typing.current.mode !== mode)) typing.current = null;
     if (!segmentRequest) return;
     const samePolicy = segmentRequest.length === length && segmentRequest.mode === mode;
     // Retain an unconfirmed edit only while its originating field owns focus.
@@ -71,6 +75,7 @@ export function OTP({
     setSegmentRequest(null);
     if (!samePolicy) return;
     if (value !== segmentRequest.next) return;
+    if (typing.current) typing.current.target = segmentRequest.focus;
     segmentFields.current.get(segmentRequest.focus)?.focus();
   }, [segmentRequest, value, length, mode]);
   // A parent may validate asynchronously. Only a committed change can confirm an edit.
@@ -111,26 +116,43 @@ export function OTP({
               selectTextOnFocus
               onFocus={() => {
                 activeSegment.current = index;
+                typedKey.current = null;
+                if (typing.current?.target !== index || typing.current.cursor <= index) typing.current = null;
+                else typing.current.target = null;
                 setSegmentRequest(edit => edit?.origin === index ? edit : null);
               }}
               onBlur={() => {
                 if (activeSegment.current === index) activeSegment.current = null;
+                if (typedKey.current?.index === index) typedKey.current = null;
+                if (typing.current?.target === null) typing.current = null;
                 setSegmentRequest(edit => edit?.origin === index ? null : edit);
               }}
               onKeyPress={({ nativeEvent: { key } }) => {
                 if (disabled) return;
+                typedKey.current = Platform.OS === "ios" && key.length === 1 && segmentPattern.test(key) ? { index: index, key } : null;
+                if (!typedKey.current) typing.current = null;
                 if (key === "ArrowLeft" || (key === "Backspace" && !(readOnly) && !value.charAt(index).trim())) segmentFields.current.get(index - 1)?.focus();
                 if (key === "ArrowRight") segmentFields.current.get(index + 1)?.focus();
               }}
               onChangeText={text => {
                 if (disabled || readOnly) return;
                 if (controlledValue !== undefined && !onChange) return;
-                if (text && (!segmentPattern.test(text) || text.length > length - index || Array.from(text).length !== text.length)) return;
-                const payload = text;
-                const next = (value.padEnd(index, " ").slice(0, index) + (payload || " ") + value.slice(index + (payload.length || 1))).trimEnd();
-                const focus = payload ? Math.min(index + payload.length, length - 1) : index - 1;
-                setSegmentRequest({ next, focus, origin: index, previous: value, length: length, mode: mode });
-                if (next !== value) {
+                const pressed = typedKey.current;
+                typedKey.current = null;
+                const key = pressed?.index === index && text.endsWith(pressed.key) ? pressed.key : null;
+                const burst = key && activeSegment.current === index ? typing.current : null;
+                typing.current = null;
+                const start = burst?.cursor ?? index;
+                const previous = burst?.next ?? value;
+                const payload = burst && key ? key : text;
+                if (text && (!segmentPattern.test(text) || payload.length > length - start || Array.from(text).length !== text.length)) return;
+                const next = (previous.padEnd(start, " ").slice(0, start) + (payload || " ") + previous.slice(start + (payload.length || 1))).trimEnd();
+                const focus = payload ? Math.min(start + payload.length, length - 1) : start - 1;
+                if (key && payload === key && activeSegment.current === index && start + 1 < length) {
+                  typing.current = { next, cursor: start + 1, target: burst?.target ?? null, length: length, mode: mode };
+                }
+                setSegmentRequest({ next, focus, origin: burst?.target ?? index, previous: value, length: length, mode: mode });
+                if (next !== previous) {
                   pendingCompletion.current = next.length === length && segmentPattern.test(next)
                     ? { previous: value, next, length: length, mode: mode } : null;
                   setValueValue(next);

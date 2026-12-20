@@ -540,6 +540,7 @@ function emitImports(ir: ComponentIR, component: string): string {
     rnTypeImports.add("TextInput");
   }
   if (ir.compositeControl?.interactionModel === "segmented-text") {
+    if (ir.compositeControl.segmentPolicy) rnValueImports.add("Platform");
     reactImports.add("useRef");
     reactImports.add("useLayoutEffect");
   }
@@ -1095,8 +1096,16 @@ function emitComponent(ir: ComponentIR): string {
       ] : []),
       "  const segmentFields = useRef(new Map<number, Pick<TextInput, 'focus'>>());",
       "  const activeSegment = useRef<number | null>(null);",
+      ...(policy ? [
+        "  // iOS may deliver additional keys to the old field before native focus catches up.",
+        "  const typedKey = useRef<{ index: number; key: string } | null>(null);",
+        "  const typing = useRef<{ next: string; cursor: number; target: number | null; length: number; mode: string } | null>(null);",
+      ] : []),
       "  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; previous: string; length?: number; mode?: string } | null>(null);",
       "  useLayoutEffect(() => {",
+      ...(policy ? [
+        `    if (typing.current && (typing.current.next !== ${value} || typing.current.length !== ${length} || typing.current.mode !== ${mode})) typing.current = null;`,
+      ] : []),
       "    if (!segmentRequest) return;",
       `    const samePolicy = ${policy ? `segmentRequest.length === ${length} && segmentRequest.mode === ${mode}` : "true"};`,
       "    // Retain an unconfirmed edit only while its originating field owns focus.",
@@ -1104,6 +1113,9 @@ function emitComponent(ir: ComponentIR): string {
       "    setSegmentRequest(null);",
       "    if (!samePolicy) return;",
       `    if (${value} !== segmentRequest.next) return;`,
+      ...(policy ? [
+        "    if (typing.current) typing.current.target = segmentRequest.focus;",
+      ] : []),
       "    segmentFields.current.get(segmentRequest.focus)?.focus();",
       `  }, [segmentRequest, ${value}${policy ? `, ${length}, ${mode}` : ""}]);`,
       ...(policy ? [
@@ -2346,14 +2358,27 @@ function emitNodeProps(
         `${pad}selectTextOnFocus`,
         `${pad}onFocus={() => {`,
         `${pad}  activeSegment.current = ${index};`,
+        ...(policy ? [
+          `${pad}  typedKey.current = null;`,
+          `${pad}  if (typing.current?.target !== ${index} || typing.current.cursor <= ${index}) typing.current = null;`,
+          `${pad}  else typing.current.target = null;`,
+        ] : []),
         `${pad}  setSegmentRequest(edit => edit?.origin === ${index} ? edit : null);`,
         `${pad}}}`,
         `${pad}onBlur={() => {`,
         `${pad}  if (activeSegment.current === ${index}) activeSegment.current = null;`,
+        ...(policy ? [
+          `${pad}  if (typedKey.current?.index === ${index}) typedKey.current = null;`,
+          `${pad}  if (typing.current?.target === null) typing.current = null;`,
+        ] : []),
         `${pad}  setSegmentRequest(edit => edit?.origin === ${index} ? null : edit);`,
         `${pad}}}`,
         `${pad}onKeyPress={({ nativeEvent: { key } }) => {`,
         `${pad}  if (${disabled}) return;`,
+        ...(policy ? [
+          `${pad}  typedKey.current = Platform.OS === "ios" && key.length === 1 && segmentPattern.test(key) ? { index: ${index}, key } : null;`,
+          `${pad}  if (!typedKey.current) typing.current = null;`,
+        ] : []),
         `${pad}  if (key === "ArrowLeft" || (key === "Backspace" && !(${readOnly}) && !${current}.charAt(${index}).trim())) segmentFields.current.get(${index} - 1)?.focus();`,
         `${pad}  if (key === "ArrowRight") segmentFields.current.get(${index} + 1)?.focus();`,
         `${pad}}}`,
@@ -2361,13 +2386,29 @@ function emitNodeProps(
         `${pad}  if (${disabled} || ${readOnly}) return;`,
         `${pad}  if (controlled${capitalize(current)} !== undefined && !${channel.changeHandlerProp}) return;`,
         ...(policy ? [
-          `${pad}  if (text && (!segmentPattern.test(text) || text.length > ${length} - ${index} || Array.from(text).length !== text.length)) return;`,
-          `${pad}  const payload = text;`,
-        ] : [`${pad}  const payload = text.slice(-1);`]),
-        `${pad}  const next = (${current}.padEnd(${index}, " ").slice(0, ${index}) + (payload || " ") + ${current}.slice(${index} + (payload.length || 1))).trimEnd();`,
-        `${pad}  const focus = payload ? ${policy ? `Math.min(${index} + payload.length, ${length} - 1)` : `${index} + 1`} : ${index} - 1;`,
-        `${pad}  setSegmentRequest({ next, focus, origin: ${index}, previous: ${current}, ${policy ? `length: ${length}, mode: ${safePropName(ir, policy.modeProp)}` : ""} });`,
-        `${pad}  if (next !== ${current}) {`,
+          `${pad}  const pressed = typedKey.current;`,
+          `${pad}  typedKey.current = null;`,
+          `${pad}  const key = pressed?.index === ${index} && text.endsWith(pressed.key) ? pressed.key : null;`,
+          `${pad}  const burst = key && activeSegment.current === ${index} ? typing.current : null;`,
+          `${pad}  typing.current = null;`,
+          `${pad}  const start = burst?.cursor ?? ${index};`,
+          `${pad}  const previous = burst?.next ?? ${current};`,
+          `${pad}  const payload = burst && key ? key : text;`,
+          `${pad}  if (text && (!segmentPattern.test(text) || payload.length > ${length} - start || Array.from(text).length !== text.length)) return;`,
+        ] : [
+          `${pad}  const start = ${index};`,
+          `${pad}  const previous = ${current};`,
+          `${pad}  const payload = text.slice(-1);`,
+        ]),
+        `${pad}  const next = (previous.padEnd(start, " ").slice(0, start) + (payload || " ") + previous.slice(start + (payload.length || 1))).trimEnd();`,
+        `${pad}  const focus = payload ? ${policy ? `Math.min(start + payload.length, ${length} - 1)` : "start + 1"} : start - 1;`,
+        ...(policy ? [
+          `${pad}  if (key && payload === key && activeSegment.current === ${index} && start + 1 < ${length}) {`,
+          `${pad}    typing.current = { next, cursor: start + 1, target: burst?.target ?? null, length: ${length}, mode: ${safePropName(ir, policy.modeProp)} };`,
+          `${pad}  }`,
+        ] : []),
+        `${pad}  setSegmentRequest({ next, focus, origin: ${policy ? "burst?.target ?? " : ""}${index}, previous: ${current}, ${policy ? `length: ${length}, mode: ${safePropName(ir, policy.modeProp)}` : ""} });`,
+        `${pad}  if (next !== previous) {`,
         ...(policy ? [
           `${pad}    pendingCompletion.current = next.length === ${length} && segmentPattern.test(next)`,
           `${pad}      ? { previous: ${current}, next, length: ${length}, mode: ${safePropName(ir, policy.modeProp)} } : null;`,
