@@ -4,7 +4,7 @@ import { useNativeFormReset } from "./useNativeFormReset";
 import { useControllableState } from "./hooks/useControllableState";
 
 describe("React native form reset", () => {
-  it("tracks a moved ancestor across owners and shadow roots until disposal", async () => {
+  it.each(["direct", "detached"])("tracks a %s ancestor move across owners and shadow roots until disposal", async mode => {
     const host = document.createElement("div"), other = document.createElement("div");
     document.body.append(host, other);
     const first = document.createElement("form"), next = document.createElement("form");
@@ -21,8 +21,14 @@ describe("React native form reset", () => {
     view.result.current(input);
     const dispose = view.unmount;
     try {
+      const settle = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      if (mode === "detached") {
+        wrapper.remove();
+        await settle();
+      }
       next.append(wrapper);
       await Promise.resolve();
+      if (mode === "detached") await settle();
       first.reset();
       next.addEventListener("reset", event => event.preventDefault(), { once: true });
       next.reset();
@@ -35,9 +41,11 @@ describe("React native form reset", () => {
       expect(reset).toHaveBeenCalledTimes(1);
       expect(target).toHaveBeenCalledTimes(2);
     } finally {
+      wrapper.remove();
+      await Promise.resolve();
       dispose();
       first.append(wrapper);
-      await Promise.resolve();
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
       first.reset();
       await Promise.resolve();
       host.remove();

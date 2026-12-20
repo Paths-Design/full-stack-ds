@@ -5,7 +5,7 @@ import { useControllableState } from "../hooks/useControllableState";
 import { ref } from "vue";
 
 describe.each(["vue", "svelte"])("%s native reset", framework => {
-  it("tracks a moved ancestor across owners and shadow roots until disposal", async () => {
+  it.each(["direct", "detached"])("tracks a %s ancestor move across owners and shadow roots until disposal", async mode => {
     const host = document.createElement("div"), other = document.createElement("div");
     document.body.append(host, other);
     const first = document.createElement("form"), next = document.createElement("form");
@@ -25,8 +25,14 @@ describe.each(["vue", "svelte"])("%s native reset", framework => {
       dispose = () => directive.unmounted(input);
     } else dispose = svelteReset(reset, undefined, target)(input).destroy;
     try {
+      const settle = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      if (mode === "detached") {
+        wrapper.remove();
+        await settle();
+      }
       next.append(wrapper);
       await Promise.resolve();
+      if (mode === "detached") await settle();
       first.reset();
       next.addEventListener("reset", event => event.preventDefault(), { once: true });
       next.reset();
@@ -39,9 +45,11 @@ describe.each(["vue", "svelte"])("%s native reset", framework => {
       expect(reset).toHaveBeenCalledTimes(1);
       expect(target).toHaveBeenCalledTimes(2);
     } finally {
+      wrapper.remove();
+      await Promise.resolve();
       dispose();
       first.append(wrapper);
-      await Promise.resolve();
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
       first.reset();
       await Promise.resolve();
       host.remove();
