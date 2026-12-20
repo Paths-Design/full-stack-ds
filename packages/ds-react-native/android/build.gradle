@@ -1,0 +1,13 @@
+apply plugin: 'com.android.library'
+android {
+    namespace 'com.fullstackds.input'
+    compileSdk rootProject.ext.has('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 36
+    defaultConfig { minSdk 24 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+dependencies {
+    implementation 'com.facebook.react:react-android'
+}
