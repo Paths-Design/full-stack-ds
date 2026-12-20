@@ -8,6 +8,8 @@ from verify_otp import expect, verify_identity
 # operation, supplied text, committed owner value
 CASES = {
     "control": [("commit", "2", "2")],
+    "receiveClipboard": [("receiveClipboard", "123456", "123456")],
+    "autofill": [("autofill", "123456", "123456")],
     "insert": [("commit", "123456", "123456")],
     "invalid": [("commit", "12a456", "")],
     "compose": [("compose", "1", ""), ("commit", "2", "2")],

@@ -21,6 +21,23 @@ class ImeTraceTest(unittest.TestCase):
         for raw in self.records[1::2]:
             raw.update(active="true", view="com.fullstackds.input.SettledEditText")
 
+    def test_bulk_delivery_must_match_origin_and_complete_once(self):
+        for action in ("receiveClipboard", "autofill"):
+            with self.subTest(action=action):
+                raw = dict(self.records[1], operation=action, spanStart="-1", spanEnd="-1", text="123456")
+                state = dict(self.records[4], digits=list("123456"), focus="5", phase=action + ":123456",
+                             labels=self.records[4]["labels"].copy())
+                state["labels"][2:4] = ['Parent="123456"', 'Events=change="123456"|complete="123456"']
+                trace = [self.records[0], raw, state]
+                verify_trace(action, trace, self.identity)
+                raw["operation"] = "commit"
+                with self.assertRaisesRegex(ValueError, "operation"):
+                    verify_trace(action, trace, self.identity)
+                raw["operation"] = action
+                state["labels"][3] += '|complete="123456"'
+                with self.assertRaisesRegex(ValueError, "owner and callbacks"):
+                    verify_trace(action, trace, self.identity)
+
     def test_requires_an_active_adapter_on_every_edit(self):
         self.records[-2]["active"] = "false"
         with self.assertRaisesRegex(ValueError, "active connection"):

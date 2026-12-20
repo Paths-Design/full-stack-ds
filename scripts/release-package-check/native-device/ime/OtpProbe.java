@@ -100,6 +100,18 @@ public final class OtpProbe extends Instrumentation {
                 if (currentConnection(field) != connection) throw new IllegalStateException("Connection changed before " + op);
                 boolean ok;
                 switch (op) {
+                    case "receiveClipboard": {
+                        // Dispatch Android's clipboard payload without reading or overwriting a system clipboard.
+                        android.content.ClipData clip = android.content.ClipData.newPlainText("Code", text);
+                        android.view.ContentInfo content = new android.view.ContentInfo.Builder(
+                            clip, android.view.ContentInfo.SOURCE_CLIPBOARD).build();
+                        ok = field.performReceiveContent(content) == null;
+                        break;
+                    }
+                    case "autofill":
+                        field.autofill(android.view.autofill.AutofillValue.forText(text));
+                        ok = text.contentEquals(field.getText());
+                        break;
                     case "closeDuringComposition": {
                         InputConnection prior = connection;
                         connection = field.onCreateInputConnection(new EditorInfo());
@@ -207,6 +219,8 @@ public final class OtpProbe extends Instrumentation {
                 edit("outer", "2");
             } else if ("invalid".equals(action)) {
                 edit("commit", "12a456");
+            } else if ("receiveClipboard".equals(action) || "autofill".equals(action)) {
+                edit(action, "123456");
             } else if ("insert".equals(action)) {
                 edit("commit", "123456");
             } else throw new IllegalArgumentException(action);
