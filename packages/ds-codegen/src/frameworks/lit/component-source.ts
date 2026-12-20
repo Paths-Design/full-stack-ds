@@ -67,6 +67,7 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
@@ -1572,6 +1573,7 @@ function generateCompoundStateSource(ir: ComponentIR): string {
  * regeneration.
  */
 export function generateLitComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: only dom-tree Lit components resolve contract messages`);
   }
@@ -3251,7 +3253,7 @@ function renderLitDomNode(
         : matchingChannel
           ? `this.behavior.${matchingChannel.name}`
           : `this.${node.ifProp}`;
-      let condition = node.ifNegated ? `!${expr}` : expr;
+      let condition = defaultIconCondition(node, prop => `this.${prop}`) ?? (node.ifNegated ? `!${expr}` : expr);
       // A raw custom element can upgrade before its required properties are set.
       // Keep conditional actions out of the tab order until they have a name.
       const label = node.bindings["aria-label"] ?? node.bindings.ariaLabel;

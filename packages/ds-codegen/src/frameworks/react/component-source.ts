@@ -57,6 +57,7 @@ import {
 } from "../../ir.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
@@ -242,6 +243,7 @@ export function generateReactComponentSource(
   ir: ComponentIR,
   stackImportPath: string,
 ): string {
+  ir = withDefaultIcons(ir);
   // Presence-surface family path (Tooltip in F-2A; Popover/Menu/... later).
   // Forward-facing replacement for ir.dom + compound-state-container paths
   // for the anchored-surface kinds — no hybrid output.
@@ -3370,7 +3372,7 @@ function renderReactDomNode(
       );
       guard = matchingChannel ? matchingChannel.name : node.ifProp!;
     }
-    const condition = node.ifNegated ? `!${guard}` : guard;
+    const condition = defaultIconCondition(node, prop => prop) ?? (node.ifNegated ? `!${guard}` : guard);
     // A ternary, not `&&`. React renders a falsy NUMBER as text, so
     // `{lines && <div/>}` with `lines={0}` paints a stray "0" — the other four
     // web frameworks' conditionals discard falsy values instead. Skeleton's

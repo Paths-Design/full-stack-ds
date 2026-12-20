@@ -140,6 +140,12 @@ export function validateContractIconRefs(
   if (!dom) return issues;
 
   const walk = (node: ContractDomNode, pointer: string): void => {
+    if (node.defaultIcon) {
+      const { name } = node.defaultIcon;
+      checkIconName(name, `${pointer}/defaultIcon/name`, issues, () =>
+        `defaultIcon name "${name}" is not in the icon corpus`,
+      );
+    }
     if (node.componentRef) {
       const refName = node.componentRef.replace(/^fsds\./, "");
       const target = ctx.allContracts.get(refName);

@@ -209,6 +209,12 @@
       "reason": "no glyph/svg rendering is realized; anatomy parts render without their glyph"
     },
     {
+      "id": "anatomy-default-icon",
+      "match": ["contract:/anatomy/dom/**/children/*/defaultIcon/name", "contract:/anatomy/dom/**/children/*/defaultIcon/size", "contract:/anatomy/dom/**/children/*/defaultIcon/variantProp", "contract:/anatomy/dom/**/children/*/defaultIcon/variant", "contract:/anatomy/dom/**/children/*/defaultIcon/enabledProp"],
+      "disposition": "pending",
+      "reason": "The native decoration host does not select a default glyph from omitted content, variant and visibility inputs."
+    },
+    {
       "id": "anatomy-media-fallback",
       "match": ["contract:/anatomy/dom/mediaFallback"],
       "disposition": "pending",

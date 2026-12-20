@@ -75,6 +75,7 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
@@ -112,6 +113,7 @@ const VUE_SKIP_PROPS = new Set(["class", "style", "children", "className"]);
  * users override entire SFCs rather than splice template fragments).
  */
 export function generateVueComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: compound-state Vue components do not resolve contract messages`);
   }
@@ -2612,7 +2614,7 @@ function renderVueDomNode(
         ? `behavior.${matchingChannel.name}.value`
         : `props.${propAccess(ifGuard)}`;
     }
-    const finalExpr = node.ifNegated ? `!${expr}` : expr;
+    const finalExpr = defaultIconCondition(node, prop => `props.${propAccess(prop)}`) ?? (node.ifNegated ? `!${expr}` : expr);
     attrs.unshift(`v-if="${finalExpr}"`);
   } else if (iconGlyphEntry) {
     // iconGlyph null-guard: an unknown icon name resolves the computed ref

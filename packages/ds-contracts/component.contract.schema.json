@@ -1039,6 +1039,19 @@
           },
           "description": "Decorative text between authored direct child items. The container owns only a default children insertion; authors retain item navigation and current-page state."
         },
+        "defaultIcon": {
+          "type": "object",
+          "description": "Decorative icon for omitted node content in one variant unless explicitly disabled. Null suppresses the default.",
+          "additionalProperties": false,
+          "required": ["name", "size", "variantProp", "variant", "enabledProp"],
+          "properties": {
+            "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+            "size": { "enum": ["sm", "md", "lg", "xl"] },
+            "variantProp": { "type": "string", "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$" },
+            "variant": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$" },
+            "enabledProp": { "type": "string", "pattern": "^[a-zA-Z_][a-zA-Z_0-9]*$" }
+          }
+        },
         "mediaFallback": {
           "type": "string",
           "pattern": "^prop:[a-zA-Z_][a-zA-Z0-9_]*$",

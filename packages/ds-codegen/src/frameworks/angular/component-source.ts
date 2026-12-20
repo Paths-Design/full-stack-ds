@@ -72,6 +72,7 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
@@ -131,6 +132,7 @@ function angularCoreImportLine(candidates: readonly string[], body: string): str
  * custom regions over.
  */
 export function generateAngularComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: only dom-tree Angular components resolve contract messages`);
   }
@@ -1314,8 +1316,8 @@ function generateComponent(ir: ComponentIR): string {
   return lines.join("\n");
 }
 
-function generateInputProp(p: ResolvedPropIR): string | null {
-  const type = lowerAngularPropType(p.propType);
+function generateInputProp(p: ResolvedPropIR, nullable = false): string | null {
+  const type = lowerAngularPropType(p.propType) + (nullable ? ' | null' : '');
   // A message-defaulted prop has no static default; template and class
   // accessors resolve `explicit ?? fsdsMessages().<key>` at each read.
   const defaultPart = p.defaultExpr !== undefined && !p.defaultMessage ? ` = ${p.defaultExpr}` : "";
@@ -1984,10 +1986,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   } else {
     lines.push(`export class ${className} {`);
   }
+  const nullableContent = new Set<string>();
+  const collectNullable = (node: DomNodeIR) => {
+    if (node.defaultIcon && node.ifProp) nullableContent.add(node.ifProp);
+    node.children.forEach(collectNullable);
+  };
+  if (ir.dom) collectNullable(ir.dom);
+  const nullableSuffix = nullableContent.size ? " | null" : "";
   if (ir.styledProps.some(p => p.propType.kind === "node")) {
     lines.push(
-      `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
-      `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
+      `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined${nullableSuffix}): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
+      `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined${nullableSuffix}): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
     );
   }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
@@ -2003,7 +2012,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   const declaredProps = new Set<string>();
   for (const p of ir.styledProps) {
     if (ANGULAR_RESERVED.has(p.name)) continue;
-    const propLine = generateInputProp(p);
+    const propLine = generateInputProp(p, nullableContent.has(p.name));
     const sequencePresentationProp = ir.motion.sequence?.progress.some(binding => binding.when?.axis === p.name);
     // Inputs a date-grid or transfer-list computed reads are signal-backed so
     // the runtime recomputes when they change, and keep their contract defaults.
@@ -3371,7 +3380,7 @@ function renderAngularDomNode(
       const expr = matchingChannel
         ? `behavior.${matchingChannel.name}()`
         : ifWrap;
-      const condition = node.ifNegated ? `!${expr}` : expr;
+      const condition = defaultIconCondition(node, prop => prop) ?? (node.ifNegated ? `!${expr}` : expr);
       withIfGuard = [
         `${pad}<ng-container *ngIf="${condition}">`,
         (compact ? body : body.replace(/^/gm, "  ")),

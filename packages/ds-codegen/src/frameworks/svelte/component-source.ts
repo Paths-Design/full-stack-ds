@@ -80,6 +80,7 @@ import { SVELTE_SKIP_PROPS, sveltePublicTypeAliases, emitSveltePublicTypeModule 
 import { resolveComponentRefImports } from "../component-ref-imports.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
@@ -111,6 +112,7 @@ import {
  * (imports/types/props/classes/trailing); template is a simple block.
  */
 export function generateSvelteComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   return emitSveltePublicTypeModule(ir) + generateSvelteInstanceSource(ir);
 }
 
@@ -2395,7 +2397,7 @@ function renderSvelteDomNode(
         ? `${ctx.hookVar}.${matchingChannel.name}`
         : jsAccessorFor(node.ifProp!);
     }
-    const condition = node.ifNegated ? `!${expr}` : expr;
+    const condition = defaultIconCondition(node, jsAccessorFor) ?? (node.ifNegated ? `!${expr}` : expr);
     withIfGuard = [`${pad}{#if ${condition}}`, body, `${pad}{/if}`].join(separator);
   }
 

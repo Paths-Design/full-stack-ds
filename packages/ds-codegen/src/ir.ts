@@ -1084,6 +1084,7 @@ export interface DomNodeIR {
    * the bound name/size props. `undefined` for every non-icon node.
    */
   iconGlyph: IconGlyphIR | undefined;
+  defaultIcon?: ContractDomNode["defaultIcon"];
   /** Bare string inputs for a single primary-to-alternate substitution. */
   mediaFallback?: { sourceProp: string; fallbackProp: string };
   /**
@@ -2568,6 +2569,24 @@ function validateDomNode(
   anatomyDetails: Record<string, ContractPartDetails> = {},
   componentTypes: Record<string, ContractTypeDef> = {},
 ): void {
+  if (node.defaultIcon) {
+    const { variantProp, enabledProp, variant, name, size } = node.defaultIcon;
+    const value = node.content;
+    if (!node.ifProp || node.ifNegated || node.iteration || enclosingIterations.length ||
+        !value || !("kind" in value) || value.kind !== "prop" || value.path?.length ||
+        value.prop !== node.ifProp || propTypeIR.get(value.prop)?.kind !== "node" ||
+        node.attrs["aria-hidden"] !== "true" || node.bindings["aria-hidden"] ||
+        !node.part || anatomyDetails[node.part]?.role !== "decoration" ||
+        node.componentRef || node.tag !== "span" ||
+        ![node.ifProp, variantProp, enabledProp].every(key => /^[a-zA-Z_][a-zA-Z_0-9]*$/.test(key)) ||
+        !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(variant) || !/^[a-z][a-z0-9-]*$/.test(name) ||
+        !["sm", "md", "lg", "xl"].includes(size) ||
+        !literalDomainForProp(propTypeIR.get(variantProp), componentTypes)?.includes(variant) ||
+        propTypeIR.get(enabledProp)?.kind !== "boolean") {
+      throw new Error(`[${componentName}] defaultIcon requires guarded decorative node content, a variant value and a boolean input`);
+    }
+  }
+
   if (node.mediaFallback) {
     const { sourceProp, fallbackProp } = node.mediaFallback;
     for (const prop of [sourceProp, fallbackProp]) {
@@ -3975,12 +3994,47 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
     ...parseIfGuard(node.if),
     iteration,
     cssVarBindings,
+    ...(node.defaultIcon ? { defaultIcon: { ...node.defaultIcon } } : {}),
     ...(mediaFallback ? { mediaFallback } : {}),
     ...(projectedCollection ? { projectedCollection } : {}),
     iconGlyph,
     generatedIdSlug: undefined,
     idRefAttrs: [],
   };
+}
+
+/** Expand optional node defaults for web templates without mutating the
+ * authoring tree used for reference, slot and native capability checks. */
+export function withDefaultIcons(ir: ComponentIR): ComponentIR {
+  const expand = (node: DomNodeIR): DomNodeIR => {
+    if (!node.children.length) return node;
+    const children = node.children.flatMap(child => {
+      const rule = child.defaultIcon;
+      if (!rule) return [expand(child)];
+      const glyph = parseDomNode({
+        componentRef: "fsds.Icon",
+        attrs: { name: rule.name, size: rule.size },
+      }, ir.cssPrefix);
+      return [child, { ...child, content: undefined, children: [glyph] }];
+    });
+    return children.every((child, i) => node.children[i] === child)
+      ? node : { ...node, children };
+  };
+  const dom = ir.dom && expand(ir.dom);
+  return dom === ir.dom ? ir : { ...ir, dom };
+}
+
+/** Preserve zero as explicit content. Null suppresses the default. */
+export function defaultIconCondition(
+  node: DomNodeIR,
+  read: (prop: string) => string,
+): string | undefined {
+  const rule = node.defaultIcon;
+  if (!rule || !node.ifProp) return undefined;
+  const value = read(node.ifProp);
+  if (node.content) return value + " !== undefined && " + value + " !== null";
+  return value + " === undefined && " + read(rule.variantProp) + " === '" +
+    rule.variant + "' && " + read(rule.enabledProp) + " !== false";
 }
 
 export function hasDisabledActivation(node: DomNodeIR | undefined): boolean {
