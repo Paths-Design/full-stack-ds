@@ -8,6 +8,24 @@ import { join } from "node:path";
 import { compile } from "./compile.mjs";
 import { providerCases } from "./fixtures.mjs";
 import { verifyCompilerRuns } from "./verify.mjs";
+import { fileURLToPath } from "node:url";
+import { listComponentContracts } from "../../../packages/ds-codegen/src/contracts-fs.ts";
+
+function stringProperties() {
+  const root = fileURLToPath(new URL("../../../packages/ds-contracts", import.meta.url));
+  const result = new Map();
+  for (const { name, absPath } of listComponentContracts(root)) {
+    const { props, messages } = JSON.parse(readFileSync(absPath, "utf8"));
+    const keys = Object.values(props ?? {}).flatMap(group => group.members ?? [])
+      .filter(prop => prop.required && (prop.propType?.kind ?? prop.type) === "string").map(prop => prop.name);
+    for (const message of Object.values(messages ?? {})) {
+      if (message.sourceProp) assert.ok(keys.includes(message.sourceProp), name + "." + message.sourceProp);
+    }
+    if (keys.length) result.set(name, keys);
+  }
+  assert.ok(result.has("Select") && result.has("OTP"), "required consumer contracts");
+  return result;
+}
 
 test("the imported compiler rejects accepted omissions and retains both reports", t => {
   const consumer = mkdtempSync(join(tmpdir(), "fsds-label-compiler-"));
@@ -47,7 +65,7 @@ function reports(framework, mode = "Bundler") {
       const rejected = issue === "wrong" ? "number" : issue;
       const message = missing ? "Property '" + key + "' is missing in type '{}'." : "Type '" + rejected + "' is not assignable to type 'string'.";
       const code = missing ? 2741 : 2322;
-      const line = source.split("\n").findIndex(l => /^<(OTP|Select) |template: |const bindings: /.test(l)) + 1;
+      const line = source.split("\n").findIndex(l => /^<[^ ]+ .*\/>$|^template: |^const bindings: /.test(l)) + 1;
       assert.ok(line > 0);
       if (framework === "svelte") return "167 " + JSON.stringify({ type: "ERROR", source: "ts", filename: file, code, message, start: { line: line - 1 } });
       if (framework === "angular") return file + ":" + line + ":13 - error " + (missing ? "NG8008: Required input '" + key + "' must be specified." : "TS2322: " + message);
@@ -92,15 +110,17 @@ for (const framework of ["angular", "vue", "svelte", "react", "lit"]) {
   });
   test(framework + " requires localized calls and rejects omissions, numbers, null and undefined", () => {
     const runs = reports(framework);
-    assert.equal(runs[0].files.length, 2);
-    assert.equal(runs[1].files.length, 16);
-    for (const key of ["label", "fieldLabel", "triggerLabel", "searchLabel"]) {
-      const inputs = runs[1].files.filter(input => input.key === key);
+    const required = stringProperties();
+    assert.deepEqual(runs[0].files.map(f => f.file.split("-")[0]).sort(), [...required.keys()].sort());
+    assert.equal(runs[0].files.length, required.size);
+    assert.equal(runs[1].files.length, [...required.values()].flat().length * 4);
+    for (const [name, keys] of required) for (const key of keys) {
+      const inputs = runs[1].files.filter(input => input.file.startsWith(name + "-") && input.key === key);
       assert.deepEqual(inputs.map(input => input.issue), ["missing", "wrong", "undefined", "null"]);
       for (const { issue, source } of inputs.slice(2)) {
         const binding = {
           react: key + "={" + issue + "}", svelte: key + "={" + issue + "}",
-          angular: "[" + key + ']="' + issue + '"', vue: ":" + key + '="' + issue + '"',
+          angular: "[" + key + ']="' + issue + '"', vue: ":" + key + "='" + issue + "'",
           lit: '"' + key + '": ' + issue,
         }[framework];
         assert.ok(source.includes(binding), binding);
@@ -141,10 +161,10 @@ for (const [name, mutate] of [
   ["fatal stderr after expected diagnostics", runs => { runs[1].stderr = "Error: checker failed after diagnostics"; }],
   ["unparsed output", runs => { runs[0].stdout = runs[0].stdout.replace("\n", "\nfailed to load compiler\n"); }],
   ["wrong invocation", runs => { runs[1].stdout = runs[1].stdout.replace("labels-negative", "labels-positive"); }],
-  ["empty input set", runs => { runs[0].stdout = runs[0].stdout.replace("2 FILES", "0 FILES"); }],
-  ["wrong error total", runs => { runs[1].stdout = runs[1].stdout.replace("16 ERRORS", "15 ERRORS"); }],
+  ["empty input set", runs => { runs[0].stdout = runs[0].stdout.replace(/\d+ FILES /, "0 FILES "); }],
+  ["wrong error total", runs => { runs[1].stdout = runs[1].stdout.replace(/\d+ ERRORS/, "0 ERRORS"); }],
   ["hidden warning", runs => { runs[1].stdout = runs[1].stdout.replace("0 WARNINGS", "1 WARNINGS"); }],
-  ["wrong affected file count", runs => { runs[1].stdout = runs[1].stdout.replace("16 FILES_WITH", "1 FILES_WITH"); }],
+  ["wrong affected file count", runs => { runs[1].stdout = runs[1].stdout.replace(/\d+ FILES_WITH/, "1 FILES_WITH"); }],
   ["foreign diagnostic producer", runs => { runs[1].stdout = runs[1].stdout.replace('"source":"ts"', '"source":"css"'); }],
 ]) test("Svelte rejects " + name, () => {
   const runs = reports("svelte");

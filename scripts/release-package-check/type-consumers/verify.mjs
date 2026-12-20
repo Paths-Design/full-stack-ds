@@ -42,7 +42,8 @@ export function verifyCompilerRuns(framework, runs, mode = "Bundler") {
       const hits = errors.filter(e => e.file === file);
       assert.equal(hits.length, 1, "expected one diagnostic for " + file);
       const [{ message, code, line }] = hits;
-      const site = source.split("\n").findIndex(l => /^<(OTP|Select) |template: |const bindings: /.test(l)) + 1;
+      const tag = "<" + file.split("-")[0] + " ";
+      const site = source.split("\n").findIndex(l => l.startsWith(tag) || /^(template: |const bindings: )/.test(l)) + 1;
       assert.ok(site > 0 && line === site, "error outside the direct binding in " + file);
       const missingCode = { vue: "TS2345", angular: "NG8008", react: "TS2741", lit: "TS2741", svelte: "TS2741" };
       assert.equal(code, issue === "missing" ? missingCode[framework] : "TS2322", "unexpected diagnostic for " + file);
