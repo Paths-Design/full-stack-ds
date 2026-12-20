@@ -121,6 +121,15 @@
       "nodeKind": null
     },
     {
+      "name": "name",
+      "safeName": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form name for native submission of the assembled value.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
       "name": "value",
       "safeName": "value",
       "type": "Date | Date[] | null",
@@ -1220,7 +1229,9 @@
       },
       "serialization": {
         "valueType": "string",
-        "valueSource": "channel:selection",
+        "encoding": "date",
+        "multiple": true,
+        "valueSource": "channel:value",
         "omitWhen": "empty"
       },
       "validity": {

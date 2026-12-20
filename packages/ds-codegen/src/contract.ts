@@ -875,6 +875,7 @@ export interface ContractSurface {
 }
 
 export interface ContractFormSerialization {
+  encoding?: "date";
   valueType: string;
   valueSource: string;
   omitWhen?: 'unchecked' | 'empty' | 'disabled' | 'never';
@@ -939,6 +940,8 @@ export interface ContractFormControl {
  * an item/index payload from that iteration.
  */
 export interface ContractCompositeControl {
+  /** Counted string editing policy and owner callback references. */
+  segmentPolicy?: { modeProp: string; completionProp: string; lengthProp: string };
   part: string;
   channel: string;
   interactionModel: 'collection-selection' | 'segmented-text';

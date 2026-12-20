@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Unity UI Toolkit pilot
 owner: "@darianrosebrook"
-updated: 2026-12-17
-verified_at_commit: ddb57ae6093019c002dbe7d89d197ca62f304759
+updated: 2026-12-20
+verified_at_commit: e7a37789c37e43f7c058d8349f11c1e4cf94197f
 governs:
   - packages/ds-codegen/src/frameworks/unity/**
   - packages/ds-unity/Runtime/**
@@ -210,6 +210,11 @@ Within one `classifyContract` call, each rule's contract-wide prerequisite resul
 - `refused`: the target explicitly withholds the family, and `reason` states why. Examples: HTML form submission fields have no form element to serialise into, USS has no `@keyframes`, and ARIA roles and relationships have no assistive-technology consumer.
 
 The validator rejects a `lowered` rule without `via`, a `pending` rule without a phase and reason, and a `refused` rule without a reason. Only `pending` rules may be catch-alls.
+
+An HTML submission name is classified as `form-field:name` and refused
+by `prop-form-field`. The boundary tests in
+`packages/ds-codegen/src/frameworks/unity/boundary.test.ts` distinguish
+this submission key from a component's display name.
 
 Leaves are identity-keyed JSON pointers. An array element that carries a `name` or `part` is keyed by that identity rather than by its index. A prop member is keyed `<role>:<name>`, where the role comes from the contract's own `channels` and `form` blocks: `channel-value`, `channel-default`, `channel-change`, `form-field`, or `plain` for every other prop. Tabs' `value` is therefore keyed `channel-value:value`, while Switch's `name` and `value` are form fields because Switch participates in forms. Rules classify pointer families and never name a component. A `lowered` disposition says the family has a lowering; the component's inventory `status` says whether the dispatcher applies it to that component.
 

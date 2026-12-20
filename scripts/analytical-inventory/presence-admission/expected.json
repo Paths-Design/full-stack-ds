@@ -1,0 +1,103 @@
+{
+  "rule": "For a single holder-presence claim, both inputs must erase to the same image and exactly one must already have that image. Judge both orders. A change in content or owner alone is insufficient.",
+  "cases": [
+    {
+      "name": "product",
+      "fixture": "FX_N_STOCK_SUM_ALONG_PRODUCT",
+      "status": "admissible"
+    },
+    {
+      "name": "date",
+      "fixture": "FX_STOCK_SUM_ALONG_DATE",
+      "status": "illegal",
+      "code": "REL_ADDITIVITY_SUM_SEMIADDITIVE",
+      "subject": "stock.on_hand",
+      "evidence": "schema"
+    },
+    {
+      "name": "unrestricted",
+      "base": "FX_N_STOCK_SUM_ALONG_PRODUCT",
+      "remove": "assertions.0.along",
+      "status": "illegal",
+      "code": "REL_ADDITIVITY_SUM_SEMIADDITIVE",
+      "subject": "stock.on_hand",
+      "evidence": "schema",
+      "cause": "CASE_INVENTORY_SUMMED_OVER_TIME. The product-only sum preserves date. An unrestricted sum combines stock observations across dates, a prohibited dimension. This is an aggregate assertion, not a display request."
+    },
+    {
+      "name": "unique",
+      "fixture": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS",
+      "status": "admissible"
+    },
+    {
+      "name": "duplicate",
+      "fixture": "FX_T_GRAIN_WITNESS_DUPLICATE_ROWS",
+      "status": "illegal",
+      "code": "REL_GRAIN_FANOUT",
+      "subject": "orders",
+      "evidence": "instance"
+    },
+    {
+      "name": "noRows",
+      "base": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS",
+      "remove": "evidence.rows",
+      "status": "unproven",
+      "term": "grain:declared",
+      "subject": "orders",
+      "evidence": "instance",
+      "cause": "The grain:declared triad requires observations to establish uniqueness on order_id. A declared column without observations cannot establish uniqueness or demonstrate a repeated order."
+    },
+    {
+      "name": "emptyMap",
+      "base": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS",
+      "remove": "evidence.rows.orders",
+      "status": "unproven",
+      "term": "grain:declared",
+      "subject": "orders",
+      "evidence": "instance",
+      "cause": "The grain:declared triad requires observations to establish uniqueness on order_id. A declared column without observations cannot establish uniqueness or demonstrate a repeated order."
+    }
+  ],
+  "pairs": {
+    "assertion.aggregate.along#present": [
+      [
+        "product",
+        "unrestricted",
+        null
+      ],
+      [
+        "date",
+        "product",
+        "DIFFERENCE_MISATTRIBUTED"
+      ],
+      [
+        "date",
+        "unrestricted",
+        "SAME_OUTCOME"
+      ]
+    ],
+    "evidence.rows.*#present": [
+      [
+        "unique",
+        "noRows",
+        null
+      ],
+      [
+        "duplicate",
+        "noRows",
+        null
+      ],
+      [
+        "unique",
+        "duplicate",
+        "DIFFERENCE_MISATTRIBUTED"
+      ],
+      [
+        "unique",
+        "emptyMap",
+        "NO_COLLISION"
+      ]
+    ]
+  },
+  "preservation": "Only replace the date/product presence pair and add unique/noRows. Preserve all unrelated filed outcomes, closure contents, historical accounting and erasure semantics. The empty rows map is structurally different from an absent rows property."
+}

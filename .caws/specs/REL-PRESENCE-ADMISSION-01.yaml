@@ -1,0 +1,78 @@
+id: REL-PRESENCE-ADMISSION-01
+title: 'Require one-sided deletion for a primitive presence witness'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated holder controls distinguish content from exactly one occupied deletion and reconcile the filed population.'
+created_at: '2026-12-20T16:54:00.014Z'
+updated_at: '2026-12-20T18:29:38.487Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/necessity.ts'
+    - 'packages/ds-codegen/src/analytical/necessity.test.ts'
+    - 'packages/ds-codegen/src/analytical/erasure-audit.test.ts'
+    - 'packages/ds-codegen/src/analytical/subtraction.test.ts'
+    - 'packages/ds-codegen/src/analytical/support.test.ts'
+    - 'packages/ds-codegen/src/analytical/freeze.test.ts'
+    - 'packages/ds-codegen/src/analytical/closure.test.ts'
+    - 'packages/ds-codegen/src/analytical/final-quotient.test.ts'
+    - 'packages/ds-codegen/src/analytical/legacy-comparison.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/witnesses.json'
+    - 'packages/ds-contracts/analytical-fixtures/subtraction-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/legacy-erasure-comparison.json'
+    - 'scripts/analytical-inventory/presence-admission'
+    - packages/ds-codegen/src/analytical/legacy-comparison.ts
+  out: []
+invariants:
+  - 'Preserve both genuine deletion orderings, historical authority and unrelated judgments. A collision between populated holders does not prove presence.'
+acceptance:
+  - id: A1
+    given: 'one occupied holder on each side'
+    when: 'their contents produce different outcomes but erasure collides'
+    then: 'refuse the presence claim for both orders'
+  - id: A2
+    given: 'a true deletion of along or rows'
+    when: 'checking both orders and controls'
+    then: 'preserve exact outcomes and distinguish absent evidence from a contradictory observation'
+  - id: A3
+    given: 'the filed population'
+    when: 'recomputing admission and separation'
+    then: 'reconcile the changed witnesses, unresolved candidates and stamps without promoting unrelated standing'
+non_functional: {}
+contracts:
+  - name: 'presence-admission'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: main.json refuses both content contrasts in both orders. main-multi.json rejects two deletions and retained holders.
+    recorded_at: "2026-12-20T18:28:40.235Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/presence-admission/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/presence-admission/replay.mjs
+    commit_sha: "723eed0724d0c8710328e7ec8488432fa5c8afd0"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: main.json accepts product versus unrestricted and unique versus noRows with exact findings. Empty map and same-outcome controls refused.
+    recorded_at: "2026-12-20T18:28:42.805Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/presence-admission/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/presence-admission/replay.mjs
+    commit_sha: "723eed0724d0c8710328e7ec8488432fa5c8afd0"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "main-filed.json preserves both joint refusals. main-analytical-final-quotient.log 6529 differing pairs, zero collapsed, 68 primitives checked. No executable removals."
+    recorded_at: "2026-12-20T18:28:46.157Z"
+    command: "pnpm run analytical:final-quotient"
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/final-quotient.ts
+    commit_sha: "723eed0724d0c8710328e7ec8488432fa5c8afd0"

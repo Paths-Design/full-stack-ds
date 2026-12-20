@@ -360,7 +360,7 @@
     },
     "assertion.aggregate.along#present": {
       "disposition": "witnessed",
-      "reason": "WITNESSED by a single-coordinate witness the corpus already licenses: FX_STOCK_SUM_ALONG_DATE against FX_N_STOCK_SUM_ALONG_PRODUCT require different outcomes, and erasing this coordinate identifies them. Establishes the distinction is necessary to separate those two cases; it does NOT by itself establish the coordinate as a primitive analytical axis."
+      "reason": "FX_N_STOCK_SUM_ALONG_PRODUCT. The product sum preserves date. Removing the dimension list gives an unrestricted sum of balances across dates. The date versus product contrast varies content and cannot witness presence."
     },
     "assertion.aggregate.field#incidence": {
       "disposition": "witnessed",
@@ -766,7 +766,8 @@
       "disposition": "unresolved"
     },
     "evidence.rows.*#present": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS. The declared order_id witness needs observations. Removing the rows holder leaves the grain unproven. Unique versus duplicate rows changes content while both holders remain present."
     },
     "field.bounds.lower#incidence": {
       "disposition": "unresolved",

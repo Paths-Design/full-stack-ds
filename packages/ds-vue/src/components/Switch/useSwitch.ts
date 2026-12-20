@@ -17,6 +17,8 @@ export interface UseSwitchOptions {
 export interface UseSwitchResult {
   checked: Ref<boolean>;
   setChecked: (next: boolean) => void;
+  resetChecked: () => boolean;
+  getCheckedResetTarget: () => boolean;
 }
 // @generated:end
 
@@ -26,7 +28,7 @@ export interface UseSwitchResult {
 
 // @generated:start hook
 export function useSwitch(options: UseSwitchOptions = {}): UseSwitchResult {
-  const { value: checked, set: setChecked } = useControllableState<boolean>({
+  const { value: checked, set: setChecked, reset: resetChecked, getResetTarget: getCheckedResetTarget } = useControllableState<boolean>({
     controlled: options.checked,
     defaultValue: options.defaultChecked ?? false,
     onChange: options.onChange,
@@ -35,6 +37,8 @@ export function useSwitch(options: UseSwitchOptions = {}): UseSwitchResult {
   return {
     checked,
     setChecked,
+    resetChecked,
+    getCheckedResetTarget,
   };
 }
 // @generated:end

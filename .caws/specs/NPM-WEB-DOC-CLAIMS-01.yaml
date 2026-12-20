@@ -1,0 +1,42 @@
+id: NPM-WEB-DOC-CLAIMS-01
+title: 'Verify web release architecture claims against the integrated emitters'
+mode: doc
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Updated affected architecture evidence and governing paths with both documentation gates passing on main.'
+created_at: '2026-12-20T14:54:45.592Z'
+updated_at: '2026-12-20T17:32:56.680Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Architecture verification and release documentation'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'docs/architecture/date-grid.md'
+    - 'docs/architecture/design/box-model-primitive.md'
+    - 'docs/architecture/design/component-design-bindings.md'
+    - 'docs/architecture/localization.md'
+    - 'docs/architecture/unity-target.md'
+  out: []
+invariants:
+  - 'Claims must agree with supported behavior and known projection limits without baseline changes'
+acceptance:
+  - id: A1
+    given: 'changed contracts or emitter sources'
+    when: 'each affected architecture claim is checked against its governing code and runtime evidence'
+    then: 'the text and verification stamps match the verified revision with explicit boundaries and both document gates pass'
+non_functional: {}
+contracts:
+  - name: 'documentation'
+    type: contract-test
+    path: 'scripts/docs-claims-check.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "NPM-WEB-DOC-CLAIMS-01/main-docs.log and main-links.log passed on integrated main. Reviewed date serialization, Unity target bounds, localization precedence and box-model governing inputs at the cited revisions, gate-inputs.log confirms the DateGrid dependency. claim-tests.log and committed-claims.log cover stale claims without changing allowances. No installed runtime parity claim."
+    recorded_at: "2026-12-20T17:32:44.430Z"
+    command: "pnpm run docs:check-claims"
+    exit_code: 0
+    commit_sha: "239f9227765e3ead310c814b78f6f91714c8cbae"

@@ -1,0 +1,5 @@
+{
+  "all":     { "differentOutcomes": 0, "differentSubjects": 12, "lostOnReducedBasis": 12, "lostOnFullBasis": 0 },
+  "one":     { "differentOutcomes": 8, "differentSubjects": 8,  "lostOnReducedBasis": 8,  "lostOnFullBasis": 0 },
+  "control": { "differentOutcomes": 0, "differentSubjects": 0,  "lostOnReducedBasis": 0,  "lostOnFullBasis": 0 }
+}

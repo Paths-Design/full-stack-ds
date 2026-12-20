@@ -188,7 +188,7 @@
   },
   "focus": {
     "strategy": "auto",
-    "description": "Native input[role=switch] receives focus via Tab. Space toggles the checked state."
+    "description": "Native button[role=switch] receives focus via Tab. Space and Enter toggle the checked state."
   },
   "slots": {
     "root": {
@@ -230,7 +230,7 @@
       "Use for immediate on/off settings that take effect without a Submit button",
       "Use checked and onChange for controlled mode; defaultChecked for uncontrolled",
       "Always provide ariaLabel or a visible label sibling for screen reader users",
-      "Use name for native form submission (submits \"on\" when checked)"
+      "Use Checkbox or Switch when native form submission is required"
     ],
     "children": {
       "allowed": false

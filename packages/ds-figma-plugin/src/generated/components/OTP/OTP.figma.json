@@ -44,6 +44,15 @@
       "nodeKind": null
     },
     {
+      "name": "name",
+      "safeName": "name",
+      "type": "string",
+      "required": false,
+      "description": "Form name for native submission of the assembled value.",
+      "defaultExpr": null,
+      "nodeKind": null
+    },
+    {
       "name": "value",
       "safeName": "value",
       "type": "string",
@@ -582,6 +591,9 @@
     "events": [],
     "form": {
       "participates": true,
+      "name": {
+        "prop": "name"
+      },
       "inputType": "text",
       "serialization": {
         "valueType": "string",

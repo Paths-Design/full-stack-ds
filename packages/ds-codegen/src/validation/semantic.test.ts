@@ -194,10 +194,12 @@ describe("validateContractSemantics — cross-reference rules", () => {
 
   it("ignores form.labeling.via entries that don't start with prop:", () => {
     const c = base({
-      props: { styled: { members: [] } },
+      props: { styled: { members: [{ name: "name", type: "string", description: "Submission key" }] } },
       form: {
         participates: true,
         labeling: { via: ["aria-label", "wrapping-label"] },
+        name: { prop: "name" },
+        serialization: { valueType: "string", valueSource: "static:example" },
       } as never,
     });
     expect(validateContractSemantics(c)).toEqual([]);
