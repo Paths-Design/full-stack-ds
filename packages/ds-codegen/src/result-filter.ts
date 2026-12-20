@@ -4,7 +4,7 @@ import type { ComponentIR } from './ir.js';
 export function resultFilterSource(ir: ComponentIR): string {
   if (!ir.resultFilter) return '';
   return String.raw`
-function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: boolean | undefined, predicate: ((value: string, search: string) => number) | undefined, selector: string, valueAttribute: string, readQuery?: () => string, readValue?: (item: HTMLElement) => string | null): () => void {
+function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: boolean | undefined, predicate: ((value: string, search: string) => number) | undefined, selector: string, valueAttribute: string, readQuery?: () => string, readValue?: (item: HTMLElement) => string | null, itemHost?: string): () => void {
   if (!input) return () => {};
   const root = input.getRootNode() as ParentNode;
   const list = Array.from(root.querySelectorAll<HTMLElement>('[id]')).find(node => node.id === input.getAttribute('aria-controls'));
@@ -61,11 +61,18 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
   };
   const click = (event: Event) => {
     apply();
-    const item = event.composedPath().find((node): node is HTMLElement =>
+    const path = event.composedPath();
+    const option = path.find((node): node is HTMLElement =>
       node instanceof HTMLElement && node.matches(selector));
+    // A projected host can itself receive a click without its inner option
+    // appearing in the event path. Resolve only a declared item host.
+    const host = !option && itemHost && path.find((node): node is HTMLElement =>
+      node instanceof HTMLElement && node.matches(itemHost));
+    const item = option ?? (host ? host.querySelector<HTMLElement>(selector) : null);
     if (!item) return;
+    const { visibility } = getComputedStyle(item);
     for (let node: Element | null = item; node; node = nextAncestor(node)) {
-      if (owned.has(item) || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
+      if (owned.has(item) || visibility === "hidden" || visibility === "collapse" || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
         event.preventDefault();
         event.stopImmediatePropagation();
         return;

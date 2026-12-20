@@ -74,3 +74,25 @@ it("prefers a reflected element over unnamed siblings when the serialized ARIA r
     view.host.remove();
   }
 });
+
+it.each(["hidden", "collapse"])("drops an active option with CSS visibility %s despite its layout box", async visibility => {
+  const view = fixture("visibility-" + visibility);
+  const item = view.items[0]!;
+  let clicks = 0;
+  item.addEventListener("click", () => clicks++);
+  view.key("Home");
+  expect(view.input.getAttribute("aria-activedescendant")).toBe(item.id);
+  item.style.visibility = visibility;
+  await Promise.resolve();
+  expect(item.getClientRects().length).toBe(1);
+  expect(view.input.hasAttribute("aria-activedescendant")).toBe(false);
+  view.key("Enter");
+  expect(clicks).toBe(0);
+  view.key("Home");
+  expect(view.input.getAttribute("aria-activedescendant")).toBe(view.items[2]!.id);
+  item.style.visibility = "visible";
+  view.key("Home");
+  view.key("Enter");
+  expect(clicks).toBe(1);
+  view.host.remove();
+});

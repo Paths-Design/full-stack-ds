@@ -1995,8 +1995,9 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   }
   if (ir.resultFilter) {
     const f = ir.resultFilter, selector = f.selector;
+    const itemHost = JSON.stringify('[data-fsds-part="' + ir.cssPrefix + '.' + f.itemPart + '"]');
     lines.push(`  private resultFilterDispose?: () => void;`,
-      `  protected readonly resultFilterObserver = (() => { const destroy = inject(DestroyRef), host = inject(ElementRef<HTMLElement>); destroy.onDestroy(() => this.resultFilterDispose?.()); return afterEveryRender(() => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults((host.nativeElement as HTMLElement).querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}(), this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => this.behavior.${f.queryChannel}(), item => item.closest(${JSON.stringify('[data-fsds-part="' + ir.cssPrefix + '.' + f.itemPart + '"]')})?.getAttribute(${JSON.stringify(f.valueAttribute)}) ?? null); }); })();`);
+      `  protected readonly resultFilterObserver = (() => { const destroy = inject(DestroyRef), host = inject(ElementRef<HTMLElement>); destroy.onDestroy(() => this.resultFilterDispose?.()); return afterEveryRender(() => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults((host.nativeElement as HTMLElement).querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}(), this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => this.behavior.${f.queryChannel}(), item => item.closest(${itemHost})?.getAttribute(${JSON.stringify(f.valueAttribute)}) ?? null, ${itemHost}); }); })();`);
   }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   // Resolved messages: a computed signal over the injected catalog, read by

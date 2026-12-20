@@ -7,7 +7,7 @@ import { buildComponentIR } from './ir.js';
 import { resultFilterSource } from './result-filter.js';
 const contract = JSON.parse(readFileSync(resolve(__dirname, '../../ds-contracts/components/Command/Command.contract.json'), 'utf8'));
 const ir = buildComponentIR(contract);
-const createProjection = new Function(ts.transpileModule(resultFilterSource(ir), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText + '; return fsdsFilterResults')() as (input: HTMLElement, query: string, enabled: boolean, predicate: ((v: string, q: string) => number) | undefined, selector: string, attr: string, readQuery?: () => string, readValue?: (element: HTMLElement) => string | null) => () => void;
+const createProjection = new Function(ts.transpileModule(resultFilterSource(ir), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText + '; return fsdsFilterResults')() as (input: HTMLElement, query: string, enabled: boolean, predicate: ((v: string, q: string) => number) | undefined, selector: string, attr: string, readQuery?: () => string, readValue?: (element: HTMLElement) => string | null, itemHost?: string) => () => void;
 const activeProjections = new Set<() => void>();
 const install: typeof createProjection = (...args) => {
   const dispose = createProjection(...args); activeProjections.add(dispose);
@@ -216,4 +216,57 @@ it("routes the dialog focus trap to its rendered panel while the input owns acti
   expect(palette.interaction?.focusContainer).toBe(true);
   expect(palette.behavior.focus?.initialFocus).toBe("input");
   expect(palette.resultFilter).toBeDefined();
+});
+
+it.each(["hidden", "collapse"])("blocks CSS visibility %s during activation without changing caller styles", visibility => {
+  const f = fixture();
+  const item = f.items[0]!;
+  const activate = vi.fn();
+  item.addEventListener("click", activate);
+  f.run("", false);
+  item.style.visibility = visibility;
+  item.click();
+  expect(activate).not.toHaveBeenCalled();
+  expect(item.style.visibility).toBe(visibility);
+  item.style.visibility = "visible";
+  item.click();
+  expect(activate).toHaveBeenCalledTimes(1);
+});
+
+it("guards direct activation of the projected host as well as its option", () => {
+  const f = fixture();
+  const item = f.items[0]!;
+  const host = document.createElement("li");
+  host.dataset.fsdsPart = "picker.row";
+  item.replaceWith(host);
+  host.append(item);
+  const action = vi.fn();
+  host.addEventListener("click", action);
+  const dispose = install(f.input, "", true, undefined, '[role="option"]', "data-value",
+    undefined, undefined, '[data-fsds-part="picker.row"]');
+  host.click();
+  item.click();
+  expect(action).toHaveBeenCalledTimes(2);
+  action.mockClear();
+  host.style.visibility = "hidden";
+  host.click();
+  item.click();
+  expect(action).not.toHaveBeenCalled();
+  host.style.visibility = "";
+  host.setAttribute("aria-disabled", "true");
+  host.click();
+  item.click();
+  expect(action).not.toHaveBeenCalled();
+  host.removeAttribute("aria-disabled");
+  host.click();
+  expect(action).toHaveBeenCalledOnce();
+  dispose();
+  const filtered = install(f.input, "beta", true, undefined, '[role="option"]', "data-value",
+    undefined, undefined, '[data-fsds-part="picker.row"]');
+  host.click();
+  expect(action).toHaveBeenCalledOnce();
+  filtered();
+  host.click();
+  expect(action).toHaveBeenCalledTimes(2);
+  f.host.remove();
 });
