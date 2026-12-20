@@ -1,6 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 
 type Stop = [(number | string)[], number];
 const read = (file: string, digest: string) => {
@@ -32,7 +33,7 @@ const post = async (page: Page, info: TestInfo, name: string, hierarchy: unknown
   expect(status).toBe(name === "ambiguous" ? 400 : 200);
 };
 
-async function observe(page: Page, info: TestInfo, name: string, expected: Stop[], renamed = false) {
+async function observe(page: Page, info: TestInfo, name: string, expected: Stop[], renamed = false, fault?: string) {
   const panel = root(page);
   await expect(panel.locator("[data-inventory-standing]")).toHaveText("selected");
   const section = panel.getByRole("region", { name: "Hierarchy results" });
@@ -47,6 +48,19 @@ async function observe(page: Page, info: TestInfo, name: string, expected: Stop[
   const labels = expected.map(([path, value]) => JSON.stringify(path) + " · " + value + " " + unit);
   const stops = section.getByRole("button");
   await expect(stops).toHaveCount(expected.length);
+  if (fault) await section.evaluate((element, change) => {
+    const rows = element.querySelectorAll("tbody tr");
+    const lines = element.querySelectorAll("li");
+    switch (change) {
+      case "parent": rows[1].querySelectorAll("td")[0].textContent = '"2"'; break;
+      case "key": rows[0].querySelectorAll("td")[1].textContent = '"1"'; break;
+      case "flatten": lines[2].textContent = "2/a/b · 4 cartons"; break;
+      case "zero": rows[3].setAttribute("hidden", ""); break;
+      case "unit": element.querySelectorAll("th")[2].textContent = "qty (kg)"; break;
+      case "stale": lines[1].textContent = '["north",1] · 7 items'; break;
+      default: throw Error(change);
+    }
+  }, fault);
   const navigation = [];
   for (let i = 0; i < expected.length; i++) {
     const stop = stops.nth(i);
@@ -64,11 +78,30 @@ async function observe(page: Page, info: TestInfo, name: string, expected: Stop[
     text: await section.getByRole("listitem").allInnerTexts(), navigation,
   };
   await info.attach(name + "-observed", { body: JSON.stringify(observed), contentType: "application/json" });
-  expect(observed).toEqual({ headings, cells, text: labels, navigation: labels.map(x => [x, x]) });
+  const predicted = { headings, cells, text: labels, navigation: labels.map(x => [x, x]) };
+  const mismatches = (Object.keys(predicted) as (keyof typeof predicted)[])
+    .filter(peer => !isDeepStrictEqual(observed[peer], predicted[peer]));
+  if (fault) {
+    const affected = fault === "unit" ? "headings" : fault === "stale" || fault === "flatten" ? "text" : "cells";
+    expect(mismatches).toEqual([affected]);
+    return;
+  }
+  expect(observed).toEqual(predicted);
   if (name === "rebound") await info.attach("hierarchy-panel", { body: await section.screenshot(), contentType: "image/png" });
 }
 
 export function testHierarchy() {
+  for (const fault of ["parent", "key", "flatten", "zero", "unit", "stale"]) {
+    test("hierarchy observer detects " + fault, async ({ page }, info) => {
+      await root(page).getByText("Analyze a stock file", { exact: true }).click();
+      const renamed = fault === "parent" || fault === "flatten";
+      const expected = renamed ? plan.holdout : plan.rebound;
+      await post(page, info, fault, renamed ? holdout : rebound);
+      await observe(page, info, fault + "-intact", expected, renamed);
+      await observe(page, info, fault, expected, renamed, fault);
+    });
+  }
+
   test("hierarchy preserves typed paths through rebind and renamed equal totals", async ({ page }, info) => {
     await root(page).getByText("Analyze a stock file", { exact: true }).click();
     for (const [name, input] of Object.entries({ original, rebound, holdout })) {
