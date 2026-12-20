@@ -1,5 +1,6 @@
 // @generated:start imports
 import { type LabelHTMLAttributes, useEffect, useRef } from "react";
+import { useNativeFormReset } from "../../primitives/useNativeFormReset";
 import { Stack } from "../../primitives";
 import { useCheckbox } from "./useCheckbox";
 import { useFieldAssociation } from "../../primitives/hooks";
@@ -55,12 +56,13 @@ export function Checkbox({
   ariaLabelledby,
   ...rest
 }: CheckboxProps) {
-  const { checked, setChecked } = useCheckbox({
+  const { checked, setChecked, resetChecked, getCheckedResetTarget } = useCheckbox({
     checked: controlledChecked,
     defaultChecked,
     onChange,
   });
 
+  const observeNativeForm = useNativeFormReset(resetChecked, getCheckedResetTarget);
   const classNames = [
     "checkbox",
     size && `checkbox--${size}`,
@@ -82,7 +84,7 @@ export function Checkbox({
 
   return (
   <Stack layout="native" as="label" className={`${classNames}`} data-testid={testId} data-fsds-component="checkbox" data-fsds-box="" {...rest}>
-    <input className="checkbox__input" type="checkbox" onChange={(e) => setChecked((e.currentTarget as HTMLInputElement).checked)} checked={checked} disabled={disabled} name={name} value={value} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} aria-checked={(indeterminate ? "mixed" : checked) as "mixed" | "true" | "false" | boolean} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} ref={inputRef} />
+    <input className="checkbox__input" type="checkbox" onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = (e) => setChecked((e.currentTarget as HTMLInputElement).checked); request(event); }} checked={checked} disabled={disabled} name={name} value={value ?? "on"} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} aria-checked={(indeterminate ? "mixed" : checked) as "mixed" | "true" | "false" | boolean} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} ref={inputRef} />
     <span className="checkbox__indicator" aria-hidden="true" />
   </Stack>
   );

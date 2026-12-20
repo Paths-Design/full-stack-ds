@@ -1,5 +1,5 @@
 // @generated:start imports
-import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
+import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass } from "@angular/common";
 import { useCheckbox } from "./useCheckbox.js";
 import { FieldAssociationService } from "../../primitives/index.js";
@@ -24,7 +24,7 @@ export type CheckboxSize = "sm" | "md" | "lg";
   imports: [NgClass],
   host: { "data-fsds-component": "checkbox" },
   template: `<label [ngClass]="classes()" data-fsds-box="">
-  <input [ngClass]="'checkbox__input'" type="checkbox" (change)="handleCheckedChange($event)" [checked]="behavior.checked()" [disabled]="disabled" [name]="name" [value]="value" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-checked]="(indeterminate ? 'mixed' : behavior.checked())" [indeterminate]="indeterminate" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" />
+  <input [ngClass]="'checkbox__input'" type="checkbox" (change)="handleCheckedChange($event)" [checked]="behavior.checked()" [disabled]="disabled" [attr.name]="name" [attr.value]="value" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-checked]="(indeterminate ? 'mixed' : behavior.checked())" [indeterminate]="indeterminate" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" />
   <span [ngClass]="'checkbox__indicator'" aria-hidden="true"></span>
 </label>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +56,28 @@ export class CheckboxComponent {
     destroyRef: this.destroyRef,
   })));
   }
+  protected readonly nativeFormReset = (() => {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const destroy = inject(DestroyRef);
+    const doc = host.ownerDocument;
+    const reset = (event: Event) => {
+      const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".checkbox__input"));
+      if (!controls().some(input => input.form === event.target)) return;
+      const target = this.behavior.getCheckedResetTarget();
+      for (const input of controls()) {
+        if (input.form !== event.target) continue;
+        input.defaultChecked = Boolean(target);
+      }
+      queueMicrotask(() => {
+        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === event.target)) return;
+        this.behavior.resetChecked();
+        for (const input of controls()) { if (input.form === event.target) { input.checked = this.behavior.checked(); } }
+      });
+    };
+    doc.addEventListener("reset", reset, true);
+    destroy.onDestroy(() => doc.removeEventListener("reset", reset, true));
+    return true;
+  })();
 
   classes(): string {
     return [
@@ -69,6 +91,8 @@ export class CheckboxComponent {
 
   protected handleCheckedChange(event: Event): void {
     this.behavior.setChecked((event.target as HTMLInputElement).checked);
+    const target = event.target as HTMLInputElement;
+    queueMicrotask(() => { if (target.isConnected) target.checked = this.behavior.checked(); });
   }
 }
 // @generated:end

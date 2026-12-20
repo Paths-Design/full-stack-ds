@@ -6,6 +6,7 @@ export type CheckboxSize = "sm" | "md" | "lg";
 
 <script lang="ts">
 // @generated:start imports
+import { createNativeFormReset } from "../../primitives/native-form-reset.js";
 import { useCheckbox } from "./useCheckbox.svelte.js";
 import { useFieldAssociation } from "../../primitives/index.js";
 // @generated:end
@@ -46,6 +47,7 @@ const behavior = useCheckbox({
   defaultChecked: () => defaultChecked,
   onChange: () => onChange,
 });
+const nativeFormReset = createNativeFormReset(() => behavior.resetChecked(), () => behavior.checked, () => behavior.getCheckedResetTarget());
 // @generated:end
 
 // @generated:start classes
@@ -70,6 +72,6 @@ const fieldAssociation = useFieldAssociation();
 </script>
 
 <label class={classes} data-fsds-component="checkbox" data-fsds-box="">
-  <input class={'checkbox__input'} type="checkbox" onchange={(e) => behavior.setChecked((e.currentTarget as HTMLInputElement).checked)} checked={behavior.checked} disabled={disabled} name={name} value={value} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} aria-checked={(indeterminate ? "mixed" : behavior.checked)} indeterminate={indeterminate} id={fieldAssociation?.().controlId} aria-describedby={fieldAssociation?.().describedBy} />
+  <input class={'checkbox__input'} use:nativeFormReset type="checkbox" onchange={(e) => nativeFormReset.requestChange(e.currentTarget as HTMLInputElement, () => behavior.setChecked((e.currentTarget as HTMLInputElement).checked))} checked={behavior.checked} disabled={disabled} name={name} value={value} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} aria-checked={(indeterminate ? "mixed" : behavior.checked)} indeterminate={indeterminate} id={fieldAssociation?.().controlId} aria-describedby={fieldAssociation?.().describedBy} />
   <span class={'checkbox__indicator'} aria-hidden="true"></span>
 </label>
