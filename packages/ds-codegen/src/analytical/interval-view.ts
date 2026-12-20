@@ -185,7 +185,15 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
       return refuse("Observation outside roster");
     if (value == null) gaps.add("Missing measurement");
     else if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return refuse("Invalid exact count");
-    else selected.push({ [s.entity]: entity, [s.part]: part, [s.measure]: value });
+    else {
+      // Qualification of the selected population needs the same endpoint
+      // observations as qualification of the source. Keep all supplied scalars.
+      const observation: Row = Object.create(null);
+      for (const [field, scalar] of Object.entries(row)) {
+        if (scalar !== null) observation[field] = scalar;
+      }
+      selected.push(observation);
+    }
   }
   if (required.size) gaps.add("Missing required contribution");
   if (!unit || gaps.size) return missing([...gaps].join(", "));

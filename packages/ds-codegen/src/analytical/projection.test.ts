@@ -482,7 +482,26 @@ describe("source-grain displays and aggregate assertions", () => {
     expect(evaluateWithTotal(additive, display, rows.map(r => ({ ...r, amount: Number.MAX_VALUE })))).toMatchObject({ kind: "refused", reason: "Total exceeds finite range" });
     expect(evaluateWithTotal(additive, display, [rows[0]!,rows[0]!])).toMatchObject({ kind: "refused", causes: [DIAG.GRAIN_FANOUT] });
     expect(evaluateWithTotal(additive, display, [{ amount: 5 }])).toMatchObject({ kind: "unproven" });
+    expect(evaluateWithTotal(additive, display)).toMatchObject({ kind: "unproven", reason: "Missing total population" });
+    expect(evaluateWithTotal(additive, display, [])).toMatchObject({ kind: "evaluated", result: { groups: [], total: 0 } });
+    expect(evaluateWithTotal(additive, display, [{ day: 1 }])).toMatchObject({ kind: "unproven", reason: "Missing measure for total" });
+    expect(evaluateWithTotal(additive, display, [{ day: 1, amount: Infinity }])).toMatchObject({ kind: "refused" });
+    for (const along of [undefined, "day", ["day", "day"]]) {
+      expect(evaluateWithTotal(additive, { ...display, along } as typeof display, rows)).toMatchObject({
+        kind: "refused", reason: expect.stringContaining("explicit, distinct"),
+      });
+    }
     expect(evaluateWithTotal(additive, { ...display, resultGrain: ["amount"] }, rows)).toMatchObject({ kind: "refused" });
+  });
+
+  it("reports overflow inside an additive group as a refusal", () => {
+    const source = fields({ transformation: "ratio", additivity: { kind: "additive" } });
+    const sample = source.relations.sample;
+    sample.grain = ["day", "item"];
+    sample.fields.item = { transformation: "nominal" };
+    const op = bindOperation(source, { ...sum, along: ["item"] });
+    const rows = ["a", "b"].map(item => ({ day: 1, item, amount: Number.MAX_VALUE }));
+    expect(evaluateWithTotal(source, op, rows)).toMatchObject({ kind: "refused", reason: expect.stringContaining("group 1 is not finite") });
   });
 
   const guarded = [

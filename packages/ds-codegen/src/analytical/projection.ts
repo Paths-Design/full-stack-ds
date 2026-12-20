@@ -200,6 +200,10 @@ export function judgeOperation(structure: RelationalStructure, op: BoundOperatio
   const refuse = (reason: string): OperationJudgment => ({ kind: "refused", causes: [], reason });
   const illegal = (causes: string[], reason: string): OperationJudgment => ({ kind: "refused", causes, reason });
   if (op.op !== "sum") return refuse(`the executable contract is sum, and this operation names ${op.op}`);
+  if (!Array.isArray(op.along) || !Array.isArray(op.resultGrain) ||
+      !Object.prototype.hasOwnProperty.call(op, "along") || new Set(op.along).size !== op.along.length) {
+    return refuse("Expected explicit, distinct dimensions and a result grain");
+  }
   const rel = structure.relations[op.relation];
   if (!rel) return refuse(`the operation names relation ${op.relation}, which the structure does not declare`);
   if (!Array.isArray(rel.grain)) {
@@ -319,7 +323,7 @@ export function evaluateOperation(op: BoundOperation, rows: readonly Row[]): Ope
     if (atSourceGrain && previous) throw new Error(`a source-grain display has more than one observation for group ${identity}`);
     const group = previous ?? { key, value: 0 };
     group.value += v;
-    if (!Number.isFinite(group.value)) throw new Error(`the sum of ${op.field} for group ${identity} is not finite`);
+    if (!Number.isFinite(group.value)) throw new RangeError(`the sum of ${op.field} for group ${identity} is not finite`);
     sums.set(identity, group);
   }
   const groups = [...sums.entries()]
@@ -333,13 +337,14 @@ export function evaluateOperation(op: BoundOperation, rows: readonly Row[]): Ope
 }
 
 type TotalEvaluation =
-  | Exclude<OperationJudgment, { kind: "admitted" }>
+  | Extract<OperationJudgment, { kind: "refused" }>
+  | { kind: "unproven"; reason: string; obligation?: string }
   | { kind: "evaluated"; result: OperationResult & { total: number } };
 
 /** A grand total collapses the retained grain too. Judge that distinct
  * assertion against the same slice and population before doing arithmetic. */
-export function evaluateWithTotal(structure: RelationalStructure, op: BoundOperation, rows: readonly Row[]): TotalEvaluation {
-  const evidence = { rows: { [op.relation]: rows } };
+export function evaluateWithTotal(structure: RelationalStructure, op: BoundOperation, rows?: readonly Row[]): TotalEvaluation {
+  const evidence = rows === undefined ? undefined : { rows: { [op.relation]: rows } };
   const grouped = judgeOperation(structure, op, evidence);
   if (grouped.kind !== "admitted") return grouped;
   const refuse = (reason: string, causes: string[] = []): TotalEvaluation => ({ kind: "refused", reason, causes });
@@ -357,14 +362,18 @@ export function evaluateWithTotal(structure: RelationalStructure, op: BoundOpera
     const obligation = termsOf(judgment)[0] ?? "unknown";
     return { kind: "unproven", obligation, reason: "unproven total: " + obligation };
   }
-  if (!field.additivity) return { kind: "unproven", obligation: "additivity", reason: "Missing additivity for total" };
+  if (!field.additivity) return { kind: "unproven", reason: "Missing additivity for total" };
   if (field.additivity.kind === "semi-additive" && field.additivity.nonAdditiveAlong.some(d => !grain.includes(d))) {
     return refuse("A restricted dimension lies outside the declared grain");
   }
+  if (rows === undefined) return { kind: "unproven", reason: "Missing total population" };
   if (rows.some(row => grain.some(key => !Object.prototype.hasOwnProperty.call(row, key)))) {
     return { kind: "unproven", obligation: "grain:declared", reason: "Incomplete total input" };
   }
-  if (rows.some(row => !Object.prototype.hasOwnProperty.call(row, op.field) || !Number.isFinite(row[op.field]))) {
+  if (rows.some(row => !Object.prototype.hasOwnProperty.call(row, op.field))) {
+    return { kind: "unproven", reason: "Missing measure for total" };
+  }
+  if (rows.some(row => !Number.isFinite(row[op.field]))) {
     return refuse("The total needs a finite measure on each observation");
   }
   const source = qualifyRelation(structure, op.relation, rows);
@@ -374,7 +383,13 @@ export function evaluateWithTotal(structure: RelationalStructure, op: BoundOpera
   if (source.judgment.evidenceGaps.length) {
     return { kind: "unproven", obligation: OBLIGATION.BOUNDS_ROW_CONSISTENT, reason: "Incomplete source bounds" };
   }
-  const result = evaluateOperation(op, rows);
+  let result: OperationResult;
+  try {
+    result = evaluateOperation(op, rows);
+  } catch (error) {
+    if (error instanceof RangeError) return refuse(error.message);
+    throw error;
+  }
   const total = result.groups.reduce((n, g) => n + g.value, 0);
   if (!Number.isFinite(total)) return refuse("Total exceeds finite range");
   return { kind: "evaluated", result: { ...result, total } };
