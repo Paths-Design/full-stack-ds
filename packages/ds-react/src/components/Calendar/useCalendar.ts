@@ -27,6 +27,8 @@ export interface UseCalendarOptions {
 export interface UseCalendarResult {
   value: Date | Date[] | null;
   setValue: (next: Date | Date[] | null) => void;
+  resetValue: () => Date | Date[] | null;
+  getValueResetTarget: () => Date | Date[] | null;
   month: Date;
   setMonth: (next: Date) => void;
 }
@@ -38,7 +40,7 @@ export interface UseCalendarResult {
 
 // @generated:start hook
 export function useCalendar(options: UseCalendarOptions = {}): UseCalendarResult {
-  const [value, setValue] = useControllableState<Date | Date[] | null>({
+  const [value, setValue, resetValue, getValueResetTarget] = useControllableState<Date | Date[] | null>({
     controlled: options.value,
     defaultValue: options.defaultValue ?? undefined as never,
     onChange: options.onChange,
@@ -53,6 +55,8 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarResult
   return {
     value,
     setValue,
+    resetValue,
+    getValueResetTarget,
     month,
     setMonth,
   };

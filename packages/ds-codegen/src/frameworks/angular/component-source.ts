@@ -147,7 +147,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -1608,7 +1608,7 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) lines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
-  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) {
+  if (ir.formSubmission || ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) {
     lines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
   }
   if (ir.compositeControl?.segmentPolicy) lines.push(`import { afterEveryRender } from "@angular/core";`);
@@ -2000,7 +2000,19 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(`  private readonly segmentEdit: FsdsSegmentEdit = {};`,
       `  protected readonly segmentObserver = afterEveryRender(() => fsdsConfirmSegment(this.segmentEdit, this.behavior.${ir.compositeControl.channel.name}(), this.${lengthProp}, this.${modeProp}, this.${completionProp}));`);
   }
-  if (ir.formSubmission) lines.push(`  protected readonly fsdsFormValues = fsdsFormValues;`);
+  if (ir.formSubmission) {
+    const reset = "this.behavior.reset" + capitalizeAngular(ir.formSubmission.value.channel);
+    lines.push(
+      `  protected readonly fsdsFormValues = fsdsFormValues;`,
+      `  protected readonly fsdsFormOptions = fsdsFormOptions;`,
+      `  private readonly submissionHost: HTMLElement = inject(ElementRef).nativeElement;`,
+      `  private readonly submissionLifetime = inject(DestroyRef);`,
+      `  ngAfterViewInit(): void {`,
+      `    const control = this.submissionHost.querySelector<HTMLSelectElement>("select[data-fsds-form-value]");`,
+      `    if (control) this.submissionLifetime.onDestroy(fsdsObserveSubmission(control, ${reset}${ir.compositeControl?.segmentPolicy ? ", this.segmentEdit" : ""}));`,
+      `  }`,
+    );
+  }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   // Resolved messages: a computed signal over the injected catalog, read by
   // template (`fsdsMessages().key`) and class (`this.fsdsMessages().key`).
@@ -4148,5 +4160,7 @@ const VOID_HTML_ELEMENTS_ANGULAR = new Set([
 
 function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
   const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
-  return `@for (entry of ${values}; track $index) { <input type="hidden" data-fsds-form-value="" [attr.name]="${name}" [value]="entry" [disabled]="${disabled}" /> }`;
+  const defaults = `fsdsFormValues(behavior.get${capitalizeAngular(fact.value.channel)}ResetTarget(), '${fact.encoding}', ${fact.omitEmpty})`;
+  const options = `fsdsFormOptions(${values}, ${defaults})`;
+  return `<select multiple hidden data-fsds-form-value="" [attr.name]="${name}" [disabled]="${disabled}">@for (entry of ${options}; track $index) { <option [value]="entry.value" [selected]="entry.selected" [attr.data-fsds-default]="entry.defaultSelected ? '1' : null"></option> }</select>`;
 }

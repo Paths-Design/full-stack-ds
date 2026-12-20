@@ -1,7 +1,8 @@
 // @generated:start imports
-import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
+import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgFor } from "@angular/common";
 import { createReactiveDateGrid } from "../../primitives/date-grid-signal.js";
+import { watchFormReset } from "../../primitives/watch-form-reset.js";
 import { StackComponent } from "../../primitives/index.js";
 import { useCalendar } from "./useCalendar.js";
 // @generated:end
@@ -22,6 +23,69 @@ function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: 
     }
     if (typeof item !== "string" || (omitEmpty && item === "")) return [];
     return [item];
+  });
+}
+
+function fsdsFormOptions(live: string[], defaults: string[]) {
+  const same = live.length === defaults.length && live.every((value, index) => value === defaults[index]);
+  // Keep reset options at stable indices. Index-tracked renderers can
+  // discard trailing edits after a native reset without losing selection.
+  const options = defaults.map(value => ({ value, selected: same, defaultSelected: true }));
+  if (!same) {
+    for (const value of live) options.push({ value, selected: true, defaultSelected: false });
+  }
+  return options;
+}
+
+function fsdsObserveSubmission(
+  carrier: HTMLSelectElement, reset: () => void, edit?: { current?: unknown; revision?: number },
+) {
+  let active = true;
+  const watcher = watchFormReset(() => [carrier], event => {
+    fsdsResetSubmission(event, carrier, () => active, reset, edit);
+  });
+  return () => {
+    active = false;
+    watcher.dispose();
+  };
+}
+
+// The browser applies defaultSelected and defaultValue synchronously after
+// reset dispatch. Preserve the live values in case a later listener cancels.
+function fsdsResetSubmission(
+  event: Event, carrier: HTMLSelectElement, active: () => boolean,
+  commit: () => void, edit?: { current?: unknown; revision?: number },
+) {
+  const owner = carrier.form;
+  if (!owner || owner !== event.target) return;
+  const pending = edit?.current;
+  const revision = edit?.revision;
+  let initial = "";
+  for (const option of Array.from(carrier.options)) {
+    const live = option.selected;
+    option.defaultSelected = option.dataset.fsdsDefault === "1";
+    if (option.defaultSelected) initial = option.value;
+    if (option.selected !== live) option.selected = live;
+  }
+  if (edit) {
+    const cells = carrier.parentElement?.querySelectorAll("input");
+    cells?.forEach((cell, index) => {
+      const live = cell.value;
+      cell.defaultValue = initial.charAt(index).trim();
+      if (cell.value !== live) cell.value = live;
+    });
+  }
+  const finish = () => {
+    if (event.defaultPrevented || !active() || !carrier.isConnected || carrier.form !== owner) return;
+    // Confirmation can consume the captured edit without making a request.
+    // New partial requests still advance the revision even if both slots are empty.
+    if (edit && (edit.revision !== revision || (edit.current !== undefined && edit.current !== pending))) return;
+    if (edit) edit.current = undefined;
+    commit();
+  };
+  queueMicrotask(() => {
+    if (event.eventPhase === Event.NONE) finish();
+    else setTimeout(finish, 0);
   });
 }
 
@@ -79,12 +143,19 @@ function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: 
       </ng-container>
     </tbody>
   </table>
-  @for (entry of fsdsFormValues(behavior.value(), 'date', true); track $index) { <input type="hidden" data-fsds-form-value="" [attr.name]="name" [value]="entry" [disabled]="disabled" /> }
+  <select multiple hidden data-fsds-form-value="" [attr.name]="name" [disabled]="disabled">@for (entry of fsdsFormOptions(fsdsFormValues(behavior.value(), 'date', true), fsdsFormValues(behavior.getValueResetTarget(), 'date', true)); track $index) { <option [value]="entry.value" [selected]="entry.selected" [attr.data-fsds-default]="entry.defaultSelected ? '1' : null"></option> }</select>
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalendarComponent {
   protected readonly fsdsFormValues = fsdsFormValues;
+  protected readonly fsdsFormOptions = fsdsFormOptions;
+  private readonly submissionHost: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly submissionLifetime = inject(DestroyRef);
+  ngAfterViewInit(): void {
+    const control = this.submissionHost.querySelector<HTMLSelectElement>("select[data-fsds-form-value]");
+    if (control) this.submissionLifetime.onDestroy(fsdsObserveSubmission(control, this.behavior.resetValue));
+  }
   private readonly inputCaption = signal<string | undefined>(undefined);
   @Input() get caption(): string | undefined { return this.inputCaption(); }
   set caption(value: string | undefined) { this.inputCaption.set(value); }

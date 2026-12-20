@@ -56,6 +56,16 @@ describe("assembled native form values", () => {
     expect(data()).toEqual(live);
     owner.reset();
     expect(data()).toEqual(defaults);
+    // Index-tracked renderers only patch properties that differ from the
+    // previous render. A native reset has already changed selectedness.
+    const previous = options(live, defaults), restored = options(defaults, defaults);
+    restored.forEach((entry, index) => {
+      const option = control.options[index]!;
+      if (previous[index]!.value !== entry.value) option.value = entry.value;
+      if (previous[index]!.selected !== entry.selected) option.selected = entry.selected;
+    });
+    while (control.options.length > restored.length) control.remove(control.options.length - 1);
+    expect(data()).toEqual(defaults);
   });
 
   it.each(["Checkbox", "Input", "TextField", "Switch", "RadioGroup", "ToggleSwitch"])("does not duplicate native carriers for %s", name => {
@@ -192,7 +202,15 @@ describe("assembled native form values", () => {
   ] as const)("renders accepted values through hidden carriers in %s", (_target, generate) => {
     for (const name of ["Calendar", "OTP"]) {
       const source = generate(name);
-      expect(source).toContain('type="hidden" data-fsds-form-value=""');
+      if (_target === "lit") {
+        expect(source).toContain('type="hidden" data-fsds-form-value=""');
+      } else {
+        expect(source).toMatch(/<select [^>]*multiple[^>]*hidden[^>]*data-fsds-form-value=/);
+        expect(source).toContain("data-fsds-default");
+        expect(source).toMatch(/get\w+ResetTarget\(\)/);
+        expect(source.match(/fsdsObserveSubmission\(/g)).toHaveLength(2);
+        expect(source).not.toContain('type="hidden" data-fsds-form-value=""');
+      }
       expect(source).toContain("function fsdsFormValues(");
       if (name === "OTP") {
         expect(source.match(/function fsdsEditSegment\(/g)).toHaveLength(1);

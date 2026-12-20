@@ -2,6 +2,7 @@
 // @generated:start imports
 import { computed } from "vue";
 import { useCalendar } from "./useCalendar.js";
+import { watchFormReset } from "../../primitives/watch-form-reset.js";
 import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";
 // @generated:end
 
@@ -21,6 +22,69 @@ function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: 
     }
     if (typeof item !== "string" || (omitEmpty && item === "")) return [];
     return [item];
+  });
+}
+
+function fsdsFormOptions(live: string[], defaults: string[]) {
+  const same = live.length === defaults.length && live.every((value, index) => value === defaults[index]);
+  // Keep reset options at stable indices. Index-tracked renderers can
+  // discard trailing edits after a native reset without losing selection.
+  const options = defaults.map(value => ({ value, selected: same, defaultSelected: true }));
+  if (!same) {
+    for (const value of live) options.push({ value, selected: true, defaultSelected: false });
+  }
+  return options;
+}
+
+function fsdsObserveSubmission(
+  carrier: HTMLSelectElement, reset: () => void, edit?: { current?: unknown; revision?: number },
+) {
+  let active = true;
+  const watcher = watchFormReset(() => [carrier], event => {
+    fsdsResetSubmission(event, carrier, () => active, reset, edit);
+  });
+  return () => {
+    active = false;
+    watcher.dispose();
+  };
+}
+
+// The browser applies defaultSelected and defaultValue synchronously after
+// reset dispatch. Preserve the live values in case a later listener cancels.
+function fsdsResetSubmission(
+  event: Event, carrier: HTMLSelectElement, active: () => boolean,
+  commit: () => void, edit?: { current?: unknown; revision?: number },
+) {
+  const owner = carrier.form;
+  if (!owner || owner !== event.target) return;
+  const pending = edit?.current;
+  const revision = edit?.revision;
+  let initial = "";
+  for (const option of Array.from(carrier.options)) {
+    const live = option.selected;
+    option.defaultSelected = option.dataset.fsdsDefault === "1";
+    if (option.defaultSelected) initial = option.value;
+    if (option.selected !== live) option.selected = live;
+  }
+  if (edit) {
+    const cells = carrier.parentElement?.querySelectorAll("input");
+    cells?.forEach((cell, index) => {
+      const live = cell.value;
+      cell.defaultValue = initial.charAt(index).trim();
+      if (cell.value !== live) cell.value = live;
+    });
+  }
+  const finish = () => {
+    if (event.defaultPrevented || !active() || !carrier.isConnected || carrier.form !== owner) return;
+    // Confirmation can consume the captured edit without making a request.
+    // New partial requests still advance the revision even if both slots are empty.
+    if (edit && (edit.revision !== revision || (edit.current !== undefined && edit.current !== pending))) return;
+    if (edit) edit.current = undefined;
+    commit();
+  };
+  queueMicrotask(() => {
+    if (event.eventPhase === Event.NONE) finish();
+    else setTimeout(finish, 0);
   });
 }
 
@@ -74,6 +138,13 @@ const behavior = useCalendar({
   get shouldCloseOnSelect() { return props.shouldCloseOnSelect; },
 });
 const dateGrid = useDateGrid(() => ({ value: behavior.value.value, month: behavior.month.value, mode: props.mode, locale: props.locale, minDate: props.minDate, maxDate: props.maxDate, disabled: props.disabled, caption: props.caption, onValueChange: behavior.setValue, onMonthChange: behavior.setMonth }));
+let stopSubmission: (() => void) | undefined;
+const vSubmission = {
+  mounted(element: HTMLSelectElement) {
+    stopSubmission = fsdsObserveSubmission(element, behavior.resetValue);
+  },
+  unmounted() { stopSubmission?.(); },
+};
 // @generated:end
 
 // @generated:start classes
@@ -127,6 +198,6 @@ const classNames = computed(() => [
         </tr>
       </tbody>
     </table>
-    <input v-for="(entry, index) in fsdsFormValues(behavior.value.value, 'date', true)" :key="index" type="hidden" data-fsds-form-value="" :name="props.name" :value="entry" :disabled="props.disabled" />
+    <select multiple hidden data-fsds-form-value="" v-submission :name="props.name" :disabled="props.disabled"><option v-for="(entry, index) in fsdsFormOptions(fsdsFormValues(behavior.value.value, 'date', true), fsdsFormValues(behavior.getValueResetTarget(), 'date', true))" :key="index" :value="entry.value" :selected="entry.selected" :data-fsds-default="entry.defaultSelected ? '1' : undefined"></option></select>
   </div>
 </template>

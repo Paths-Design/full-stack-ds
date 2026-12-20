@@ -3,7 +3,7 @@ import type { BindingExpression, ComponentIR, DomNodeIR } from "./ir.js";
 
 export interface FormSubmissionIR {
   nameProp: string;
-  value: BindingExpression;
+  value: Extract<BindingExpression, { kind: "channel" }>;
   disabledProp?: string;
   encoding: "string" | "date";
   omitEmpty: boolean;
@@ -55,15 +55,36 @@ export function buildFormSubmission(contract: ComponentContract, dom: DomNodeIR 
   };
 }
 
+export function isFormResetChannel(ir: ComponentIR, name: string): boolean {
+  return (ir.behavior.form?.participates !== false && ir.formControl?.channel.name === name)
+    || (ir.compositeControl?.nativeRadio === true && ir.compositeControl.channel.name === name)
+    || ir.formSubmission?.value.channel === name;
+}
+
 /** Keep order and multiplicity independent for the two native selection states. */
 const formOptionsSource = `
 function fsdsFormOptions(live: string[], defaults: string[]) {
   const same = live.length === defaults.length && live.every((value, index) => value === defaults[index]);
-  const options = live.map(value => ({ value, selected: true, defaultSelected: same }));
+  // Keep reset options at stable indices. Index-tracked renderers can
+  // discard trailing edits after a native reset without losing selection.
+  const options = defaults.map(value => ({ value, selected: same, defaultSelected: true }));
   if (!same) {
-    for (const value of defaults) options.push({ value, selected: false, defaultSelected: true });
+    for (const value of live) options.push({ value, selected: true, defaultSelected: false });
   }
   return options;
+}
+
+function fsdsObserveSubmission(
+  carrier: HTMLSelectElement, reset: () => void, edit?: { current?: unknown; revision?: number },
+) {
+  let active = true;
+  const watcher = watchFormReset(() => [carrier], event => {
+    fsdsResetSubmission(event, carrier, () => active, reset, edit);
+  });
+  return () => {
+    active = false;
+    watcher.dispose();
+  };
 }
 
 // The browser applies defaultSelected and defaultValue synchronously after

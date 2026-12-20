@@ -6,6 +6,7 @@ export type OTPMode = "numeric" | "alphanumeric";
 
 <script lang="ts">
 // @generated:start imports
+import { watchFormReset } from "../../primitives/watch-form-reset.js";
 import { useOTP } from "./useOTP.svelte.js";
 // @generated:end
 
@@ -28,8 +29,72 @@ function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: 
   });
 }
 
+function fsdsFormOptions(live: string[], defaults: string[]) {
+  const same = live.length === defaults.length && live.every((value, index) => value === defaults[index]);
+  // Keep reset options at stable indices. Index-tracked renderers can
+  // discard trailing edits after a native reset without losing selection.
+  const options = defaults.map(value => ({ value, selected: same, defaultSelected: true }));
+  if (!same) {
+    for (const value of live) options.push({ value, selected: true, defaultSelected: false });
+  }
+  return options;
+}
+
+function fsdsObserveSubmission(
+  carrier: HTMLSelectElement, reset: () => void, edit?: { current?: unknown; revision?: number },
+) {
+  let active = true;
+  const watcher = watchFormReset(() => [carrier], event => {
+    fsdsResetSubmission(event, carrier, () => active, reset, edit);
+  });
+  return () => {
+    active = false;
+    watcher.dispose();
+  };
+}
+
+// The browser applies defaultSelected and defaultValue synchronously after
+// reset dispatch. Preserve the live values in case a later listener cancels.
+function fsdsResetSubmission(
+  event: Event, carrier: HTMLSelectElement, active: () => boolean,
+  commit: () => void, edit?: { current?: unknown; revision?: number },
+) {
+  const owner = carrier.form;
+  if (!owner || owner !== event.target) return;
+  const pending = edit?.current;
+  const revision = edit?.revision;
+  let initial = "";
+  for (const option of Array.from(carrier.options)) {
+    const live = option.selected;
+    option.defaultSelected = option.dataset.fsdsDefault === "1";
+    if (option.defaultSelected) initial = option.value;
+    if (option.selected !== live) option.selected = live;
+  }
+  if (edit) {
+    const cells = carrier.parentElement?.querySelectorAll("input");
+    cells?.forEach((cell, index) => {
+      const live = cell.value;
+      cell.defaultValue = initial.charAt(index).trim();
+      if (cell.value !== live) cell.value = live;
+    });
+  }
+  const finish = () => {
+    if (event.defaultPrevented || !active() || !carrier.isConnected || carrier.form !== owner) return;
+    // Confirmation can consume the captured edit without making a request.
+    // New partial requests still advance the revision even if both slots are empty.
+    if (edit && (edit.revision !== revision || (edit.current !== undefined && edit.current !== pending))) return;
+    if (edit) edit.current = undefined;
+    commit();
+  };
+  queueMicrotask(() => {
+    if (event.eventPhase === Event.NONE) finish();
+    else setTimeout(finish, 0);
+  });
+}
+
 
 type FsdsSegmentEdit = {
+  revision?: number;
   current?: { previous: string; next: string; length: number; mode?: string };
 };
 
@@ -86,6 +151,7 @@ function fsdsEditSegment(
   const next = (current.padEnd(index, " ").slice(0, index) + (payload || " ") +
     current.slice(index + (payload.length || 1))).trimEnd();
   if (next !== current) {
+    pending.revision = (pending.revision ?? 0) + 1;
     // Observe the committed channel without imposing a deadline on its owner.
     pending.current = next.length === length && valid.test(next)
       ? { previous: current, next, length, mode } : undefined;
@@ -127,6 +193,10 @@ const behavior = useOTP({
 });
 const segmentEdit: FsdsSegmentEdit = {};
 $effect(() => fsdsConfirmSegment(segmentEdit, behavior.value, length, mode, onComplete));
+function observeSubmission(element: HTMLSelectElement) {
+  return { destroy: fsdsObserveSubmission(element, behavior.resetValue, segmentEdit) };
+}
+const submissionTarget = () => behavior.getValueResetTarget();
 // @generated:end
 
 // @generated:start classes
@@ -151,5 +221,5 @@ const classes = $derived(
     <input class={'otp__field'} type="text" autocomplete="one-time-code" maxlength="1" onpaste={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), segmentEdit)} oninput={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), segmentEdit)} onkeydown={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), segmentEdit)} inputmode={mode === 'alphanumeric' ? 'text' : 'numeric'} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} value={(behavior.value ?? '').charAt(index).trim()} readonly={readOnly} />
     {/each}
   </div>
-  {#each fsdsFormValues(behavior.value, 'string', false) as entry, index (index)}<input type="hidden" data-fsds-form-value="" name={name} value={entry} disabled={disabled} />{/each}
+  <select multiple hidden data-fsds-form-value="" use:observeSubmission name={name} disabled={disabled}>{#each fsdsFormOptions(fsdsFormValues(behavior.value, 'string', false), fsdsFormValues(submissionTarget(), 'string', false)) as entry, index (index)}<option value={entry.value} selected={entry.selected} data-fsds-default={entry.defaultSelected ? "1" : undefined}></option>{/each}</select>
 </div>
