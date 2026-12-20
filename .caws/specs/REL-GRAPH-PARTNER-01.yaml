@@ -37,3 +37,12 @@ non_functional: {}
 contracts:
   - name: 'graph-partner'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Survivor j in source and both JSON peers with repeated typed endpoints and loop, then no isolates. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/gmain-graph.json and gmain-tests.log"
+    recorded_at: "2026-12-20T11:09:18.353Z"
+    command: "pnpm exec vitest run packages/ds-codegen/src/analytical/{corpus-integrity,graph-projection}.test.ts"
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/graph-projection.test.ts
+    commit_sha: "2558151fb27a2042e9805dc61238a80d70b1e3ec"
