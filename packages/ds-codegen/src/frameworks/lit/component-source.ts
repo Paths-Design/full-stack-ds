@@ -1,3 +1,4 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -3703,7 +3704,7 @@ function renderLitContent(
     case "dateGrid": return `\${${dateGridBindingExpression(expr, "this.dateGrid")}}`;
     case "transfer": return `\${${transferBindingExpression(expr, "this.transfer")}}`;
     case "prop":
-      return `\${${appendPath(litPropAccessor(expr.prop, ctx), expr.path)}}`;
+      return `\${${formattedPropRead(expr, appendPath(litPropAccessor(expr.prop, ctx), expr.path), name => litPropAccessor(name, ctx))}}`;
     case "literal":
       return expr.value.replace(/[<>&]/g, (c) =>
         c === "<" ? "&lt;" : c === ">" ? "&gt;" : "&amp;",
@@ -3795,7 +3796,7 @@ function renderLitBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "this.dateGrid", expr.arg ? renderLitBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "transfer": return transferBindingExpression(expr, "this.transfer", expr.arg ? renderLitBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "prop":
-      return appendPath(litPropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(litPropAccessor(expr.prop, ctx), expr.path), name => litPropAccessor(name, ctx));
     case "literal":
       return JSON.stringify(expr.value);
     case "message":

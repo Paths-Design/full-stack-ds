@@ -1,3 +1,4 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -3544,7 +3545,7 @@ function renderReactBinding(
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderReactBinding(attr, expr.arg, ctx) ?? "undefined" : undefined);
     case "prop": {
       const base = expr.prop.includes("-") ? toCamelCase(expr.prop) : expr.prop;
-      return appendPath(base, expr.path);
+      return formattedPropRead(expr, appendPath(base, expr.path), name => name);
     }
     case "literal":
       return numericLiterals && /^-?\d+$/.test(expr.value)

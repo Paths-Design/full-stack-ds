@@ -963,7 +963,7 @@
               }
             }
           ],
-          "description": "Inner content: either a single binding expression (string form) or a content-transform directive (object form). Mutually exclusive with `children` on the same node \u2014 wrap a content value in its own child if you need both."
+          "description": "Inner content: either a single binding expression (string form; format:callback(prop:number,literal:maximum) invokes a declared (number, number) => string callback for a present numeric source, falling back to numeric text) or a content-transform directive (object form). Mutually exclusive with `children` on the same node \u2014 wrap a content value in its own child if you need both."
         },
         "children": {
           "type": "array",

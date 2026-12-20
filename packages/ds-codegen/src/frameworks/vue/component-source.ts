@@ -1,3 +1,4 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -2832,7 +2833,7 @@ function renderVueTextContent(
     case "dateGrid": return `{{ ${dateGridBindingExpression(expr, "dateGrid")} }}`;
     case "transfer": return `{{ ${transferBindingExpression(expr, "transfer")} }}`;
     case "prop":
-      return `{{ ${appendPath(vuePropAccessor(expr.prop, ctx), expr.path)} }}`;
+      return `{{ ${formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx))} }}`;
     case "literal":
       return escapeAttrString(expr.value);
     case "message": {
@@ -2926,7 +2927,7 @@ function renderVueBinding(
     case "dateGrid": return `:${attr}="${dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}"`;
     case "transfer": return `:${attr}="${transferBindingExpression(expr, "transfer", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}"`;
     case "prop":
-      return `:${attr}="${appendPath(vuePropAccessor(expr.prop, ctx), expr.path)}"`;
+      return `:${attr}="${formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx))}"`;
     case "literal":
       return `${attr}="${escapeAttrString(expr.value)}"`;
     case "message": {
@@ -3088,7 +3089,7 @@ function renderVueBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "prop":
-      return appendPath(vuePropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx));
     case "literal":
       return singleQuotedJsString(expr.value);
     case "message":
