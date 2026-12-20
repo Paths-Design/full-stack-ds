@@ -78,6 +78,7 @@ const base = { grain: ["id"], fields: { id: key, zone: key, site: key, qty } };
 const bin = { kind: "bin", from: "base", field: "qty" };
 const bodies = {
   ...Object.fromEntries(roles.variants.map(body => [body.kind, body])),
+  "aggregate-to-grain": { kind: "aggregate-to-grain", from: "base", toGrain: ["id"] },
   join: { kind: "join", from: "base", with: "other", cardinality: "one-to-one" },
   project: { kind: "project", from: "base", keep: Object.keys(base.fields) },
   graph: { kind: "graph", from: "base", edgeFrom: "zone", edgeTo: "site" },
@@ -108,20 +109,23 @@ const readers = ["graph.edgeFrom#incidence", "graph.edgeTo#incidence", "nest.lev
 });
 const tokens = f => readers.map(plan => readCoordinate(f, plan));
 const diagnostics = j => j.derivations.map(d => [d.subject, d.code]);
-function fixture(relations) {
-  const f = Fixture.parse({ id: "FX_OPERATOR_EXCHANGE", structure: { relations },
-    assertions: [{ kind: "aggregate", op: "count", relation: "base", field: relations.base.grain[0] }] });
+function fixture(relations, id, op, field) {
+  const f = Fixture.parse({ id, structure: { relations },
+    assertions: [{ kind: "aggregate", op, relation: "base", field }] });
   assert.deepEqual(oracle.validate(f), []);
   return f;
 }
 
-function exchange(names, order, operators, keepZone) {
+function exchange(names, order, operators, keepZone, graph = bodies.graph) {
   const keep = Object.keys(base.fields).filter(k => keepZone || k !== "zone");
   const relations = { base };
-  for (const i of order) relations[names[i]] = { ...base, derivedBy: bodies[operators[i]] };
+  for (const i of order) {
+    const derivedBy = operators[i] === "graph" ? graph : bodies[operators[i]];
+    relations[names[i]] = { ...base, derivedBy };
+  }
   relations.flat = { grain: ["id"], fields: Object.fromEntries(keep.map(k => [k, base.fields[k]])),
     derivedBy: { kind: "project", from: names[0], keep } };
-  const f = fixture(relations);
+  const f = fixture(relations, "FX_OPERATOR_EXCHANGE", "min", "qty");
   const result = roundTrip(f);
   const masked = structuredClone(f);
   for (const r of Object.values(masked.structure.relations)) if (r.derivedBy) delete r.derivedBy.kind;
@@ -150,8 +154,15 @@ for (const [name, { left, right, first, reverse }] of Object.entries(expected.sw
       payloadSeparates: different(a.payload, b.payload), afterForget: different(forget(a.payload), forget(b.payload)),
     };
     assert.deepEqual(measured, expected.predicted[name]);
-    assert.deepEqual(a.masked, ["", "", ""]);
-    trials.push({ names, order, measured, a, b });
+    const nestOrder = left === "nest" ? "1,0" : "";
+    const flipped = exchange(names, order, [left, right], false, reversed);
+    for (const trial of [a, b]) {
+      assert.deepEqual(trial.tagged, ['"zone"', '"site"', nestOrder]);
+      assert.deepEqual(trial.masked, ["", "", ""]);
+    }
+    assert.deepEqual(flipped.tagged, ['"site"', '"zone"', nestOrder]);
+    assert.deepEqual(diagnostics(flipped.judgment), first);
+    trials.push({ names, order, measured, a, b, flipped });
   }
 }
 report.control = [["bin", "normalize"], ["normalize", "bin"]].map(pair => exchange(["red", "blue"], [0, 1], pair, false));
@@ -179,7 +190,7 @@ function subtotal(ops, mode) {
     relations["sum_" + slot] = { grain: [axis], fields: { [axis]: key },
       derivedBy: { kind: "aggregate-to-grain", from: slot, toGrain: [axis] } };
   }
-  const f = fixture(relations);
+  const f = fixture(relations, "FX_ARGUMENT_SWAP", "count", "zone");
   const map = nameBlindMap(f);
   const renamed = alphaRename(f, map);
   const nest = roles.slots[ops.findIndex(op => op.kind === "nest")];
@@ -191,7 +202,15 @@ function subtotal(ops, mode) {
   const j = evaluate(renamed);
   assert.deepEqual(diagnostics(j), fails ? [[map[subject], code]] : []);
   const outcome = outcomeFrom(j.status, codesOf(j), termsOf(j));
-  assert.deepEqual(outcome, outcomeFrom(fails ? "illegal" : "admissible", fails ? [code] : []));
+  for (const [result, owner] of [[judgment, subject], [j, map[subject]]]) {
+    assert.equal(result.status, fails ? "illegal" : "admissible");
+    assert.deepEqual(result.diagnostics, []);
+    assert.deepEqual(result.obligations, []);
+    const canonical = JSON.parse(canonicalJudgment(result));
+    assert.deepEqual(canonical.derivations.map(row => row.slice(0, 3)), fails ? [["diagnostic", code, owner]] : []);
+    assert.deepEqual(outcomeFrom(result.status, codesOf(result), termsOf(result)),
+      outcomeFrom(fails ? "illegal" : "admissible", fails ? [code] : []));
+  }
   const named = ops.map(argumentsOf);
   const aliases = { toGrain: "a", levels: "b", keep: "c", from: "d" };
   const renamedRoles = named.map(args => Object.fromEntries(Object.entries(args).map(([k, v]) => [aliases[k], v])));
