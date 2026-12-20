@@ -551,7 +551,7 @@ function walkAnatomy(ir: ComponentIR, dom: DomNodeIR): AnatomyWalk {
         collectNodeFacts(node, part);
         if (canHostFormattedValue(dom, node)) {
           contentRegions.push({ host: draft, hostLabel: part });
-          add(`${part}: numeric formatting is not projected into caller-provided content`);
+          add(`${part}: numeric formatting (${describeExpression(node.content!)}) is not projected into caller-provided content`);
         } else {
           draft.text = textOf(node, part);
         }

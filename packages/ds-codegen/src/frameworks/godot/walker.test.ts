@@ -21,7 +21,7 @@ describe("generic anatomy planner: structural projection", () => {
     const value = ir.dom!.children.find(child => child.part === "value")!;
     const projection = godotAnatomyPlan(ir)!;
     expect(projection.contentPart).toBe("value");
-    expect(projection.omissions).toContain("value: numeric formatting is not projected into caller-provided content");
+    expect(projection.omissions).toContain("value: numeric formatting (format:formatValue(prop:value,literal:100)) is not projected into caller-provided content");
     expect(value.content).toMatchObject({ kind: "prop", format: { valueProp: "value", maximum: 100 } });
     value.tag = "button";
     expect(godotAnatomyPlan(ir)?.contentPart).toBeUndefined();

@@ -280,7 +280,7 @@
     "track: attributes (aria-hidden) not projected natively",
     "fill: CSS variable bindings (--fsds-progress-fill-width) not lowered",
     "value: render guard (if showValue) not lowered; host always emitted",
-    "value: numeric formatting is not projected into caller-provided content",
+    "value: numeric formatting (format:formatValue(prop:value,literal:100)) is not projected into caller-provided content",
     "structure.width: no Godot anatomy style mapping",
     "structure.height: no Godot anatomy style mapping",
     "structure.padding: host root has no padded panel to inset its children",
