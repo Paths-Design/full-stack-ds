@@ -1,0 +1,31 @@
+id: NPM-LIT-TABS-01
+title: 'Realize Lit compound tab orientation across shadow boundaries'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-20T08:52:59.025Z'
+updated_at: '2026-12-20T08:52:59.025Z'
+created_by_session: '01a290ea-c7ee-72b1-ae63-a8b291708842'
+blast_radius:
+  modules:
+    - 'Lit compound Tabs generation and installed browser behavior'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/lit/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/lit/compound-style-scope.test.ts'
+    - 'packages/ds-lit/src/components/Tabs'
+    - 'scripts/release-package-check/lit-tabs.mjs'
+  out: []
+invariants:
+  - 'Root modifiers remain contract-authored and public roles and keyboard activation remain intact'
+acceptance:
+  - id: A1
+    given: 'installed Lit Tabs with public nested list tab and panel elements'
+    when: 'horizontal automatic and vertical manual layouts and live orientation changes are exercised'
+    then: 'geometry matches orientation while roving focus disabled skipping and explicit activation preserve selection semantics'
+non_functional: {}
+contracts:
+  - name: 'tabs'
+    type: behavior
+    path: 'packages/ds-contracts/components/Tabs/Tabs.contract.json'
