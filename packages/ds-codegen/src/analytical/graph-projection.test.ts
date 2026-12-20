@@ -124,15 +124,29 @@ describe("graph partners under typed identities and repeated occurrences", () =>
       expect(denoteGraph(binding, { ...file, rows })).toMatchObject({ kind: "unproven", obligation: "invariant:population-declared" });
       const empty = { ...file, rows: { ...file.rows, [binding.edges.relation]: [] } };
       expect(graphOf(binding, empty)).toEqual({ nodes, edges: [], isolates: nodes });
+      const noNodes = { ...file, rows: { ...file.rows, [binding.nodes.relation]: [] } };
+      expect(() => denoteGraph(binding, noNodes)).toThrow("selected node universe does not contain");
+      expect(graphOf(binding, { ...empty, rows: { ...empty.rows, [binding.nodes.relation]: [] } }))
+        .toEqual({ nodes: [], edges: [], isolates: [] });
       Reflect.deleteProperty(file.structure.relations, "constructor");
-      expect(() => denoteGraph(binding, file)).toThrow(/does not declare/);
+      const subject = side === "nodes" ? "node universe" : "incidence";
+      expect(() => denoteGraph(binding, file)).toThrow(`the ${subject} names relation constructor, which the structure does not declare`);
     });
   }
   it("refuses an inherited endpoint name even when there are no edges to read", () => {
     const { file, binding } = sample();
     file.rows.edges = [];
     binding.edges.toField = "constructor";
-    expect(() => denoteGraph(binding, file)).toThrow(/does not declare/);
+    expect(() => denoteGraph(binding, file)).toThrow("the incidence names edges.constructor, which the relation does not declare");
+  });
+  it("refuses inherited scalar values even when the inherited key would be in the selected universe", () => {
+    const { file, binding } = sample();
+    const nodes = [...file.rows.nodes];
+    nodes[0] = Object.create({ id: 1 });
+    expect(() => denoteGraph(binding, { ...file, rows: { ...file.rows, nodes } })).toThrow("invalid node identity in nodes.id");
+    const edges = [...file.rows.edges];
+    edges[0] = Object.assign(Object.create({ src: 1 }), { dst: "1", seq: 0 });
+    expect(() => denoteGraph(binding, { ...file, rows: { ...file.rows, edges } })).toThrow("invalid endpoint in edges.src/dst");
   });
 });
 
