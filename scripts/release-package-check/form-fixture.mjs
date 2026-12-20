@@ -41,6 +41,17 @@ function validComposite() {
     changes: ["001", "0012"],
     completions: ["0012"],
     immediateReset: structuredClone(initial),
+    range: {
+      partial: [["stay", "2031-03-10"], ["code", "0012"]],
+      edited: [["stay", "2031-03-10"], ["stay", "2031-03-12"], ["code", "0012"]],
+      calls: [[[2031,3,10]], [[2031,3,10],[2031,3,12]]],
+    },
+    canceled: {
+      immediate: [["stay", "2031-03-10"], ["stay", "2031-03-12"], ["code", "0012"]],
+      settled: [["stay", "2031-03-10"], ["stay", "2031-03-12"], ["code", "0012"]],
+      fields: ["0","0","1","2"],
+    },
+    moved: { previous: [], current: [["stay", "2031-03-10"], ["stay", "2031-03-12"], ["code", "0012"]], fields: ["0","0","1","2"] },
     editing: {
       rejected: { fields: ["", "", "", ""], focus: 0, mode: "numeric", events: [] },
       composing: { focus: 0, events: [] },

@@ -20,15 +20,15 @@ function compositeCasesSource() {
   return `
     const host=document.getElementById("library-mount");
     const dates=[new Date(2031,2,7),new Date(2031,2,9)];
-    const calendar={mode:"range",defaultValue:dates,locale:"ar-EG",ariaLabel:"التاريخ",previousMonthLabel:"السابق",nextMonthLabel:"التالي"};
+    const calendar={mode:"range",defaultMonth:dates[0],defaultValue:dates,locale:"ar-EG",ariaLabel:"التاريخ",previousMonthLabel:"السابق",nextMonthLabel:"التالي"};
     const otp={length:4,defaultValue:"00",label:"الرمز",fieldLabel:"رقم"};
-    window.changeCalls=[]; window.completionCalls=[]; window.edits={};
+    window.rangeCalls=[]; window.changeCalls=[]; window.completionCalls=[]; window.edits={};
     function editCase(id, props) {
       const events=window.edits[id]=[];
       return [id,"OTP",{...otp,...props,onChange:value=>events.push(["change",value]),onComplete:value=>events.push(["complete",value])}];
     }
     const cases=[
-      ["range","Calendar",{...calendar,name:"stay"}],
+      ["range","Calendar",{...calendar,name:"stay",onChange:value=>window.rangeCalls.push(value.map(d=>[d.getFullYear(),d.getMonth()+1,d.getDate()]))}],
       ["digits","OTP",{...otp,name:"code",onChange:value=>window.changeCalls.push(value),onComplete:value=>window.completionCalls.push(value)}],
       ["disabled-day","Calendar",{...calendar,name:"disabled",disabled:true}],
       ["unnamed-code","OTP",otp],
@@ -52,6 +52,11 @@ export function assertCompositeObservations(observation) {
     { stage: "restored", data: entries("0012"), fields: filled },
     { stage: "reset", data: entries("00"), fields: initial },
   ], "composite submission and visible field reset");
+  const partial = [["stay", "2031-03-10"], ["code", "0012"]];
+  const edited = [["stay", "2031-03-10"], ["stay", "2031-03-12"], ["code", "0012"]];
+  assert.deepEqual(observation.range, { partial, edited, calls: [[[2031,3,10]], [[2031,3,10],[2031,3,12]]] }, "composite edited dates, order and callback payload");
+  assert.deepEqual(observation.canceled, { immediate: edited, settled: edited, fields: filled }, "composite canceled reset preserves current values");
+  assert.deepEqual(observation.moved, { previous: [], current: edited, fields: filled }, "composite moved controls ignore the previous form reset");
   assert.deepEqual(observation.immediateReset, entries("00"), "composite immediate reset must restore submitted values");
   assert.deepEqual(observation.changes, ["001", "0012"], "composite change callbacks");
   assert.deepEqual(observation.completions, ["0012"], "composite OTP completion once per full entry");
@@ -137,7 +142,7 @@ async function exerciseSegmentedEdits(page) {
 
 async function exerciseCompositeForms(page, report) {
   const fields = page.locator('[data-form-case="digits"] input[data-otp-index]');
-  const form = page.locator("#library");
+  let form = page.locator("#library");
   const capture = async stage => {
     await page.evaluate(() => new Promise(resolveFrame => requestAnimationFrame(() => requestAnimationFrame(resolveFrame))));
     report.stages.push({
@@ -155,11 +160,42 @@ async function exerciseCompositeForms(page, report) {
   await capture("disabled");
   await page.locator("#library > fieldset").evaluate(fieldset => { fieldset.disabled = false; });
   await capture("restored");
+  const day = value => page.locator('[data-form-case="range"] [data-date="' + value + '"]');
+  const read = () => form.evaluate(el => [...new FormData(el)]);
+  const digits = () => fields.evaluateAll(elements => elements.map(field => field.value));
+  const settle = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await day("2031-03-10").click();
+  await settle();
+  report.range = { partial: await read() };
+  await day("2031-03-12").click();
+  await settle();
+  report.range.edited = await read();
+  report.canceled = { immediate: await form.evaluate(element => {
+    element.addEventListener("reset", event => event.preventDefault(), { once: true });
+    element.reset();
+    return [...new FormData(element)];
+  }) };
+  await settle();
+  report.canceled.settled = await read();
+  report.canceled.fields = await digits();
+  await form.evaluate(element => {
+    const destination = document.createElement("form");
+    destination.id = "destination";
+    document.body.append(destination);
+    destination.append(element.querySelector("fieldset"));
+    element.reset();
+  });
+  await settle();
+  report.moved = { previous: await read() };
+  form = page.locator("#destination");
+  report.moved.current = await read();
+  report.moved.fields = await digits();
   report.immediateReset = await form.evaluate(element => {
     element.reset();
     return [...new FormData(element)];
   });
   await capture("reset");
+  report.range.calls = await page.evaluate(() => window.rangeCalls);
   report.changes = await page.evaluate(() => window.changeCalls);
   report.completions = await page.evaluate(() => window.completionCalls);
   assert.deepEqual(report.errors, [], "composite runtime errors");
