@@ -30,3 +30,11 @@ contracts:
   - name: 'documentation'
     type: contract-test
     path: 'scripts/docs-claims-check.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "NPM-WEB-DOC-CLAIMS-01/main-docs.log and main-links.log passed on integrated main. Reviewed date serialization, Unity target bounds, localization precedence and box-model governing inputs at the cited revisions, gate-inputs.log confirms the DateGrid dependency. claim-tests.log and committed-claims.log cover stale claims without changing allowances. No installed runtime parity claim."
+    recorded_at: "2026-12-20T17:32:44.430Z"
+    command: "pnpm run docs:check-claims"
+    exit_code: 0
+    commit_sha: "239f9227765e3ead310c814b78f6f91714c8cbae"
