@@ -37,6 +37,6 @@ public final class SettledInputManager extends ReactTextInputManager {
     input.applyingOwner = true;
     try { super.receiveCommand(view, command, args); }
     finally { input.applyingOwner = false; }
-    input.rememberOwner();
+    if (args != null && !args.isNull(1)) input.rememberOwner(args.getString(1));
   }
 }

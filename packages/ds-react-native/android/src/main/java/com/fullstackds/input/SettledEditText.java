@@ -23,6 +23,8 @@ final class SettledEditText extends ReactEditText {
   private int batchDepth;
   private InputConnection activeConnection;
   private boolean detached;
+  private int restartStart = -1;
+  private int restartEnd;
   private String delivered = "";
 
   SettledEditText(ThemedReactContext context) {
@@ -30,13 +32,16 @@ final class SettledEditText extends ReactEditText {
     addTextChangedListener(new TextWatcher() {
       public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
       public void onTextChanged(CharSequence s,int start,int before,int count) {}
-      public void afterTextChanged(Editable text) { settle(); }
+      public void afterTextChanged(Editable text) {
+        restartStart = -1;
+        settle();
+      }
     });
   }
-  void rememberOwner() {
-    if (applyingOwner || depth > 0 || batchDepth > 0
-        || BaseInputConnection.getComposingSpanStart(getText()) >= 0) return;
-    delivered = getText().toString();
+  void rememberOwner(String value) {
+    // The parent can update during an IME batch. Record only the text that
+    // the command actually installed, never an unrelated in-flight edit.
+    if (value != null && value.contentEquals(getText())) delivered = value;
   }
   private void settle() {
     if (applyingOwner || detached || depth > 0 || batchDepth > 0) return;
@@ -99,6 +104,10 @@ final class SettledEditText extends ReactEditText {
     activeConnection = null;
     batchDepth = 0;
     if (base == null) return null;
+    if (restartStart >= 0 && isFocused() && !detached && restartEnd <= length()) {
+      base.setComposingRegion(restartStart, restartEnd);
+    }
+    restartStart = -1;
     activeConnection = new InputConnectionWrapper(base, false) {
       private boolean pendingBackspace;
       private boolean closed;
@@ -187,6 +196,12 @@ final class SettledEditText extends ReactEditText {
       @Override public void closeConnection() {
         if (closed) return;
         closed = true;
+        // Closing a connection removes the composing span. A replacement
+        // on this same focused field must still be able to cancel the edit.
+        if (this == activeConnection && isFocused() && !detached) {
+          restartStart = BaseInputConnection.getComposingSpanStart(getText());
+          restartEnd = BaseInputConnection.getComposingSpanEnd(getText());
+        }
         depth++;
         try { super.closeConnection(); }
         finally {
@@ -200,9 +215,14 @@ final class SettledEditText extends ReactEditText {
     };
     return activeConnection;
   }
+  @Override protected void onFocusChanged(boolean focused, int direction, android.graphics.Rect previous) {
+    if (!focused) restartStart = -1;
+    super.onFocusChanged(focused, direction, previous);
+  }
   @Override public void onAttachedToWindow() { detached=false; super.onAttachedToWindow(); }
   @Override protected void onDetachedFromWindow() {
     detached = true;
+    restartStart = -1;
     if (activeConnection != null) activeConnection.closeConnection();
     batchDepth = 0;
     super.onDetachedFromWindow();
