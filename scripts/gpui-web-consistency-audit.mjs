@@ -139,7 +139,15 @@ function referencedCallbacks(ir) {
 }
 
 function svelteCallbacksPresent(wires, source) {
-  const { fragment } = parseSvelte(source, { modern: true });
+  const { fragment, instance } = parseSvelte(source, { modern: true });
+  // Resolve the generated callback back to the public prop. A local with the
+  // expected spelling can still be bound to a different, type-compatible prop.
+  const declarations = instance?.content.body.flatMap(statement =>
+    statement.type === 'VariableDeclaration' ? statement.declarations : []) ?? [];
+  const props = declarations.filter(({ id, init }) => id.type === 'ObjectPattern' &&
+    init?.type === 'CallExpression' && init.callee.type === 'Identifier' && init.callee.name === '$props');
+  if (props.length !== 1) return false;
+  const bindings = props[0].id.properties;
   const children = [];
   function visit(node) {
     if (!node || typeof node !== 'object') return;
@@ -158,7 +166,10 @@ function svelteCallbacksPresent(wires, source) {
     });
     if (hosts.length !== 1 || hosts[0].attributes.some(item => item.type === 'SpreadAttribute')) return false;
     const callback = expression(hosts[0], handler);
-    return callback?.type === 'Identifier' && callback.name === prop;
+    const matches = bindings.filter(binding => binding.type === 'Property' && !binding.computed &&
+      binding.key.type === 'Identifier' && binding.key.name === prop);
+    return callback?.type === 'Identifier' && matches.length === 1 &&
+      matches[0].value.type === 'Identifier' && matches[0].value.name === callback.name;
   });
 }
 
@@ -377,6 +388,10 @@ if (MODE === 'self-test') {
   assert.equal(callbacks.length, 2);
   const chip = fs.readFileSync(path.join(ROOT, TARGET_CONFIG.svelte.dir, 'Chip/Chip.svelte'), 'utf8');
   assert.ok(svelteCallbacksPresent(callbacks, chip));
+  const aliased = chip.replace('onDismiss, dismissLabel,', 'onDismiss: close, dismissLabel,')
+    .replace('onClick={onDismiss}', 'onClick={close}');
+  assert.notEqual(aliased, chip);
+  assert.ok(svelteCallbacksPresent(callbacks, aliased));
   const dismissal = 'onClick={onDismiss}';
   const broken = chip.replace(dismissal, '');
   const swapped = chip.replace(/onClick=\{(onClick|onDismiss)\}/g, (_, name) =>
@@ -384,6 +399,8 @@ if (MODE === 'self-test') {
   for (const text of [
     broken,
     swapped,
+    chip.replace('onClick, dismissible, onDismiss,', 'onClick: onDismiss, dismissible, onDismiss: onClick,'),
+    chip.replace('onClick, dismissible, onDismiss,', 'onClick, dismissible, onDismiss = onClick,'),
     chip.replace(dismissal, 'onclick={onDismiss}'),
     chip.replace('chip__dismiss', 'chip__other'),
     broken + '\n<!-- <Button class={\'chip__dismiss\'} onClick={onDismiss}/> -->\n<button onclick={onDismiss}>{useFsdsMessages()}</button>',
