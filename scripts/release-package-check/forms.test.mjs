@@ -90,6 +90,14 @@ test("accepts repeated local calendar keys and an assembled OTP with leading zer
 });
 for (const [name, mutate] of [
   ["collapsed range", r => { r.stages[0].data.shift(); }],
+  ["null selection defaults despite refusal", r => { r.nullable.refused.push("2031-03-07"); }],
+  ["missing null selection request", r => { r.nullable.calls.pop(); }],
+  ["reset reselects a controlled null", r => { r.nullable.restored.push("2031-03-07"); }],
+  ["date cells differ after reset", r => { r.trusted.reset.selected.pop(); }],
+  ["synthetic reset", r => { r.trusted.events[0].trusted = false; }],
+  ["trusted canceled reset clears OTP", r => { r.trusted.canceled.fields[2] = ""; }],
+  ["trusted reset triggers a change", r => { r.trusted.reset.changes.push("00"); }],
+  ["stale OTP after reset then edit", r => { r.trusted.edited.data[2][1] = "0017"; }],
   ["misordered dates", r => { r.stages[1].data.reverse(); }],
   ["partial range has stale end", r => { r.range.partial.push(["stay","2031-03-09"]); }],
   ["reversed submitted dates", r => { r.range.edited.reverse(); }],

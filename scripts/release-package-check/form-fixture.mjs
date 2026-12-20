@@ -71,6 +71,20 @@ function validComposite() {
     changes: ["001", "0012"],
     completions: ["0012"],
     immediateReset: structuredClone(initial),
+    nullable: { initial: [], refused: [], restored: [], calls: [[2031, 3, 10]] },
+    trusted: {
+      events: [{ trusted: true, canceled: true }, { trusted: true, canceled: false }],
+      canceled: {
+        data: [["stay","2031-03-10"],["code","006"]], fields: ["0","0","6",""],
+        selected: ["2031-03-10"], changes: ["001","0012","006"],
+      },
+      reset: { data: structuredClone(initial), fields: [...blank],
+        selected: ["2031-03-07","2031-03-08","2031-03-09"], changes: ["001","0012","006"] },
+      edited: { data: [...initial.slice(0,2),["code","007"]], fields: ["0","0","7",""],
+        selected: ["2031-03-07","2031-03-08","2031-03-09"], changes: ["001","0012","006","007"] },
+      rangeCalls: [[[2031,3,10]], [[2031,3,10],[2031,3,12]], [[2031,3,10]]],
+      completions: ["0012"],
+    },
     range: {
       partial: [["stay", "2031-03-10"], ["code", "0012"]],
       edited: [["stay", "2031-03-10"], ["stay", "2031-03-12"], ["code", "0012"]],

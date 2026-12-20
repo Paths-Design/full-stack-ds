@@ -24,6 +24,7 @@ function compositeCasesSource() {
     const calendar={mode:"range",defaultMonth:dates[0],defaultValue:dates,locale:"ar-EG",ariaLabel:"التاريخ",previousMonthLabel:"السابق",nextMonthLabel:"التالي"};
     const otp={length:4,defaultValue:"00",label:"الرمز",fieldLabel:"رقم"};
     window.rangeCalls=[]; window.changeCalls=[]; window.completionCalls=[]; window.edits={};
+    window.nullRequests=[];
     function editCase(id, props) {
       const events=window.edits[id]=[];
       return [id,"OTP",{...otp,...props,onChange:value=>events.push(["change",value]),onComplete:value=>events.push(["complete",value])}];
@@ -32,6 +33,8 @@ function compositeCasesSource() {
       ["range","Calendar",{...calendar,name:"stay",onChange:value=>window.rangeCalls.push(value.map(d=>[d.getFullYear(),d.getMonth()+1,d.getDate()]))}],
       ["digits","OTP",{...otp,name:"code",onChange:value=>window.changeCalls.push(value),onComplete:value=>window.completionCalls.push(value)}],
       ["disabled-day","Calendar",{...calendar,name:"disabled",disabled:true}],
+      ["nullable","Calendar",{...calendar,mode:"single",name:"nullable",value:null,defaultValue:dates[0],
+        ariaLabel:"تاريخ اختياري",onChange:d=>window.nullRequests.push([d.getFullYear(),d.getMonth()+1,d.getDate()])}],
       ["unnamed-code","OTP",otp],
       editCase("numeric",{defaultValue:""}),
       editCase("alphanumeric",{mode:"alphanumeric",defaultValue:""}),
@@ -59,6 +62,19 @@ export function assertCompositeObservations(observation) {
   assert.deepEqual(observation.canceled, { immediate: edited, settled: edited, fields: filled }, "composite canceled reset preserves current values");
   assert.deepEqual(observation.moved, { previous: [], current: edited, fields: filled }, "composite moved controls ignore the previous form reset");
   assert.deepEqual(observation.immediateReset, entries("00"), "composite immediate reset must restore submitted values");
+  assert.deepEqual(observation.nullable, {
+    initial: [], refused: [], restored: [], calls: [[2031,3,10]],
+  }, "composite controlled null keeps the calendar empty through a refused request and reset");
+  const selected = ["2031-03-07", "2031-03-08", "2031-03-09"];
+  const changes = ["001","0012","006"];
+  assert.deepEqual(observation.trusted, {
+    events: [{ trusted: true, canceled: true }, { trusted: true, canceled: false }],
+    canceled: { data: [["stay","2031-03-10"],["code","006"]], fields: ["0","0","6",""], selected: ["2031-03-10"], changes },
+    reset: { data: entries("00"), fields: initial, selected, changes },
+    edited: { data: entries("007"), fields: ["0","0","7",""], selected, changes: [...changes, "007"] },
+    rangeCalls: [[[2031,3,10]], [[2031,3,10],[2031,3,12]], [[2031,3,10]]],
+    completions: ["0012"],
+  }, "composite trusted reset, selected dates and subsequent edit");
   assert.deepEqual(observation.changes, ["001", "0012"], "composite change callbacks");
   assert.deepEqual(observation.completions, ["0012"], "composite OTP completion once per full entry");
   const edit = (fields, focus, mode, events) => ({ fields, focus, mode, events });
@@ -161,6 +177,12 @@ async function exerciseCompositeForms(page, report) {
   };
   await fields.nth(3).waitFor({ state: "attached" });
   await capture("initial");
+  const selectedDates = id => page.locator('[data-form-case="' + id + '"] [data-date][aria-selected="true"]')
+    .evaluateAll(nodes => nodes.map(node => node.dataset.date));
+  report.nullable = { initial: await selectedDates("nullable") };
+  await page.locator('[data-form-case="nullable"] [data-date="2031-03-10"]').click();
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  report.nullable.refused = await selectedDates("nullable");
   report.editing = await exerciseSegmentedEdits(page);
   await fields.nth(2).fill("1");
   await fields.nth(3).fill("2");
@@ -204,6 +226,7 @@ async function exerciseCompositeForms(page, report) {
     return [...new FormData(element)];
   });
   await capture("reset");
+  report.nullable.restored = await selectedDates("nullable");
   // A successful reset ends an unaccepted edit. A later prop assignment
   // can display the same code, but cannot complete that abandoned user action.
   const controlled = page.locator('[data-form-case="deferred"] input[data-otp-index]');
@@ -236,6 +259,37 @@ async function exerciseCompositeForms(page, report) {
   report.range.calls = await page.evaluate(() => window.rangeCalls);
   report.changes = await page.evaluate(() => window.changeCalls);
   report.completions = await page.evaluate(() => window.completionCalls);
+  await form.evaluate(element => {
+    const trigger = document.createElement("button");
+    trigger.type = "reset";
+    trigger.textContent = "إعادة ضبط";
+    element.append(trigger);
+    window.resets = [];
+    element.addEventListener("reset", event => {
+      if (!window.resets.length) event.preventDefault();
+      window.resets.push({ trusted: event.isTrusted, canceled: event.defaultPrevented });
+    });
+  });
+  const trigger = form.getByRole("button", { name: "إعادة ضبط", exact: true });
+  const rendered = async () => {
+    await settle();
+    return { data: await read(), fields: await digits(), selected: await selectedDates("range"),
+      changes: await page.evaluate(() => window.changeCalls) };
+  };
+  await day("2031-03-10").click();
+  await fields.nth(2).fill("6");
+  await settle();
+  await trigger.click();
+  report.trusted = { canceled: await rendered() };
+  await trigger.click();
+  report.trusted.reset = await rendered();
+  await fields.nth(2).focus();
+  await page.keyboard.press("7");
+  report.trusted.edited = await rendered();
+  report.trusted.events = await page.evaluate(() => window.resets);
+  report.trusted.rangeCalls = await page.evaluate(() => window.rangeCalls);
+  report.trusted.completions = await page.evaluate(() => window.completionCalls);
+  report.nullable.calls = await page.evaluate(() => window.nullRequests);
   assert.deepEqual(report.errors, [], "composite runtime errors");
   assertCompositeObservations(report);
 }
