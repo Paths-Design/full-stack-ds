@@ -1,4 +1,4 @@
-import type { ComponentContract } from "./contract.js";
+import type { ComponentContract, ContractDomNode } from "./contract.js";
 import type { BindingExpression, ComponentIR, DomNodeIR } from "./ir.js";
 
 export interface FormSubmissionIR {
@@ -9,14 +9,42 @@ export interface FormSubmissionIR {
   omitEmpty: boolean;
 }
 
+/** Find native controls before consulting the declared key. Otherwise a
+ * misspelled key could turn an existing field into an assembled submission. */
+export function nativeFormCarrier(contract: ComponentContract): {
+  control?: ContractDomNode;
+  error?: string;
+} {
+  const dom = Array.isArray(contract.anatomy) ? undefined : contract.anatomy?.dom;
+  const form = contract.form;
+  if (!dom || !form?.participates || !form.name) return {};
+  const controls: ContractDomNode[] = [];
+  const visit = (node: ContractDomNode) => {
+    if (["input", "select", "textarea"].includes(node.tag ?? "") &&
+        (node.bindings?.name !== undefined || node.attrs?.name !== undefined ||
+         node.bindings?.value !== undefined || node.bindings?.checked !== undefined)) {
+      controls.push(node);
+    }
+    node.children?.forEach(visit);
+  };
+  visit(dom);
+  if (controls.length > 1) return { error: "ambiguous native control declarations" };
+  const control = controls[0];
+  if (!control) return {};
+  if (control.attrs?.name !== undefined || control.bindings?.name !== "prop:" + form.name.prop) {
+    return { error: "native control must bind its name to prop:" + form.name.prop };
+  }
+  return { control };
+}
+
 export function buildFormSubmission(contract: ComponentContract, dom: DomNodeIR | undefined): FormSubmissionIR | undefined {
   const form = contract.form;
   if (!dom || !form?.participates || !form.name || !form.serialization) return undefined;
+  const carrier = nativeFormCarrier(contract);
+  if (carrier.error) throw new Error("form.name.prop: " + carrier.error);
+  if (carrier.control) return undefined;
   const source = /^channel:(\w+)$/.exec(form.serialization.valueSource);
   if (!source) return undefined;
-  const nativeCarrier = (node: DomNodeIR): boolean =>
-    (["input", "select", "textarea"].includes(node.tag) && node.bindings.name?.kind === "prop" && node.bindings.name.prop === form.name!.prop) || node.children.some(nativeCarrier);
-  if (nativeCarrier(dom)) return undefined;
   const props = Object.values(contract.props ?? {}).flatMap(bucket => bucket?.members ?? []);
   return {
     nameProp: form.name.prop,

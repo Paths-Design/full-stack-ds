@@ -1,4 +1,5 @@
-import type { ComponentContract, ContractDomNode } from "../contract.js";
+import { nativeFormCarrier } from "../form-submission.js";
+import type { ComponentContract } from "../contract.js";
 import type { ValidationIssue } from "../validate.js";
 
 /** Native submission metadata must resolve independently of the rendered framework. */
@@ -46,17 +47,20 @@ export function validateFormSemantics(
   const mismatch = (key: keyof typeof serialization, expected: string) =>
     issue(`serialization/${key}`, `inconsistent with the submitted control, expected ${expected}`);
   if (serialization.valueType !== "string") mismatch("valueType", "a string per entry");
-  const carrier = (node: ContractDomNode): ContractDomNode | undefined => {
-    if ((node.tag === "input" || node.tag === "textarea" || node.tag === "select") &&
-        node.bindings?.name === "prop:" + form.name!.prop) return node;
-    for (const child of node.children ?? []) {
-      const found = carrier(child);
-      if (found) return found;
-    }
-    return undefined;
-  };
-  const control = carrier(dom);
+  const { control, error } = nativeFormCarrier(contract);
+  if (error) {
+    issue("name/prop", error);
+    return issues;
+  }
+  const members = Object.values(contract.props ?? {}).flatMap(bucket => bucket?.members ?? []);
+  const name = members.find(member => member.name === form.name!.prop);
+  if (name?.propType && name.propType.kind !== "string") {
+    issue("name/prop", "submission keys require a string prop");
+  }
   if (control) {
+    if (form.required && control.bindings?.required !== "prop:" + form.required.prop) {
+      issue("required/prop", "native control must bind required to prop:" + form.required.prop);
+    }
     const type = control.attrs?.type;
     const checkable = type === "checkbox" || type === "radio";
     const binding = control.bindings?.value;

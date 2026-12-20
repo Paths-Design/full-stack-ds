@@ -1,3 +1,4 @@
+import { buildComponentIR } from "../ir.js";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -90,6 +91,51 @@ describe("native submission contract semantics", () => {
     c.name = "RenamedControl";
     Object.assign(c.form!.serialization!, { [key]: value });
     expect(issues(c).map(i => i.pointer)).toContain("/form/serialization/" + key);
+  });
+
+  it.each([
+    ["TextField", "value"],
+    ["Input", "value"],
+    ["Checkbox", "value"],
+    ["RadioGroup", "value"],
+    ["Switch", "value"],
+  ])("rejects %s naming another declared prop as its successful control", (name, prop) => {
+    const c = JSON.parse(fs.readFileSync(path.resolve("packages/ds-contracts/components", name!, name + ".contract.json"), "utf8"));
+    c.form.name.prop = prop;
+    const diagnostic = issues(c).find(issue => issue.pointer === "/form/name/prop");
+    expect(diagnostic?.message).toMatch(/native control/);
+    expect(() => buildComponentIR(c)).toThrow(/form\.name\.prop/);
+  });
+
+  it.each(["missing", "static", "duplicate"])("rejects a %s TextField carrier without inventing a hidden entry", mode => {
+    const c = JSON.parse(fs.readFileSync(path.resolve("packages/ds-contracts/components/TextField/TextField.contract.json"), "utf8"));
+    const parent = c.anatomy.dom;
+    const input = parent.children.find((node: {tag: string}) => node.tag === "input");
+    expect(input).toBeDefined();
+    if (mode === "duplicate") {
+      // A second successful control can exist without repeating the field part.
+      c.anatomy.dom.children.push({
+        tag: "input", attrs: { type: "hidden" },
+        bindings: { name: "prop:name", value: "channel:value.value" },
+      });
+    } else {
+      delete input.bindings.name;
+      if (mode === "static") input.attrs = { ...input.attrs, name: "stray" };
+    }
+    expect(issues(c).map(i => i.pointer)).toContain("/form/name/prop");
+    expect(() => buildComponentIR(c)).toThrow(/form\.name\.prop/);
+  });
+
+  it.each([
+    ["OTP", "name", "length"],
+    ["Calendar", "name", "value"],
+    ["Input", "required", "disabled"],
+    ["TextField", "required", "disabled"],
+  ] as const)("rejects %s %s metadata redirected to %s", (name, key, prop) => {
+    const c = JSON.parse(fs.readFileSync(path.resolve("packages/ds-contracts/components", name, name + ".contract.json"), "utf8"));
+    c.form[key].prop = prop;
+    const diagnostic = issues(c).find(issue => issue.pointer === "/form/" + key + "/prop");
+    expect(diagnostic?.message).toMatch(/string|native control/);
   });
 
   it("validates native form metadata throughout the real corpus", () => {
