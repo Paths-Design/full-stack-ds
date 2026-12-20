@@ -1,17 +1,18 @@
 import {prepare as prepareLiteralTree} from "./literal-tree.mjs";
-import {source as multipleSource,measure as measureMultiple,assertMultiple} from "./multiple.mjs";
-import {source as controlSource,measure as measureControls,assertControl,recipes as controlRecipes,obligations as controlObligations} from "./controls.mjs";
-import {source as overlaySource,measure as measureOverlays,assertOverlay,recipes as overlayRecipes} from "./overlays.mjs";
+import {source as multipleSource,measure as measureMultiple} from "./multiple.mjs";
+import {source as controlSource,measure as measureControls} from "./controls.mjs";
+import {source as overlaySource,measure as measureOverlays} from "./overlays.mjs";
 import assert from "node:assert/strict";
-import {source as disclosureSource,measure as measureDisclosures,assertDisclosure,recipes as disclosureRecipes} from "./disclosures.mjs";
-import {contentCases,assertContent,measureContent} from "./content.mjs";
-import {interactionSource,measureInteractions,assertInteraction} from "./interactions.mjs";
+import {source as disclosureSource,measure as measureDisclosures} from "./disclosures.mjs";
+import {contentCases,measureContent} from "./content.mjs";
+import {interactionSource,measureInteractions} from "./interactions.mjs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdirSync, realpathSync } from "node:fs";
 import { join, resolve, relative, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
-import { scenarios, entries, assertExample, fallback } from "./scenarios.mjs";
+import { scenarios, entries, fallback } from "./scenarios.mjs";
+import { observeExample, assertExampleObservations } from "./receipts.mjs";
 
 export function source(framework) {
  const suffix={react:"",vue:"",svelte:"",angular:"Component",lit:"Element"}[framework];
@@ -37,11 +38,11 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  if(framework==="angular"){const ar=createRequire(join(repo,"packages/ds-angular/package.json")),babel=createRequire(ar.resolve("@angular/compiler-cli/package.json"))("@babel/core"),{default:linker}=await import(pathToFileURL(ar.resolve("@angular/compiler-cli/linker/babel")).href);
  plugins.push({name:"angular-examples",setup(b){b.onLoad({filter:/\.[cm]?js$/},({path})=>{const code=readFileSync(path,"utf8");if(code.includes("ngDeclare"))return{contents:babel.transformSync(code,{filename:path,configFile:false,babelrc:false,plugins:[linker]}).code,loader:"js"}})}});}
  mkdirSync(evidence,{recursive:true});
- let owned,page;const errors=[],report={schemaVersion:1,framework,consumer,node:process.versions.node,runnerSha256:createHash("sha256").update(readFileSync(new URL(import.meta.url))).digest("hex"),errors,cells:[]};
+ let owned,page;const errors=[],report={schemaVersion:2,framework,consumer,node:process.versions.node,runnerSha256:createHash("sha256").update(readFileSync(new URL(import.meta.url))).digest("hex"),errors,cells:[]};
  try{
  const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework)+await controlSource(framework,{repo,consumer})+multipleSource(framework),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
  const root=realpathSync(consumer),packageRoot=join(root,"node_modules/@fsds",framework),dist=join(packageRoot,"dist");assert.equal(realpathSync(packageRoot),packageRoot,"installed package cannot be workspace link");
- report.runnerModules=Object.fromEntries(["verify.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs","controls.mjs","multiple.mjs","literal-tree.mjs","atomic-input.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
+ report.runnerModules=Object.fromEntries(["verify.mjs","receipts.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs","controls.mjs","multiple.mjs","literal-tree.mjs","atomic-input.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
  report.inputs=Object.keys(bundle.metafile.inputs);report.implementation=[];
  for(const file of report.inputs){if(file.startsWith("<"))continue;const path=realpathSync(resolve(consumer,file));assert.ok(!/[/\\]packages[/\\]ds-[^/\\]+[/\\]src[/\\]/.test(path),"workspace source in installed bundle");if(path.includes("/@fsds/"+framework+"/")){const r=relative(dist,path);assert.ok(r&&!r.startsWith("..")&&!isAbsolute(r),"escaped installed dist");report.implementation.push(path)}}
  assert.ok(report.implementation.length,"installed implementation required");
@@ -98,53 +99,32 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  }
  await page.waitForTimeout(Math.max(0,3100-(await page.evaluate(()=>performance.now()-window.__spinnerAttached))));
  const spinnerFacts={errors,early,late:await spinner(),namedStatuses:await page.locator("#spinner").getByRole("status",{name:"جار التحميل",exact:true}).count()};
- for(const [component,facts]of [["Progress",progress],["Image",image],["Divider",divider],["Spinner",spinnerFacts]]){
- const scenario=scenarios.find(s=>s.component===component),cell={component,id:scenario.id,obligationIds:scenario.keys.map(key=>framework+":"+component+":prop:"+encodeURIComponent(key)),facts,passed:false};
- try{assertExample(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
- report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,runnerSha256:report.runnerSha256,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
+ function record(observations) {
+   for (const [component, facts] of Object.entries(observations)) {
+     const cell = observeExample(framework, component, facts);
+     report.cells.push(cell);
+     writeFileSync(join(evidence, component + ".json"), JSON.stringify({
+       ...cell, framework, node: report.node, runnerSha256: report.runnerSha256,
+       browser: report.browser, package: report.package, implementation: report.implementation,
+     }, null, 2));
+   }
  }
- const contentFacts=await measureContent(page,errors,capture);
- for(const [component,facts]of Object.entries(contentFacts)){
- const definition=contentCases.find(c=>c.component===component),cell={component,id:definition.id,facts,passed:false,obligationIds:definition.keys.map(k=>framework+":"+component+":prop:"+k)};
- try{assertContent(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
- report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
- }
+ record({Progress: progress, Image: image, Divider: divider, Spinner: spinnerFacts});
+ record(await measureContent(page, errors, capture));
  const axePath=createRequire(tools.resolve("vitest-axe")).resolve("axe-core");
  await page.addScriptTag({content:readFileSync(axePath,"utf8")});
- const disclosureFacts=await measureDisclosures(page,errors);
- for(const [component,facts]of Object.entries(disclosureFacts)){
- const cell={component,id:disclosureRecipes.find(r=>r.component===component).id,obligationIds:Object.keys(disclosureRecipes.find(r=>r.component===component).tree.props??{}).map(key=>framework+":"+component+":prop:"+encodeURIComponent(key)),facts,passed:false};
- try{assertDisclosure(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
- report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
- }
- const overlayFacts=await measureOverlays(page,errors,capture);
- for(const [component,facts]of Object.entries(overlayFacts)){
- const cell={component,id:overlayRecipes.find(r=>r.component===component).id,obligationIds:[...Object.keys(overlayRecipes.find(r=>r.component===component).props).map(key=>framework+":"+component+":prop:"+encodeURIComponent(key)),...(component==="Walkthrough"?["onStepChange","onNext","onPrevious","onSkip"]:["onOpenChange"]).map(key=>framework+":"+component+":callback:"+key)],facts,passed:false};
- try{assertOverlay(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
- report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
- }
- const multipleFacts=await measureMultiple(page,errors,capture);
- const multipleCell={component:"Select",id:"controlled-multiple-selection",obligationIds:["prop:multiple","prop:value","callback:onChange"].map(key=>framework+":Select:"+key),facts:multipleFacts,passed:false};try{assertMultiple(multipleFacts);multipleCell.passed=true}catch(error){multipleCell.error=error.stack??String(error)}report.cells.push(multipleCell);writeFileSync(join(evidence,"Select.json"),JSON.stringify({...multipleCell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
- const controlFacts=await measureControls(page,errors,capture);
- for(const [component,facts]of Object.entries(controlFacts)){
- const definition=controlRecipes.find(r=>r.component===component),cell={component,id:definition.id,...controlObligations(framework,component),facts,passed:false};
- try{assertControl(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
- report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
- }
- const interactionFacts=await measureInteractions(page,errors,capture);
- for(const [component,facts]of Object.entries(interactionFacts)){
- const obligations={NavTree:["prop:label"],Command:["prop:shouldFilter","prop:filter"],OTP:["prop:length","callback:onChange","callback:onComplete"]};
- const cell={component,obligationIds:obligations[component].map(key=>framework+":"+component+":"+key),id:component==="NavTree"?"valid-list-composition":component==="Command"?"filtered-activation":"completion",facts,passed:false};
- try{assertInteraction(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
- report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,runnerSha256:report.runnerSha256,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
- }
+ record(await measureDisclosures(page, errors));
+ record(await measureOverlays(page, errors, capture));
+ record({Select: await measureMultiple(page, errors, capture)});
+ record(await measureControls(page, errors, capture));
+ record(await measureInteractions(page, errors, capture));
  writeFileSync(join(evidence,"DOM.html"),await page.content());
  const cdp=await page.context().newCDPSession(page);writeFileSync(join(evidence,"AX.json"),JSON.stringify(await cdp.send("Accessibility.getFullAXTree"),null,2));await cdp.detach();
  await page.screenshot({path:join(evidence,"examples.png"),fullPage:true});
- assert.deepEqual(errors,[],"all example phases complete without page errors");
- assert.ok(report.cells.every(c=>c.passed),"public example failed: "+report.cells.filter(c=>!c.passed).map(c=>c.component).join(","));
+ assertExampleObservations(framework, report);
+ report.passed = true;
  return report;
- }catch(error){report.error=error.stack??String(error);throw error}
+ }catch(error){report.passed=false;report.error=error.stack??String(error);throw error}
  finally{writeFileSync(join(evidence,"examples.json"),JSON.stringify(report,null,2));await page?.close();await owned?.close()}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

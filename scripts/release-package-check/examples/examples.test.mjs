@@ -128,3 +128,57 @@ for(const mutate of [f=>f.literal.beforeRegistered.branch=true,f=>f.literal.afte
 
 import {createRequire as createFixtureRequire} from "node:module";
 test("interaction client sources parse as JavaScript",async()=>{const require=createFixtureRequire(import.meta.url);const {transform}=createFixtureRequire(require.resolve("vite"))("esbuild");for(const framework of ["react","vue","svelte","angular","lit"])await transform(interactionSource(framework),{loader:"js",format:"esm"})});
+
+import { expectedExamples, observeExample, verifyExampleCoverage, verifyExamples } from "./receipts.mjs";
+
+for (const framework of ["react", "vue", "svelte", "angular", "lit"]) {
+  test(framework + " requires each registered scenario exactly once", () => {
+    const cells = expectedExamples(framework);
+    verifyExampleCoverage(framework, cells.toReversed());
+    assert.throws(() => verifyExampleCoverage(framework, []), /missing examples/);
+    for (const [index, cell] of cells.entries()) {
+      assert.throws(() => verifyExampleCoverage(framework, cells.toSpliced(index, 1)), /missing required/);
+      const duplicate = cells[(index + 1) % cells.length];
+      assert.throws(() => verifyExampleCoverage(framework, cells.with(index, duplicate)), /duplicate/);
+      for (const substitute of [
+        {id: "other"}, {component: "Extra"}, {obligationIds: ["wrong:" + cell.component]},
+        {unverifiedObligationIds: ["unrelated"]},
+      ]) assert.throws(() => verifyExampleCoverage(framework, cells.with(index, {...cell, ...substitute})));
+    }
+  });
+
+  test(framework + " rechecks observations even when every status says pass", () => {
+    const cells = expectedExamples(framework).map(c => ({...c, passed: true, facts: {}}));
+    const report = {schemaVersion: 2, framework, errors: [], cells, passed: true};
+    assert.throws(() => verifyExamples(framework, report), /Progress: runtime errors/);
+    cells[0] = observeExample(framework, "Progress", progress());
+    assert.equal(cells[0].passed, true);
+    cells[0].facts.items[0].text = "";
+    assert.throws(() => verifyExamples(framework, report), /visible formatter output/);
+    for (const passed of [false, "true", 1, undefined]) {
+      cells[0].passed = passed;
+      assert.throws(() => verifyExamples(framework, report), /public example failed/);
+    }
+    assert.throws(() => verifyExamples(framework, {...report, framework: "other"}), /wrong example framework/);
+    assert.throws(() => verifyExamples(framework, {...report, error: "timeout"}), /failed example run/);
+    for (const passed of [undefined, false, "true"]) {
+      assert.throws(() => verifyExamples(framework, {...report, passed}), /missing example run success/);
+    }
+    assert.throws(() => verifyExamples(framework, {...report, errors: ["late exception"]}), /page errors/);
+  });
+}
+
+test("Lit requires evidence of the literal nested composition", () => {
+  const facts = literalTree();
+  assert.equal(observeExample("lit", "NavTree", facts).passed, true);
+  assert.equal(observeExample("react", "NavTree", facts).passed, false);
+  const flat = {...facts, fixtureKind: "native-flat", items: [{parent:"list"}]};
+  assert.equal(observeExample("react", "NavTree", flat).passed, true);
+  assert.equal(observeExample("lit", "NavTree", flat).passed, false);
+});
+
+test("overlay setup props cannot earn credit for effects the scenario does not assert", () => {
+  const toast = expectedExamples("react").find(c => c.component === "Toast");
+  assert.deepEqual(toast.unverifiedObligationIds, ["react:Toast:prop:title", "react:Toast:prop:duration"]);
+  assert.ok(!toast.obligationIds.includes("react:Toast:prop:duration"));
+});
