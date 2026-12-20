@@ -13,12 +13,18 @@ function reports(framework) {
       const code = missing ? 2741 : 2322;
       const line = source.split("\n").findIndex(l => /^<(OTP|Select) |template: |const bindings: /.test(l)) + 1;
       assert.ok(line > 0);
-      if (framework === "svelte") return "167 " + JSON.stringify({ type: "ERROR", filename: file, code, message, start: { line: line - 1 } });
+      if (framework === "svelte") return "167 " + JSON.stringify({ type: "ERROR", source: "ts", filename: file, code, message, start: { line: line - 1 } });
       if (framework === "angular") return file + ":" + line + ":13 - error " + (missing ? "NG8008: Required input '" + key + "' must be specified." : "TS2322: " + message);
       if (framework === "vue" && missing) return file + "(" + line + ",2): error TS2345: Argument is not assignable.\n  " + message;
       return file + "(" + line + ",7): error TS" + code + ": " + message;
     });
-    return { framework, group, files, signal: null, stdout: lines.join("\n"), stderr: "", status };
+    const directory = "/consumer/labels-" + group;
+    if (framework === "svelte") {
+      const errors = lines.length;
+      lines.unshift("166 START " + JSON.stringify(directory));
+      lines.push("168 COMPLETED " + files.length + " FILES " + errors + " ERRORS 0 WARNINGS " + errors + " FILES_WITH_PROBLEMS");
+    }
+    return { framework, group, files, directory, signal: null, stdout: lines.join("\n"), stderr: "", status };
   });
 }
 
@@ -47,3 +53,26 @@ for (const framework of ["angular", "vue", "svelte", "react", "lit"]) {
     assert.throws(() => verifyCompilerRuns(framework, runs));
   });
 }
+
+for (const [name, mutate] of [
+  ["no positive execution", runs => { runs[0].stdout = ""; }],
+  ["missing completion", runs => { runs[1].stdout = runs[1].stdout.split("\n").slice(0, -1).join("\n"); }],
+  ["completion before final diagnostic", runs => {
+    const lines = runs[1].stdout.split("\n");
+    lines.splice(1, 0, lines.pop());
+    runs[1].stdout = lines.join("\n");
+  }],
+  ["duplicate completion", runs => { runs[1].stdout += "\n" + runs[1].stdout.split("\n").at(-1); }],
+  ["fatal stderr after expected diagnostics", runs => { runs[1].stderr = "Error: checker failed after diagnostics"; }],
+  ["unparsed output", runs => { runs[0].stdout = runs[0].stdout.replace("\n", "\nfailed to load compiler\n"); }],
+  ["wrong invocation", runs => { runs[1].stdout = runs[1].stdout.replace("labels-negative", "labels-positive"); }],
+  ["empty input set", runs => { runs[0].stdout = runs[0].stdout.replace("2 FILES", "0 FILES"); }],
+  ["wrong error total", runs => { runs[1].stdout = runs[1].stdout.replace("8 ERRORS", "7 ERRORS"); }],
+  ["hidden warning", runs => { runs[1].stdout = runs[1].stdout.replace("0 WARNINGS", "1 WARNINGS"); }],
+  ["wrong affected file count", runs => { runs[1].stdout = runs[1].stdout.replace("8 FILES_WITH", "1 FILES_WITH"); }],
+  ["foreign diagnostic producer", runs => { runs[1].stdout = runs[1].stdout.replace('"source":"ts"', '"source":"css"'); }],
+]) test("Svelte rejects " + name, () => {
+  const runs = reports("svelte");
+  mutate(runs);
+  assert.throws(() => verifyCompilerRuns("svelte", runs));
+});

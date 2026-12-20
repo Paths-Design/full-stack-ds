@@ -12,7 +12,9 @@ export function verifyCompilerRuns(framework, runs) {
     const cases = matrix.filter(c => (c.issue === "valid") === (group === "positive"));
     assert.deepEqual(run.files, cases, "type consumer fixture drift");
     assert.ok(!run.error && run.signal === null, "compiler must exit normally");
-    const errors = diagnostics(framework, stripVTControlCharacters(run.stdout + "\n" + run.stderr));
+    const errors = framework === "svelte"
+      ? svelteDiagnostics(run)
+      : diagnostics(stripVTControlCharacters(run.stdout + "\n" + run.stderr));
     if (group === "positive") {
       assert.equal(run.status, 0, "localized examples failed to compile");
       assert.equal(errors.length, 0);
@@ -37,11 +39,36 @@ export function verifyCompilerRuns(framework, runs) {
   }
 }
 
-function diagnostics(framework, text) {
-  if (framework === "svelte") {
-    return text.split(/\r?\n/).filter(line => /^\d+ \{/.test(line)).map(line => JSON.parse(line.substring(line.indexOf("{"))))
-      .filter(d => d.type === "ERROR").map(d => ({ file: d.filename, line: d.start.line + 1, code: "TS" + d.code, message: d.message }));
-  }
+// A checker failure can share the expected negative exit code. Only a
+// completed machine-verbose run accounts for the whole diagnostic stream.
+function svelteDiagnostics(run) {
+  assert.equal(run.stderr.trim(), "", "unexpected Svelte checker stderr");
+  const lines = stripVTControlCharacters(run.stdout).trimEnd().split(/\r?\n/);
+  const start = /^\d+ START (".*")$/.exec(lines.shift());
+  assert.ok(start, "missing Svelte checker start");
+  assert.equal(JSON.parse(start[1]), run.directory, "wrong Svelte checker directory");
+  const end = /^\d+ COMPLETED (\d+) FILES (\d+) ERRORS (\d+) WARNINGS (\d+) FILES_WITH_PROBLEMS$/.exec(lines.pop());
+  assert.ok(end, "missing Svelte checker completion");
+  const records = lines.map(line => {
+    const message = /^\d+ (\{.*\})$/.exec(line);
+    assert.ok(message, "unexpected Svelte checker output");
+    const record = JSON.parse(message[1]);
+    assert.ok(record.type === "ERROR" || record.type === "WARNING", "unknown Svelte diagnostic");
+    assert.equal(typeof record.filename, "string");
+    return record;
+  });
+  const errors = records.filter(record => record.type === "ERROR");
+  assert.ok(Number(end[1]) >= run.files.length, "checker examined fewer files than the fixtures");
+  assert.equal(Number(end[2]), errors.length, "Svelte error total");
+  assert.equal(Number(end[3]), records.length - errors.length, "Svelte warning total");
+  assert.equal(Number(end[4]), new Set(records.map(r => r.filename)).size, "Svelte affected file total");
+  return errors.map(d => {
+    assert.equal(d.source, "ts", "expected a Svelte TypeScript diagnostic");
+    return { file: d.filename, line: d.start.line + 1, code: "TS" + d.code, message: d.message };
+  });
+}
+
+function diagnostics(text) {
   const results = [];
   for (const line of text.split(/\r?\n/)) {
     const match = /^(.+?)(?:\((\d+),\d+\):|:(\d+):\d+ -) error ((?:TS|NG)\d+): (.*)$/.exec(line);
