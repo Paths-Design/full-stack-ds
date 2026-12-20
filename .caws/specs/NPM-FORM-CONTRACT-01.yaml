@@ -1,9 +1,11 @@
 id: NPM-FORM-CONTRACT-01
 title: 'Reconcile native form metadata and reject dangling references'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Merged form metadata validated against 55 contracts and 70 targeted cases with both recorded criteria. Separate installed form qualification remains open.'
 created_at: '2026-12-19T22:38:25.699Z'
-updated_at: '2026-12-20T12:18:44.909Z'
+updated_at: '2026-12-20T14:34:46.331Z'
 created_by_session: '01a29072-e2eb-72f0-9518-0d6e36badea0'
 blast_radius:
   modules:
