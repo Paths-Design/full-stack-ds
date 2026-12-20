@@ -1,12 +1,12 @@
 // Hand-written behavioral companion to the generated Progress scaffold.
 import { describe, expect, it } from "vitest";
 import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
-import { Progress } from "../Progress";
+import { Progress, type ProgressProps } from "../Progress";
 
-function mountProgress(props: Record<string, unknown> = {}) {
+function mountProgress(props: Omit<ProgressProps, "label"> = {}) {
   let renderer: ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<Progress testID="subject" {...props} />);
+    renderer = TestRenderer.create(<Progress testID="subject" label="تقدم التحميل" {...props} />);
   });
   return renderer!;
 }
@@ -16,6 +16,7 @@ describe("Progress — behavioral surfaces", () => {
     const renderer = mountProgress({ value: 40 });
     const subject = renderer.root.findAllByProps({ testID: "subject" }).at(-1)!;
     expect(subject.props.accessibilityRole).toBe("progressbar");
+    expect(subject.props.accessibilityLabel).toBe("تقدم التحميل");
     expect(subject.findAllByProps({ accessible: false }).length).toBeGreaterThan(0);
   });
 
