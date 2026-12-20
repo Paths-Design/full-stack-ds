@@ -11,12 +11,30 @@ const hash = value => createHash('sha256').update(typeof value === 'string' ? va
 const escape = value => String(value).replaceAll('~', '~0').replaceAll('/', '~1');
 const kindOf = section => ({ props: 'prop', channels: 'channel', slots: 'slot', types: 'type', messages: 'localization', rtl: 'localization', a11y: 'accessibility', relationships: 'accessibility', tokens: 'token', styles: 'style' })[section] ?? section;
 
+function parseInventoryJson(text, path) {
+  const parsed = JSON.parse(text);
+  // JSON.parse validates syntax but retains only the last spelling of each key.
+  // Consume whole strings so braces and colons inside values cannot affect scope.
+  const objects = [];
+  for (const [token, colon] of text.matchAll(/[{}]|"(?:[^"\\]|\\.)*"(\s*:)?/g)) {
+    if (token === '{') objects.push(new Set());
+    else if (token === '}') objects.pop();
+    else if (colon) {
+      const key = JSON.parse(token.slice(0, -colon.length));
+      const keys = objects.at(-1);
+      if (keys.has(key)) throw new Error('duplicate JSON key ' + JSON.stringify(key) + ' in ' + path);
+      keys.add(key);
+    }
+  }
+  return parsed;
+}
+
 export async function readAuthority(repo) {
   const root = resolve(repo), sources = [];
   const read = path => {
     const text = readFileSync(join(root, path), 'utf8');
     sources.push({ path, sha256: hash(text) });
-    return JSON.parse(text);
+    return parseInventoryJson(text, path);
   };
   // Node 22.19+ type stripping executes the owning discovery function directly.
   const discovery = 'packages/ds-codegen/src/contracts-fs.ts';
@@ -57,8 +75,11 @@ export function deriveInventory({ registry, contracts, sources = [], derivationS
   for (const { path, contract: c, sidecars = [] } of [...contracts].sort((a, b) => a.contract.name.localeCompare(b.contract.name))) {
     const diagnostic = (pointer, message) => diagnostics.push({ component: c.name, source: { path, pointer }, message });
     const props = new Set();
+    if (Object.hasOwn(c, 'props')) {
+      assert.ok(c.props && typeof c.props === 'object' && !Array.isArray(c.props), 'invalid props map ' + c.name);
+    }
     for (const [bucket, group] of Object.entries(c.props ?? {})) {
-      assert.ok(group && typeof group === 'object' && (group.members === undefined || Array.isArray(group.members)), `invalid props group ${c.name}/${bucket}`);
+      assert.ok(group && typeof group === 'object' && !Array.isArray(group) && (bucket === 'passthrough' ? !Object.hasOwn(group, 'members') : Array.isArray(group.members)), `invalid props group ${c.name}/${bucket}`);
       for (const [index, prop] of (group.members ?? []).entries()) {
         assert.ok(prop && typeof prop === 'object' && !Array.isArray(prop) && typeof prop.name === 'string' && prop.name.trim().length > 0, `invalid public member name ${c.name}/props/${bucket}/members/${index}`);
         if (props.has(prop.name)) diagnostic(`/props/${escape(bucket)}/members/${index}`, `duplicate prop ${prop.name}`);
@@ -109,7 +130,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     }
     const authority = await readAuthority(options.get('--repo') ?? process.cwd());
     const inventory = deriveInventory(authority);
-    if (options.has('--check')) assertCompleteInventory(JSON.parse(readFileSync(resolve(options.get('--check')), 'utf8')), authority);
+    if (options.has('--check')) assertCompleteInventory(parseInventoryJson(readFileSync(resolve(options.get('--check')), 'utf8'), options.get('--check')), authority);
     if (options.has('--output')) writeFileSync(resolve(options.get('--output')), `${JSON.stringify(inventory, null, 2)}\n`);
     console.log(JSON.stringify({ ...summarize(inventory), inventoryIntegrity: options.has('--check') ? 'matches-current-authority' : 'not-checked' }, null, 2));
     process.exitCode = inventory.diagnostics.length ? 1 : 0;

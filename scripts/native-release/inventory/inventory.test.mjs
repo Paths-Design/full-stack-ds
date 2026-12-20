@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { deriveInventory, assertCompleteInventory, TARGETS, readAuthority } from './index.mjs';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -88,6 +88,19 @@ test('authoritative filesystem loader discovers only owned layout and fingerprin
     const valid = spawnSync(process.execPath, [cli, '--repo', repo, '--check', snapshot], {encoding:'utf8'});
     assert.equal(valid.status, 0, valid.stderr);
     assert.equal(JSON.parse(valid.stdout).inventoryIntegrity, 'matches-current-authority');
+    const original = readFileSync(snapshot, 'utf8');
+    const conflicting = original.replace('"verification":', String.raw`"verific\u0061tion":"pass","verification":`);
+    assert.notEqual(original, conflicting);
+    writeFileSync(snapshot, conflicting);
+    const ambiguous = spawnSync(process.execPath, [cli, '--repo', repo, '--check', snapshot], {encoding:'utf8'});
+    assert.equal(ambiguous.status, 1, ambiguous.stdout);
+    assert.match(ambiguous.stderr, /duplicate JSON key "verification"/);
+    writeFileSync(snapshot, original);
+    const tokens = join(repo, 'packages/ds-contracts/components/Input/Input.tokens.json');
+    writeFileSync(tokens, '{"color":true,"color":false}');
+    await assert.rejects(readAuthority(repo), /duplicate JSON key "color".*Input.tokens.json/);
+    writeFileSync(tokens, JSON.stringify([{color:'} "color": {'}, {color:false}]));
+    assert.equal((await readAuthority(repo)).contracts[0].sidecars[0].declaration[1].color, false);
     const invalidFlag = spawnSync(process.execPath, [cli, '--not-a-flag', repo], {encoding:'utf8'});
     assert.equal(invalidFlag.status, 1);
     assert.match(invalidFlag.stderr, /invalid option/);
@@ -117,4 +130,17 @@ for (const [name, member] of [
   const a = fixture();
   a.contracts[0].contract.props.designed.members.push(member);
   assert.throws(() => deriveInventory(a), /invalid public member name Input\/props\/designed\/members\/2/);
+});
+
+for (const group of [[{name:'size'}], {}, {members:null}]) {
+  test('reject malformed designed group ' + JSON.stringify(group), () => {
+    const a = fixture();
+    a.contracts[0].contract.props.designed = group;
+    assert.throws(() => deriveInventory(a), /invalid props group Input\/designed/);
+  });
+}
+test('reject an array in place of the props map', () => {
+  const a = fixture();
+  a.contracts[0].contract.props = [];
+  assert.throws(() => deriveInventory(a), /invalid props map Input/);
 });
