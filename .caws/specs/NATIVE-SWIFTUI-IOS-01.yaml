@@ -42,3 +42,9 @@ evidence:
     recorded_at: "2026-12-20T14:43:45.709Z"
     artifact_path: packages/ds-swiftui/Package.swift
     commit_sha: cd8ea7a781a5486c5532b01e7af3c6b8d8f2635c
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "pnpm exec vitest run component-source.test.ts radio-group.test.ts 57 pass, branch deletions rejected. xcodebuild test-without-building ControlsTest on iOS 26.4.1 exited 0. Disabled taps silent, refusal preserved First and unchecked switch, owner acceptance changed to Next and checked. No macOS UI or VoiceOver claim. Raw log .caws/state/release-evidence/NATIVE-OTP-01/swift-controls-integrated.log"
+    recorded_at: "2026-12-20T14:43:50.835Z"
+    artifact_path: packages/ds-codegen/src/frameworks/swift/swiftui/component-source.test.ts
+    commit_sha: cd8ea7a781a5486c5532b01e7af3c6b8d8f2635c
