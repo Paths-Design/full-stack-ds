@@ -19,6 +19,7 @@ final class SettledEditText extends ReactEditText {
   boolean applyingOwner;
   private int depth;
   private int batchDepth;
+  private InputConnection activeConnection;
   private boolean detached;
   private String delivered = "";
 
@@ -53,19 +54,84 @@ final class SettledEditText extends ReactEditText {
     try { return op.run(); }
     finally { depth--; settle(); }
   }
+  private boolean canNavigate() {
+    Editable text = getText();
+    return !detached && isFocused() && !applyingOwner && depth == 0
+        && BaseInputConnection.getComposingSpanStart(text) < 0
+        && BaseInputConnection.getComposingSpanEnd(text) < 0;
+  }
+
+  private void navigate(String key) {
+    ThemedReactContext context = (ThemedReactContext)getContext();
+    EventDispatcher dispatcher = UIManagerHelper.getEventDispatcherForReactTag(context, getId());
+    if (dispatcher != null) {
+      dispatcher.dispatchEvent(new NavigationEvent(context.getSurfaceId(), getId(), key));
+    }
+  }
+
+  @Override public boolean onKeyDown(int key, KeyEvent event) {
+    if (canNavigate() && batchDepth == 0) {
+      if (key == KeyEvent.KEYCODE_DEL && length() == 0) {
+        navigate("Backspace");
+        return true;
+      }
+      if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
+        navigate(key == KeyEvent.KEYCODE_DPAD_LEFT ? "ArrowLeft" : "ArrowRight");
+        return true;
+      }
+    }
+    return super.onKeyDown(key, event);
+  }
+
   @Override public InputConnection onCreateInputConnection(EditorInfo attrs) {
+    // ReactEditText synthesizes Backspace for an empty commit, including
+    // cancellation of a composing span. Only navigate from an empty field.
+    setOnKeyPress(false);
     InputConnection base = super.onCreateInputConnection(attrs);
+    // Restarting the keyboard can create the next connection before closing
+    // the old one. Only the current connection can settle its own edits.
+    activeConnection = null;
+    batchDepth = 0;
     if (base == null) return null;
-    return new InputConnectionWrapper(base,false) {
+    activeConnection = new InputConnectionWrapper(base, false) {
+      private boolean pendingBackspace;
+      private boolean closed;
+
+      private boolean transaction(Operation operation) {
+        return this == activeConnection && !closed && !detached
+            && SettledEditText.this.transaction(operation);
+      }
+
+      private boolean deletion(Operation operation) {
+        boolean empty = canNavigate() && length() == 0;
+        boolean accepted = transaction(operation);
+        if (accepted && empty && length() == 0 && canNavigate()) {
+          if (batchDepth == 0) navigate("Backspace");
+          else pendingBackspace = true;
+        }
+        return accepted;
+      }
+
       @Override public boolean beginBatchEdit() {
+        if (this != activeConnection || closed || detached) return false;
+        if (!super.beginBatchEdit()) return false;
         batchDepth++;
-        return super.beginBatchEdit();
+        return true;
       }
       @Override public boolean endBatchEdit() {
+        if (this != activeConnection || closed || batchDepth == 0) return false;
         try { return transaction(() -> super.endBatchEdit()); }
-        finally { batchDepth=Math.max(0,batchDepth-1); settle(); }
+        finally {
+          batchDepth = Math.max(0, batchDepth - 1);
+          settle();
+          if (batchDepth == 0 && pendingBackspace) {
+            pendingBackspace = false;
+            if (length() == 0 && canNavigate()) navigate("Backspace");
+          }
+        }
       }
       @Override public boolean setComposingText(CharSequence text,int cursor) {
+        pendingBackspace = false;
         return transaction(() -> super.setComposingText(text,cursor));
       }
       @Override public boolean setComposingRegion(int start,int end) {
@@ -75,26 +141,56 @@ final class SettledEditText extends ReactEditText {
         return transaction(() -> super.finishComposingText());
       }
       @Override public boolean commitText(CharSequence text,int cursor) {
+        if (text.length() == 0) return deletion(() -> super.commitText(text, cursor));
+        pendingBackspace = false;
         return transaction(() -> super.commitText(text,cursor));
       }
       @Override public boolean deleteSurroundingText(int before,int after) {
+        if (before > 0 && after == 0) return deletion(() -> super.deleteSurroundingText(before, after));
         return transaction(() -> super.deleteSurroundingText(before,after));
       }
       @Override public boolean deleteSurroundingTextInCodePoints(int before,int after) {
+        if (before > 0 && after == 0) return deletion(() -> super.deleteSurroundingTextInCodePoints(before, after));
         return transaction(() -> super.deleteSurroundingTextInCodePoints(before,after));
       }
       @Override public boolean sendKeyEvent(KeyEvent event) {
         return transaction(() -> super.sendKeyEvent(event));
       }
       @Override public void closeConnection() {
+        if (closed) return;
+        closed = true;
         depth++;
         try { super.closeConnection(); }
-        finally { depth--; batchDepth=0; }
+        finally {
+          depth--;
+          if (this == activeConnection) {
+            activeConnection = null;
+            batchDepth = 0;
+          }
+        }
       }
     };
+    return activeConnection;
   }
   @Override public void onAttachedToWindow() { detached=false; super.onAttachedToWindow(); }
-  @Override protected void onDetachedFromWindow() { detached=true; batchDepth=0; super.onDetachedFromWindow(); }
+  @Override protected void onDetachedFromWindow() { detached=true; activeConnection=null; batchDepth=0; super.onDetachedFromWindow(); }
+  private static final class NavigationEvent extends Event<NavigationEvent> {
+    private final String key;
+
+    NavigationEvent(int surface, int view, String key) {
+      super(surface, view);
+      this.key = key;
+    }
+
+    @Override public String getEventName() { return "topKeyPress"; }
+    @Override public boolean canCoalesce() { return false; }
+    @Override protected WritableMap getEventData() {
+      WritableMap map = Arguments.createMap();
+      map.putString("key", key);
+      return map;
+    }
+  }
+
   private static final class SettledEvent extends Event<SettledEvent> {
     private final String text;
     private final int count;
