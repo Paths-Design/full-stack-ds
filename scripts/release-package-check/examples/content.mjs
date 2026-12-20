@@ -36,6 +36,8 @@ export function assertContent(component,facts) {
   assert.equal(facts.images,0,"the decoration exposes no image");
   assert.equal(facts.accessibleText,scenario.text,"the label remains accessible");
   assert.equal(facts.mutedText,"خطأ","the comparison badge was mounted");
+  assert.equal(facts.mutedVisible,true,"suppressing the icon keeps the comparison badge visible");
+  assert.equal(facts.mutedAccessibleText,"خطأ","comparison label remains accessible");
   assert.deepEqual(facts.mutedIcons,[],"showStatusIcon=false suppresses the default");
   for(const intent of ["success","danger"]){
    const token=facts[intent+"Token"];
@@ -77,6 +79,12 @@ export async function measureContent(page,errors,capture) {
     facts.labelSnapshot=await root.ariaSnapshot();
     facts.accessibleText=facts.labelSnapshot.match(/^\s*- text: (.+)$/m)?.[1];
     facts.mutedText=await muted.evaluate(composedText);
+    facts.mutedVisible=await muted.locator(".badge").evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) && box.width>0 && box.height>0;
+    });
+    facts.mutedSnapshot=await muted.ariaSnapshot();
+    facts.mutedAccessibleText=facts.mutedSnapshot.match(/^\s*- text: (.+)$/m)?.[1];
     facts.mutedIcons=await muted.locator("svg").evaluateAll(nodes=>nodes.map(node=>node.getAttribute("data-fsds-icon")));
     for(const [intent,example] of [["success",root],["danger",muted]]){
      const colors=await example.locator(".badge").evaluate((badge,intent)=>{

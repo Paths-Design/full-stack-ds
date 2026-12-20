@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 export function interactionSource(framework) {
  const suffix={react:"",vue:"",svelte:"",angular:"Component",lit:"Element"}[framework];
  const imports=[...(framework==="lit"?["NavTreeItem"]:[]),"NavTree","Command","CommandItem","OTP"].map(n=>n+suffix+" as "+n).join(",");
- const setup='import {'+imports+'} from "@fsds/'+framework+'";window.__interaction={filters:[],actions:[],changes:[],complete:[]};const trace=window.__interaction;const cmdProps={open:true,label:"الأوامر",placeholder:"ابحث",searchLabel:"البحث",emptyMessage:"لا نتائج",shouldFilter:true,filter:(value,search)=>{trace.filters.push([value,search]);return 0}};const otpProps={length:2,label:"رمز",fieldLabel:"الرقم {index}",onChange:v=>trace.changes.push(v),onComplete:v=>trace.complete.push(v)};const extra=document.createElement("section");extra.id="interactions";document.body.append(extra);const commandRoot=document.createElement("div");document.body.append(commandRoot);';
+ const setup='import {'+imports+'} from "@fsds/'+framework+'";window.__interaction={filters:[],actions:[],changes:[],complete:[]};const trace=window.__interaction;const cmdProps={open:true,label:"الأوامر",placeholder:"ابحث",searchLabel:"البحث",emptyMessage:"لا نتائج",shouldFilter:true,filter:(value,search)=>{trace.filters.push([value,search]);return search==="اعرض"?1:0}};const otpProps={length:2,label:"رمز",fieldLabel:"الرقم {index}",onChange:v=>trace.changes.push(v),onComplete:v=>trace.complete.push(v)};const extra=document.createElement("section");extra.id="interactions";document.body.append(extra);const commandRoot=document.createElement("div");document.body.append(commandRoot);';
  const sources={
  react:'const extraRoot=createRoot(extra);extraRoot.render(React.createElement(React.Fragment,null,React.createElement("ul",{id:"tree-example"},React.createElement(NavTree,{label:"Foundations"})),React.createElement(OTP,otpProps)));window.__mountCommand=()=>createRoot(commandRoot).render(React.createElement(Command,{...cmdProps,slots:{items:React.createElement(CommandItem,{onClick:()=>trace.actions.push("alpha")},"Alpha")}}));',
  vue:'createApp({render:()=>[h("ul",{id:"tree-example"},[h(NavTree,{label:"Foundations"})]),h(OTP,otpProps)]}).mount(extra);window.__mountCommand=()=>createApp({render:()=>h(Command,cmdProps,{items:()=>h(CommandItem,{onClick:()=>trace.actions.push("alpha")},{default:()=>"Alpha"})})}).mount(commandRoot);',
@@ -31,11 +31,15 @@ export function assertInteraction(component,facts) {
   assert.deepEqual(facts.axe.incomplete,[],"list semantics have no unresolved axe results");
  }
  if(component==="Command") {
+  assert.deepEqual(facts.initialOption, {count:1, owned:true, visible:true}, "the caller option is exposed in this Command");
   assertAttempts(facts.sameTask);
   assert.ok(facts.trace.filters.length>0,"caller filter runs");
   assert.ok(facts.trace.filters.some(call=>call[1]==="لا توجد"),"filter receives current search text");
   assert.equal(facts.visibleOptions,0,"rejected results are hidden");
   assert.deepEqual(facts.trace.actions,[],"rejected command cannot activate");
+  assert.deepEqual(facts.restoredOption, {count:1, owned:true, visible:true}, "positive filter restores the caller option");
+  assert.ok(facts.restoredTrace.filters.some(call=>call[1]==="اعرض"), "positive query reaches the filter");
+  assert.deepEqual(facts.restoredTrace.actions,["alpha"], "the restored option activates exactly once");
  }
  if(component==="OTP") {
   assert.deepEqual(facts.values,["1","2"],"OTP accepts both digits");
@@ -66,9 +70,30 @@ export async function measureInteractions(page,errors,capture) {
  } catch(error){facts.OTP.probeError=error.stack??String(error)}
  try { await page.evaluate(()=>window.__mountCommand());
  const dialog=page.getByRole("dialog",{name:"الأوامر",exact:true});const search=dialog.getByRole("combobox",{name:"البحث",exact:true});
+ // A slotted option can live outside the dialog's physical DOM subtree.
+ const option=page.getByRole("option",{name:"Alpha",exact:true});
+ const observeOption=async()=>{
+   await option.waitFor({state:"visible"});
+   const handle=await dialog.elementHandle();
+   try{
+     const owned=await option.evaluate((element,dialog)=>{
+       for(let node=element;node;node=node.assignedSlot??node.parentNode??node.host) {
+         if(node===dialog)return true;
+       }
+       return false;
+     },handle);
+     return {count:await option.count(),owned,visible:await option.isVisible()};
+   }finally{await handle.dispose()}
+ };
+ facts.Command.initialOption=await observeOption();
  await installAtomic(page,search,"لا توجد");try{await search.fill("لا توجد")}finally{facts.Command.sameTask=await removeAtomic(page)}await page.keyboard.press("ArrowDown");await page.keyboard.press("Enter");
- facts.Command.visibleOptions=await dialog.getByRole("option").count();facts.Command.unrelatedOptions=(await page.getByRole("option").count())-facts.Command.visibleOptions;
+ facts.Command.visibleOptions=await option.count();
  facts.Command.trace=await page.evaluate(()=>structuredClone(window.__interaction));
+ await search.fill("اعرض");
+ facts.Command.restoredOption=await observeOption();
+ await search.press("ArrowDown");
+ await search.press("Enter");
+ facts.Command.restoredTrace=await page.evaluate(()=>structuredClone(window.__interaction));
  } catch(error){facts.Command.probeError=error.stack??String(error)}
  return facts;
 }

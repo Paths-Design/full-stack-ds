@@ -38,7 +38,9 @@ import {interactionSource,assertInteraction} from "./interactions.mjs";
 const atomicAttempt=()=>({injections:1,attempts:[{inputValue:"لا توجد",inputConnected:true,keys:["ArrowDown","Enter"],beforeActions:[],afterActions:[]}]});
 const interactionFacts={
  NavTree:()=>({errors:[],fixtureKind:"native-flat",listCount:1,items:[{parent:"list"}],directChildren:["LI"],axe:{violations:[],incomplete:[]},labelVisible:true}),
- Command:()=>({errors:[],sameTask:atomicAttempt(),trace:{filters:[["Alpha","لا توجد"]],actions:[]},visibleOptions:0}),
+ Command:()=>({errors:[],sameTask:atomicAttempt(),trace:{filters:[["Alpha","لا توجد"]],actions:[]},visibleOptions:0,
+   initialOption:{count:1,owned:true,visible:true},restoredOption:{count:1,owned:true,visible:true},
+   restoredTrace:{filters:[["Alpha","اعرض"]],actions:["alpha"]}}),
  OTP:()=>({errors:[],values:["1","2"],trace:{changes:["1","12"],complete:["12"]}}),
 };
 for(const component of Object.keys(interactionFacts))test(component+" accepts meaningful interaction facts",()=>assertInteraction(component,interactionFacts[component]()));
@@ -53,6 +55,12 @@ for(const [component,label,mutate]of[
  ["Command","stale filter query",f=>f.trace.filters=[["Alpha","stale"]]],
  ["Command","rejected action executes",f=>f.trace.actions.push("Alpha")],
  ["Command","rejected result remains visible",f=>f.visibleOptions=1],
+ ["Command","no visible option before filtering",f=>f.initialOption.count=0],
+ ["Command","unrelated initial option",f=>f.initialOption.owned=false],
+ ["Command","unrelated restored option",f=>f.restoredOption.owned=false],
+ ["Command","positive query ignored",f=>f.restoredTrace.filters=[]],
+ ["Command","no activation when restored",f=>f.restoredTrace.actions=[]],
+ ["Command","duplicate activation",f=>f.restoredTrace.actions.push("alpha")],
  ["OTP","completion callback absent",f=>f.trace.complete=[]],
  ["OTP","duplicate completion",f=>f.trace.complete.push("12")],
 ])test(component+" rejects "+label,()=>{const f=interactionFacts[component]();mutate(f);assert.throws(()=>assertInteraction(component,f))});
@@ -62,6 +70,7 @@ function contentFacts(component) {
  const c=contentCases.find(c=>c.component===component);
   const badge = component === "Badge" ? {
     svgBox: {width:16,height:16}, iconHidden:"true", accessibleText:"تم",
+    mutedVisible:true, mutedAccessibleText:"خطأ",
     mutedIcons:[], mutedText:"خطأ", successBackground:"rgb(0, 80, 0)", dangerBackground:"rgb(180, 0, 0)",
     successToken:"rgb(0, 80, 0)", dangerToken:"rgb(180, 0, 0)",
   } : {};
@@ -85,6 +94,8 @@ for(const [component,label,mutate]of[
  ["Badge","decoration exempted from hiding",f=>f.iconHidden=null],
  ["Badge","status text missing from the accessibility tree",f=>f.accessibleText=""],
  ["Badge","explicitly suppressed icon displayed",f=>f.mutedIcons=["star"]],
+  ["Badge","hiding the icon hides its entire badge",f=>f.mutedVisible=false],
+  ["Badge","hiding the icon hides the accessible text",f=>f.mutedAccessibleText=""],
  ["Badge","comparison content missing",f=>f.mutedText=""],
  ["Badge","success background ignored",f=>f.successBackground=f.dangerBackground],
  ["Badge","danger background ignored",f=>f.dangerBackground=f.successBackground],
