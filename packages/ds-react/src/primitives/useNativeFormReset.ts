@@ -2,6 +2,26 @@ import { useEffect, useRef } from "react";
 import { watchFormReset } from "./watch-form-reset";
 
 type NativeControl = HTMLInputElement | HTMLTextAreaElement;
+type ResetOwner = NativeControl | HTMLFieldSetElement;
+
+function writeResetValue(control: ResetOwner, value: unknown, defaults: boolean) {
+  const checked = defaults ? "defaultChecked" : "checked";
+  if (control instanceof HTMLFieldSetElement) {
+    for (const peer of Array.from(control.elements)) {
+      if (peer instanceof HTMLInputElement && peer.type === "radio" && peer.form === control.form) {
+        peer[checked] = peer.value === value;
+      }
+    }
+  } else if (control instanceof HTMLInputElement && control.type === "checkbox") {
+    control[checked] = Boolean(value);
+  } else if (control instanceof HTMLInputElement && control.type === "radio") {
+    for (const peer of Array.from(control.form?.elements ?? [])) {
+      if (peer instanceof HTMLInputElement && peer.type === "radio" && peer.name === control.name) {
+        peer[checked] = peer.value === value;
+      }
+    }
+  } else control[defaults ? "defaultValue" : "value"] = String(value ?? "");
+}
 
 /** Bind edited native controls to their current form without firing change callbacks. */
 export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => unknown) {
@@ -10,7 +30,7 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
   acceptedReset.current = reset;
   const targetReader = useRef(getResetTarget);
   targetReader.current = getResetTarget;
-  const controls = useRef(new Set<NativeControl>());
+  const controls = useRef(new Set<ResetOwner>());
   const subscription = useRef<ReturnType<typeof watchFormReset> | undefined>(undefined);
   useEffect(() => {
     const observed = controls.current;
@@ -30,12 +50,7 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
       const target = targetReader.current();
       for (const input of controls.current) {
         if (input.form !== owner) continue;
-        if (input instanceof HTMLInputElement && input.type === "checkbox") input.defaultChecked = Boolean(target);
-        else if (input instanceof HTMLInputElement && input.type === "radio") {
-          for (const peer of Array.from(input.form?.elements ?? [])) {
-            if (peer instanceof HTMLInputElement && peer.type === "radio" && peer.name === input.name) peer.defaultChecked = peer.value === target;
-          }
-        } else input.defaultValue = String(target ?? "");
+        writeResetValue(input, target, true);
       }
     }
     const finish = () => {
@@ -44,12 +59,7 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
       const value = acceptedReset.current();
       for (const input of controls.current) {
         if (!input.isConnected || input.form !== owner) continue;
-        if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = Boolean(value);
-        else if (input instanceof HTMLInputElement && input.type === "radio") {
-          for (const peer of Array.from(input.form?.elements ?? [])) {
-            if (peer instanceof HTMLInputElement && peer.type === "radio" && peer.name === input.name) peer.checked = peer.value === value;
-          }
-        } else input.value = String(value ?? "");
+        writeResetValue(input, value, false);
       }
     };
     // A trusted click can reach this microtask while reset is still in capture.
@@ -59,8 +69,12 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
     });
   };
   return (control: NativeControl) => {
-    if (controls.current.has(control)) return;
-    controls.current.add(control);
+    // A group outlives any edited option. Retain the fieldset so a removed
+    // option is never mistaken for a temporarily detached group.
+    const group = control instanceof HTMLInputElement && control.type === "radio" ? control.closest("fieldset") : null;
+    const owner = group && group.form === control.form ? group : control;
+    if (controls.current.has(owner)) return;
+    controls.current.add(owner);
     if (subscription.current) subscription.current.refresh();
     else subscription.current = watchFormReset(() => controls.current, listener);
   };

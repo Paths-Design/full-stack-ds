@@ -2,8 +2,40 @@ import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useNativeFormReset } from "./useNativeFormReset";
 import { useControllableState } from "./hooks/useControllableState";
+import { RadioGroup } from "../components/RadioGroup/RadioGroup";
 
 describe("React native form reset", () => {
+  it.each([0, 1])("drops destroyed radio options and can reset with %i remaining", async count => {
+    const options = [{ value: "a", label: "أول" }, { value: "b", label: "ثاني" }];
+    const change = vi.fn();
+    const group = (count: number) => <form><RadioGroup name="choice" ariaLabel="اختيار" defaultValue="a"
+      onChange={change} options={options.slice(0, count)} /></form>;
+    const frame = window.requestAnimationFrame.bind(window);
+    const requested = vi.spyOn(window, "requestAnimationFrame");
+    const view = render(group(2));
+    try {
+      const form = view.container.querySelector("form")!;
+      const removed = view.getByLabelText("ثاني");
+      fireEvent.click(removed);
+      expect(new FormData(form).get("choice")).toBe("b");
+      view.rerender(group(count));
+      expect(removed.isConnected).toBe(false);
+      await new Promise<void>(resolve => frame(() => frame(() => resolve())));
+      requested.mockClear();
+      await new Promise<void>(resolve => frame(() => frame(() => resolve())));
+      expect(requested).not.toHaveBeenCalled();
+      await act(async () => {
+        form.reset();
+        expect(new FormData(form).get("choice")).toBe(count ? "a" : null);
+      });
+      view.rerender(group(2));
+      expect(new FormData(form).get("choice")).toBe("a");
+      expect(change.mock.calls).toEqual([["b"]]);
+    } finally {
+      view.unmount();
+      requested.mockRestore();
+    }
+  });
   it.each(["direct", "detached"])("tracks a %s ancestor move across owners and shadow roots until disposal", async mode => {
     const host = document.createElement("div"), other = document.createElement("div");
     document.body.append(host, other);
