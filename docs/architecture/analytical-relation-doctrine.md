@@ -335,6 +335,42 @@ When proposing a smaller basis, check three claims separately.
    Once a case guides a rule change, keep it as a regression and reserve
    a fresh case for the next generalization claim.
 
+### What a successful comparison can establish
+
+A [period comparison](analytical-composite-output.md#compare-readings-without-a-summary-host)
+can preserve every supplied binding while leaving the necessity of its
+representation open. To test necessity, identify what else disappears
+when a proposed distinction is erased.
+
+For example, inspect `relation.derivedBy.kind:project~graph` in the
+[closure ledger](../../packages/ds-contracts/analytical-fixtures/closures-stage2.json).
+Making the branch payloads alike forgets which fields supply the graph's
+source and target. Either binding can change a flow judgment on its own.
+A collision after deleting those bindings along with the operator tag
+cannot tell us which deletion caused the loss.
+
+Use the following checks before proposing a verdict.
+
+1. Read the stimulus receipt for the exact occurrence and cause. A held
+   receipt supports that association. It does not discharge the dependencies
+   of the erasure.
+2. Run `pnpm run analytical:closures` and inspect the affected coordinates.
+   Follow each to the [witnesses](../../packages/ds-contracts/analytical-fixtures/witnesses.json)
+   and [erasure footprints](../../packages/ds-contracts/analytical-fixtures/erasure-footprints.json).
+   Even a witness naming one coordinate may erase a sibling. For example,
+   erasing nest level incidence also erases level order. The
+   [support rules](../../packages/ds-codegen/src/analytical/support.ts)
+   distinguish that case from erasing only a fact's own refinements.
+3. If a required normalization erases an independently witnessed fact,
+   preserve that witness. Seek a comparison that isolates the proposed
+   distinction or test whether the operator and its arguments must be
+   represented together. More examples of the same joint deletion cannot
+   settle the question.
+
+Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gate`
+for the closure and verdict requirements. The final quotient can separate
+the grounded corpus with unresolved coordinates still available to it.
+
 ## Judgment conservation across projections
 
 Invariant 13 makes admissibility compositional. This section states what
