@@ -1,0 +1,42 @@
+id: REL-HIERARCHY-WEB-01
+title: 'Preserve typed hierarchy paths across upload, readback and focus'
+mode: feature
+lifecycle_state: active
+worktree: hierarchy-web
+created_at: '2026-12-20T03:31:32.533Z'
+updated_at: '2026-12-20T03:31:42.280Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/hierarchy'
+    - 'scripts/analytical-composite-preview.ts'
+    - 'src/components/analytical/Inventory.tsx'
+    - 'src/components/analytical/Hierarchy.tsx'
+    - 'e2e/analytical-hierarchy.ts'
+    - 'e2e/analytical-composite.spec.ts'
+    - 'docs/architecture/analytical-hierarchy.md'
+  out: []
+invariants:
+  - 'One issued hierarchy drives both peers. Preserve upload limits, typed path identity, distinct dispositions and prior inventory behavior.'
+acceptance:
+  - id: A1
+    given: 'frozen two-level inputs'
+    when: 'changing the nest source alone'
+    then: 'Chromium preserves typed leaf reassignment, zero, subtotals and unit across table, text and real keyboard focus'
+  - id: A2
+    given: 'renamed fields, typed equal values and a delimiter key'
+    when: 'navigating the holdout'
+    then: 'recover exact paths and quantities, detect false associations and loss'
+  - id: A3
+    given: 'a previous selected hierarchy'
+    when: 'replacing with unresolved, empty, incompatible, unsupported, ambiguous or delayed inputs'
+    then: 'clear peers, prevent stale replacement and recover the original'
+non_functional: {}
+contracts:
+  - name: 'hierarchy-web'
+    type: behavior

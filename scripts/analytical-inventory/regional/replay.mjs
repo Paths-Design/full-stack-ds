@@ -5,6 +5,7 @@ import { input, expected as e, digest, check, checks, controls, distinguishable,
 import { RelationalStructure } from "../../../packages/ds-codegen/src/analytical/relation-model.ts";
 import { compareSnapshot } from "../../../packages/ds-codegen/src/analytical/inventory.ts";
 import { resolveLookup } from "../../../packages/ds-codegen/src/analytical/bound-lookup.ts";
+import { regionalRequest, regionalSource as source, unitBinding, isRegionalSnapshot } from "./source.ts";
 import { digestOf, LOOKUP_BASIS } from "../../../packages/ds-codegen/src/analytical/authority.ts";
 import { denoteGraph, produceGraph, recoverGraph } from "../../../packages/ds-codegen/src/analytical/graph-projection.ts";
 import { GraphViewFile } from "../../../packages/ds-codegen/src/analytical/graph-view-model.ts";
@@ -15,24 +16,12 @@ const nominal = { transformation: "nominal" };
 const key = { ...nominal, key: true };
 const count = { transformation: "ratio", unit: { units: ["items"] }, additivity: { kind: "additive" } };
 const relation = (grain, fields) => RelationalStructure.parse({ relations: { stock: { grain, fields } } });
-const products = {grain:["id"],fields:{id:key,unit:nominal}};
+const products = source.relations.products;
 const catalog = input.products.map(([id,unit])=>({id,unit}));
-const unitBinding = {with:"products",field:"product",take:"unit",cardinality:"many-to-one",evidence:{kind:"compute"}};
-const source = RelationalStructure.parse({relations:{
-  stock:{grain:["day","warehouse","product"],fields:{day:nominal,warehouse:key,product:nominal,
-    quantity:{...count,additivity:{kind:"semi-additive",nonAdditiveAlong:["day"]}}}},
-  locations:{grain:["id"],fields:{id:key,region:nominal}}, products,
-}});
 function snapshot(day, stock = input.stock) {
-  const result = resolveLookup({
-    structure:source,
-    from:"stock",slice:{field:"day",value:day},
-    rows:{
-      stock:stock.map(row=>Object.fromEntries(input.stockColumns.map((name,i)=>[name,row[i]]))),
-      locations:input.locations.map(([id,region])=>({id,region})), products:catalog,
-    },
-    bindings:[{with:"locations",field:"warehouse",take:"region",cardinality:"many-to-one",evidence:{kind:"compute"}},unitBinding],
-  });
+  const file = {day,stock,locations:input.locations,products:input.products,locationField:"warehouse"};
+  if (!isRegionalSnapshot(file)) throw Error("Invalid regional source");
+  const result = resolveLookup(regionalRequest(file));
   if (result.kind!=="selected") throw Error(JSON.stringify(result));
   return result;
 }
