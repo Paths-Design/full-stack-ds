@@ -44,3 +44,11 @@ evidence:
     exit_code: 0
     artifact_path: packages/ds-codegen/src/analytical/necessity.test.ts
     commit_sha: a4ab95e1c5cc34c101d3907580a53d8bdab3cd5f
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "All 17 holdouts and 125 grounded outcomes agree. Exactly one conservation comparison changes, 6088 differing pairs with zero collapses. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/joined-direct.json plus pairs.json and joined-analytical-freeze-check.log"
+    recorded_at: "2026-12-20T14:35:08.662Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/verify-holdout.mjs
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/necessity.ts
+    commit_sha: a4ab95e1c5cc34c101d3907580a53d8bdab3cd5f
