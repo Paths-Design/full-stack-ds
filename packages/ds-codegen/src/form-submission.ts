@@ -55,7 +55,19 @@ export function buildFormSubmission(contract: ComponentContract, dom: DomNodeIR 
   };
 }
 
-export function formSerializerSource(ir: ComponentIR): string {
+/** Keep order and multiplicity independent for the two native selection states. */
+const formOptionsSource = `
+function fsdsFormOptions(live: string[], defaults: string[]) {
+  const same = live.length === defaults.length && live.every((value, index) => value === defaults[index]);
+  const options = live.map(value => ({ value, selected: true, defaultSelected: same }));
+  if (!same) {
+    for (const value of defaults) options.push({ value, selected: false, defaultSelected: true });
+  }
+  return options;
+}
+`;
+
+export function formSerializerSource(ir: ComponentIR, resettable = false): string {
   return ir.formSubmission ? `\nfunction fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
   const values = Array.isArray(value) ? value : value == null ? [] : [value];
   return values.flatMap((item: unknown) => {
@@ -67,7 +79,7 @@ export function formSerializerSource(ir: ComponentIR): string {
     if (typeof item !== "string" || (omitEmpty && item === "")) return [];
     return [item];
   });
-}\n` : "";
+}\n${resettable ? formOptionsSource : ""}` : "";
 }
 
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
@@ -21,6 +22,39 @@ describe("assembled native form values", () => {
     const component = ir(name);
     expect(component.formSubmission).toMatchObject({ nameProp: "name", value: { kind: "channel", channel: "value", field: "value" } });
     expect(component.dom?.formSubmission).toEqual(component.formSubmission);
+  });
+
+  it.each([
+    { live: ["0012"], defaults: ["00"] },
+    { live: ["a", "b"], defaults: ["b", "a", "a"] },
+    { live: ["", "00"], defaults: [] },
+    { live: [], defaults: ["", "00"] },
+    { live: ["same", "same"], defaults: ["same", "same"] },
+  ])("keeps current and reset entries independent for $live and $defaults", ({ live, defaults }) => {
+    const source = ts.transpile(formSerializerSource(ir("Calendar"), true));
+    const options = new Function(`${source}; return fsdsFormOptions;`)() as
+      (current: string[], initial: string[]) => Array<{ value: string; selected: boolean; defaultSelected: boolean }>;
+    const original = document.createElement("form"), owner = document.createElement("form");
+    const control = document.createElement("select");
+    control.hidden = control.multiple = true;
+    control.name = "entry";
+    original.append(control);
+    for (const item of options(live, defaults)) {
+      control.add(new Option(item.value, item.value, item.defaultSelected, item.selected));
+    }
+    owner.append(control);
+    original.reset();
+    const data = () => new FormData(owner).getAll("entry");
+    expect(new FormData(original).has("entry")).toBe(false);
+    expect(data()).toEqual(live);
+    control.disabled = true;
+    expect(data()).toEqual([]);
+    control.disabled = false;
+    owner.addEventListener("reset", event => event.preventDefault(), { once: true });
+    owner.reset();
+    expect(data()).toEqual(live);
+    owner.reset();
+    expect(data()).toEqual(defaults);
   });
 
   it.each(["Checkbox", "Input", "TextField", "Switch", "RadioGroup", "ToggleSwitch"])("does not duplicate native carriers for %s", name => {
