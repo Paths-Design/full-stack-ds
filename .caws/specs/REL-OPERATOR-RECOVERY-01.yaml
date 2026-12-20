@@ -1,9 +1,11 @@
 id: REL-OPERATOR-RECOVERY-01
 title: 'Verify per-result operator recovery and diagnostic subjects independently of verdict sets'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Per-result operator recovery and diagnostic location replay verified with direction, missing-tag and subtotal controls.'
 created_at: '2026-12-20T12:03:49.898Z'
-updated_at: '2026-12-20T12:03:56.709Z'
+updated_at: '2026-12-20T14:24:01.699Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
