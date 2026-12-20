@@ -50,6 +50,8 @@ function validComposite() {
       paste: { fields: ["0", "b", "C", "2"], focus: 3, mode: "text", events: [["change", "0bC2"], ["complete", "0bC2"]] },
       corrected: { fields: ["0", "b", "C", "9"], focus: 3, mode: "text", events: [["change", "0bC2"], ["complete", "0bC2"], ["change", "0bC9"], ["complete", "0bC9"]] },
       refused: { fields: ["0", "0", "1", ""], focus: 3, mode: "numeric", events: [["change", "0012"]] },
+      pending: { fields: ["0", "0", "1", ""], focus: 3, mode: "numeric", events: [["change", "0012"]] },
+      deferred: { fields: ["0", "0", "1", "2"], focus: 3, mode: "numeric", events: [["change", "0012"], ["complete", "0012"]] },
       readOnly: { fields: ["0", "0", "", ""], focus: 2, mode: "numeric", events: [] },
     },
   };

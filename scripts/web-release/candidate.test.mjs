@@ -211,6 +211,7 @@ for (const [label, file, mutate, error] of [
   ["form validity failure", "vue-3.5.0-browser-vue.json", r => { r.forms.forms.stages[0].library.valid = true; }, /outer form validity/],
   ["missing control trace", "vue-3.5.0-browser-vue.json", r => { delete r.forms.forms.controlled; }, /CANDIDATE_FORMS/],
   ["omitted same-task form reset", "lit-3.0.0-browser-lit.json", r => { delete r.forms.forms.immediateReset; }, /immediate reset/],
+  ["absent controlled OTP acceptance", "angular-21.2.13-browser-angular.json", r => { delete r.composite.forms.editing.deferred; }, /composite accepted edits/],
   ["omitted OTP editing trace", "react-19.0.0-browser-react.json", r => { delete r.composite.forms.editing; }, /composite accepted edits/],
   ["stale same-task OTP", "svelte-5.20.0-browser-svelte.json", r => { r.composite.forms.immediateReset[2][1] = "0012"; }, /composite immediate reset/],
   ["missing composite report", "svelte-5.20.0-browser-svelte.json", r => { delete r.composite; }, /CANDIDATE_FORMS/],

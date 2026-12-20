@@ -35,6 +35,7 @@ function compositeCasesSource() {
       editCase("numeric",{defaultValue:""}),
       editCase("alphanumeric",{mode:"alphanumeric",defaultValue:""}),
       editCase("declined",{value:"001",defaultValue:undefined}),
+      editCase("deferred",{value:"001",defaultValue:undefined}),
       editCase("locked",{readOnly:true}),
     ];`;
 }
@@ -66,6 +67,8 @@ export function assertCompositeObservations(observation) {
     paste: edit(["0", "b", "C", "2"], 3, "text", pasteEvents),
     corrected: edit(["0", "b", "C", "9"], 3, "text", [...pasteEvents, ["change", "0bC9"], ["complete", "0bC9"]]),
     refused: edit(["0", "0", "1", ""], 3, "numeric", [["change", "0012"]]),
+    pending: edit(["0", "0", "1", ""], 3, "numeric", [["change", "0012"]]),
+    deferred: edit(filled, 3, "numeric", [["change", "0012"], ["complete", "0012"]]),
     readOnly: edit(initial, 2, "numeric", []),
   }, "composite accepted edits, focus, paste and completion");
 }
@@ -120,6 +123,11 @@ async function exerciseSegmentedEdits(page) {
   result.corrected = await snapshot("alphanumeric");
   await group("declined").nth(3).fill("2");
   result.refused = await snapshot("declined");
+  await group("deferred").nth(3).fill("2");
+  result.pending = await snapshot("deferred");
+  // The owner waits for a later browser task before accepting the actual request.
+  await page.evaluate(() => window.acceptDigit(window.edits.deferred[0]?.[1]));
+  result.deferred = await snapshot("deferred");
   await group("locked").nth(2).focus();
   await page.keyboard.press("2");
   await page.keyboard.press("Backspace");
@@ -166,23 +174,28 @@ export function formSource(framework, composite = false) {
   const data = composite ? compositeCasesSource() : 'const cases = ' + JSON.stringify(formCases) + '; const host=document.getElementById("library-mount"); window.__resetChanges=[]; for(const [id,,props] of cases) if(id==="account"||id==="accepted") props.onChange=value=>window.__resetChanges.push([id,value]);';
   const mount = {
     react: `import React from "react"; import {createRoot} from "react-dom/client";
-createRoot(host).render(cases.map(([id,C,p])=>React.createElement("div",{"data-form-case":id,key:id},
- React.createElement(components[C],{...p,...(C==="TextField"?{slots:{label:"المدينة"}}:{})},C==="Switch"?"رسائل":undefined))));`,
-    vue: `import {createApp,h} from "vue";
-createApp({render:()=>cases.map(([id,C,p])=>h("div",{"data-form-case":id},[h(components[C],p,C==="TextField"?{label:()=>"المدينة"}:C==="Switch"?{default:()=>"رسائل"}:undefined)]))}).mount(host);`,
-    svelte: `import {mount,createRawSnippet} from "svelte";
-for(const [id,C,p] of cases){const box=document.createElement("div");box.dataset.formCase=id;host.appendChild(box);mount(components[C],{target:box,props:C==="TextField"?{...p,label:createRawSnippet(()=>({render:()=>"<span>المدينة</span>"}))}:p});}`,
+const libraryRoot=createRoot(host);
+const renderLibrary=()=>libraryRoot.render(cases.map(([id,C,p])=>React.createElement("div",{"data-form-case":id,key:id},
+ React.createElement(components[C],{...p,...(C==="TextField"?{slots:{label:"المدينة"}}:{})},C==="Switch"?"رسائل":undefined))));
+window.acceptDigit=value=>{cases.find(([id])=>id==="deferred")[2].value=value;renderLibrary()};renderLibrary();`,
+    vue: `import {createApp,h,ref} from "vue";
+const digit=ref("001");window.acceptDigit=value=>{digit.value=value};
+createApp({render:()=>cases.map(([id,C,p])=>h("div",{"data-form-case":id},[h(components[C],id==="deferred"?{...p,value:digit.value}:p,C==="TextField"?{label:()=>"المدينة"}:C==="Switch"?{default:()=>"رسائل"}:undefined)]))}).mount(host);`,
+    svelte: `import {mount,createRawSnippet} from "svelte";import {SvelteMap as DigitState} from "svelte/reactivity";
+const digit=new DigitState([["value","001"]]);window.acceptDigit=value=>digit.set("value",value);
+for(const [id,C,p] of cases){const box=document.createElement("div");box.dataset.formCase=id;host.appendChild(box);mount(components[C],{target:box,props:id==="deferred"?{...p,get value(){return digit.get("value")}}:C==="TextField"?{...p,label:createRawSnippet(()=>({render:()=>"<span>المدينة</span>"}))}:p});}`,
     angular: `import {createApplication} from "@angular/platform-browser"; import {createComponent,provideZonelessChangeDetection} from "@angular/core";
 (async()=>{const app=await createApplication({providers:[provideZonelessChangeDetection()]});for(const [id,C,p] of cases){
  const box=document.createElement("div");box.dataset.formCase=id;host.appendChild(box);
  const label=document.createElement("span");label.textContent="المدينة";label.setAttribute("slot","label");
  const ref=createComponent(components[C],{environmentInjector:app.injector,projectableNodes:[[label]]});
  for(const [key,v] of Object.entries(p))ref.setInput(key,v);box.appendChild(ref.location.nativeElement);app.attachView(ref.hostView);ref.changeDetectorRef.detectChanges();
+ if(id==="deferred")window.acceptDigit=value=>{ref.setInput("value",value);app.tick()};
 }})();`,
     lit: `for(const [id,C,p] of cases){const tag="fsds-"+C.replace(/([a-z])([A-Z])/g,"$1-$2").toLowerCase();
 if(!customElements.get(tag))customElements.define(tag,components[C]);
 const box=document.createElement("div");box.dataset.formCase=id;host.appendChild(box);
-const el=new components[C]();Object.assign(el,p);if(C==="TextField"||C==="Switch"){const label=document.createElement("span");label.textContent="المدينة";if(C==="TextField")label.slot="label";el.appendChild(label);}box.appendChild(el);}`,
+const el=new components[C]();Object.assign(el,p);if(id==="deferred")window.acceptDigit=value=>{el.value=value};if(C==="TextField"||C==="Switch"){const label=document.createElement("span");label.textContent="المدينة";if(C==="TextField")label.slot="label";el.appendChild(label);}box.appendChild(el);}`,
   };
   // JSON configuration keeps the public props identical across all target fixtures.
   return 'import {' + imports + '} from "@fsds/' + framework + '"; const components={' + names.join(",") + '};' + data + mount[framework] + (composite ? "" : controlledSource(framework));
