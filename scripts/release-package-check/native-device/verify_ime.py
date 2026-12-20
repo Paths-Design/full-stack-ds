@@ -53,8 +53,10 @@ def verify_trace(action, records, identity):
             expect(raw["operation"], op, "operation")
             span = ("0", "1") if op == "compose" else ("-1", "-1")
             expect((raw["spanStart"], raw["spanEnd"]), span, "composing span")
-            if op in ("compose", "reconnect", "nested", "outer"):
-                expect(raw["text"], text, "native text")
+            # finishComposingText keeps the last preedit. A rejected edit must
+            # still reach the native field before the owner restores it.
+            expected_text = accepted if op == "finish" else text
+            expect(raw["text"], expected_text, "native text")
         events = 'change="' + accepted + '"' if accepted else ""
         if len(accepted) == 6:
             events += '|complete="' + accepted + '"'

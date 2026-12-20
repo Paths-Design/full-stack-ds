@@ -56,6 +56,22 @@ class ImeTraceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "nested:1 owner and callbacks"):
             verify_trace("nested", self.records, self.identity)
 
+    def test_rejects_unobserved_or_substituted_commit(self):
+        self.records[3]["text"] = "3"
+        with self.assertRaisesRegex(ValueError, "native text"):
+            verify_trace("compose", self.records, self.identity)
+        self.records[3].pop("text")
+        with self.assertRaises(KeyError):
+            verify_trace("compose", self.records, self.identity)
+
+    def test_invalid_input_must_reach_the_native_field(self):
+        self.records[1].update(operation="commit", text="12a456", spanStart="-1", spanEnd="-1")
+        self.records[2] = dict(self.records[0], phase="commit:12a456", focus="0")
+        verify_trace("invalid", self.records[:3], self.identity)
+        self.records[1]["text"] = ""
+        with self.assertRaisesRegex(ValueError, "native text"):
+            verify_trace("invalid", self.records[:3], self.identity)
+
     def test_rejects_noncomposing_control_substitution(self):
         self.records[1]["spanStart"] = "-1"
         with self.assertRaisesRegex(ValueError, "composing span"):
