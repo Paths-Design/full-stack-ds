@@ -16,6 +16,19 @@ import { createReactiveDateGrid } from "../../primitives/date-grid.svelte.js";
 
 // @generated:start types
 
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -30,6 +43,7 @@ interface Props {
   month?: Date;
   defaultMonth?: Date;
   onMonthChange?: (month: Date) => void;
+  name?: string;
   value?: Date | Date[] | null;
   defaultValue?: Date | Date[] | null;
   onChange?: (value: Date | Date[] | null) => void;
@@ -44,7 +58,7 @@ interface Props {
   class?: string;
 }
 
-let { caption, ariaLabel, ariaLabelledby, month, defaultMonth, onMonthChange, value, defaultValue, onChange, mode = "single", disabled, minDate, maxDate, locale, shouldCloseOnSelect = true, previousMonthLabel, nextMonthLabel, class: className }: Props = $props();
+let { caption, ariaLabel, ariaLabelledby, month, defaultMonth, onMonthChange, name, value, defaultValue, onChange, mode = "single", disabled, minDate, maxDate, locale, shouldCloseOnSelect = true, previousMonthLabel, nextMonthLabel, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start hook
@@ -108,4 +122,5 @@ const classes = $derived(
       {/each}
     </tbody>
   </table>
+  {#each fsdsFormValues(behavior.value, 'date', true) as entry, index (index)}<input type="hidden" data-fsds-form-value="" name={name} value={entry} disabled={disabled} />{/each}
 </div>

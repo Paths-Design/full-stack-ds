@@ -66,6 +66,9 @@
     "access": "public"
   },
   "files": [
+    "android/src/main",
+    "android/build.gradle",
+    "react-native.config.cjs",
     "dist",
     "LICENSE",
     "README.md",

@@ -105,5 +105,28 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
 // @generated:end
 
 // @custom:start tests
-
+describe("controlled OTP completion", () => {
+  it.each([true, false])("keeps a pending edit only if reset is canceled (canceled=%s)", async canceled => {
+    const events: string[] = [];
+    const { element } = await renderElement("fsds-otp", {
+      ...requiredProps,
+      length: 4,
+      value: "001",
+      onChange: (next: string) => events.push("change:" + next),
+      onComplete: (next: string) => events.push("complete:" + next),
+    });
+    const control = element as import("../OTP").OTPElement;
+    const last = control.shadowRoot!.querySelector<HTMLInputElement>('[data-otp-index="3"]')!;
+    last.value = "2";
+    last.dispatchEvent(new InputEvent("input", { data: "2", bubbles: true, composed: true }));
+    await control.updateComplete;
+    expect(events).toEqual(["change:0012"]);
+    // The platform calls this hook only after a non-canceled form reset.
+    if (!canceled) control.formResetCallback();
+    await control.updateComplete;
+    control.value = "0012";
+    await control.updateComplete;
+    expect(events).toEqual(canceled ? ["change:0012", "complete:0012"] : ["change:0012"]);
+  });
+});
 // @custom:end

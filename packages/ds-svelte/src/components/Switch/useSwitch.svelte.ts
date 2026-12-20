@@ -16,6 +16,8 @@ export interface UseSwitchOptions {
 export interface UseSwitchResult {
   readonly checked: boolean;
   setChecked(next: boolean): void;
+  resetChecked(): boolean;
+  getCheckedResetTarget(): boolean;
 }
 // @generated:end
 
@@ -34,6 +36,8 @@ export function useSwitch(opts: UseSwitchOptions = {}): UseSwitchResult {
   return {
     get checked() { return checkedState.value; },
     setChecked(v) { checkedState.set(v); },
+    resetChecked() { return checkedState.reset(); },
+    getCheckedResetTarget() { return checkedState.getResetTarget(); },
   };
 }
 // @generated:end

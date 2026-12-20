@@ -13,6 +13,7 @@ function host(name: string) {
 export const View = host("View");
 export const Text = host("Text");
 export const Pressable = host("Pressable");
+export const Platform = { OS: "ios" };
 export const TextInput = host("TextInput");
 export const Image = host("Image");
 export const Switch = host("Switch");

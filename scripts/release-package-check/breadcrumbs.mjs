@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const HOSTILE = String.fromCodePoint(0x754c, 0x22, 0x5c, 0x0a);
-const ARABIC = "مسار التنقل";
-const JAPANESE = "パンくず経路";
-const LABELS = { a: "الرئيسية", b: "製品", c: "現在" };
+import { breadcrumbCases, decorativeText, checkBreadcrumbs, crumbLabels as LABELS, hostileSeparator as HOSTILE } from "../web-release/composition.mjs";
+const ARABIC = breadcrumbCases[0].label;
+const JAPANESE = breadcrumbCases.at(-1).label;
 const CONTROLS = [
   ["pipe", "Pipe"], ["empty", "Empty"], ["hostile", "Literal"], ["default", "Default"],
   ["reorder", "Reorder"], ["translated", "日本語"], ["one", "One"], ["none", "None"], ["three", "Three"],
@@ -220,13 +219,6 @@ renderCrumbs();
 document.getElementById("app")!.append(crumbsConsumer);
 `;
 
-function decorativeText(content) {
-  const match = content.match(/^("(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*')\s*\/\s*(?:""|'')$/);
-  assert.ok(match, "Separator content requires a CSS string and explicit empty alternative: " + content);
-  return match[1].slice(1, -1).replace(/\\([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|\\([\s\S])/gi,
-    (_whole, hex, character) => hex ? String.fromCodePoint(parseInt(hex, 16)) : character);
-}
-
 function axWithin(nodes, root) {
   const index = new Map(nodes.map(node => [node.nodeId, node]));
   const result = [];
@@ -272,6 +264,8 @@ export async function verifyBreadcrumbs({ page, framework, evidence, expect, obs
           const host = candidates.find(node => !["contents", "none"].includes(getComputedStyle(node).display) && node.tagName !== "SLOT" && node.getBoundingClientRect().height > 0) ?? element;
           const anchor = element.querySelector("a");
           return { className: element.className, tag: element.tagName,
+            link: anchor && { text: anchor.textContent.trim(), href: anchor.getAttribute("href"), title: anchor.title,
+              language: anchor.lang, current: anchor.getAttribute("aria-current") },
             layout: { hostTag: host.tagName, display: getComputedStyle(host).display, item: host.getBoundingClientRect().toJSON(), anchor: anchor?.getBoundingClientRect().toJSON(), lineHeight: parseFloat(getComputedStyle(host).lineHeight) },
             pseudo: candidates.map(node => ({ tag: node.tagName, content: getComputedStyle(node, "::before").content }))
               .filter(item => !["none", "normal"].includes(item.content)) };
@@ -309,6 +303,8 @@ export async function verifyBreadcrumbs({ page, framework, evidence, expect, obs
         return { tag: element.tagName, direction: getComputedStyle(element).direction, list: list?.tagName,
           ids: children.map(child => [...child.classList].find(name => /^crumb-[abc]$/.test(name))?.slice(-1)) };
       });
+      facts.structure = structure;
+      save();
       assert.deepEqual(structure, { tag: "NAV", direction: "rtl", list: "OL", ids });
       assert.equal(facts.consumer.language, language);
       assert.ok(Math.abs(facts.consumer.width - 240) <= 1);
@@ -435,21 +431,11 @@ export async function verifyBreadcrumbs({ page, framework, evidence, expect, obs
         save();
       }
     };
-    await capture("initial", ["a", "b", "c"], "/");
-    for (const [stage, ids, separator, label, language] of [
-      ["pipe", ["a", "b", "c"], "|", ARABIC, "ar"],
-      ["empty", ["a", "b", "c"], "", ARABIC, "ar"],
-      ["hostile", ["a", "b", "c"], HOSTILE, ARABIC, "ar"],
-      ["default", ["a", "b", "c"], "/", ARABIC, "ar"],
-      ["reorder", ["c", "a", "b"], "/", ARABIC, "ar"],
-      ["translated", ["c", "a", "b"], "/", JAPANESE, "ja"],
-      ["one", ["a"], "/", JAPANESE, "ja"],
-      ["none", [], "/", JAPANESE, "ja"],
-      ["three", ["a", "b", "c"], "/", JAPANESE, "ja"],
-    ]) {
-      await page.locator("#crumbs-" + stage).click();
+    for (const { stage, ids, separator, label, language } of breadcrumbCases) {
+      if (stage !== "initial") await page.locator("#crumbs-" + stage).click();
       await capture(stage, ids, separator, label, language);
     }
+    checkBreadcrumbs(stages, framework, framework + ": Breadcrumbs");
   } catch (error) {
     observation.breadcrumbs.failure = error.stack ?? String(error);
     throw error;

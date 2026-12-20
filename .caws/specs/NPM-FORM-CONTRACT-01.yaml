@@ -1,10 +1,11 @@
 id: NPM-FORM-CONTRACT-01
 title: 'Reconcile native form metadata and reject dangling references'
 mode: fix
-lifecycle_state: active
-worktree: npm-form-contract
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Merged form metadata validated against 55 contracts and 70 targeted cases with both recorded criteria. Separate installed form qualification remains open.'
 created_at: '2026-12-19T22:38:25.699Z'
-updated_at: '2026-12-19T22:56:54.961Z'
+updated_at: '2026-12-20T14:34:46.331Z'
 created_by_session: '01a29072-e2eb-72f0-9518-0d6e36badea0'
 blast_radius:
   modules:
@@ -29,6 +30,11 @@ scope:
     - packages/ds-gpui
     - packages/ds-unity
     - packages/ds-godot
+    - packages/ds-lit/src/primitives/form-association.ts
+    - packages/ds-lit/src/primitives/controllers/ControllableStateController.ts
+    - packages/ds-lit/src/primitives/__tests__/form-association.test.ts
+    - scripts/custom-region-audit/known-authored-regions.json
+    - packages/ds-react/src/primitives/surfaces/AnchoredSurfaceController.test.ts
   out: []
 invariants:
   - 'Declared native submission remains supported and public text stays consumer supplied'
@@ -46,3 +52,18 @@ contracts:
   - name: 'form-semantics'
     type: contract-test
     path: 'packages/ds-codegen/src/validation/form-semantics.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Merged main semantic tests reject missing, misdirected and mistyped key and channel references and conflicting serialization. See .caws/state/release-evidence/NPM-FORM-CONTRACT-01/form-semantic-main.log, form-corpus-main.log and grace-window-{rail,drift,root,frameworks}.log. Runtime reset is a separate consumer criterion."
+    recorded_at: "2026-12-20T14:33:01.103Z"
+    command: "pnpm exec vitest run packages/ds-codegen/src/validation/form-semantics.test.ts packages/ds-codegen/src/form-submission.test.ts packages/ds-codegen/src/radio-selection.test.ts --reporter=verbose"
+    exit_code: 0
+    commit_sha: "584f77d888d9f1cb4c359b0a39a60c007cf5614e"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Merged contract corpus and named native metadata pass. RadioGroup, Switch, Calendar, OTP and ToggleSwitch coverage in packages/ds-codegen/src/validation/form-semantics.test.ts and packages/ds-codegen/src/form-submission.test.ts. Local logs .caws/state/release-evidence/NPM-FORM-CONTRACT-01/form-semantic-main.log and form-corpus-main.log."
+    recorded_at: "2026-12-20T14:33:05.420Z"
+    command: node packages/ds-codegen/dist/cli.js --validate --check-semantics
+    exit_code: 0
+    commit_sha: "584f77d888d9f1cb4c359b0a39a60c007cf5614e"

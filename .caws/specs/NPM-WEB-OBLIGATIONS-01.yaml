@@ -1,9 +1,10 @@
 id: NPM-WEB-OBLIGATIONS-01
 title: 'Derive replayable web contract obligations for installed consumer coverage'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: npm-web-obligations
 created_at: '2026-12-19T23:31:24.303Z'
-updated_at: '2026-12-19T23:31:24.303Z'
+updated_at: '2026-12-19T23:31:28.229Z'
 created_by_session: '01a29072-e2eb-72f0-9518-0d6e36badea0'
 blast_radius:
   modules:

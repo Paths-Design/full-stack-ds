@@ -64,6 +64,92 @@ const CONNECTED_SET = LOADED.views.get(VIEW_CONNECTED_SET)!;
 
 const all = graphPreservation(ALL_NODES, SOURCE);
 
+describe("graph partners under typed identities and repeated occurrences", () => {
+  const nodes = [1, "1", "a/b", "i", "j"];
+  const edges = [{ from: 1, to: "1" }, { from: 1, to: "1" }, { from: "1", to: "a/b" }, { from: "a/b", to: "a/b" }];
+  function sample(n = "nodes", e = "edges", ids = nodes) {
+    const key = { transformation: "nominal", key: true };
+    const nominal = { transformation: "nominal" };
+    const file = GraphViewFile.parse({
+      structure: { relations: {
+        [n]: { grain: ["id"], fields: { id: key } },
+        [e]: { grain: ["seq"], fields: { seq: key, src: nominal, dst: nominal } },
+      } },
+      rows: { [n]: ids.map(id => ({ id })), [e]: edges.map(({ from, to }, seq) => ({ seq, src: from, dst: to })) },
+      views: [{ id: "GV_TYPED", binds: {
+        nodes: { relation: n, keyField: "id" }, edges: { relation: e, fromField: "src", toField: "dst" },
+      } }],
+    });
+    return { file, binding: file.views[0].binds };
+  }
+
+  it("removes only one isolate per step and agrees with both serialized peers", () => {
+    const { file, binding } = sample();
+    const original = graphOf(binding, file);
+    expect(original).toEqual({ nodes, edges, isolates: ["i", "j"] });
+    const first = isolateRemoved(original)!;
+    const second = isolateRemoved(first)!;
+    const partners = [
+      { nodes: [1, "1", "a/b", "j"], edges, isolates: ["j"] },
+      { nodes: [1, "1", "a/b"], edges, isolates: [] },
+    ];
+    for (const [index, graph] of [first, second].entries()) {
+      expect(graph).toEqual(partners[index]);
+      const peers = produceGraph(graph);
+      for (const output of [peers.relational, peers.incidence])
+        expect(recoverGraph(JSON.parse(JSON.stringify(output)))).toEqual(partners[index]);
+    }
+    expect(isolateRemoved(second)).toBeUndefined();
+    expect(original).toEqual({ nodes, edges, isolates: ["i", "j"] });
+  });
+
+  it("mutates just one identity even when the proposed label is occupied", () => {
+    const occupied = [...nodes, "i-impostor", "i-impostor-1"];
+    const { file, binding } = sample("nodes", "edges", occupied);
+    const { recovered, ok, countAndEdgesUnchanged } = graphPreservation(binding, file).mutatedIsolate;
+    expect(ok).toBe(false);
+    expect(countAndEdgesUnchanged).toBe(true);
+    expect(occupied).not.toContain(recovered.nodes[3]);
+    expect(recovered.nodes.filter((_, i) => i !== 3)).toEqual(occupied.filter((_, i) => i !== 3));
+    expect(recovered.isolates).toEqual(recovered.nodes.slice(3));
+    expect(recovered.edges).toEqual(edges);
+  });
+
+  for (const side of ["nodes", "edges"]) {
+    it("requires own population evidence for " + side, () => {
+      const { file, binding } = side === "nodes" ? sample("constructor") : sample("nodes", "constructor");
+      expect(graphOf(binding, file)).toEqual({ nodes, edges, isolates: ["i", "j"] });
+      const rows = { ...file.rows };
+      Reflect.deleteProperty(rows, "constructor");
+      expect(denoteGraph(binding, { ...file, rows })).toMatchObject({ kind: "unproven", obligation: "invariant:population-declared" });
+      const empty = { ...file, rows: { ...file.rows, [binding.edges.relation]: [] } };
+      expect(graphOf(binding, empty)).toEqual({ nodes, edges: [], isolates: nodes });
+      const noNodes = { ...file, rows: { ...file.rows, [binding.nodes.relation]: [] } };
+      expect(() => denoteGraph(binding, noNodes)).toThrow("selected node universe does not contain");
+      expect(graphOf(binding, { ...empty, rows: { ...empty.rows, [binding.nodes.relation]: [] } }))
+        .toEqual({ nodes: [], edges: [], isolates: [] });
+      Reflect.deleteProperty(file.structure.relations, "constructor");
+      const subject = side === "nodes" ? "node universe" : "incidence";
+      expect(() => denoteGraph(binding, file)).toThrow(`the ${subject} names relation constructor, which the structure does not declare`);
+    });
+  }
+  it("refuses an inherited endpoint name even when there are no edges to read", () => {
+    const { file, binding } = sample();
+    file.rows.edges = [];
+    binding.edges.toField = "constructor";
+    expect(() => denoteGraph(binding, file)).toThrow("the incidence names edges.constructor, which the relation does not declare");
+  });
+  it("refuses inherited scalar values even when the inherited key would be in the selected universe", () => {
+    const { file, binding } = sample();
+    const nodes = [...file.rows.nodes];
+    nodes[0] = Object.create({ id: 1 });
+    expect(() => denoteGraph(binding, { ...file, rows: { ...file.rows, nodes } })).toThrow("invalid node identity in nodes.id");
+    const edges = [...file.rows.edges];
+    edges[0] = Object.assign(Object.create({ src: 1 }), { dst: "1", seq: 0 });
+    expect(() => denoteGraph(binding, { ...file, rows: { ...file.rows, edges } })).toThrow("invalid endpoint in edges.src/dst");
+  });
+});
+
 describe("typed node identity", () => {
   const source = (ids: unknown[], from: unknown, to: unknown) => ({
     structure: SOURCE.structure,

@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as z from "zod";
 import { Name, RelationalStructure } from "./relation-model.js";
-import { bindOperation, evaluateOperation, judgeOperation, qualifyRelation, type Row } from "./projection.js";
+import { bindOperation, evaluateWithTotal, judgeOperation, qualifyRelation, type Row } from "./projection.js";
 
 const Scalar = z.union([z.string(), z.number()]);
 type Key = z.infer<typeof Scalar>;
@@ -185,14 +185,33 @@ export function deriveIntervals(input: unknown): IntervalResult | Failure {
       return refuse("Observation outside roster");
     if (value == null) gaps.add("Missing measurement");
     else if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return refuse("Invalid exact count");
-    else selected.push({ [s.entity]: entity, [s.part]: part, [s.measure]: value });
+    else {
+      // Qualification of the selected population needs the same endpoint
+      // observations as qualification of the source. Keep all supplied scalars.
+      const observation: Row = Object.create(null);
+      for (const [field, scalar] of Object.entries(row)) {
+        if (scalar !== null) observation[field] = scalar;
+      }
+      selected.push(observation);
+    }
   }
   if (required.size) gaps.add("Missing required contribution");
   if (!unit || gaps.size) return missing([...gaps].join(", "));
   if (!cuts) return missing("Missing numerical cuts");
   if (!selected.length) return { kind: "empty", reason: "Explicit empty universe and roster" };
 
-  const result = evaluateOperation(op, selected);
+  // All contributions have passed the snapshot predicate and roster.
+  // Only that fixed dimension can be discharged by selection.
+  const totalSlice = structuredClone(slice);
+  const count = totalSlice.relations[s.relation].fields[s.measure];
+  if (count.additivity?.kind === "semi-additive") {
+    const remaining = count.additivity.nonAdditiveAlong.filter(d => d !== s.snapshot);
+    count.additivity = remaining.length ? { kind: "semi-additive", nonAdditiveAlong: remaining } : { kind: "additive" };
+  }
+  const evaluated = evaluateWithTotal(totalSlice, op, selected);
+  if (evaluated.kind === "refused") return refuse(evaluated.reason);
+  if (evaluated.kind === "unproven") return missing(evaluated.reason);
+  const { result } = evaluated;
   if (!Number.isSafeInteger(result.total)) return refuse("Total exceeds exact precision");
   const groups: IntervalResult["groups"] = [];
   for (const { key, value } of result.groups) {

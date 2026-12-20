@@ -1,5 +1,6 @@
 // @generated:start imports
 import { type HTMLAttributes, type ReactNode, useId } from "react";
+import { useNativeFormReset } from "../../primitives/useNativeFormReset";
 import { useNativeTextValue } from "../../primitives/useNativeTextValue";
 import { Stack } from "../../primitives";
 import { useTextField } from "./useTextField";
@@ -76,12 +77,13 @@ export function TextField({
   slots,
   ...rest
 }: TextFieldProps) {
-  const { value, setValue } = useTextField({
+  const { value, setValue, resetValue, getValueResetTarget } = useTextField({
     value: controlledValue,
     defaultValue,
     onChange,
   });
 
+  const observeNativeForm = useNativeFormReset(resetValue, getValueResetTarget);
   const nativeTextValue = useNativeTextValue(value, setValue);
   const classNames = [
     "text-field",
@@ -99,7 +101,7 @@ export function TextField({
     <label className="text-field__label" id={`${instanceId}-label`}>
       {slots?.label}
     </label>
-    <input className="text-field__field" onChange={nativeTextValue.onChange} type={type} value={nativeTextValue.value} disabled={disabled} name={name} required={required} aria-invalid={invalid} aria-labelledby={slots?.label ? `${instanceId}-label` : undefined} aria-describedby={[slots?.description ? `${instanceId}-description` : null, slots?.error && invalid ? `${instanceId}-error` : null, ariaDescribedby].filter(Boolean).join(" ") || undefined} />
+    <input className="text-field__field" onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = nativeTextValue.onChange; request(event); }} type={type} value={nativeTextValue.value} disabled={disabled} name={name} required={required} aria-invalid={invalid} aria-labelledby={slots?.label ? `${instanceId}-label` : undefined} aria-describedby={[slots?.description ? `${instanceId}-description` : null, slots?.error && invalid ? `${instanceId}-error` : null, ariaDescribedby].filter(Boolean).join(" ") || undefined} />
     <span className="text-field__description" id={`${instanceId}-description`}>
       {slots?.description}
     </span>

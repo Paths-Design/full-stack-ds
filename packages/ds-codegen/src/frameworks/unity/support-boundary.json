@@ -1636,13 +1636,6 @@
       "via": "walker.ts (ChoiceGroup): the option array becomes the generated Options API over the nested option type, which the runtime translates to parallel leaf arrays for the native radios."
     },
     {
-      "id": "prop-choicegroup-name-refused",
-      "match": ["contract:/props/*/members/plain:name/**"],
-      "requiresAny": [{ "match": ["contract:/anatomy/dom/**/children/*/iterate/itemType"], "valueIn": ["RadioGroupOption"] }],
-      "disposition": "refused",
-      "reason": "The HTML form-group name has no UI Toolkit counterpart and the group is not submitted with a form; the generated control withholds it."
-    },
-    {
       "id": "prop-select-options-lowered",
       "match": ["contract:/props/*/members/plain:options/**"],
       "requiresAny": [{ "match": ["contract:/anatomy/dom/children/trigger/events/click"], "valueIn": ["channel:open.onChange"] }],
