@@ -1039,6 +1039,11 @@
           },
           "description": "Decorative text between authored direct child items. The container owns only a default children insertion; authors retain item navigation and current-page state."
         },
+        "mediaFallback": {
+          "type": "string",
+          "pattern": "^prop:[a-zA-Z_][a-zA-Z0-9_]*$",
+          "description": "Optional alternate URL for a failed img src prop. A failing alternate cannot trigger another substitution."
+        },
         "cssVariableBindings": {
           "type": "object",
           "patternProperties": {

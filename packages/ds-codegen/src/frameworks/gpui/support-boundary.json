@@ -209,6 +209,12 @@
       "reason": "no glyph/svg rendering is realized; anatomy parts render without their glyph"
     },
     {
+      "id": "anatomy-media-fallback",
+      "match": ["contract:/anatomy/dom/mediaFallback"],
+      "disposition": "pending",
+      "reason": "The native media projection has no handler for browser image errors or alternate URL loading."
+    },
+    {
       "id": "anatomy-projected-collection",
       "match": ["contract:/anatomy/dom/**/projectedCollection/**"],
       "disposition": "pending",

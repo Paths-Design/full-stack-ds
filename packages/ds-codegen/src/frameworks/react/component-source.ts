@@ -57,6 +57,7 @@ import {
 } from "../../ir.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -254,7 +255,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -3232,6 +3233,12 @@ function renderReactDomNode(
     if (rootCssVarStyle) attrs.push(rootCssVarStyle);
   } else if (classParts.length > 0) {
     attrs.unshift(`className=${classPartsExpr(classParts)}`);
+  }
+
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    const native = ctx.isRoot ? "rest.onError?.(event); " : "";
+    attrs.push(`onError={(event) => { ${native}fsdsImageError(event.currentTarget, ${sourceProp}, ${fallbackProp}); }}`);
   }
 
   // IR-DOM-ITERATE-CAPABILITY-01: when this node is iterated, React needs

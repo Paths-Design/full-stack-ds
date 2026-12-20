@@ -75,6 +75,7 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -1660,7 +1661,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...vueMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
 
@@ -2339,6 +2340,11 @@ function renderVueDomNode(
       : renderVueEvent(eventName, expr, ctx);
     if (rendered === null) continue;
     attrs.push(rendered);
+  }
+
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`@error="fsdsImageError($event.currentTarget, props.${sourceProp}, props.${fallbackProp})"`);
   }
 
   if (node.disabledActivation && !node.events.click && !node.activation) {

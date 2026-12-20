@@ -67,6 +67,7 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -351,7 +352,7 @@ function applyLitAliasRename(
 
 function generateTypes(ir: ComponentIR): string {
   const aliases = emitNonReactTypeAliases(ir).join("\n");
-  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir);
+  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir);
 }
 
 // ---------------------------------------------------------------------------
@@ -2873,6 +2874,11 @@ function renderLitDomNode(
       : renderLitEvent(eventName, expr, ctx, node.tag);
     if (rendered === null) continue;
     attrs.push(rendered);
+  }
+
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`@error=\${(event: Event) => fsdsImageError(event.currentTarget, this.${sourceProp}, this.${fallbackProp})}`);
   }
 
   if (node.disabledActivation && !node.events.click && !node.activation) {

@@ -370,6 +370,8 @@ export interface ContractDomNode {
    * a literal `style` attribute on the same node.
    */
   cssVariableBindings?: Record<string, string | ContractValueMapBinding>;
+  /** Alternate source for an image with a failed primary URL. */
+  mediaFallback?: string;
   /** Decorative text between authored direct children; children retain ownership of navigation and current state. */
   projectedCollection?: { itemPart: string; separatorPart: string; separator: string };
   /**

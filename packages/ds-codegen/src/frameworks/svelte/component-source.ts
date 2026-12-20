@@ -80,6 +80,7 @@ import { SVELTE_SKIP_PROPS, sveltePublicTypeAliases, emitSveltePublicTypeModule 
 import { resolveComponentRefImports } from "../component-ref-imports.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { mediaFallbackHelperSource } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -1455,7 +1456,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1724,7 +1725,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -2081,6 +2082,11 @@ function renderSvelteDomNode(
     const rendered = renderSvelteEvent(eventName, expr, ctx, node.tag);
     if (rendered === null) continue;
     attrs.push(rendered);
+  }
+
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`onerror={(event) => fsdsImageError(event.currentTarget, ${sourceProp}, ${fallbackProp})}`);
   }
 
   if (node.disabledActivation && !node.events.click && !node.activation) {

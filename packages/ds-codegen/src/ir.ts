@@ -1084,6 +1084,8 @@ export interface DomNodeIR {
    * the bound name/size props. `undefined` for every non-icon node.
    */
   iconGlyph: IconGlyphIR | undefined;
+  /** Bare string inputs for a single primary-to-alternate substitution. */
+  mediaFallback?: { sourceProp: string; fallbackProp: string };
   /**
    * When set, this element carries a generated per-instance id
    * (`${instanceId}-${slug}`; shadow-root-scoped literal in Lit) because it
@@ -2566,6 +2568,14 @@ function validateDomNode(
   anatomyDetails: Record<string, ContractPartDetails> = {},
   componentTypes: Record<string, ContractTypeDef> = {},
 ): void {
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    for (const prop of [sourceProp, fallbackProp]) {
+      if (propTypes.get(prop) !== "string") {
+        throw new Error(`[${componentName}] mediaFallback requires a declared string prop for '${prop}'`);
+      }
+    }
+  }
   // Iteration source must resolve in the OUTER scope (the iteration
   // variables it defines are not yet visible to itself). Validate it
   // before extending the in-scope name set for the rest of the node.
@@ -3904,6 +3914,17 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
       );
     }
   }
+  let mediaFallback: DomNodeIR["mediaFallback"];
+  if (node.mediaFallback !== undefined) {
+    const primary = bindings.src;
+    const alternate = parseBindingExpression(node.mediaFallback);
+    if (node.tag !== "img" || componentRef || primary?.kind !== "prop" || primary.path?.length ||
+        alternate.kind !== "prop" || alternate.path?.length || alternate.prop === primary.prop ||
+        node.attrs?.src !== undefined || events.error || bindings.onError || propertyBindings.src) {
+      throw new Error("mediaFallback requires an img with distinct direct src and fallback props and exclusive error handling");
+    }
+    mediaFallback = { sourceProp: primary.prop, fallbackProp: alternate.prop };
+  }
   const cssVarBindings = parseCssVarBindings(node);
   const projectedCollection = node.projectedCollection ? {
     ...node.projectedCollection,
@@ -3954,6 +3975,7 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
     ...parseIfGuard(node.if),
     iteration,
     cssVarBindings,
+    ...(mediaFallback ? { mediaFallback } : {}),
     ...(projectedCollection ? { projectedCollection } : {}),
     iconGlyph,
     generatedIdSlug: undefined,

@@ -12,6 +12,12 @@ export type ImageAspectRatio = "square" | "video" | "photo" | "wide" | "portrait
 export type ImageObjectFit = "cover" | "contain" | "fill" | "scale-down" | "none";
 export type ImageLoading = "lazy" | "eager";
 export type ImageRadius = "none" | "sm" | "md" | "lg" | "full";
+
+function fsdsImageError(target: EventTarget | null, primary?: string, fallback?: string): void {
+  const image = target as HTMLImageElement | null;
+  if (!image || !primary || !fallback || primary === fallback || image.getAttribute("src") !== primary) return;
+  image.setAttribute("src", fallback);
+}
 // @generated:end
 
 // @custom:start types
@@ -24,10 +30,11 @@ export type ImageRadius = "none" | "sm" | "md" | "lg" | "full";
   standalone: true,
   imports: [NgClass],
   host: { "data-fsds-component": "image" },
-  template: `<img [ngClass]="classes()" [src]="src" [alt]="alt" [attr.width]="width" [attr.height]="height" [loading]="loading" [sizes]="sizes" [style.--fsds-image-prop-aspect-ratio]="(aspectRatio === 'square' ? '1 / 1' : (aspectRatio === 'video' ? '16 / 9' : (aspectRatio === 'photo' ? '4 / 3' : (aspectRatio === 'wide' ? '21 / 9' : (aspectRatio === 'portrait' ? '2 / 3' : 'auto')))))" [style.--fsds-image-prop-object-fit]="objectFit" [style.--fsds-image-prop-object-position]="objectPosition" data-fsds-box="" />`,
+  template: `<img [ngClass]="classes()" (error)="fsdsImageError($event.currentTarget, src, fallbackSrc)" [src]="src" [alt]="alt" [attr.width]="width" [attr.height]="height" [loading]="loading" [sizes]="sizes" [style.--fsds-image-prop-aspect-ratio]="(aspectRatio === 'square' ? '1 / 1' : (aspectRatio === 'video' ? '16 / 9' : (aspectRatio === 'photo' ? '4 / 3' : (aspectRatio === 'wide' ? '21 / 9' : (aspectRatio === 'portrait' ? '2 / 3' : 'auto')))))" [style.--fsds-image-prop-object-fit]="objectFit" [style.--fsds-image-prop-object-position]="objectPosition" data-fsds-box="" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImageComponent {
+  protected readonly fsdsImageError = fsdsImageError;
   @Input() src?: string;
   @Input({ required: true }) alt!: string;
   @Input() width?: number;
