@@ -1,3 +1,4 @@
+import {source as controlSource,measure as measureControls,assertControl,recipes as controlRecipes} from "./controls.mjs";
 import {source as overlaySource,measure as measureOverlays,assertOverlay,recipes as overlayRecipes} from "./overlays.mjs";
 import assert from "node:assert/strict";
 import {source as disclosureSource,measure as measureDisclosures,assertDisclosure,recipes as disclosureRecipes} from "./disclosures.mjs";
@@ -36,9 +37,9 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  mkdirSync(evidence,{recursive:true});
  let owned,page;const errors=[],report={schemaVersion:1,framework,consumer,node:process.versions.node,runnerSha256:createHash("sha256").update(readFileSync(new URL(import.meta.url))).digest("hex"),errors,cells:[]};
  try{
- const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
+ const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework)+await controlSource(framework,{repo,consumer}),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
  const root=realpathSync(consumer),packageRoot=join(root,"node_modules/@fsds",framework),dist=join(packageRoot,"dist");assert.equal(realpathSync(packageRoot),packageRoot,"installed package cannot be workspace link");
- report.runnerModules=Object.fromEntries(["verify.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
+ report.runnerModules=Object.fromEntries(["verify.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs","controls.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
  report.inputs=Object.keys(bundle.metafile.inputs);report.implementation=[];
  for(const file of report.inputs){if(file.startsWith("<"))continue;const path=realpathSync(resolve(consumer,file));assert.ok(!/[/\\]packages[/\\]ds-[^/\\]+[/\\]src[/\\]/.test(path),"workspace source in installed bundle");if(path.includes("/@fsds/"+framework+"/")){const r=relative(dist,path);assert.ok(r&&!r.startsWith("..")&&!isAbsolute(r),"escaped installed dist");report.implementation.push(path)}}
  assert.ok(report.implementation.length,"installed implementation required");
@@ -85,6 +86,12 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  for(const [component,facts]of Object.entries(overlayFacts)){
  const cell={component,id:overlayRecipes.find(r=>r.component===component).id,obligationIds:[...Object.keys(overlayRecipes.find(r=>r.component===component).props).map(key=>framework+":"+component+":prop:"+encodeURIComponent(key)),...(component==="Walkthrough"?["onStepChange","onNext","onPrevious","onSkip"]:["onOpenChange"]).map(key=>framework+":"+component+":callback:"+key)],facts,passed:false};
  try{assertOverlay(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
+ report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
+ }
+ const controlFacts=await measureControls(page,errors,async(component,phase)=>{writeFileSync(join(evidence,component+"-"+phase+"-DOM.html"),await page.content());const cdp=await page.context().newCDPSession(page);writeFileSync(join(evidence,component+"-"+phase+"-AX.json"),JSON.stringify(await cdp.send("Accessibility.getFullAXTree"),null,2));await cdp.detach();await page.screenshot({path:join(evidence,component+"-"+phase+".png"),fullPage:true})});
+ for(const [component,facts]of Object.entries(controlFacts)){
+ const definition=controlRecipes.find(r=>r.component===component),cell={component,id:definition.id,obligationIds:Object.keys(definition.props).map(key=>framework+":"+component+":prop:"+encodeURIComponent(key)),facts,passed:false};
+ try{assertControl(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
  report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
  }
  const interactionFacts=await measureInteractions(page,errors);
