@@ -70,10 +70,12 @@ function fsdsFormOptions(live: string[], defaults: string[]) {
 // reset dispatch. Preserve the live values in case a later listener cancels.
 function fsdsResetSubmission(
   event: Event, carrier: HTMLSelectElement, active: () => boolean,
-  commit: () => void, edit?: { current?: unknown },
+  commit: () => void, edit?: { current?: unknown; revision?: number },
 ) {
   const owner = carrier.form;
   if (!owner || owner !== event.target) return;
+  const pending = edit?.current;
+  const revision = edit?.revision;
   let initial = "";
   for (const option of Array.from(carrier.options)) {
     const live = option.selected;
@@ -91,6 +93,8 @@ function fsdsResetSubmission(
   }
   const finish = () => {
     if (event.defaultPrevented || !active() || !carrier.isConnected || carrier.form !== owner) return;
+    // A later partial edit can leave both pending completions undefined.
+    if (edit && (edit.revision !== revision || edit.current !== pending)) return;
     if (edit) edit.current = undefined;
     commit();
   };

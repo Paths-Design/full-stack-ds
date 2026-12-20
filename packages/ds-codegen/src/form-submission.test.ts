@@ -61,7 +61,7 @@ describe("assembled native form values", () => {
     expect(ir(name).formSubmission).toBeUndefined();
   });
 
-  it.each(["accepted", "canceled", "disposed", "reassociated"])("handles %s reset without stale segment completion", async outcome => {
+  it.each(["accepted", "canceled", "disposed", "reassociated", "edited", "partial"])("handles %s reset without stale segment completion", async outcome => {
     const source = ts.transpile(formSerializerSource(ir("OTP"), true));
     const reset = new Function(`${source}; return fsdsResetSubmission;`)() as
       (event: Event, carrier: HTMLSelectElement, active: () => boolean, commit: () => void, edit: { current?: unknown }) => void;
@@ -80,7 +80,7 @@ describe("assembled native form values", () => {
     root.append(...fields, control);
     form.append(root);
     document.body.append(form, next);
-    const edit = { current: { previous: "001", next: "0013" } };
+    const edit = { revision: 0, current: outcome === "partial" ? undefined : { previous: "001", next: "0013" } };
     const pending = edit.current;
     let active = true, calls = 0;
     try {
@@ -93,9 +93,12 @@ describe("assembled native form values", () => {
       expect(edit.current).toBe(pending);
       if (outcome === "disposed") active = false;
       if (outcome === "reassociated") next.append(root);
+      const newer = { previous: "00", next: "003" };
+      if (outcome === "edited") edit.current = newer;
+      if (outcome === "partial") edit.revision++;
       await Promise.resolve();
       expect(calls).toBe(outcome === "accepted" ? 1 : 0);
-      expect(edit.current).toBe(outcome === "accepted" ? undefined : pending);
+      expect(edit.current).toBe(outcome === "accepted" ? undefined : outcome === "edited" ? newer : pending);
     } finally {
       form.remove();
       next.remove();
