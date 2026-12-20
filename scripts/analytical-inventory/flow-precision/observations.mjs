@@ -15,7 +15,7 @@ for (const tag of [undefined, "absent", "censored", "suppressed"]) {
   for (const field of ["src", "dst", "amount"]) {
     for (const out of [5, 7]) {
       const fixture = structuredClone(oracle.fixtures.get("FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE"));
-      fixture.assertions = [];
+      fixture.assertions[0].nulls = "exclude";
       for (const relation of Object.values(fixture.structure.relations)) relation.fields[field].permits = { null: true };
       const edges = [{ src: "a", dst: "b", amount: 5 }, { src: "b", dst: "c", amount: out }];
       const row = edges[field === "src" ? 1 : 0];
