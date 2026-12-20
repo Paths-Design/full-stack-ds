@@ -2290,7 +2290,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   if (ir.resultFilter) {
     const f = ir.resultFilter;
     lines.push(`  const [resultFilterInput, setResultFilterInput] = useState<HTMLElement | null>(null);`,
-      `  useEffect(() => fsdsFilterResults(resultFilterInput, ${f.queryChannel}, ${f.enabledProp}, ${f.predicateProp}, ${JSON.stringify(f.selector)}, ${JSON.stringify(f.valueAttribute)}));`);
+      `  useEffect(() => fsdsFilterResults(resultFilterInput, ${f.queryChannel}, ${f.enabledProp}, ${f.predicateProp}, ${JSON.stringify(f.selector)}, ${JSON.stringify(f.valueAttribute)}, () => ${f.queryChannel}));`);
   }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  const nativeText${capitalize(channel)} = useNativeTextValue(${channel}, set${capitalize(channel)});`);

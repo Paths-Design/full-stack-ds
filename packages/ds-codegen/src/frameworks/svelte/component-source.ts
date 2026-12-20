@@ -1583,7 +1583,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (ir.resultFilter) {
     const f = ir.resultFilter, selector = f.selector;
-    hookLines.push(`let resultFilterInput = $state<HTMLElement | null>(null);`, `$effect(() => { const query = ${hookVar}.${f.queryChannel}; const enabled = ${f.enabledProp}; const predicate = ${f.predicateProp}; return fsdsFilterResults(resultFilterInput, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}); });`);
+    hookLines.push(`let resultFilterInput = $state<HTMLElement | null>(null);`, `$effect(() => { const query = ${hookVar}.${f.queryChannel}; const enabled = ${f.enabledProp}; const predicate = ${f.predicateProp}; return fsdsFilterResults(resultFilterInput, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => ${hookVar}.${f.queryChannel}); });`);
   }
   const hookBody = hookLines.join("\n");
 

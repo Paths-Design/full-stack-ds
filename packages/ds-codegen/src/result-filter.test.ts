@@ -7,7 +7,7 @@ import { buildComponentIR } from './ir.js';
 import { resultFilterSource } from './result-filter.js';
 const contract = JSON.parse(readFileSync(resolve(__dirname, '../../ds-contracts/components/Command/Command.contract.json'), 'utf8'));
 const ir = buildComponentIR(contract);
-const install = new Function(ts.transpileModule(resultFilterSource(ir), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText + '; return fsdsFilterResults')() as (input: HTMLElement, query: string, enabled: boolean, predicate: ((v: string, q: string) => number) | undefined, selector: string, attr: string) => () => void;
+const install = new Function(ts.transpileModule(resultFilterSource(ir), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText + '; return fsdsFilterResults')() as (input: HTMLElement, query: string, enabled: boolean, predicate: ((v: string, q: string) => number) | undefined, selector: string, attr: string, readQuery?: () => string) => () => void;
 function fixture() {
   const host = document.createElement('div');
   host.innerHTML = '<input aria-controls="results"><div id="results"><div role="option" data-value="alpha">A</div><div role="option" data-value="beta">B</div><div role="option" data-value="alpha" hidden>hidden</div></div>';
@@ -97,4 +97,18 @@ it('preserves the explicit undefined union and rejects an invalid legacy predica
   expect(() => buildComponentIR(copy)).toThrow(/number predicate/);
   copy.props.styled.members.find((p: {name:string}) => p.name === 'filter').type = '(value: string, search: string) => number | undefined';
   expect(() => buildComponentIR(copy)).toThrow(/number predicate/);
+});
+
+it('projects the latest accepted query before keyboard or pointer activation without a render', () => {
+  const f = fixture(), clicked = vi.fn(); let accepted = '';
+  f.items[0].addEventListener('click', clicked);
+  f.input.addEventListener('keydown', () => f.items[0].click());
+  const dispose = install(f.input, '', true, () => 0, '[role="option"]', 'data-value', () => accepted);
+  accepted = 'rejected';
+  f.input.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter',bubbles:true}));
+  expect(clicked).not.toHaveBeenCalled(); expect(f.items[0].style.display).toBe('none');
+  accepted = ''; f.input.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter',bubbles:true}));
+  expect(clicked).toHaveBeenCalledTimes(1);
+  accepted = 'rejected'; f.items[0].click(); expect(clicked).toHaveBeenCalledTimes(1);
+  dispose(); f.host.remove();
 });

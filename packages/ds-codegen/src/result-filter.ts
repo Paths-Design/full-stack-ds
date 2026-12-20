@@ -4,7 +4,7 @@ import type { ComponentIR } from './ir.js';
 export function resultFilterSource(ir: ComponentIR): string {
   if (!ir.resultFilter) return '';
   return String.raw`
-function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: boolean | undefined, predicate: ((value: string, search: string) => number) | undefined, selector: string, valueAttribute: string): () => void {
+function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: boolean | undefined, predicate: ((value: string, search: string) => number) | undefined, selector: string, valueAttribute: string, readQuery?: () => string): () => void {
   if (!input) return () => {};
   const root = input.getRootNode() as ParentNode;
   const list = Array.from(root.querySelectorAll<HTMLElement>('[id]')).find(node => node.id === input.getAttribute('aria-controls'));
@@ -24,6 +24,7 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
   const apply = () => {
     if (disposed) return;
     observer.disconnect();
+    const acceptedQuery = readQuery ? readQuery() : query;
     const items = new Set<HTMLElement>();
     const roots = new Set<Node>([list]);
     const visit = (node: Element) => {
@@ -36,7 +37,7 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     for (const item of owned.keys()) if (!items.has(item)) restore(item);
     for (const item of items) {
       const value = item.getAttribute(valueAttribute) ?? item.textContent ?? '';
-      const include = enabled === false || !query.trim() || (predicate ? predicate(value, query) >= 1 : value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+      const include = enabled === false || !acceptedQuery.trim() || (predicate ? predicate(value, acceptedQuery) >= 1 : value.toLocaleLowerCase().includes(acceptedQuery.trim().toLocaleLowerCase()));
       if (include) restore(item);
       else {
         if (!owned.has(item) || item.style.getPropertyValue('display') !== 'none') owned.set(item, [item.style.getPropertyValue('display'), item.style.getPropertyPriority('display')]);
@@ -47,11 +48,12 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     if (active && Array.from(owned.keys()).some(item => item.id === active)) input.removeAttribute('aria-activedescendant');
     for (const node of roots) observer.observe(node, {childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','role','slot','hidden','style',valueAttribute]});
   };
-  const click = (event: Event) => { if (event.composedPath().some(node => node instanceof HTMLElement && owned.has(node))) { event.preventDefault(); event.stopImmediatePropagation(); } };
+  const click = (event: Event) => { apply(); if (event.composedPath().some(node => node instanceof HTMLElement && owned.has(node))) { event.preventDefault(); event.stopImmediatePropagation(); } };
+  input.addEventListener('keydown',apply,true);
   list.addEventListener('click',click,true);
   list.addEventListener('slotchange',apply);
   apply();
-  return () => { disposed = true; observer.disconnect(); list.removeEventListener('click',click,true); list.removeEventListener('slotchange',apply); for (const item of owned.keys()) restore(item); };
+  return () => { disposed = true; observer.disconnect(); input.removeEventListener('keydown',apply,true); list.removeEventListener('click',click,true); list.removeEventListener('slotchange',apply); for (const item of owned.keys()) restore(item); };
 }
 `;
 }

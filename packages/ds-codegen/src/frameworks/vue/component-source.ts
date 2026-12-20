@@ -1743,7 +1743,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (ir.resultFilter) {
     const f = ir.resultFilter, selector = f.selector;
-    hookLines.push(`const resultFilterInput = resultInputRef<HTMLElement | null>(null);`, `watchResults(cleanup => { const query = behavior.${f.queryChannel}.value; const enabled = props.${f.enabledProp}; const predicate = props.${f.predicateProp}; cleanup(fsdsFilterResults(resultFilterInput.value, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)})); });`);
+    hookLines.push(`const resultFilterInput = resultInputRef<HTMLElement | null>(null);`, `watchResults(cleanup => { const query = behavior.${f.queryChannel}.value; const enabled = props.${f.enabledProp}; const predicate = props.${f.predicateProp}; cleanup(fsdsFilterResults(resultFilterInput.value, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => behavior.${f.queryChannel}.value)); });`);
   }
   const hookBody = hookLines.join("\n");
 
