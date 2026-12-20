@@ -33,7 +33,7 @@ apksigner sign --ks "$host/android/app/debug.keystore" --ks-key-alias androiddeb
 apksigner verify --verbose "$out/probe.apk"
 shasum -a 256 "$out/base.apk" "$out/probe.apk" "$here/OtpProbe.java" "$here/AndroidManifest.xml" > "$out/inputs.sha256"
 "${device[@]}" install -r "$out/probe.apk"
-for action in ownerBatch restartFinish restartCancel control compose finish cancel insert invalid nested cancelSecond backspace reconnect closeDuringComposition staleFinish staleCancel modern receiveClipboard autofill; do
+for action in commitRestart batchCancel ownerBatch restartFinish restartCancel control compose finish cancel insert invalid nested cancelSecond backspace reconnect closeDuringComposition staleFinish staleCancel modern receiveClipboard autofill; do
   "${device[@]}" shell am instrument -w -e action "$action" probe.otp/.OtpProbe > "$out/$action.log" 2>&1
 done
 python3 -B "$here/../verify_ime.py" "$out" --source "$4" --native "$5" --icon "$6" | tee "$out/result.log"

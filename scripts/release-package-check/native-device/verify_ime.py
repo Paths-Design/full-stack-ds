@@ -7,8 +7,10 @@ from verify_otp import expect, verify_identity
 
 # operation, supplied text, committed owner value
 CASES = {
+    "commitRestart": [("commitRestart", "4", "4")],
     "ownerBatch": [("ownerBatch", "4", "")],
     "restartFinish": [("compose", "7", ""), ("restart", "7", ""), ("finish", "", "7")],
+    "batchCancel": [("compose", "7", ""), ("restart", "7", ""), ("commit", "", "")],
     "restartCancel": [("compose", "7", ""), ("restart", "7", ""), ("commit", "", "")],
     "control": [("commit", "2", "2")],
     "receiveClipboard": [("receiveClipboard", "123456", "123456")],

@@ -38,6 +38,18 @@ class ImeTraceTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "owner and callbacks"):
                     verify_trace(action, trace, self.identity)
 
+    def test_commit_at_restart_must_reach_owner_once(self):
+        raw = dict(self.records[1], operation="commitRestart", text="4", spanStart="-1", spanEnd="-1")
+        state = dict(self.records[2], phase="commitRestart:4", digits=["4"] + [""] * 5, focus="1")
+        trace = [self.records[0], raw, state]
+        with self.assertRaisesRegex(ValueError, "callbacks"):
+            verify_trace("commitRestart", trace, self.identity)
+        state["labels"][2:4] = ['Parent="4"', 'Events=change="4"']
+        verify_trace("commitRestart", trace, self.identity)
+        state["labels"][3] += '|change="4"'
+        with self.assertRaisesRegex(ValueError, "callbacks"):
+            verify_trace("commitRestart", trace, self.identity)
+
     def test_owner_write_inside_batch_cannot_echo_or_advance(self):
         raw = dict(self.records[1], operation="ownerBatch", text="4", spanStart="-1", spanEnd="-1")
         state = dict(self.records[2], phase="ownerBatch:4", digits=list("4") + [""] * 5)

@@ -112,6 +112,17 @@ public final class OtpProbe extends Instrumentation {
                         field.autofill(android.view.autofill.AutofillValue.forText(text));
                         ok = text.contentEquals(field.getText());
                         break;
+                    case "commitRestart": {
+                        InputConnection prior = connection;
+                        if (!prior.beginBatchEdit() || !prior.commitText(text, 1)) {
+                            throw new IllegalStateException("Batch commit rejected");
+                        }
+                        connection = field.onCreateInputConnection(new EditorInfo());
+                        if (connection == null || connection == prior) throw new IllegalStateException("No replacement");
+                        if (prior.endBatchEdit()) throw new IllegalStateException("Retired batch still active");
+                        ok = true;
+                        break;
+                    }
                     case "ownerBatch":
                         if (!connection.beginBatchEdit()) throw new IllegalStateException("No owner batch");
                         owner(field, 0, text, false);
@@ -119,6 +130,9 @@ public final class OtpProbe extends Instrumentation {
                         ok = text.contentEquals(field.getText());
                         break;
                     case "restart": {
+                        if ("batchCancel".equals(action) && !connection.beginBatchEdit()) {
+                            throw new IllegalStateException("No batch before restart");
+                        }
                         InputConnection prior = connection;
                         connection = field.onCreateInputConnection(new EditorInfo());
                         if (connection == null || connection == prior) throw new IllegalStateException("No replacement");
@@ -234,9 +248,9 @@ public final class OtpProbe extends Instrumentation {
                 edit("commit", "12a456");
             } else if ("receiveClipboard".equals(action) || "autofill".equals(action)) {
                 edit(action, "123456");
-            } else if ("ownerBatch".equals(action)) {
-                edit("ownerBatch", "4");
-            } else if ("restartFinish".equals(action) || "restartCancel".equals(action)) {
+            } else if ("ownerBatch".equals(action) || "commitRestart".equals(action)) {
+                edit(action, "4");
+            } else if ("restartFinish".equals(action) || "restartCancel".equals(action) || "batchCancel".equals(action)) {
                 edit("compose", "7");
                 edit("restart", "7");
                 edit("restartFinish".equals(action) ? "finish" : "commit", "");
