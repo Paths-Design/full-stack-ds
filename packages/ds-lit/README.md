@@ -59,6 +59,8 @@ to `false` to allow visible overflow and remove that viewport tab stop.
 
 Give each branch and subpage a native list item. Keep the inner `<ul>` in your HTML so that the browser parses the subpage inside the branch before the custom elements register.
 
+The `label` property supplies the visible heading. If the branch needs a separate accessible name, set `aria-label` on the outer `<li>`. The `fsds-nav-tree` host has no list item role.
+
 ```html
 <ul>
   <li>

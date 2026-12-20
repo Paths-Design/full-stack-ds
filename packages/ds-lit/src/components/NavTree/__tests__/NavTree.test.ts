@@ -48,9 +48,17 @@ describe("NavTree — unit", () => {
 
 describe("NavTree — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-nav-tree", { "label": "placeholder", "aria-label": "Test NavTree" }, [{"html":"<li>content</li>"}]);
+    const { element } = await renderElement("fsds-nav-tree", { "label": "placeholder" }, [{"html":"<ul><li>content</li></ul>"}]);
     const list = document.createElement("ul");
-    list.append(element);
+    const item = document.createElement("li");
+    item.setAttribute("aria-label", "Test NavTree");
+    element.replaceWith(list);
+    list.append(item);
+    item.append(element);
+    await (element as LitTestElement).updateComplete;
+    expect(element.isConnected).toBe(true);
+    expect(list.querySelector(":scope > li > fsds-nav-tree")).toBe(element);
+    expect(element.querySelector(":scope > ul > li")).not.toBeNull();
     const results = await axe(list, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

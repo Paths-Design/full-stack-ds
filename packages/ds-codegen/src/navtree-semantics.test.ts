@@ -3,6 +3,7 @@ import { loadCorpusContract } from './frameworks/corpus-fixtures.js';
 import { buildComponentIR } from './ir.js';
 import { generateAngularComponentSource } from './frameworks/angular/component-source.js';
 import { generateLitComponentSource } from './frameworks/lit/component-source.js';
+import { generateLitTest } from './frameworks/lit/tests.js';
 
 describe('native list branch ownership', () => {
   it.each(['NavTree', 'RenamedBranch'])('keeps a single native item for %s', name => {
@@ -13,6 +14,14 @@ describe('native list branch ownership', () => {
     expect(angular).toContain('"[class]": "classes()"');
     expect(angular).not.toContain('template: `<li');
     const lit = generateLitComponentSource(ir);
+    const fixture = generateLitTest(ir);
+    expect(fixture).toContain('const item = document.createElement("li")');
+    expect(fixture).toContain('list.append(item)');
+    expect(fixture).toContain('item.append(element)');
+    expect(fixture).toContain('item.setAttribute("aria-label", "Test ' + name + '")');
+    expect(fixture).not.toMatch(/renderElement\([^\n]*"aria-label"/);
+    expect(fixture).toContain('<ul><li>content</li></ul>');
+    expect(fixture).toContain('await axe(list, componentAxeOptions)');
     expect(lit).not.toContain('this.setAttribute("role", "listitem")');
     expect(lit).not.toMatch(/<li|as="li"|role="listitem"/);
     expect(lit).toContain(ir.cssPrefix + '__headingLink');
