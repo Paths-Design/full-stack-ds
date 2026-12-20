@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildComponentIR } from "./ir.js";
+import { buildComponentIR, withDefaultIcons } from "./ir.js";
 import { validateContractIconRefs } from "./validation/icon-refs.js";
 
 function example() {
@@ -14,6 +14,26 @@ function example() {
 }
 
 describe("decorative node defaults", () => {
+  it("resolves the default's name and size as component properties before template expansion", () => {
+    const { contract } = example();
+    const target = JSON.parse(readFileSync(
+      resolve(__dirname, "../../ds-contracts/components/Icon/Icon.contract.json"), "utf8",
+    ));
+    const allContracts = new Map([["Icon", target]]);
+    const ir = buildComponentIR(contract, { allContracts });
+    const projected = withDefaultIcons(ir);
+    expect(projected.dom?.children[1]?.children[0]?.componentInstance).toMatchObject({
+      ref: "Icon",
+      attrs: [
+        { kind: "prop", targetProp: "name", value: "star" },
+        { kind: "prop", targetProp: "size", value: "sm" },
+      ],
+    });
+    expect(ir.dom?.children[0]?.children).toEqual([]);
+    target.props.designed.members = target.props.designed.members.filter((p: { name: string }) => p.name !== "size");
+    expect(() => buildComponentIR(contract, { allContracts })).toThrow(/binds "size"/);
+  });
+
   it("derives the optional glyph and its controls without relying on the component name", () => {
     const { contract } = example();
     expect(buildComponentIR(contract).dom?.children[0]).toMatchObject({

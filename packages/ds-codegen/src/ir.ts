@@ -1085,6 +1085,8 @@ export interface DomNodeIR {
    */
   iconGlyph: IconGlyphIR | undefined;
   defaultIcon?: ContractDomNode["defaultIcon"];
+  /** Resolved alongside authored references, projected only for web templates. */
+  defaultIconRef?: DomNodeIR;
   /** Bare string inputs for a single primary-to-alternate substitution. */
   mediaFallback?: { sourceProp: string; fallbackProp: string };
   /**
@@ -3707,6 +3709,7 @@ function resolveComponentInstances(
       events,
     };
   }
+  if (node.defaultIconRef) resolveComponentInstances(node.defaultIconRef, host, allContracts);
   for (const child of node.children) {
     resolveComponentInstances(child, host, allContracts);
   }
@@ -3994,7 +3997,13 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
     ...parseIfGuard(node.if),
     iteration,
     cssVarBindings,
-    ...(node.defaultIcon ? { defaultIcon: { ...node.defaultIcon } } : {}),
+    ...(node.defaultIcon ? {
+      defaultIcon: { ...node.defaultIcon },
+      defaultIconRef: parseDomNode({
+        componentRef: "fsds.Icon",
+        attrs: { name: node.defaultIcon.name, size: node.defaultIcon.size },
+      }, cssPrefix),
+    } : {}),
     ...(mediaFallback ? { mediaFallback } : {}),
     ...(projectedCollection ? { projectedCollection } : {}),
     iconGlyph,
@@ -4009,12 +4018,8 @@ export function withDefaultIcons(ir: ComponentIR): ComponentIR {
   const expand = (node: DomNodeIR): DomNodeIR => {
     if (!node.children.length) return node;
     const children = node.children.flatMap(child => {
-      const rule = child.defaultIcon;
-      if (!rule) return [expand(child)];
-      const glyph = parseDomNode({
-        componentRef: "fsds.Icon",
-        attrs: { name: rule.name, size: rule.size },
-      }, ir.cssPrefix);
+      const glyph = child.defaultIconRef;
+      if (!glyph) return [expand(child)];
       return [child, { ...child, content: undefined, children: [glyph] }];
     });
     return children.every((child, i) => node.children[i] === child)

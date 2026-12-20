@@ -226,7 +226,7 @@ export class BadgeElement extends LitElement {
   ` : nothing}
   ${this.icon === undefined && this.variant === 'status' && this.showStatusIcon !== false ? html`
   <span class=${'badge__icon'} aria-hidden="true">
-    <fsds-icon name="star" size="sm"></fsds-icon>
+    <fsds-icon .name=${"star"} .size=${"sm"}></fsds-icon>
   </span>
   ` : nothing}
   <span class=${'badge__content'}>
