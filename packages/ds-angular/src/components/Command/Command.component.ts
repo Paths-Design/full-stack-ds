@@ -1,5 +1,5 @@
 // @generated:start imports
-import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked, type OnInit, type OnDestroy } from "@angular/core";
+import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ViewChild, ElementRef, Injector, runInInjectionContext, untracked, type OnInit, type OnDestroy } from "@angular/core";
 import { NgClass, NgIf } from "@angular/common";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
 import { afterNextRender } from "@angular/core";
@@ -69,7 +69,19 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     for (const item of items) for (let node = nextAncestor(item); node; node = nextAncestor(node)) ancestors.add(node);
     for (const node of ancestors) if (!roots.has(node)) observer.observe(node, {attributes:true,attributeFilter:['hidden']});
   };
-  const click = (event: Event) => { apply(); if (event.composedPath().some(node => node instanceof HTMLElement && owned.has(node))) { event.preventDefault(); event.stopImmediatePropagation(); } };
+  const click = (event: Event) => {
+    apply();
+    const item = event.composedPath().find((node): node is HTMLElement =>
+      node instanceof HTMLElement && node.matches(selector));
+    if (!item) return;
+    for (let node: Element | null = item; node; node = nextAncestor(node)) {
+      if (owned.has(item) || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+    }
+  };
   input.addEventListener('keydown',apply,true);
   list.addEventListener('click',click,true);
   list.addEventListener('slotchange',apply);
@@ -98,12 +110,12 @@ let nextInstanceId = 0;
     <div [ngClass]="'command__overlay'" aria-hidden="true" role="presentation" (click)="behavior.setOpen(false)"></div>
   </ng-container>
   <ng-container *ngIf="behavior.open()">
-    <div [ngClass]="'command__dialog'" role="dialog" aria-modal="true" [attr.aria-label]="label">
-      <div [ngClass]="'command__inputWrapper'">
+    <div [ngClass]="'command__dialog'" #interactionPanel role="dialog" aria-modal="true" [attr.aria-label]="label">
+      <label [ngClass]="'command__inputWrapper'" [attr.for]="instanceId + '-input'">
         <fsds-icon [ngClass]="'command__searchIcon'" name="search" size="sm"></fsds-icon>
         <input [ngClass]="'command__input'" type="search" role="combobox" aria-autocomplete="list" (input)="requestNativeTextSearch($event)" (keydown)="behavior.handleInputKeydown($event)" [attr.aria-expanded]="behavior.open()" [attr.aria-label]="searchLabel" [placeholder]="placeholder" [value]="behavior.search()" [attr.id]="instanceId + '-input'" [attr.aria-controls]="instanceId + '-list'" />
-      </div>
-      <div [ngClass]="'command__list'" role="listbox" [attr.id]="instanceId + '-list'" [attr.aria-labelledby]="instanceId + '-input'">
+      </label>
+      <div [ngClass]="'command__list'" role="listbox" [attr.aria-label]="searchLabel" [attr.id]="instanceId + '-list'">
         <ng-container *ngIf="noResults">
           <div [ngClass]="'command__empty'">
             {{ emptyMessage }}
@@ -140,6 +152,9 @@ export class CommandComponent implements OnInit, OnDestroy {
   @Input() class?: string;
 
   protected readonly instanceId = `fsds-command-${nextInstanceId++}`;
+  @ViewChild("interactionPanel") set interactionPanel(element: ElementRef<HTMLElement> | undefined) {
+    this.behavior.panelRef.nativeElement = element?.nativeElement ?? null;
+  }
 
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);

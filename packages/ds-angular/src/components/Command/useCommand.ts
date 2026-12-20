@@ -1,6 +1,6 @@
 // @generated:start imports
 import { type DestroyRef, type Signal } from "@angular/core";
-import { createAnchorToggle, createControllableState } from "../../primitives/index.js";
+import { createControllableState, createDismissal, createFocusTrap } from "../../primitives/index.js";
 // @generated:end
 
 // @custom:start imports
@@ -24,7 +24,6 @@ export interface UseCommandResult {
   search: Signal<string>;
   setSearch: (next: string) => void;
   panelRef: { nativeElement: HTMLElement | null };
-  anchorRef: { nativeElement: HTMLElement | null };
   handleInputKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
@@ -35,16 +34,26 @@ export interface UseCommandResult {
 
 // @generated:start hook
 export function useCommand(options: UseCommandOptions): UseCommandResult {
+  const { value: open, set: setOpen } = createControllableState<boolean>({
+    controlled: options.open,
+    defaultValue: options.defaultOpen ?? false,
+    onChange: options.onOpenChange,
+  });
+
   const { value: search, set: setSearch } = createControllableState<string>({
     controlled: options.search,
     defaultValue: options.defaultSearch ?? "",
     onChange: options.onSearchChange,
   });
 
-  const anchorToggle = createAnchorToggle({
-    open: options.open,
-    defaultOpen: options.defaultOpen ?? false,
-    onOpenChange: options.onOpenChange,
+  const panelRef: { nativeElement: HTMLElement | null } = { nativeElement: null };
+  createFocusTrap(panelRef, { active: open, destroyRef: options.destroyRef,
+  });
+
+  createDismissal({
+    open: () => open(),
+    closeOnEscape: () => true,
+    onDismiss: () => { setOpen(false); },
     destroyRef: options.destroyRef,
   });
 
@@ -108,12 +117,11 @@ export function useCommand(options: UseCommandOptions): UseCommandResult {
   }
 
   return {
-    open: anchorToggle.open,
-    setOpen: anchorToggle.setOpen,
+    open,
+    setOpen,
     search,
     setSearch,
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef,
+    panelRef,
     handleInputKeydown,
   };
 }

@@ -1,5 +1,5 @@
 // @generated:start imports
-import { createAnchorToggle, createControllableState } from "../../primitives/index.js";
+import { createControllableState, createDismissal, createFocusTrap } from "../../primitives/index.js";
 // @generated:end
 
 // @custom:start imports
@@ -22,7 +22,6 @@ export interface UseCommandResult {
   readonly search: string;
   setSearch(next: string): void;
   panelRef: { el: HTMLElement | null };
-  anchorRef: { el: HTMLElement | null };
   handleInputKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
@@ -33,16 +32,26 @@ export interface UseCommandResult {
 
 // @generated:start hook
 export function useCommand(opts: UseCommandOptions = {}): UseCommandResult {
+  const openState = createControllableState<boolean>({
+    controlled: opts.open,
+    defaultValue: opts.defaultOpen?.() ?? false,
+    onChange: (v) => opts.onOpenChange?.()?.(v),
+  });
+
   const searchState = createControllableState<string>({
     controlled: opts.search,
     defaultValue: opts.defaultSearch?.() ?? "",
     onChange: (v) => opts.onSearchChange?.()?.(v),
   });
 
-  const anchorToggle = createAnchorToggle({
-    open: opts.open,
-    defaultOpen: opts.defaultOpen?.() ?? false,
-    onOpenChange: (v) => opts.onOpenChange?.()?.(v),
+  const panelRef = { el: null as HTMLElement | null };
+  createFocusTrap({ getActive: () => openState.value, containerRef: panelRef,
+  });
+
+  createDismissal({
+    open: () => openState.value,
+    closeOnEscape: () => true,
+    onDismiss: () => { openState.set(false); },
   });
 
   function handleInputKeydown(event: KeyboardEvent): void {
@@ -105,12 +114,11 @@ export function useCommand(opts: UseCommandOptions = {}): UseCommandResult {
   }
 
   return {
-    get open() { return anchorToggle.open; },
-    setOpen(v) { anchorToggle.setOpen(v); },
+    get open() { return openState.value; },
+    setOpen(v) { openState.set(v); },
     get search() { return searchState.value; },
     setSearch(v) { searchState.set(v); },
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef,
+    panelRef,
     handleInputKeydown,
   };
 }

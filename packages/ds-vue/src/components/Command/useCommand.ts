@@ -1,6 +1,6 @@
 // @generated:start imports
-import { type Ref } from "vue";
-import { useAnchorToggle, useControllableState } from "../../primitives/index.js";
+import { ref, type Ref } from "vue";
+import { useControllableState, useDismissal, useFocusTrap } from "../../primitives/index.js";
 // @generated:end
 
 // @custom:start imports
@@ -23,7 +23,6 @@ export interface UseCommandResult {
   search: Ref<string>;
   setSearch: (next: string) => void;
   panelRef: Ref<HTMLElement | null>;
-  anchorRef: Ref<HTMLElement | null>;
   handleInputKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
@@ -34,16 +33,27 @@ export interface UseCommandResult {
 
 // @generated:start hook
 export function useCommand(options: UseCommandOptions = {}): UseCommandResult {
+  const { value: open, set: setOpen } = useControllableState<boolean>({
+    controlled: options.open,
+    defaultValue: options.defaultOpen ?? false,
+    onChange: options.onOpenChange,
+  });
+
   const { value: search, set: setSearch } = useControllableState<string>({
     controlled: options.search,
     defaultValue: options.defaultSearch ?? "",
     onChange: options.onSearchChange,
   });
 
-  const anchorToggle = useAnchorToggle({
-    open: options.open,
-    defaultOpen: options.defaultOpen ?? false,
-    onOpenChange: options.onOpenChange,
+  const panelRef = ref<HTMLElement | null>(null);
+  useFocusTrap(panelRef, {
+    active: open,
+  });
+
+  useDismissal({
+    open: () => open.value,
+    closeOnEscape: () => true,
+    onDismiss: () => setOpen(false),
   });
 
   function handleInputKeydown(event: KeyboardEvent): void {
@@ -106,12 +116,11 @@ export function useCommand(options: UseCommandOptions = {}): UseCommandResult {
   }
 
   return {
-    open: anchorToggle.open,
-    setOpen: anchorToggle.setOpen,
+    open,
+    setOpen,
     search,
     setSearch,
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef,
+    panelRef,
     handleInputKeydown,
   };
 }

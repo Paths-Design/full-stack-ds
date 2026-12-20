@@ -54,7 +54,7 @@
         }
       },
       "inputWrapper": {
-        "tag": "div",
+        "tag": "label",
         "description": "Layout wrapper that pairs the search icon with the search input.",
         "role": "group"
       },
@@ -84,7 +84,10 @@
         "description": "Listbox containing grouped command options and empty-state feedback.",
         "role": "group",
         "aria": {
-          "role": "listbox"
+          "role": "listbox",
+          "attributes": [
+            "aria-label"
+          ]
         }
       },
       "group": {
@@ -185,7 +188,7 @@
           },
           "children": [
             {
-              "tag": "div",
+              "tag": "label",
               "part": "inputWrapper",
               "children": [
                 {
@@ -218,6 +221,9 @@
               "part": "list",
               "attrs": {
                 "role": "listbox"
+              },
+              "bindings": {
+                "aria-label": "prop:searchLabel"
               },
               "children": [
                 {
@@ -288,7 +294,7 @@
         {
           "name": "searchLabel",
           "type": "string",
-          "description": "Accessible label for the command search input.",
+          "description": "Accessible label shared by the command search input and results list.",
           "required": true
         },
         {
@@ -432,8 +438,14 @@
       }
     ]
   },
+  "interaction": {
+    "channel": "open",
+    "content": "dialog",
+    "presence": "unmount",
+    "triggers": []
+  },
   "focus": {
-    "strategy": "manual",
+    "strategy": "trap",
     "orientation": "vertical",
     "initialFocus": "input",
     "wrap": true,
@@ -527,10 +539,10 @@
       "description": "Points to the currently highlighted item's id."
     },
     {
-      "from": "list",
+      "from": "inputWrapper",
       "to": "input",
-      "attribute": "aria-labelledby",
-      "description": "Listbox shares the input's accessible name."
+      "attribute": "for",
+      "description": "The search field and its icon share a label target."
     }
   ],
   "a11y": {

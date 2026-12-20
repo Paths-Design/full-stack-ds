@@ -1,6 +1,6 @@
 // @generated:start imports
 import type { ReactiveControllerHost } from 'lit';
-import { AnchorToggleController, ControllableStateController } from '../../primitives/index.js';
+import { ControllableStateController, DismissalController, FocusTrapController } from '../../primitives/index.js';
 // @generated:end
 
 // @custom:start imports
@@ -15,6 +15,7 @@ export interface CommandBehaviorOptions {
   search?: () => string | undefined;
   defaultSearch?: string;
   onSearchChange?: (value: string) => void;
+  containerEl?: HTMLElement;
 }
 // @generated:end
 
@@ -24,27 +25,35 @@ export interface CommandBehaviorOptions {
 
 // @generated:start hook
 export class CommandBehavior {
+  readonly openState: ControllableStateController<boolean>;
   readonly searchState: ControllableStateController<string>;
-  readonly anchorToggle: AnchorToggleController;
+  readonly focusTrap: FocusTrapController;
+  readonly dismissal: DismissalController;
 
   constructor(host: ReactiveControllerHost, private opts: CommandBehaviorOptions = {}) {
+    this.openState = new ControllableStateController<boolean>(host, {
+      controlled: opts.open,
+      defaultValue: opts.defaultOpen ?? false,
+      onChange: opts.onOpenChange,
+    });
     this.searchState = new ControllableStateController<string>(host, {
       controlled: opts.search,
       defaultValue: opts.defaultSearch ?? "",
       onChange: opts.onSearchChange,
     });
-    this.anchorToggle = new AnchorToggleController(
-      host as ReactiveControllerHost & EventTarget,
-      {
-        open: opts.open,
-        defaultOpen: opts.defaultOpen ?? false,
-        onOpenChange: opts.onOpenChange,
-      },
-    );
+    this.focusTrap = new FocusTrapController(host, {
+      getActive: () => this.openState.value,
+      getContainer: () => opts.containerEl ?? null,
+    });
+    this.dismissal = new DismissalController(host, {
+      open: () => this.openState.value,
+      closeOnEscape: () => true,
+      onDismiss: () => { this.openState.set(false); },
+    });
   }
 
-  get open(): boolean { return this.anchorToggle.open; }
-  setOpen(value: boolean) { this.anchorToggle.setOpen(value); }
+  get open(): boolean { return this.openState.value; }
+  setOpen(value: boolean) { this.openState.set(value); }
 
   get search(): string { return this.searchState.value; }
   setSearch(value: string) { this.searchState.set(value); }

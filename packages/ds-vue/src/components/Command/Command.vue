@@ -68,7 +68,19 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     for (const item of items) for (let node = nextAncestor(item); node; node = nextAncestor(node)) ancestors.add(node);
     for (const node of ancestors) if (!roots.has(node)) observer.observe(node, {attributes:true,attributeFilter:['hidden']});
   };
-  const click = (event: Event) => { apply(); if (event.composedPath().some(node => node instanceof HTMLElement && owned.has(node))) { event.preventDefault(); event.stopImmediatePropagation(); } };
+  const click = (event: Event) => {
+    apply();
+    const item = event.composedPath().find((node): node is HTMLElement =>
+      node instanceof HTMLElement && node.matches(selector));
+    if (!item) return;
+    for (let node: Element | null = item; node; node = nextAncestor(node)) {
+      if (owned.has(item) || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+    }
+  };
   input.addEventListener('keydown',apply,true);
   list.addEventListener('click',click,true);
   list.addEventListener('slotchange',apply);
@@ -120,6 +132,7 @@ const behavior = useCommand({
   defaultSearch: props.defaultSearch,
   onSearchChange: (...args) => props.onSearchChange?.(...args),
 });
+function bindInteractionPanel(element: unknown): void { behavior.panelRef.value = element instanceof HTMLElement ? element : null; }
 const resultFilterInput = resultInputRef<HTMLElement | null>(null);
 watchResults(cleanup => { const query = behavior.search.value; const enabled = props.shouldFilter; const predicate = props.filter; cleanup(fsdsFilterResults(resultFilterInput.value, query, enabled, predicate, ".command__item[role=\"option\"]", "data-value", () => behavior.search.value)); });
 // @generated:end
@@ -144,12 +157,12 @@ const instanceId = useId();
   <Teleport to="body">
     <div :class="classNames" :data-testid="props.dataTestid" data-fsds-component="command" data-fsds-box="">
       <div v-if="behavior.open.value" :class="'command__overlay'" aria-hidden="true" @click.self="behavior.setOpen(false)"></div>
-      <div v-if="behavior.open.value" :class="'command__dialog'" role="dialog" aria-modal="true" :aria-label="props.label">
-        <div :class="'command__inputWrapper'">
+      <div v-if="behavior.open.value" :class="'command__dialog'" :ref="bindInteractionPanel" role="dialog" aria-modal="true" :aria-label="props.label">
+        <label :class="'command__inputWrapper'" :for="`${instanceId}-input`">
           <Icon :class="'command__searchIcon'" name="search" size="sm" />
           <input :class="'command__input'" ref="resultFilterInput" type="search" role="combobox" aria-autocomplete="list" @input="(e) => requestNativeTextChange(e, () => behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => behavior.search.value)" @keydown="behavior.handleInputKeydown" :aria-expanded="behavior.open.value" :aria-label="props.searchLabel" :placeholder="props.placeholder" :value="behavior.search.value" :id="`${instanceId}-input`" :aria-controls="`${instanceId}-list`" />
-        </div>
-        <div :class="'command__list'" role="listbox" :id="`${instanceId}-list`" :aria-labelledby="`${instanceId}-input`">
+        </label>
+        <div :class="'command__list'" role="listbox" :aria-label="props.searchLabel" :id="`${instanceId}-list`">
           <div v-if="props.noResults" :class="'command__empty'">
             {{ props.emptyMessage }}
           </div>

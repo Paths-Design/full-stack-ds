@@ -68,7 +68,19 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     for (const item of items) for (let node = nextAncestor(item); node; node = nextAncestor(node)) ancestors.add(node);
     for (const node of ancestors) if (!roots.has(node)) observer.observe(node, {attributes:true,attributeFilter:['hidden']});
   };
-  const click = (event: Event) => { apply(); if (event.composedPath().some(node => node instanceof HTMLElement && owned.has(node))) { event.preventDefault(); event.stopImmediatePropagation(); } };
+  const click = (event: Event) => {
+    apply();
+    const item = event.composedPath().find((node): node is HTMLElement =>
+      node instanceof HTMLElement && node.matches(selector));
+    if (!item) return;
+    for (let node: Element | null = item; node; node = nextAncestor(node)) {
+      if (owned.has(item) || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+    }
+  };
   input.addEventListener('keydown',apply,true);
   list.addEventListener('click',click,true);
   list.addEventListener('slotchange',apply);
@@ -299,7 +311,7 @@ export function Command({
   slots,
   ...rest
 }: CommandProps) {
-  const { open, setOpen, search, setSearch, handleInputKeydown, renderInPortal } = useCommand({
+  const { panelRef, open, setOpen, search, setSearch, handleInputKeydown, renderInPortal } = useCommand({
     open: controlledOpen,
     defaultOpen,
     onOpenChange,
@@ -327,12 +339,12 @@ export function Command({
         <div className="command__overlay" aria-hidden="true" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }} />
       ) : null}
       {open ? (
-        <div className="command__dialog" role="dialog" aria-modal="true" aria-label={label}>
-          <div className="command__inputWrapper">
+        <div className="command__dialog" role="dialog" aria-modal="true" aria-label={label} ref={panelRef}>
+          <label className="command__inputWrapper" htmlFor={`${instanceId}-input`}>
             <Icon className="command__searchIcon" name="search" size="sm" />
             <input className="command__input" ref={setResultFilterInput} type="search" role="combobox" aria-autocomplete="list" onChange={nativeTextSearch.onChange} onKeyDown={handleInputKeydown} aria-expanded={open} aria-label={searchLabel} placeholder={placeholder} value={nativeTextSearch.value} id={`${instanceId}-input`} aria-controls={`${instanceId}-list`} />
-          </div>
-          <div className="command__list" role="listbox" id={`${instanceId}-list`} aria-labelledby={`${instanceId}-input`}>
+          </label>
+          <div className="command__list" role="listbox" aria-label={searchLabel} id={`${instanceId}-list`}>
             {noResults ? (
               <div className="command__empty">
                 {emptyMessage}

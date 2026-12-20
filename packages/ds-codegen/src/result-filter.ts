@@ -59,7 +59,19 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     for (const item of items) for (let node = nextAncestor(item); node; node = nextAncestor(node)) ancestors.add(node);
     for (const node of ancestors) if (!roots.has(node)) observer.observe(node, {attributes:true,attributeFilter:['hidden']});
   };
-  const click = (event: Event) => { apply(); if (event.composedPath().some(node => node instanceof HTMLElement && owned.has(node))) { event.preventDefault(); event.stopImmediatePropagation(); } };
+  const click = (event: Event) => {
+    apply();
+    const item = event.composedPath().find((node): node is HTMLElement =>
+      node instanceof HTMLElement && node.matches(selector));
+    if (!item) return;
+    for (let node: Element | null = item; node; node = nextAncestor(node)) {
+      if (owned.has(item) || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+    }
+  };
   input.addEventListener('keydown',apply,true);
   list.addEventListener('click',click,true);
   list.addEventListener('slotchange',apply);

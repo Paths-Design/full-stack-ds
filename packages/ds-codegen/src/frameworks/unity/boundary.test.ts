@@ -32,6 +32,23 @@ const boundaryOf = (rules: Record<string, unknown>[]): Boundary => validateBound
 const CORPUS_TIMEOUT_MS = 120_000;
 
 describe("Unity support boundary", () => {
+  it("separates externally opened result surfaces from native modal focus and presence", () => {
+    const palette = classifyContract(load("Command"));
+    const modal = classifyContract(load("Dialog"));
+    const leaf = (rows: typeof palette, path: string) => rows.find(candidate => candidate.pointer === path);
+    expect(leaf(palette, "/interaction/triggers")).toMatchObject({
+      value: [], rule: "interaction-external-trigger-list", disposition: "refused",
+    });
+    for (const path of ["/focus/strategy", "/focus/wrap", "/focus/orientation", "/interaction/presence"]) {
+      expect(leaf(palette, path)).toMatchObject({ rule: "result-surface-behavior", disposition: "pending" });
+    }
+    expect(leaf(modal, "/focus/strategy")).toMatchObject({ rule: "focus-modal-lowered", disposition: "lowered" });
+    expect(leaf(modal, "/interaction/triggers/0/operation")).toMatchObject({ rule: "interaction-close-operation", disposition: "lowered" });
+    const invalid = load("Command");
+    Object.assign(invalid.interaction!, { triggers: [{ part: "input", operation: "invented" }] });
+    expect(leaf(classifyContract(invalid), "/interaction/triggers/0/operation")?.disposition).toBe("unclassified");
+  });
+
   it.each(["Button", "Chip"])("classifies the %s tooltip binding independently of the click action", name => {
     const titles = classifyContract(load(name)).filter(leaf => leaf.pointer.endsWith("/bindings/title"));
     expect(titles).toMatchObject([{ rule: "anatomy-dom-title-binding-refused", disposition: "refused" }]);

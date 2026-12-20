@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css, nothing } from 'lit';
+import { ref } from 'lit/directives/ref.js';
 import { requestNativeTextChange } from "../../primitives/interaction.js";
 import { property } from 'lit/decorators.js';
 import '../Icon/Icon.js';
@@ -68,7 +69,19 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     for (const item of items) for (let node = nextAncestor(item); node; node = nextAncestor(node)) ancestors.add(node);
     for (const node of ancestors) if (!roots.has(node)) observer.observe(node, {attributes:true,attributeFilter:['hidden']});
   };
-  const click = (event: Event) => { apply(); if (event.composedPath().some(node => node instanceof HTMLElement && owned.has(node))) { event.preventDefault(); event.stopImmediatePropagation(); } };
+  const click = (event: Event) => {
+    apply();
+    const item = event.composedPath().find((node): node is HTMLElement =>
+      node instanceof HTMLElement && node.matches(selector));
+    if (!item) return;
+    for (let node: Element | null = item; node; node = nextAncestor(node)) {
+      if (owned.has(item) || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+    }
+  };
   input.addEventListener('keydown',apply,true);
   list.addEventListener('click',click,true);
   list.addEventListener('slotchange',apply);
@@ -352,10 +365,13 @@ export class CommandElement extends LitElement {
   @property({ type: String }) label!: string;
   @property({ type: Boolean }) shouldFilter?: boolean = true;
   @property({ attribute: false }) filter?: ((value: string, search: string) => number) | undefined;
+  private interactionPanel?: HTMLElement;
 
   private initializedBehavior?: CommandBehavior;
   private get behavior(): CommandBehavior {
+    const host = this;
     return this.initializedBehavior ??= new CommandBehavior(this, {
+    get containerEl() { return host.interactionPanel; },
     open: () => this.open,
     defaultOpen: this.defaultOpen,
     onOpenChange: (v) => this.onOpenChange?.(v),
@@ -413,12 +429,12 @@ export class CommandElement extends LitElement {
   <div class=${'command__overlay'} aria-hidden="true" data-fsds-channel-renders="open"></div>
   ` : nothing}
   ${this.behavior.open ? html`
-  <div class=${'command__dialog'} role="dialog" aria-modal="true" aria-label=${ifDefined(this.label)} data-fsds-channel-renders="open" @click=${(e: Event) => e.stopPropagation()}>
-    <div class=${'command__inputWrapper'}>
+  <div class=${'command__dialog'} ${ref(element => { this.interactionPanel = element instanceof HTMLElement ? element : undefined; })} role="dialog" aria-modal="true" aria-label=${ifDefined(this.label)} data-fsds-channel-renders="open" @click=${(e: Event) => e.stopPropagation()}>
+    <label class=${'command__inputWrapper'} for="command-input">
       <fsds-icon class=${'command__searchIcon'} .name=${"search"} .size=${"sm"}></fsds-icon>
       <input class=${'command__input'} type="search" role="combobox" aria-autocomplete="list" @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => this.behavior.search)} @keydown=${(e: KeyboardEvent) => this.behavior.handleInputKeydown(e)} aria-expanded=${this.behavior.open ? 'true' : 'false'} aria-label=${ifDefined(this.searchLabel)} placeholder=${ifDefined(this.placeholder)} .value=${this.behavior.search} id="command-input" aria-controls="command-list" />
-    </div>
-    <div class=${'command__list'} role="listbox" id="command-list" aria-labelledby="command-input">
+    </label>
+    <div class=${'command__list'} role="listbox" aria-label=${ifDefined(this.searchLabel)} id="command-list">
       ${this.noResults ? html`
       <div class=${'command__empty'}>${this.emptyMessage}</div>
       ` : nothing}

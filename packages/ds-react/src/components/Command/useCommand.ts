@@ -1,6 +1,6 @@
 // @generated:start imports
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from "react";
-import { useAnchorToggle, useControllableState, usePortal } from "../../primitives/hooks";
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject, useRef } from "react";
+import { useControllableState, useDismissal, useFocusTrap, usePortal } from "../../primitives/hooks";
 // @generated:end
 
 // @custom:start imports
@@ -29,7 +29,6 @@ export interface UseCommandResult {
   search: string;
   setSearch: (next: string) => void;
   panelRef: RefObject<HTMLDivElement | null>;
-  anchorRef: RefObject<HTMLElement | null>;
   renderInPortal: (node: ReactNode) => ReactNode;
   handleInputKeydown: (event: ReactKeyboardEvent<HTMLElement>) => void;
 }
@@ -41,17 +40,26 @@ export interface UseCommandResult {
 
 // @generated:start hook
 export function useCommand(options: UseCommandOptions = {}): UseCommandResult {
+  const [open, setOpen] = useControllableState<boolean>({
+    controlled: options.open,
+    defaultValue: options.defaultOpen ?? false,
+    onChange: options.onOpenChange,
+  });
+
   const [search, setSearch] = useControllableState<string>({
     controlled: options.search,
     defaultValue: options.defaultSearch ?? "",
     onChange: options.onSearchChange,
   });
 
-  // anchor + panel refs come from useAnchorToggle below.
-  const anchorToggle = useAnchorToggle({
-    open: options.open,
-    defaultOpen: options.defaultOpen ?? false,
-    onOpenChange: options.onOpenChange,
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDismissal({
+    open: open,
+    onDismiss: () => setOpen(false),
+  });
+
+  useFocusTrap(panelRef, {
+    active: open,
   });
 
   const portal = usePortal({
@@ -117,12 +125,11 @@ export function useCommand(options: UseCommandOptions = {}): UseCommandResult {
     next.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   };
   return {
-    open: anchorToggle.open,
-    setOpen: anchorToggle.setOpen,
+    open,
+    setOpen,
     search,
     setSearch,
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef as RefObject<HTMLDivElement | null>,
+    panelRef,
     handleInputKeydown,
     renderInPortal: portal.render,
   };

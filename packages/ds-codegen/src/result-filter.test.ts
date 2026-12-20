@@ -174,3 +174,46 @@ it('classifies the web result projection separately from native search channels'
     }
   }
 });
+
+it.each(["aria-disabled", "disabled", "inert"])("blocks %s options and their descendants without swallowing the next enabled click", attribute => {
+  const f = fixture();
+  const onClick = vi.fn();
+  const item = f.items[0]!;
+  const child = document.createElement("span");
+  item.append(child);
+  item.addEventListener("click", onClick);
+  f.run("", false);
+  const click = () => child.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }));
+  item.setAttribute(attribute, "true");
+  expect(click()).toBe(false);
+  expect(onClick).not.toHaveBeenCalled();
+  item.removeAttribute(attribute);
+  const group = document.createElement("div");
+  item.before(group);
+  group.append(item);
+  group.setAttribute(attribute, "true");
+  expect(click()).toBe(false);
+  expect(onClick).not.toHaveBeenCalled();
+  group.removeAttribute(attribute);
+  expect(click()).toBe(true);
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it("uses the caller's search label for the listbox instead of the editable search value", () => {
+  type Node = {part?: string; children?: Node[]; bindings?: Record<string, string>};
+  const find = (node: Node, part: string): Node | undefined =>
+    node.part === part ? node : node.children?.map(n => find(n, part)).find(Boolean);
+  expect(find(contract.anatomy.dom, "list")?.bindings?.["aria-label"]).toBe("prop:searchLabel");
+  expect(find(contract.anatomy.dom, "input")?.bindings?.["aria-label"]).toBe("prop:searchLabel");
+  expect(contract.relationships).not.toContainEqual(expect.objectContaining({ from:"list", attribute:"aria-labelledby", to:"input" }));
+});
+
+it("routes the dialog focus trap to its rendered panel while the input owns active descendants", () => {
+  const renamed = structuredClone(contract);
+  renamed.name = "ActionPalette";
+  const palette = buildComponentIR(renamed);
+  expect(palette.interaction?.content.name).toBe("dialog");
+  expect(palette.interaction?.focusContainer).toBe(true);
+  expect(palette.behavior.focus?.initialFocus).toBe("input");
+  expect(palette.resultFilter).toBeDefined();
+});

@@ -67,7 +67,19 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     for (const item of items) for (let node = nextAncestor(item); node; node = nextAncestor(node)) ancestors.add(node);
     for (const node of ancestors) if (!roots.has(node)) observer.observe(node, {attributes:true,attributeFilter:['hidden']});
   };
-  const click = (event: Event) => { apply(); if (event.composedPath().some(node => node instanceof HTMLElement && owned.has(node))) { event.preventDefault(); event.stopImmediatePropagation(); } };
+  const click = (event: Event) => {
+    apply();
+    const item = event.composedPath().find((node): node is HTMLElement =>
+      node instanceof HTMLElement && node.matches(selector));
+    if (!item) return;
+    for (let node: Element | null = item; node; node = nextAncestor(node)) {
+      if (owned.has(item) || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+    }
+  };
   input.addEventListener('keydown',apply,true);
   list.addEventListener('click',click,true);
   list.addEventListener('slotchange',apply);
@@ -139,12 +151,12 @@ const instanceId = $props.id();
   <div class={'command__overlay'} aria-hidden="true" onclick={(e) => { if (e.target === e.currentTarget) { behavior.setOpen(false); } }}></div>
   {/if}
   {#if behavior.open}
-  <div class={'command__dialog'} role="dialog" aria-modal="true" aria-label={label}>
-    <div class={'command__inputWrapper'}>
+  <div class={'command__dialog'} bind:this={behavior.panelRef.el} role="dialog" aria-modal="true" aria-label={label}>
+    <label class={'command__inputWrapper'} for={`${instanceId}-input`}>
       <Icon class={'command__searchIcon'} name="search" size="sm" />
       <input class={'command__input'} bind:this={resultFilterInput} type="search" role="combobox" aria-autocomplete="list" oninput={(e) => requestNativeTextChange(e, () => behavior.setSearch((e.currentTarget as HTMLInputElement).value), () => behavior.search)} onkeydown={behavior.handleInputKeydown} aria-expanded={behavior.open} aria-label={searchLabel} placeholder={placeholder} value={behavior.search} id={`${instanceId}-input`} aria-controls={`${instanceId}-list`} />
-    </div>
-    <div class={'command__list'} role="listbox" id={`${instanceId}-list`} aria-labelledby={`${instanceId}-input`}>
+    </label>
+    <div class={'command__list'} role="listbox" aria-label={searchLabel} id={`${instanceId}-list`}>
       {#if noResults}
       <div class={'command__empty'}>{emptyMessage}</div>
       {/if}
