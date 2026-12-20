@@ -46,3 +46,11 @@ evidence:
     exit_code: 0
     artifact_path: packages/ds-codegen/src/analytical/graph-projection.test.ts
     commit_sha: "2558151fb27a2042e9805dc61238a80d70b1e3ec"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Occupied mutation identity yielded a fresh distinct label with unchanged cardinality and incidence. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/gmain-graph.json and gmain-tests.log
+    recorded_at: "2026-12-20T11:09:23.136Z"
+    command: "pnpm exec vitest run packages/ds-codegen/src/analytical/{corpus-integrity,graph-projection}.test.ts"
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/graph-projection.test.ts
+    commit_sha: "2558151fb27a2042e9805dc61238a80d70b1e3ec"
