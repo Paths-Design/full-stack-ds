@@ -3006,6 +3006,32 @@ describe("an oracle-separated pair is NECESSARY for a witness and not sufficient
     }
   });
 
+  it("requires a single occupied along slot even with multiple assertions", () => {
+    const base = "FX_N_STOCK_SUM_ALONG_PRODUCT";
+    const side = (sum: boolean, minimum: boolean) => ({
+      base,
+      patch: [{ set: "assertions", value: [
+        { kind: "aggregate", relation: "stock", field: "on_hand", op: "sum", ...(sum ? { along: ["product"] } : {}) },
+        { kind: "aggregate", relation: "stock", field: "on_hand", op: "min", ...(minimum ? { along: ["product"] } : {}) },
+      ] }],
+      outcome: sum ? outcomeFrom("admissible") : outcomeFrom("illegal", ["REL_ADDITIVITY_SUM_SEMIADDITIVE"]),
+      cause: "Only the sum combines balances. It must preserve date regardless of the minimum request.",
+    });
+    const coordinates = ["assertion.aggregate.along#present"];
+    for (const reverse of [false, true]) {
+      for (const [left, right, valid] of [
+        [side(true, false), side(false, false), true],
+        [side(true, true), side(false, false), false],
+        [side(true, true), side(false, true), false],
+      ] as const) {
+        const [a, b] = reverse ? [right, left] : [left, right];
+        const result = checkWitness({ coordinates, a, b }, kernel, oracle);
+        expect(result.failures.map((f) => f.code)).toEqual(valid ? [] : ["DIFFERENCE_MISATTRIBUTED"]);
+        expect(result.ok).toBe(valid);
+      }
+    }
+  });
+
   it("accepts a slot-local erasure whose introduced finding is the CORPUS's semantic rule, and still refuses a well-formedness break", () => {
     // This pair was refused before REL-ISOLATION-SLOT-LOCAL-01, and the refusal was the
     // exemption's SCOPE and not its principle: the exemption was written for "a member pair on
