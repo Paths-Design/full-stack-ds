@@ -801,6 +801,7 @@ function generateCompoundStateTypes(ir: ComponentIR): string {
   lines.push(`  registeredTabs: string[];`);
   lines.push(`  idBase: string;`);
   lines.push(`  orientation: "horizontal" | "vertical";`);
+  lines.push(`  rootModifierClasses?: string;`);
   lines.push(`  activationMode: "automatic" | "manual";`);
   lines.push(`  loop: boolean;`);
   lines.push(`  unmountInactive: boolean;`);
@@ -900,6 +901,9 @@ function generateCompoundStateRootClass(ir: ComponentIR): string {
   lines.push(`      registeredTabs: this.behavior.registeredTabs,`);
   lines.push(`      idBase: this.resolvedIdBase,`);
   lines.push(`      orientation: this.orientation ?? "horizontal",`);
+  lines.push(`      rootModifierClasses: Object.entries(this._rootClasses)`);
+  lines.push(`        .filter(([key, enabled]) => key !== "${ir.classRecipe.base}" && enabled)`);
+  lines.push(`        .map(([key]) => key).join(" "),`);
   lines.push(`      activationMode: this.activationMode ?? "automatic",`);
   lines.push(`      loop: this.loop ?? true,`);
   lines.push(`      unmountInactive: this.unmountInactive ?? true,`);
@@ -913,13 +917,16 @@ function generateCompoundStateRootClass(ir: ComponentIR): string {
     ir.classRecipe.valueModifiers.length > 0 ||
     ir.classRecipe.booleanModifiers.length > 0;
 
+  lines.push(`  private get _rootClasses() {`);
+  lines.push(`    return {`);
+  lines.push(generateClassMapObject(ir));
+  lines.push(`    };`);
+  lines.push(`  }`);
+  lines.push(``);
   lines.push(`  override render() {`);
   if (hasClassMap) {
-    lines.push(`    const classes = {`);
-    lines.push(generateClassMapObject(ir));
-    lines.push(`    };`);
     lines.push(
-      `    return html\`<div data-fsds-box="" class=\${classMap(classes)}><slot></slot></div>\`;`,
+      `    return html\`<div data-fsds-box="" class=\${classMap(this._rootClasses)}><slot></slot></div>\`;`,
     );
   } else {
     lines.push(
@@ -1006,14 +1013,20 @@ function generateTabsListClass(ir: ComponentIR): string {
 
   lines.push(`  override render() {`);
   lines.push(`    let orientation = "horizontal";`);
-  lines.push(`    try { orientation = this._ctx.value.orientation; } catch { /* no context yet */ }`);
+  lines.push(`    let modifiers = "";`);
+  lines.push(`    try {`);
+  lines.push(`      orientation = this._ctx.value.orientation;`);
+  lines.push(`      modifiers = this._ctx.value.rootModifierClasses ?? "";`);
+  lines.push(`    } catch { /* no context yet */ }`);
   // The tablist is an interactive role hosting the delegated roving keydown
   // (connectedCallback addEventListener); it must be programmatically
   // focusable (APG) but stays out of tab order.
   lines.push(`    this.setAttribute("role", "tablist");`);
   lines.push(`    this.setAttribute("tabindex", "-1");`);
   lines.push(`    this.setAttribute("aria-orientation", orientation);`);
-  lines.push(`    return html\`<div class="${cssClass}"><slot></slot>${ornamentMarkup}</div>\`;`);
+  // A descendant selector cannot cross from the root's shadow into the list's.
+  // Recreate just the selector ancestry without another root box or token scope.
+  lines.push(`    return html\`<div style="display: contents" class=\${modifiers}><div class="${cssClass}"><slot></slot>${ornamentMarkup}</div></div>\`;`);
   lines.push(`  }`);
   lines.push(`}`);
   lines.push(``);
@@ -1124,18 +1137,13 @@ function generateTabsPanelClass(ir: ComponentIR): string {
   lines.push(``);
   lines.push(`  private _ctx = new ContextConsumerController(this, TABS_CTX);`);
   lines.push(``);
-  lines.push(`  private _updateHostAttrs(isActive: boolean, unmountInactive: boolean, idBase: string): void {`);
+  lines.push(`  private _updateHostAttrs(isActive: boolean, idBase: string): void {`);
   lines.push(`    this.setAttribute("role", "tabpanel");`);
   lines.push(`    this.setAttribute("id", \`\${idBase}-panel-\${this.value}\`);`);
   lines.push(`    this.setAttribute("aria-labelledby", \`\${idBase}-tab-\${this.value}\`);`);
-  lines.push(`    this.setAttribute("tabindex", "0");`);
-  lines.push(`    if (!unmountInactive) {`);
-  lines.push(`      // Keep all panels in the DOM; toggle hidden attribute.`);
-  lines.push(`      if (isActive) this.removeAttribute("hidden");`);
-  lines.push(`      else this.setAttribute("hidden", "");`);
-  lines.push(`    } else {`);
-  lines.push(`      this.removeAttribute("hidden");`);
-  lines.push(`    }`);
+  // Omitting inactive slot content still leaves its custom-element host in the tab order.
+  lines.push(`    this.setAttribute("tabindex", isActive ? "0" : "-1");`);
+  lines.push(`    this.toggleAttribute("hidden", !isActive);`);
   lines.push(`  }`);
   lines.push(``);
   lines.push(`  override render() {`);
@@ -1148,7 +1156,7 @@ function generateTabsPanelClass(ir: ComponentIR): string {
   lines.push(`      unmountInactive = ctx.unmountInactive;`);
   lines.push(`      idBase = ctx.idBase;`);
   lines.push(`    } catch { /* no context yet */ }`);
-  lines.push(`    this._updateHostAttrs(isActive, unmountInactive, idBase);`);
+  lines.push(`    this._updateHostAttrs(isActive, idBase);`);
   lines.push(`    if (unmountInactive && !isActive) return html\`\`;`);
   lines.push(`    return html\`<div class="${cssClass}"><slot></slot></div>\`;`);
   lines.push(`  }`);

@@ -28,6 +28,7 @@ export interface TabsContextValue {
   registeredTabs: string[];
   idBase: string;
   orientation: "horizontal" | "vertical";
+  rootModifierClasses?: string;
   activationMode: "automatic" | "manual";
   loop: boolean;
   unmountInactive: boolean;
@@ -316,20 +317,26 @@ export class TabsElement extends LitElement {
       registeredTabs: this.behavior.registeredTabs,
       idBase: this.resolvedIdBase,
       orientation: this.orientation ?? "horizontal",
+      rootModifierClasses: Object.entries(this._rootClasses)
+        .filter(([key, enabled]) => key !== "tabs" && enabled)
+        .map(([key]) => key).join(" "),
       activationMode: this.activationMode ?? "automatic",
       loop: this.loop ?? true,
       unmountInactive: this.unmountInactive ?? true,
     });
   }
 
-  override render() {
-    const classes = {
+  private get _rootClasses() {
+    return {
       'tabs': true,
       [`tabs--${(this.orientation ?? "horizontal")}`]: !!(this.orientation ?? "horizontal"),
       [`tabs--${(this.appearance ?? "underline")}`]: !!(this.appearance ?? "underline"),
       [`tabs--${(this.activationMode ?? "automatic")}`]: !!(this.activationMode ?? "automatic"),
     };
-    return html`<div data-fsds-box="" class=${classMap(classes)}><slot></slot></div>`;
+  }
+
+  override render() {
+    return html`<div data-fsds-box="" class=${classMap(this._rootClasses)}><slot></slot></div>`;
   }
 }
 
@@ -612,11 +619,15 @@ export class TabsListElement extends LitElement {
 
   override render() {
     let orientation = "horizontal";
-    try { orientation = this._ctx.value.orientation; } catch { /* no context yet */ }
+    let modifiers = "";
+    try {
+      orientation = this._ctx.value.orientation;
+      modifiers = this._ctx.value.rootModifierClasses ?? "";
+    } catch { /* no context yet */ }
     this.setAttribute("role", "tablist");
     this.setAttribute("tabindex", "-1");
     this.setAttribute("aria-orientation", orientation);
-    return html`<div class="tabs__list"><slot></slot><span class="tabs__indicator" aria-hidden="true"></span></div>`;
+    return html`<div style="display: contents" class=${modifiers}><div class="tabs__list"><slot></slot><span class="tabs__indicator" aria-hidden="true"></span></div></div>`;
   }
 }
 
@@ -1100,18 +1111,12 @@ export class TabsPanelElement extends LitElement {
 
   private _ctx = new ContextConsumerController(this, TABS_CTX);
 
-  private _updateHostAttrs(isActive: boolean, unmountInactive: boolean, idBase: string): void {
+  private _updateHostAttrs(isActive: boolean, idBase: string): void {
     this.setAttribute("role", "tabpanel");
     this.setAttribute("id", `${idBase}-panel-${this.value}`);
     this.setAttribute("aria-labelledby", `${idBase}-tab-${this.value}`);
-    this.setAttribute("tabindex", "0");
-    if (!unmountInactive) {
-      // Keep all panels in the DOM; toggle hidden attribute.
-      if (isActive) this.removeAttribute("hidden");
-      else this.setAttribute("hidden", "");
-    } else {
-      this.removeAttribute("hidden");
-    }
+    this.setAttribute("tabindex", isActive ? "0" : "-1");
+    this.toggleAttribute("hidden", !isActive);
   }
 
   override render() {
@@ -1124,7 +1129,7 @@ export class TabsPanelElement extends LitElement {
       unmountInactive = ctx.unmountInactive;
       idBase = ctx.idBase;
     } catch { /* no context yet */ }
-    this._updateHostAttrs(isActive, unmountInactive, idBase);
+    this._updateHostAttrs(isActive, idBase);
     if (unmountInactive && !isActive) return html``;
     return html`<div class="tabs__panel"><slot></slot></div>`;
   }
