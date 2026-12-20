@@ -40,3 +40,12 @@ non_functional: {}
 contracts:
   - name: 'lookup-web'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Integrated preview, exact served entry and clean revision in web/stable-identity.json. Typed keys and keyboard observations, quantities 8 and 6 to 6 and 2, widths 16 and 12 to 12 and 4 in web/stable-observed.json."
+    recorded_at: "2026-12-20T03:21:25.515Z"
+    command: node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs stable focused stable
+    exit_code: 0
+    artifact_path: e2e/analytical-inventory.ts
+    commit_sha: "89f903761a603c4585a16ada604778507a1b6fd5"
