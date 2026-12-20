@@ -1,0 +1,90 @@
+{
+  "$schema": "../../icon.contract.schema.json",
+  "schemaVersion": "1",
+  "name": "star",
+  "displayName": "Star",
+  "namespace": "fsds.icon",
+  "description": "Five-point outline for a status badge.",
+  "category": "status",
+  "tags": [
+    "star",
+    "status",
+    "badge",
+    "icon"
+  ],
+  "aliases": [],
+  "status": "active",
+  "updatedAt": "2026-12-20",
+  "semantics": {
+    "decorativeDefault": true,
+    "requiresLabelWhenStandalone": true
+  },
+  "rtl": {
+    "mirrors": false,
+    "strategy": "none"
+  },
+  "variants": {
+    "16": {
+      "name": "star-16",
+      "description": "Status star on the 16px grid.",
+      "width": 16,
+      "height": 16,
+      "viewBox": "0 0 16 16",
+      "paths": [
+        {
+          "d": "M8 1.5L10 5.25L14.18 5.99L11.23 9.05L11.82 13.26L8 11.4L4.18 13.26L4.77 9.05L1.82 5.99L6 5.25Z",
+          "fill": "none",
+          "stroke": "currentColor",
+          "strokeWidth": 1.5,
+          "strokeLineJoin": "round",
+          "strokeLineCap": "round"
+        }
+      ],
+      "platformNames": {
+        "web": "icon-star-16",
+        "android": "ui_ic_star_16dp",
+        "ios": "star-16",
+        "react": "StarIcon",
+        "svelte": "StarIcon",
+        "reactNative": "StarIcon",
+        "swift": "StarIcon",
+        "kotlin": "StarIcon"
+      }
+    },
+    "24": {
+      "name": "star-24",
+      "description": "Status star on the 24px grid.",
+      "width": 24,
+      "height": 24,
+      "viewBox": "0 0 24 24",
+      "paths": [
+        {
+          "d": "M12 2L14.94 7.95L21.51 8.91L16.76 13.55L17.88 20.09L12 17L6.12 20.09L7.24 13.55L2.49 8.91L9.06 7.95Z",
+          "fill": "none",
+          "stroke": "currentColor",
+          "strokeWidth": 1.75,
+          "strokeLineJoin": "round",
+          "strokeLineCap": "round"
+        }
+      ],
+      "platformNames": {
+        "web": "icon-star-24",
+        "android": "ui_ic_star_24dp",
+        "ios": "star-24",
+        "react": "StarIcon",
+        "svelte": "StarIcon",
+        "reactNative": "StarIcon",
+        "swift": "StarIcon",
+        "kotlin": "StarIcon"
+      }
+    }
+  },
+  "relatedIcons": [
+    "circle"
+  ],
+  "provenance": {
+    "source": "repo-authored",
+    "license": "repo-owned",
+    "notes": "Original ten-vertex outline. Starting at the top, alternate outer and inner radii every 36 degrees around the grid center. Radii are 6.5 and 3.4 on the 16 grid, 10 and 5 on the 24 grid. Coordinates round to two decimals."
+  }
+}
