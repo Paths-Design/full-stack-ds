@@ -76,12 +76,12 @@ describe("segmented channel projection", () => {
 });
 
 describe("segmented focus requests", () => {
-  function focusProbe(value?: string) {
+  function focusProbe(value?: string, onChange?: (next: string) => void) {
     const focused: number[] = [];
     let renderer!: ReactTestRenderer;
     act(() => {
       renderer = TestRenderer.create(
-        <OTP label="Verification" fieldLabel="Digit" value={value} length={3} />,
+        <OTP label="Verification" fieldLabel="Digit" value={value} onChange={onChange} length={3} />,
         {
           createNodeMock(element) {
             if (String(element.type) !== "TextInput") return null;
@@ -110,8 +110,32 @@ describe("segmented focus requests", () => {
     expect(focused).toEqual([1, 2, 0, 0, 1]);
   });
 
+  it.each(["accept", "blur", "mode", "length", "reset"])("delayed first edit respects %s", reason => {
+    const requested: string[] = [];
+    const onChange = (next: string) => requested.push(next);
+    const { renderer, focused } = focusProbe("", onChange);
+    const update = (value: string, length = 3, mode: "numeric" | "alphanumeric" = "numeric") =>
+      act(() => renderer.update(<OTP label="Verification" fieldLabel="Digit" value={value}
+        onChange={onChange} length={length} mode={mode} />));
+    act(() => { cells(renderer)[0].props.onFocus?.(); });
+    input(renderer, 0, "1");
+    update("");
+    expect(requested).toEqual(["1"]);
+    expect(focused).toEqual([]);
+    if (reason === "blur") act(() => { cells(renderer)[0].props.onBlur?.(); });
+    if (reason === "mode") update("", 3, "alphanumeric");
+    if (reason === "length") update("", 4);
+    if (reason === "reset") update("2");
+    update("1");
+    update("1");
+    expect(focused).toEqual(reason === "accept" ? [1] : []);
+    expect(displayed(renderer)).toEqual(["1", "", ""]);
+    expect(requested).toEqual(["1"]);
+  });
+
   it("does not move focus for a refused request or a later unrelated prop update", () => {
     const { renderer, focused } = focusProbe("");
+    act(() => { cells(renderer)[0].props.onFocus(); });
     input(renderer, 0, "1");
     act(() => renderer.update(<OTP label="Verification" fieldLabel="Digit" value="1" length={3} />));
     expect(focused).toEqual([]);
@@ -163,6 +187,16 @@ describe("segmented input policy", () => {
     input(renderer, 1, "!!");
     input(renderer, 1, "Aß");
     expect(events).toEqual(["change 0Aß9", "complete 0Aß9"]);
+  });
+
+  it("cannot attribute a controlled prop update to an edit without a change handler", () => {
+    const events: string[] = [];
+    const onComplete = (next: string) => events.push(next);
+    const renderer = mountOtp({ value: "12345", onComplete });
+    input(renderer, 5, "6");
+    act(() => renderer.update(<OTP label="Code" fieldLabel="Digit" value="123456" onComplete={onComplete} />));
+    expect(displayed(renderer)).toEqual(Array.from("123456"));
+    expect(events).toEqual([]);
   });
 
   it("does not complete a refused edit after an intervening controlled reset", () => {

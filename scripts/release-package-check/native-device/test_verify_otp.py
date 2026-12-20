@@ -21,6 +21,18 @@ class StepTest(unittest.TestCase):
         state["events"] += '|accept="123456"|complete="123456"'
         verify_scenario(state, "delayed-after")
 
+    def test_delayed_first_requires_focus_only_after_acceptance(self):
+        request = dict(labels=["delayedFirst"], cells=[""] * 6, parent="", focused=[0],
+                       events='change="1"')
+        accepted = dict(request, cells=["1"] + [""] * 5, parent="1", focused=[1],
+                        events='change="1"|accept="1"')
+        for phase, state, wrong in [("request", request, [1]), ("after", accepted, [0])]:
+            verify_scenario(state, "delayedFirst-" + phase)
+            with self.assertRaisesRegex(ValueError, "focus"):
+                verify_scenario(dict(state, focused=wrong), "delayedFirst-" + phase)
+        with self.assertRaisesRegex(ValueError, "callbacks"):
+            verify_scenario(dict(accepted, events=accepted["events"] + '|complete="1"'), "delayedFirst-after")
+
     def test_noneditable_cannot_pass_on_callback_silence_alone(self):
         for scenario in ("disabled", "readOnly"):
             state = dict(labels=[scenario], cells=[""] * 6, parent="", events="",

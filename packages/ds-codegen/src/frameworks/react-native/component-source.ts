@@ -535,7 +535,7 @@ function emitImports(ir: ComponentIR, component: string): string {
   if (component.includes("<RNText")) rnValueImports.add("Text as RNText");
   else rnValueImports.delete("Text as RNText");
   const reactImports = new Set(["ReactNode"]);
-  if (component.includes("<SettledTextInput") && !component.includes("<TextInput")) {
+  if (component.includes("<SettledTextInput") && !/<TextInput(?:\s|\/?>)/.test(component)) {
     rnValueImports.delete("TextInput");
     rnTypeImports.add("TextInput");
   }
@@ -1094,13 +1094,18 @@ function emitComponent(ir: ComponentIR): string {
         `  const segmentPattern = useMemo(() => ${mode} === "alphanumeric" ? /^[\\p{L}\\p{Nd}]+$/u : /^\\p{Nd}+$/u, [${mode}]);`,
       ] : []),
       "  const segmentFields = useRef(new Map<number, Pick<TextInput, 'focus'>>());",
-      "  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number } | null>(null);",
+      "  const activeSegment = useRef<number | null>(null);",
+      "  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; previous: string; length?: number; mode?: string } | null>(null);",
       "  useLayoutEffect(() => {",
       "    if (!segmentRequest) return;",
+      `    const samePolicy = ${policy ? `segmentRequest.length === ${length} && segmentRequest.mode === ${mode}` : "true"};`,
+      "    // Retain an unconfirmed edit only while its originating field owns focus.",
+      `    if (samePolicy && segmentRequest.previous !== segmentRequest.next && ${value} === segmentRequest.previous && activeSegment.current === segmentRequest.origin) return;`,
       "    setSegmentRequest(null);",
+      "    if (!samePolicy) return;",
       `    if (${value} !== segmentRequest.next) return;`,
       "    segmentFields.current.get(segmentRequest.focus)?.focus();",
-      `  }, [segmentRequest, ${value}]);`,
+      `  }, [segmentRequest, ${value}${policy ? `, ${length}, ${mode}` : ""}]);`,
       ...(policy ? [
         "  // A parent may validate asynchronously. Only a committed change can confirm an edit.",
         "  const pendingCompletion = useRef<{ previous: string; next: string; length: number; mode: string } | null>(null);",
@@ -2325,6 +2330,8 @@ function emitNodeProps(
       const disabled = node.bindings.disabled ? bindingExpr(node.bindings.disabled, ir) : "false";
       const readOnlyBinding = node.bindings["aria-readonly"] ?? node.bindings.readonly;
       const readOnly = readOnlyBinding ? bindingExpr(readOnlyBinding, ir) : "false";
+      const channel = ir.behavior.normalizedChannels.find(candidate => candidate.name === current);
+      if (!channel) throw new Error("Missing segmented input channel: " + current);
       const policy = node.segmentPolicy;
       const length = policy && safePropName(ir, policy.lengthProp);
       props.push(
@@ -2337,6 +2344,11 @@ function emitNodeProps(
         `${pad}ref={field => { if (field) segmentFields.current.set(${index}, field); else segmentFields.current.delete(${index}); }}`,
         `${pad}value={${current}.charAt(${index}).trim()}`,
         `${pad}selectTextOnFocus`,
+        `${pad}onFocus={() => { activeSegment.current = ${index}; }}`,
+        `${pad}onBlur={() => {`,
+        `${pad}  if (activeSegment.current === ${index}) activeSegment.current = null;`,
+        `${pad}  setSegmentRequest(edit => edit?.origin === ${index} ? null : edit);`,
+        `${pad}}}`,
         `${pad}onKeyPress={({ nativeEvent: { key } }) => {`,
         `${pad}  if (${disabled}) return;`,
         `${pad}  if (key === "ArrowLeft" || (key === "Backspace" && !(${readOnly}) && !${current}.charAt(${index}).trim())) segmentFields.current.get(${index} - 1)?.focus();`,
@@ -2344,13 +2356,14 @@ function emitNodeProps(
         `${pad}}}`,
         `${pad}onChangeText={text => {`,
         `${pad}  if (${disabled} || ${readOnly}) return;`,
+        `${pad}  if (controlled${capitalize(current)} !== undefined && !${channel.changeHandlerProp}) return;`,
         ...(policy ? [
           `${pad}  if (text && (!segmentPattern.test(text) || text.length > ${length} - ${index} || Array.from(text).length !== text.length)) return;`,
           `${pad}  const payload = text;`,
         ] : [`${pad}  const payload = text.slice(-1);`]),
         `${pad}  const next = (${current}.padEnd(${index}, " ").slice(0, ${index}) + (payload || " ") + ${current}.slice(${index} + (payload.length || 1))).trimEnd();`,
         `${pad}  const focus = payload ? ${policy ? `Math.min(${index} + payload.length, ${length} - 1)` : `${index} + 1`} : ${index} - 1;`,
-        `${pad}  setSegmentRequest({ next, focus });`,
+        `${pad}  setSegmentRequest({ next, focus, origin: ${index}, previous: ${current}, ${policy ? `length: ${length}, mode: ${safePropName(ir, policy.modeProp)}` : ""} });`,
         `${pad}  if (next !== ${current}) {`,
         ...(policy ? [
           `${pad}    pendingCompletion.current = next.length === ${length} && segmentPattern.test(next)`,

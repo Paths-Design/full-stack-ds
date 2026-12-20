@@ -60,7 +60,17 @@ def verify_scenario(state, frame):
     parent = ""
     cells = [""] * 6
     events = []
-    if scenario in ("refuse", "delayed"):
+    if scenario == "delayedFirst":
+        focus = []
+        if frame.endswith("-request"):
+            events.append('change="1"')
+            focus = [0]
+        elif frame.endswith("-after"):
+            events.extend(['change="1"', 'accept="1"'])
+            cells[0] = parent = "1"
+            focus = [1]
+        expect(state["focused"], focus, "delayed first focus")
+    elif scenario in ("refuse", "delayed"):
         parent = "12345"
         cells = list(parent) + [""]
         if not frame.endswith("-before"):
@@ -114,8 +124,8 @@ def verify(device, captures):
         print(json.dumps({"step": step, "apk": apk_hash, "xml": hashlib.sha256(raw).hexdigest(),
                           **{k: v for k, v in state.items() if k != "labels"}}))
         verify_step(state, "123456"[:i])
-    for scenario in ("refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed"):
-        phases = ("before", "request", "after") if scenario == "delayed" else ("before", "after")
+    for scenario in ("refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed", "delayedFirst"):
+        phases = ("before", "request", "after") if scenario in ("delayed", "delayedFirst") else ("before", "after")
         for phase in phases:
             frame = scenario + "-" + phase
             raw = (captures / (frame + ".xml")).read_bytes()
