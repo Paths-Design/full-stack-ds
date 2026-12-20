@@ -48,3 +48,12 @@ non_functional: {}
 contracts:
   - name: 'holder-presence'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Clean /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/presence/main-holders.json, both deletions true false true, forward and backward verified at shares.share and bucketed.celsius with SAME_OUTCOME controls."
+    recorded_at: "2026-12-20T15:40:58.589Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/holder-presence/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/holder-presence/replay.mjs
+    commit_sha: e21134d569e27a2f05b10274901198a9e3509536
