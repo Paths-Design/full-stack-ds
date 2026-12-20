@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { lowerSelectedComposite } from "../../../packages/ds-codegen/src/analytical/composite-selection.ts";
 import { readFileSync } from "node:fs";
 import { discoverComposites } from "../../../packages/ds-codegen/src/analytical/composite-discovery.ts";
 import { qualifyRelation, EXPERIMENT_TARGET } from "../../../packages/ds-codegen/src/analytical/projection.ts";
@@ -31,6 +33,36 @@ function describe(tree) {
   return [tree.partition, ...(nested ? ["layer"] : []), policy].join(":");
 }
 
+// Check the serialized positions themselves against input facts. Comparing
+// just the two decoders lets the same association error pass on both sides.
+function recover(artifact, scenario, id) {
+  const { composition, datasets } = artifact.carrier;
+  assert.equal(describe(composition), id);
+  const parts = composition.combinator === "layer" ? composition.parts : composition.parts[0].composite.parts;
+  if (artifact.kind === "composite-metric") assert.deepEqual(artifact.scale, { origin: 0, unitsPerValue: 2 });
+  return parts.map(({ field, dataset }) => {
+    const matches = datasets.filter(d => d.id === dataset);
+    assert.equal(matches.length, 1);
+    const { observations, fields, grain } = matches[0].result;
+    assert.deepEqual(grain, ["symbol", "period"]);
+    assert.equal(observations.length, rows.length);
+    for (const f of ["low", field, "high"]) assert.deepEqual(fields[f].unit.units, ["u"]);
+    return rows.map(({ symbol, period, low, high, open, close }, i) => {
+      const key = [{ field: "symbol", value: symbol }, { field: "period", value: period }];
+      const entries = observations.filter(o => JSON.stringify(o.key) === JSON.stringify(key));
+      assert.equal(entries.length, 1);
+      const [entry] = entries;
+      const closing = scenario === "swapWithinMargins" ? expected.swapWithinMargins[i] : close;
+      const values = ["low", field, "high"].map(f => artifact.kind === "composite-metric" ? entry.positions[f] / 2 : entry.values[f]);
+      assert.deepEqual(values, [low, field === "open" ? open : closing, high]);
+      return { key, field, values };
+    });
+  });
+}
+
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+const revision = git("rev-parse", "HEAD");
+const changes = git("status", "--short");
 const cases = {};
 for (const name of [...expected.positive, ...Object.keys(expected.negative), "budget"]) {
   const other = structuredClone(rows);
@@ -49,7 +81,8 @@ for (const name of [...expected.positive, ...Object.keys(expected.negative), "bu
   });
   const ids = candidates.map(c => describe(c.composite));
   const outcomes = Object.fromEntries(candidates.map((c, i) => [ids[i], [c.readback.kind, c.metric.kind]]));
-  cases[name] = { complete, outcomes };
+  const observations = {};
+  cases[name] = { complete, outcomes, observations };
   if (name === "budget") {
     assert.equal(complete, false);
     assert.equal(ids.length, expected.budget);
@@ -57,6 +90,28 @@ for (const name of [...expected.positive, ...Object.keys(expected.negative), "bu
   }
   assert.equal(complete, true);
   assert.deepEqual(ids.sort(), [...expected.programs].sort());
+  if (expected.positive.includes(name)) {
+    for (const { composite, readback, metric } of candidates) {
+      if (metric.kind !== "selected") continue;
+      const id = describe(composite);
+      const wire = selection => JSON.parse(JSON.stringify(lowerSelectedComposite(selection.program)));
+      const geometry = wire(metric);
+      const text = wire(readback);
+      assert.equal(geometry.kind, "composite-metric");
+      assert.equal(text.kind, "composite-readback");
+      observations[id] = recover(geometry, name, id);
+      assert.deepEqual(observations[id], recover(text, name, id));
+      if (name === "swapWithinMargins") {
+        const target = geometry.carrier.datasets.find(d => d.id === geometry.carrier.composition.parts
+          .flatMap(p => p.kind === "composite" ? p.composite.parts : [p]).find(p => p.field === "close").dataset);
+        for (const entry of target.result.observations) {
+          const original = rows.find(row => entry.key.every(k => row[k.field] === k.value));
+          entry.positions.close = original.close * 2;
+        }
+        assert.throws(() => recover(geometry, name, id), { code: "ERR_ASSERTION" });
+      }
+    }
+  }
   for (const [id, [readback, metric]] of Object.entries(outcomes)) {
     if (expected.positive.includes(name)) {
       assert.equal(readback, "selected");
@@ -91,4 +146,6 @@ for (const [name, scenario] of Object.entries({
   }
   preview[name] = item;
 }
-console.log(JSON.stringify({ cases, preview }, null, 2));
+assert.equal(git("rev-parse", "HEAD"), revision);
+assert.equal(git("status", "--short"), changes);
+console.log(JSON.stringify({ revision, changes, cases, preview }, null, 2));

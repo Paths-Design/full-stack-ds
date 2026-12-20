@@ -26,6 +26,7 @@ export function testIntervalComparison() {
       await expect(root.locator("[data-disposition]")).toHaveText(new RegExp("^" + status + "(:|$)"));
       const count = await root.locator("[data-mark-row]").count();
       expect(count).toBe(metric === "selected" ? expected.rows.length : 0);
+      if (metric !== "selected") await expect(root.locator("[data-scale], [data-range-group], [data-panel]")).toHaveCount(0);
       const actual = await root.locator("[data-disposition]").textContent();
       if (!closes) {
         await expect(root.locator("[data-standing], [data-readback], [data-bindings], [data-scale], [data-panel], [data-metric-disposition]")).toHaveCount(0);
@@ -40,6 +41,7 @@ export function testIntervalComparison() {
       expect(observed.bindings.map(b => b.field)).toEqual(["open", "close"]);
       expect(observed.panels).toEqual(metric === "selected" ? ["q1", "q2"].map(value => ({ partition: "period", value })) : []);
       const datasets = observed.bindings.map(b => b.dataset);
+      expect(new Set(datasets).size).toBe(2);
       expect(observed.tables).toHaveLength(expected.rows.length * new Set(datasets).size);
       expected.rows.forEach(([symbol, period, open, , low, high], index) => {
         const key = [{ field: "symbol", value: symbol }, { field: "period", value: period }];
