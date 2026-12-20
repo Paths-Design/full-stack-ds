@@ -59,3 +59,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/aggregate-binding/replay.mjs
     commit_sha: "08c8c77dd5d094ad267b70afdcba900effdb6d86"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: main-replay.json daily totals 14 and 16 and transfer 5 with no failed checks. main-binding.json blockedInterval refused the retained restriction.
+    recorded_at: "2026-12-20T17:53:14.223Z"
+    command: "node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/replay.mjs && node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/aggregate-binding/replay.mjs"
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/regional/replay.mjs
+    commit_sha: "08c8c77dd5d094ad267b70afdcba900effdb6d86"
