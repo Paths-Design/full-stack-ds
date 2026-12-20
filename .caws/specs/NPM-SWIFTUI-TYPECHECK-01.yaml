@@ -1,9 +1,11 @@
 id: NPM-SWIFTUI-TYPECHECK-01
 title: 'Keep SwiftUI initializer emission compatible with root type checking'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Root and codegen type checks pass with the existing compiler target and generated initializers remain unchanged.'
 created_at: '2026-12-20T17:40:53.029Z'
-updated_at: '2026-12-20T17:40:58.320Z'
+updated_at: '2026-12-20T18:43:40.552Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
