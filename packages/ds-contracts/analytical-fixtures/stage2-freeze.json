@@ -8,7 +8,7 @@
     "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
     "witnessAuthorityDigest": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
     "quotientSchemaVersion": 1,
-    "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
+    "ruleDigest": "78908f2f017ffe6914538cdecce7176c47536a70ab63ec4ca205c4f869c4abb9"
   },
   "fixtures": [
     "FX_SURVEY_MEAN_SATISFACTION",
@@ -913,10 +913,10 @@
   "adjudicated": {},
   "transitions": [
     {
-      "identity": "witnessAuthorityDigest",
-      "from": "8db1cee2745ce1dd525dd0718d22cf24a182260f86b76f8628b587c013e02c74",
-      "to": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
-      "reason": "REL-PRESENCE-ADMISSION-01 requires exactly one occupied slot across both sides of a singleton holder deletion. The sum and minimum control loses two lists on one input. Every filed singleton deletion already has exactly one occupied slot. Verdict membership and erasure semantics stay fixed."
+      "identity": "ruleDigest",
+      "from": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91",
+      "to": "78908f2f017ffe6914538cdecce7176c47536a70ab63ec4ca205c4f869c4abb9",
+      "reason": "REL-FLOW-PRECISION-01 compares finite flow totals exactly and leaves unusable amounts unproven. The frozen holdout judgments match by occurrence, including the unreadable edge. The freeze comparison identifies no erasure or verdict movement."
     }
   ]
 }

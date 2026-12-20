@@ -337,6 +337,33 @@ function nodeOf(o: Observation | undefined): string | undefined {
   return "#" + String(value);
 }
 
+// Every finite binary64 observation is an integer multiple of 2^-1074.
+// Summing those units retains small residuals even through cancellation or
+// an intermediate total beyond Number.MAX_VALUE. Only the checks use bigint.
+const flowScale = 1n << 1074n;
+function flowUnits(value: number): bigint {
+  if (Number.isInteger(value)) return BigInt(value) * flowScale;
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Math.abs(value));
+  const bits = view.getBigUint64(0);
+  const exponent = bits >> 52n;
+  const fraction = bits & ((1n << 52n) - 1n);
+  // Subnormals have no implicit leading bit. The smallest normal uses
+  // the same unit as the subnormals, with a biased exponent of one.
+  const units = exponent === 0n ? fraction : ((1n << 52n) | fraction) << (exponent - 1n);
+  return value < 0 ? -units : units;
+}
+
+function describeFlow(units: bigint): string {
+  if (units % flowScale === 0n) return String(units / flowScale);
+  // Keep unequal totals distinguishable even when Number would round them
+  // to the same value. A dyadic fraction has a terminating decimal expansion.
+  const magnitude = units < 0n ? -units : units;
+  const remainder = magnitude % flowScale;
+  const digits = String(remainder * 5n ** 1074n).padStart(1074, "0").replace(/0+$/, "");
+  return (units < 0n ? "-" : "") + String(magnitude / flowScale) + "." + digits;
+}
+
 /**
  * Does the graph's flow balance at every node that is neither a source nor a
  * sink? A node with no inflow is where flow enters and one with no outflow is
@@ -365,9 +392,8 @@ function conservationFindings(
     });
     return;
   }
-  const inflow = new Map<string, number>();
-  const outflow = new Map<string, number>();
-  const add = (m: Map<string, number>, k: string, v: number) => m.set(k, (m.get(k) ?? 0) + v);
+  const inflow = new Map<string, bigint>();
+  const outflow = new Map<string, bigint>();
   // Every observation participating in a conservation check must be USABLE
   // before the check can discharge. Skipping an unusable row removes its value
   // from both the inflow of its target and the outflow of its source, so it can
@@ -378,7 +404,8 @@ function conservationFindings(
   for (const [i, r] of rows.entries()) {
     const from = nodeOf(r[d.edgeFrom]);
     const to = nodeOf(r[d.edgeTo]);
-    const v = numberOf(r[d.value]);
+    const amount = numberOf(r[d.value]);
+    const v = Number.isFinite(amount) ? amount : undefined;
     if (from === undefined || to === undefined || v === undefined) {
       const missing = [
         from === undefined ? d.edgeFrom : "",
@@ -388,8 +415,9 @@ function conservationFindings(
       unusable.push(`row ${i} (no usable ${missing.join(", ")})`);
       continue;
     }
-    add(outflow, from, v);
-    add(inflow, to, v);
+    const units = flowUnits(v);
+    outflow.set(from, (outflow.get(from) ?? 0n) + units);
+    inflow.set(to, (inflow.get(to) ?? 0n) + units);
   }
   if (unusable.length > 0) {
     out.push({
@@ -415,7 +443,7 @@ function conservationFindings(
         derivation: key,
         engine: "task-invariant",
         evidenceClass: "instance",
-        detail: `flow into ${node} is ${into} but flow out is ${outOf}, and no leakage is declared`,
+        detail: `flow into ${node} is ${describeFlow(into)} but flow out is ${describeFlow(outOf)}, and no leakage is declared`,
       });
     }
   }

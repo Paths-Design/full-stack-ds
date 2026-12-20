@@ -141,6 +141,32 @@ Operators closed over relational structures, each with a typing rule. The initia
 
 Every derivation is classified into one of five kinds, and the kind is part of the derivation's type: **truth-preserving reorganization** (pivot, sort by intrinsic order) · **meaning-producing derivation** (aggregate, bin, rank — yields new claims) · **lossy but admissible** (dropping uncertainty, sampling, top-N with declared remainder) · **perceptual-only** (no analytical standing: jitter, label collision avoidance, colour ramp choice) · **illegal** for the structure presented. The classification is what lets a downstream consumer know which steps changed what may be inferred.
 
+#### What does a balanced flow prove?
+
+For a graph that requires conservation, compare incoming and outgoing
+amounts at each typed internal node. The equality is over the finite
+numbers supplied as evidence. The checker adds them in exact units of
+2⁻¹⁰⁷⁴, the smallest positive binary64 value. An intermediate sum can
+exceed the range of a number without losing a later cancellation. A
+missing or unusable observation leaves the requirement unproven.
+
+Keep the units and input boundary explicit. For instance, incoming amounts
+of 9007199254740991 and 2 exceed outgoing amounts of 9007199254740990
+and 2 by one. Rounding the totals before comparison hides the leak.
+Reversing the rows must preserve both the judgment and the subject.
+An upstream decimal conversion can already have lost information.
+A tolerance, currency scale or measurement uncertainty needs an explicit
+contract. This check establishes none of them.
+
+Run the [precision replay](../../scripts/analytical-inventory/flow-precision/replay.mjs)
+from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/flow-precision/replay.mjs`.
+The [integer cases](../../scripts/analytical-inventory/flow-precision/predictions.json)
+and [scaled controls](../../scripts/analytical-inventory/flow-precision/holdout-predictions.json)
+compare integer coefficients at a common scale independently of the
+checker. Inspect the edge rows, node subject, evidence class and direction.
+An event total alone cannot establish node balance.
+
 ### L3.5 — Task
 
 A task is declared, not inferred. Each task names the invariants any projection serving it must preserve:
@@ -405,6 +431,14 @@ before using the judge. Check two different questions.
   insertion order. Placing the projection between the candidate owners
   also changes the sequence of operator kinds. That comparison cannot
   isolate presence even when the observed failure follows the owner.
+
+For [holder admission](../../scripts/analytical-inventory/presence-admission/README.md),
+count occupied slots across the pair. A locator can visit every sum and
+minimum in the same request. Deleting both dimension lists on one input
+passes a changed-side check while conflating two occurrences. A second
+occupied list retained on both inputs also fails because coordinate-wide
+erasure changes both. Use an unrestricted minimum on both sides to isolate
+the sum. Compare the actual images, including any empty parent container.
 
 ### Which result failed?
 
