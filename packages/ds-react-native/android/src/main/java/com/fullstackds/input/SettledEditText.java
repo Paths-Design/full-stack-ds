@@ -195,6 +195,11 @@ final class SettledEditText extends ReactEditText {
       }
       @Override public void closeConnection() {
         if (closed) return;
+        // The retired connection cannot end its own batch. Flush committed
+        // text once here, but never release an unfinished composing range.
+        boolean interruptedCommit = this == activeConnection && batchDepth > 0
+            && BaseInputConnection.getComposingSpanStart(getText()) < 0
+            && BaseInputConnection.getComposingSpanEnd(getText()) < 0;
         closed = true;
         // Closing a connection removes the composing span. A replacement
         // on this same focused field must still be able to cancel the edit.
@@ -209,6 +214,7 @@ final class SettledEditText extends ReactEditText {
           if (this == activeConnection) {
             activeConnection = null;
             batchDepth = 0;
+            if (interruptedCommit) settle();
           }
         }
       }
