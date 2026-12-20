@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { FormAssociation } from "../../primitives/form-association.js";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
 import { property } from 'lit/decorators.js';
 import { TextFieldBehavior } from './TextFieldBehavior.js';
@@ -206,6 +207,11 @@ export class TextFieldElement extends LitElement {
     }
   `;
 
+  static readonly formAssociated = true;
+  private readonly formAssociation = new FormAssociation(this, () => this.behavior.valueState);
+  formResetCallback() { this.formAssociation.reset(); }
+  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
+
   @property({ type: String }) type?: string;
   @property({ type: String }) value?: string;
   @property({ type: String }) defaultValue?: string;
@@ -243,7 +249,7 @@ export class TextFieldElement extends LitElement {
   <label class=${'text-field__label'} id="text-field-label">
     <slot name="label" @slotchange=${() => this.requestUpdate()}></slot>
   </label>
-  <input class=${'text-field__field'} @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setValue((e.currentTarget as HTMLInputElement).value), () => this.behavior.value)} type=${ifDefined(this.type)} .value=${this.behavior.value} ?disabled=${this.disabled ?? false} name=${ifDefined(this.name)} ?required=${this.required ?? false} aria-invalid=${ifDefined(this.invalid === undefined ? undefined : (this.invalid ? 'true' : 'false'))} aria-labelledby=${ifDefined([this.querySelector('[slot="label"]') !== null ? 'text-field-label' : null].filter(Boolean).join(' ') || undefined)} aria-describedby=${ifDefined([this.querySelector('[slot="description"]') !== null ? 'text-field-description' : null, this.querySelector('[slot="error"]') !== null && this.invalid ? 'text-field-error' : null, this.ariaDescribedby].filter(Boolean).join(' ') || undefined)} />
+  <input class=${'text-field__field'} @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setValue((e.currentTarget as HTMLInputElement).value), () => this.behavior.value)} type=${ifDefined(this.type)} .value=${this.type?.toLowerCase() === "file" ? "" : this.behavior.value} ?disabled=${this.formAssociation.disabledByForm || (this.disabled ?? false)} name=${ifDefined(this.name)} ?required=${this.required ?? false} aria-invalid=${ifDefined(this.invalid === undefined ? undefined : (this.invalid ? 'true' : 'false'))} aria-labelledby=${ifDefined([this.querySelector('[slot="label"]') !== null ? 'text-field-label' : null].filter(Boolean).join(' ') || undefined)} aria-describedby=${ifDefined([this.querySelector('[slot="description"]') !== null ? 'text-field-description' : null, this.querySelector('[slot="error"]') !== null && this.invalid ? 'text-field-error' : null, this.ariaDescribedby].filter(Boolean).join(' ') || undefined)} />
   <span class=${'text-field__description'} id="text-field-description">
     <slot name="description" @slotchange=${() => this.requestUpdate()}></slot>
   </span>

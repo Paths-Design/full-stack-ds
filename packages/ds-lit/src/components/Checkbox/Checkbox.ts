@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { FormAssociation } from "../../primitives/form-association.js";
 import { consumeField } from "../../primitives/field-association.js";
 import { property } from 'lit/decorators.js';
 import { CheckboxBehavior } from './CheckboxBehavior.js';
@@ -189,6 +190,11 @@ export class CheckboxElement extends LitElement {
     }
   `;
 
+  static readonly formAssociated = true;
+  private readonly formAssociation = new FormAssociation(this, () => this.behavior.checkedState);
+  formResetCallback() { this.formAssociation.reset(); }
+  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
+
   constructor() {
     super();
     consumeField(this);
@@ -217,6 +223,7 @@ export class CheckboxElement extends LitElement {
 
   private handleCheckedChange(event: Event): void {
     this.behavior.setChecked((event.target as HTMLInputElement).checked);
+    (event.target as HTMLInputElement).checked = this.behavior.checked;
   }
 
   override connectedCallback(): void {
@@ -235,7 +242,7 @@ export class CheckboxElement extends LitElement {
 
   override render() {
     return html`<label class="${this.computeClasses()}" data-fsds-box="">
-  <input class=${'checkbox__input'} type="checkbox" @change=${(e: Event) => this.handleCheckedChange(e)} ?checked=${this.behavior.checked} ?disabled=${this.disabled ?? false} name=${ifDefined(this.name)} value=${ifDefined(this.value)} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} aria-checked=${(this.indeterminate ? "mixed" : this.behavior.checked)} data-fsds-field-control .indeterminate=${this.indeterminate ?? false} />
+  <input class=${'checkbox__input'} type="checkbox" @change=${(e: Event) => this.handleCheckedChange(e)} .checked=${this.behavior.checked} ?disabled=${this.formAssociation.disabledByForm || (this.disabled ?? false)} name=${ifDefined(this.name)} value=${ifDefined(this.value)} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} aria-checked=${(this.indeterminate ? "mixed" : this.behavior.checked)} data-fsds-field-control .indeterminate=${this.indeterminate ?? false} />
   <span class=${'checkbox__indicator'} aria-hidden="true"></span>
 </label>`;
   }

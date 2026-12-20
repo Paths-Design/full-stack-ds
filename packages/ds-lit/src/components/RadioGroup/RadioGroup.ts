@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { FormAssociation } from "../../primitives/form-association.js";
 import { requestNativeRadioChange } from "../../primitives/interaction.js";
 import { property } from 'lit/decorators.js';
 import { RadioGroupBehavior } from './RadioGroupBehavior.js';
@@ -134,6 +135,11 @@ export class RadioGroupElement extends LitElement {
     }
   `;
 
+  static readonly formAssociated = true;
+  private readonly formAssociation = new FormAssociation(this, () => this.behavior.selectionState);
+  formResetCallback() { this.formAssociation.reset(); }
+  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
+
   @property({ attribute: false }) options?: RadioGroupOption[] = [];
   @property({ type: String }) name!: string;
   @property({ type: String }) value?: string;
@@ -168,7 +174,7 @@ export class RadioGroupElement extends LitElement {
     return html`<fieldset class="${this.computeClasses()}" role="radiogroup" aria-label=${ifDefined(this.ariaLabel ?? undefined)} data-fsds-box="">
   ${((this.options ?? [])).map((item) => html`
   <label class=${'radio-group__item'} data-checked=${(item.value === this.behavior.selection)} data-disabled=${ifDefined(item.disabled)} title=${ifDefined(item.description)}>
-    <input class=${'radio-group__option'} type="radio" @change=${(e: Event) => requestNativeRadioChange(e, () => this.behavior.setSelection(item.value), () => this.behavior.selection)} name=${ifDefined(this.name)} .value=${item.value} .checked=${(item.value === this.behavior.selection)} .disabled=${item.disabled} aria-label=${ifDefined(item.label)} aria-checked=${((item.value === this.behavior.selection)) ? 'true' : 'false'} />
+    <input class=${'radio-group__option'} type="radio" @change=${(e: Event) => requestNativeRadioChange(e, () => this.behavior.setSelection(item.value), () => this.behavior.selection)} name=${ifDefined(this.name)} .value=${item.value} .checked=${(item.value === this.behavior.selection)} ?disabled=${this.formAssociation.disabledByForm || (item.disabled ?? false)} aria-label=${ifDefined(item.label)} aria-checked=${((item.value === this.behavior.selection)) ? 'true' : 'false'} />
     <span class=${'radio-group__label'}>${item.label}</span>
   </label>
   `)}

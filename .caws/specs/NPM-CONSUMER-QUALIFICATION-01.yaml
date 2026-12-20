@@ -1,10 +1,11 @@
 id: NPM-CONSUMER-QUALIFICATION-01
 title: 'Require complete installed consumer evidence for web release candidates'
 mode: fix
-lifecycle_state: active
-worktree: npm-consumer-qualification
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Bound the installed ten-peer checks and substantive browser observations to verified web archives and exercised offline rehearsal.'
 created_at: '2026-12-19T22:36:44.499Z'
-updated_at: '2026-12-19T22:37:38.599Z'
+updated_at: '2026-12-19T23:46:38.927Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -36,3 +37,18 @@ contracts:
   - name: 'installed'
     type: behavior
     path: 'scripts/release-package-check/matrix.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Retained .caws/state/release-evidence/NPM-CONSUMER-QUALIFICATION-01/content-red.log and content.log show the original five false acceptances and 63 passing checks after repair including missing, corrupt, mismatched and rehashed incomplete evidence."
+    recorded_at: "2026-12-19T23:46:32.571Z"
+    command: "node --test scripts/web-release/*.test.mjs"
+    exit_code: 0
+    commit_sha: d13356fc315f1d3eaa0a68b689649c7da723d26a
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "All ten installed peer configurations passed. Seven archives and 57 evidence files verified and rehearsed offline under .caws/state/release-evidence/NPM-CONSUMER-QUALIFICATION-01/content with manifest SHA256 9874b7357ab5bfe8e7d3613cf2f6f915f9867b4053b9a8465c2d22dafa7f4c63. Existing probes only, no publication."
+    recorded_at: "2026-12-19T23:46:34.944Z"
+    command: "node scripts/release-package-check/verify.mjs --web --candidate-dir /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-CONSUMER-QUALIFICATION-01/content/candidate && node scripts/web-release/cli.mjs verify /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-CONSUMER-QUALIFICATION-01/content/candidate/candidate.json && node scripts/web-release/cli.mjs rehearse /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-CONSUMER-QUALIFICATION-01/content/candidate/candidate.json"
+    exit_code: 0
+    commit_sha: d13356fc315f1d3eaa0a68b689649c7da723d26a
