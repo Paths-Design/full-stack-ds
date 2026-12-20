@@ -1,7 +1,7 @@
 import unittest
 from xml.etree import ElementTree as ET
 
-from verify_otp import APP, observe, verify_step
+from verify_otp import APP, observe, verify_identity, verify_step
 
 
 class StepTest(unittest.TestCase):
@@ -49,3 +49,14 @@ class StepTest(unittest.TestCase):
         self.root[3].set("focused", "true")
         with self.assertRaisesRegex(ValueError, "native input focus"):
             self.verify()
+
+    def test_each_frame_requires_unambiguous_identity(self):
+        identities = {"Source": "commit", "Native package": "native", "Icon package": "icon"}
+        labels = [f"{key}: {value}" for key, value in identities.items()]
+        verify_identity({"labels": labels}, identities)
+        for i, key in enumerate(identities):
+            others = labels[:i] + labels[i+1:]
+            for altered in [others, others + [key + ": stale"], labels + [key + ": stale"], labels + [labels[i]]]:
+                with self.subTest(labels=altered):
+                    with self.assertRaisesRegex(ValueError, key + " identity"):
+                        verify_identity({"labels": altered}, identities)

@@ -45,6 +45,13 @@ def verify_step(state, digits):
     expect(state["focused"], [min(len(digits), 5)], "native input focus")
 
 
+def verify_identity(state, identities):
+    for name, expected in identities.items():
+        prefix = name + ": "
+        values = [label[len(prefix):] for label in state["labels"] if label.startswith(prefix)]
+        expect(values, [expected], name + " identity")
+
+
 def verify(device, captures):
     built = json.loads((device / "built.json").read_text())
     installed = json.loads((device / "installed.json").read_text())
@@ -55,16 +62,21 @@ def verify(device, captures):
     expect(apk_hash, built["apk"]["sha256"], "built APK")
     inputs = built["inputs"]
     expect(inputs["fixture"], hashlib.sha256(Path(__file__).with_name("OtpApp.tsx").read_bytes()).hexdigest(), "fixture")
-    labels = observe((captures / "initial.xml").read_bytes())["labels"]
-    for prefix, value in [("Source", inputs["source"]["candidate"])] + [
-        (label, next(p["sha256"] for p in inputs["payloads"] if p["name"] == package))
-        for label, package in (("Native package", "@fsds/react-native"), ("Icon package", "@fsds/iconography"))
-    ]:
-        expect(labels.count(f"{prefix}: {value}"), 1, prefix + " identity")
+    identities = {"Source": inputs["source"]["candidate"]}
+    for label, package in (("Native package", "@fsds/react-native"), ("Icon package", "@fsds/iconography")):
+        matches = [p["sha256"] for p in inputs["payloads"] if p["name"] == package]
+        expect(len(matches), 1, package + " payload count")
+        identities[label] = matches[0]
+    initial = observe((captures / "initial.xml").read_bytes())
+    verify_identity(initial, identities)
+    expect(initial["cells"], [""] * 6, "initial cells")
+    expect(initial["events"], "", "initial events")
+    expect(initial["parent"], "", "initial parent")
     for i in range(7):
         step = "focused" if i == 0 else f"key{i}"
         raw = (captures / (step + ".xml")).read_bytes()
         state = observe(raw)
+        verify_identity(state, identities)
         print(json.dumps({"step": step, "apk": apk_hash, "xml": hashlib.sha256(raw).hexdigest(),
                           **{k: v for k, v in state.items() if k != "labels"}}))
         verify_step(state, "123456"[:i])
