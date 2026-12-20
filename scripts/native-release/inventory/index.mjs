@@ -47,7 +47,7 @@ export function deriveInventory({ registry, contracts, sources = [], derivationS
   const targets = TARGETS.map(id => {
     const target = registry.targets.find(t => t.id === id);
     assert.ok(target, `missing native target ${id}`);
-    const admitted = target.components ?? names;
+    const admitted = Object.hasOwn(target, 'components') ? target.components : names;
     assert.ok(Array.isArray(admitted), `invalid allowlist ${id}`);
     assert.equal(new Set(admitted).size, admitted.length, `duplicate allowlist entry ${id}`);
     for (const name of admitted) assert.ok(names.includes(name), `unknown allowlisted component ${id}/${name}`);
@@ -60,6 +60,7 @@ export function deriveInventory({ registry, contracts, sources = [], derivationS
     for (const [bucket, group] of Object.entries(c.props ?? {})) {
       assert.ok(group && typeof group === 'object' && (group.members === undefined || Array.isArray(group.members)), `invalid props group ${c.name}/${bucket}`);
       for (const [index, prop] of (group.members ?? []).entries()) {
+        assert.ok(prop && typeof prop === 'object' && !Array.isArray(prop) && typeof prop.name === 'string' && prop.name.trim().length > 0, `invalid public member name ${c.name}/props/${bucket}/members/${index}`);
         if (props.has(prop.name)) diagnostic(`/props/${escape(bucket)}/members/${index}`, `duplicate prop ${prop.name}`);
         props.add(prop.name);
         publicApi.push({ component: c.name, name: prop.name, kind: prop.propType?.kind === 'callback' ? 'callback' : 'prop', source: { path, pointer: `/props/${escape(bucket)}/members/${index}` }, declaration: prop });

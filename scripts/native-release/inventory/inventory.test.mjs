@@ -102,3 +102,19 @@ test('authoritative filesystem loader discovers only owned layout and fingerprin
     assert.throws(() => assertCompleteInventory(inventory, changed), /differs from current authority/);
   } finally { rmSync(repo, { recursive: true, force: true }); }
 });
+for (const [name, malformed] of [
+  ['null', null], ['object', {}], ['string', 'Input'], ['number', 0],
+]) test(`reject explicit ${name} target allowlist`, () => {
+  const a = fixture();
+  a.registry.targets[0].components = malformed;
+  assert.throws(() => deriveInventory(a), /invalid allowlist react-native/);
+});
+for (const [name, member] of [
+  ['missing name', {}], ['null member', null], ['array member', []],
+  ['empty name', { name: '' }], ['whitespace name', { name: '  ' }],
+  ['numeric name', { name: 3 }], ['null name', { name: null }],
+]) test(`reject public member with ${name}`, () => {
+  const a = fixture();
+  a.contracts[0].contract.props.designed.members.push(member);
+  assert.throws(() => deriveInventory(a), /invalid public member name Input\/props\/designed\/members\/2/);
+});
