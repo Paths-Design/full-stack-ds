@@ -1789,6 +1789,19 @@
       "via": "walker.ts (Command)/CommandControl: the open and search channels are exposed as generated API with commit/request semantics; the palette owns no second selected-channel realisation."
     },
     {
+      "id": "web-result-filter-refused",
+      "match": [
+        "contract:/resultFilter/inputPart",
+        "contract:/resultFilter/itemPart",
+        "contract:/resultFilter/queryChannel",
+        "contract:/resultFilter/enabledProp",
+        "contract:/resultFilter/predicateProp",
+        "contract:/resultFilter/valueAttribute"
+      ],
+      "disposition": "refused",
+      "reason": "CommandControl exposes search state and consumer slots. It does not filter slotted result items or read DOM option attributes."
+    },
+    {
       "id": "channels",
       "match": ["contract:/channels/**"],
       "disposition": "lowered",

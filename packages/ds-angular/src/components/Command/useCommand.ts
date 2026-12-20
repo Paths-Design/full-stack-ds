@@ -74,7 +74,8 @@ export function useCommand(options: UseCommandOptions): UseCommandResult {
     };
     const items = candidates.filter((item, i) => candidates.indexOf(item) === i && enabled(item));
     const oldId = input.getAttribute("aria-activedescendant");
-    const current = items.findIndex(item => item.id === oldId || item === (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement);
+    const reflected = (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement;
+    const current = items.findIndex(item => reflected ? item === reflected : !!oldId && item.id === oldId);
     if (current < 0) { input.fsdsCursorObserver?.disconnect(); input.removeAttribute("aria-activedescendant"); }
     if (!items.length) { input.removeAttribute("aria-activedescendant"); return; }
     let index = current;
@@ -83,7 +84,8 @@ export function useCommand(options: UseCommandOptions): UseCommandResult {
     const next = items[index];
     if (!next.id) {
       let suffix = candidates.indexOf(next);
-      while (root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
+      const itemRoot = next.getRootNode() as Document | ShadowRoot;
+      while (itemRoot.getElementById?.(list.id + "-option-" + suffix) || root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
       next.id = list.id + "-option-" + suffix;
     }
     input.fsdsCursorObserver?.disconnect();

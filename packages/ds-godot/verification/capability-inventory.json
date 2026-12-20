@@ -3,12 +3,12 @@
   "limitations": "API presence is not semantic support. A lowered disposition states the family has a lowering; pending and refused leaves block full-parity claims, and a component's emitted flag says whether the planner admits it at all. variance records plan-shape exclusions of target-lowered facts; it is a recorded disagreement, not support. Regenerate with --write; --check fails on drift.",
   "boundary": {
     "schema": "godot-support-boundary.v1",
-    "rules": 174,
+    "rules": 175,
     "corpusComponents": 55,
     "counts": {
       "lowered": 9016,
       "pending": 16,
-      "refused": 8682
+      "refused": 8688
     },
     "deadRules": []
   },
@@ -687,7 +687,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "4620086da818865cb106941a935bddcf3045452052147406af3d935376286699",
+      "contractSha256": "53a29d44552a2584df046eb6ac0ae7bdef1ea21b515fff1bed6454e287c8ecca",
       "sidecarSha256": {
         "tokens": "cb02a4ccf6875924a4afd3a62e3446128a5a802e55f6c093e97f25615597f372",
         "styles": "2a062e441ac3651419bf9085295d4bfaed3c6c6d28dc4bced091634729dcf1e0"
@@ -748,9 +748,9 @@
         "counts": {
           "lowered": 271,
           "pending": 0,
-          "refused": 434
+          "refused": 440
         },
-        "digest": "30542830854683defc67f00a7c944866b6020396a9cfcdf2bf06a28232796f4e"
+        "digest": "de3e919d49fbbad70551ea15ca7504e8a181bce77f4fa60e182430283a2afd8f"
       }
     },
     {

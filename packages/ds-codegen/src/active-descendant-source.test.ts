@@ -56,3 +56,21 @@ it("clears an unavailable active option before another key is pressed", async ()
   expect(view.input.hasAttribute("aria-activedescendant")).toBe(false);
   view.host.remove();
 });
+
+it("prefers a reflected element over unnamed siblings when the serialized ARIA reference is empty", () => {
+  const view = fixture("reflection");
+  const clicks: string[] = [];
+  try {
+    view.items.forEach(item => item.addEventListener("click", () => clicks.push(item.textContent!)));
+    view.items[2].id = "reflected";
+    view.input.setAttribute("aria-activedescendant", "");
+    Object.defineProperty(view.input, "ariaActiveDescendantElement", {value: view.items[2], configurable: true});
+    view.key("Enter");
+    expect(clicks).toEqual(["two"]);
+    Object.defineProperty(view.input, "ariaActiveDescendantElement", {value: null});
+    view.key("Enter");
+    expect(clicks).toEqual(["two"]);
+  } finally {
+    view.host.remove();
+  }
+});

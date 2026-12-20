@@ -2,12 +2,18 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { buildComponentIR } from './ir.js';
 import { resultFilterSource } from './result-filter.js';
 const contract = JSON.parse(readFileSync(resolve(__dirname, '../../ds-contracts/components/Command/Command.contract.json'), 'utf8'));
 const ir = buildComponentIR(contract);
-const install = new Function(ts.transpileModule(resultFilterSource(ir), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText + '; return fsdsFilterResults')() as (input: HTMLElement, query: string, enabled: boolean, predicate: ((v: string, q: string) => number) | undefined, selector: string, attr: string, readQuery?: () => string) => () => void;
+const createProjection = new Function(ts.transpileModule(resultFilterSource(ir), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText + '; return fsdsFilterResults')() as (input: HTMLElement, query: string, enabled: boolean, predicate: ((v: string, q: string) => number) | undefined, selector: string, attr: string, readQuery?: () => string, readValue?: (element: HTMLElement) => string | null) => () => void;
+const activeProjections = new Set<() => void>();
+const install: typeof createProjection = (...args) => {
+  const dispose = createProjection(...args); activeProjections.add(dispose);
+  return () => { activeProjections.delete(dispose); dispose(); };
+};
+afterEach(() => { activeProjections.forEach(dispose => dispose()); activeProjections.clear(); document.body.replaceChildren(); });
 function fixture() {
   const host = document.createElement('div');
   host.innerHTML = '<input aria-controls="results"><div id="results"><div role="option" data-value="alpha">A</div><div role="option" data-value="beta">B</div><div role="option" data-value="alpha" hidden>hidden</div></div>';
@@ -20,9 +26,9 @@ function fixture() {
 it('filters default values, preserves authored hidden state and restores styles on disposal', () => {
   const f = fixture(); f.items[1].style.display = 'flex';
   const dispose = f.run('ALP');
-  expect(f.items.map(x => x.style.display)).toEqual(['', 'none', '']);
+  expect(f.items.map(x => x.style.display)).toEqual(['', 'none', 'none']);
   expect(f.items[2].hidden).toBe(true);
-  dispose(); expect(f.items[1].style.display).toBe('flex'); expect(f.items[2].hidden).toBe(true); f.host.remove();
+  dispose(); expect(f.items[1].style.display).toBe('flex'); expect(f.items[2].style.display).toBe(''); expect(f.items[2].hidden).toBe(true); f.host.remove();
 });
 it('honors custom score threshold and excludes rejected options from pointer activation', () => {
   const f = fixture(), predicate = vi.fn(() => 0), clicked = vi.fn();
@@ -111,4 +117,60 @@ it('projects the latest accepted query before keyboard or pointer activation wit
   expect(clicked).toHaveBeenCalledTimes(1);
   accepted = 'rejected'; f.items[0].click(); expect(clicked).toHaveBeenCalledTimes(1);
   dispose(); f.host.remove();
+});
+
+it('keeps ordinary hidden options hidden through filter removal and reapplies authored display', async () => {
+  const f = fixture(); f.items[0].style.display = 'flex'; f.items[0].hidden = true;
+  let dispose = f.run('alpha');
+  expect(f.items[0].style.display).toBe('none'); expect(f.items[0].hidden).toBe(true);
+  dispose(); dispose = f.run('', false);
+  expect(f.items[0].style.display).toBe('none'); expect(f.items[0].hidden).toBe(true);
+  f.items[0].hidden = false; await Promise.resolve();
+  expect(f.items[0].style.display).toBe('flex');
+  f.host.hidden = true; await Promise.resolve(); expect(f.items[0].style.display).toBe('none');
+  f.host.hidden = false; await Promise.resolve(); expect(f.items[0].style.display).toBe('flex');
+  dispose(); f.host.remove();
+});
+it('preserves hidden until-found and caller display priority changes during projection', async () => {
+  const f = fixture(); f.items[0].setAttribute('hidden','until-found'); f.items[0].style.display='flex';
+  let dispose=f.run('alpha'); expect(f.items[0].style.display).toBe('flex'); expect(f.items[0].getAttribute('hidden')).toBe('until-found');
+  dispose(); f.items[0].removeAttribute('hidden');
+  f.items[1].style.display='flex'; dispose=f.run('alpha');
+  f.items[1].style.setProperty('display','none',''); f.input.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true})); await Promise.resolve(); dispose();
+  expect(f.items[1].style.display).toBe('none'); expect(f.items[1].style.getPropertyPriority('display')).toBe('');
+  f.host.remove();
+});
+it('reads changing public part-host values without moving native option ownership', async () => {
+  const f = fixture(), host=document.createElement('section');
+  host.dataset.fsdsPart='command.item'; host.dataset.value='public-value'; f.list.prepend(host);host.append(f.items[0]);f.items[0].removeAttribute('data-value');
+  const dispose=install(f.input,'public',true,undefined,'[role="option"]','data-value',undefined,item=>item.closest('[data-fsds-part="command.item"]')?.getAttribute('data-value')??null);
+  expect(f.items[0].style.display).toBe('');
+  host.dataset.value='different';await Promise.resolve();expect(f.items[0].style.display).toBe('none');
+  f.items[0].dataset.value='public-native';await Promise.resolve();expect(f.items[0].style.display).toBe('');
+  dispose();f.host.remove();
+});
+
+it('uses the declared Angular option host as a projected value carrier', async () => {
+  const {generateAngularComponentSource} = await import('./frameworks/angular/component-source.js');
+  const probe = buildComponentIR({ ...structuredClone(contract), name: 'PaletteProbe' });
+  probe.cssPrefix = 'palette-probe';
+  const source = generateAngularComponentSource(probe);
+  const part = probe.resultFilter!.itemPart;
+  const marker = 'palette-probe.' + part;
+  expect(source).toContain('host: { "data-fsds-part": "' + marker + '" }');
+  expect(source).toContain('item.closest(' + JSON.stringify('[data-fsds-part="' + marker + '"]') + ')?.getAttribute("data-value")');
+  expect(source.match(/host: \{ "data-fsds-part"/g)).toHaveLength(1);
+});
+
+it('classifies the web result projection separately from native search channels', async () => {
+  const {classifyLeaves} = await import('./frameworks/godot/boundary.js');
+  const {classifyContract, loadContractWithSidecars} = await import('./frameworks/unity/boundary.js');
+  const input = loadContractWithSidecars(resolve(__dirname, '../../..'), 'Command');
+  for (const leaves of [classifyLeaves(input), classifyContract(input)]) {
+    const projection = leaves.filter(entry => entry.pointer.startsWith('/resultFilter/'));
+    expect(projection.map(entry => entry.pointer.split('/').at(-1)).sort()).toEqual(Object.keys(contract.resultFilter).sort());
+    for (const entry of projection) {
+      expect(entry).toMatchObject({ rule: 'web-result-filter-refused', disposition: 'refused', catchAll: false });
+    }
+  }
 });
