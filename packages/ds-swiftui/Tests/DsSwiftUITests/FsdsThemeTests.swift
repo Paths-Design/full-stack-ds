@@ -412,7 +412,7 @@ final class FsdsSemanticDefaultsTests: XCTestCase {
 
 final class FsdsStrictHexTests: XCTestCase {
     func testMalformedColorAndEitherAdaptiveEndpointAreRejected() {
-        for source in ["#12zzzz", "#fzz", "#123456zz", "# 12", "#+12", "#0xabc", "#１２３", "#", "#1234", "123456"] {
+        for source in ["#12zzzz", "#fzz", "#123456zz", "# 12", "#+12", "#0xabc", "#0xF", "#0x1234", "#１２３", "#", "#1234", "123456"] {
             XCTAssertNil(FsdsTokenValue.string(source).color, source)
             XCTAssertNil(FsdsTokenValue.adaptive(light: source, dark: "#000").color, source)
             XCTAssertNil(FsdsTokenValue.adaptive(light: "#fff", dark: source).color, source)
@@ -420,14 +420,36 @@ final class FsdsStrictHexTests: XCTestCase {
     }
 
     func testSupportedHexFormatsAndAlphaChannels() throws {
-        for source in ["#fF0", "#12abEF", "#12345678", "#000", "#00000000"] {
-            XCTAssertNotNil(FsdsTokenValue.string(source).color, source)
+        let samples: [(String, [CGFloat])] = [
+            ("#fF0", [255, 255, 0, 255]),
+            ("#12abEF", [18, 171, 239, 255]),
+            ("#12345678", [18, 52, 86, 120]),
+            ("#000", [0, 0, 0, 255]),
+            ("#00000000", [0, 0, 0, 0]),
+        ]
+        for (source, channels) in samples {
+            let color = try XCTUnwrap(FsdsTokenValue.string(source).color, source)
+            let native = try XCTUnwrap(NSColor(color).usingColorSpace(.sRGB), source)
+            XCTAssertEqual(native.redComponent, channels[0] / 255, accuracy: 0.00001, source)
+            XCTAssertEqual(native.greenComponent, channels[1] / 255, accuracy: 0.00001, source)
+            XCTAssertEqual(native.blueComponent, channels[2] / 255, accuracy: 0.00001, source)
+            XCTAssertEqual(native.alphaComponent, channels[3] / 255, accuracy: 0.00001, source)
         }
-        let color = try XCTUnwrap(FsdsTokenValue.string("#12345678").color)
-        let native = try XCTUnwrap(NSColor(color).usingColorSpace(.sRGB))
-        XCTAssertEqual(native.redComponent, 18.0 / 255, accuracy: 0.00001)
-        XCTAssertEqual(native.greenComponent, 52.0 / 255, accuracy: 0.00001)
-        XCTAssertEqual(native.blueComponent, 86.0 / 255, accuracy: 0.00001)
-        XCTAssertEqual(native.alphaComponent, 120.0 / 255, accuracy: 0.00001)
+    }
+
+    func testValidAdaptiveEndpointsResolveThroughPublicColor() throws {
+        let color = try XCTUnwrap(FsdsTokenValue.adaptive(light: "#f00", dark: "#0000ff").color)
+        for name in [NSAppearance.Name.aqua, .darkAqua] {
+            let appearance = try XCTUnwrap(NSAppearance(named: name))
+            var resolved: NSColor?
+            appearance.performAsCurrentDrawingAppearance {
+                resolved = NSColor(color).usingColorSpace(.sRGB)
+            }
+            let native = try XCTUnwrap(resolved)
+            XCTAssertEqual(native.redComponent, name == .aqua ? 1 : 0, accuracy: 0.00001)
+            XCTAssertEqual(native.greenComponent, 0, accuracy: 0.00001)
+            XCTAssertEqual(native.blueComponent, name == .aqua ? 0 : 1, accuracy: 0.00001)
+            XCTAssertEqual(native.alphaComponent, 1, accuracy: 0.00001)
+        }
     }
 }
