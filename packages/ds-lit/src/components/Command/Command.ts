@@ -82,7 +82,9 @@ function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: bo
     if (!item) return;
     const { visibility } = getComputedStyle(item);
     for (let node: Element | null = item; node; node = nextAncestor(node)) {
-      if (owned.has(item) || visibility === "hidden" || visibility === "collapse" || node.matches('[aria-disabled="true"], [disabled], [inert]')) {
+      if (owned.has(item) || visibility === "hidden" || visibility === "collapse" ||
+          getComputedStyle(node).display === "none" ||
+          node.matches('[aria-disabled="true"], [disabled], [inert]')) {
         event.preventDefault();
         event.stopImmediatePropagation();
         return;

@@ -270,3 +270,26 @@ it("guards direct activation of the projected host as well as its option", () =>
   expect(action).toHaveBeenCalledTimes(2);
   f.host.remove();
 });
+
+it.each(["option", "ancestor"])("does not activate content beneath display:none on the %s", target => {
+  const f = fixture();
+  const item = f.items[0]!;
+  const action = vi.fn();
+  item.addEventListener("click", action);
+  const hidden = target === "option" ? item : f.list;
+  const style = document.createElement("style");
+  style.textContent = ".caller-suppressed { display: none; }";
+  f.host.prepend(style);
+  const dispose = f.run("");
+  item.click();
+  expect(action).toHaveBeenCalledOnce();
+  hidden.classList.add("caller-suppressed");
+  item.click();
+  expect(action).toHaveBeenCalledOnce();
+  expect(hidden.getAttribute("style")).toBeNull();
+  hidden.classList.remove("caller-suppressed");
+  item.click();
+  expect(action).toHaveBeenCalledTimes(2);
+  dispose();
+  f.host.remove();
+});
