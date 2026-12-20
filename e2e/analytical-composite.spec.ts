@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { observe } from "./analytical-observer";
 import { testInventory } from "./analytical-inventory";
+import { testHierarchy } from "./analytical-hierarchy";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/#/scratch/analytical-fixtures");
@@ -8,6 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 testInventory();
+testHierarchy();
 
 for (const name of ["Bounded observations", "Renamed and reordered", "Two ranges", "Different endpoints", "Distinct snapshots", "Nested sharing", "Bare layer"]) {
   test(`production consumer preserves ${name}`, async ({ page }, info) => {

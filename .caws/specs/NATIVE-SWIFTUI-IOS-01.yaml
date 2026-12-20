@@ -1,9 +1,10 @@
 id: NATIVE-SWIFTUI-IOS-01
 title: 'Compile generated SwiftUI library for iOS and macOS'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: native-swiftui-ios
 created_at: '2026-12-20T01:00:34.075Z'
-updated_at: '2026-12-20T01:00:34.075Z'
+updated_at: '2026-12-20T02:13:30.152Z'
 created_by_session: '01a290f3-fd8d-76a0-9639-3fb05ac35659'
 blast_radius:
   modules:
@@ -17,6 +18,7 @@ scope:
     - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Checkbox'
     - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/RadioGroup'
     - 'packages/ds-codegen/src/frameworks/swift'
+    - packages/ds-swiftui/Tests/DsSwiftUITests/FsdsThemeTests.swift
   out: []
 invariants:
   - 'Keep contract-owned single-choice and boolean state authority and macOS semantics'
