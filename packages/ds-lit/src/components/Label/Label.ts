@@ -1,7 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
 import { property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 // @generated:end
 
 // @custom:start imports
@@ -99,6 +98,41 @@ export class LabelElement extends LitElement {
     super.connectedCallback();
     this.setAttribute("data-fsds-component", "label");
   }
+  private nativeLabel?: HTMLLabelElement;
+
+  private projectLabel(): void {
+    let label = this.nativeLabel;
+    if (!label || label.parentNode !== this) {
+      label = this.ownerDocument.createElement('label');
+      this.nativeLabel = label;
+      this.append(label);
+    }
+    // Move caller nodes with their listeners and template markers intact.
+    while (label.previousSibling) label.prepend(label.previousSibling);
+    while (label.nextSibling) label.append(label.nextSibling);
+    const target = this.htmlFor;
+    if (label.getAttribute('for') !== (target ?? null)) {
+      if (target == null) label.removeAttribute('for');
+      else label.htmlFor = target;
+      // Firefox caches input.labels across for changes until the child
+      // list changes. Invalidate it without disconnecting authored nodes.
+      const marker = this.ownerDocument.createComment('');
+      label.append(marker);
+      marker.remove();
+    }
+    const owner = this.form;
+    if (owner == null) label.removeAttribute('form');
+    else label.setAttribute('form', owner);
+  }
+
+  override firstUpdated(): void {
+    this.renderRoot.addEventListener('slotchange', () => this.projectLabel());
+  }
+
+  override updated(): void {
+    this.projectLabel();
+  }
+
 
   private computeClasses(): string {
     return [
@@ -107,9 +141,9 @@ export class LabelElement extends LitElement {
   }
 
   override render() {
-    return html`<label class="${this.computeClasses()}" for=${ifDefined(this.htmlFor)} form=${ifDefined(this.form)} data-fsds-box="">
+    return html`<span class="${this.computeClasses()}" data-fsds-box="">
   <slot></slot>
-</label>`;
+</span>`;
   }
 }
 

@@ -1,3 +1,4 @@
+import { externalLabelProjection } from "./label-association.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
@@ -1939,7 +1940,8 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
           attrs: { ...ir.dom.attrs, role: ir.root.rootRole },
         }
       : ir.dom;
-  const template = renderLitDomNode(rootForRender, ctx, 0);
+  const label = externalLabelProjection(rootForRender, binding => renderLitBindingValue(binding, ctx));
+  const template = renderLitDomNode(label?.surface ?? rootForRender, ctx, 0);
   const hasChildrenGuard = treeHasChildrenGuard(ir.dom);
 
   const lines: string[] = [];
@@ -2359,6 +2361,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`  }`);
   }
 
+  if (label) lines.push(...label.methods);
   if (ir.compositeControl?.segmentPolicy) {
     const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
     lines.push(`  private readonly segmentEdit: FsdsSegmentEdit = {};`,
