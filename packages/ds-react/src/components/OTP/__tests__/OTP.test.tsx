@@ -133,6 +133,35 @@ describe("OTP — set-char-at-index (channelUpdate setCharAt)", () => {
     expect(onComplete.mock.calls).toEqual([["0012"]]);
   });
 
+  it("observes a delayed controlled acceptance once, using the latest callback", async () => {
+    const onChange = vi.fn();
+    const before = vi.fn();
+    const accepted = vi.fn();
+    const code = (value: string, onComplete: (v: string) => void) =>
+      <OTP label="رمز" fieldLabel="رقم" length={4} value={value} onChange={onChange} onComplete={onComplete} />;
+    const { rerender } = render(code("001", before));
+    fireEvent.input(fields()[3], { target: { value: "2" } });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(onChange.mock.calls).toEqual([["0012"]]);
+    expect(before).not.toHaveBeenCalled();
+    rerender(code("001", accepted));
+    rerender(code("0012", accepted));
+    rerender(code("0012", accepted));
+    expect(fields().map(field => field.value).join("")).toBe("0012");
+    expect(accepted.mock.calls).toEqual([["0012"]]);
+    expect(before).not.toHaveBeenCalled();
+  });
+
+  it("discards a pending edit when an unrelated controlled value is committed", () => {
+    const onComplete = vi.fn();
+    const code = (value: string) => <OTP label="رمز" fieldLabel="رقم" length={4} value={value} onComplete={onComplete} />;
+    const { rerender } = render(code("001"));
+    fireEvent.input(fields()[3], { target: { value: "2" } });
+    rerender(code("33"));
+    rerender(code("0012"));
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
   it("leaves a refused controlled edit incomplete", async () => {
     const onComplete = vi.fn();
     const onChange = vi.fn();

@@ -1,6 +1,7 @@
 // @generated:start imports
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgFor } from "@angular/common";
+import { afterEveryRender } from "@angular/core";
 import { StackComponent } from "../../primitives/index.js";
 import { useOTP } from "./useOTP.js";
 // @generated:end
@@ -25,6 +26,25 @@ function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: 
 }
 
 
+type FsdsSegmentEdit = {
+  current?: { previous: string; next: string; length: number; mode?: string };
+};
+
+function fsdsConfirmSegment(
+  pending: FsdsSegmentEdit, value: string | undefined, length: number | undefined,
+  mode: string | undefined, complete?: (value: string) => void,
+): void {
+  const edit = pending.current;
+  if (!edit) return;
+  if (length !== edit.length || mode !== edit.mode) {
+    pending.current = undefined;
+    return;
+  }
+  if ((value ?? "") === edit.previous) return;
+  pending.current = undefined;
+  if (value === edit.next) complete?.(value);
+}
+
 function fsdsEditSegment(
   event: Event,
   index: number,
@@ -32,7 +52,7 @@ function fsdsEditSegment(
   mode: "numeric" | "alphanumeric" | undefined,
   read: () => string | undefined,
   request: (value: string) => void,
-  complete?: (value: string) => void,
+  pending: FsdsSegmentEdit,
 ): void {
   const target = event.target as HTMLInputElement;
   if ("isComposing" in event && event.isComposing) return;
@@ -63,13 +83,10 @@ function fsdsEditSegment(
   const next = (current.padEnd(index, " ").slice(0, index) + (payload || " ") +
     current.slice(index + (payload.length || 1))).trimEnd();
   if (next !== current) {
+    // Observe the committed channel without imposing a deadline on its owner.
+    pending.current = next.length === length && valid.test(next)
+      ? { previous: current, next, length, mode } : undefined;
     request(next);
-    // Wait for controlled owners to commit. Declines, unmounts and resets stay silent.
-    if (complete && next.length === length && valid.test(next)) {
-      setTimeout(() => {
-        if (target.isConnected && read() === next) complete(next);
-      }, 0);
-    }
   }
   if (keyboard || payload) fields[keyboard ? index - 1 : Math.min(index + payload.length, length - 1)]?.focus();
 }
@@ -96,6 +113,8 @@ function fsdsEditSegment(
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OTPComponent {
+  private readonly segmentEdit: FsdsSegmentEdit = {};
+  protected readonly segmentObserver = afterEveryRender(() => fsdsConfirmSegment(this.segmentEdit, this.behavior.value(), this.length, this.mode, this.onComplete));
   protected readonly fsdsFormValues = fsdsFormValues;
   @Input() length?: number = 6;
   @Input() name?: string;
@@ -151,7 +170,7 @@ export class OTPComponent {
 
   // Request the edited channel value for the selected segment.
   protected applySetCharAtValue(event: Event, index: number): void {
-    fsdsEditSegment(event, index, this.length ?? 0, this.mode, () => this.behavior.value(), next => this.behavior.setValue(next), this.onComplete);
+    fsdsEditSegment(event, index, this.length ?? 0, this.mode, () => this.behavior.value(), next => this.behavior.setValue(next), this.segmentEdit);
   }
 }
 

@@ -29,6 +29,25 @@ function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: 
 }
 
 
+type FsdsSegmentEdit = {
+  current?: { previous: string; next: string; length: number; mode?: string };
+};
+
+function fsdsConfirmSegment(
+  pending: FsdsSegmentEdit, value: string | undefined, length: number | undefined,
+  mode: string | undefined, complete?: (value: string) => void,
+): void {
+  const edit = pending.current;
+  if (!edit) return;
+  if (length !== edit.length || mode !== edit.mode) {
+    pending.current = undefined;
+    return;
+  }
+  if ((value ?? "") === edit.previous) return;
+  pending.current = undefined;
+  if (value === edit.next) complete?.(value);
+}
+
 function fsdsEditSegment(
   event: Event,
   index: number,
@@ -36,7 +55,7 @@ function fsdsEditSegment(
   mode: "numeric" | "alphanumeric" | undefined,
   read: () => string | undefined,
   request: (value: string) => void,
-  complete?: (value: string) => void,
+  pending: FsdsSegmentEdit,
 ): void {
   const target = event.target as HTMLInputElement;
   if ("isComposing" in event && event.isComposing) return;
@@ -67,13 +86,10 @@ function fsdsEditSegment(
   const next = (current.padEnd(index, " ").slice(0, index) + (payload || " ") +
     current.slice(index + (payload.length || 1))).trimEnd();
   if (next !== current) {
+    // Observe the committed channel without imposing a deadline on its owner.
+    pending.current = next.length === length && valid.test(next)
+      ? { previous: current, next, length, mode } : undefined;
     request(next);
-    // Wait for controlled owners to commit. Declines, unmounts and resets stay silent.
-    if (complete && next.length === length && valid.test(next)) {
-      setTimeout(() => {
-        if (target.isConnected && read() === next) complete(next);
-      }, 0);
-    }
   }
   if (keyboard || payload) fields[keyboard ? index - 1 : Math.min(index + payload.length, length - 1)]?.focus();
 }
@@ -109,6 +125,8 @@ const behavior = useOTP({
   defaultValue: () => defaultValue,
   onChange: () => onChange,
 });
+const segmentEdit: FsdsSegmentEdit = {};
+$effect(() => fsdsConfirmSegment(segmentEdit, behavior.value, length, mode, onComplete));
 // @generated:end
 
 // @generated:start classes
@@ -130,7 +148,7 @@ const classes = $derived(
 <div class={classes} role="group" aria-label={label} aria-describedby={ariaDescribedby} data-fsds-component="otp" data-fsds-box="">
   <div class={'otp__group'}>
     {#each Array(length) as _, index (index)}
-    <input class={'otp__field'} type="text" autocomplete="one-time-code" maxlength="1" onpaste={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), onComplete)} oninput={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), onComplete)} onkeydown={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), onComplete)} inputmode={mode === 'alphanumeric' ? 'text' : 'numeric'} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} value={(behavior.value ?? '').charAt(index).trim()} readonly={readOnly} />
+    <input class={'otp__field'} type="text" autocomplete="one-time-code" maxlength="1" onpaste={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), segmentEdit)} oninput={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), segmentEdit)} onkeydown={(e) => fsdsEditSegment(e, index, length ?? 0, mode, () => behavior.value, next => behavior.setValue(next), segmentEdit)} inputmode={mode === 'alphanumeric' ? 'text' : 'numeric'} disabled={disabled} aria-label={fieldLabel} aria-readonly={readOnly} data-otp-index={index} value={(behavior.value ?? '').charAt(index).trim()} readonly={readOnly} />
     {/each}
   </div>
   {#each fsdsFormValues(behavior.value, 'string', false) as entry, index (index)}<input type="hidden" data-fsds-form-value="" name={name} value={entry} disabled={disabled} />{/each}

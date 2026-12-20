@@ -2293,8 +2293,9 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   }
   if (ir.compositeControl?.segmentPolicy) {
     const channel = ir.compositeControl.channel.name;
-    lines.push(`  const acceptedSegment = useRef<string>(${channel});`);
-    lines.push(`  useEffect(() => { acceptedSegment.current = ${channel}; }, [${channel}]);`);
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  const segmentEdit = useRef<FsdsSegmentEdit["current"]>(undefined);`);
+    lines.push(`  useEffect(() => { fsdsConfirmSegment(segmentEdit, ${channel}, ${lengthProp}, ${modeProp}, ${completionProp}); }, [${channel}, ${lengthProp}, ${modeProp}, ${completionProp}]);`);
   }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  const nativeText${capitalize(channel)} = useNativeTextValue(${channel}, set${capitalize(channel)});`);
@@ -3665,7 +3666,7 @@ function renderReactBinding(
       if (operands.some((o) => o === null)) return null;
       const policy = expr.segmentPolicy;
       const body = policy
-        ? `fsdsEditSegment(e.nativeEvent, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => acceptedSegment.current, next => ${setter}(next), ${policy.completionProp})`
+        ? `fsdsEditSegment(e.nativeEvent, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => ${ch.name}, next => ${setter}(next), segmentEdit)`
         : composeChannelUpdateExpression(expr.op, {
         current: ch.name,
         setter,

@@ -1575,6 +1575,11 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.transfer) {
     hookLines.push(`const transfer = createReactiveTransferList(() => (${transferOptions(ir.transfer, jsAccessorFor, (channel) => `${hookVar}.${channel}`, (channel) => `${hookVar}.set${capitalizeSvelte(channel)}`)}));`);
   }
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    hookLines.push(`const segmentEdit: FsdsSegmentEdit = {};`,
+      `$effect(() => fsdsConfirmSegment(segmentEdit, ${hookVar}.${ir.compositeControl.channel.name}, ${lengthProp}, ${modeProp}, ${completionProp}));`);
+  }
   if (ir.collectionFilter) {
     hookLines.push(`let collectionQuery = $state("");`,
       `const visibleItems = $derived(${collectionFilterExpression(ir.collectionFilter, "", "collectionQuery")});`);
@@ -2860,7 +2865,7 @@ function renderSvelteBinding(
       if (operands.some((o) => o === null)) return null;
       const policy = expr.segmentPolicy;
       const body = policy
-        ? `fsdsEditSegment(e, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => ${ctx.hookVar}.${ch.name}, next => ${ctx.hookVar}.${setter}(next), ${policy.completionProp})`
+        ? `fsdsEditSegment(e, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => ${ctx.hookVar}.${ch.name}, next => ${ctx.hookVar}.${setter}(next), segmentEdit)`
         : composeChannelUpdateExpression(expr.op, {
         current: `${ctx.hookVar}.${ch.name}`,
         setter: `${ctx.hookVar}.${setter}`,

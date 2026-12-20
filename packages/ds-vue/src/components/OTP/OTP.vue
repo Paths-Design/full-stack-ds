@@ -2,6 +2,7 @@
 // @generated:start imports
 import { computed } from "vue";
 import { useOTP } from "./useOTP.js";
+import { watchPostEffect as watchSegment } from "vue";
 // @generated:end
 
 // @custom:start imports
@@ -24,6 +25,25 @@ function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: 
 }
 
 
+type FsdsSegmentEdit = {
+  current?: { previous: string; next: string; length: number; mode?: string };
+};
+
+function fsdsConfirmSegment(
+  pending: FsdsSegmentEdit, value: string | undefined, length: number | undefined,
+  mode: string | undefined, complete?: (value: string) => void,
+): void {
+  const edit = pending.current;
+  if (!edit) return;
+  if (length !== edit.length || mode !== edit.mode) {
+    pending.current = undefined;
+    return;
+  }
+  if ((value ?? "") === edit.previous) return;
+  pending.current = undefined;
+  if (value === edit.next) complete?.(value);
+}
+
 function fsdsEditSegment(
   event: Event,
   index: number,
@@ -31,7 +51,7 @@ function fsdsEditSegment(
   mode: "numeric" | "alphanumeric" | undefined,
   read: () => string | undefined,
   request: (value: string) => void,
-  complete?: (value: string) => void,
+  pending: FsdsSegmentEdit,
 ): void {
   const target = event.target as HTMLInputElement;
   if ("isComposing" in event && event.isComposing) return;
@@ -62,13 +82,10 @@ function fsdsEditSegment(
   const next = (current.padEnd(index, " ").slice(0, index) + (payload || " ") +
     current.slice(index + (payload.length || 1))).trimEnd();
   if (next !== current) {
+    // Observe the committed channel without imposing a deadline on its owner.
+    pending.current = next.length === length && valid.test(next)
+      ? { previous: current, next, length, mode } : undefined;
     request(next);
-    // Wait for controlled owners to commit. Declines, unmounts and resets stay silent.
-    if (complete && next.length === length && valid.test(next)) {
-      setTimeout(() => {
-        if (target.isConnected && read() === next) complete(next);
-      }, 0);
-    }
   }
   if (keyboard || payload) fields[keyboard ? index - 1 : Math.min(index + payload.length, length - 1)]?.focus();
 }
@@ -112,6 +129,8 @@ const behavior = useOTP({
   defaultValue: props.defaultValue,
   onChange: (...args) => props.onChange?.(...args),
 });
+const segmentEdit: FsdsSegmentEdit = {};
+watchSegment(() => fsdsConfirmSegment(segmentEdit, behavior.value.value, props.length, props.mode, props.onComplete));
 // @generated:end
 
 // @generated:start classes
@@ -131,7 +150,7 @@ const classNames = computed(() => [
 <template>
   <div :class="classNames" role="group" :aria-label="props.label" :aria-describedby="props.ariaDescribedby" :data-testid="props.dataTestid" data-fsds-component="otp" data-fsds-box="">
     <div :class="'otp__group'">
-      <input v-for="(_, index) in Array(props.length)" :key="index" :class="'otp__field'" type="text" autocomplete="one-time-code" maxlength="1" @paste="(e) => fsdsEditSegment(e, index, props.length ?? 0, props.mode, () => behavior.value.value, next => behavior.setValue(next), props.onComplete)" @input="(e) => fsdsEditSegment(e, index, props.length ?? 0, props.mode, () => behavior.value.value, next => behavior.setValue(next), props.onComplete)" @keydown="(e) => fsdsEditSegment(e, index, props.length ?? 0, props.mode, () => behavior.value.value, next => behavior.setValue(next), props.onComplete)" :inputmode="props.mode === 'alphanumeric' ? 'text' : 'numeric'" :disabled="props.disabled" :aria-label="props.fieldLabel" :aria-readonly="props.readOnly" :data-otp-index="index" :value="(behavior.value.value ?? '').charAt(index).trim()" :readonly="props.readOnly" />
+      <input v-for="(_, index) in Array(props.length)" :key="index" :class="'otp__field'" type="text" autocomplete="one-time-code" maxlength="1" @paste="(e) => fsdsEditSegment(e, index, props.length ?? 0, props.mode, () => behavior.value.value, next => behavior.setValue(next), segmentEdit)" @input="(e) => fsdsEditSegment(e, index, props.length ?? 0, props.mode, () => behavior.value.value, next => behavior.setValue(next), segmentEdit)" @keydown="(e) => fsdsEditSegment(e, index, props.length ?? 0, props.mode, () => behavior.value.value, next => behavior.setValue(next), segmentEdit)" :inputmode="props.mode === 'alphanumeric' ? 'text' : 'numeric'" :disabled="props.disabled" :aria-label="props.fieldLabel" :aria-readonly="props.readOnly" :data-otp-index="index" :value="(behavior.value.value ?? '').charAt(index).trim()" :readonly="props.readOnly" />
     </div>
     <input v-for="(entry, index) in fsdsFormValues(behavior.value.value, 'string', false)" :key="index" type="hidden" data-fsds-form-value="" :name="props.name" :value="entry" :disabled="props.disabled" />
   </div>

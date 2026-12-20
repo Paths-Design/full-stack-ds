@@ -2320,6 +2320,14 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`  }`);
   }
 
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  private readonly segmentEdit: FsdsSegmentEdit = {};`,
+      `  protected readonly segmentObserver = this.addController({ hostUpdated: () => {`,
+      `    if (this.isConnected) fsdsConfirmSegment(this.segmentEdit, this.behavior.${ir.compositeControl.channel.name}, this.${lengthProp}, this.${modeProp}, this.${completionProp});`,
+      `  } });`);
+  }
+
   if (selectorAnchor && selectorIdxChannel && selectorPropAcc) {
     lines.push(``);
     lines.push(`  override willUpdate(_changedProperties: PropertyValues<this>): void {`);
@@ -3674,7 +3682,7 @@ function renderLitBinding(
       if (operands.some((o) => o === null)) return null;
       const policy = expr.segmentPolicy;
       const body = policy
-        ? `fsdsEditSegment(e, ${operands[0]}, this.${policy.lengthProp} ?? 0, this.${policy.modeProp}, () => this.behavior.${ch.name}, next => ${setter}(next), this.${policy.completionProp})`
+        ? `fsdsEditSegment(e, ${operands[0]}, this.${policy.lengthProp} ?? 0, this.${policy.modeProp}, () => this.behavior.${ch.name}, next => ${setter}(next), this.segmentEdit)`
         : composeChannelUpdateExpression(expr.op, {
         current: `this.behavior.${ch.name}`,
         setter,

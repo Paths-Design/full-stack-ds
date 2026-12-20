@@ -26,6 +26,25 @@ function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: 
 }
 
 
+type FsdsSegmentEdit = {
+  current?: { previous: string; next: string; length: number; mode?: string };
+};
+
+function fsdsConfirmSegment(
+  pending: FsdsSegmentEdit, value: string | undefined, length: number | undefined,
+  mode: string | undefined, complete?: (value: string) => void,
+): void {
+  const edit = pending.current;
+  if (!edit) return;
+  if (length !== edit.length || mode !== edit.mode) {
+    pending.current = undefined;
+    return;
+  }
+  if ((value ?? "") === edit.previous) return;
+  pending.current = undefined;
+  if (value === edit.next) complete?.(value);
+}
+
 function fsdsEditSegment(
   event: Event,
   index: number,
@@ -33,7 +52,7 @@ function fsdsEditSegment(
   mode: "numeric" | "alphanumeric" | undefined,
   read: () => string | undefined,
   request: (value: string) => void,
-  complete?: (value: string) => void,
+  pending: FsdsSegmentEdit,
 ): void {
   const target = event.target as HTMLInputElement;
   if ("isComposing" in event && event.isComposing) return;
@@ -64,13 +83,10 @@ function fsdsEditSegment(
   const next = (current.padEnd(index, " ").slice(0, index) + (payload || " ") +
     current.slice(index + (payload.length || 1))).trimEnd();
   if (next !== current) {
+    // Observe the committed channel without imposing a deadline on its owner.
+    pending.current = next.length === length && valid.test(next)
+      ? { previous: current, next, length, mode } : undefined;
     request(next);
-    // Wait for controlled owners to commit. Declines, unmounts and resets stay silent.
-    if (complete && next.length === length && valid.test(next)) {
-      setTimeout(() => {
-        if (target.isConnected && read() === next) complete(next);
-      }, 0);
-    }
   }
   if (keyboard || payload) fields[keyboard ? index - 1 : Math.min(index + payload.length, length - 1)]?.focus();
 }
@@ -228,6 +244,10 @@ export class OTPElement extends LitElement {
     super.connectedCallback();
     this.setAttribute("data-fsds-component", "otp");
   }
+  private readonly segmentEdit: FsdsSegmentEdit = {};
+  protected readonly segmentObserver = this.addController({ hostUpdated: () => {
+    if (this.isConnected) fsdsConfirmSegment(this.segmentEdit, this.behavior.value, this.length, this.mode, this.onComplete);
+  } });
 
   private computeClasses(): string {
     return [
@@ -241,7 +261,7 @@ export class OTPElement extends LitElement {
     return html`<div class="${this.computeClasses()}" role="group" aria-label=${ifDefined(this.label)} aria-describedby=${ifDefined(this.ariaDescribedby)} data-fsds-box="">
   <div class=${'otp__group'}>
     ${Array.from({ length: (this.length ?? 6) }, (_, index) => html`
-    <input class=${'otp__field'} type="text" autocomplete="one-time-code" maxlength="1" @paste=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.onComplete)} @input=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.onComplete)} @keydown=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.onComplete)} inputmode=${this.mode === 'alphanumeric' ? 'text' : 'numeric'} ?disabled=${this.formAssociation.disabledByForm || (this.disabled ?? false)} aria-label=${ifDefined(this.fieldLabel)} aria-readonly=${ifDefined(this.readOnly === undefined ? undefined : (this.readOnly ? 'true' : 'false'))} data-otp-index=${index} data-fsds-segment=${index} .value=${(this.behavior.value ?? '').charAt(index).trim()} ?readonly=${this.readOnly ?? false} />
+    <input class=${'otp__field'} type="text" autocomplete="one-time-code" maxlength="1" @paste=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.segmentEdit)} @input=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.segmentEdit)} @keydown=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.segmentEdit)} inputmode=${this.mode === 'alphanumeric' ? 'text' : 'numeric'} ?disabled=${this.formAssociation.disabledByForm || (this.disabled ?? false)} aria-label=${ifDefined(this.fieldLabel)} aria-readonly=${ifDefined(this.readOnly === undefined ? undefined : (this.readOnly ? 'true' : 'false'))} data-otp-index=${index} data-fsds-segment=${index} .value=${(this.behavior.value ?? '').charAt(index).trim()} ?readonly=${this.readOnly ?? false} />
     `)}
   </div>
   ${fsdsFormValues(this.behavior.value, 'string', false).map(entry => html`<input type="hidden" data-fsds-form-value="" name=${ifDefined(this.name)} .value=${entry} ?disabled=${this.disabled} />`)}

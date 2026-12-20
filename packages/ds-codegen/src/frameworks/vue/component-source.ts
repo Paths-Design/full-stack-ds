@@ -1655,6 +1655,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.compositeControl?.nativeRadio) importLines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
   if (ir.pagedSet) importLines.push(`import { usePagedSet } from "../../primitives/hooks/usePaging.js";`);
+  if (ir.compositeControl?.segmentPolicy) importLines.push(`import { watchPostEffect as watchSegment } from "vue";`);
   if (ir.collectionFilter) importLines.push(`import { ref as collectionRef } from "vue";`);
   if (ir.dateGrid) importLines.push(`import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";`);
   if (ir.transfer) importLines.push(`import { useTransferList } from "../../primitives/hooks/useTransferList.js";`);
@@ -1733,6 +1734,11 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (ir.transfer) {
     hookLines.push(`const transfer = useTransferList(() => (${transferOptions(ir.transfer, (prop) => `props.${prop}`, (channel) => `behavior.${channel}.value`, (channel) => `behavior.set${capitalize(channel)}`)}));`);
+  }
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    hookLines.push(`const segmentEdit: FsdsSegmentEdit = {};`,
+      `watchSegment(() => fsdsConfirmSegment(segmentEdit, behavior.${ir.compositeControl.channel.name}.value, props.${lengthProp}, props.${modeProp}, props.${completionProp}));`);
   }
   if (ir.collectionFilter) {
     hookLines.push(`const collectionQuery = collectionRef("");`,
@@ -3026,7 +3032,7 @@ function renderVueBinding(
       if (operands.some((o) => o === null)) return null;
       const policy = expr.segmentPolicy;
       const body = policy
-        ? `fsdsEditSegment(e, ${operands[0]}, props.${policy.lengthProp} ?? 0, props.${policy.modeProp}, () => behavior.${ch.name}.value, next => ${setter}(next), props.${policy.completionProp})`
+        ? `fsdsEditSegment(e, ${operands[0]}, props.${policy.lengthProp} ?? 0, props.${policy.modeProp}, () => behavior.${ch.name}.value, next => ${setter}(next), segmentEdit)`
         : composeChannelUpdateExpression(expr.op, {
         current: `behavior.${ch.name}.value`,
         setter,
