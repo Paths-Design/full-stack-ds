@@ -1,3 +1,4 @@
+import { valid, validComposite } from "../release-package-check/form-fixture.mjs";
 import { postcardCases, breadcrumbCases, crumbLabels } from "./composition.mjs";
 import { crc32, deflateSync } from "node:zlib";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -48,7 +49,15 @@ export function fixtureEvidence(root, candidate) {
     const browser = prefix + "browser-" + framework;
     add(browser + ".png", screenshot);
 
+    const formIdentity = {
+      passed: true, package: { name: "@fsds/" + framework, version: archives["@fsds/" + framework].version },
+      peer: { name: Object.keys(peers)[0], version: Object.values(peers)[0] },
+      browser: { engine: "chromium", version: "148.0.0" },
+      modules: ["/consumer/node_modules/@fsds/" + framework + "/dist/index.js"],
+    };
     add(browser + ".json", {
+      forms: { ...formIdentity, forms: valid() },
+      composite: { ...formIdentity, forms: { ...validComposite(), errors: [] } },
       installation: { id, commit: candidate.commit, archives }, framework, passed: true, failures: [],
       controls: ["switch", "text-field", "tabs", "dialog"], activation: { enabledCounts: [0, 1, 2], disabledCount: 1 },
       tabsDisabled: { disabledPositions: ["start", "middle", "end"],

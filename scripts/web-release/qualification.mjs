@@ -1,3 +1,4 @@
+import { assertFormObservations, assertCompositeObservations } from "../release-package-check/forms.mjs";
 import { checkPostcard, checkBreadcrumbs } from "./composition.mjs";
 import { crc32, inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
@@ -36,6 +37,29 @@ export function installedIdentity(lock, framework, commit) {
   return { commit, id: peer.id, archives };
 }
 
+function checkForms(report, framework, identity, composite) {
+  const label = "CANDIDATE_FORMS: " + identity.id;
+  const name = "@fsds/" + framework;
+  const version = identity.archives[name].version;
+  const peer = framework === "angular" ? "@angular/core" : framework;
+  assert.equal(report?.passed, true, label);
+  assert.ok(!Object.hasOwn(report, "error"), label);
+  assert.deepEqual(report.package, { name, version }, label);
+  assert.deepEqual(report.peer, { name: peer, version: peerCases.find(row => row.id === identity.id).peers[peer] }, label);
+  assert.equal(report.browser?.engine, "chromium", label);
+  assert.match(report.browser.version, /^[0-9]+\./, label);
+  assert.ok(Array.isArray(report.modules) && report.modules.length, label);
+  for (const file of report.modules) {
+    assert.ok(file.includes("/node_modules/" + name + "/dist/") && !file.split("/").includes(".."), label);
+  }
+  assert.deepEqual(report.forms?.errors, [], label);
+  if (composite) assertCompositeObservations(report.forms);
+  else {
+    assert.ok(report.forms.controlled && Array.isArray(report.forms.stages), label);
+    assertFormObservations(report.forms);
+  }
+}
+
 function checkBrowser(report, framework, identity) {
   const label = "CANDIDATE_BROWSER: " + identity.id;
   assert.deepEqual(report.installation, identity, label + " installation");
@@ -43,6 +67,8 @@ function checkBrowser(report, framework, identity) {
   assert.equal(report.passed, true, label);
   assert.equal(Object.hasOwn(report, "error"), false, label);
   assert.deepEqual(report.failures, [], label);
+  checkForms(report.forms, framework, identity, false);
+  checkForms(report.composite, framework, identity, true);
   assert.deepEqual(report.controls, ["switch", "text-field", "tabs", "dialog"], label);
   assert.deepEqual(report.activation, { enabledCounts: [0, 1, 2], disabledCount: 1 }, label + " activation");
   assert.deepEqual(report.tabsDisabled?.disabledPositions, ["start", "middle", "end"], label);
