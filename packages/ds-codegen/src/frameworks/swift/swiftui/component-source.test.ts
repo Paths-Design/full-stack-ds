@@ -385,6 +385,13 @@ describe("generateSwiftUIComponentSource — coverage batch 2", () => {
     expect(source).toContain("checked: Binding<Bool>? = nil");
     expect(source).toContain("self._checked = ControllableState(controlled: checked, defaultValue: defaultChecked, onChange: onChange)");
     expect(source).not.toContain("indeterminate:");
+    expect(source).toContain("#if os(macOS)");
+    expect(source).toContain(".toggleStyle(CheckboxNativeCheckboxStyle())");
+    expect(source).toContain("if isEnabled { configuration.isOn.toggle() }");
+    expect(source).toContain("Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)");
+    expect(source).toContain('ariaLabel: String = ""');
+    expect(source).toContain(".accessibilityLabel(ariaLabel)");
+    expect(source).toContain(".disabled(disabled)");
   });
 
   it("lowers the bare hr rule to FsdsDivider with a local orientation enum", () => {

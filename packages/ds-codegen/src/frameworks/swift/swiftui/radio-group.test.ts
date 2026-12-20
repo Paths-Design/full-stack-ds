@@ -27,6 +27,12 @@ describe("SwiftUI native radio collection", () => {
     expect(emitted).toContain("SwiftUI.Text(verbatim: item.label).tag(item.key)");
     expect(emitted).toContain(".disabled(item.disabled ?? false)");
     expect(emitted).toContain(".horizontalRadioGroupLayout()");
+    expect(emitted).toContain("#if os(macOS)");
+    expect(emitted).toContain("selection.binding().wrappedValue = item.key");
+    expect(emitted).toContain('SwiftUI.Text(verbatim: item.label)');
+    expect(emitted).toContain(".accessibilityLabel(caption)");
+    expect(emitted).toContain("selection.value == item.key ? .isSelected : []");
+    expect(emitted).toContain("if orientation == .horizontal { HStack { nativeOptions } }");
     expect(emitted).not.toContain("public struct RadioGroup");
     expect(emitted).not.toContain("[RadioGroupOption]");
   });
