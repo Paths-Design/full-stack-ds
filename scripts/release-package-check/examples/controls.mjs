@@ -39,6 +39,7 @@ export function assertControl(component,facts){
  if(component==="Field"){
   assert.deepEqual(facts.accessible,{role:"textbox",name:"الحساب",description:"الحساب مطلوب"},"accessible control name and current error");
   assert.equal(facts.labelled,1,"Field label names its nested control");
+  assert.equal(facts.focusBeforeLabel,false,"the label must move focus from outside the Field");
   assert.equal(facts.labelActivated,true,"clicking the label focuses the nested control");
   assert.equal(facts.required,true);
   assert.equal(facts.controlId,"account-identity","explicit Field id reaches Input");
@@ -85,6 +86,10 @@ export async function measureField(page,root,facts){
   const refs=el.ariaDescribedByElements;
   return Boolean(error&&refs?.length===1&&refs[0]===error);
  });
+ const outside=page.locator("#label-target");
+ await outside.focus();
+ assert.equal(await outside.evaluate(el=>el.ownerDocument.activeElement===el),true,"outside control has focus");
+ facts.focusBeforeLabel=await input.evaluate(el=>el.getRootNode().activeElement===el);
  await root.getByText("الحساب",{exact:true}).click();
  facts.labelActivated=await input.evaluate(el=>el.getRootNode().activeElement===el);
  await input.fill("بعد");
