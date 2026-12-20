@@ -78,6 +78,13 @@ public final class OtpProbe extends Instrumentation {
         return (InputConnection)active.get(field);
     }
 
+    private boolean rightArrow(EditText field) {
+        int key = android.view.KeyEvent.KEYCODE_DPAD_RIGHT;
+        boolean handled = field.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, key));
+        field.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, key));
+        return handled;
+    }
+
     void edit(String op, String text) {
         boolean second = "cancelSecond".equals(action) || "backspace".equals(action);
         EditText field = fields.get(second ? 1 : 0);
@@ -112,6 +119,10 @@ public final class OtpProbe extends Instrumentation {
                         field.autofill(android.view.autofill.AutofillValue.forText(text));
                         ok = text.contentEquals(field.getText());
                         break;
+                    case "arrow":
+                        ok = rightArrow(field);
+                        break;
+                    case "pendingArrow":
                     case "refocus": {
                         InputConnection prior = connection;
                         if (!fields.get(1).requestFocusFromTouch() || field.isFocused()) {
@@ -119,6 +130,12 @@ public final class OtpProbe extends Instrumentation {
                         }
                         prior.closeConnection();
                         if (!field.requestFocusFromTouch()) throw new IllegalStateException("No refocus");
+                        if ("pendingArrow".equals(op)) {
+                            if (currentConnection(field) != null || !field.isFocused()) {
+                                throw new IllegalStateException("Connection gap not reached");
+                            }
+                            if (!rightArrow(field)) throw new IllegalStateException("Arrow not handled");
+                        }
                         connection = field.onCreateInputConnection(new EditorInfo());
                         if (connection == null || connection == prior || !connection.beginBatchEdit()) {
                             throw new IllegalStateException("No refocused batch");
@@ -274,9 +291,11 @@ public final class OtpProbe extends Instrumentation {
                 edit("commit", "12a456");
             } else if ("receiveClipboard".equals(action) || "autofill".equals(action)) {
                 edit(action, "123456");
-            } else if ("refocus".equals(action)) {
+            } else if ("arrow".equals(action)) {
+                edit("arrow", "");
+            } else if ("pendingArrow".equals(action) || "refocus".equals(action)) {
                 edit("compose", "7");
-                edit("refocus", "7");
+                edit(action, "7");
             } else if ("commitDetach".equals(action) || "ownerBatch".equals(action) || "commitRestart".equals(action)) {
                 edit(action, "4");
             } else if ("restartFinish".equals(action) || "restartCancel".equals(action) || "batchCancel".equals(action)) {

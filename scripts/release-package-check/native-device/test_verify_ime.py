@@ -62,6 +62,22 @@ class ImeTraceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "callbacks"):
             verify_trace("refocus", trace, self.identity)
 
+    def test_arrow_navigation_requires_no_pending_composition(self):
+        raw = dict(self.records[1], operation="arrow", spanStart="-1", spanEnd="-1", text="")
+        state = dict(self.records[0], phase="arrow:", focus="1")
+        verify_trace("arrow", [self.records[0], raw, state], self.identity)
+        state["focus"] = "0"
+        with self.assertRaisesRegex(ValueError, "focus"):
+            verify_trace("arrow", [self.records[0], raw, state], self.identity)
+        trace = [self.records[0]]
+        for op in ("compose", "pendingArrow"):
+            trace.extend([dict(self.records[1], operation=op, text="7"),
+                          dict(self.records[2], phase=op + ":7", digits=["7"] + [""] * 5)])
+        verify_trace("pendingArrow", trace, self.identity)
+        trace[-1]["focus"] = "1"
+        with self.assertRaisesRegex(ValueError, "focus"):
+            verify_trace("pendingArrow", trace, self.identity)
+
     def test_owner_write_inside_batch_cannot_echo_or_advance(self):
         raw = dict(self.records[1], operation="ownerBatch", text="4", spanStart="-1", spanEnd="-1")
         state = dict(self.records[2], phase="ownerBatch:4", digits=list("4") + [""] * 5)

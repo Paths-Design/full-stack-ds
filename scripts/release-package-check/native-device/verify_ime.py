@@ -7,6 +7,8 @@ from verify_otp import expect, verify_identity
 
 # operation, supplied text, committed owner value
 CASES = {
+    "pendingArrow": [("compose", "7", ""), ("pendingArrow", "7", "")],
+    "arrow": [("arrow", "", "")],
     "refocus": [("compose", "7", ""), ("refocus", "7", "")],
     "commitDetach": [("commitDetach", "4", "4")],
     "commitRestart": [("commitRestart", "4", "4")],
@@ -61,7 +63,7 @@ def verify_trace(action, records, identity):
         phase = op + ":" + text if i else "initial"
         expect(state["phase"], phase, "phase")
         verify_identity(state, identity)
-        composing = op in ("compose", "composeModern", "staleOwner", "closeDuringComposition", "restart", "refocus")
+        composing = op in ("compose", "composeModern", "staleOwner", "closeDuringComposition", "restart", "refocus", "pendingArrow")
         if i:
             raw = records[2 * i - 1]
             expect(raw["operation"], op, "operation")
@@ -82,7 +84,7 @@ def verify_trace(action, records, identity):
         offset = int(action == "cancelSecond")
         digits = [""] * offset + list(displayed)
         expect(state["digits"], digits + [""] * (6 - len(digits)), phase + " fields")
-        focus = offset + min(len(accepted), 5)
+        focus = 1 if op == "arrow" else offset + min(len(accepted), 5)
         expect(state["focus"], str(focus) if i else "-1", phase + " focus")
 
 
