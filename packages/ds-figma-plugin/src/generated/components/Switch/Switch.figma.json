@@ -967,10 +967,13 @@
     "events": [],
     "form": {
       "participates": true,
+      "name": {
+        "prop": "name"
+      },
       "inputType": "checkbox",
       "serialization": {
         "valueType": "string",
-        "valueSource": "static:on",
+        "valueSource": "prop:value",
         "omitWhen": "unchecked"
       },
       "validity": {

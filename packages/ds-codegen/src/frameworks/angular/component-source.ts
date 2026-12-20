@@ -1,3 +1,5 @@
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -145,7 +147,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -195,7 +197,7 @@ function generateAngularCompoundStateRootSource(ir: ComponentIR): string {
   const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
   const setterName = `set${capitalize(channelName)}`;
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   // Build @Input declarations
   const propLines: string[] = [];
@@ -452,7 +454,7 @@ function generateAngularDisclosureStateRootSource(ir: ComponentIR): string {
   const hasCollapsible = ir.styledProps.some((p) => p.name === "collapsible");
   const hasDisabled = ir.styledProps.some((p) => p.name === "disabled");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   const propLines: string[] = [];
   const declaredProps = new Set<string>();
@@ -1606,6 +1608,7 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) lines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
+  if (ir.compositeControl?.segmentPolicy) lines.push(`import { afterEveryRender } from "@angular/core";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { afterNextRender } from "@angular/core";`);
   // CODEGEN-EMIT-LINT-HYGIENE-01: compound parts usually host on <fsds-stack>,
   // but native-table composition (Table) renders raw table elements — import
@@ -1989,6 +1992,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
     );
   }
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  private readonly segmentEdit: FsdsSegmentEdit = {};`,
+      `  protected readonly segmentObserver = afterEveryRender(() => fsdsConfirmSegment(this.segmentEdit, this.behavior.${ir.compositeControl.channel.name}(), this.${lengthProp}, this.${modeProp}, this.${completionProp}));`);
+  }
+  if (ir.formSubmission) lines.push(`  protected readonly fsdsFormValues = fsdsFormValues;`);
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   // Resolved messages: a computed signal over the injected catalog, read by
   // template (`fsdsMessages().key`) and class (`this.fsdsMessages().key`).
@@ -2374,7 +2383,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     if (upd.op === "setCharAt") {
       // params: ($event, index). Body sets the char at `index` from the
       // native input payload's last character.
-      const body = composeChannelUpdateExpression("setCharAt", {
+      const policy = upd.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(event, index, this.${policy.lengthProp} ?? 0, this.${policy.modeProp}, () => ${current}, next => ${setter}(next), this.segmentEdit)`
+        : composeChannelUpdateExpression("setCharAt", {
         current,
         setter,
         event: "event",
@@ -2383,7 +2395,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
         operands: ["index"],
       });
       lines.push(
-        `  // Set the character at \`index\` to the last char of the input payload.`,
+        `  // Request the edited channel value for the selected segment.`,
       );
       lines.push(`  protected ${method}(event: Event, index: number): void {`);
       lines.push(`    ${body};`);
@@ -3007,6 +3019,9 @@ function renderAngularDomNode(
     (node.componentInstance?.bindings ?? []).map((b) => [b.sourceAttr, b]),
   );
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`[attr.inputmode]="${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'"`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -3179,6 +3194,14 @@ function renderAngularDomNode(
   const renderedChildren = node.children.map((c) =>
     renderAngularDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderAngularBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderAngularBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderAngularBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // IR-DOM-BINDING-CAPABILITY-01: content binding lowers to Angular's
   // `{{ expr }}` interpolation as the element's text content. Mutually
@@ -4057,3 +4080,8 @@ const VOID_HTML_ELEMENTS_ANGULAR = new Set([
   "track",
   "wbr",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `@for (entry of ${values}; track $index) { <input type="hidden" data-fsds-form-value="" [attr.name]="${name}" [value]="entry" [disabled]="${disabled}" /> }`;
+}

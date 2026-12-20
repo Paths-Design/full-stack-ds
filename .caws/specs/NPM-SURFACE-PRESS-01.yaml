@@ -1,0 +1,35 @@
+id: NPM-SURFACE-PRESS-01
+title: 'Preserve inside presses across anchored surface blur and adopted triggers'
+mode: fix
+lifecycle_state: active
+worktree: npm-surface-press
+created_at: '2026-12-20T12:42:33.934Z'
+updated_at: '2026-12-20T12:42:43.697Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'React anchored surface dismissal'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-react/src/primitives/surfaces'
+    - 'packages/ds-react/src/components/Popover/__tests__'
+    - 'packages/ds-react/src/components/Tooltip/__tests__'
+  out: []
+invariants:
+  - 'An inside press cannot dismiss the surface, and subsequent outside focus still dismisses once'
+acceptance:
+  - id: A1
+    given: 'an open anchored surface and a focused native or adopted trigger or focusable content'
+    when: 'a press on nonfocusable content induces null focusout including after a delayed handler'
+    then: 'content remains visible with no close request'
+  - id: A2
+    given: 'the press has finished'
+    when: 'focus leaves the surface or a new outside gesture starts'
+    then: 'one close is requested and stale inside state cannot suppress it'
+non_functional: {}
+contracts:
+  - name: 'anchored-dismissal'
+    type: behavior
+    path: 'packages/ds-contracts/components/Popover/Popover.contract.json'

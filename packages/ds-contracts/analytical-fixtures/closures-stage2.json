@@ -1066,7 +1066,7 @@
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
     "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-    "witnessAuthorityDigest": "b4db74bcd549f332a5ec5efe4bf067ceae39834758d95b37a49b27a106d2dfa1",
+    "witnessAuthorityDigest": "af4086e2f82a1edc8a4c49e685e759e4db8c954bd8b3f660c00c3ca64e35093c",
     "quotientSchemaVersion": 1,
     "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
   }

@@ -1,0 +1,13 @@
+{
+  "basis": "fadd98b6967c9b79f719aef90f3f8acb9c8834f7",
+  "scope": "Recover kind independently per named result from untagged valid strict derivation payloads. Candidate kinds are those accepting the exact payload. Compare the actual witnessed branch readers with a reconstruction using only the surviving payload and declared schema. No verdict changes.",
+  "signature": {"aggregate-to-grain":["aggregate-to-grain"],"join":["join"],"nest":["nest"],"bin":["bin","normalize"],"closedBin":["bin"],"normalize":["bin","normalize"],"project":["project"],"graph":["graph"]},
+  "swap": {
+    "projectGraph": {"left":"project","right":"graph","first":[],"reverse":[]},
+    "nestGraph": {"left":"nest","right":"graph","first":[["flat","REL_DERIVATION_DISCARDS_MEMBERSHIP"]],"reverse":[]}
+  },
+  "experiment": "Use two fixed result names red and blue with the same grain id, input base and fields id,zone,site,qty. Downstream flat always projects red, dropping zone. Nest levels zone/site lose membership. Project retains all fields. Graph binds zone to site. Keeping zone is the lawful control. Swapping operators, reversing insertion and changing spellings must not defeat per-occurrence recovery.",
+  "predicted": {"projectGraph":{"taggedReadersSeparate":false,"maskedReadersSeparate":false,"payloadSeparates":true,"afterForget":false},"nestGraph":{"taggedReadersSeparate":false,"maskedReadersSeparate":false,"payloadSeparates":true,"afterForget":false}},
+  "control": "Bin with no closure versus normalize on additive qty. Raw untagged inputs coincide. Only bin must report missing closure. Retain one bin/normalize contrast per occurrence. Reversing graph endpoints must reverse recovered roles. A missing endpoint must leave no graph candidate. A missing field plus an unexpected keep and edgeTo must not be repaired by guessing.",
+  "heldOut": "For each legal payload variant strip the tag, recover by strict declaration compatibility plus only the bin vs normalize contrast when necessary. Require exact original tagged body and matching engine outcomes. This relies on field names, field presence, and supplied values. No independent primitive standing follows."
+}

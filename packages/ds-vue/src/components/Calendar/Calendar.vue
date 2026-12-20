@@ -11,6 +11,19 @@ import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";
 
 // @generated:start types
 export type CalendarMode = "single" | "range";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -25,6 +38,7 @@ interface Props {
   month?: Date;
   defaultMonth?: Date;
   onMonthChange?: (month: Date) => void;
+  name?: string;
   value?: Date | Date[] | null;
   defaultValue?: Date | Date[] | null;
   onChange?: (value: Date | Date[] | null) => void;
@@ -113,5 +127,6 @@ const classNames = computed(() => [
         </tr>
       </tbody>
     </table>
+    <input v-for="(entry, index) in fsdsFormValues(behavior.value.value, 'date', true)" :key="index" type="hidden" data-fsds-form-value="" :name="props.name" :value="entry" :disabled="props.disabled" />
   </div>
 </template>

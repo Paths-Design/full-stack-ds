@@ -13,6 +13,7 @@ export type OTPMode = "numeric" | "alphanumeric";
 // @generated:start props
 export interface OTPProps {
   length?: number;
+  name?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;

@@ -1,0 +1,51 @@
+id: REL-HOLDER-PRESENCE-01
+title: 'Isolate declaration presence from content and result ownership'
+mode: feature
+lifecycle_state: active
+worktree: holder-presence
+created_at: '2026-12-20T14:42:32.421Z'
+updated_at: '2026-12-20T14:42:40.742Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/holder-presence'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+    - 'docs/current-implementation-snapshot.md'
+    - 'packages/ds-codegen/src/analytical/closure.test.ts'
+    - 'packages/ds-codegen/src/analytical/erasure-audit.test.ts'
+    - 'packages/ds-codegen/src/analytical/freeze.test.ts'
+    - 'packages/ds-codegen/src/analytical/necessity.test.ts'
+    - 'packages/ds-codegen/src/analytical/subtraction.test.ts'
+    - 'packages/ds-codegen/src/analytical/support.test.ts'
+    - 'packages/ds-codegen/src/analytical/final-quotient.test.ts'
+    - 'packages/ds-codegen/src/analytical/legacy-comparison.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/witnesses.json'
+    - 'packages/ds-contracts/analytical-fixtures/subtraction-stage2-holders.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/legacy-erasure-comparison.json'
+  out: []
+invariants:
+  - 'Only single-sided holder deletion with corpus-grounded outcomes supports the presence verdict. Preserve frozen history and unrelated dispositions.'
+acceptance:
+  - id: A1
+    given: 'independently specified addition and derivation cases'
+    when: 'deleting the holder'
+    then: 'verify one unchanged side, causal subjects, both witness orderings and lawful controls'
+  - id: A2
+    given: 'fixed declarations'
+    when: 'moving ownership and reversing insertion order'
+    then: 'isolate the presence reading for adjacent owners and expose the nonadjacent counterexample'
+  - id: A3
+    given: 'the admitted witnesses'
+    when: 'checking support and separation'
+    then: 'verify both holder verdicts and reconcile footprint, freeze and remaining dependencies'
+non_functional: {}
+contracts:
+  - name: 'holder-presence'
+    type: behavior

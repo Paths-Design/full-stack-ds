@@ -1,0 +1,8 @@
+{
+ "scope":"Distinguish representation by branch field names from recovery through carried argument values. Three constructors use the same ordered list of two key identifiers and the same source. Keep list order, multiplicity, result names and even value types. Strip only the tag and then erase which argument role owns the list.",
+ "slots":["west","east","centre"],
+ "variants":[{"kind":"aggregate-to-grain","from":"base","toGrain":["zone","site"]},{"kind":"nest","from":"base","levels":["zone","site"]},{"kind":"project","from":"base","keep":["zone","site"]}],
+ "expected":{"permutations":6,"namedEncodings":6,"roleFreeEncodings":1,"namedAfterUniformRename":6,"binNormalizeContrastEncodings":1,"witnessedOnlyEncodings":1,"downstreamClasses":3},
+ "consequence":"All three base keys and grains are unchanged except there are exactly two key names zone and site. Request a subtotal to site independently from each result. Only the result assigned nest violates the prefix rule. Its subtotal alone should be illegal, each locus twice. Control to zone never violates the prefix rule. With slot associations erased, one encoding corresponds to three distinct diagnostic subjects.",
+ "negative":"Do not accept typed field names as free. At least three distinguishable states must remain for the affected locus, and six for full reconstruction of the assignment. A single bin/normalize contrast cannot do that. This is a sensitivity measurement, not authorization to erase any primitive."
+}

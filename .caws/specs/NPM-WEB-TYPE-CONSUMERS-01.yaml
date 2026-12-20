@@ -1,0 +1,33 @@
+id: NPM-WEB-TYPE-CONSUMERS-01
+title: 'Qualify direct localized labels through installed framework compilers'
+mode: feature
+lifecycle_state: active
+worktree: npm-web-type-consumers
+created_at: '2026-12-20T02:17:34.769Z'
+updated_at: '2026-12-20T02:17:49.018Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Installed framework type consumers'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/release-package-check/type-consumers'
+  out: []
+invariants:
+  - 'Consumer catalog providers do not excuse omitted direct required labels and a missing or unrelated diagnostic cannot qualify a negative case'
+acceptance:
+  - id: A1
+    given: 'the installed web archives and declared peers'
+    when: 'framework consumers compile localized calls with direct required labels'
+    then: 'real type checkers accept valid calls against installed packages with no source aliases'
+  - id: A2
+    given: 'a provider and otherwise valid consumer inputs'
+    when: 'required label inputs are omitted or malformed'
+    then: 'the consumer checker requires matching negative diagnostics and fails closed on missing checks'
+non_functional: {}
+contracts:
+  - name: 'type-consumers'
+    type: contract-test
+    path: 'scripts/release-package-check/type-consumers/verify.test.mjs'
