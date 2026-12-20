@@ -13,6 +13,8 @@ CASES = {
     "compose": [("compose", "1", ""), ("commit", "2", "2")],
     "finish": [("compose", "1", ""), ("finish", "", "1")],
     "nested": [("nested", "1", ""), ("outer", "2", "2")],
+    "backspace": [("delete", "", "")],
+    "cancelSecond": [("compose", "1", ""), ("commit", "", "")],
     "cancel": [("compose", "1", ""), ("commit", "", "")],
 }
 
@@ -58,8 +60,11 @@ def verify_trace(action, records, identity):
         expect(state["labels"][:4], ["NEXT SCENARIO", "accept", 'Parent="' + accepted + '"',
                                       "Events=" + events], phase + " owner and callbacks")
         displayed = text if op in ("compose", "nested") else accepted
-        expect(state["digits"], list(displayed) + [""] * (6 - len(displayed)), phase + " fields")
-        expect(state["focus"], str(min(len(accepted), 5)) if i else "-1", phase + " focus")
+        offset = int(action == "cancelSecond")
+        digits = [""] * offset + list(displayed)
+        expect(state["digits"], digits + [""] * (6 - len(digits)), phase + " fields")
+        focus = offset + min(len(accepted), 5)
+        expect(state["focus"], str(focus) if i else "-1", phase + " focus")
 
 
 if __name__ == "__main__":

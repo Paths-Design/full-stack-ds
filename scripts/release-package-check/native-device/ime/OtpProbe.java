@@ -57,7 +57,8 @@ public final class OtpProbe extends Instrumentation {
     void edit(String op, String text) {
         runOnMainSync(() -> {
             try {
-                EditText field = fields.get(0);
+                boolean second = "cancelSecond".equals(action) || "backspace".equals(action);
+                EditText field = fields.get(second ? 1 : 0);
                 if (connection == null) {
                     field.requestFocusFromTouch();
                     connection = field.onCreateInputConnection(new EditorInfo());
@@ -73,6 +74,7 @@ public final class OtpProbe extends Instrumentation {
                         ok = connection.setSelection(0, field.length()) && connection.commitText(text, 1);
                         connection.endBatchEdit();
                         break;
+                    case "delete": ok = connection.deleteSurroundingText(1, 0); break;
                     case "compose": ok = connection.setComposingText(text, 1); break;
                     case "finish": ok = connection.finishComposingText(); break;
                     case "commit": ok = connection.commitText(text, 1); break;
@@ -110,7 +112,9 @@ public final class OtpProbe extends Instrumentation {
             } else if ("finish".equals(action)) {
                 edit("compose", "1");
                 edit("finish", "");
-            } else if ("cancel".equals(action)) {
+            } else if ("backspace".equals(action)) {
+                edit("delete", "");
+            } else if ("cancel".equals(action) || "cancelSecond".equals(action)) {
                 edit("compose", "1");
                 edit("commit", "");
             } else if ("compose".equals(action)) {

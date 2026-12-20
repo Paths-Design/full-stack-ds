@@ -24,6 +24,15 @@ class ImeTraceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "owner and callbacks"):
             verify_trace("compose", self.records, self.identity)
 
+    def test_cancel_in_second_field_cannot_move_focus_like_backspace(self):
+        self.records[2].update(digits=["", "1", "", "", "", ""], focus="1")
+        self.records[3]["text"] = ""
+        self.records[4] = dict(self.records[0], phase="commit:", focus="1")
+        verify_trace("cancelSecond", self.records, self.identity)
+        self.records[4]["focus"] = "0"
+        with self.assertRaisesRegex(ValueError, "focus"):
+            verify_trace("cancelSecond", self.records, self.identity)
+
     def test_nested_batch_requires_final_value_only(self):
         self.records[1].update(operation="nested", spanStart="-1", spanEnd="-1")
         self.records[2]["phase"] = "nested:1"
