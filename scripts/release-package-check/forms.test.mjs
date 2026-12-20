@@ -75,12 +75,34 @@ for(const [label,mutate,pattern] of [
   ["disabled default is erased",r=>{r.disabledDefault.value=""},/disabled default/],
 ]) test("rejects "+label,()=>{const r=controlled();mutate(r);assert.throws(()=>assertControlledFormObservations(r),pattern)});
 
+for (const [name, mutate] of [
+  ["missing immediate reset", r => { delete r.immediateReset; }],
+  ["stale control before next frame", r => { r.immediateReset.library[0][1] = "نور"; }],
+  ["forged matching reset reference", r => { r.immediateReset.library = r.immediateReset.native = []; }],
+]) test("rejects " + name, () => {
+  const report = structuredClone(valid());
+  mutate(report);
+  assert.throws(() => assertFormObservations(report), /immediate reset/);
+});
+
 test("accepts repeated local calendar keys and an assembled OTP with leading zeros", () => {
   assertCompositeObservations(validComposite());
 });
 for (const [name, mutate] of [
   ["collapsed range", r => { r.stages[0].data.shift(); }],
   ["misordered dates", r => { r.stages[1].data.reverse(); }],
+  ["absent composite immediate reset", r => { delete r.immediateReset; }],
+  ["stale immediate assembled value", r => { r.immediateReset[2][1] = "0012"; }],
+  ["missing per-edit evidence", r => { delete r.editing; }],
+  ["accepts letters as numeric", r => { r.editing.rejected.events.push(["change","x"]); }],
+  ["commits composing text", r => { r.editing.composing.events.push(["change","0"]); }],
+  ["focus never advances", r => { r.editing.accepted.focus = 0; }],
+  ["arrows ignored", r => { r.editing.navigation = [1, 1]; }],
+  ["backspace retains stale state", r => { r.editing.backspace.fields[0] = "0"; }],
+  ["paste truncated", r => { r.editing.paste.fields = ["2","","",""]; }],
+  ["correction missed", r => { r.editing.corrected.events.pop(); }],
+  ["controlled rejection completes", r => { r.editing.refused.events.push(["complete", "0012"]); }],
+  ["read-only edit published", r => { r.editing.readOnly.events.push(["change", "002"]); }],
   ["per-digit form values", r => { r.stages[1].data.push(["code", "2"]); }],
   ["no completion", r => { r.completions = []; }],
   ["completion on reset", r => { r.completions.push("00"); }],

@@ -13,6 +13,7 @@ function valid() {
     const native = { valid: active, data, controls: base.map((c, i) => ({ ...c, value: active ? filled[i] : initial[i], checked: active && [2, 3, 6, 7].includes(i), valid: active || c.valid, disabled: stage === "disabled" || c.disabled })) };
     return { stage, native, library: structuredClone(native), otherLibrary: [], otherNative: [] };
   }) };
+  report.immediateReset = { library: [["account", ""], ["city", ""]], native: [["account", ""], ["city", ""]] };
   report.canceled = { ...structuredClone(report.stages[1]), stage: "canceled" };
   report.resetCallbacks = { filled: [["account","نور"],["accepted",true]], canceled: [["account","نور"],["accepted",true]], reset: [["account","نور"],["accepted",true]] };
   return report;
@@ -39,6 +40,18 @@ function validComposite() {
     ].map(([stage, data, fields]) => ({ stage, data, fields })),
     changes: ["001", "0012"],
     completions: ["0012"],
+    immediateReset: structuredClone(initial),
+    editing: {
+      rejected: { fields: ["", "", "", ""], focus: 0, mode: "numeric", events: [] },
+      composing: { focus: 0, events: [] },
+      accepted: { fields: ["0", "", "", ""], focus: 1, mode: "numeric", events: [["change", "0"]] },
+      navigation: [0, 1],
+      backspace: { fields: ["", "", "", ""], focus: 0, mode: "numeric", events: [["change", "0"], ["change", ""]] },
+      paste: { fields: ["0", "b", "C", "2"], focus: 3, mode: "text", events: [["change", "0bC2"], ["complete", "0bC2"]] },
+      corrected: { fields: ["0", "b", "C", "9"], focus: 3, mode: "text", events: [["change", "0bC2"], ["complete", "0bC2"], ["change", "0bC9"], ["complete", "0bC9"]] },
+      refused: { fields: ["0", "0", "1", ""], focus: 3, mode: "numeric", events: [["change", "0012"]] },
+      readOnly: { fields: ["0", "0", "", ""], focus: 2, mode: "numeric", events: [] },
+    },
   };
 }
 

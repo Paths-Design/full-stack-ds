@@ -22,12 +22,20 @@ function compositeCasesSource() {
     const dates=[new Date(2031,2,7),new Date(2031,2,9)];
     const calendar={mode:"range",defaultValue:dates,locale:"ar-EG",ariaLabel:"التاريخ",previousMonthLabel:"السابق",nextMonthLabel:"التالي"};
     const otp={length:4,defaultValue:"00",label:"الرمز",fieldLabel:"رقم"};
-    window.changeCalls=[]; window.completionCalls=[];
+    window.changeCalls=[]; window.completionCalls=[]; window.edits={};
+    function editCase(id, props) {
+      const events=window.edits[id]=[];
+      return [id,"OTP",{...otp,...props,onChange:value=>events.push(["change",value]),onComplete:value=>events.push(["complete",value])}];
+    }
     const cases=[
       ["range","Calendar",{...calendar,name:"stay"}],
       ["digits","OTP",{...otp,name:"code",onChange:value=>window.changeCalls.push(value),onComplete:value=>window.completionCalls.push(value)}],
       ["disabled-day","Calendar",{...calendar,name:"disabled",disabled:true}],
       ["unnamed-code","OTP",otp],
+      editCase("numeric",{defaultValue:""}),
+      editCase("alphanumeric",{mode:"alphanumeric",defaultValue:""}),
+      editCase("declined",{value:"001",defaultValue:undefined}),
+      editCase("locked",{readOnly:true}),
     ];`;
 }
 
@@ -43,8 +51,80 @@ export function assertCompositeObservations(observation) {
     { stage: "restored", data: entries("0012"), fields: filled },
     { stage: "reset", data: entries("00"), fields: initial },
   ], "composite submission and visible field reset");
+  assert.deepEqual(observation.immediateReset, entries("00"), "composite immediate reset must restore submitted values");
   assert.deepEqual(observation.changes, ["001", "0012"], "composite change callbacks");
   assert.deepEqual(observation.completions, ["0012"], "composite OTP completion once per full entry");
+  const edit = (fields, focus, mode, events) => ({ fields, focus, mode, events });
+  const empty = ["", "", "", ""];
+  const pasteEvents = [["change", "0bC2"], ["complete", "0bC2"]];
+  assert.deepEqual(observation.editing, {
+    rejected: edit(empty, 0, "numeric", []),
+    composing: { focus: 0, events: [] },
+    accepted: edit(["0", "", "", ""], 1, "numeric", [["change", "0"]]),
+    navigation: [0, 1],
+    backspace: edit(empty, 0, "numeric", [["change", "0"], ["change", ""]]),
+    paste: edit(["0", "b", "C", "2"], 3, "text", pasteEvents),
+    corrected: edit(["0", "b", "C", "9"], 3, "text", [...pasteEvents, ["change", "0bC9"], ["complete", "0bC9"]]),
+    refused: edit(["0", "0", "1", ""], 3, "numeric", [["change", "0012"]]),
+    readOnly: edit(initial, 2, "numeric", []),
+  }, "composite accepted edits, focus, paste and completion");
+}
+
+async function exerciseSegmentedEdits(page) {
+  const group = id => page.locator('[data-form-case="' + id + '"] input[data-otp-index]');
+  const active = fields => fields.findIndex(el => el.getRootNode().activeElement === el);
+  const snapshot = async id => {
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 0)))));
+    return {
+      fields: await group(id).evaluateAll(elements => elements.map(el => el.value)),
+      focus: await group(id).evaluateAll(active),
+      mode: await group(id).first().evaluate(el => el.inputMode),
+      events: await page.evaluate(key => window.edits[key], id),
+    };
+  };
+  const result = {};
+  const numeric = group("numeric");
+  await numeric.first().focus();
+  await page.keyboard.press("x");
+  result.rejected = await snapshot("numeric");
+  // Deliberately separate a composing input event from the committed event.
+  await numeric.first().evaluate(el => {
+    el.value = "0";
+    el.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, isComposing: true, data: "0" }));
+  });
+  const draft = await snapshot("numeric");
+  result.composing = { focus: draft.focus, events: draft.events };
+  await numeric.first().evaluate(el => {
+    el.value = "0";
+    el.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, isComposing: false, data: "0" }));
+  });
+  result.accepted = await snapshot("numeric");
+  await page.keyboard.press("ArrowLeft");
+  result.navigation = [await numeric.evaluateAll(active)];
+  await page.keyboard.press("ArrowRight");
+  result.navigation.push(await numeric.evaluateAll(active));
+  await numeric.first().focus();
+  await page.keyboard.press("Backspace");
+  result.backspace = await snapshot("numeric");
+
+  const letters = group("alphanumeric");
+  await letters.first().focus();
+  // Synthetic clipboard payload. OS clipboard permissions are outside this assertion.
+  await letters.first().evaluate(el => {
+    const event = new Event("paste", { bubbles: true, composed: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", { value: { getData: type => type === "text/plain" ? "0bC2" : "" } });
+    el.dispatchEvent(event);
+  });
+  result.paste = await snapshot("alphanumeric");
+  await letters.nth(3).fill("9");
+  result.corrected = await snapshot("alphanumeric");
+  await group("declined").nth(3).fill("2");
+  result.refused = await snapshot("declined");
+  await group("locked").nth(2).focus();
+  await page.keyboard.press("2");
+  await page.keyboard.press("Backspace");
+  result.readOnly = await snapshot("locked");
+  return result;
 }
 
 async function exerciseCompositeForms(page, report) {
@@ -59,6 +139,7 @@ async function exerciseCompositeForms(page, report) {
   };
   await fields.nth(3).waitFor({ state: "attached" });
   await capture("initial");
+  report.editing = await exerciseSegmentedEdits(page);
   await fields.nth(2).fill("1");
   await fields.nth(3).fill("2");
   await capture("completed");
@@ -66,7 +147,10 @@ async function exerciseCompositeForms(page, report) {
   await capture("disabled");
   await page.locator("#library > fieldset").evaluate(fieldset => { fieldset.disabled = false; });
   await capture("restored");
-  await form.evaluate(element => element.reset());
+  report.immediateReset = await form.evaluate(element => {
+    element.reset();
+    return [...new FormData(element)];
+  });
   await capture("reset");
   report.changes = await page.evaluate(() => window.changeCalls);
   report.completions = await page.evaluate(() => window.completionCalls);
@@ -191,6 +275,8 @@ export function assertFormObservations(report) {
   for (const index of [1, 3, 5]) assert.deepEqual(sorted(report.stages[index].native.data), completed, "native reference expected completed entries");
   for (const index of [0, 2]) assert.deepEqual(sorted(report.stages[index].native.data), [["account", ""], ["city", ""]], "empty required controls stay named");
   for (const row of report.stages.slice(3)) assert.deepEqual(row.otherNative, [], "previous form must be empty after reassociation");
+  const empty = [["account", ""], ["city", ""]];
+  assert.deepEqual(report.immediateReset, { library: empty, native: empty }, "immediate reset must restore submitted values in the same task");
   assert.deepEqual(report.canceled, { ...report.stages[1], stage: "canceled" }, "canceled reset must leave the entire filled form intact");
   assert.deepEqual(report.resetCallbacks?.filled, [["account", "نور"], ["accepted", true]], "expected user callbacks before testing reset");
   for (const key of ["canceled", "reset"]) {
@@ -265,7 +351,14 @@ export async function exerciseForms({ page, observation }) {
     await wait();
     await snapshot("canceled");
     report.resetCallbacks.canceled = await requests();
-    await page.evaluate(() => { document.querySelector("#library").reset(); document.querySelector("#native").reset(); });
+    report.immediateReset = await page.evaluate(() => {
+      const read = selector => {
+        const form = document.querySelector(selector);
+        form.reset();
+        return [...new FormData(form)];
+      };
+      return { library: read("#library"), native: read("#native") };
+    });
     await wait();
     await snapshot("reset");
     report.resetCallbacks.reset = await requests();
