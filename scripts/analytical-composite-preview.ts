@@ -1,4 +1,5 @@
 import { inventoryCases, tuesday } from "./analytical-inventory/cases.js";
+import { hierarchyUpload, type HierarchyUpload } from "./analytical-inventory/hierarchy/upload.js";
 import type { Connect, Plugin } from "vite";
 import { compareSnapshot } from "../packages/ds-codegen/src/analytical/inventory.js";
 import { resolveLookup } from "../packages/ds-codegen/src/analytical/bound-lookup.js";
@@ -21,7 +22,7 @@ export interface CompositeWitness {
 }
 
 export type InventoryDensity = "comfortable" | "compact";
-export type InventoryUpload = { kind: "selection"; result: InventoryCase; density?: InventoryDensity } | { kind: "refused"; reason: string };
+export type InventoryUpload = HierarchyUpload | { kind: "selection"; result: InventoryCase; density?: InventoryDensity } | { kind: "refused"; reason: string };
 
 const inventoryPath = "/__fsds/inventory";
 const uploadLimit = 128 * 1024;
@@ -40,6 +41,10 @@ function stockRows(value: unknown): value is Row[] {
 }
 
 function analyzeUpload(input: unknown): InventoryUpload {
+  if (record(input) && Object.prototype.hasOwnProperty.call(input, "hierarchy")) {
+    const selection = Object.keys(input).length === 1 && hierarchyUpload(input.hierarchy);
+    return selection || { kind: "refused", reason: "Expected one bounded inventory hierarchy" };
+  }
   if (!record(input) || Object.keys(input).some(field => !uploadFields.has(field))) return { kind: "refused", reason: "Unexpected inventory file field" };
   const { population, order, filter, capability, style } = input;
   let density: InventoryDensity | undefined;
@@ -107,7 +112,7 @@ const liveInventory: Connect.NextHandleFunction = async (request, response) => {
   }
   try {
     const result = analyzeUpload(input);
-    send(result.kind === "selection" ? 200 : 400, result);
+    send(result.kind === "refused" ? 400 : 200, result);
   } catch {
     if (!response.destroyed) refuse(500, "Inventory analysis was unavailable");
   }
