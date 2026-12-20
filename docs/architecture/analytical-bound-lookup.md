@@ -39,6 +39,47 @@ object. This is a bounded in-process lookup. General joins, inferred
 cardinality, serialized authority and Stage 2 ratification remain outside
 its [proof scope](analytical-capability-contract.md).
 
+## Browser upload
+
+In the analytical scratch view, open **Analyze a stock file** and upload
+the `input` object from the [browser experiment](../../scripts/analytical-inventory/lookup/web-expected.json).
+The file uses one of two inputs, a flat `population` or a dated `snapshot`.
+The [source declaration](../../scripts/analytical-inventory/regional/source.ts)
+is shared by the regional replay and the upload handler. A stock tuple holds
+day, warehouse, product, quantity and an optional alternate location.
+The location and product catalogs pair each ID with its region or unit.
+The file accepts up to 500 rows per list within the 128 KiB request limit.
+
+Change `snapshot.locationField` from `warehouse` to `alternate` to move
+regional membership while preserving the warehouse key. The optional
+`snapshot.evidence` carries a Boolean `complete` and a `links` array of
+`[[warehouse, product], location]` pairs for the selected day. Omit evidence
+to compute associations from the selected field. A stale pair contradicts
+that field. Incomplete evidence with no contradiction is unproven.
+The browser receives selected comparison rows or a standing with no rows.
+The original matched paths remain in the evaluator.
+
+## Cross-target replay
+
+Use a fresh output directory and a dedicated browser port. Run the commands
+from the same clean checkout. The [transfer observer](../../scripts/analytical-inventory/lookup/verify-transfer.mjs)
+records its checkout and the report digest. Capture the browser checkout
+separately because the report alone cannot establish which server supplied it.
+
+```sh
+out=$(mktemp -d)
+FSDS_E2E_PORT=5337 PLAYWRIGHT_JSON_OUTPUT_FILE="$out/browser.json" pnpm exec playwright test e2e/analytical-composite.spec.ts --workers=1 --reporter=list,json
+node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/lookup/verify-transfer.mjs "$out/browser.json" "$out/transfer" /path/to/Godot
+```
+
+Each engine process receives one regional HTTP result together with its
+standard verifier cases. A malformed upload has no analytical result to
+transfer. The observer compares typed keys, label order, metric dimensions
+and dispositions. It also checks numeric values on the wire. A change to a
+numeric field alone can leave the label and metric unchanged. Headless
+control inspection does not establish speech, pixels or continuous focus
+across separate engine processes.
+
 Run the following from the checkout root. Inspect the actual matched paths
 and assignments alongside the [frozen cases](../../scripts/analytical-inventory/lookup/expected.json).
 

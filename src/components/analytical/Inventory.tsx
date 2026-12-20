@@ -144,6 +144,9 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
       <Details summary="Analyze a stock file" style={{ marginBlockEnd: "1rem" }}>
         <form aria-label="Analyze inventory file" onSubmit={analyzeFile}>
           <p>Upload a JSON object with a <code>population</code> array. Each row supplies <code>warehouse</code>, <code>lot</code>, <code>region</code>, and <code>quantity</code>.</p>
+          <p>For dated stock, supply a <code>snapshot</code> instead. Include <code>day</code>,
+            <code> locationField</code> (warehouse or alternate), <code>locations</code> as [id, region],
+            <code> products</code> as [id, unit] and <code>stock</code> as [day, warehouse, product, quantity, optional alternate].</p>
           <Stack variant="horizontal" style={{ flexWrap: "wrap", alignItems: "center", gap: ".5rem" }}>
             <label>Inventory JSON <Stack as="input" layout="native" ref={fileInput} type="file" accept="application/json,.json" required onChange={() => {
               activeRequest.current?.abort();
