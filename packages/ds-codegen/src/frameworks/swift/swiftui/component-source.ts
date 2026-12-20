@@ -520,6 +520,7 @@ function emitTextControlComponent(ir: ComponentIR): string {
 function emitBooleanControlComponent(ir: ComponentIR): string {
   const exportName = swiftExportName(ir.name);
   const hasDisabled = hasConventionalProp(ir, "disabled");
+  const hasLabel = hasConventionalProp(ir, "ariaLabel");
   const lines: string[] = [];
   lines.push("// @generated:start component");
   lines.push(
@@ -536,15 +537,21 @@ function emitBooleanControlComponent(ir: ComponentIR): string {
   lines.push(`public struct ${exportName}: View {`);
   lines.push(`${INDENT}@ControllableState private var checked: ControllableValue<Bool>`);
   if (hasDisabled) lines.push(`${INDENT}private let disabled: Bool`);
+  if (hasLabel) lines.push(`${INDENT}private let ariaLabel: String`);
   lines.push("");
   lines.push(`${INDENT}public init(`);
   const params = ["checked: Binding<Bool>? = nil,", "defaultChecked: Bool = false,", "onChange: ((Bool) -> Void)? = nil,"];
   if (hasDisabled) params.push("disabled: Bool = false");
+  if (hasLabel) {
+    if (!params.at(-1)!.endsWith(",")) params[params.length - 1] += ",";
+    params.push('ariaLabel: String = ""');
+  }
   params[params.length - 1] = params[params.length - 1]!.replace(/,$/, "");
   for (const param of params) lines.push(`${INDENT}${INDENT}${param}`);
   lines.push(`${INDENT}) {`);
   lines.push(`${INDENT}${INDENT}self._checked = ControllableState(controlled: checked, defaultValue: defaultChecked, onChange: onChange)`);
   if (hasDisabled) lines.push(`${INDENT}${INDENT}self.disabled = disabled`);
+  if (hasLabel) lines.push(`${INDENT}${INDENT}self.ariaLabel = ariaLabel`);
   lines.push(`${INDENT}}`);
   lines.push("");
   lines.push("");
@@ -555,11 +562,23 @@ function emitBooleanControlComponent(ir: ComponentIR): string {
   lines.push(`${INDENT}${INDENT})) {`);
   lines.push(`${INDENT}${INDENT}${INDENT}EmptyView()`);
   lines.push(`${INDENT}${INDENT}}`);
-  lines.push(`${INDENT}${INDENT}.toggleStyle(.checkbox)`);
+  lines.push("#if os(macOS)", `${INDENT}${INDENT}.toggleStyle(.checkbox)`, "#else",
+    `${INDENT}${INDENT}.toggleStyle(${exportName}NativeCheckboxStyle())`, "#endif");
+  if (hasLabel) lines.push(`${INDENT}${INDENT}.accessibilityLabel(ariaLabel)`);
   if (hasDisabled) lines.push(`${INDENT}${INDENT}.disabled(disabled)`);
   lines.push(`${INDENT}}`);
   lines.push(`}`);
-  lines.push("// @generated:end");
+  lines.push("#if !os(macOS)", `private struct ${exportName}NativeCheckboxStyle: ToggleStyle {`,
+    "    @Environment(\\.isEnabled) private var isEnabled",
+    "    func makeBody(configuration: Configuration) -> some View {",
+    "        SwiftUI.Button {",
+    "            if isEnabled { configuration.isOn.toggle() }",
+    "        } label: {", "            HStack {",
+    '                SwiftUI.Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")',
+    "                configuration.label", "            }", "        }",
+    "        .accessibilityRepresentation {",
+    "            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)",
+    "        }", "    }", "}", "#endif", "// @generated:end");
   return lines.join("\n");
 }
 

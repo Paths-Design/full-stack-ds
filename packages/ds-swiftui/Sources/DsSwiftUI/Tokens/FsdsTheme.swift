@@ -12,7 +12,11 @@
 // this file only to widen the runtime (new accessors, theme surfaces).
 
 import SwiftUI
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 
 /// A token value as authored in the token graph: a number-with-unit or a
 /// bare string. Accessors parse target-usable forms; unparsable units
@@ -48,6 +52,25 @@ public enum FsdsTokenValue: Sendable, Equatable {
         return value
     }
 
+    /// Strict RGB, RRGGBB or RRGGBBAA hex, shared by both platform colors.
+    private static func parseHexComponents(_ source: String) -> (red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat)? {
+        guard source.hasPrefix("#") else { return nil }
+        let digits = Array(source.utf8.dropFirst())
+        guard [3, 6, 8].contains(digits.count),
+              digits.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) }),
+              let hex = UInt64(String(decoding: digits, as: UTF8.self), radix: 16)
+        else { return nil }
+        switch digits.count {
+        case 3:
+            return (CGFloat((hex >> 8) & 0xF) / 15, CGFloat((hex >> 4) & 0xF) / 15, CGFloat(hex & 0xF) / 15, 1)
+        case 6:
+            return (CGFloat((hex >> 16) & 0xFF) / 255, CGFloat((hex >> 8) & 0xFF) / 255, CGFloat(hex & 0xFF) / 255, 1)
+        default:
+            return (CGFloat((hex >> 24) & 0xFF) / 255, CGFloat((hex >> 16) & 0xFF) / 255, CGFloat((hex >> 8) & 0xFF) / 255, CGFloat(hex & 0xFF) / 255)
+        }
+    }
+
+#if canImport(AppKit)
     /// Color for hex values; `.adaptive` returns a dynamic NSColor
     /// provider color that resolves per appearance (dark under darkAqua).
     public var color: Color? {
@@ -84,38 +107,41 @@ public enum FsdsTokenValue: Sendable, Equatable {
         appearance.bestMatch(from: [.darkAqua]) != nil ? dark : light
     }
 
-    private static func parseHexNSColor(_ s: String) -> NSColor? {
-        guard s.hasPrefix("#") else { return nil }
-        var hex: UInt64 = 0
-        let digits = String(s.dropFirst())
-        guard [3, 6, 8].contains(digits.count),
-              Scanner(string: digits).scanHexInt64(&hex)
-        else { return nil }
-        func color(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat) -> NSColor {
-            NSColor(red: r, green: g, blue: b, alpha: a)
-        }
-        switch digits.count {
-        case 3:
-            return color(
-                CGFloat((hex >> 8) & 0xF) / 15,
-                CGFloat((hex >> 4) & 0xF) / 15,
-                CGFloat(hex & 0xF) / 15, 1
-            )
-        case 6:
-            return color(
-                CGFloat((hex >> 16) & 0xFF) / 255,
-                CGFloat((hex >> 8) & 0xFF) / 255,
-                CGFloat(hex & 0xFF) / 255, 1
-            )
-        default:
-            return color(
-                CGFloat((hex >> 24) & 0xFF) / 255,
-                CGFloat((hex >> 16) & 0xFF) / 255,
-                CGFloat((hex >> 8) & 0xFF) / 255,
-                CGFloat(hex & 0xFF) / 255
-            )
+    private static func parseHexNSColor(_ source: String) -> NSColor? {
+        guard let rgba = parseHexComponents(source) else { return nil }
+        return NSColor(red: rgba.red, green: rgba.green, blue: rgba.blue, alpha: rgba.alpha)
+    }
+#elseif canImport(UIKit)
+    /// Color for hex values; `.adaptive` returns a dynamic UIColor
+    /// provider color that resolves from the interface style.
+    public var color: Color? {
+        switch self {
+        case .adaptive(let lightHex, let darkHex):
+            guard let dynamic = Self.adaptiveUIColor(light: lightHex, dark: darkHex)
+            else { return nil }
+            return Color(uiColor: dynamic)
+        case .string(let hex):
+            return Self.parseHexUIColor(hex).map(Color.init(uiColor:))
+        case .number:
+            return nil
         }
     }
+
+    /// Resolve adaptive colors against the current interface style.
+    static func adaptiveUIColor(light: String, dark: String) -> UIColor? {
+        guard let lightColor = parseHexUIColor(light),
+              let darkColor = parseHexUIColor(dark)
+        else { return nil }
+        return UIColor { traits in
+            traits.userInterfaceStyle == .dark ? darkColor : lightColor
+        }
+    }
+
+    private static func parseHexUIColor(_ source: String) -> UIColor? {
+        guard let rgba = parseHexComponents(source) else { return nil }
+        return UIColor(red: rgba.red, green: rgba.green, blue: rgba.blue, alpha: rgba.alpha)
+    }
+#endif
 }
 
 public enum FsdsRadiusError: Error, CustomStringConvertible {
