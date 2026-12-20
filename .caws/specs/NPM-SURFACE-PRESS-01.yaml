@@ -2,7 +2,6 @@ id: NPM-SURFACE-PRESS-01
 title: 'Preserve inside presses across anchored surface blur and adopted triggers'
 mode: fix
 lifecycle_state: active
-worktree: npm-surface-press
 created_at: '2026-12-20T12:42:33.934Z'
 updated_at: '2026-12-20T12:42:43.697Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
