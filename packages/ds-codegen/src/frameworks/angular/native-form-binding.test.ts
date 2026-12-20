@@ -27,20 +27,17 @@ describe("native successful-control metadata", () => {
 describe("Angular native reset lifecycle emission", () => {
   it.each(["Input", "TextField", "Checkbox", "Switch", "RadioGroup"])("binds reset to the current form for %s", name => {
     const source = generateAngularComponentSource(corpusIR(name));
-    expect(source).toContain("const root = host.getRootNode();");
-    expect(source).toContain('root.addEventListener("reset", reset, true)');
+    expect(source).toContain('import { watchFormReset } from "../../primitives/watch-form-reset.js";');
+    expect(source).toContain("watchFormReset(controls, reset, host)");
     expect(source).toContain("ngAfterViewInit(): void { this.nativeFormReset(); }");
     expect(source).toContain("const owner = event.target;");
     expect(source).toContain("if (!controls().some(input => input.form === owner)) return;");
     expect(source).toContain("event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)");
-    expect(source).toContain('destroy.onDestroy(() => root.removeEventListener("reset", reset, true))');
+    expect(source).toContain("destroy.onDestroy(subscription.dispose);");
     const deferred = source.slice(source.indexOf("queueMicrotask(() => {", source.indexOf("const owner = event.target;")));
     expect(deferred.split("});")[0]).not.toContain("event.target");
     expect(deferred).toContain("if (event.eventPhase === Event.NONE) finish();");
     expect(deferred).toContain("else setTimeout(finish, 0);");
-    expect(source).toContain("if (!event.composedPath().includes(root)) reset(event);");
-    expect(source).toContain('form.addEventListener("reset", moved, true)');
-    expect(source).toContain('destroy.onDestroy(() => form.removeEventListener("reset", moved, true))');
     const finish = source.slice(source.indexOf("const finish = () => {", source.indexOf("const owner = event.target;")));
     expect(finish.split("};")[0]).not.toContain("event.target");
     expect(source).toMatch(/this.behavior.reset(Value|Checked|Selection)\(\)/);

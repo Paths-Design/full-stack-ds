@@ -5,6 +5,51 @@ import { useControllableState } from "../hooks/useControllableState";
 import { ref } from "vue";
 
 describe.each(["vue", "svelte"])("%s native reset", framework => {
+  it("tracks a moved ancestor across owners and shadow roots until disposal", async () => {
+    const host = document.createElement("div"), other = document.createElement("div");
+    document.body.append(host, other);
+    const first = document.createElement("form"), next = document.createElement("form");
+    host.attachShadow({ mode: "open" }).append(first);
+    other.attachShadow({ mode: "open" }).append(next);
+    const wrapper = document.createElement("div"), input = document.createElement("input");
+    input.name = "entry";
+    input.defaultValue = "edited";
+    input.value = "edited";
+    first.append(wrapper);
+    wrapper.append(input);
+    const reset = vi.fn(() => "initial"), target = vi.fn(() => "initial");
+    let dispose: () => void;
+    if (framework === "vue") {
+      const directive = vueReset(reset, undefined, target);
+      directive.mounted(input);
+      dispose = () => directive.unmounted(input);
+    } else dispose = svelteReset(reset, undefined, target)(input).destroy;
+    try {
+      next.append(wrapper);
+      await Promise.resolve();
+      first.reset();
+      next.addEventListener("reset", event => event.preventDefault(), { once: true });
+      next.reset();
+      await Promise.resolve();
+      expect(input.value).toBe("edited");
+      expect(reset).not.toHaveBeenCalled();
+      next.reset();
+      expect(new FormData(next).get("entry")).toBe("initial");
+      await Promise.resolve();
+      expect(reset).toHaveBeenCalledTimes(1);
+      expect(target).toHaveBeenCalledTimes(2);
+    } finally {
+      dispose();
+      first.append(wrapper);
+      await Promise.resolve();
+      first.reset();
+      await Promise.resolve();
+      host.remove();
+      other.remove();
+    }
+    expect(reset).toHaveBeenCalledTimes(1);
+    expect(target).toHaveBeenCalledTimes(2);
+  });
   it("tracks form movement and cancellation and removes its listener", async () => {
     const one = document.createElement("form"), two = document.createElement("form");
     const input = document.createElement("input");

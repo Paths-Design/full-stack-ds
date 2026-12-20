@@ -2,6 +2,7 @@
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass } from "@angular/common";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
+import { watchFormReset } from "../../primitives/watch-form-reset.js";
 import { afterNextRender } from "@angular/core";
 import { StackComponent } from "../../primitives/index.js";
 import { useTextField } from "./useTextField.js";
@@ -93,17 +94,8 @@ export class TextFieldComponent {
     };
     return () => {
       if (typeof host.getRootNode !== "function") return;
-      const root = host.getRootNode();
-      const moved = (event: Event) => {
-        if (!event.composedPath().includes(root)) reset(event);
-      };
-      for (const form of new Set(controls().map(input => input.form))) {
-        if (!form) continue;
-        form.addEventListener("reset", moved, true);
-        destroy.onDestroy(() => form.removeEventListener("reset", moved, true));
-      }
-      root.addEventListener("reset", reset, true);
-      destroy.onDestroy(() => root.removeEventListener("reset", reset, true));
+      const subscription = watchFormReset(controls, reset, host);
+      destroy.onDestroy(subscription.dispose);
     };
   })();
   ngAfterViewInit(): void { this.nativeFormReset(); }

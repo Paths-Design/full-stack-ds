@@ -1608,6 +1608,9 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) lines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
+  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) {
+    lines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
+  }
   if (ir.compositeControl?.segmentPolicy) lines.push(`import { afterEveryRender } from "@angular/core";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { afterNextRender } from "@angular/core";`);
   // CODEGEN-EMIT-LINT-HYGIENE-01: compound parts usually host on <fsds-stack>,
@@ -2246,17 +2249,8 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `    };`,
       `    return () => {`,
       `      if (typeof host.getRootNode !== "function") return;`,
-      `      const root = host.getRootNode();`,
-      `      const moved = (event: Event) => {`,
-      `        if (!event.composedPath().includes(root)) reset(event);`,
-      `      };`,
-      `      for (const form of new Set(controls().map(input => input.form))) {`,
-      `        if (!form) continue;`,
-      `        form.addEventListener("reset", moved, true);`,
-      `        destroy.onDestroy(() => form.removeEventListener("reset", moved, true));`,
-      `      }`,
-      `      root.addEventListener("reset", reset, true);`,
-      `      destroy.onDestroy(() => root.removeEventListener("reset", reset, true));`,
+      `      const subscription = watchFormReset(controls, reset, host);`,
+      `      destroy.onDestroy(subscription.dispose);`,
       `    };`,
       `  })();`,
       `  ngAfterViewInit(): void { this.nativeFormReset(); }`,
