@@ -1,3 +1,6 @@
+// @vitest-environment jsdom
+import ts from "typescript";
+import { mediaFallbackHelperSource } from "./media-fallback.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -52,5 +55,46 @@ describe("image fallback semantics", () => {
     if ("tag" in mutation) root.tag = mutation.tag;
     Object.assign(node, mutation);
     expect(() => buildComponentIR(contract)).toThrow(/mediaFallback/);
+  });
+});
+
+describe("responsive image selection", () => {
+  const source = mediaFallbackHelperSource(buildComponentIR(fixture().contract));
+  const error = new Function(ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  }).outputText + ";return fsdsImageError;")() as
+    (target: HTMLImageElement, primary: string | undefined, alternate: string) => void;
+
+  it.each(["/original.svg", undefined])("replaces a failed candidate and preserves src %s", primary => {
+    const image = document.createElement("img");
+    if (primary) image.setAttribute("src", primary);
+    image.srcset = "/broken 1x, /large 2x";
+    error(image, primary, "/alternate image.svg");
+    const alternate = new URL("/alternate image.svg", document.baseURI).href;
+    expect(image.srcset).toBe(alternate + " 1x");
+    expect(image.getAttribute("src")).toBe(primary ?? null);
+    const observer = new MutationObserver(() => {});
+    observer.observe(image, { attributes: true });
+    error(image, primary, "/alternate image.svg");
+    expect(observer.takeRecords()).toEqual([]);
+    observer.disconnect();
+    image.srcset = "/other 1x";
+    error(image, primary, "/replacement.svg");
+    expect(image.srcset).toBe(new URL("/replacement.svg", document.baseURI).href + " 1x");
+  });
+
+  it("does not request a failing alternate again or overwrite a caller's replacement", () => {
+    const image = document.createElement("img");
+    image.setAttribute("src", "/manual");
+    error(image, "/primary", "/alternate");
+    expect(image.getAttribute("src")).toBe("/manual");
+    image.setAttribute("src", "/primary");
+    error(image, "/primary", "/alternate");
+    expect(image.getAttribute("src")).toBe("/alternate");
+    const observer = new MutationObserver(() => {});
+    observer.observe(image, { attributes: true });
+    error(image, "/primary", "/alternate");
+    expect(observer.takeRecords()).toEqual([]);
+    observer.disconnect();
   });
 });
