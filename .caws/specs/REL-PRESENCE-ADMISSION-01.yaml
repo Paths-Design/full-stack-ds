@@ -1,9 +1,11 @@
 id: REL-PRESENCE-ADMISSION-01
 title: 'Require one-sided deletion for a primitive presence witness'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated holder controls distinguish content from exactly one occupied deletion and reconcile the filed population.'
 created_at: '2026-12-20T16:54:00.014Z'
-updated_at: '2026-12-20T17:25:11.195Z'
+updated_at: '2026-12-20T18:29:38.487Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
