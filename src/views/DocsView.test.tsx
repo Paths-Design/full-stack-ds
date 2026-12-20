@@ -167,10 +167,17 @@ describe("DocsView reader", () => {
       "/docs-data/pages/bbbbbbbbbbbbbbbb.json": PAGE,
     });
     try {
-      render(<DocsView path="architecture/overview" fragment="intro" />);
+      const view = render(<DocsView path="architecture/overview" fragment="intro" />);
+      // A committed heading can be visible before the passive scroll effect runs.
       await waitFor(() => {
-        expect(document.getElementById("intro")).not.toBeNull();
+        const target = document.getElementById("intro");
+        expect(target).not.toBeNull();
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+        expect(scrollIntoView.mock.contexts[0]).toBe(target);
+        expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
       });
+      view.rerender(<DocsView path="architecture/overview" fragment="missing-heading" />);
+      expect(document.getElementById("intro")).not.toBeNull();
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
     } finally {
       Element.prototype.scrollIntoView = original;
