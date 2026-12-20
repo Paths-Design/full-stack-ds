@@ -12,6 +12,19 @@ import "./Calendar.css";
 
 // @generated:start types
 export type CalendarMode = "single" | "range";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -19,13 +32,14 @@ export type CalendarMode = "single" | "range";
 // @custom:end
 
 // @generated:start props
-export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaLabel" | "ariaLabelledby" | "caption" | "children" | "className" | "data-testid" | "defaultMonth" | "defaultValue" | "disabled" | "locale" | "maxDate" | "minDate" | "mode" | "month" | "nextMonthLabel" | "onChange" | "onMonthChange" | "previousMonthLabel" | "shouldCloseOnSelect" | "value"> {
+export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, "ariaLabel" | "ariaLabelledby" | "caption" | "children" | "className" | "data-testid" | "defaultMonth" | "defaultValue" | "disabled" | "locale" | "maxDate" | "minDate" | "mode" | "month" | "name" | "nextMonthLabel" | "onChange" | "onMonthChange" | "previousMonthLabel" | "shouldCloseOnSelect" | "value"> {
   caption?: string;
   ariaLabel?: string;
   ariaLabelledby?: string;
   month?: Date;
   defaultMonth?: Date;
   onMonthChange?: (month: Date) => void;
+  name?: string;
   value?: Date | Date[] | null;
   defaultValue?: Date | Date[] | null;
   onChange?: (value: Date | Date[] | null) => void;
@@ -78,6 +92,7 @@ export function Calendar({
   caption,
   ariaLabel,
   ariaLabelledby,
+  name,
   minDate,
   maxDate,
   locale,
@@ -149,6 +164,7 @@ export function Calendar({
         ))}
       </tbody>
     </table>
+    {fsdsFormValues(value, 'date', true).map((entry, index) => <input key={index} type="hidden" data-fsds-form-value="" name={name} value={entry} disabled={disabled} />)}
   </div>
   );
 }

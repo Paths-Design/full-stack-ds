@@ -46,6 +46,14 @@ const receiptOverriding: GodotEmitter = (() => {
 
 describe("Godot capability inventory", () => {
   let fresh: GodotCapabilityInventory;
+
+  it("keeps excluded submission names distinct from glyph lookups", () => {
+    for (const name of ["Calendar", "OTP", "RadioGroup"]) {
+      const record = fresh.components.find(candidate => candidate.component === name)!;
+      expect(record.receipt?.excluded, name).toContain("name");
+      expect(record.variance.filter(v => v.prop === "name"), name).toEqual([]);
+    }
+  });
   let committed: GodotCapabilityInventory;
   beforeAll(() => {
     fresh = inventory(root);

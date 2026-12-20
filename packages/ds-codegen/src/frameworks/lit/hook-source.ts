@@ -1,4 +1,5 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
+import { acceptedChannelType, hasOptionalSelection } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -430,7 +431,7 @@ function generateClassBody(ir: ComponentIR, bindings: PrimitiveBindings): string
   for (const ch of bindings.useControllableState) {
     if (anchorOwnsChannel && ch === openChannel) continue;
     const t = ch.valueType ?? "unknown";
-    lines.push(`  readonly ${ch.name}State: ControllableStateController<${t}>;`);
+    lines.push(`  readonly ${ch.name}State: ControllableStateController<${acceptedChannelType(ir, ch.name, t)}>;`);
   }
   if (bindings.useAnchorToggle) {
     lines.push(`  readonly anchorToggle: AnchorToggleController;`);
@@ -461,16 +462,21 @@ function generateClassBody(ir: ComponentIR, bindings: PrimitiveBindings): string
     if (anchorOwnsChannel && ch === openChannel) continue;
     const t = ch.valueType ?? "unknown";
     const def = defaultExprFor(ch.defaultValueProp, t);
+    const optional = hasOptionalSelection(ir, ch.name);
+    const stateType = acceptedChannelType(ir, ch.name, t);
     const defaultExpr = ch.defaultValueProp
-      ? `opts.${ch.defaultValueProp} ?? ${def}`
-      : def;
-    lines.push(`    this.${ch.name}State = new ControllableStateController<${t}>(host, {`);
+      ? `opts.${ch.defaultValueProp}${optional ? "" : ` ?? ${def}`}`
+      : optional ? "undefined" : def;
+    lines.push(`    this.${ch.name}State = new ControllableStateController<${stateType}>(host, {`);
     // opts.<valueProp> is itself a getter; pass it directly.
     lines.push(`      controlled: opts.${ch.valueProp},`);
     lines.push(`      defaultValue: ${defaultExpr},`);
     const focus = "this.opts.anchorEl?.focus()";
     const selectionHandler = bindings.useAnchorToggle ? selectionChangeHandler(ir, ch.name, `opts.${ch.changeHandlerProp}?.`, name => `opts.${name}?.()`, "this.anchorToggle.setOpen(false)", focus, name => `opts.${name}`) : undefined;
-    lines.push(`      onChange: ${selectionHandler ?? `opts.${ch.changeHandlerProp}`},`);
+    const radioHandler = optional
+      ? `(next) => { if (next !== undefined) opts.${ch.changeHandlerProp}?.(next); }`
+      : undefined;
+    lines.push(`      onChange: ${radioHandler ?? selectionHandler ?? `opts.${ch.changeHandlerProp}`},`);
     lines.push(`    });`);
   }
 
@@ -582,7 +588,7 @@ function generateClassBody(ir: ComponentIR, bindings: PrimitiveBindings): string
     if (anchorEmitsOpen && ch === openChannel) continue;
     const t = ch.valueType ?? "unknown";
     lines.push(``);
-    lines.push(`  get ${ch.name}(): ${t} { return this.${ch.name}State.value; }`);
+    lines.push(`  get ${ch.name}(): ${acceptedChannelType(ir, ch.name, t)} { return this.${ch.name}State.value; }`);
     lines.push(`  set${capitalize(ch.name)}(value: ${t}) { this.${ch.name}State.set(value); }`);
   }
 

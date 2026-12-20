@@ -117,28 +117,36 @@ describe("AnchoredSurfaceController — boundary focusout", () => {
     expect(setOpenSpy).toHaveBeenCalledWith(false);
   });
 
-  it("does NOT close when focus moves to null but a recent pointerdown was inside content (click on dead space)", async () => {
-    // Simulate the user clicking on a non-focusable element (e.g. a
-    // <div> with a text label) inside the surface. Real browsers fire
-    // mousedown on the unfocusable target first, then focusout on the
-    // previously-focused element with relatedTarget === null.
-    const deadSpace = document.createElement("div");
-    content.appendChild(deadSpace);
-    const md = new MouseEvent("mousedown", { bubbles: true, cancelable: true, composed: true });
-    deadSpace.dispatchEvent(md);
-    dispatchFocusOut(contentInner, null);
-    await Promise.resolve();
-    expect(setOpenSpy).not.toHaveBeenCalled();
-    deadSpace.remove();
-  });
-
-  it("does NOT close when focus moves to null but a recent pointerdown was on the anchor (click on anchor while open)", async () => {
-    const md = new MouseEvent("mousedown", { bubbles: true, cancelable: true, composed: true });
-    anchor.dispatchEvent(md);
-    dispatchFocusOut(contentInner, null);
-    await Promise.resolve();
-    expect(setOpenSpy).not.toHaveBeenCalled();
-  });
+  for (const location of ["content", "anchor"] as const) {
+    it.each([0, 49, 50])(
+      `checks null focusout %i ms after mousedown inside ${location}`,
+      async (elapsed) => {
+        // Native mousedown on dead space precedes focusout with no related
+        // target. Control only the elapsed time, leaving the microtask real.
+        const deadSpace = document.createElement("div");
+        content.appendChild(deadSpace);
+        const target = location === "content" ? deadSpace : anchor;
+        const now = vi.spyOn(Date, "now").mockReturnValue(10_000);
+        try {
+          target.dispatchEvent(new MouseEvent("mousedown", {
+            bubbles: true, cancelable: true, composed: true,
+          }));
+          now.mockReturnValue(10_000 + elapsed);
+          dispatchFocusOut(contentInner, null);
+          expect(setOpenSpy).not.toHaveBeenCalled();
+          await Promise.resolve();
+          if (elapsed < 50) {
+            expect(setOpenSpy).not.toHaveBeenCalled();
+          } else {
+            expect(setOpenSpy).toHaveBeenCalledExactlyOnceWith(false);
+          }
+        } finally {
+          now.mockRestore();
+          deadSpace.remove();
+        }
+      },
+    );
+  }
 
   it("does NOT close when the surface is already closed (isOpen guard absorbs teardown)", () => {
     openState = false;

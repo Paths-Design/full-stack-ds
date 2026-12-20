@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "ds-swiftui",
     platforms: [
-        .macOS(.v14)
+        .macOS(.v14), .iOS(.v17)
     ],
     products: [
         .library(name: "DsSwiftUI", targets: ["DsSwiftUI"])
