@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Month date grids
 owner: "@darianrosebrook"
-updated: 2026-12-17
-verified_at_commit: 801f030ec0c6eab26a27276ce38fac743d078d48
+updated: 2026-12-20
+verified_at_commit: e7a37789c37e43f7c058d8349f11c1e4cf94197f
 governs:
   - packages/ds-codegen/src/date-grid.ts
   - packages/ds-codegen/src/date/date-grid.ts
@@ -139,6 +139,13 @@ through open shadow roots, so a selection never pulls focus into a grid.
 In `range` mode a selection pairs a lone start with the new day into a sorted
 span and otherwise starts a new range. Locale formatting is described in
 [Component message catalogs](localization.md#dates).
+
+On the web, Calendar's `name` identifies submitted dates. The serializer
+uses each selected day's local year, month and day in `YYYY-MM-DD` order.
+It preserves selection order and repeats the same key for both endpoints
+of a complete range. A partial range contributes its start alone. Empty
+selections contribute no dates. The local-day and time-zone checks live in
+`packages/ds-codegen/src/form-submission.test.ts`.
 
 ## Per-family bindings
 
