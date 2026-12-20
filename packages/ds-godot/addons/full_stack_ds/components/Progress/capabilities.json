@@ -5,6 +5,7 @@
     "fill",
     "value"
   ],
+  "contentPart": "value",
   "styles": [
     {
       "source": "tokens",
@@ -172,19 +173,6 @@
       ]
     },
     {
-      "source": "value",
-      "part": "value",
-      "predicates": [],
-      "declarations": [
-        {
-          "property": "color",
-          "value": "#474647",
-          "token": "progress.color.text",
-          "designSlot": "progress.design.value.foreground.color"
-        }
-      ]
-    },
-    {
       "source": ".progress--info .progress__fill",
       "part": "fill",
       "predicates": [
@@ -292,7 +280,7 @@
     "track: attributes (aria-hidden) not projected natively",
     "fill: CSS variable bindings (--fsds-progress-fill-width) not lowered",
     "value: render guard (if showValue) not lowered; host always emitted",
-    "value: content binding (format:formatValue(prop:value,literal:100)) not projected; host text is unbound",
+    "value: numeric formatting is not projected into caller-provided content",
     "structure.width: no Godot anatomy style mapping",
     "structure.height: no Godot anatomy style mapping",
     "structure.padding: host root has no padded panel to inset its children",
@@ -319,6 +307,7 @@
     "fill.height: platform web only",
     "fill.width: platform web only",
     "value.display: platform web only",
+    "value.color: host stack renders no text",
     "value.font-size: platform web only",
     "value.margin-inline-start: no Godot anatomy style mapping",
     ".progress--sm.--fsds-progress-thickness: platform web only",

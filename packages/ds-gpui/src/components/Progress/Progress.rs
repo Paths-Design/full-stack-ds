@@ -1,14 +1,14 @@
 // Generated from Progress normalized contract IR. Do not hand-edit.
 use std::collections::BTreeMap;
 use gpui::{prelude::*,div,Context,SharedString,Window,FocusHandle};
-
+use crate::content::NativeContent;
 
 use crate::style::{StyleRule,StyleCondition,StyleDeclaration,StyleState,Theme,ResolvedPartStyle,StyleError,resolve_part_style,apply_part_style,apply_interaction_style};
 
-pub struct Progress{pub format_value:Option<crate::callback::ActionHandler>,pub label:SharedString,pub theme:Theme,pub focused:bool,pub variant_values:BTreeMap<&'static str,SharedString>,pub focus_handle:Option<FocusHandle>,pub show_value:bool,}
+pub struct Progress{pub format_value:Option<crate::callback::ActionHandler>,content:Option<NativeContent>,pub label:SharedString,pub theme:Theme,pub focused:bool,pub variant_values:BTreeMap<&'static str,SharedString>,pub focus_handle:Option<FocusHandle>,pub show_value:bool,}
 impl Default for Progress{fn default()->Self {let mut variants=BTreeMap::new();variants.insert("variant","linear".into());
 variants.insert("size","md".into());
-variants.insert("intent","info".into());Self{format_value:None,label:SharedString::default(),theme:Theme::default(),focused:false,variant_values:variants,focus_handle:None,show_value:false,}}}
+variants.insert("intent","info".into());Self{format_value:None,content:None,label:SharedString::default(),theme:Theme::default(),focused:false,variant_values:variants,focus_handle:None,show_value:false,}}}
 impl Progress{
  pub const STYLE_RULES:&'static [StyleRule]=&[StyleRule {part:"root",conditions:&[],declarations:&[StyleDeclaration {property:"box-model.width",value:"100%",token:None},StyleDeclaration {property:"box-model.height",value:"8px",token:None},StyleDeclaration {property:"box-model.padding",value:"0",token:None},StyleDeclaration {property:"box-model.padding-block",value:"0",token:None},StyleDeclaration {property:"box-model.padding-block-start",value:"0",token:None},StyleDeclaration {property:"box-model.padding-block-end",value:"0",token:None},StyleDeclaration {property:"box-model.padding-inline",value:"0",token:None},StyleDeclaration {property:"box-model.padding-inline-start",value:"0",token:None},StyleDeclaration {property:"box-model.padding-inline-end",value:"0",token:None},StyleDeclaration {property:"box-model.gap",value:"0",token:None},StyleDeclaration {property:"box-model.min-width",value:"0",token:None},StyleDeclaration {property:"box-model.max-width",value:"none",token:None},StyleDeclaration {property:"box-model.min-height",value:"0",token:None},StyleDeclaration {property:"box-model.max-height",value:"none",token:None},StyleDeclaration {property:"progress.color.text",value:"#474647",token:Some("semantic.color.foreground.secondary")},StyleDeclaration {property:"progress.spacing.gap",value:"2px",token:Some("core.spacing.size.02")},StyleDeclaration {property:"progress.motion.duration.indeterminate",value:"1500ms",token:Some("core.motion.duration.extra.long1")},StyleDeclaration {property:"progress.color.track.background",value:"#f7f7f7",token:Some("semantic.color.background.secondary")},StyleDeclaration {property:"progress.color.fill.info",value:"#0566fe",token:Some("semantic.color.status.info")},StyleDeclaration {property:"progress.color.fill.success",value:"#497f21",token:Some("semantic.color.status.success")},StyleDeclaration {property:"progress.color.fill.warning",value:"#ae5d00",token:Some("semantic.color.status.warning")},StyleDeclaration {property:"progress.color.fill.danger",value:"#d92d2e",token:Some("semantic.color.status.danger")}]},
 StyleRule {part:"root",conditions:&[],declarations:&[StyleDeclaration {property:"width",value:"100%",token:Some("box-model.width")},StyleDeclaration {property:"height",value:"8px",token:Some("box-model.height")},StyleDeclaration {property:"padding",value:"0",token:Some("box-model.padding")},StyleDeclaration {property:"padding-block",value:"0",token:Some("box-model.padding-block")},StyleDeclaration {property:"padding-block-start",value:"0",token:Some("box-model.padding-block-start")},StyleDeclaration {property:"padding-block-end",value:"0",token:Some("box-model.padding-block-end")},StyleDeclaration {property:"padding-inline",value:"0",token:Some("box-model.padding-inline")},StyleDeclaration {property:"padding-inline-start",value:"0",token:Some("box-model.padding-inline-start")},StyleDeclaration {property:"padding-inline-end",value:"0",token:Some("box-model.padding-inline-end")},StyleDeclaration {property:"gap",value:"0",token:Some("box-model.gap")},StyleDeclaration {property:"min-width",value:"0",token:Some("box-model.min-width")},StyleDeclaration {property:"min-height",value:"0",token:Some("box-model.min-height")},StyleDeclaration {property:"display",value:"block",token:None},StyleDeclaration {property:"box-sizing",value:"border-box",token:None}]},
@@ -43,11 +43,19 @@ pub fn show_value(mut self,value:bool)->Self {self.show_value=value;self}
 pub fn set_show_value(&mut self,value:bool,cx:&mut Context<Self>){self.show_value=value;cx.notify();}
 
 
+ pub fn content(mut self,value:NativeContent)->Self{self.content=Some(value);self}
+ pub fn set_content(&mut self,value:NativeContent,cx:&mut Context<Self>){self.content=Some(value);cx.notify();}
+ pub fn clear_content(&mut self,cx:&mut Context<Self>){self.content=None;cx.notify();}
+ pub fn has_content(&self)->bool{self.content.as_ref().map(NativeContent::is_present).unwrap_or(!self.label.is_empty())}
+ fn render_content(&self,window:&mut Window,cx:&mut gpui::App)->Vec<gpui::AnyElement>{
+  match &self.content {Some(content)=>content.render(window,cx),None=>if self.label.is_empty(){Vec::new()}else{vec![div().debug_selector(||"progress-label".to_string()).child(self.label.clone()).into_any_element()]}}
+ }
+
 
 }
 
-impl Render for Progress{fn render(&mut self,window:&mut Window,_cx:&mut Context<Self>)->impl IntoElement{
-
+impl Render for Progress{fn render(&mut self,window:&mut Window,cx:&mut Context<Self>)->impl IntoElement{
+ NativeContent::assert_unique_views(self.content.iter());
 
 
  let variants:Vec<(&str,&str)>=self.variant_values.iter().map(|(axis,value)|(*axis,value.as_ref())).collect();
@@ -55,7 +63,7 @@ impl Render for Progress{fn render(&mut self,window:&mut Window,_cx:&mut Context
  self.focused=self.focus_handle.as_ref().map(|handle|handle.is_focused(window)).unwrap_or(false);
 
  let style_state=StyleState{variants:&variants,checked:false,disabled:false,indeterminate:false,hovered:false,active:false,focused:self.focused};
- let root=apply_part_style(div(),"root",Self::STYLE_RULES,&style_state,&theme).debug_selector(||"progress-root".to_string()).child(apply_part_style(div(),"track",Self::STYLE_RULES,&style_state,&theme).debug_selector(||"progress-track".to_string()).child(apply_part_style(div(),"fill",Self::STYLE_RULES,&style_state,&theme).debug_selector(||"progress-fill".to_string()))).when(self.show_value,|node|node.child(apply_part_style(div(),"value",Self::STYLE_RULES,&style_state,&theme).debug_selector(||"progress-value".to_string()))).id("progress");
+ let root=apply_part_style(div(),"root",Self::STYLE_RULES,&style_state,&theme).debug_selector(||"progress-root".to_string()).child(apply_part_style(div(),"track",Self::STYLE_RULES,&style_state,&theme).debug_selector(||"progress-track".to_string()).child(apply_part_style(div(),"fill",Self::STYLE_RULES,&style_state,&theme).debug_selector(||"progress-fill".to_string()))).when(self.show_value,|node|node.child(apply_part_style(div(),"value",Self::STYLE_RULES,&style_state,&theme).debug_selector(||"progress-value".to_string()).children(self.render_content(window,cx)))).id("progress");
  let root=apply_interaction_style(root,"root",Self::STYLE_RULES,&style_state,&theme);
 
 

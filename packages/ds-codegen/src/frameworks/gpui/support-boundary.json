@@ -190,6 +190,12 @@
       "reason": "content transforms (Markdown, highlighted code) have no GPUI renderer"
     },
     {
+      "id": "anatomy-formatted-content",
+      "match": ["contract:/anatomy/dom/**/formatted-content"],
+      "disposition": "pending",
+      "reason": "The caller can supply native content at a passive value host. GPUI does not invoke numeric web formatters."
+    },
+    {
       "id": "anatomy-content",
       "match": [
         "contract:/anatomy/dom/content",
@@ -1617,6 +1623,21 @@
       ],
       "disposition": "lowered",
       "via": "translate/transform declarations project onto the style resolution; values outside the admitted scalar vocabulary are named omissions"
+    },
+    {
+      "id": "styles-custom-dimensions",
+      "match": [
+        "styles:/*/--fsds-*-diameter/literal",
+        "styles:/*/--fsds-*-thickness/literal"
+      ],
+      "disposition": "refused",
+      "reason": "The GPUI renderer cannot resolve CSS cascade dimensions."
+    },
+    {
+      "id": "styles-mask-image",
+      "match": ["styles:/*/mask-image/literal"],
+      "disposition": "refused",
+      "reason": "The GPUI paint projection has no CSS mask image."
     },
     {
       "id": "styles-motion",

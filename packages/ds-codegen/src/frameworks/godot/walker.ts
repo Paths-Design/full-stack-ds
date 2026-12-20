@@ -43,6 +43,7 @@ import {
   isStaticContent,
 } from "../native-emission-class.js";
 import { collectIconGlyphNodes } from "../icon-glyph.js";
+import { canHostFormattedValue } from "../native-formatted-content.js";
 import { godotAccessibilityFacts } from "./accessibility-facts.js";
 
 /**
@@ -548,7 +549,12 @@ function walkAnatomy(ir: ComponentIR, dom: DomNodeIR): AnatomyWalk {
         drafts.push(draft);
         if (!hosted.has(part)) hosted.set(part, name);
         collectNodeFacts(node, part);
-        draft.text = textOf(node, part);
+        if (canHostFormattedValue(dom, node)) {
+          contentRegions.push({ host: draft, hostLabel: part });
+          add(`${part}: numeric formatting is not projected into caller-provided content`);
+        } else {
+          draft.text = textOf(node, part);
+        }
         namedStack.push(draft);
         node.children.forEach(child => visit(child, false));
         namedStack.pop();
@@ -582,7 +588,8 @@ function walkAnatomy(ir: ComponentIR, dom: DomNodeIR): AnatomyWalk {
   for (const draft of drafts) {
     const contentBinding = draft.node.content && !isContentTransform(draft.node.content) ? draft.node.content : undefined;
     const textHost = draft.node.tag !== "input" && draft.node.tag !== "textarea" &&
-      draft.node.tag !== "img" && draft.node.tag !== "button" && contentBinding !== undefined;
+      draft.node.tag !== "img" && draft.node.tag !== "button" && contentBinding !== undefined &&
+      !canHostFormattedValue(dom, draft.node);
     if (draft.node.tag === "img") {
       draft.kind = "control";
       draft.type = "TextureRect";

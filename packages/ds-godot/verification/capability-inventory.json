@@ -1679,7 +1679,7 @@
           "formatValue"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 52
+        "nonClaimCount": 53
       },
       "variance": [
         {
