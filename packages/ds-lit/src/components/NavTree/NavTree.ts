@@ -244,7 +244,6 @@ export class NavTreeElement extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.setAttribute("data-fsds-component", "nav-tree");
-    this.setAttribute("role", "listitem");
   }
 
   private computeClasses(): string {
@@ -257,7 +256,7 @@ export class NavTreeElement extends LitElement {
   override render() {
     const iconGlyphPx = ICON_GLYPH_SIZE_HINTS[(this.iconSize ?? "sm")];
     const iconGlyph = resolveIcon(this.icon ?? "", iconGlyphPx ?? Number.NaN);
-    return html`<li class="${this.computeClasses()}" role="listitem" data-fsds-box="">
+    return html`<div class="${this.computeClasses()}" role="presentation" data-fsds-box="">
   <div class=${'nav-tree__heading'}>
     ${this.icon ? html`
     <span class=${'nav-tree__icon'} aria-hidden="true">
@@ -275,10 +274,10 @@ export class NavTreeElement extends LitElement {
     <span class=${'nav-tree__headingLabel'}>${this.label}</span>
     ` : nothing}
   </div>
-  <ul class=${'nav-tree__list'}>
+  <div class=${'nav-tree__list'}>
     <slot></slot>
-  </ul>
-</li>`;
+  </div>
+</div>`;
   }
 }
 
@@ -724,13 +723,8 @@ export class NavTreeItemElement extends LitElement {
     }
   `;
 
-  override connectedCallback(): void {
-    super.connectedCallback();
-    this.setAttribute("role", "listitem");
-  }
-
   override render() {
-    return html`<fsds-stack as="li" class="nav-tree__item"><slot></slot></fsds-stack>`;
+    return html`<fsds-stack class="nav-tree__item"><slot></slot></fsds-stack>`;
   }
 }
 

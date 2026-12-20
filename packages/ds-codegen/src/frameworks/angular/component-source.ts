@@ -1142,7 +1142,7 @@ function generateCompoundPartComponent(
   const explicitListItem = part.isExplicitSubcomponent &&
     (part.nativeTag ?? part.semanticElement) === "li" &&
     part.details?.aria?.role === "listitem";
-  if (explicitListItem || (part.isProjectedCollectionItem && part.nativeTag === "li")) {
+  if (explicitListItem || part.nativeTag === "li") {
     return [
       `@Component({`,
       `  selector: "li[fsds${subName}], fsds-${toKebab(subName)}",`,
@@ -1893,7 +1893,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
         }
       : {}),
   };
-  const rawTemplate = renderAngularDomNode(ir.dom, ctx, 0);
+  const nativeItemHost = ir.dom.tag === "li";
+  const rawTemplate = nativeItemHost
+    ? ir.dom.children.map(child => renderAngularDomNode(child, { ...ctx, isRoot: false }, 0)).join("\n")
+    : renderAngularDomNode(ir.dom, ctx, 0);
   const hasChildrenGuard = treeHasChildrenGuard(ir.dom);
   const usesProjectionProbe = Boolean(highlight && hasChildrenGuard);
   const template = usesProjectionProbe
@@ -1952,7 +1955,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(``);
   }
   lines.push(`@Component({`);
-  lines.push(`  selector: "fsds-${selector}",`);
+  lines.push(`  selector: "${nativeItemHost ? `li[fsds${ir.name}], ` : ""}fsds-${selector}",`);
   lines.push(`  standalone: true,`);
   lines.push(`  imports: [${decoratorImports.join(", ")}],`);
   if (assocProvides) {
@@ -1961,7 +1964,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     // service instance.
     lines.push(`  providers: [FieldAssociationService],`);
   }
-  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}" },`);
+  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""} },`);
   lines.push(`  template: \`${escapeAngularTemplateLiteral(template)}\`,`);
   lines.push(`  changeDetection: ChangeDetectionStrategy.OnPush,`);
   lines.push(`})`);

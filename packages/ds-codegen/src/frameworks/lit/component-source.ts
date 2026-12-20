@@ -655,7 +655,8 @@ function generateCompoundPartClass(
   const className = `${subName}Element`;
   const elementName = `fsds-${toKebabCase(subName)}`;
   const cssClass = `${ir.cssPrefix}__${part.name}`;
-  const renderedTag = part.isExplicitSubcomponent
+  const nativeItemWrapper = ir.dom?.tag === "li" && (part.nativeTag ?? part.semanticElement) === "li";
+  const renderedTag = nativeItemWrapper ? "div" : part.isExplicitSubcomponent
     ? part.nativeTag ?? part.semanticElement
     : part.semanticElement;
   const asAttr =
@@ -687,7 +688,7 @@ function generateCompoundPartClass(
     ``,
     ...hostRoleLines,
     `  override render() {`,
-    `    return html\`<fsds-stack${asAttr}${variantAttr}${!hostOwnsItemRole && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
+    `    return html\`<fsds-stack${asAttr}${variantAttr}${!nativeItemWrapper && !hostOwnsItemRole && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
     `}`,
     ``,
@@ -1890,6 +1891,12 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   // `<button>` role, which makes `aria-checked` an axe-illegal attribute.
   // Mirrors how React's emitter spreads `role="switch"` onto the element.
   const rootForRender: DomNodeIR =
+    ir.dom.tag === "li" ? {
+      ...ir.dom, tag: "div", attrs: { ...ir.dom.attrs, role: "presentation" },
+      children: ir.dom.children.map(node =>
+        node.tag === "ul" && node.children.some(child => child.tag === "children")
+          ? { ...node, tag: "div" } : node),
+    } :
     ir.root.rootRole && !ir.dom.attrs["role"] && !ir.dom.bindings["role"]
       ? {
           ...ir.dom,
@@ -2166,15 +2173,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   const selectorAnchor = selectorAnchoredRootPortal(ir);
   const rootPortal = portalsRootToBody(ir) || selectorAnchor !== null;
   const needsLifecycle = (hasOverlayClick && booleanChannel) || rootPortal;
-  // LIT-HOST-LISTITEM-ROLE: an `li`-rooted component renders its list item
-  // inside the shadow root, so the HOST element is what sits inside the
-  // consumer's <ul> — and a custom element is not a valid list child. Stamp
-  // role="listitem" on the host so the flattened tree reads ul > listitem
-  // for assistive tech and axe's `list` rule. This is the structural fix the
-  // scaffold-violation policy demands instead of suppressing the rule.
-  // Light-DOM emitters render the native <li> directly and need no host
-  // compensation.
-  const needsHostListItemRole = ir.dom.tag === "li";
+
 
   if (hasOverlayClick && booleanChannel) {
     const setter = `set${capitalizeLit(booleanChannel.name)}`;
@@ -2253,9 +2252,6 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`    super.connectedCallback();`);
     // Host attribute for audit/devtools (ICONOGRAPHY-TOKEN-DISCIPLINE-02 Phase 5).
     lines.push(`    this.setAttribute("data-fsds-component", "${ir.cssPrefix}");`);
-    if (needsHostListItemRole) {
-      lines.push(`    this.setAttribute("role", "listitem");`);
-    }
     if (hasOverlayClick && booleanChannel) {
       lines.push(`    this.addEventListener('click', this._handleOverlayClick);`);
     }
@@ -2302,9 +2298,6 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`  override connectedCallback(): void {`);
     lines.push(`    super.connectedCallback();`);
     lines.push(`    this.setAttribute("data-fsds-component", "${ir.cssPrefix}");`);
-    if (needsHostListItemRole) {
-      lines.push(`    this.setAttribute("role", "listitem");`);
-    }
     lines.push(`  }`);
   }
 
