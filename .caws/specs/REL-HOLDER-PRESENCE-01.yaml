@@ -65,3 +65,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/holder-presence/expected.json
     commit_sha: e21134d569e27a2f05b10274901198a9e3509536
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Integrated /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/presence/main-analytical-freeze-check.log plus sibling footprint, closure and final quotient checks. Two holder decisions witnessed. No broader ratification, disputed along witness and other dependencies remain."
+    recorded_at: "2026-12-20T15:41:10.971Z"
+    command: "pnpm run analytical:freeze:check"
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    commit_sha: e21134d569e27a2f05b10274901198a9e3509536
