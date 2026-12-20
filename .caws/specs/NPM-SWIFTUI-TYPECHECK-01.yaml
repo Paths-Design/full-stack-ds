@@ -26,3 +26,11 @@ contracts:
   - name: 'swiftui-initializers'
     type: contract-test
     path: 'packages/ds-codegen/src/frameworks/swift/swiftui/component-source.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "NPM-SWIFTUI-TYPECHECK-01/main-typecheck.log and main-drift.log exit 0 after 7891e188c. At 9ee3f5225 initializer and emission checks and index-final-{rail,drift,root,frameworks}.log exit 0. Generated SwiftUI output unchanged."
+    recorded_at: "2026-12-20T18:43:32.742Z"
+    command: pnpm run typecheck
+    exit_code: 0
+    commit_sha: bf25ba6c69e0913c9f77bac411517b2beb787964
