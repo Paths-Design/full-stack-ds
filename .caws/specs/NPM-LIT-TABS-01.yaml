@@ -29,3 +29,11 @@ contracts:
   - name: 'tabs'
     type: behavior
     path: 'packages/ds-contracts/components/Tabs/Tabs.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Lit orientation, automatic and manual roving entry, nested focus and disabled skipping. Merged main-tabs.log and main-codegen.log, installed roving/replay.log, entry-origin/replay.log, nonfirst/replay.log and entry-committed-{rail,drift,root,frameworks}.log under .caws/state/release-evidence/NPM-LIT-TABS-01."
+    recorded_at: "2026-12-20T14:51:26.235Z"
+    command: "pnpm --filter @fsds/lit exec vitest run src/components/Tabs/__tests__/Tabs.test.ts --reporter=verbose"
+    exit_code: 0
+    commit_sha: e64e21f670ff19c4a295446f55934c42d58011af
