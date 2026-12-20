@@ -1,9 +1,11 @@
 id: NPM-SURFACE-PRESS-01
 title: 'Preserve inside presses across anchored surface blur and adopted triggers'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Merged anchor and content press handling verified across delayed focus transitions, release, rebinding and subsequent outside requests.'
 created_at: '2026-12-20T12:42:33.934Z'
-updated_at: '2026-12-20T12:42:43.697Z'
+updated_at: '2026-12-20T14:53:15.209Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
