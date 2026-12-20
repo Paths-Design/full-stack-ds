@@ -1,9 +1,11 @@
 id: NPM-LIGHT-FORM-01
 title: 'Honor native light DOM form defaults and reset semantics'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Seven packed archives at 7f7744d90 passed native serialization and reassociation in fifteen engine and framework pairs plus React radio option removal.'
 created_at: '2026-12-19T22:58:49.252Z'
-updated_at: '2026-12-19T22:58:54.064Z'
+updated_at: '2026-12-20T18:09:38.957Z'
 created_by_session: '01a29085-e540-7741-a5ea-ff20be16b3bd'
 blast_radius:
   modules:
