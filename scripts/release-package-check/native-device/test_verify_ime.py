@@ -1,0 +1,61 @@
+import unittest
+
+from verify_ime import parse, verify_trace
+
+
+class ImeTraceTest(unittest.TestCase):
+    def setUp(self):
+        def state(phase, digits, focus, owner="", events=""):
+            return dict(phase=phase, digits=list(digits) + [""] * (6 - len(digits)), focus=focus,
+                        labels=["NEXT SCENARIO", "accept", f'Parent="{owner}"', "Events=" + events,
+                                "Source: revision", "Native package: native", "Icon package: icon"])
+        self.identity = {"Source": "revision", "Native package": "native", "Icon package": "icon"}
+        self.records = [
+            state("initial", "", "-1"),
+            dict(operation="compose", spanStart="0", spanEnd="1", text="1"),
+            state("compose:1", "1", "0"),
+            dict(operation="commit", spanStart="-1", spanEnd="-1", text="2"),
+            state("commit:2", "2", "1", "2", 'change="2"'),
+        ]
+
+    def test_preedit_is_local_until_replacement_commits(self):
+        verify_trace("compose", self.records, self.identity)
+        self.records[2]["labels"][3] = 'Events=change="1"'
+        with self.assertRaisesRegex(ValueError, "owner and callbacks"):
+            verify_trace("compose", self.records, self.identity)
+
+    def test_nested_batch_requires_final_value_only(self):
+        self.records[1].update(operation="nested", spanStart="-1", spanEnd="-1")
+        self.records[2]["phase"] = "nested:1"
+        self.records[3]["operation"] = "outer"
+        self.records[4]["phase"] = "outer:2"
+        verify_trace("nested", self.records, self.identity)
+        self.records[4]["labels"][3] = 'Events=change="1"|change="2"'
+        with self.assertRaisesRegex(ValueError, "owner and callbacks"):
+            verify_trace("nested", self.records, self.identity)
+        self.records[2]["labels"][2] = 'Parent="1"'
+        with self.assertRaisesRegex(ValueError, "nested:1 owner and callbacks"):
+            verify_trace("nested", self.records, self.identity)
+
+    def test_rejects_noncomposing_control_substitution(self):
+        self.records[1]["spanStart"] = "-1"
+        with self.assertRaisesRegex(ValueError, "composing span"):
+            verify_trace("compose", self.records, self.identity)
+
+    def test_rejects_early_focus_and_foreign_frame(self):
+        self.records[2]["focus"] = "1"
+        with self.assertRaisesRegex(ValueError, "focus"):
+            verify_trace("compose", self.records, self.identity)
+        self.records[2]["focus"] = "0"
+        self.records[-1]["labels"][4] = "Source: other"
+        with self.assertRaisesRegex(ValueError, "Source identity"):
+            verify_trace("compose", self.records, self.identity)
+
+    def test_rejects_duplicate_truncated_and_failed_instrumentation(self):
+        line = "INSTRUMENTATION_STATUS: phase=initial\n"
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            parse(line + line)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            parse(line)
+        with self.assertRaisesRegex(ValueError, "probe result"):
+            parse(line + "INSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_CODE: 0\n")

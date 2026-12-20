@@ -1,0 +1,82 @@
+"""Verify ordered status records from the packed consumer's OtpProbe."""
+import argparse
+import json
+from pathlib import Path
+
+from verify_otp import expect, verify_identity
+
+# operation, supplied text, committed owner value
+CASES = {
+    "control": [("commit", "2", "2")],
+    "insert": [("commit", "123456", "123456")],
+    "invalid": [("commit", "12a456", "")],
+    "compose": [("compose", "1", ""), ("commit", "2", "2")],
+    "finish": [("compose", "1", ""), ("finish", "", "1")],
+    "nested": [("nested", "1", ""), ("outer", "2", "2")],
+    "cancel": [("compose", "1", ""), ("commit", "", "")],
+}
+
+
+def parse(text):
+    records, current = [], {}
+    result = []
+    for line in text.splitlines():
+        if line.startswith("INSTRUMENTATION_STATUS: "):
+            key, value = line.split(": ", 1)[1].split("=", 1)
+            if key in current:
+                raise ValueError("Duplicate status field " + key)
+            current[key] = json.loads(value) if key in ("digits", "labels") else value
+        elif line.startswith("INSTRUMENTATION_STATUS_CODE: "):
+            expect(line.split(": ")[1], "1" if len(records) % 2 == 0 else "2", "record order")
+            records.append(current)
+            current = {}
+        elif line.startswith("INSTRUMENTATION_"):
+            result.append(line)
+    expect(current, {}, "incomplete observation")
+    expect(result, ["INSTRUMENTATION_RESULT: probe=captured", "INSTRUMENTATION_CODE: -1"], "probe result")
+    return records
+
+
+def verify_trace(action, records, identity):
+    steps = CASES[action]
+    expect(len(records), 1 + 2 * len(steps), "record count")
+    for i, state in enumerate(records[::2]):
+        op, text, accepted = steps[i - 1] if i else ("", "", "")
+        phase = op + ":" + text if i else "initial"
+        expect(state["phase"], phase, "phase")
+        verify_identity(state, identity)
+        if i:
+            raw = records[2 * i - 1]
+            expect(raw["operation"], op, "operation")
+            span = ("0", "1") if op == "compose" else ("-1", "-1")
+            expect((raw["spanStart"], raw["spanEnd"]), span, "composing span")
+            if op in ("compose", "nested", "outer"):
+                expect(raw["text"], text, "native text")
+        events = 'change="' + accepted + '"' if accepted else ""
+        if len(accepted) == 6:
+            events += '|complete="' + accepted + '"'
+        expect(state["labels"][:4], ["NEXT SCENARIO", "accept", 'Parent="' + accepted + '"',
+                                      "Events=" + events], phase + " owner and callbacks")
+        displayed = text if op in ("compose", "nested") else accepted
+        expect(state["digits"], list(displayed) + [""] * (6 - len(displayed)), phase + " fields")
+        expect(state["focus"], str(min(len(accepted), 5)) if i else "-1", phase + " focus")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--source", required=True)
+    parser.add_argument("--native", required=True)
+    parser.add_argument("--icon", required=True)
+    args = parser.parse_args()
+    identities = {"Source": args.source, "Native package": args.native, "Icon package": args.icon}
+    errors = []
+    for case in CASES:
+        try:
+            trace = parse((args.directory / (case + ".log")).read_text())
+            verify_trace(case, trace, identities)
+            print(case, "verified")
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(case, error)
+            errors.append(case)
+    raise SystemExit(int(bool(errors)))
