@@ -47,6 +47,8 @@ import {
   loadCodomainAdjudications,
   loadCensusSnapshot,
   loadOracle,
+  corpusSupplied,
+  outsidePool,
   loadRemovals,
   loadWitnesses,
   outcomeFrom,
@@ -68,6 +70,51 @@ import type { RelationalStructure } from "./relation-model.js";
 import { type Fixture, loadFixtureValidator } from "./structure.js";
 
 const oracle = loadOracle();
+
+describe("holdout causes in the necessity oracle", () => {
+  it("allows the catalogued membership diagnostic despite its shared prefix", () => {
+    const outcome = oracle.outcomeOf("FX_PROJECT_DROPS_NEST_LEVEL")!.outcome;
+    expect(outcome.codes).toEqual(["REL_DERIVATION_DISCARDS_MEMBERSHIP"]);
+    expect(outsidePool(outcome, corpusSupplied(oracle))).toBeUndefined();
+  });
+
+  it.each(["a", "b"])("refuses a named typing failure on side %s even when erasure collides", label => {
+    const invalid = { fixture: "FX_H_ORDERS_FLATTENED_REINTERPRETS_AMOUNT" };
+    const valid = { fixture: "FX_H_ORDERS_FLATTENED_DROPS_REGION" };
+    const witness = {
+      coordinates: ["field.transformation:interval~ratio"],
+      a: label === "a" ? invalid : valid,
+      b: label === "b" ? invalid : valid,
+    };
+    const check = checkWitness(witness, kernel, oracle);
+    expect(check.ok).toBe(false);
+    expect(check.failures).toEqual([{
+      code: "OUTCOME_NOT_CORPUS_SUPPLIED",
+      detail: expect.stringContaining(label + ": REL_DERIVATION_RESULT_NOT_DERIVABLE"),
+    }]);
+  });
+
+  it("identifies the same conservation debt with absent rows and an unreadable edge", () => {
+    for (const id of ["FX_FLOW_DECLARED_CONSERVED_NO_ROWS", "FX_H_ROUTES_CONSERVED_ONE_EDGE_UNREADABLE"]) {
+      expect(oracle.outcomeOf(id)?.outcome, id).toEqual({
+        status: "unproven", codes: [], terms: ["invariant:conservation"],
+      });
+    }
+  });
+
+  it.each([
+    "FX_H_ORDERS_FLATTENED_REINTERPRETS_AMOUNT", "FX_H_DAILY_ROLLUP_INVENTS_MARGIN",
+    "FX_H_ORDERS_JOINED_INVENTS_DISCOUNT", "FX_H_SALES_NESTED_DROPS_STATE",
+    "FX_H_READINGS_BINNED_DROPS_TEMP", "FX_H_SHARES_NORMALIZED_ON_ABSENT_FIELD",
+  ])("retains the refusal without admitting it as a semantic witness for %s", id => {
+    const outcome = oracle.outcomeOf(id)!.outcome;
+    expect(outcome).toEqual({
+      status: "illegal", codes: ["REL_DERIVATION_RESULT_NOT_DERIVABLE"], terms: [],
+    });
+    expect(outsidePool(outcome, corpusSupplied(oracle))).toContain("well-formedness refusal");
+  });
+});
+
 const kernel = loadCensus();
 const kernelIds = new Set(kernel.map((c) => c.id));
 const stage1 = loadCensusSnapshot();
@@ -950,9 +997,9 @@ describe("C3 — the harness is falsified", () => {
       // b is clean and the same erasure introduces nothing there either, so the
       // clean side is discharged and the hostile side is what cannot be settled.
       expect(r.isolation.find((i) => i.side === "b" && i.coordinate === relInc.id)!.result).toMatchObject({ state: "discharged", by: ["no-introduced-finding", "quotient-legal", "slot-local"] });
-      // The ONLY reason it is refused. Everything else about this witness holds.
+      // The typing refusal and the unsettled isolation each disqualify it.
       expect(r.ok).toBe(false);
-      expect(codes).toEqual(["ERASURE_ISOLATION_UNEVALUATED"]);
+      expect(codes).toEqual(["OUTCOME_NOT_CORPUS_SUPPLIED", "ERASURE_ISOLATION_UNEVALUATED"]);
     });
 
     it("a definite structural refutation outranks an unsettled engine comparison", () => {

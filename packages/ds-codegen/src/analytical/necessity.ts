@@ -186,7 +186,7 @@ export function corpusSupplied(oracle: Oracle): { codes: Set<string>; terms: Set
  * `admissible` is always in the pool — it is the absence of a finding, which is
  * what a legal near-neighbour supplies. The two refusals are the interesting
  * ones: an `illegal` that names no diagnostic (the shape a boundary refusal takes
- * at the engine, which sees no corpus cause) and any `REL_DERIVATION_*` code
+ * at the engine, which sees no corpus cause) and any `DERIVATION_DIAG` code
  * named explicitly. Both say the declaration does not type, not that the
  * coordinate carries a distinction the corpus can decide.
  */
@@ -194,7 +194,8 @@ export function outsidePool(outcome: Outcome, pool: { codes: Set<string>; terms:
   if (outcome.status === "admissible") return undefined;
   if (outcome.status === "illegal") {
     if (outcome.codes.length === 0) return "illegal names no diagnostic, so no cause is cited";
-    const boundary = outcome.codes.filter((c) => c.startsWith("REL_DERIVATION_"));
+    const refusals = new Set<string>(Object.values(DERIVATION_DIAG));
+    const boundary = outcome.codes.filter((c) => refusals.has(c));
     if (boundary.length > 0) return `${boundary.join(", ")} is a well-formedness refusal, which carries no corpus case`;
     const unknown = outcome.codes.filter((c) => !pool.codes.has(c));
     if (unknown.length > 0) return `${unknown.join(", ")} is not a diagnostic the corpus asserts`;
@@ -229,12 +230,17 @@ export function loadOracle(contractsDir = CONTRACTS_DIR, doctrinePath = DOCTRINE
     table.set(t.hostile, { outcome: outcomeFrom("illegal", [t.hostileDiagnostic]), source: `triad:${term}:hostile` });
   }
   for (const item of holdout.items) {
+    // Read both occurrence domains directly from the hand adjudication.
+    // Eligibility as a witness is a separate decision in outsidePool.
+    const codes = item.expected.diagnostics.map(([code]) => code);
+    const terms = item.expected.obligations.map(([term]) => term);
+    for (const [kind, cause] of item.expected.derivations ?? []) {
+      if (kind === "diagnostic") codes.push(cause);
+      else if (kind === "obligation") terms.push(cause);
+      else throw new Error(`${item.fixture}: unknown derivation occurrence ${kind}`);
+    }
     table.set(item.fixture, {
-      outcome: outcomeFrom(
-        item.expected.status,
-        item.expected.diagnostics.map((d) => d[0]),
-        item.expected.obligations.map((o) => o[0]),
-      ),
+      outcome: outcomeFrom(item.expected.status, codes, terms),
       source: `holdout:${item.fixture}`,
     });
   }
@@ -334,13 +340,13 @@ export type WitnessFailure =
    */
   | "DIFFERENCE_MISATTRIBUTED"
   /**
-   * The authored side's required outcome is not one the corpus supplies.
+   * The resolved outcome is ineligible as semantic evidence.
    *
    * A witness side may be AUTHORED — a `{base, patch}` pair — but the judgment
    * it is required to produce must be one the corpus already licenses: a
    * diagnostic from the catalogue, an obligation term the triads carry, or
    * `admissible`, which is the ABSENCE of a finding. The boundary's own
-   * well-formedness refusals (`REL_DERIVATION_*`) are deliberately not in that
+   * well-formedness refusals (`DERIVATION_DIAG`) are deliberately not in that
    * pool, and neither is an `illegal` that names no code at all: a pair whose
    * whole distinction IS a refusal is evidence that one of the two declarations
    * does not type, not evidence about the coordinate it cites.
@@ -442,13 +448,10 @@ export function checkWitness(
     failures.push({ code: "IDENTICAL_STIMULI", detail: "the two stimuli are the same representation" });
   }
   if (sameOutcome(a.outcome, b.outcome)) failures.push({ code: "SAME_OUTCOME", detail: JSON.stringify(a.outcome) });
-  // THE EVIDENCE POOL, ENFORCED. An authored side names its own judgment; this
-  // is what keeps that freedom from laundering a well-formedness refusal into a
-  // cause. Oracle-resolved sides need no check — the corpus supplied them by
-  // construction, which is why only the `base` variant is examined.
+  // A holdout can document a typing refusal. Resolving it by fixture id
+  // does not make that refusal evidence for a semantic distinction.
   const pool = corpusSupplied(oracle);
-  for (const [label, side] of [["a", w.a], ["b", w.b]] as const) {
-    if (!("base" in side)) continue;
+  for (const [label, side] of [["a", a], ["b", b]] as const) {
     const outside = outsidePool(side.outcome, pool);
     if (outside) failures.push({ code: "OUTCOME_NOT_CORPUS_SUPPLIED", detail: `${label}: ${outside}` });
   }
@@ -468,7 +471,11 @@ export function checkWitness(
       failures.push({ code: "OUTCOME_NOT_OBSERVED", detail: `${label}: the engine threw on this stimulus (${(e as Error).message.slice(0, 80)})` });
     }
   }
-  if (failures.length > 0 || coords.length !== w.coordinates.length) return { ok: false, failures, isolation, a, b };
+  // An ineligible outcome precludes admission, but a structurally valid
+  // stimulus can still expose an independent isolation failure.
+  if (failures.some(f => f.code !== "OUTCOME_NOT_CORPUS_SUPPLIED") || coords.length !== w.coordinates.length) {
+    return { ok: false, failures, isolation, a, b };
+  }
   // CONFLUENCE BEFORE COLLISION. A 2-set's collision is read off ONE composed
   // image per stimulus. If the composition depends on the order the two plans
   // are listed in, there is no such image, and the set is refused as evidence
@@ -488,7 +495,7 @@ export function checkWitness(
         });
       }
     }
-    if (failures.length > 0) return { ok: false, failures, isolation, a, b };
+    if (failures.some(f => f.code === "ERASURE_NOT_CONFLUENT")) return { ok: false, failures, isolation, a, b };
   }
   if (canonical(eraseAll(a.fixture, coords)) !== canonical(eraseAll(b.fixture, coords))) {
     failures.push({ code: "NO_COLLISION", detail: `erasing ${w.coordinates.join(" + ")} does not identify the stimuli` });
