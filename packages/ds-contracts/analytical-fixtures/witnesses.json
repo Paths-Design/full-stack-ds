@@ -18,12 +18,25 @@
         "assertion.aggregate.along#present"
       ],
       "a": {
-        "fixture": "FX_STOCK_SUM_ALONG_DATE"
-      },
-      "b": {
         "fixture": "FX_N_STOCK_SUM_ALONG_PRODUCT"
       },
-      "note": "STAGE-2 necessity for assertion.aggregate.along#present: separates whether the aggregate names a dimension at all. Both sides are already-existing fixtures -- CASE_INVENTORY_SUMMED_OVER_TIME against its near-neighbour FX_N_STOCK_SUM_ALONG_PRODUCT -- so the judgment follows from a cause the corpus already licenses rather than from a stimulus authored to reach it."
+      "b": {
+        "base": "FX_N_STOCK_SUM_ALONG_PRODUCT",
+        "patch": [
+          {
+            "delete": "assertions.0.along"
+          }
+        ],
+        "outcome": {
+          "status": "illegal",
+          "codes": [
+            "REL_ADDITIVITY_SUM_SEMIADDITIVE"
+          ],
+          "terms": []
+        },
+        "cause": "CASE_INVENTORY_SUMMED_OVER_TIME. The product-only sum preserves date. An unrestricted sum combines stock observations across dates, a prohibited dimension. This is an aggregate assertion, not a display request."
+      },
+      "note": "The product sum preserves date. Removing the dimension list gives an unrestricted sum of balances across dates. The date versus product contrast varies content and cannot witness presence."
     },
     {
       "coordinates": [
@@ -1784,6 +1797,31 @@
         "cause": "CASE_WHICH_BIN_GETS_TEN requires closure for a declared bin. Without a derivation the second relation is an independent input. The minimum on readings.celsius needs neither binning nor row combination."
       },
       "note": "Removing the whole bin declaration leaves both relation schemas and the minimum request intact. This tests whether the bin rule applies, independently of which boundary is closed."
+    },
+    {
+      "coordinates": [
+        "evidence.rows.*#present"
+      ],
+      "a": {
+        "fixture": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS"
+      },
+      "b": {
+        "base": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS",
+        "patch": [
+          {
+            "delete": "evidence.rows"
+          }
+        ],
+        "outcome": {
+          "status": "unproven",
+          "codes": [],
+          "terms": [
+            "grain:declared"
+          ]
+        },
+        "cause": "The grain:declared triad requires observations to establish uniqueness on order_id. A declared column without observations cannot establish uniqueness or demonstrate a repeated order."
+      },
+      "note": "The declared order_id witness needs observations. Removing the rows holder leaves the grain unproven. Unique versus duplicate rows changes content while both holders remain present."
     }
   ]
 }

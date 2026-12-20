@@ -483,11 +483,11 @@ describe("the gate is a slice obligation, not repo admission", () => {
 
 describe("a PRESENCE witness needs a pair the erasure is a no-op on one side of", () => {
   // Collision alone is not enough to make a pair evidence for a presence coordinate:
-  // `evidence.rows.*#present`'s pair collides because erasing presence destroys the rows'
+  // the unique versus duplicate rows pair collides because erasing presence destroys the rows'
   // CONTENT, and both sides carry rows. The shape that makes the measurement about presence is
   // a pair where the erasure changes one side and not the other -- collision then says that
   // side IS the other minus the holder.
-  it.each(["field.additivity#present", "relation.derivedBy#present"])("deletes exactly one side of %s", (id) => {
+  it.each(["field.additivity#present", "relation.derivedBy#present", "assertion.aggregate.along#present", "evidence.rows.*#present"])("deletes exactly one side of %s", (id) => {
     const oracle = loadOracle();
     const plan = loadPlans().get(id)!;
     const matches = loadWitnesses().witnesses.filter((w) => w.coordinates.length === 1 && w.coordinates[0] === id);
@@ -542,16 +542,7 @@ describe("a PRESENCE witness needs a pair the erasure is a no-op on one side of"
     }
   });
 
-  // Collision search over the 212-specimen population; timed out at the 5s
-  // default in the retained 2026-09-19 worktree run
-  // (FIX-CLOSURE-LEDGER-AUTHORITY-TIMEOUT-01).
-  it("and evidence.rows.*#present has none, so its refusal is a MISSING FIXTURE SHAPE and not a mis-chosen pair", { timeout: 30_000 }, () => {
-    // A pair differing only by rows must collide with an unchanged rowless side.
-    const s = specimens();
-    const oracle = loadOracle();
-    const rowless = s.fixtures.filter((f) => (f as unknown as { evidence?: { rows?: unknown } }).evidence?.rows === undefined);
-    expect(rowless.length).toBe(167);
-    expect(rowless.filter((f) => oracle.outcomeOf(f.id)).length).toBe(130);
-    expect(presencePairs(s)).not.toContain("evidence.rows.*#present");
+  it("keeps the rows deletion in the adjudicated population", () => {
+    expect(live.verdicts["evidence.rows.*#present"]?.disposition).toBe("witnessed");
   });
 });

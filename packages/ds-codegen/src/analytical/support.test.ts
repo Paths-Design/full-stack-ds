@@ -100,7 +100,7 @@ describe("one definition of primitive support, consumed by every surface", () =>
         standing: "primitive", verdict: "subsumes-refinements", outside: [], sibling: [],
       });
     }
-    expect(ratified.size).toBe(67);
+    expect(ratified.size).toBe(68);
   });
 
   it("the classifier names THREE consequences, and each is exercised by a real witness", () => {
@@ -180,9 +180,9 @@ describe("the footprint-class triage over the live basis candidates", () => {
     const ratifiable = unresolved.filter((id) => readSupport([id], footprint, byId).ratifies);
     const moving = ratifiable.filter(movesOnCorpus);
     // A moving erasure still needs a pair with independent, distinct outcomes.
-    expect(unresolved.length).toBe(65);
-    expect(ratifiable.length).toBe(62);
-    expect(moving.length).toBe(50);
+    expect(unresolved.length).toBe(64);
+    expect(ratifiable.length).toBe(61);
+    expect(moving.length).toBe(49);
     // And the blocked three are NOT in it.
     expect(ratifiable).not.toContain("relation.derivedBy.nest.levels#incidence");
     expect(ratifiable).not.toContain("structure.peers[]#present");
@@ -214,14 +214,11 @@ describe("the constructibility triage: what EVIDENCE each ratifiable candidate h
   );
 
   it(
-    "exactly one ratifiable candidate is separable by committed fixtures, and its pair is about content rather than the coordinate",
+    "keeps the rows content collision outside the unresolved search",
     () => {
-      expect(byCommittedPair).toEqual(["evidence.rows.*#present"]);
-      // WHY it was never filed, as a property of the pair rather than a note:
-      // BOTH sides carry rows, so erasing the holder's presence destroys content
-      // on both sides and the collision is about that content, not about
-      // presence. A presence witness needs a pair where one side IS the other
-      // minus the holder, and the corpus has no such pair.
+      expect(byCommittedPair).toEqual([]);
+      expect(ledger.verdicts["evidence.rows.*#present"]?.disposition).toBe("witnessed");
+      expect(separatingPairsIn([...oracle.fixtures.values()], "evidence.rows.*#present").length).toBeGreaterThan(0);
       for (const id of ["FX_T_GRAIN_WITNESS_UNIQUE_ROWS", "FX_T_GRAIN_WITNESS_DUPLICATE_ROWS"]) {
         const f = oracle.fixtures.get(id)!;
         expect((f.evidence as { rows?: unknown }).rows, `${id} carries rows`).toBeDefined();
@@ -233,28 +230,9 @@ describe("the constructibility triage: what EVIDENCE each ratifiable candidate h
   it(
     "names the authoring backlog: the candidates whose SHAPE separates, which is raw material and not yet evidence",
     () => {
-      // 17 of the 61 have a synthesized near-miss pair that separates. (A
-      // looser probe reported 24 by counting a specimen whose judgment THROWS
-      // as a differing outcome; a throw is not a judgment, so the pool here
-      // excludes those specimens and the smaller number is the honest one.)
-      // Five of the original 21 were FILED and left this list, and that is
-      // the move this triage is for: the shape was a specimen, and the citable
-      // stimulus that replaced it is a committed fixture plus an authored
-      // patch. `relation.derivedBy.normalize.field#incidence` is the latest,
-      // filed as `FX_SHARE_OF_AVERAGE_SCORE` against the same fixture with
-      // `shares.derivedBy.field` moved from the non-additive `avg_score` to the
-      // key field `region`. A specimen
-      // is a SEARCH DEVICE — its ids repeat and it is not a citable stimulus —
-      // so each of the remaining ones still needs a committed fixture or an
-      // authored {base, patch} whose judgment follows from an existing cause
-      // before a witness can be filed. For ONE of them that route is closed by
-      // measurement rather than by backlog: `relation.derivedBy.project.from#incidence`
-      // separates over specimens, but authored over its committed fixture the side
-      // that does not type is the AUTHORED one, so the evidence-pool clause refuses
-      // it. One of the other two is now FILED (normalize.field#incidence, above);
-      // `relation.derivedBy.graph.value#incidence` still authors cleanly and is
-      // unfiled, and `necessity.test.ts` pins all three verdicts together.
-      expect(bySpecimenShape.length).toBe(17);
+      // Search specimens can share ids. A separating shape needs an independently
+      // judged, citable fixture or patch before it can support a witness.
+      expect(bySpecimenShape.length).toBe(16);
       expect(bySpecimenShape).toContain("relation.derivedBy.graph.value#incidence");
       // And the remainder have no separating shape at all, which is a corpus gap
       // and not an instrument one.
