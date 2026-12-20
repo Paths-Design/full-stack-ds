@@ -2,7 +2,6 @@ id: REL-HOLDER-PRESENCE-01
 title: 'Isolate declaration presence from content and result ownership'
 mode: feature
 lifecycle_state: active
-worktree: holder-presence
 created_at: '2026-12-20T14:42:32.421Z'
 updated_at: '2026-12-20T14:42:40.742Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
