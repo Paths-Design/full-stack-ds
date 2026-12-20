@@ -62,9 +62,13 @@ describe.each(["vue", "svelte"])("%s accepted native checkbox state", framework 
 
 
 describe.each(["vue", "svelte"])("%s synchronous reset defaults", framework => {
-  it("prepares native defaults without committing a canceled reset", async () => {
+  it.each(["document", "shadow"])("prepares native defaults without committing a canceled reset in %s", async location => {
     const form = document.createElement("form"), input = document.createElement("input");
-    input.name = "value"; document.body.append(form); form.append(input);
+    input.name = "value";
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = location === "shadow" ? host.attachShadow({ mode: "open" }) : host;
+    root.append(form); form.append(input);
     input.value = "edited"; input.defaultValue = "edited";
     const reset = vi.fn(() => "initial"), target = vi.fn(() => "initial");
     let destroy: () => void;
@@ -75,7 +79,9 @@ describe.each(["vue", "svelte"])("%s synchronous reset defaults", framework => {
     expect(reset).not.toHaveBeenCalled();
     form.reset(); expect(new FormData(form).get("value")).toBe("initial");
     expect(reset).not.toHaveBeenCalled(); await Promise.resolve(); expect(reset).toHaveBeenCalledTimes(1);
-    destroy(); form.remove();
+    destroy(); form.reset(); await Promise.resolve();
+    expect(reset).toHaveBeenCalledTimes(1);
+    host.remove();
   });
 });
 

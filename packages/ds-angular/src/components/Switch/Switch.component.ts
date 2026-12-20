@@ -59,25 +59,28 @@ export class SwitchComponent {
   protected readonly nativeFormReset = (() => {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     const destroy = inject(DestroyRef);
-    const doc = host.ownerDocument;
     const reset = (event: Event) => {
+      const owner = event.target;
       const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".switch__input"));
-      if (!controls().some(input => input.form === event.target)) return;
+      if (!controls().some(input => input.form === owner)) return;
       const target = this.behavior.getCheckedResetTarget();
       for (const input of controls()) {
-        if (input.form !== event.target) continue;
+        if (input.form !== owner) continue;
         input.defaultChecked = Boolean(target);
       }
       queueMicrotask(() => {
-        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === event.target)) return;
+        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;
         this.behavior.resetChecked();
-        for (const input of controls()) { if (input.form === event.target) { input.checked = this.behavior.checked(); } }
+        for (const input of controls()) { if (input.form === owner) { input.checked = this.behavior.checked(); } }
       });
     };
-    doc.addEventListener("reset", reset, true);
-    destroy.onDestroy(() => doc.removeEventListener("reset", reset, true));
-    return true;
+    return () => {
+      const root = host.getRootNode();
+      root.addEventListener("reset", reset, true);
+      destroy.onDestroy(() => root.removeEventListener("reset", reset, true));
+    };
   })();
+  ngAfterViewInit(): void { this.nativeFormReset(); }
 
   classes(): string {
     return [

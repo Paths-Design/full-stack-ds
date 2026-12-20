@@ -1,8 +1,10 @@
 function bindNativeReset(input: HTMLInputElement | HTMLTextAreaElement, reset: () => unknown, getResetTarget?: () => unknown) {
   let active = true;
-  const doc = input.ownerDocument;
+  const root = input.getRootNode();
   const listener = (event: Event) => {
-    if (input.form !== event.target) return;
+    // A shadow-tree event can lose its target after dispatch. Keep the original form.
+    const owner = event.target;
+    if (input.form !== owner) return;
     if (getResetTarget) {
       const target = getResetTarget();
       if (input instanceof HTMLInputElement && input.type === "checkbox") input.defaultChecked = Boolean(target);
@@ -10,15 +12,15 @@ function bindNativeReset(input: HTMLInputElement | HTMLTextAreaElement, reset: (
       else input.defaultValue = String(target ?? "");
     }
     queueMicrotask(() => {
-      if (!active || event.defaultPrevented || !input.isConnected || input.form !== event.target) return;
+      if (!active || event.defaultPrevented || !input.isConnected || input.form !== owner) return;
       const value = reset();
       if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = Boolean(value);
       else if (input instanceof HTMLInputElement && input.type === "radio") input.checked = input.value === value;
       else input.value = String(value ?? "");
     });
   };
-  doc.addEventListener("reset", listener, true);
-  return () => { active = false; doc.removeEventListener("reset", listener, true); };
+  root.addEventListener("reset", listener, true);
+  return () => { active = false; root.removeEventListener("reset", listener, true); };
 }
 
 export function createNativeFormReset(reset: () => unknown, read?: () => unknown, getResetTarget?: () => unknown) {

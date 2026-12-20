@@ -4,6 +4,31 @@ import { useNativeFormReset } from "./useNativeFormReset";
 import { useControllableState } from "./hooks/useControllableState";
 
 describe("React native form reset", () => {
+  it("observes reset inside a shadow root and detaches on unmount", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const shadow = host.attachShadow({ mode: "open" });
+    const form = document.createElement("form");
+    const input = document.createElement("input");
+    shadow.append(form); form.append(input);
+    input.name = "inside"; input.defaultValue = "edited"; input.value = "edited";
+    const reset = vi.fn(() => "initial");
+    const view = renderHook(() => useNativeFormReset(reset, () => "initial"));
+    view.result.current(input);
+    form.addEventListener("reset", e => e.preventDefault(), { once: true });
+    form.reset(); await Promise.resolve();
+    expect(new FormData(form).get("inside")).toBe("edited");
+    expect(reset).not.toHaveBeenCalled();
+    form.reset();
+    expect(new FormData(form).get("inside")).toBe("initial");
+    await Promise.resolve();
+    expect(reset).toHaveBeenCalledTimes(1);
+    view.unmount();
+    form.reset(); await Promise.resolve();
+    expect(reset).toHaveBeenCalledTimes(1);
+    host.remove();
+  });
+
   it("serializes native defaults synchronously while preserving canceled resets", async () => {
     const onChange = vi.fn();
     function Harness() {

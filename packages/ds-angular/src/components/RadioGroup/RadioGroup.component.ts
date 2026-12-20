@@ -62,25 +62,28 @@ export class RadioGroupComponent {
   protected readonly nativeFormReset = (() => {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     const destroy = inject(DestroyRef);
-    const doc = host.ownerDocument;
     const reset = (event: Event) => {
+      const owner = event.target;
       const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".radio-group__option"));
-      if (!controls().some(input => input.form === event.target)) return;
+      if (!controls().some(input => input.form === owner)) return;
       const target = this.behavior.getSelectionResetTarget();
       for (const input of controls()) {
-        if (input.form !== event.target) continue;
+        if (input.form !== owner) continue;
         input.defaultChecked = input.value === target;
       }
       queueMicrotask(() => {
-        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === event.target)) return;
+        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;
         this.behavior.resetSelection();
-        for (const input of controls()) { if (input.form === event.target) { input.checked = input.value === this.behavior.selection(); } }
+        for (const input of controls()) { if (input.form === owner) { input.checked = input.value === this.behavior.selection(); } }
       });
     };
-    doc.addEventListener("reset", reset, true);
-    destroy.onDestroy(() => doc.removeEventListener("reset", reset, true));
-    return true;
+    return () => {
+      const root = host.getRootNode();
+      root.addEventListener("reset", reset, true);
+      destroy.onDestroy(() => root.removeEventListener("reset", reset, true));
+    };
   })();
+  ngAfterViewInit(): void { this.nativeFormReset(); }
   protected requestNativeRadioSelection(event: Event, value: string): void {
     requestNativeRadioChange(event, () => this.behavior.setSelection(value), () => this.behavior.selection());
   }

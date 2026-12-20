@@ -10,23 +10,30 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
   const targetReader = useRef(getResetTarget);
   targetReader.current = getResetTarget;
   const controls = useRef(new Set<NativeControl>());
-  const documents = useRef(new Map<Document, (event: Event) => void>());
-  useEffect(() => { active.current = true; return () => {
-    active.current = false;
-    for (const [doc, listener] of documents.current) doc.removeEventListener("reset", listener, true);
-    documents.current.clear();
-    controls.current.clear();
-  }; }, []);
+  const roots = useRef(new Map<Node, (event: Event) => void>());
+  useEffect(() => {
+    const subscriptions = roots.current;
+    const observed = controls.current;
+    active.current = true;
+    return () => {
+      active.current = false;
+      for (const [root, listener] of subscriptions) root.removeEventListener("reset", listener, true);
+      subscriptions.clear();
+      observed.clear();
+    };
+  }, []);
   return (control: NativeControl) => {
     controls.current.add(control);
-    const doc = control.ownerDocument;
-    if (documents.current.has(doc)) return;
+    const root = control.getRootNode();
+    if (roots.current.has(root)) return;
     const listener = (event: Event) => {
-      if (![...controls.current].some(input => input.form === event.target)) return;
+      // A shadow-tree event can lose its target after dispatch. Keep the original form.
+      const owner = event.target;
+      if (![...controls.current].some(input => input.form === owner)) return;
       if (targetReader.current) {
         const target = targetReader.current();
         for (const input of controls.current) {
-          if (input.form !== event.target) continue;
+          if (input.form !== owner) continue;
           if (input instanceof HTMLInputElement && input.type === "checkbox") input.defaultChecked = Boolean(target);
           else if (input instanceof HTMLInputElement && input.type === "radio") {
             for (const peer of Array.from(input.form?.elements ?? [])) {
@@ -37,10 +44,10 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
       }
       queueMicrotask(() => {
         if (event.defaultPrevented || !active.current ||
-          ![...controls.current].some(input => input.isConnected && input.form === event.target)) return;
+          ![...controls.current].some(input => input.isConnected && input.form === owner)) return;
         const value = acceptedReset.current();
         for (const input of controls.current) {
-          if (!input.isConnected || input.form !== event.target) continue;
+          if (!input.isConnected || input.form !== owner) continue;
           if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = Boolean(value);
           else if (input instanceof HTMLInputElement && input.type === "radio") {
             for (const peer of Array.from(input.form?.elements ?? [])) {
@@ -50,7 +57,7 @@ export function useNativeFormReset(reset: () => unknown, getResetTarget?: () => 
         }
       });
     };
-    documents.current.set(doc, listener);
-    doc.addEventListener("reset", listener, true);
+    roots.current.set(root, listener);
+    root.addEventListener("reset", listener, true);
   };
 }
