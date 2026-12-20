@@ -47,6 +47,8 @@ import {
   loadCodomainAdjudications,
   loadCensusSnapshot,
   loadOracle,
+  corpusSupplied,
+  outsidePool,
   loadRemovals,
   loadWitnesses,
   outcomeFrom,
@@ -62,6 +64,29 @@ import { markersIn } from "./quotient-image.js";
 import { canonical, collides, erase, planFor } from "./quotient.js";
 import { executePlan, resolveSlots } from "./erasure-plan.js";
 import { loadClosures } from "./closure.js";
+
+describe("holdout causes in the necessity oracle", () => {
+  const frozen = loadOracle();
+  it("identifies the same conservation debt with absent rows and an unreadable edge", () => {
+    for (const id of ["FX_FLOW_DECLARED_CONSERVED_NO_ROWS", "FX_H_ROUTES_CONSERVED_ONE_EDGE_UNREADABLE"]) {
+      expect(frozen.outcomeOf(id)?.outcome, id).toEqual({
+        status: "unproven", codes: [], terms: ["invariant:conservation"],
+      });
+    }
+  });
+
+  it.each([
+    "FX_H_ORDERS_FLATTENED_REINTERPRETS_AMOUNT", "FX_H_DAILY_ROLLUP_INVENTS_MARGIN",
+    "FX_H_ORDERS_JOINED_INVENTS_DISCOUNT", "FX_H_SALES_NESTED_DROPS_STATE",
+    "FX_H_READINGS_BINNED_DROPS_TEMP", "FX_H_SHARES_NORMALIZED_ON_ABSENT_FIELD",
+  ])("retains the refusal without admitting it as a semantic witness for %s", id => {
+    const outcome = frozen.outcomeOf(id)!.outcome;
+    expect(outcome).toEqual({
+      status: "illegal", codes: ["REL_DERIVATION_RESULT_NOT_DERIVABLE"], terms: [],
+    });
+    expect(outsidePool(outcome, corpusSupplied(frozen))).toContain("well-formedness refusal");
+  });
+});
 import { loadBases, orphanedCoordinates } from "./experiments.js";
 import { basesForSpec, loadSubtraction, verdictDrift } from "./subtraction.js";
 import type { RelationalStructure } from "./relation-model.js";
