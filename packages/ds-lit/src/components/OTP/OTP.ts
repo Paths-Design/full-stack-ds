@@ -215,7 +215,7 @@ export class OTPElement extends LitElement {
 
   static readonly formAssociated = true;
   private readonly formAssociation = new FormAssociation(this, () => this.behavior.valueState, () => ({ name: this.name, disabled: this.disabled, values: fsdsFormValues(this.behavior.value, 'string', false) }));
-  formResetCallback() { this.formAssociation.reset(); }
+  formResetCallback() { this.segmentEdit.current = undefined; this.formAssociation.reset(); }
   formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
 
   @property({ type: Number }) length?: number = 6;

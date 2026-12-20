@@ -1925,7 +1925,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(
       "  static readonly formAssociated = true;",
       `  private readonly formAssociation = new FormAssociation(this, () => this.behavior.${formChannel.name}State${assemble});`,
-      "  formResetCallback() { this.formAssociation.reset(); }",
+      `  formResetCallback() { ${ir.compositeControl?.segmentPolicy ? "this.segmentEdit.current = undefined; " : ""}this.formAssociation.reset(); }`,
       "  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }",
       "",
     );
