@@ -66,3 +66,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/presence-admission/replay.mjs
     commit_sha: "723eed0724d0c8710328e7ec8488432fa5c8afd0"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "main-filed.json preserves both joint refusals. main-analytical-final-quotient.log 6529 differing pairs, zero collapsed, 68 primitives checked. No executable removals."
+    recorded_at: "2026-12-20T18:28:46.157Z"
+    command: "pnpm run analytical:final-quotient"
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/final-quotient.ts
+    commit_sha: "723eed0724d0c8710328e7ec8488432fa5c8afd0"
