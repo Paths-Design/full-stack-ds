@@ -1,6 +1,8 @@
 import type { LitElement } from "lit";
 
-type FormChannel = { readonly value: string | boolean; readonly isControlled: boolean; reset(): void };
+type FormChannel = { readonly value: unknown; readonly isControlled: boolean; reset(): void };
+
+type Submission = { name: string | undefined; disabled: boolean | undefined; values: string[] };
 
 /** Native controls inside a shadow root have no outer form owner.
  * Register the host and serialize the successful controls as named entries. */
@@ -8,7 +10,11 @@ export class FormAssociation {
   private readonly internals?: ElementInternals;
   disabledByForm = false;
 
-  constructor(private readonly host: LitElement, private readonly channel: () => FormChannel) {
+  constructor(
+    private readonly host: LitElement,
+    private readonly channel: () => FormChannel,
+    private readonly submission?: () => Submission,
+  ) {
     // DOM emulators may implement attachInternals without the form APIs.
     if (typeof host.attachInternals === "function") {
       const internals = host.attachInternals();
@@ -20,7 +26,7 @@ export class FormAssociation {
   // The native edit is observable before the application callback. Keep
   // controlled requests out of FormData until the parent accepts them.
   private readonly nativeEdit = (event: Event) => {
-    if ((event.target as Element | null)?.localName === "input" && !this.channel().isControlled) this.sync();
+    if (!this.submission && (event.target as Element | null)?.localName === "input" && !this.channel().isControlled) this.sync();
   };
 
   hostConnected() {
@@ -45,6 +51,16 @@ export class FormAssociation {
   reset() {
     const state = this.channel();
     state.reset();
+    if (this.submission) {
+      // The visible fields are projections of a single accepted value.
+      // Native form reset can be observed before Lit renders them again.
+      for (const input of this.inputs()) {
+        const index = input.dataset.fsdsSegment;
+        if (index !== undefined) input.value = String(state.value ?? "").charAt(Number(index)).trim();
+      }
+      this.sync();
+      return;
+    }
     // FormData may be read synchronously after form.reset(), before Lit paints.
     for (const input of this.inputs()) {
       if (input.type === "radio") input.checked = input.value === state.value;
@@ -59,9 +75,17 @@ export class FormAssociation {
     this.sync();
   }
 
-  private sync() {
+  sync() {
     if (!this.internals) return;
     const entries = new FormData();
+    if (this.submission) {
+      const { name, disabled, values } = this.submission();
+      if (name && !disabled && !this.disabledByForm) {
+        for (const value of values) entries.append(name, value);
+      }
+      this.internals.setFormValue(entries);
+      return;
+    }
     let invalid: HTMLInputElement | undefined;
     for (const input of this.inputs()) {
       if (this.disabledByForm || input.disabled) continue;

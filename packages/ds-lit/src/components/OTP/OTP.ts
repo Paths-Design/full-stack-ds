@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { FormAssociation } from "../../primitives/form-association.js";
 import { property } from 'lit/decorators.js';
 import { OTPBehavior } from './OTPBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -147,6 +148,11 @@ export class OTPElement extends LitElement {
     }
   `;
 
+  static readonly formAssociated = true;
+  private readonly formAssociation = new FormAssociation(this, () => this.behavior.valueState, () => ({ name: this.name, disabled: this.disabled, values: fsdsFormValues(this.behavior.value, 'string', false) }));
+  formResetCallback() { this.formAssociation.reset(); }
+  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
+
   @property({ type: Number }) length?: number = 6;
   @property({ type: String }) name?: string;
   @property({ type: String }) value?: string;
@@ -165,7 +171,7 @@ export class OTPElement extends LitElement {
     return this.initializedBehavior ??= new OTPBehavior(this, {
     value: () => this.value,
     defaultValue: this.defaultValue,
-    onChange: (v) => this.onChange?.(v),
+    onChange: (v) => { this.formAssociation.sync(); this.onChange?.(v); },
   });
   }
 
@@ -226,7 +232,7 @@ export class OTPElement extends LitElement {
         target.value = current.charAt(index).trim();
         this.behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
         if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
-      }} ?disabled=${this.disabled ?? false} aria-label=${ifDefined(this.fieldLabel)} aria-readonly=${ifDefined(this.readOnly === undefined ? undefined : (this.readOnly ? 'true' : 'false'))} data-otp-index=${index} .value=${(this.behavior.value ?? '').charAt(index).trim()} ?readonly=${this.readOnly ?? false} />
+      }} ?disabled=${this.formAssociation.disabledByForm || (this.disabled ?? false)} aria-label=${ifDefined(this.fieldLabel)} aria-readonly=${ifDefined(this.readOnly === undefined ? undefined : (this.readOnly ? 'true' : 'false'))} data-otp-index=${index} data-fsds-segment=${index} .value=${(this.behavior.value ?? '').charAt(index).trim()} ?readonly=${this.readOnly ?? false} />
     `)}
   </div>
   ${fsdsFormValues(this.behavior.value, 'string', false).map(entry => html`<input type="hidden" data-fsds-form-value="" name=${ifDefined(this.name)} .value=${entry} ?disabled=${this.disabled} />`)}

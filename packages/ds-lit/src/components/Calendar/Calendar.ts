@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { FormAssociation } from "../../primitives/form-association.js";
 import { DateGridController } from "../../primitives/controllers/DateGridController.js";
 import { property } from 'lit/decorators.js';
 import { CalendarBehavior } from './CalendarBehavior.js';
@@ -221,6 +222,11 @@ export class CalendarElement extends LitElement {
     }
   `;
 
+  static readonly formAssociated = true;
+  private readonly formAssociation = new FormAssociation(this, () => this.behavior.valueState, () => ({ name: this.name, disabled: this.disabled, values: fsdsFormValues(this.behavior.value, 'date', true) }));
+  formResetCallback() { this.formAssociation.reset(); }
+  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
+
   @property({ type: String }) caption?: string;
   @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
@@ -247,14 +253,14 @@ export class CalendarElement extends LitElement {
     return this.initializedBehavior ??= new CalendarBehavior(this, {
     value: () => this.value,
     defaultValue: this.defaultValue,
-    onChange: (v) => this.onChange?.(v),
+    onChange: (v) => { this.formAssociation.sync(); this.onChange?.(v); },
     month: () => this.month,
     defaultMonth: this.defaultMonth,
     onMonthChange: (v) => this.onMonthChange?.(v),
     get shouldCloseOnSelect() { return host.shouldCloseOnSelect; },
   });
   }
-  private dateGrid = new DateGridController(this, () => ({ value: this.behavior.value, month: this.behavior.month, mode: (this.mode ?? "single"), locale: this.locale, minDate: this.minDate, maxDate: this.maxDate, disabled: this.disabled, caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
+  private dateGrid = new DateGridController(this, () => ({ value: this.behavior.value, month: this.behavior.month, mode: (this.mode ?? "single"), locale: this.locale, minDate: this.minDate, maxDate: this.maxDate, disabled: (this.formAssociation.disabledByForm || this.disabled), caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
 
   override connectedCallback(): void {
     super.connectedCallback();
