@@ -112,10 +112,36 @@ public final class OtpProbe extends Instrumentation {
                         field.autofill(android.view.autofill.AutofillValue.forText(text));
                         ok = text.contentEquals(field.getText());
                         break;
+                    case "refocus": {
+                        InputConnection prior = connection;
+                        if (!fields.get(1).requestFocusFromTouch() || field.isFocused()) {
+                            throw new IllegalStateException("No blur");
+                        }
+                        prior.closeConnection();
+                        if (!field.requestFocusFromTouch()) throw new IllegalStateException("No refocus");
+                        connection = field.onCreateInputConnection(new EditorInfo());
+                        if (connection == null || connection == prior || !connection.beginBatchEdit()) {
+                            throw new IllegalStateException("No refocused batch");
+                        }
+                        connection.endBatchEdit();
+                        ok = true;
+                        break;
+                    }
+                    case "commitDetach":
                     case "commitRestart": {
                         InputConnection prior = connection;
                         if (!prior.beginBatchEdit() || !prior.commitText(text, 1)) {
                             throw new IllegalStateException("Batch commit rejected");
+                        }
+                        if ("commitDetach".equals(op)) {
+                            android.view.ViewGroup parent = (android.view.ViewGroup)field.getParent();
+                            int index = parent.indexOfChild(field);
+                            parent.removeViewAt(index);
+                            if (field.isAttachedToWindow()) throw new IllegalStateException("Still attached");
+                            parent.addView(field, index);
+                            if (!field.isAttachedToWindow() || !field.requestFocusFromTouch()) {
+                                throw new IllegalStateException("No reattachment");
+                            }
                         }
                         connection = field.onCreateInputConnection(new EditorInfo());
                         if (connection == null || connection == prior) throw new IllegalStateException("No replacement");
@@ -248,7 +274,10 @@ public final class OtpProbe extends Instrumentation {
                 edit("commit", "12a456");
             } else if ("receiveClipboard".equals(action) || "autofill".equals(action)) {
                 edit(action, "123456");
-            } else if ("ownerBatch".equals(action) || "commitRestart".equals(action)) {
+            } else if ("refocus".equals(action)) {
+                edit("compose", "7");
+                edit("refocus", "7");
+            } else if ("commitDetach".equals(action) || "ownerBatch".equals(action) || "commitRestart".equals(action)) {
                 edit(action, "4");
             } else if ("restartFinish".equals(action) || "restartCancel".equals(action) || "batchCancel".equals(action)) {
                 edit("compose", "7");

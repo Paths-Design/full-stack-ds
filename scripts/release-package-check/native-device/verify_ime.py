@@ -7,6 +7,8 @@ from verify_otp import expect, verify_identity
 
 # operation, supplied text, committed owner value
 CASES = {
+    "refocus": [("compose", "7", ""), ("refocus", "7", "")],
+    "commitDetach": [("commitDetach", "4", "4")],
     "commitRestart": [("commitRestart", "4", "4")],
     "ownerBatch": [("ownerBatch", "4", "")],
     "restartFinish": [("compose", "7", ""), ("restart", "7", ""), ("finish", "", "7")],
@@ -59,7 +61,7 @@ def verify_trace(action, records, identity):
         phase = op + ":" + text if i else "initial"
         expect(state["phase"], phase, "phase")
         verify_identity(state, identity)
-        composing = op in ("compose", "composeModern", "staleOwner", "closeDuringComposition", "restart")
+        composing = op in ("compose", "composeModern", "staleOwner", "closeDuringComposition", "restart", "refocus")
         if i:
             raw = records[2 * i - 1]
             expect(raw["operation"], op, "operation")

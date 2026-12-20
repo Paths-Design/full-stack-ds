@@ -39,16 +39,28 @@ class ImeTraceTest(unittest.TestCase):
                     verify_trace(action, trace, self.identity)
 
     def test_commit_at_restart_must_reach_owner_once(self):
-        raw = dict(self.records[1], operation="commitRestart", text="4", spanStart="-1", spanEnd="-1")
-        state = dict(self.records[2], phase="commitRestart:4", digits=["4"] + [""] * 5, focus="1")
-        trace = [self.records[0], raw, state]
+        for action in ("commitRestart", "commitDetach"):
+            with self.subTest(action=action):
+                raw = dict(self.records[1], operation=action, text="4", spanStart="-1", spanEnd="-1")
+                state = dict(self.records[2], phase=action + ":4", digits=["4"] + [""] * 5, focus="1")
+                trace = [self.records[0], raw, state]
+                with self.assertRaisesRegex(ValueError, "callbacks"):
+                    verify_trace(action, trace, self.identity)
+                state["labels"][2:4] = ['Parent="4"', 'Events=change="4"']
+                verify_trace(action, trace, self.identity)
+                state["labels"][3] += '|change="4"'
+                with self.assertRaisesRegex(ValueError, "callbacks"):
+                    verify_trace(action, trace, self.identity)
+
+    def test_empty_batch_after_refocus_must_not_commit_preedit(self):
+        trace = [self.records[0]]
+        for op in ("compose", "refocus"):
+            trace.extend([dict(self.records[1], operation=op, text="7"),
+                          dict(self.records[2], phase=op + ":7", digits=["7"] + [""] * 5)])
+        verify_trace("refocus", trace, self.identity)
+        trace[-1]["labels"][3] = 'Events=change="7"'
         with self.assertRaisesRegex(ValueError, "callbacks"):
-            verify_trace("commitRestart", trace, self.identity)
-        state["labels"][2:4] = ['Parent="4"', 'Events=change="4"']
-        verify_trace("commitRestart", trace, self.identity)
-        state["labels"][3] += '|change="4"'
-        with self.assertRaisesRegex(ValueError, "callbacks"):
-            verify_trace("commitRestart", trace, self.identity)
+            verify_trace("refocus", trace, self.identity)
 
     def test_owner_write_inside_batch_cannot_echo_or_advance(self):
         raw = dict(self.records[1], operation="ownerBatch", text="4", spanStart="-1", spanEnd="-1")
