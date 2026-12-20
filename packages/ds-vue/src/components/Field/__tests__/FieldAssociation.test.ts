@@ -3,6 +3,8 @@ import { h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import Field from "../Field.vue";
 import Input from "../../Input/Input.vue";
+import Checkbox from "../../Checkbox/Checkbox.vue";
+import Switch from "../../Switch/Switch.vue";
 
 /**
  * FEAT-A11Y-LABEL-ID-ASSOCIATION-01 — end-to-end field association (Vue).
@@ -64,6 +66,41 @@ describe("Field ↔ Input association", () => {
       wrapper.unmount();
     }
   });
+
+  it.each([["checkbox", Checkbox], ["switch", Switch]] as const)(
+    "keeps the field label on a nested %s input through wrapper changes and remount",
+    async (_, Type) => {
+      const id = ref("child");
+      const show = ref(true);
+      const wrapper = mount(Field as Component, {
+        attachTo: document.body,
+        props: { name: "account" },
+        slots: { label: "الحساب", control: () => show.value ? h(Type as Component, { id: id.value }) : null },
+      });
+      try {
+        const label = wrapper.get<HTMLLabelElement>("label.field__label").element;
+        for (const current of ["child", "updated", "replacement"]) {
+          if (current === "replacement") {
+            show.value = false;
+            await nextTick();
+            expect(label.control).toBeNull();
+            show.value = true;
+          }
+          id.value = current;
+          await nextTick();
+          const input = wrapper.get("input").element;
+          expect(input.id).toBeTruthy();
+          expect(label.control).toBe(input);
+          expect(Array.from(input.labels ?? [])).toContain(label);
+          const checked = input.checked;
+          label.click();
+          expect(input.checked).toBe(!checked);
+        }
+      } finally {
+        wrapper.unmount();
+      }
+    },
+  );
 
   it("wires label[for] → slotted input id through provide/inject", () => {
     const wrapper = mount(Field as Component, {

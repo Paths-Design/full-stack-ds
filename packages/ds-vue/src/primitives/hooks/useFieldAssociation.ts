@@ -21,7 +21,7 @@ import {
  *
  * Controls that declare `fieldAssociation: "control"` in their contract
  * consume this via `useFieldAssociation()` and bind the values onto their
- * root element. Outside a provider the hook returns `undefined` and the
+ * native control. Outside a provider the hook returns `undefined` and the
  * control renders no generated ids — standalone usage is unchanged.
  */
 export interface FieldAssociation {
@@ -63,11 +63,12 @@ export function provideFieldAssociation(
   return computed(() => childId.value ?? value.value.controlId);
 }
 
-export function useFieldAssociation():
+export function useFieldAssociation(controlIsRoot = true):
   | ComputedRef<FieldAssociation>
   | undefined {
   const context = inject(FIELD_ASSOCIATION_KEY, undefined);
   if (!context) return undefined;
+  if (!controlIsRoot) return context.association;
   // A fallthrough ID overrides the native root binding. Attribute changes
   // are observable in the update hook even though useAttrs is not a ref.
   const attrs = useAttrs();

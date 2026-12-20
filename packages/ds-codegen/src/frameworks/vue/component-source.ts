@@ -1678,7 +1678,12 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   // identifier resolution prefers the prop in that case (silently rendering
   // stale data). `behavior.open` is unambiguous.
   const hookLines: string[] = [];
-  if (assocConsumerPart) hookLines.push(`const fieldAssociation = useFieldAssociation();`);
+  if (assocConsumerPart) {
+    // Vue applies fallthrough attributes to the root, which can be a
+    // wrapper around the actual control part.
+    const controlIsRoot = ir.dom.part === assocConsumerPart;
+    hookLines.push(`const fieldAssociation = useFieldAssociation(${controlIsRoot ? "" : "false"});`);
+  }
   if (hasHook) {
     hookLines.push(`const behavior = use${ir.name}({`);
     for (const ch of channels) {

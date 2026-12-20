@@ -42,7 +42,7 @@ const props = withDefaults(defineProps<Props>(), {
 // @generated:end
 
 // @generated:start hook
-const fieldAssociation = useFieldAssociation();
+const fieldAssociation = useFieldAssociation(false);
 const behavior = useSwitch({
   checked: () => props.checked,
   defaultChecked: props.defaultChecked,
