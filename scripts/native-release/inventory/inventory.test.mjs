@@ -101,6 +101,21 @@ test('authoritative filesystem loader discovers only owned layout and fingerprin
     await assert.rejects(readAuthority(repo), /duplicate JSON key "color".*Input.tokens.json/);
     writeFileSync(tokens, JSON.stringify([{color:'} "color": {'}, {color:false}]));
     assert.equal((await readAuthority(repo)).contracts[0].sidecars[0].declaration[1].color, false);
+    // Different illegal bytes must not collapse into a valid replacement character.
+    const invalidBytes = Buffer.concat([Buffer.from('{"color":"'), Buffer.from([0xff]), Buffer.from('"}')]);
+    writeFileSync(tokens, invalidBytes);
+    await assert.rejects(readAuthority(repo), /invalid UTF-8.*Input.tokens.json/);
+    writeFileSync(tokens, JSON.stringify({color:'�'}));
+    const regenerate = spawnSync(process.execPath, [cli, '--repo', repo, '--output', snapshot], {encoding:'utf8'});
+    assert.equal(regenerate.status, 0, regenerate.stderr);
+    const bytes = readFileSync(snapshot);
+    const offset = bytes.indexOf('�');
+    assert.ok(offset >= 0);
+    writeFileSync(snapshot, Buffer.concat([bytes.subarray(0, offset), Buffer.from([0xfe]), bytes.subarray(offset+3)]));
+    const corrupt = spawnSync(process.execPath, [cli, '--repo', repo, '--check', snapshot], {encoding:'utf8'});
+    assert.equal(corrupt.status, 1, corrupt.stdout);
+    assert.match(corrupt.stderr, /invalid UTF-8.*inventory.json/);
+    writeFileSync(snapshot, original);
     const invalidFlag = spawnSync(process.execPath, [cli, '--not-a-flag', repo], {encoding:'utf8'});
     assert.equal(invalidFlag.status, 1);
     assert.match(invalidFlag.stderr, /invalid option/);

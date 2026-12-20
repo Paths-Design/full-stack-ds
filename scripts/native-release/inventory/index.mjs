@@ -11,6 +11,13 @@ const hash = value => createHash('sha256').update(typeof value === 'string' ? va
 const escape = value => String(value).replaceAll('~', '~0').replaceAll('/', '~1');
 const kindOf = section => ({ props: 'prop', channels: 'channel', slots: 'slot', types: 'type', messages: 'localization', rtl: 'localization', a11y: 'accessibility', relationships: 'accessibility', tokens: 'token', styles: 'style' })[section] ?? section;
 
+function readUtf8(path) {
+  const bytes = readFileSync(path);
+  // Preserve any BOM so hashing reflects exactly the bytes supplied.
+  try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); }
+  catch (cause) { throw new Error('invalid UTF-8 in ' + path, { cause }); }
+}
+
 function parseInventoryJson(text, path) {
   const parsed = JSON.parse(text);
   // JSON.parse validates syntax but retains only the last spelling of each key.
@@ -32,13 +39,13 @@ function parseInventoryJson(text, path) {
 export async function readAuthority(repo) {
   const root = resolve(repo), sources = [];
   const read = path => {
-    const text = readFileSync(join(root, path), 'utf8');
+    const text = readUtf8(join(root, path));
     sources.push({ path, sha256: hash(text) });
     return parseInventoryJson(text, path);
   };
   // Node 22.19+ type stripping executes the owning discovery function directly.
   const discovery = 'packages/ds-codegen/src/contracts-fs.ts';
-  sources.push({ path: discovery, sha256: hash(readFileSync(join(root, discovery), 'utf8')) });
+  sources.push({ path: discovery, sha256: hash(readUtf8(join(root, discovery))) });
   const { listComponentContracts } = await import(`${pathToFileURL(join(root, discovery)).href}?sha256=${sources[0].sha256}`);
   const registry = read('fsds.targets.json');
   const contracts = listComponentContracts(join(root, 'packages/ds-contracts')).map(entry => {
@@ -52,7 +59,7 @@ export async function readAuthority(repo) {
     }
     return { path, contract, sidecars };
   });
-  return { registry, contracts, sources: sources.sort((a, b) => a.path.localeCompare(b.path)), derivationSha256: hash(readFileSync(new URL('./index.mjs', import.meta.url), 'utf8')) };
+  return { registry, contracts, sources: sources.sort((a, b) => a.path.localeCompare(b.path)), derivationSha256: hash(readUtf8(new URL('./index.mjs', import.meta.url))) };
 }
 
 export function deriveInventory({ registry, contracts, sources = [], derivationSha256 = null }) {
@@ -130,7 +137,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     }
     const authority = await readAuthority(options.get('--repo') ?? process.cwd());
     const inventory = deriveInventory(authority);
-    if (options.has('--check')) assertCompleteInventory(parseInventoryJson(readFileSync(resolve(options.get('--check')), 'utf8'), options.get('--check')), authority);
+    if (options.has('--check')) assertCompleteInventory(parseInventoryJson(readUtf8(resolve(options.get('--check'))), options.get('--check')), authority);
     if (options.has('--output')) writeFileSync(resolve(options.get('--output')), `${JSON.stringify(inventory, null, 2)}\n`);
     console.log(JSON.stringify({ ...summarize(inventory), inventoryIntegrity: options.has('--check') ? 'matches-current-authority' : 'not-checked' }, null, 2));
     process.exitCode = inventory.diagnostics.length ? 1 : 0;
