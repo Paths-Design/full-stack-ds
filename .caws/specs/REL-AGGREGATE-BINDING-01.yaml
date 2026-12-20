@@ -1,0 +1,43 @@
+id: REL-AGGREGATE-BINDING-01
+title: 'Separate source reads, dimension sums and independently admissible totals'
+mode: feature
+lifecycle_state: draft
+created_at: '2026-12-20T15:48:52.164Z'
+updated_at: '2026-12-20T15:48:52.164Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/projection.ts'
+    - 'packages/ds-codegen/src/analytical/projection.test.ts'
+    - 'packages/ds-codegen/src/analytical/interval-view.ts'
+    - 'packages/ds-codegen/src/analytical/interval-view.test.ts'
+    - 'scripts/analytical-inventory/aggregate-binding'
+    - 'scripts/analytical-inventory/regional/replay.mjs'
+    - 'docs/architecture/analytical-capability-contract.md'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+    - 'docs/current-implementation-snapshot.md'
+  out: []
+invariants:
+  - 'An omitted dimension cannot turn an aggregate into a source display. A grouped result never implies permission to total it.'
+acceptance:
+  - id: A1
+    given: 'omitted, explicit empty and named dimensions'
+    when: 'binding stock'
+    then: 'refuse ambiguity and preserve lawful observations and rollups'
+  - id: A2
+    given: 'grouped stock and additive populations'
+    when: 'requesting totals'
+    then: 'distinguish forbidden totals from valid totals and avoid evaluating an unrequested total'
+  - id: A3
+    given: 'regional and interval inputs'
+    when: 'consuming the qualified result'
+    then: 'retain daily totals 14 and 16 and transfer 5, refuse invalid retained-axis totals'
+non_functional: {}
+contracts:
+  - name: 'aggregate-binding'
+    type: behavior
