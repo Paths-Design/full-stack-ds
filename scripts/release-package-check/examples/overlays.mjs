@@ -20,15 +20,47 @@ export function source(framework){
 }
 export function assertOverlay(component,facts){
  assert.ok(recipes.some(r=>r.component===component),"registered overlay");assert.equal(facts.probeError,undefined,"overlay public scenario completes");assert.deepEqual(facts.errors,[],"overlay runtime errors");
- if(component==="Dialog"||component==="Sheet"||component==="Toast"){assert.deepEqual(facts.visible,[true,false],"pointer dismissal hides real content");assert.deepEqual(facts.trace.changes,[false],"dismissal reports closed state");assert.equal(facts.content,true,"authored overlay content visible")}
+ if(component==="Dialog"||component==="Sheet"||component==="Toast"){assert.deepEqual(facts.visible,[true,false],"pointer dismissal hides real content");assert.deepEqual(facts.trace.changes,[false],"dismissal reports closed state");assert.equal(facts.content,true,"authored overlay content visible");assert.equal(facts.body,recipes.find(r=>r.component===component).text,"visible overlay text matches the current surface")}
  if(component==="Walkthrough"){assert.equal(facts.visible,true,"tour is positioned visibly at supplied anchor");assert.deepEqual(facts.trace.steps,[1],"second step dot changes public index");assert.deepEqual(facts.trace.next,["next"]);assert.deepEqual(facts.trace.previous,["previous"]);assert.deepEqual(facts.trace.skip,["skip"])}
 }
-export async function visibleProjectedText(locator,text,exact=false){return locator.evaluate((el,{wanted,exact})=>{const visit=node=>{if(node.nodeType===3){if(exact?node.textContent.trim()!==wanted:!node.textContent.includes(wanted))return false;const range=document.createRange();range.selectNodeContents(node);return [...range.getClientRects()].some(r=>r.width>0&&r.height>0)}if(node.nodeType!==1&&node.nodeType!==11)return false;const children=node.tagName==="SLOT"?node.assignedNodes({flatten:true}):[...(node.shadowRoot??node).childNodes];return children.some(visit)};return visit(el)},{wanted:text,exact})}
+async function readProjectedText(locator, text, exact) {
+  return locator.evaluate((root, { wanted, exact }) => {
+    function visit(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const value = node.textContent.trim();
+        if (exact ? value !== wanted : !value.includes(wanted)) return null;
+        // Text ranges retain geometry even when a composed ancestor is transparent.
+        let element = node.assignedSlot ?? node.parentElement ?? node.getRootNode().host;
+        if (!element || getComputedStyle(element).visibility !== "visible") return null;
+        while (element) {
+          const style = getComputedStyle(element);
+          if (Number(style.opacity) === 0 || style.contentVisibility === "hidden") return null;
+          element = element.assignedSlot ?? element.parentElement ?? element.getRootNode().host;
+        }
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].some(r => r.width > 0 && r.height > 0) ? value : null;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return null;
+      const children = node.tagName === "SLOT" ? node.assignedNodes({flatten: true}) : (node.shadowRoot ?? node).childNodes;
+      for (const child of children) {
+        const value = visit(child);
+        if (value !== null) return value;
+      }
+      return null;
+    }
+    return visit(root);
+  }, {wanted: text, exact});
+}
+
+export async function visibleProjectedText(locator, text, exact = false) {
+  return (await readProjectedText(locator, text, exact)) !== null;
+}
 export async function measure(page,errors,capture){
  const results={};await page.waitForFunction(()=>typeof window.__mountOverlay==="function");
  for(const recipe of recipes){const facts=results[recipe.component]={errors};try{await page.evaluate(name=>window.__mountOverlay(name),recipe.component);const root=page.locator('#'+recipe.id);await root.waitFor({state:"attached"});
- if(recipe.component==="Sheet"||recipe.component==="Dialog"){const dialog=page.getByRole("dialog",{name:recipe.props.ariaLabel,exact:true});await dialog.waitFor({state:"visible"});facts.visible=[await dialog.isVisible()];facts.content=await visibleProjectedText(dialog,recipe.text);await capture?.(recipe.component,"open");await dialog.getByRole("button",{name:recipe.props.closeLabel,exact:true}).click();await dialog.waitFor({state:"hidden"});facts.visible.push(await dialog.isVisible())}
- if(recipe.component==="Toast"){const region=page.getByRole("region",{name:recipe.props.regionLabel,exact:true}),status=region.getByRole("status");await status.waitFor({state:"visible"});facts.visible=[await status.isVisible()];facts.content=await visibleProjectedText(status,recipe.text);await capture?.(recipe.component,"open");await region.getByRole("button",{name:recipe.props.dismissLabel,exact:true}).click();await status.waitFor({state:"hidden"});facts.visible.push(await status.isVisible())}
+ if(recipe.component==="Sheet"||recipe.component==="Dialog"){const dialog=page.getByRole("dialog",{name:recipe.props.ariaLabel,exact:true});await dialog.waitFor({state:"visible"});facts.visible=[await dialog.isVisible()];facts.body=await readProjectedText(dialog,recipe.text,true);facts.content=facts.body!==null;await capture?.(recipe.component,"open");await dialog.getByRole("button",{name:recipe.props.closeLabel,exact:true}).click();await dialog.waitFor({state:"hidden"});facts.visible.push(await dialog.isVisible())}
+ if(recipe.component==="Toast"){const region=page.getByRole("region",{name:recipe.props.regionLabel,exact:true}),status=region.getByRole("status");await status.waitFor({state:"visible"});facts.visible=[await status.isVisible()];facts.body=await readProjectedText(status,recipe.text,true);facts.content=facts.body!==null;await capture?.(recipe.component,"open");await region.getByRole("button",{name:recipe.props.dismissLabel,exact:true}).click();await status.waitFor({state:"hidden"});facts.visible.push(await status.isVisible())}
  if(recipe.component==="Walkthrough"){const tour=page.getByRole("status",{name:recipe.props.label,exact:true});await tour.waitFor({state:"visible"});facts.visible=await tour.isVisible();await capture?.(recipe.component,"open");await tour.getByRole("button",{name:"الخطوة الثانية",exact:true}).click();await tour.getByRole("button",{name:recipe.props.nextLabel,exact:true}).click();await tour.getByRole("button",{name:recipe.props.previousStepLabel,exact:true}).click();await tour.getByRole("button",{name:recipe.props.skipLabel,exact:true}).click()}
  await capture?.(recipe.component,"acted");facts.trace=await page.evaluate(()=>structuredClone(window.__overlayTrace));
  }catch(error){facts.probeError=error.stack??String(error)}finally{await page.evaluate(()=>window.__unmountOverlay())}}

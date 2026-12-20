@@ -116,7 +116,7 @@ for(const [component,make]of Object.entries(disclosureFacts))test(component+" ac
 for(const [component,mutate]of [["List",f=>f.items=0],["List",f=>f.axe.incomplete=[{id:"list"}]],["Accordion",f=>f.expanded=["false","false","false"]],["Popover",f=>f.focusRestored=false],["Tooltip",f=>f.description=null]])test(component+" rejects incorrect disclosure outcomes "+String(mutate),()=>{const f=disclosureFacts[component]();mutate(f);assert.throws(()=>assertDisclosure(component,f))});
 
 import {assertOverlay,source as overlaySource} from "./overlays.mjs";
-const overlayFacts={Sheet:()=>({errors:[],visible:[true,false],content:true,trace:{changes:[false]}}),Toast:()=>({errors:[],visible:[true,false],content:true,trace:{changes:[false]}}),Walkthrough:()=>({errors:[],visible:true,trace:{steps:[1],next:["next"],previous:["previous"],skip:["skip"]}})};
+const overlayFacts={Sheet:()=>({body:"محتوى الجانب",errors:[],visible:[true,false],content:true,trace:{changes:[false]}}),Toast:()=>({body:"حفظ التغييرات",errors:[],visible:[true,false],content:true,trace:{changes:[false]}}),Walkthrough:()=>({errors:[],visible:true,trace:{steps:[1],next:["next"],previous:["previous"],skip:["skip"]}})};
 for(const [component,make]of Object.entries(overlayFacts))test(component+" accepts pointer and public callback outcomes",()=>assertOverlay(component,make()));
 for(const [component,mutate]of [["Sheet",f=>f.visible=[true,true]],["Sheet",f=>f.trace.changes=[]],["Toast",f=>f.content=false],["Toast",f=>f.visible=[true,true]],["Walkthrough",f=>f.trace.steps=[]],["Walkthrough",f=>f.trace.next=[]],["Walkthrough",f=>f.trace.skip=[]]])test(component+" rejects failed overlay outcome "+String(mutate),()=>{const f=overlayFacts[component]();mutate(f);assert.throws(()=>assertOverlay(component,f))});
 for(const framework of ["react","vue","svelte","angular","lit"])test(framework+" isolates overlay lifetime",()=>{const s=overlaySource(framework);assert.ok(s.includes("__unmountOverlay"));assert.ok(s.includes('from "@fsds/'+framework+'"'))});
@@ -227,8 +227,18 @@ for (const {component} of samples) {
     assert.equal(observeExample("react", component, {errors: ["runtime"], outcome}).passed, false);
   });
 }
+test("overlay receipts cannot trade dismissal results", () => {
+  const names = ["Dialog", "Sheet", "Toast"];
+  const bodies = ["محتوى التأكيد", "محتوى الجانب", "حفظ التغييرات"];
+  for (const [index, component] of names.entries()) {
+    for (const [other, body] of bodies.entries()) {
+      const facts = {errors: [], body, content: true, visible: [true, false], trace: {changes: [false]}};
+      assert.equal(observeExample("vue", component, facts).passed, index === other, component + " vs " + names[other]);
+    }
+  }
+});
 test("Dialog requires visible content, a dismissed surface and a closed callback", () => {
-  const facts = {errors: [], content: true, visible: [true, false], trace: {changes: [false]}};
+  const facts = {errors: [], body: "محتوى التأكيد", content: true, visible: [true, false], trace: {changes: [false]}};
   assert.equal(observeExample("lit", "Dialog", facts).passed, true);
   for (const change of [{visible: [true, true]}, {content: false}, {trace: {changes: []}}]) {
     assert.equal(observeExample("lit", "Dialog", {...facts, ...change}).passed, false);
