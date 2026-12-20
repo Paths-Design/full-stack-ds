@@ -65,6 +65,24 @@ second interpretation. M1 does not require all M2 candidate construction to be
 finished. A codomain mismatch must be exposed, not hidden in metadata or coerced
 into a convenient scalar aggregate.
 
+### What an outcome comparison establishes
+
+When reducing a hand-authored judgment to status, diagnostic codes and
+obligation terms, include occurrences on assertions **and** derivations.
+In the [holdout](../../packages/ds-contracts/analytical-fixtures/holdout.json),
+an unreadable route edge leaves conservation unproven. Its assertion lists
+are empty. Reading those lists alone invents a distinction from a flow
+with no rows, which owes the same proof.
+
+The [necessity oracle](../../packages/ds-codegen/src/analytical/necessity.ts)
+answers a narrower question than the full judgment. A recorded refusal
+can explain why a declaration fails without qualifying as a witness for
+a semantic distinction. Conversely, equal cause sets can hide a change
+of subject. For claims about which result failed, compare the canonical
+occurrences under the same identifier mapping. Exchange the owners while
+holding argument values fixed, then request a single result to check the
+consequence. See the [operator experiment](analytical-relation-doctrine.md#which-result-failed).
+
 ## M2 — Derived lawful projections
 
 Construct candidates from declared primitives and independently meaningful

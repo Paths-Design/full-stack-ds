@@ -229,12 +229,17 @@ export function loadOracle(contractsDir = CONTRACTS_DIR, doctrinePath = DOCTRINE
     table.set(t.hostile, { outcome: outcomeFrom("illegal", [t.hostileDiagnostic]), source: `triad:${term}:hostile` });
   }
   for (const item of holdout.items) {
+    // Read both occurrence domains directly from the hand adjudication.
+    // Eligibility as a witness is a separate decision in outsidePool.
+    const codes = item.expected.diagnostics.map(([code]) => code);
+    const terms = item.expected.obligations.map(([term]) => term);
+    for (const [kind, cause] of item.expected.derivations ?? []) {
+      if (kind === "diagnostic") codes.push(cause);
+      else if (kind === "obligation") terms.push(cause);
+      else throw new Error(`${item.fixture}: unknown derivation occurrence ${kind}`);
+    }
     table.set(item.fixture, {
-      outcome: outcomeFrom(
-        item.expected.status,
-        item.expected.diagnostics.map((d) => d[0]),
-        item.expected.obligations.map((o) => o[0]),
-      ),
+      outcome: outcomeFrom(item.expected.status, codes, terms),
       source: `holdout:${item.fixture}`,
     });
   }

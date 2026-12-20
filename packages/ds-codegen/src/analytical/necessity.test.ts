@@ -64,12 +64,17 @@ import { markersIn } from "./quotient-image.js";
 import { canonical, collides, erase, planFor } from "./quotient.js";
 import { executePlan, resolveSlots } from "./erasure-plan.js";
 import { loadClosures } from "./closure.js";
+import { loadBases, orphanedCoordinates } from "./experiments.js";
+import { basesForSpec, loadSubtraction, verdictDrift } from "./subtraction.js";
+import type { RelationalStructure } from "./relation-model.js";
+import { type Fixture, loadFixtureValidator } from "./structure.js";
+
+const oracle = loadOracle();
 
 describe("holdout causes in the necessity oracle", () => {
-  const frozen = loadOracle();
   it("identifies the same conservation debt with absent rows and an unreadable edge", () => {
     for (const id of ["FX_FLOW_DECLARED_CONSERVED_NO_ROWS", "FX_H_ROUTES_CONSERVED_ONE_EDGE_UNREADABLE"]) {
-      expect(frozen.outcomeOf(id)?.outcome, id).toEqual({
+      expect(oracle.outcomeOf(id)?.outcome, id).toEqual({
         status: "unproven", codes: [], terms: ["invariant:conservation"],
       });
     }
@@ -80,19 +85,14 @@ describe("holdout causes in the necessity oracle", () => {
     "FX_H_ORDERS_JOINED_INVENTS_DISCOUNT", "FX_H_SALES_NESTED_DROPS_STATE",
     "FX_H_READINGS_BINNED_DROPS_TEMP", "FX_H_SHARES_NORMALIZED_ON_ABSENT_FIELD",
   ])("retains the refusal without admitting it as a semantic witness for %s", id => {
-    const outcome = frozen.outcomeOf(id)!.outcome;
+    const outcome = oracle.outcomeOf(id)!.outcome;
     expect(outcome).toEqual({
       status: "illegal", codes: ["REL_DERIVATION_RESULT_NOT_DERIVABLE"], terms: [],
     });
-    expect(outsidePool(outcome, corpusSupplied(frozen))).toContain("well-formedness refusal");
+    expect(outsidePool(outcome, corpusSupplied(oracle))).toContain("well-formedness refusal");
   });
 });
-import { loadBases, orphanedCoordinates } from "./experiments.js";
-import { basesForSpec, loadSubtraction, verdictDrift } from "./subtraction.js";
-import type { RelationalStructure } from "./relation-model.js";
-import { type Fixture, loadFixtureValidator } from "./structure.js";
 
-const oracle = loadOracle();
 const kernel = loadCensus();
 const kernelIds = new Set(kernel.map((c) => c.id));
 const stage1 = loadCensusSnapshot();
