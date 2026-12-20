@@ -93,8 +93,9 @@ function fsdsResetSubmission(
   }
   const finish = () => {
     if (event.defaultPrevented || !active() || !carrier.isConnected || carrier.form !== owner) return;
-    // A later partial edit can leave both pending completions undefined.
-    if (edit && (edit.revision !== revision || edit.current !== pending)) return;
+    // Confirmation can consume the captured edit without making a request.
+    // New partial requests still advance the revision even if both slots are empty.
+    if (edit && (edit.revision !== revision || (edit.current !== undefined && edit.current !== pending))) return;
     if (edit) edit.current = undefined;
     commit();
   };

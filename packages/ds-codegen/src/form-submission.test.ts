@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { ComponentContract } from "./contract.js";
 import { buildComponentIR } from "./ir.js";
 import { formSerializerSource } from "./form-submission.js";
+import { segmentEditorSource } from "./segment-editor.js";
 import { generateReactComponentSource } from "./frameworks/react/component-source.js";
 import { generateVueComponentSource } from "./frameworks/vue/component-source.js";
 import { generateSvelteComponentSource } from "./frameworks/svelte/component-source.js";
@@ -102,6 +103,57 @@ describe("assembled native form values", () => {
     } finally {
       form.remove();
       next.remove();
+    }
+  });
+
+  it.each(["confirmed", "refused", "partial"])("preserves reset ordering when a completion is %s", async outcome => {
+    const otp = ir("OTP");
+    const source = ts.transpile(formSerializerSource(otp, true) + segmentEditorSource(otp, true));
+    type Pending = { current?: unknown; revision?: number };
+    const { edit, confirm, reset } = new Function(
+      `${source}; return { edit: fsdsEditSegment, confirm: fsdsConfirmSegment, reset: fsdsResetSubmission };`,
+    )() as {
+      edit: (event: Event, index: number, size: number, mode: string, read: () => string,
+        request: (value: string) => void, pending: Pending) => void;
+      confirm: (pending: Pending, value: string, size: number, mode: string, complete: (value: string) => void) => void;
+      reset: (event: Event, el: HTMLSelectElement, active: () => boolean, commit: () => void, pending: Pending) => void;
+    };
+    const form = document.createElement("form"), carrier = document.createElement("select");
+    const first = document.createElement("input"), last = document.createElement("input");
+    const baseline = new Option("0", "0");
+    baseline.dataset.fsdsDefault = "1";
+    carrier.multiple = carrier.hidden = true;
+    carrier.name = "otp";
+    carrier.append(new Option("1", "1", true, true), baseline);
+    form.append(first, last, carrier);
+    document.body.append(form);
+    const pending: Pending = {};
+    const requests: string[] = [], completions: string[] = [];
+    let resets = 0;
+    try {
+      last.addEventListener("input", e => edit(e, 1, 2, "numeric", () => "1", v => requests.push(v), pending));
+      last.value = "2";
+      last.dispatchEvent(new Event("input"));
+      expect(pending.current).toMatchObject({ previous: "1", next: "12" });
+      expect(pending.revision).toBe(1);
+      form.addEventListener("reset", e => reset(e, carrier, () => true, () => { resets++; }, pending));
+      form.reset();
+      expect(new FormData(form).get("otp")).toBe("0");
+      confirm(pending, outcome === "confirmed" ? "12" : "1", 2, "numeric", v => completions.push(v));
+      expect(pending.revision).toBe(1);
+      if (outcome === "partial") {
+        first.addEventListener("input", e => edit(e, 0, 2, "numeric", () => "1", v => requests.push(v), pending));
+        first.value = "3";
+        first.dispatchEvent(new Event("input"));
+        expect(pending.revision).toBe(2);
+      }
+      await Promise.resolve();
+      expect(requests).toEqual(outcome === "partial" ? ["12", "3"] : ["12"]);
+      expect(completions).toEqual(outcome === "confirmed" ? ["12"] : []);
+      expect(resets).toBe(outcome === "partial" ? 0 : 1);
+      expect(pending.current).toBeUndefined();
+    } finally {
+      form.remove();
     }
   });
 
