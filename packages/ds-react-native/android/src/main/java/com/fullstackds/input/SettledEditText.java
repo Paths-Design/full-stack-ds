@@ -23,6 +23,7 @@ final class SettledEditText extends ReactEditText {
   private int batchDepth;
   private InputConnection activeConnection;
   private boolean detached;
+  private boolean committedWhileDetaching;
   private int restartStart = -1;
   private int restartEnd;
   private String delivered = "";
@@ -44,7 +45,7 @@ final class SettledEditText extends ReactEditText {
     if (value != null && value.contentEquals(getText())) delivered = value;
   }
   private void settle() {
-    if (applyingOwner || detached || depth > 0 || batchDepth > 0) return;
+    if (applyingOwner || detached || restartStart >= 0 || depth > 0 || batchDepth > 0) return;
     Editable text = getText();
     if (BaseInputConnection.getComposingSpanStart(text) >= 0
         || BaseInputConnection.getComposingSpanEnd(text) >= 0) return;
@@ -201,9 +202,10 @@ final class SettledEditText extends ReactEditText {
             && BaseInputConnection.getComposingSpanStart(getText()) < 0
             && BaseInputConnection.getComposingSpanEnd(getText()) < 0;
         closed = true;
-        // Closing a connection removes the composing span. A replacement
-        // on this same focused field must still be able to cancel the edit.
-        if (this == activeConnection && isFocused() && !detached) {
+        // Closing removes composing spans, including when focus moves away.
+        // Preserve them until a replacement connects or a text edit invalidates
+        // the saved range. An empty batch on refocus cannot confirm preedit.
+        if (this == activeConnection) {
           restartStart = BaseInputConnection.getComposingSpanStart(getText());
           restartEnd = BaseInputConnection.getComposingSpanEnd(getText());
         }
@@ -214,21 +216,28 @@ final class SettledEditText extends ReactEditText {
           if (this == activeConnection) {
             activeConnection = null;
             batchDepth = 0;
-            if (interruptedCommit) settle();
+            if (interruptedCommit) {
+              if (detached) committedWhileDetaching = true;
+              else settle();
+            }
           }
         }
       }
     };
     return activeConnection;
   }
-  @Override protected void onFocusChanged(boolean focused, int direction, android.graphics.Rect previous) {
-    if (!focused) restartStart = -1;
-    super.onFocusChanged(focused, direction, previous);
+  @Override public void onAttachedToWindow() {
+    detached = false;
+    super.onAttachedToWindow();
+    // A permanently removed field must not dispatch an event. On reattachment
+    // deliver only a committed batch that still differs from the current owner.
+    if (committedWhileDetaching) {
+      committedWhileDetaching = false;
+      settle();
+    }
   }
-  @Override public void onAttachedToWindow() { detached=false; super.onAttachedToWindow(); }
   @Override protected void onDetachedFromWindow() {
     detached = true;
-    restartStart = -1;
     if (activeConnection != null) activeConnection.closeConnection();
     batchDepth = 0;
     super.onDetachedFromWindow();
