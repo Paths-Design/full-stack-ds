@@ -113,8 +113,25 @@ function litStaticStylesLine(
   ir: ComponentIR,
   hostRule = ":host { display: contents; }",
   extraHostRules = "",
+  projection?: { listClass?: string; itemClass?: string },
 ): string[] {
-  const componentCss = emitLitInlineCss(ir);
+  const componentCss = emitLitInlineCss(ir, selector => {
+    // Consumers supply the native list and item wrappers across the slot.
+    if (projection?.listClass && selector === "." + projection.listClass) {
+      return selector + " > slot::slotted(ul)";
+    }
+    if (projection?.itemClass) {
+      const item = "." + projection.itemClass;
+      const last = item + ":last-child";
+      if (selector === last || selector.startsWith(last + "::")) {
+        return ":host([data-fsds-last-sibling]) " + item + selector.slice(last.length);
+      }
+      if (selector.startsWith(item + " > *")) {
+        return item + " > slot::slotted(" + selector.slice((item + " > ").length) + ")";
+      }
+    }
+    return selector;
+  });
   const hostBody = [hostRule, extraHostRules].filter((s) => s.trim()).join(" ");
   if (!componentCss) {
     return [`  static override styles = css\`${hostBody}\`;`];
@@ -684,9 +701,28 @@ function generateCompoundPartClass(
 
   return [
     `export class ${className} extends LitElement {`,
-    ...litStaticStylesLine(ir),
+    ...litStaticStylesLine(ir, undefined, "", nativeItemWrapper ? { itemClass: cssClass } : undefined),
     ``,
     ...hostRoleLines,
+    ...(nativeItemWrapper ? [
+      `  private _siblings?: MutationObserver;`,
+      `  override connectedCallback(): void {`,
+      `    super.connectedCallback();`,
+      `    const item = this.parentElement;`,
+      `    const sync = () => { this.toggleAttribute("data-fsds-last-sibling", item?.matches("li:last-child") ?? false); };`,
+      `    sync();`,
+      `    if (item?.parentElement) {`,
+      `      this._siblings = new MutationObserver(sync);`,
+      `      this._siblings.observe(item.parentElement, { childList: true });`,
+      `    }`,
+      `  }`,
+      `  override disconnectedCallback(): void {`,
+      `    this._siblings?.disconnect();`,
+      `    this._siblings = undefined;`,
+      `    super.disconnectedCallback();`,
+      `  }`,
+      ``,
+    ] : []),
     `  override render() {`,
     `    return html\`<fsds-stack${asAttr}${variantAttr}${!nativeItemWrapper && !hostOwnsItemRole && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
@@ -1917,7 +1953,11 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
-  lines.push(...litStaticStylesLine(ir));
+  const assignedList = ir.dom.tag === "li"
+    ? ir.dom.children.find(node => node.tag === "ul" && node.children.some(child => child.tag === "children"))
+    : undefined;
+  lines.push(...litStaticStylesLine(ir, undefined, "", assignedList?.part
+    ? { listClass: ir.cssPrefix + "__" + assignedList.part } : undefined));
   lines.push(``);
   const formChannel = nativeSubmissionChannel(ir);
   if (formChannel) {

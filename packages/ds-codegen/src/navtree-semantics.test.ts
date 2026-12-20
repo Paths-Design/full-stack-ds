@@ -17,7 +17,19 @@ describe('native list branch ownership', () => {
     expect(lit).not.toMatch(/<li|as="li"|role="listitem"/);
     expect(lit).toContain(ir.cssPrefix + '__headingLink');
     expect(lit).toContain('<slot>');
-    expect(lit).not.toMatch(/<ul class=".*__list/);
+    expect(lit).toContain(`.${ir.cssPrefix}__list > slot::slotted(ul)`);
+    const part = lit.split(`export class ${name}ItemElement`)[1]!;
+    const selector = `.${ir.cssPrefix}__item`;
+    for (const qualifier of ["", ":focus-visible", ":hover", '[aria-current="page"]']) {
+      expect(part).toContain(selector + " > slot::slotted(*" + qualifier + ")");
+    }
+    expect(part.split("@media (prefers-reduced-motion: reduce)")[1]).toContain(selector + " > slot::slotted(*)");
+    expect(part).toContain(":host([data-fsds-last-sibling]) " + selector + "::before");
+    expect(part).not.toContain(selector + ":last-child::before");
+    expect(part).toContain('item?.matches("li:last-child")');
+    const branch = lit.split("export class " + name + "ListElement")[0]!;
+    expect(branch).toContain("<div class=${'" + ir.cssPrefix + "__list'}>");
+    expect(branch).not.toMatch(/<ul\b|as="ul"/);
   });
   it('retains roles and native semantics for unrelated interactive roots', () => {
     const ir = buildComponentIR(loadCorpusContract('ToggleSwitch'));
