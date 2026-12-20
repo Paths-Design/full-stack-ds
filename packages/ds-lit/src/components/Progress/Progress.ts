@@ -80,11 +80,28 @@ export class ProgressElement extends LitElement {
       --_fsds-progress-color-fill-success: var(--fsds-semantic-color-status-success, #497f21);
       --_fsds-progress-color-fill-warning: var(--fsds-semantic-color-status-warning, #ae5d00);
       --_fsds-progress-color-fill-danger: var(--fsds-semantic-color-status-danger, #d92d2e);
+      --_fsds-progress-thickness: 8px;
+      --_fsds-progress-diameter: 40px;
+    }
+
+    .progress--sm {
+      --fsds-progress-thickness: 4px;
+      --fsds-progress-diameter: 24px;
+    }
+
+    .progress--md {
+      --fsds-progress-thickness: 8px;
+      --fsds-progress-diameter: 40px;
+    }
+
+    .progress--lg {
+      --fsds-progress-thickness: 12px;
+      --fsds-progress-diameter: 64px;
     }
 
     @layer components.defaults {
     .progress {
-      display: block;
+      display: flex;
       box-sizing: border-box;
       padding-block-start: var(--fsds-box-model-padding-block-start, 0);
       padding-block-end: var(--fsds-box-model-padding-block-end, 0);
@@ -94,19 +111,33 @@ export class ProgressElement extends LitElement {
       width: var(--fsds-box-model-width, 100%);
       min-width: var(--fsds-box-model-min-width, 0);
       max-width: var(--fsds-box-model-max-width, none);
-      height: var(--fsds-box-model-height, 8px);
+      height: auto;
       min-height: var(--fsds-box-model-min-height, 0);
       max-height: var(--fsds-box-model-max-height, none);
       color: var(--fsds-progress-design-root-foreground-color, var(--fsds-progress-color-text, var(--_fsds-progress-color-text, #474647)));
-      transition-duration: var(--fsds-progress-design-root-motion-duration, var(--fsds-progress-motion-duration-indeterminate, var(--_fsds-progress-motion-duration-indeterminate, 1500ms)));
+      flex-direction: column;
+
+      &:not([aria-valuenow]) .progress__fill {
+        width: 35%;
+      }
+
+      &[aria-valuenow] .progress__fill {
+        animation: none;
+        opacity: var(--fsds-progress-design-condition-ebc7df489d24-appearance-opacity, 1);
+      }
+
+      &:not([aria-valuenow]) .progress__value {
+        display: none;
+      }
     }
 
     .progress__track {
       background-color: var(--fsds-progress-design-track-background-fill, var(--fsds-progress-color-track-background, var(--_fsds-progress-color-track-background, #f7f7f7)));
       display: block;
       width: 100%;
-      height: 100%;
+      height: var(--fsds-progress-thickness, var(--_fsds-progress-thickness));
       overflow: hidden;
+      border-radius: var(--fsds-progress-design-track-shape-radius, 999px);
     }
 
     .progress__fill {
@@ -138,23 +169,56 @@ export class ProgressElement extends LitElement {
     .progress--danger .progress__fill {
       background-color: var(--fsds-progress-design-condition-fdd1c2c16a8f-background-fill, var(--fsds-progress-color-fill-danger, var(--_fsds-progress-color-fill-danger, #d92d2e)));
     }
+
+    .progress--circular .progress__track {
+      width: var(--fsds-progress-diameter, var(--_fsds-progress-diameter));
+      height: var(--fsds-progress-diameter, var(--_fsds-progress-diameter));
+      border-radius: var(--fsds-progress-design-condition-f391690cb91b-shape-radius, 50%);
+      mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--fsds-progress-thickness, var(--_fsds-progress-thickness))), #000 0);
+    }
+
+    .progress--circular .progress__fill {
+      width: 100%;
+      mask-image: conic-gradient(#000 calc(var(--fsds-progress-fill-width, 25) * 1%), transparent 0);
+    }
+
+    .progress--circular:not([aria-valuenow]) .progress__fill {
+      width: 100%;
+    }
+
+    .progress__fill {
+      animation: fsds-progress-indeterminate calc(var(--fsds-progress-motion-duration-indeterminate, var(--_fsds-progress-motion-duration-indeterminate, 1500ms)) * 1) cubic-bezier(0, 0, 1, 1) infinite;
+    }
+    }
+
+    @keyframes fsds-progress-indeterminate {
+      0% {
+        opacity: 0.3;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0.3;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .progress {
+      .progress__fill {
         animation-duration: 0.01ms;
         animation-iteration-count: 1;
         transition-duration: 0.01ms;
       }
+      .progress__fill { animation: none; opacity: 1; }
     }
   `;
 
   @property({ type: Number }) value?: number;
-  @property({ type: String }) variant?: ProgressVariant;
-  @property({ type: String }) size?: ProgressSize;
-  @property({ type: String }) intent?: ProgressIntent;
-  @property({ type: String }) label?: string;
-  @property({ type: Boolean }) showValue?: boolean;
+  @property({ type: String }) variant?: ProgressVariant = "linear";
+  @property({ type: String }) size?: ProgressSize = "md";
+  @property({ type: String }) intent?: ProgressIntent = "info";
+  @property({ type: String }) label!: string;
+  @property({ type: Boolean }) showValue?: boolean = false;
   @property({ attribute: false }) formatValue?: (value: number, max: number) => string;
 
   override connectedCallback(): void {
@@ -165,9 +229,9 @@ export class ProgressElement extends LitElement {
   private computeClasses(): string {
     return [
       "progress",
-      this.variant ? `progress--${this.variant}` : null,
-      this.size ? `progress--${this.size}` : null,
-      this.intent ? `progress--${this.intent}` : null,
+      (this.variant ?? "linear") ? `progress--${(this.variant ?? "linear")}` : null,
+      (this.size ?? "md") ? `progress--${(this.size ?? "md")}` : null,
+      (this.intent ?? "info") ? `progress--${(this.intent ?? "info")}` : null,
     ].filter(Boolean).join(" ");
   }
 
@@ -177,9 +241,7 @@ export class ProgressElement extends LitElement {
     <span class=${'progress__fill'} style=${styleMap({ '--fsds-progress-fill-width': this.value === undefined ? undefined : String(this.value) })}></span>
   </span>
   ${this.showValue ? html`
-  <span class=${'progress__value'}>
-    <slot></slot>
-  </span>
+  <span class=${'progress__value'}>${(this.value == null ? '' : (this.formatValue ? this.formatValue(this.value, 100) : '' + this.value))}</span>
   ` : nothing}
 </div>`;
   }

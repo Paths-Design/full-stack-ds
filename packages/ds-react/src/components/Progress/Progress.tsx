@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { type CSSProperties, type HTMLAttributes } from "react";
 import { Stack } from "../../primitives";
 import "./Progress.css";
 // @generated:end
@@ -26,12 +26,11 @@ export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
   variant?: ProgressVariant;
   size?: ProgressSize;
   intent?: ProgressIntent;
-  label?: string;
+  label: string;
   showValue?: boolean;
   formatValue?: (value: number, max: number) => string;
   className?: string;
   "data-testid"?: string;
-  children?: ReactNode;
 }
 // @generated:end
 
@@ -41,16 +40,15 @@ export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
 
 // @generated:start component
 export function Progress({
-  variant,
-  size,
-  intent,
+  variant = "linear",
+  size = "md",
+  intent = "info",
   className,
   "data-testid": testId,
-  children,
   value,
   label,
-  showValue,
-  formatValue: _formatValue,
+  showValue = false,
+  formatValue,
   ...rest
 }: ProgressProps) {
   const classNames = [
@@ -70,7 +68,7 @@ export function Progress({
     </span>
     {showValue ? (
       <span className="progress__value">
-        {children}
+        {(value == null ? '' : (formatValue ? formatValue(value, 100) : '' + value))}
       </span>
     ) : null}
   </Stack>

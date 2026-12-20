@@ -9004,19 +9004,59 @@
     },
     {
       "component": "Progress",
+      "sourceKey": ".progress--circular .progress__fill",
+      "part": "fill",
+      "property": "mask-image",
+      "value": "conic-gradient(#000 calc(var(--fsds-progress-fill-width, 25) * 1%), transparent 0)",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Progress",
+      "sourceKey": ".progress--circular .progress__track",
+      "part": "track",
+      "property": "mask-image",
+      "value": "radial-gradient(farthest-side, transparent calc(100% - var(--fsds-progress-thickness)), #000 0)",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Progress",
+      "sourceKey": ".progress--circular:not([aria-valuenow]) .progress__fill",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "Progress",
+      "sourceKey": ".progress:not([aria-valuenow]) .progress__fill",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "Progress",
+      "sourceKey": ".progress:not([aria-valuenow]) .progress__value",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "Progress",
+      "sourceKey": ".progress[aria-valuenow] .progress__fill",
+      "part": "",
+      "property": "",
+      "value": "selector outside normalized native grammar",
+      "reason": "uss-selector"
+    },
+    {
+      "component": "Progress",
       "sourceKey": "fill",
       "part": "fill",
       "property": "width",
       "value": "calc(var(--fsds-progress-fill-width, 0) * 1%)",
       "reason": "uss-scalar"
-    },
-    {
-      "component": "Progress",
-      "sourceKey": "root",
-      "part": "root",
-      "property": "transition-duration",
-      "value": "1500ms",
-      "reason": "uss-property"
     },
     {
       "component": "Progress",

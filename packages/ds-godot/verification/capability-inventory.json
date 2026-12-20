@@ -3,12 +3,12 @@
   "limitations": "API presence is not semantic support. A lowered disposition states the family has a lowering; pending and refused leaves block full-parity claims, and a component's emitted flag says whether the planner admits it at all. variance records plan-shape exclusions of target-lowered facts; it is a recorded disagreement, not support. Regenerate with --write; --check fails on drift.",
   "boundary": {
     "schema": "godot-support-boundary.v1",
-    "rules": 174,
+    "rules": 177,
     "corpusComponents": 55,
     "counts": {
-      "lowered": 9016,
+      "lowered": 9021,
       "pending": 16,
-      "refused": 8682
+      "refused": 8748
     },
     "deadRules": []
   },
@@ -1663,10 +1663,10 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "ca7823b6d1676709e07bd1fb6dde6c9e73aaa58c3730289dfc62b2486f982937",
+      "contractSha256": "38223cf28879990229271a7e333614cea6e296b81ae9b9a32d393dec7713165e",
       "sidecarSha256": {
         "tokens": "f37902f05189d9f00354d3d8bd298b6483cee4d4ba1fbc2a692832f599429e4d",
-        "styles": "64f9f162b8255f07e507f493af78972351da45570124623abdbb121e2b3723ca"
+        "styles": "b753b0728872763884df52dabd6624e4719b3b88e50d93c457537ffbd74d2835"
       },
       "receipt": {
         "operation": "anatomy",
@@ -1679,7 +1679,7 @@
           "formatValue"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 30
+        "nonClaimCount": 52
       },
       "variance": [
         {
@@ -1701,11 +1701,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 112,
+          "lowered": 117,
           "pending": 0,
-          "refused": 94
+          "refused": 160
         },
-        "digest": "1ec2ceca425749f842adfbc831873cda6ca95a6001ce985ef76da8f473af3913"
+        "digest": "b9631d3d2a8a27ac3509a3b1af212676376a9c570337e152abdd978c2c0f22af"
       }
     },
     {

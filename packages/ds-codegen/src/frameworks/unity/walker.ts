@@ -367,7 +367,7 @@ function walkChildren(ctx: Context, cls: ClassPlan, parent: ElementPlan, nodes: 
     // the walker asserts the prop exists and is a string so no binding is
     // silently dropped. The passive lowering already omits such nodes.
     const contentBinding = node.content !== undefined && "kind" in node.content &&
-      node.content.kind === "prop" && !node.content.path?.length ? node.content.prop : undefined;
+      node.content.kind === "prop" && !node.content.format && !node.content.path?.length ? node.content.prop : undefined;
     const projected = ctx.lowering.behavior === "ProjectedText" && node.content !== undefined && "kind" in node.content &&
       node.content.kind === "prop" && (node.content.path?.length ?? 0) > 0 ? node.content : undefined;
     const message = ctx.lowering.behavior === "ProjectedText" && node.content !== undefined && "kind" in node.content &&

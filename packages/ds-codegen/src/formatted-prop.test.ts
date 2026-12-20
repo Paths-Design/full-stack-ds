@@ -42,3 +42,10 @@ describe("contract numeric formatting", () => {
     expect(() => buildComponentIR(invalid)).toThrow("content-only");
   });
 });
+
+it("preserves empty formatted text in an Angular element without template padding", async () => {
+  const { generateAngularComponentSource } = await import("./frameworks/angular/component-source.js");
+  const ir = buildComponentIR(contract());
+  const source = generateAngularComponentSource(ir);
+  expect(source).toContain(">{{ (value == null ? '' : (formatValue ? formatValue(value, 100) : '' + value)) }}</span>");
+});

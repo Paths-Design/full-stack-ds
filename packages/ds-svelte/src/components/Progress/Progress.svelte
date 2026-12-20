@@ -29,14 +29,13 @@ interface Props {
   variant?: ProgressVariant;
   size?: ProgressSize;
   intent?: ProgressIntent;
-  label?: string;
+  label: string;
   showValue?: boolean;
   formatValue?: (value: number, max: number) => string;
   class?: string;
-  children?: import('svelte').Snippet;
 }
 
-let { value, variant, size, intent, label, showValue, formatValue, class: className, children }: Props = $props();
+let { value, variant = "linear", size = "md", intent = "info", label, showValue = false, formatValue, class: className }: Props = $props();
 // @generated:end
 
 // @generated:start classes
@@ -61,8 +60,6 @@ const classes = $derived(
     <span class={'progress__fill'} style:--fsds-progress-fill-width={value}></span>
   </span>
   {#if showValue}
-  <span class={'progress__value'}>
-    {@render children?.()}
-  </span>
+  <span class={'progress__value'}>{(value == null ? '' : (formatValue ? formatValue(value, 100) : '' + value))}</span>
   {/if}
 </div>

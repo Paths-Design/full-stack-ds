@@ -207,7 +207,7 @@ export function godotAnatomyPlan(ir: ComponentIR): GodotAnatomyPlan | undefined 
 function describeExpression(expression: BindingExpression | import("../../ir.js").ContentTransformIR): string {
   if (isContentTransform(expression)) return `content-transform:${expression.transform}`;
   switch (expression.kind) {
-    case "prop": return `prop:${expression.prop}${expression.path?.length ? `.${expression.path.join(".")}` : ""}`;
+    case "prop": return expression.format ? `format:${expression.prop}(prop:${expression.format.valueProp},literal:${expression.format.maximum})` : `prop:${expression.prop}${expression.path?.length ? `.${expression.path.join(".")}` : ""}`;
     case "channel": return `channel:${expression.channel}.${expression.field}`;
     case "literal": return "literal";
     case "message": return `message:${expression.key}`;

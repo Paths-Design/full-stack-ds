@@ -9,4 +9,4 @@ theme = ExtResource("2")
 
 [node name="track" type="PanelContainer" parent="."]
 [node name="fill" type="PanelContainer" parent="track"]
-[node name="value" type="VBoxContainer" parent="."]
+[node name="value" type="Label" parent="."]

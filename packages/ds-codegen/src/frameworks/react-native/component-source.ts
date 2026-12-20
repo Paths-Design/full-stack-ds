@@ -1,3 +1,4 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { projectedCollections } from "../../projected-collection.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
@@ -963,6 +964,7 @@ function collectBindingRuntimeUsage(
   if (binding.kind === "prop") {
     const safeName = safePropName(ir, binding.prop);
     usage.props.add(safeName);
+    if (binding.format) usage.props.add(safePropName(ir, binding.format.valueProp));
     return;
   }
   if (binding.kind === "channel") {
@@ -2632,7 +2634,7 @@ function bindingExpr(binding: BindingExpression, ir: ComponentIR): string {
   if (binding.kind === "transfer") return transferBindingExpression(binding, "transfer", binding.arg ? bindingExpr(binding.arg, ir) : undefined);
   if (binding.kind === "prop") {
     const propName = safePropName(ir, binding.prop);
-    return pathExpr(propName, binding.path);
+    return formattedPropRead(binding, pathExpr(propName, binding.path), name => safePropName(ir, name));
   }
   if (binding.kind === "channel") {
     if (binding.forwardValue === "sequence") return "sequence.select";

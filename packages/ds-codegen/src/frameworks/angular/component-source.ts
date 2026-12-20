@@ -2876,7 +2876,10 @@ function renderAngularDomNode(
 ): string {
   // HTML preformatted context must carry only authored content. Suppress
   // generator whitespace while leaving interpolated source values untouched.
-  const compact = ctx.preformatted || node.tag === "pre";
+  // Angular retains spaces next to an interpolation, even if its result is empty.
+  const textSource = node.content && contentBindingOrTransformSource(node.content);
+  const compact = ctx.preformatted || node.tag === "pre" ||
+    (textSource?.kind === "prop" && textSource.format !== undefined);
   if (compact) indent = 0;
   const childIndent = compact ? 0 : indent + 2;
   const separator = compact ? "" : "\n";

@@ -84,7 +84,11 @@
       "literal": "999px",
       "platforms": [
         "web"
-      ]
+      ],
+      "design": {
+        "property": "shape.radius",
+        "slot": "progress.design.track.shape.radius"
+      }
     }
   },
   "fill": {
@@ -113,10 +117,6 @@
       "platforms": [
         "web"
       ]
-    },
-    "color": {
-      "resolvesTo": "progress.color.fill.info",
-      "fallback": "#0566fe"
     }
   },
   "value": {
@@ -157,10 +157,6 @@
         "property": "background.fill",
         "slot": "progress.design.condition-b054611f82c6.background.fill"
       }
-    },
-    "color": {
-      "resolvesTo": "progress.color.fill.info",
-      "fallback": "#0566fe"
     }
   },
   ".progress--success .progress__fill": {
@@ -171,10 +167,6 @@
         "property": "background.fill",
         "slot": "progress.design.condition-d88c0aa44206.background.fill"
       }
-    },
-    "color": {
-      "resolvesTo": "progress.color.fill.success",
-      "fallback": "#497f21"
     }
   },
   ".progress--warning .progress__fill": {
@@ -185,10 +177,6 @@
         "property": "background.fill",
         "slot": "progress.design.condition-542ca89dfc3d.background.fill"
       }
-    },
-    "color": {
-      "resolvesTo": "progress.color.fill.warning",
-      "fallback": "#ae5d00"
     }
   },
   ".progress--danger .progress__fill": {
@@ -199,10 +187,6 @@
         "property": "background.fill",
         "slot": "progress.design.condition-fdd1c2c16a8f.background.fill"
       }
-    },
-    "color": {
-      "resolvesTo": "progress.color.fill.danger",
-      "fallback": "#d92d2e"
     }
   },
   ".progress--sm": {
@@ -264,7 +248,11 @@
       "literal": "50%",
       "platforms": [
         "web"
-      ]
+      ],
+      "design": {
+        "property": "shape.radius",
+        "slot": "progress.design.condition-f391690cb91b.shape.radius"
+      }
     },
     "mask-image": {
       "literal": "radial-gradient(farthest-side, transparent calc(100% - var(--fsds-progress-thickness)), #000 0)",
@@ -280,14 +268,8 @@
         "web"
       ]
     },
-    "background-color": {
-      "literal": "transparent",
-      "platforms": [
-        "web"
-      ]
-    },
-    "background-image": {
-      "literal": "conic-gradient(currentColor calc(var(--fsds-progress-fill-width, 25) * 1%), transparent 0)",
+    "mask-image": {
+      "literal": "conic-gradient(#000 calc(var(--fsds-progress-fill-width, 25) * 1%), transparent 0)",
       "platforms": [
         "web"
       ]
@@ -320,7 +302,11 @@
       "literal": "1",
       "platforms": [
         "web"
-      ]
+      ],
+      "design": {
+        "property": "appearance.opacity",
+        "slot": "progress.design.condition-ebc7df489d24.appearance.opacity"
+      }
     }
   },
   ".progress:not([aria-valuenow]) .progress__value": {
