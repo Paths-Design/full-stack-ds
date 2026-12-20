@@ -1,9 +1,11 @@
 id: REL-LOOKUP-WEB-01
 title: 'Realize typed regional source bindings through inventory upload and browser peers'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated Chromium typed rebind, refusal clearing and recovery verified with Godot transfer controls'
 created_at: '2026-12-18T08:29:13.164Z'
-updated_at: '2026-12-20T01:53:29.945Z'
+updated_at: '2026-12-20T03:23:25.317Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -40,3 +42,28 @@ non_functional: {}
 contracts:
   - name: 'lookup-web'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Integrated preview, exact served entry and clean revision in web/stable-identity.json. Typed keys and keyboard observations, quantities 8 and 6 to 6 and 2, widths 16 and 12 to 12 and 4 in web/stable-observed.json."
+    recorded_at: "2026-12-20T03:21:25.515Z"
+    command: node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs stable focused stable
+    exit_code: 0
+    artifact_path: e2e/analytical-inventory.ts
+    commit_sha: "89f903761a603c4585a16ada604778507a1b6fd5"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "web/stable.json and stable-observed.json. Refused stale and mixed, unproven missing, empty absent day, ambiguous 400 without carrier. All five clear previous marks and rows."
+    recorded_at: "2026-12-20T03:21:31.106Z"
+    command: node /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/preview.mjs stable focused stable
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/lookup/web-expected.json
+    commit_sha: "89f903761a603c4585a16ada604778507a1b6fd5"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: Integrated readback preserves 6 and 2 without bars and recovery restores 16 and 12 pixels. web/stable-godot/summary.json compares wire and controls. web/stable-persistent/state.json captures replacement. No speech or pixel claim.
+    recorded_at: "2026-12-20T03:21:38.963Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/lookup/verify-transfer.mjs /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/stable.json /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/web/stable-godot /Applications/Godot.app/Contents/MacOS/Godot
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/lookup/verify-transfer.mjs
+    commit_sha: "89f903761a603c4585a16ada604778507a1b6fd5"

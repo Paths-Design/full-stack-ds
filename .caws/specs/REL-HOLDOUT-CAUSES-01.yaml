@@ -1,0 +1,38 @@
+id: REL-HOLDOUT-CAUSES-01
+title: 'Preserve hand-adjudicated derivation causes in the necessity oracle'
+mode: fix
+lifecycle_state: active
+worktree: holdout-causes
+created_at: '2026-12-20T12:31:57.833Z'
+updated_at: '2026-12-20T12:32:09.034Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/necessity.ts'
+    - 'packages/ds-codegen/src/analytical/necessity.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/evidence-map.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'docs/architecture/analytical-capability-contract.md'
+  out: []
+invariants:
+  - 'Do not change hand-authored expectations, rules, witness admissions or disposition ledgers to match the instrument'
+acceptance:
+  - id: A1
+    given: 'hand-derived holdouts'
+    when: 'projecting outcomes'
+    then: 'carry both domains of causes and reject boundary refusals as evidence'
+  - id: A2
+    given: 'frozen predictions'
+    when: 'replaying on the corrected authority'
+    then: 'verify the exact changed pair and all grounded outcomes and check derived artifacts'
+non_functional: {}
+contracts:
+  - name: 'holdout-projection'
+    type: behavior

@@ -16,10 +16,10 @@ export interface UseRadioGroupOptions {
 }
 
 export interface UseRadioGroupResult {
-  selection: Signal<string>;
+  selection: Signal<string | undefined>;
   setSelection: (next: string) => void;
   resetSelection: () => void;
-  getSelectionResetTarget: () => string;
+  getSelectionResetTarget: () => string | undefined;
 }
 // @generated:end
 
@@ -29,10 +29,10 @@ export interface UseRadioGroupResult {
 
 // @generated:start hook
 export function useRadioGroup(options: UseRadioGroupOptions): UseRadioGroupResult {
-  const { value: selection, set: setSelection, reset: resetSelection, getResetTarget: getSelectionResetTarget } = createControllableState<string>({
+  const { value: selection, set: setSelection, reset: resetSelection, getResetTarget: getSelectionResetTarget } = createControllableState<string | undefined>({
     controlled: options.value,
-    defaultValue: options.defaultValue ?? "",
-    onChange: options.onChange,
+    defaultValue: options.defaultValue,
+    onChange: (next) => { if (next !== undefined) options.onChange?.(next); },
   });
 
   return {

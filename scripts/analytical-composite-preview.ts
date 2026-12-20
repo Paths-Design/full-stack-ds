@@ -1,10 +1,12 @@
 import { inventoryCases, tuesday } from "./analytical-inventory/cases.js";
+import { hierarchyUpload, type HierarchyUpload } from "./analytical-inventory/hierarchy/upload.js";
 import type { Connect, Plugin } from "vite";
 import { compareSnapshot } from "../packages/ds-codegen/src/analytical/inventory.js";
 import { resolveLookup } from "../packages/ds-codegen/src/analytical/bound-lookup.js";
 import { isRegionalSnapshot, regionalRequest } from "./analytical-inventory/regional/source.js";
 import type { InventoryCase } from "../packages/ds-codegen/src/analytical/inventory.js";
 import { discoverComposites } from "../packages/ds-codegen/src/analytical/composite-discovery.js";
+import type { DiscoveryRequest } from "../packages/ds-codegen/src/analytical/composite-discovery.js";
 import type { CompositeSelection } from "../packages/ds-codegen/src/analytical/composite-selection.js";
 import { RelationalStructure } from "../packages/ds-codegen/src/analytical/relation-model.js";
 import { bindOperation, enumerate, EXPERIMENT_TARGET, qualifyRelation } from "../packages/ds-codegen/src/analytical/projection.js";
@@ -21,7 +23,7 @@ export interface CompositeWitness {
 }
 
 export type InventoryDensity = "comfortable" | "compact";
-export type InventoryUpload = { kind: "selection"; result: InventoryCase; density?: InventoryDensity } | { kind: "refused"; reason: string };
+export type InventoryUpload = HierarchyUpload | { kind: "selection"; result: InventoryCase; density?: InventoryDensity } | { kind: "refused"; reason: string };
 
 const inventoryPath = "/__fsds/inventory";
 const uploadLimit = 128 * 1024;
@@ -40,6 +42,10 @@ function stockRows(value: unknown): value is Row[] {
 }
 
 function analyzeUpload(input: unknown): InventoryUpload {
+  if (record(input) && Object.prototype.hasOwnProperty.call(input, "hierarchy")) {
+    const selection = Object.keys(input).length === 1 && hierarchyUpload(input.hierarchy);
+    return selection || { kind: "refused", reason: "Expected one bounded inventory hierarchy" };
+  }
   if (!record(input) || Object.keys(input).some(field => !uploadFields.has(field))) return { kind: "refused", reason: "Unexpected inventory file field" };
   const { population, order, filter, capability, style } = input;
   let density: InventoryDensity | undefined;
@@ -107,7 +113,7 @@ const liveInventory: Connect.NextHandleFunction = async (request, response) => {
   }
   try {
     const result = analyzeUpload(input);
-    send(result.kind === "selection" ? 200 : 400, result);
+    send(result.kind === "refused" ? 400 : 200, result);
   } catch {
     if (!response.destroyed) refuse(500, "Inventory analysis was unavailable");
   }
@@ -232,6 +238,59 @@ function realize(name: string, selected: CompositeSelection, metric: CompositeSe
   if (readback.kind !== "composite-readback" || geometry.kind !== "composite-metric") throw new Error("consumer output format lost");
   return { name, status: "selected", readback, metric: geometry, metricStatus: "selected" };
 }
+function sharedComparison(name: string, by: string, request: Omit<DiscoveryRequest, "cell">): CompositeWitness {
+  const search = discoverComposites(request);
+  const matches = search.candidates.filter(({ composite }) =>
+    composite.combinator === "facet" && composite.partition === by && composite.policy.position === "shared"
+    && composite.parts.length === 1 && composite.parts[0].kind === "composite"
+    && composite.parts[0].composite.combinator === "layer");
+  const discovery = { complete: search.complete, considered: search.candidates.length, eligible: matches.length };
+  if (!search.complete) return { name, discovery, status: "incomplete", reason: "Search limit reached before exhausting alternatives" };
+  if (matches.length !== 1) return { name, discovery, status: "unselected", reason: "Expected one shared group for the requested partition" };
+  return { ...realize(name, matches[0].readback, matches[0].metric), discovery };
+}
+
+// A task may compare different snapshots without requesting a summary host.
+// Select by the requested grouping even when only readback can be realized.
+function periodExamples(): CompositeWitness[] {
+  const price = { transformation: "ratio", unit: { units: ["u"] } };
+  const bounded = { ...price, bounds: { lower: "low", upper: "high" } };
+  const structure = RelationalStructure.parse({ relations: { candles: {
+    grain: ["symbol", "period"], fields: {
+      symbol: { transformation: "nominal" }, period: { transformation: "interval", temporality: { kind: "interval" } },
+      open: bounded, high: price, low: price, close: bounded, volume: { transformation: "ratio" },
+    },
+  } } });
+  const rows = [
+    { symbol: "x/y", period: "q1", low: 2, high: 8, open: 3, close: 6, volume: 10 },
+    { symbol: "x/y", period: "q2", low: 2, high: 8, open: 6, close: 3, volume: 10 },
+    { symbol: "y", period: "q1", low: 1, high: 9, open: 5, close: 4, volume: 20 },
+    { symbol: "y", period: "q2", low: 1, high: 9, open: 4, close: 5, volume: 20 },
+  ];
+  const first = qualifyRelation(structure, "candles", rows);
+  function example(name: string, other: Row[], limit = 128) {
+    return sharedComparison(name, "period", {
+      structure, inventory: EXPERIMENT_TARGET, limit,
+      readings: [
+        { result: first, field: "open", channels: ["position"] },
+        { result: qualifyRelation(structure, "candles", other), field: "close", channels: ["position"] },
+      ],
+    });
+  }
+  const rest = rows.slice(1);
+  const missing: Row = { ...rows[0] };
+  delete missing.high;
+  return [
+    example("Period comparison", [...rows].reverse()),
+    example("Reassigned closes", rows.map((row, i) => ({ ...row, close: [5, 4, 5, 4][i] })).reverse()),
+    example("Different upper limits", [{ ...rows[0], high: 9 }, ...rest]),
+    example("Missing upper limit", [missing, ...rest]),
+    example("Outside interval", [{ ...rows[0], close: 9 }, ...rest]),
+    example("Different population", [{ ...rows[0], symbol: "new" }, ...rest]),
+    example("Interrupted periods", rows, 1),
+  ];
+}
+
 export function compositeWitnesses(): CompositeWitness[] {
   const names = ["site", "day", "lo", "hi", "a", "b", "label"];
   const rows = [[1, 1, 5, 20, 10, 12, "first"], [1, 2, 6, 21, 11, 14, "second"], ["1", 1, 4, 19, 9, 13, "third"]];
@@ -244,6 +303,7 @@ export function compositeWitnesses(): CompositeWitness[] {
     witness("Unresolved quantity", request(names, [[1, 1, 5, 20, "unknown", 12, "missing"]])),
     witness("Unsupported format", request(names, rows), "unknown"),
     witness("Empty population", request(names, [])),
+    ...periodExamples(),
   ];
 }
 export default function analyticalCompositePreview(): Plugin {

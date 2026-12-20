@@ -1,0 +1,15 @@
+{
+ "scope":"Two position readings, open and close against a common interval per symbol and period. The caller supplies no layer, partition, policy or host. Use the frozen FX_P_OHLC_PAIR declaration with one explicit common unit u for all four price fields and replace its population. Preserve both measures at the joint grain. No claim about financial use or general charts.",
+ "columns":["symbol","period","open","close","low","high","volume"],
+ "rows":[["x/y","q1",3,6,2,8,10],["x/y","q2",6,3,2,8,10],["y","q1",5,4,1,9,20],["y","q2",4,5,1,9,20]],
+ "programs":["plain","symbol:shared","symbol:independent","period:shared","period:independent","symbol:layer:shared","symbol:layer:independent","period:layer:shared","period:layer:independent"],
+ "metric":["plain","symbol:layer:shared","period:layer:shared"],
+ "positive":["original","reverseCloseRows","extraVolume","swapWithinMargins"],
+ "swapWithinMargins":[5,4,5,4],
+ "originalClose":[6,3,4,5],
+ "control":"Swap close values by -1,+1,+1,-1. Both symbol sums stay 9 and period totals stay 10 and 8. Exactly one value per field per joint key must survive in every selected metric. An aggregate answer cannot establish preservation.",
+ "negative":{"differentUpper":"unproven","missingUpper":"unproven","aboveUpper":"refused","differentKey":"refused"},
+ "negativeScope":"For the three supported metric shapes only. Increase the first close population high by one, delete it, exceed it with close, or replace its first symbol. Distinct upper must still admit readback. Observe unsupported neighbours separately.",
+ "budget":1,
+ "budgetExpected":"incomplete"
+}

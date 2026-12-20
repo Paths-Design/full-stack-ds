@@ -548,7 +548,7 @@
     },
     "focus": {
       "strategy": "auto",
-      "description": "Native input[role=switch] receives focus via Tab. Space toggles the checked state."
+      "description": "Native button[role=switch] receives focus via Tab. Space and Enter toggle the checked state."
     },
     "portal": null
   },

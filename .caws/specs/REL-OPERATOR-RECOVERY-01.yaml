@@ -1,0 +1,36 @@
+id: REL-OPERATOR-RECOVERY-01
+title: 'Verify per-result operator recovery and diagnostic subjects independently of verdict sets'
+mode: feature
+lifecycle_state: active
+created_at: '2026-12-20T12:03:49.898Z'
+updated_at: '2026-12-20T12:03:56.709Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/operator-recovery'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+  out: []
+invariants:
+  - 'Keep the frozen quotient, witnesses, and verdicts unchanged. Preserve graph binding identities and treat argument roles as information.'
+acceptance:
+  - id: A1
+    given: 'strict derivations with independently frozen alternatives'
+    when: 'stripping tags and serializing per-result arguments'
+    then: 'restore corpus declarations and judgments, distinguishing ambiguous bin from normalize only with an explicit contrast'
+  - id: A2
+    given: 'a graph swapped with project or nest'
+    when: 'checking named results and dropping a level'
+    then: 'preserve endpoint roles, match the expected locus and detect loss through conditional readers'
+  - id: A3
+    given: 'six assignments with identical argument values'
+    when: 'observing per-result subtotals and one-result controls'
+    then: 'distinguish all twelve locus differences on the current basis and expose the reduced basis loss independently of coarse outcomes'
+non_functional: {}
+contracts:
+  - name: 'operator-recovery'
+    type: behavior

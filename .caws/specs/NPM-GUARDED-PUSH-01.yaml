@@ -1,0 +1,39 @@
+id: NPM-GUARDED-PUSH-01
+title: 'Verify the showcase reader scroll effect during guarded release checks'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Merged reader waits for the requested article and scrolls only the exact heading once. Merged regression, admission, drift and unmodified suites passed.'
+created_at: '2026-12-20T08:51:48.921Z'
+updated_at: '2026-12-20T13:38:25.527Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Showcase documentation reader test'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'src/views/DocsView.test.tsx'
+    - src/views/DocsView.tsx
+  out: []
+invariants:
+  - 'Fragment navigation must scroll exactly the requested heading once after rendering, and unknown slugs must not scroll'
+acceptance:
+  - id: A1
+    given: 'a resolved documentation page and a known or unknown fragment'
+    when: 'the reader renders and effects run'
+    then: 'the exact requested heading is scrolled once for a known slug and no other target is scrolled for an unknown slug'
+non_functional: {}
+contracts:
+  - name: 'fragment-navigation'
+    type: contract-test
+    path: 'src/views/DocsView.test.tsx'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "src/views/DocsView.test.tsx passed on merged main including heading, sidebar collision, unknown fragment and deferred article. Local logs .caws/state/release-evidence/NPM-GUARDED-PUSH-01/merged-effect.log, return-clean-{rail,drift,root}.log and return-overall-frameworks.log."
+    recorded_at: "2026-12-20T13:36:10.288Z"
+    command: "pnpm exec vitest run src/views/DocsView.test.tsx --reporter=verbose"
+    exit_code: 0
+    commit_sha: e7eed615a280f1e9bb1e20c672722255bf0b591a

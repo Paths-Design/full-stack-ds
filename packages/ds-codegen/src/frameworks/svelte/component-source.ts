@@ -1,3 +1,5 @@
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -131,7 +133,7 @@ function generateSvelteInstanceSource(ir: ComponentIR): string {
   // the package's own build, before dist exists.
   const importsBody = [`import { Stack } from "../../primitives/index.js";`, ...svelteMessageImports(ir)].join("\n");
 
-  const typesBody = generateTypeAliases(ir);
+  const typesBody = generateTypeAliases(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsBody = generatePropsBlock(ir);
   const classesBody = generateClassesDerived(ir);
 
@@ -368,7 +370,7 @@ function generateSvelteCompoundStateRootSource(ir: ComponentIR): string {
   ].join("\n");
 
   // Type aliases for variant props
-  const typesBody = generateTypeAliases(ir);
+  const typesBody = generateTypeAliases(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
 
   // Props interface — styledProps already include value/defaultValue/onValueChange/idBase
   // for Tabs, so we just iterate them. Then add class, data-testid, children.
@@ -1456,7 +1458,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1573,6 +1575,11 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (ir.transfer) {
     hookLines.push(`const transfer = createReactiveTransferList(() => (${transferOptions(ir.transfer, jsAccessorFor, (channel) => `${hookVar}.${channel}`, (channel) => `${hookVar}.set${capitalizeSvelte(channel)}`)}));`);
+  }
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    hookLines.push(`const segmentEdit: FsdsSegmentEdit = {};`,
+      `$effect(() => fsdsConfirmSegment(segmentEdit, ${hookVar}.${ir.compositeControl.channel.name}, ${lengthProp}, ${modeProp}, ${completionProp}));`);
   }
   if (ir.collectionFilter) {
     hookLines.push(`let collectionQuery = $state("");`,
@@ -1730,7 +1737,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -2134,6 +2141,9 @@ function renderSvelteDomNode(
 
   if (node.receivesNaming) attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`inputmode={${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -2305,6 +2315,14 @@ function renderSvelteDomNode(
   const renderedChildren = node.children.map((c) =>
     renderSvelteDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderSvelteBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderSvelteBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderSvelteBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // componentRef: render the referenced component by its PascalCase name.
   // Svelte resolves a capitalized tag to an imported component; `attr={expr}`
@@ -2859,7 +2877,10 @@ function renderSvelteBinding(
       const setter = `set${capitalizeSvelte(ch.name)}`;
       const operands = expr.operands.map((o) => renderSvelteBindingValue(o, ctx));
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => ${ctx.hookVar}.${ch.name}, next => ${ctx.hookVar}.${setter}(next), segmentEdit)`
+        : composeChannelUpdateExpression(expr.op, {
         current: `${ctx.hookVar}.${ch.name}`,
         setter: `${ctx.hookVar}.${setter}`,
         event: "e",
@@ -3032,3 +3053,8 @@ const ARIA_BOOLEANISH_ATTRS = new Set([
   "aria-readonly",
   "aria-required",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `{#each ${values} as entry, index (index)}<input type="hidden" data-fsds-form-value="" name={${name}} value={entry} disabled={${disabled}} />{/each}`;
+}

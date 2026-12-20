@@ -1,4 +1,5 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
+import { acceptedChannelType, hasOptionalSelection } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -230,9 +231,9 @@ function generateResultInterface(
   for (const ch of bindings.useControllableState) {
     const t = ch.valueType ?? "unknown";
     const setter = `set${capitalize(ch.name)}`;
-    lines.push(`  ${ch.name}: Ref<${t}>;`);
+    lines.push(`  ${ch.name}: Ref<${acceptedChannelType(ir, ch.name, t)}>;`);
     lines.push(`  ${setter}: (next: ${t}) => void;`);
-    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`  reset${capitalize(ch.name)}: () => ${t};`, `  get${capitalize(ch.name)}ResetTarget: () => ${t};`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`  reset${capitalize(ch.name)}: () => ${acceptedChannelType(ir, ch.name, t)};`, `  get${capitalize(ch.name)}ResetTarget: () => ${acceptedChannelType(ir, ch.name, t)};`);
   }
 
   if (
@@ -512,18 +513,23 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     const setter = `set${capitalize(ch.name)}`;
     const t = ch.valueType ?? "unknown";
     const def = defaultExprFor(ch.defaultValueProp, t);
+    const optional = hasOptionalSelection(ir, ch.name);
+    const stateType = acceptedChannelType(ir, ch.name, t);
     const defaultExpr = ch.defaultValueProp
-      ? `options.${ch.defaultValueProp} ?? ${def}`
-      : def;
+      ? `options.${ch.defaultValueProp}${optional ? "" : ` ?? ${def}`}`
+      : optional ? "undefined" : def;
     lines.push(
-      `  const { value: ${ch.name}, set: ${setter}${(ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name ? `, reset: reset${capitalize(ch.name)}, getResetTarget: get${capitalize(ch.name)}ResetTarget` : ""} } = useControllableState<${t}>({`,
+      `  const { value: ${ch.name}, set: ${setter}${(ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name ? `, reset: reset${capitalize(ch.name)}, getResetTarget: get${capitalize(ch.name)}ResetTarget` : ""} } = useControllableState<${stateType}>({`,
     );
     // options.<valueProp> is itself a getter; pass it directly to the
     // controllable-state primitive (it expects `() => T | undefined`).
     lines.push(`    controlled: options.${ch.valueProp},`);
     lines.push(`    defaultValue: ${defaultExpr},`);
     const selectionHandler = bindings.useAnchorToggle ? selectionChangeHandler(ir, ch.name, `options.${ch.changeHandlerProp}?.`, name => `options.${name}?.()`, "anchorToggle.setOpen(false)", "anchorToggle.anchorRef.value?.focus()", name => `options.${name}`) : undefined;
-    lines.push(`    onChange: ${selectionHandler ?? `options.${ch.changeHandlerProp}`},`);
+    const radioHandler = optional
+      ? `(next) => { if (next !== undefined) options.${ch.changeHandlerProp}?.(next); }`
+      : undefined;
+    lines.push(`    onChange: ${radioHandler ?? selectionHandler ?? `options.${ch.changeHandlerProp}`},`);
     lines.push(`  });`);
     lines.push(``);
   }
