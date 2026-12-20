@@ -718,6 +718,21 @@ describe("conservation fails closed on evidence it cannot read", () => {
     }
   });
 
+  it("cannot use a null-tagged payload to establish or refute balance", () => {
+    for (const tag of ["absent", "censored", "suppressed"]) {
+      for (const field of ["src", "dst", "qty"] as const) {
+        for (const qty of [5, 7]) {
+          const first = { src: "a", dst: "b", qty: 5 };
+          const last = { src: "b", dst: "c", qty };
+          const wrap = (edge: typeof first) => ({ ...edge, [field]: { value: edge[field], null: tag } });
+          const edges = field === "src" ? [first, wrap(last)] : [wrap(first), last];
+          expect(run(edges)).toEqual(["invariant:conservation"]);
+          expect(run([first, last])).toEqual(qty === 5 ? [] : [DIAG.FLOW_NOT_CONSERVED]);
+        }
+      }
+    }
+  });
+
   it("keeps overflow distinct and non-finite input unproven", () => {
     const max = Number.MAX_VALUE;
     const edges = [

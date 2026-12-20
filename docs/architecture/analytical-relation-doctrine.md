@@ -149,6 +149,10 @@ numbers supplied as evidence. The checker adds them in exact units of
 2⁻¹⁰⁷⁴, the smallest positive binary64 value. An intermediate sum can
 exceed the range of a number without losing a later cancellation. A
 missing or unusable observation leaves the requirement unproven.
+A [null-tagged payload](../../scripts/analytical-inventory/flow-precision/observations.mjs)
+cannot prove an endpoint or a quantity. Excluding censored values from
+a separate minimum does not authorize dropping an edge or treating its
+bound as a measurement. Test both apparent equality and apparent leakage.
 
 Keep the units and input boundary explicit. For instance, incoming amounts
 of 9007199254740991 and 2 exceed outgoing amounts of 9007199254740990

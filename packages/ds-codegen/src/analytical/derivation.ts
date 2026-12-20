@@ -327,11 +327,13 @@ const isDeclaredNestGrain = (toGrain: string[], levels: string[]) =>
 const rowsOf = (evidence: Evidence | undefined, relation: string): Record<string, Observation>[] | undefined =>
   evidence?.rows?.[relation]?.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, normalizeObservation(v)])));
 
-const numberOf = (o: Observation | undefined): number | undefined => (typeof o?.value === "number" ? o.value : undefined);
+// A censored bound or withheld payload is neither a measured amount nor
+// an observed endpoint. Keep this distinct from aggregate null handling.
+const observed = (o: Observation | undefined) => o?.null === undefined ? o?.value : undefined;
 // Preserve ordinary string subjects. Reserve a single # for non-string scalars
 // and escape a leading # on literal strings, so subjects and balance keys agree.
 function nodeOf(o: Observation | undefined): string | undefined {
-  const value = o?.value;
+  const value = observed(o);
   if (value === undefined) return undefined;
   if (typeof value === "string") return value.startsWith("#") ? "#" + value : value;
   return "#" + String(value);
@@ -404,8 +406,8 @@ function conservationFindings(
   for (const [i, r] of rows.entries()) {
     const from = nodeOf(r[d.edgeFrom]);
     const to = nodeOf(r[d.edgeTo]);
-    const amount = numberOf(r[d.value]);
-    const v = Number.isFinite(amount) ? amount : undefined;
+    const amount = observed(r[d.value]);
+    const v = typeof amount === "number" && Number.isFinite(amount) ? amount : undefined;
     if (from === undefined || to === undefined || v === undefined) {
       const missing = [
         from === undefined ? d.edgeFrom : "",
