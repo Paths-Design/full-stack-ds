@@ -47,3 +47,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/composite-discovery/interval.mjs
     commit_sha: "877d28064b84c66bf99ce0578fd4c8610a55b97a"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Default witnesses select period sharing from complete search. Conflicting endpoints retain readback, missing and invalid evidence yield no marks. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/integrated-interval.json"
+    recorded_at: "2026-12-20T11:47:13.571Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/interval.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-composite-preview.ts
+    commit_sha: "877d28064b84c66bf99ce0578fd4c8610a55b97a"
