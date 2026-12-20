@@ -40,3 +40,10 @@ evidence:
     command: "pnpm exec vitest run packages/ds-react/src/primitives/surfaces/AnchoredSurfaceController.test.ts packages/ds-react/src/components/Popover/__tests__/Popover.test.tsx --reporter=verbose"
     exit_code: 0
     commit_sha: "30a576b67933c98ada58016a1aea7dbc951fb311"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "After release or simulated pointer cancellation, blur or outside press requests one close. Merged main-press.log, gesture/target-end.log, gesture/updated-replay.log and press-committed-{rail,drift,root,frameworks}.log in .caws/state/release-evidence/NPM-SURFACE-PRESS-01."
+    recorded_at: "2026-12-20T14:51:37.525Z"
+    command: "pnpm exec vitest run packages/ds-react/src/primitives/surfaces/AnchoredSurfaceController.test.ts packages/ds-react/src/components/Popover/__tests__/Popover.test.tsx --reporter=verbose"
+    exit_code: 0
+    commit_sha: "30a576b67933c98ada58016a1aea7dbc951fb311"
