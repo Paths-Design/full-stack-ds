@@ -1,9 +1,10 @@
 id: REL-HIERARCHY-WEB-01
 title: 'Preserve typed hierarchy paths across upload, readback and focus'
 mode: feature
-lifecycle_state: draft
+lifecycle_state: active
+worktree: hierarchy-web
 created_at: '2026-12-20T03:31:32.533Z'
-updated_at: '2026-12-20T03:31:32.533Z'
+updated_at: '2026-12-20T03:31:42.280Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
