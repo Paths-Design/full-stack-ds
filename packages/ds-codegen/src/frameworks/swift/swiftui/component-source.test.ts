@@ -390,8 +390,10 @@ describe("generateSwiftUIComponentSource — coverage batch 2", () => {
     expect(source).toContain("if isEnabled { configuration.isOn.toggle() }");
     expect(source).toContain("Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)");
     expect(source).toContain('ariaLabel: String = ""');
-    expect(source).toContain(".accessibilityLabel(ariaLabel)");
-    expect(source).toContain(".disabled(disabled)");
+    // Both platforms must apply the modifiers to the same Toggle.
+    expect(source).toMatch(
+      /#if os\(macOS\)\s+\.toggleStyle\(\.checkbox\)\s+#else\s+\.toggleStyle\(CheckboxNativeCheckboxStyle\(\)\)\s+#endif\s+\.accessibilityLabel\(ariaLabel\)\s+\.disabled\(disabled\)/,
+    );
   });
 
   it("lowers the bare hr rule to FsdsDivider with a local orientation enum", () => {
