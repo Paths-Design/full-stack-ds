@@ -138,13 +138,13 @@ export function DocsView({ path, fragment = null }: DocsViewProps) {
   // page content is in the DOM. Unknown slugs are a no-op (authors link
   // GitHub-style; the renderer owns the slug rule).
   useEffect(() => {
-    if (!fragment || !article.current || !state.page || normalizeDocsPath(state.page.route) !== route) return;
+    if (state.loading || !fragment || !article.current || !state.page || normalizeDocsPath(state.page.route) !== route) return;
     const headings = article.current.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6");
     const target = Array.from(headings).find(heading => heading.id === fragment);
     if (typeof target?.scrollIntoView === "function") {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [state.page, fragment, route]);
+  }, [state.loading, state.page, fragment, route]);
 
   const visibleIndex = useMemo(() => {
     if (!query.trim()) return state.index;

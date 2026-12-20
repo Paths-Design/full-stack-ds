@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DocsGraphPayload, DocsIndexEntry, DocsPage } from "../docs/types";
@@ -198,6 +198,48 @@ describe("DocsView reader", () => {
         expect(scrollIntoView).toHaveBeenCalledTimes(2);
         expect(scrollIntoView.mock.contexts[1]).toBe(heading());
       });
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("waits for the returning article when the intervening request is still pending", async () => {
+    const original = Element.prototype.scrollIntoView;
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    let releaseFirst!: (data: DocsPage) => void;
+    let releaseMiddle!: (data: DocsPage) => void;
+    const returning = new Promise<DocsPage>((resolve) => { releaseFirst = resolve; });
+    const middle = new Promise<DocsPage>((resolve) => { releaseMiddle = resolve; });
+    const data: Record<string, unknown> = {
+      "/docs-data/index.json": INDEX,
+      [INDEX[1].dataPath]: PAGE,
+      [INDEX[0].dataPath]: middle,
+    };
+    const fetch = stubFetch(data);
+    try {
+      const view = render(<DocsView path="architecture/overview" />);
+      await screen.findByRole("heading", { name: "Intro", level: 2 });
+      data[INDEX[1].dataPath] = returning;
+      view.rerender(<DocsView path="readme" />);
+      await waitFor(() => expect(fetch.mock.calls.some(([url]) => url === INDEX[0].dataPath)).toBe(true));
+      view.rerender(<DocsView path="architecture/overview" fragment="intro" />);
+      await waitFor(() => expect(fetch.mock.calls.filter(([url]) => url === INDEX[1].dataPath)).toHaveLength(2));
+      expect(scroll).not.toHaveBeenCalled();
+      await act(async () => {
+        releaseFirst({ ...PAGE, content: "## Intro\n\nFresh article." });
+        await returning;
+      });
+      await screen.findByText("Fresh article.");
+      const heading = screen.getByRole("heading", { name: "Intro", level: 2 });
+      await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+      expect(scroll.mock.contexts[0]).toBe(heading);
+      await act(async () => {
+        releaseMiddle({ ...PAGE, ...INDEX[0], content: "## Intro\n\nLate response." });
+        await middle;
+      });
+      expect(screen.queryByText("Late response.")).toBeNull();
+      expect(scroll).toHaveBeenCalledTimes(1);
     } finally {
       Element.prototype.scrollIntoView = original;
     }
