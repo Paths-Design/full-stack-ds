@@ -44,3 +44,7 @@ evidence:
     status: pass
     evidence_ref: "node --test scripts/native-release/inventory/inventory.test.mjs at 7af500e75 exit 0, 33 cases incl missing, duplicate, stale, malformed UTF-8 and contradictory inputs. .caws/state/release-evidence/NATIVE-OTP-01/inventory-integrated-tests.log and inventory-utf8-red.log."
     recorded_at: "2026-12-20T14:26:21.409Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "node scripts/native-release/inventory/index.mjs --check .caws/state/release-evidence/NATIVE-OTP-01/inventory-integrated.json exit 0 at 7af500e75, inventory-integrated.log diagnostics empty, verifiedRuntimeObligations 0. Raw inventory SHA256 4ac0eddc24b5d8acddcb1a43d28df9699715870f5522e7f58549dd07d9087783. Earlier Calendar findings retained in inventory-utf8.json."
+    recorded_at: "2026-12-20T14:26:22.608Z"
