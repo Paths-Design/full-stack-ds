@@ -2192,7 +2192,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   for (const ch of channels) {
     hookResultParts.push(ch.name);
     hookResultParts.push(`set${capitalize(ch.name)}`);
-    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) hookResultParts.push(`reset${capitalize(ch.name)}`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) hookResultParts.push(`reset${capitalize(ch.name)}`, `get${capitalize(ch.name)}ResetTarget`);
   }
   // FEAT-A11Y-COMPOSITE-KEYBOARD-01: the hook emits one keydown handler per
   // hosting part; the template binds them on the declared nodes.
@@ -2287,8 +2287,10 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  });`);
     lines.push(``);
   }
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
   const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
-  if (resetChannel) lines.push(`  const observeNativeForm = useNativeFormReset(reset${capitalize(resetChannel.name)});`);
+  if (resetChannel) lines.push(`  const observeNativeForm = useNativeFormReset(reset${capitalize(resetChannel.name)}, get${capitalize(resetChannel.name)}ResetTarget);`);
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  const nativeText${capitalize(channel)} = useNativeTextValue(${channel}, set${capitalize(channel)});`);
   }

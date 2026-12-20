@@ -221,6 +221,7 @@ function generateResultInterface(
     // Svelte 5: expose as readonly getter (plain value, not Ref)
     lines.push(`  readonly ${ch.name}: ${t};`);
     lines.push(`  ${setter}(next: ${t}): void;`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`  reset${capitalize(ch.name)}(): ${t};`, `  get${capitalize(ch.name)}ResetTarget(): ${t};`);
   }
 
   if (
@@ -659,6 +660,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
       const varName = `${ch.name}State`;
       lines.push(`    get ${ch.name}() { return ${varName}.value; },`);
       lines.push(`    ${setter}(v) { ${varName}.set(v); },`);
+      if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`    reset${capitalize(ch.name)}() { return ${varName}.reset(); },`, `    get${capitalize(ch.name)}ResetTarget() { return ${varName}.getResetTarget(); },`);
     }
   }
   if (bindings.useAnchorToggle) {

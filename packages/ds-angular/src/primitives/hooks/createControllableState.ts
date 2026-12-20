@@ -14,6 +14,7 @@ export interface ControllableStateResult<T> {
   /** Setter that updates internal state (when uncontrolled) and fires onChange. */
   set(next: T): void;
   reset(): void;
+  getResetTarget(): T;
 }
 
 /**
@@ -36,5 +37,6 @@ export function createControllableState<T>(
     if (opts.controlled?.() === undefined) internal.set(opts.defaultValue);
   }
 
-  return { value, set, reset };
+  const getResetTarget = () => opts.controlled?.() ?? opts.defaultValue;
+  return { value, set, reset, getResetTarget };
 }

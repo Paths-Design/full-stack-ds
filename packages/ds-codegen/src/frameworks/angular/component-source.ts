@@ -2196,8 +2196,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`  protected canActivateInteraction = canActivateInteraction;`);
   if (hasDisabledActivation(ir.dom)) lines.push(`  protected isActivationDisabled = isActivationDisabled;`);
-  const resetControl = ir.formControl;
+  const resetControl = ir.behavior.form?.participates === false ? undefined : ir.formControl;
   const resetRadio = ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined;
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
   const resetChannel = resetControl?.channel ?? resetRadio?.channel;
   if (resetChannel) {
     const channel = resetChannel.name;
@@ -2217,10 +2219,15 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `    const reset = (event: Event) => {`,
       `      const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".${controlClass}"));`,
       `      if (!controls().some(input => input.form === event.target)) return;`,
+      `      const target = this.behavior.get${capitalizeAngular(channel)}ResetTarget();`,
+      `      for (const input of controls()) {`,
+      `        if (input.form !== event.target) continue;`,
+      `        ${resetRadio ? 'input.defaultChecked = input.value === target;' : resetControl?.valueModel === "boolean" ? 'input.defaultChecked = Boolean(target);' : 'input.defaultValue = String(target ?? "");'}`,
+      `      }`,
       `      queueMicrotask(() => {`,
-      `        if (event.defaultPrevented || destroy.destroyed) return;`,
+      `        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === event.target)) return;`,
       `        this.behavior.reset${capitalizeAngular(channel)}();`,
-      `        for (const input of controls()) { ${restore} }`,
+      `        for (const input of controls()) { if (input.form === event.target) { ${restore} } }`,
       `      });`,
       `    };`,
       `    doc.addEventListener("reset", reset, true);`,

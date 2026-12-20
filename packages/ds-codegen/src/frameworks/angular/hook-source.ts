@@ -274,8 +274,8 @@ function generateResultInterface(
     const setter = `set${capitalize(ch.name)}`;
     lines.push(`  ${ch.name}: Signal<${t}>;`);
     lines.push(`  ${setter}: (next: ${t}) => void;`);
-    if (ir.formControl?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) {
-      lines.push(`  reset${capitalize(ch.name)}: () => void;`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) {
+      lines.push(`  reset${capitalize(ch.name)}: () => void;`, `  get${capitalize(ch.name)}ResetTarget: () => ${t};`);
     }
   }
 
@@ -565,7 +565,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
       ? `options.${ch.defaultValueProp} ?? ${def}`
       : def;
     lines.push(
-      `  const { value: ${ch.name}, set: ${setter}${ir.formControl?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name ? `, reset: reset${capitalize(ch.name)}` : ""} } = createControllableState<${t}>({`,
+      `  const { value: ${ch.name}, set: ${setter}${(ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name ? `, reset: reset${capitalize(ch.name)}, getResetTarget: get${capitalize(ch.name)}ResetTarget` : ""} } = createControllableState<${t}>({`,
     );
     // options.<valueProp> is itself a getter; pass it directly.
     lines.push(`    controlled: options.${ch.valueProp},`);
@@ -689,7 +689,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     } else {
       lines.push(`    ${ch.name},`);
       lines.push(`    ${setter},`);
-      if (ir.formControl?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`    reset${capitalize(ch.name)},`);
+      if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`    reset${capitalize(ch.name)},`, `    get${capitalize(ch.name)}ResetTarget,`);
     }
   }
   if (bindings.useAnchorToggle) {

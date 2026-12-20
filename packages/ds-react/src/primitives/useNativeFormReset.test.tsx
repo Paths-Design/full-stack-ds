@@ -1,9 +1,32 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useNativeFormReset } from "./useNativeFormReset";
 import { useControllableState } from "./hooks/useControllableState";
 
 describe("React native form reset", () => {
+  it("serializes native defaults synchronously while preserving canceled resets", async () => {
+    const onChange = vi.fn();
+    function Harness() {
+      const [value, set, reset, getResetTarget] = useControllableState({ defaultValue: "initial", onChange });
+      const observe = useNativeFormReset(reset, getResetTarget);
+      return <form><input name="account" value={value} onChange={event => {
+        observe(event.currentTarget); set(event.currentTarget.value);
+      }} /></form>;
+    }
+    const view = render(<Harness />);
+    const input = view.container.querySelector("input")!;
+    const form = view.container.querySelector("form")!;
+    fireEvent.change(input, { target: { value: "edited" } });
+    form.addEventListener("reset", event => event.preventDefault(), { once: true });
+    act(() => form.reset());
+    expect(new FormData(form).get("account")).toBe("edited");
+    let immediate: FormDataEntryValue | null = null;
+    await act(async () => { form.reset(); immediate = new FormData(form).get("account"); });
+    expect(immediate).toBe("initial");
+    expect(input.value).toBe("initial");
+    expect(onChange).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
   it("resets edited uncontrolled state without another change callback", async () => {
     const onChange = vi.fn();
     const form = document.createElement("form");
@@ -39,4 +62,16 @@ describe("React native form reset", () => {
     expect(reset).toHaveBeenCalledTimes(1);
     a.remove(); b.remove();
   });
+  it("does not reset a control moved during the reset event", async () => {
+    const a = document.createElement("form"), b = document.createElement("form"), input = document.createElement("input");
+    document.body.append(a,b); a.append(input);
+    const reset = vi.fn(() => "initial");
+    const { result, unmount } = renderHook(() => useNativeFormReset(reset));
+    result.current(input);
+    a.addEventListener("reset", () => b.append(input), { once: true });
+    await act(async () => { a.dispatchEvent(new Event("reset", { cancelable: true })); });
+    expect(reset).not.toHaveBeenCalled();
+    unmount(); a.remove(); b.remove();
+  });
+
 });
