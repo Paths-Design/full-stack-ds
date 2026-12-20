@@ -401,6 +401,10 @@ describe("Unity passive anatomy path", () => {
     if (!value.content || !("kind" in value.content) || value.content.kind !== "prop" || !value.content.format) {
       throw new Error("fixture requires a formatted numeric value");
     }
+    const tag = value.tag;
+    value.tag = "button";
+    expect(() => emit(progressIr)).toThrow(/UNITY_UNSUPPORTED_ANATOMY.*formatted value/);
+    value.tag = tag;
     value.content.format.valueProp = "unrelated";
     expect(() => emit(progressIr)).toThrow(/UNITY_UNSUPPORTED_ANATOMY.*formatted value/);
     expect(source).not.toMatch(/FormatValue|public string Label/);

@@ -353,12 +353,14 @@ function walkChildren(ctx: Context, cls: ClassPlan, parent: ElementPlan, nodes: 
     // native callback, so its guarded value part remains the insertion host.
     const formattedValue = node.content && "kind" in node.content && node.content.kind === "prop"
       ? node.content.format : undefined;
-    if (formattedValue && (ctx.lowering.behavior !== "Progress" || !ctx.lowering.value ||
+    const nativeType = elementType(ctx, node);
+    if (formattedValue && (nativeType !== "Label" || node.activation || Object.keys(node.events).length ||
+        ctx.lowering.behavior !== "Progress" || !ctx.lowering.value ||
         node.part !== ctx.lowering.value.part.name || formattedValue.valueProp !== ctx.lowering.valueProp ||
         formattedValue.maximum !== ctx.lowering.max || node.children.length || node.componentRef !== undefined)) {
       throw new Error(`UNITY_UNSUPPORTED_ANATOMY: ${ctx.ir.name} formatted value must match the value fill`);
     }
-    const type = formattedValue ? "VisualElement" : elementType(ctx, node);
+    const type = formattedValue ? "VisualElement" : nativeType;
     const avatarImage = ctx.lowering.behavior === "Avatar" && node.componentRef !== undefined && node.part !== undefined;
     if (node.componentRef !== undefined &&
         (Object.keys(node.events).length || node.children.length ||
