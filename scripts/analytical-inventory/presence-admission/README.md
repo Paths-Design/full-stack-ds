@@ -2,7 +2,7 @@
 
 The [analytical doctrine](../../../docs/architecture/analytical-relation-doctrine.md#what-counts-as-complete) asks what distinction would disappear if a coordinate were removed. A property such as `along` carries both presence and content. Deleting the property destroys both. Two different sums can therefore collapse even when both specify a dimension.
 
-For a single `delete-holder` operation, compare both canonical inputs with their erased images. The images must coincide and exactly one input must survive unchanged. Check both orders. Distinct independently justified judgments, isolation and support remain separate requirements. A joint erasure needs its own minimality and isolation analysis.
+For a single `delete-holder` operation, compare both canonical inputs with their erased images. The images must coincide and exactly one input must survive unchanged. Count occupied slots as well. A locator can visit several assertions and can also visit undeclared properties. Exactly one occupied slot must be deleted across the pair. Check both orders. Distinct independently justified judgments, isolation and support remain separate requirements. A joint erasure needs its own minimality and isolation analysis.
 
 | Compare | What should happen | Why |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ For a single `delete-holder` operation, compare both canonical inputs with their
 | Unique or duplicate orders and absent rows | Admit | Observations can establish or disprove uniqueness. A declaration alone leaves it unproven. |
 | Unique and duplicate orders | DIFFERENCE_MISATTRIBUTED | Both supply observations. |
 | Unique orders and an empty rows map | NO_COLLISION | Deleting the orders entry leaves a map. Removing the whole property leaves none. |
+
+For two stock requests, keep the minimum unrestricted on both sides and delete only the sum’s product restriction. This isolates one holder. Dropping both restrictions at once still changes just one input but deletes two holders. Retaining a second product restriction on both sides also fails because the global erasure changes both. Use the single occupied along test in [the witness suite](../../../packages/ds-codegen/src/analytical/necessity.test.ts) to distinguish these cases. An occurrence-specific erasure would require a separately defined operation.
 
 ## Reproduce from the repository root
 

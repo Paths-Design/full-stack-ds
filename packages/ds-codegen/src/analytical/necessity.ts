@@ -491,19 +491,24 @@ export function checkWitness(
   }
   const leftImage = canonical(eraseAll(a.fixture, coords));
   const rightImage = canonical(eraseAll(b.fixture, coords));
+  const singlePlan = coords.length === 1 ? planFor(coords[0]!) : undefined;
   if (leftImage !== rightImage) {
     failures.push({ code: "NO_COLLISION", detail: `erasing ${w.coordinates.join(" + ")} does not identify the stimuli` });
-  } else if (coords.length === 1 && planFor(coords[0]!)?.operation.kind === "delete-holder") {
+  } else if (singlePlan?.operation.kind === "delete-holder") {
     // A primitive presence witness needs a literal absent neighbour in the
     // canonical representation. A pair of occupied holders can collide just
     // because deletion discards their contents. Joint witnesses use the
     // separate minimality and combined isolation checks below.
     const leftChanged = canonical(a.fixture) !== leftImage;
     const rightChanged = canonical(b.fixture) !== rightImage;
-    if (leftChanged === rightChanged) {
+    // A locator visits every matching assertion or relation, including
+    // undeclared properties. Count occupied slots, not visits or inputs.
+    const occupied = (fixture: Fixture) => resolveSlots(fixture, singlePlan.locator)
+      .filter(({ parent, key }) => Object.prototype.hasOwnProperty.call(parent, key)).length;
+    if (leftChanged === rightChanged || occupied(a.fixture) !== Number(leftChanged) || occupied(b.fixture) !== Number(rightChanged)) {
       failures.push({
         code: "DIFFERENCE_MISATTRIBUTED",
-        detail: `${coords[0]!.id}: presence erasure must leave exactly one side unchanged`,
+        detail: `${coords[0]!.id}: presence erasure must delete exactly one holder and leave the other side unchanged`,
       });
     }
   }

@@ -6,7 +6,7 @@
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
     "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-    "witnessAuthorityDigest": "8db1cee2745ce1dd525dd0718d22cf24a182260f86b76f8628b587c013e02c74",
+    "witnessAuthorityDigest": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
     "quotientSchemaVersion": 1,
     "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
   },
@@ -914,9 +914,9 @@
   "transitions": [
     {
       "identity": "witnessAuthorityDigest",
-      "from": "af4086e2f82a1edc8a4c49e685e759e4db8c954bd8b3f660c00c3ca64e35093c",
-      "to": "8db1cee2745ce1dd525dd0718d22cf24a182260f86b76f8628b587c013e02c74",
-      "reason": "REL-PRESENCE-ADMISSION-01 requires one unchanged canonical side for a singleton delete-holder collision. Date versus product and unique versus duplicate rows vary holder contents. Product versus unrestricted preserves the along presence verdict. Unique versus missing observations witnesses evidence.rows.*#present."
+      "from": "8db1cee2745ce1dd525dd0718d22cf24a182260f86b76f8628b587c013e02c74",
+      "to": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
+      "reason": "REL-PRESENCE-ADMISSION-01 requires exactly one occupied slot across both sides of a singleton holder deletion. The sum and minimum control loses two lists on one input. Every filed singleton deletion already has exactly one occupied slot. Verdict membership and erasure semantics stay fixed."
     }
   ]
 }
