@@ -1,10 +1,43 @@
 import unittest
 from xml.etree import ElementTree as ET
 
-from verify_otp import APP, observe, verify_identity, verify_step
+from verify_otp import APP, observe, verify_identity, verify_scenario, verify_step
 
 
 class StepTest(unittest.TestCase):
+    def test_refusal_and_delayed_acceptance(self):
+        state = dict(labels=["refuse"], cells=list("12345") + [""], parent="12345",
+                     events='change="123456"')
+        verify_scenario(state, "refuse-after")
+        with self.assertRaisesRegex(ValueError, "visible cells"):
+            verify_scenario(dict(state, cells=list("123456")), "refuse-after")
+        state["labels"] = ["delayed"]
+        verify_scenario(state, "delayed-request")
+        with self.assertRaisesRegex(ValueError, "ordered callbacks"):
+            verify_scenario(dict(state, events=state["events"] + '|complete="123456"'), "delayed-request")
+        state.update(cells=list("123456"), parent="123456")
+        with self.assertRaisesRegex(ValueError, "ordered callbacks"):
+            verify_scenario(state, "delayed-after")
+        state["events"] += '|accept="123456"|complete="123456"'
+        verify_scenario(state, "delayed-after")
+
+    def test_noneditable_cannot_pass_on_callback_silence_alone(self):
+        for scenario in ("disabled", "readOnly"):
+            state = dict(labels=[scenario], cells=[""] * 6, parent="", events="",
+                         enabled=["false"] * 6, focused=[])
+            verify_scenario(state, scenario + "-after")
+            with self.assertRaisesRegex(ValueError, "native editability"):
+                verify_scenario(dict(state, enabled=["true"] * 6), scenario + "-after")
+            with self.assertRaisesRegex(ValueError, "noneditable focus"):
+                verify_scenario(dict(state, focused=[0]), scenario + "-after")
+
+    def test_uncontrolled_edit_does_not_update_fixture_parent(self):
+        state = observe(ET.tostring(self.root))
+        state["labels"] = ["uncontrolled"]
+        with self.assertRaisesRegex(ValueError, "committed parent"):
+            verify_scenario(state, "uncontrolled-after")
+        verify_scenario(dict(state, parent=""), "uncontrolled-after")
+
     def setUp(self):
         self.root = ET.Element("hierarchy")
         for name in ["accept", 'Parent="123456"', 'Events=change="1"|change="12"|change="123"|change="1234"|change="12345"|change="123456"|complete="123456"']:

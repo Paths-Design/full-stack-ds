@@ -25,6 +25,7 @@ def observe(xml):
 
     return {
         "cells": [f.get("text") for f in fields],
+        "enabled": [f.get("enabled") for f in fields],
         "focused": [i for i, f in enumerate(fields) if f.get("focused") == "true"],
         "parent": json.loads(read("Parent=")),
         "events": read("Events="),
@@ -50,6 +51,39 @@ def verify_identity(state, identities):
         prefix = name + ": "
         values = [label[len(prefix):] for label in state["labels"] if label.startswith(prefix)]
         expect(values, [expected], name + " identity")
+
+
+def verify_scenario(state, frame):
+    """Compare a single post-action observation with its scripted edit."""
+    scenario = frame.split("-")[0]
+    expect(state["labels"].count(scenario), 1, "scenario")
+    parent = ""
+    cells = [""] * 6
+    events = []
+    if scenario in ("refuse", "delayed"):
+        parent = "12345"
+        cells = list(parent) + [""]
+        if not frame.endswith("-before"):
+            events.append('change="123456"')
+        if frame == "delayed-after":
+            parent = "123456"
+            cells = list(parent)
+            events.extend(['accept="123456"', 'complete="123456"'])
+    elif scenario in ("uncontrolled", "alphanumeric"):
+        if frame.endswith("-after"):
+            code = "123456" if scenario == "uncontrolled" else "A1b2c3"
+            cells = list(code)
+            if scenario == "alphanumeric":
+                parent = code
+            events = [f'change="{code[:i]}"' for i in range(1, 7)] + [f'complete="{code}"']
+    elif scenario in ("disabled", "readOnly"):
+        expect(state["enabled"], ["false"] * 6, "native editability")
+        expect(state["focused"], [], "noneditable focus")
+    else:
+        raise ValueError("Unknown scenario " + frame)
+    expect(state["cells"], cells, "visible cells")
+    expect(state["parent"], parent, "committed parent")
+    expect(state["events"], "|".join(events), "ordered callbacks")
 
 
 def verify(device, captures):
@@ -80,6 +114,16 @@ def verify(device, captures):
         print(json.dumps({"step": step, "apk": apk_hash, "xml": hashlib.sha256(raw).hexdigest(),
                           **{k: v for k, v in state.items() if k != "labels"}}))
         verify_step(state, "123456"[:i])
+    for scenario in ("refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed"):
+        phases = ("before", "request", "after") if scenario == "delayed" else ("before", "after")
+        for phase in phases:
+            frame = scenario + "-" + phase
+            raw = (captures / (frame + ".xml")).read_bytes()
+            state = observe(raw)
+            verify_identity(state, identities)
+            print(json.dumps({"step": frame, "apk": apk_hash, "xml": hashlib.sha256(raw).hexdigest(),
+                              **{k: v for k, v in state.items() if k != "labels"}}))
+            verify_scenario(state, frame)
 
 
 if __name__ == "__main__":

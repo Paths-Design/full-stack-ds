@@ -4,11 +4,12 @@ import { Icon, OTP } from "@fsds/react-native";
 import { Stack } from "@fsds/react-native/primitives";
 import { FsdsThemeProvider } from "@fsds/react-native/tokens";
 
-const scenarios = ["accept", "refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric"] as const;
+const scenarios = ["accept", "refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed"] as const;
 type Scenario = typeof scenarios[number];
 
 function Entry({ scenario }: { scenario: Scenario }) {
-  const [value, setValue] = useState(scenario === "refuse" ? "12345" : "");
+  const [value, setValue] = useState(scenario === "refuse" || scenario === "delayed" ? "12345" : "");
+  const [pending, setPending] = useState<string>();
   const [events, setEvents] = useState<string[]>([]);
   function record(kind: string, next: string) {
     setEvents(previous => [...previous, kind + "=" + JSON.stringify(next)]);
@@ -24,9 +25,18 @@ function Entry({ scenario }: { scenario: Scenario }) {
         value={scenario === "uncontrolled" ? undefined : value}
         onChange={next => {
           record("change", next);
-          if (scenario !== "refuse" && scenario !== "uncontrolled") setValue(next);
+          if (scenario === "delayed") setPending(next);
+          else if (scenario !== "refuse" && scenario !== "uncontrolled") setValue(next);
         }}
         onComplete={next => record("complete", next)} />
+      {scenario === "delayed" && (
+        <Button title="Accept edit" disabled={pending === undefined} onPress={() => {
+          if (pending === undefined) return;
+          record("accept", pending);
+          setValue(pending);
+          setPending(undefined);
+        }} />
+      )}
     </>
   );
 }
