@@ -65,6 +65,40 @@ function fsdsFormOptions(live: string[], defaults: string[]) {
   }
   return options;
 }
+
+// The browser applies defaultSelected and defaultValue synchronously after
+// reset dispatch. Preserve the live values in case a later listener cancels.
+function fsdsResetSubmission(
+  event: Event, carrier: HTMLSelectElement, active: () => boolean,
+  commit: () => void, edit?: { current?: unknown },
+) {
+  const owner = carrier.form;
+  if (!owner || owner !== event.target) return;
+  let initial = "";
+  for (const option of Array.from(carrier.options)) {
+    const live = option.selected;
+    option.defaultSelected = option.dataset.fsdsDefault === "1";
+    if (option.defaultSelected) initial = option.value;
+    if (option.selected !== live) option.selected = live;
+  }
+  if (edit) {
+    const cells = carrier.parentElement?.querySelectorAll("input");
+    cells?.forEach((cell, index) => {
+      const live = cell.value;
+      cell.defaultValue = initial.charAt(index).trim();
+      if (cell.value !== live) cell.value = live;
+    });
+  }
+  const finish = () => {
+    if (event.defaultPrevented || !active() || !carrier.isConnected || carrier.form !== owner) return;
+    if (edit) edit.current = undefined;
+    commit();
+  };
+  queueMicrotask(() => {
+    if (event.eventPhase === Event.NONE) finish();
+    else setTimeout(finish, 0);
+  });
+}
 `;
 
 export function formSerializerSource(ir: ComponentIR, resettable = false): string {

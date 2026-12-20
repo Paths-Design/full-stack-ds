@@ -61,6 +61,47 @@ describe("assembled native form values", () => {
     expect(ir(name).formSubmission).toBeUndefined();
   });
 
+  it.each(["accepted", "canceled", "disposed", "reassociated"])("handles %s reset without stale segment completion", async outcome => {
+    const source = ts.transpile(formSerializerSource(ir("OTP"), true));
+    const reset = new Function(`${source}; return fsdsResetSubmission;`)() as
+      (event: Event, carrier: HTMLSelectElement, active: () => boolean, commit: () => void, edit: { current?: unknown }) => void;
+    const form = document.createElement("form"), next = document.createElement("form");
+    const root = document.createElement("div"), control = document.createElement("select");
+    control.multiple = control.hidden = true;
+    control.name = "code";
+    const fields = Array.from("0012", digit => {
+      const input = document.createElement("input");
+      input.value = digit;
+      return input;
+    });
+    const live = new Option("0012", "0012", true, true), initial = new Option("00", "00", false, false);
+    initial.dataset.fsdsDefault = "1";
+    control.append(live, initial);
+    root.append(...fields, control);
+    form.append(root);
+    document.body.append(form, next);
+    const edit = { current: { previous: "001", next: "0013" } };
+    const pending = edit.current;
+    let active = true, calls = 0;
+    try {
+      form.addEventListener("reset", event => reset(event, control, () => active, () => { calls++; }, edit), true);
+      if (outcome === "canceled") form.addEventListener("reset", event => event.preventDefault());
+      form.reset();
+      const canceled = outcome === "canceled";
+      expect(new FormData(form).getAll("code")).toEqual([canceled ? "0012" : "00"]);
+      expect(fields.map(cell => cell.value)).toEqual(canceled ? ["0", "0", "1", "2"] : ["0", "0", "", ""]);
+      expect(edit.current).toBe(pending);
+      if (outcome === "disposed") active = false;
+      if (outcome === "reassociated") next.append(root);
+      await Promise.resolve();
+      expect(calls).toBe(outcome === "accepted" ? 1 : 0);
+      expect(edit.current).toBe(outcome === "accepted" ? undefined : pending);
+    } finally {
+      form.remove();
+      next.remove();
+    }
+  });
+
   it("serializes dates using local calendar components in accepted selection order", () => {
     const source = ts.transpile(formSerializerSource(ir("Calendar")));
     const serialize = new Function(`${source}; return fsdsFormValues;`)() as (v: unknown, encoding: string, omit: boolean) => string[];
