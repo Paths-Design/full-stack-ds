@@ -1,0 +1,96 @@
+id: NPM-PRESENTATION-INPUTS-01
+title: 'Realize image fallback, divider semantics, spinner delay and status badge inputs in installed web packages'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-20T11:31:20.981Z'
+updated_at: '2026-12-20T11:31:20.981Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Contract-driven web presentation and generated target accounting'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src'
+    - 'packages/ds-contracts/component.contract.schema.json'
+    - 'packages/ds-contracts/components/Badge'
+    - 'packages/ds-contracts/components/Divider'
+    - 'packages/ds-contracts/components/Image'
+    - 'packages/ds-contracts/components/Spinner'
+    - 'packages/ds-react/src/components/Badge'
+    - 'packages/ds-react/src/components/Divider'
+    - 'packages/ds-react/src/components/Image'
+    - 'packages/ds-react/src/components/Spinner'
+    - 'packages/ds-vue/src/components/Badge'
+    - 'packages/ds-vue/src/components/Divider'
+    - 'packages/ds-vue/src/components/Image'
+    - 'packages/ds-vue/src/components/Spinner'
+    - 'packages/ds-svelte/src/components/Badge'
+    - 'packages/ds-svelte/src/components/Divider'
+    - 'packages/ds-svelte/src/components/Image'
+    - 'packages/ds-svelte/src/components/Spinner'
+    - 'packages/ds-angular/src/components/Badge'
+    - 'packages/ds-angular/src/components/Divider'
+    - 'packages/ds-angular/src/components/Image'
+    - 'packages/ds-angular/src/components/Spinner'
+    - 'packages/ds-lit/src/components/Badge'
+    - 'packages/ds-lit/src/components/Divider'
+    - 'packages/ds-lit/src/components/Image'
+    - 'packages/ds-lit/src/components/Spinner'
+    - 'packages/ds-react-native/src/components/Badge'
+    - 'packages/ds-react-native/src/components/Divider'
+    - 'packages/ds-react-native/src/components/Image'
+    - 'packages/ds-react-native/src/components/Spinner'
+    - 'packages/ds-gpui/src/components/Badge'
+    - 'packages/ds-gpui/src/components/Divider'
+    - 'packages/ds-gpui/src/components/Image'
+    - 'packages/ds-gpui/src/components/Spinner'
+    - 'packages/ds-figma-plugin/src/generated/components/Badge'
+    - 'packages/ds-figma-plugin/src/generated/components/Divider'
+    - 'packages/ds-figma-plugin/src/generated/components/Image'
+    - 'packages/ds-figma-plugin/src/generated/components/Spinner'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Badge'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Divider'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Image'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Spinner'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Badge'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Divider'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Image'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Spinner'
+    - 'packages/ds-unity/Runtime/Components/Badge'
+    - 'packages/ds-unity/Runtime/Components/Divider'
+    - 'packages/ds-unity/Runtime/Components/Image'
+    - 'packages/ds-unity/Runtime/Components/Spinner'
+    - 'packages/ds-godot/addons/full_stack_ds/components/Badge'
+    - 'packages/ds-godot/addons/full_stack_ds/components/Divider'
+    - 'packages/ds-godot/addons/full_stack_ds/components/Image'
+    - 'packages/ds-godot/addons/full_stack_ds/components/Spinner'
+    - 'packages/ds-unity/Runtime/Resources/FullStackDS/Controls.uss'
+    - 'packages/ds-unity/Runtime/Resources/FullStackDS/Controls.unsupported.json'
+    - 'packages/ds-godot/verification/capability-inventory.json'
+  out: []
+invariants:
+  - 'Web behavior derives from shared contract facts and never infers localized text'
+acceptance:
+  - id: A1
+    given: 'caller supplied fallback and alt text'
+    when: 'a primary image fails'
+    then: 'the alternate decodes without repeated failures and a changed source can load normally'
+  - id: A2
+    given: 'decorative and semantic dividers'
+    when: 'both orientations render'
+    then: 'the supplied titles and thickness reach the correct axis and only semantic separators are exposed'
+  - id: A3
+    given: 'labeled spinners with and without a delay'
+    when: 'mounted in normal and reduced motion'
+    then: 'the loading status respects the requested delay and is not permanently hidden'
+  - id: A4
+    given: 'status and non-status badges'
+    when: 'the default icon is allowed or explicitly suppressed or supplied'
+    then: 'a decorative star appears only for the default status case and explicit content is preserved'
+non_functional: {}
+contracts:
+  - name: 'presentation'
+    type: behavior
+    path: 'packages/ds-contracts/component.contract.schema.json'
