@@ -66,12 +66,19 @@ Tab through the controls. Each focused path should agree with its table
 row and readback. The zero at south B remains reachable. Summing the
 repeated subtotal column would count north twice.
 
-The file contains one hierarchy. The columns name parent, child and count
-in that order. The upload accepts at most 500 rows across both populations
+The file contains one hierarchy and no other top-level fields. The three
+distinct columns name parent, child and count in that order. Column names
+and the unit match `^[a-z][a-z0-9_]*$`. Names, unit and string keys
+are bounded to 128 UTF-16 code units. Each row supplies exactly three
+values. Numeric keys and counts must be safe integers. The evaluator
+refuses negative counts. The upload accepts at most 500 rows across both populations
 within the inventory endpoint's 128 KiB limit. Omitting the bound array
 leaves evidence unproven. Supplying an empty array yields an empty result.
-The default operation is a sum to the parent. A mean has no implementation
-here, and a subtotal on the child alone violates the prefix rule.
+The optional `op` accepts `sum` (default) or `mean`. A mean yields
+`unsupported`. The optional `subtotal` names a level and defaults to
+the parent. A subtotal on the child alone violates the prefix rule.
+Malformed files receive HTTP 400. A well-formed request receives the
+engine's disposition over HTTP 200, including a refused derivation.
 
 Run `pnpm exec playwright test e2e/analytical-composite.spec.ts --workers=1 -g hierarchy`.
 The [browser tests](../../e2e/analytical-hierarchy.ts) retain exchanges,

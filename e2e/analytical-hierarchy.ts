@@ -62,10 +62,10 @@ async function observe(page: Page, info: TestInfo, name: string, expected: Stop[
     }
   }, fault);
   const navigation = [];
+  await panel.getByRole("group", { name: "Scenario" }).getByRole("button").last().focus();
   for (let i = 0; i < expected.length; i++) {
     const stop = stops.nth(i);
-    if (!i) await stop.focus();
-    else await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
     await expect(stop).toBeFocused();
     await expect(stop).toHaveAccessibleName(labels[i]);
     const status = section.getByRole("status");
@@ -91,6 +91,43 @@ async function observe(page: Page, info: TestInfo, name: string, expected: Stop[
 }
 
 export function testHierarchy() {
+  test("hierarchy keyboard entry observes a skipped parent", async ({ page }, info) => {
+    const panel = root(page);
+    await panel.getByText("Analyze a stock file", { exact: true }).click();
+    await post(page, info, "entry", original);
+    await observe(page, info, "entry", plan.original);
+    const stops = panel.getByRole("region", { name: "Hierarchy results" }).getByRole("button");
+    await stops.first().evaluate(button => { button.tabIndex = -1; });
+    await panel.getByRole("group", { name: "Scenario" }).getByRole("button").last().focus();
+    await page.keyboard.press("Tab");
+    await expect(stops.nth(1)).toBeFocused();
+    await expect(stops.first()).not.toBeFocused();
+    await info.attach("entry-skipped", { body: await stops.nth(1).innerText(), contentType: "text/plain" });
+  });
+
+  test("hierarchy enforces the combined row limit and refuses malformed input", async ({ page }, info) => {
+    const base = Array.from({ length: 500 }, (_, i) => ["north", i, 1]);
+    const endpoint = new URL("/__fsds/inventory", page.url()).href;
+    const accepted = await page.request.post(endpoint, { data: { hierarchy: { ...original, base, other: [] } } });
+    expect(accepted.status()).toBe(200);
+    const { result } = await accepted.json();
+    expect(result.table.rows).toEqual(base.map(row => [...row, 500]));
+    expect(result.walk.stops).toHaveLength(501);
+    const invalid = {
+      overflow: { base, other: [["south", 1, 1]] }, duplicateColumn: { columns: ["zone", "zone", "qty"] },
+      extraField: { baseline: 1 }, unsafeKey: { base: [["x", 2 ** 53, 1]] },
+      unsafeAmount: { base: [["x", 1, 2 ** 53]] }, extraValue: { base: [["x", 1, 3, 4]] },
+    };
+    for (const [name, change] of Object.entries(invalid)) {
+      const response = await page.request.post(endpoint, { data: { hierarchy: { ...original, ...change } } });
+      expect(response.status(), name).toBe(400);
+      const body = await response.json();
+      expect(body.kind).toBe("refused");
+      expect(body).not.toHaveProperty("result");
+      await info.attach(name, { body: JSON.stringify(body), contentType: "application/json" });
+    }
+  });
+
   for (const fault of ["parent", "key", "flatten", "zero", "unit", "stale"]) {
     test("hierarchy observer detects " + fault, async ({ page }, info) => {
       await root(page).getByText("Analyze a stock file", { exact: true }).click();
