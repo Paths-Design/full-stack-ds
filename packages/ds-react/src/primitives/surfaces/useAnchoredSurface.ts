@@ -9,10 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  AnchoredSurfaceController,
-  type AnchoredSurfaceControllerOptions,
-} from "./AnchoredSurfaceController";
+import { AnchoredSurfaceController } from "./AnchoredSurfaceController";
 import type {
   SurfaceAnchorRelation,
   SurfaceDismissalMode,
@@ -139,18 +136,21 @@ export function useAnchoredSurface(
   // re-mounting the controller with different listener policy.
   const handlerModeRef = useRef<boolean | null>(null);
 
-  const controllerRef = useRef<AnchoredSurfaceController | null>(null);
-  if (controllerRef.current === null) {
-    const controllerOptions: AnchoredSurfaceControllerOptions = {
+  // Ref callbacks retain one controller while the DOM hosts are stable.
+  // Event handlers need the current callback even if the mode never changes.
+  const latest = useRef({ setOpen, openTriggers, dismissal });
+  latest.current = { setOpen, openTriggers, dismissal };
+  const makeController = useCallback((handlerMode: boolean) =>
+    new AnchoredSurfaceController({
       isOpen: () => openRef.current,
-      setOpen,
-      openTriggers,
-      dismissal,
+      setOpen: next => latest.current.setOpen(next),
+      get openTriggers() { return latest.current.openTriggers; },
+      get dismissal() { return latest.current.dismissal; },
       disabled: () => disabledRef.current,
-      handlerMode: false, // assumed; updated on first ref-callback call
-    };
-    controllerRef.current = new AnchoredSurfaceController(controllerOptions);
-  }
+      handlerMode,
+    }), []);
+  const controllerRef = useRef<AnchoredSurfaceController | null>(null);
+  if (controllerRef.current === null) controllerRef.current = makeController(false);
 
   const anchorNodeRef = useRef<HTMLElement | null>(null);
   const contentNodeRef = useRef<HTMLElement | null>(null);
@@ -174,16 +174,9 @@ export function useAnchoredSurface(
       handlerModeRef.current = next;
       // Rebuild controller with the locked-in mode.
       controllerRef.current?.unmount();
-      controllerRef.current = new AnchoredSurfaceController({
-        isOpen: () => openRef.current,
-        setOpen,
-        openTriggers,
-        dismissal,
-        disabled: () => disabledRef.current,
-        handlerMode: next,
-      });
+      controllerRef.current = makeController(next);
     },
-    [setOpen, openTriggers, dismissal],
+    [makeController],
   );
 
   // Ref-callback identity protection. React invokes ref callbacks on
@@ -227,8 +220,8 @@ export function useAnchoredSurface(
   const dismissalKey = dismissal.join(",");
   useEffect(() => {
     remount();
-    return () => controllerRef.current?.unmount();
   }, [openTriggersKey, dismissalKey, remount]);
+  useEffect(() => () => controllerRef.current?.unmount(), []);
 
   const getTriggerHandlers = useCallback((): SurfaceTriggerHandlers => {
     const handlers: SurfaceTriggerHandlers = {};
@@ -261,24 +254,7 @@ export function useAnchoredSurface(
       };
     }
     if (dismissal.includes("blur")) {
-      // Boundary semantics: when focus leaves the asChild trigger,
-      // only dismiss if relatedTarget is outside the anchor ∪ content
-      // surface. Tooltip content is non-focusable, so this collapses
-      // to "outside content" in practice — but Popover content has
-      // focusable descendants and this check is what keeps the
-      // surface open when focus moves trigger → content. See
-      // AnchoredSurfaceController.isInsideSurface for the parallel
-      // substrate-side implementation.
-      handlers.onBlur = (event) => {
-        const next = event.relatedTarget as Node | null;
-        const anchor = anchorNodeRef.current;
-        const content = contentNodeRef.current;
-        if (next instanceof Node) {
-          if (anchor && anchor.contains(next)) return;
-          if (content && content.contains(next)) return;
-        }
-        closeSurface();
-      };
+      handlers.onBlur = event => controllerRef.current?.handleFocusOut(event.relatedTarget);
     }
     return handlers;
   }, [openTriggers, dismissal, setOpen]);

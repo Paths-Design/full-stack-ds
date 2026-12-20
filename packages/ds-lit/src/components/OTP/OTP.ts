@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { FormAssociation } from "../../primitives/form-association.js";
 import { property } from 'lit/decorators.js';
 import { OTPBehavior } from './OTPBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -11,6 +12,84 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 // @generated:start types
 export type OTPMode = "numeric" | "alphanumeric";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
+
+type FsdsSegmentEdit = {
+  current?: { previous: string; next: string; length: number; mode?: string };
+};
+
+function fsdsConfirmSegment(
+  pending: FsdsSegmentEdit, value: string | undefined, length: number | undefined,
+  mode: string | undefined, complete?: (value: string) => void,
+): void {
+  const edit = pending.current;
+  if (!edit) return;
+  if (length !== edit.length || mode !== edit.mode) {
+    pending.current = undefined;
+    return;
+  }
+  if ((value ?? "") === edit.previous) return;
+  pending.current = undefined;
+  if (value === edit.next) complete?.(value);
+}
+
+function fsdsEditSegment(
+  event: Event,
+  index: number,
+  length: number,
+  mode: "numeric" | "alphanumeric" | undefined,
+  read: () => string | undefined,
+  request: (value: string) => void,
+  pending: FsdsSegmentEdit,
+): void {
+  const target = event.target as HTMLInputElement;
+  if ("isComposing" in event && event.isComposing) return;
+  const fields = Array.from(target.parentElement?.querySelectorAll("input") ?? []);
+  const current = read() ?? "";
+  const keyboard = event.type === "keydown";
+  const paste = event.type === "paste";
+  const key = keyboard ? (event as KeyboardEvent).key : "";
+  if (target.matches(":disabled")) {
+    target.value = current.charAt(index).trim();
+    return;
+  }
+  if (key === "ArrowLeft" || key === "ArrowRight") {
+    event.preventDefault();
+    fields[index + (key === "ArrowLeft" ? -1 : 1)]?.focus();
+    return;
+  }
+  if (keyboard && key !== "Backspace") return;
+  if (keyboard || paste) event.preventDefault();
+  const payload = paste ? (event as ClipboardEvent).clipboardData?.getData("text/plain") ?? ""
+    : keyboard ? "" : target.value.slice(-1);
+  target.value = current.charAt(index).trim();
+  if (target.readOnly || (paste && !payload)) return;
+  const valid = mode === "alphanumeric" ? /^[\p{L}\p{Nd}]+$/u : /^\p{Nd}+$/u;
+  // One position is one input cell (maxlength=1). Reject partial or invalid pastes.
+  if (payload && (!valid.test(payload) || payload.length > length - index ||
+      Array.from(payload).length !== payload.length)) return;
+  const next = (current.padEnd(index, " ").slice(0, index) + (payload || " ") +
+    current.slice(index + (payload.length || 1))).trimEnd();
+  if (next !== current) {
+    // Observe the committed channel without imposing a deadline on its owner.
+    pending.current = next.length === length && valid.test(next)
+      ? { previous: current, next, length, mode } : undefined;
+    request(next);
+  }
+  if (keyboard || payload) fields[keyboard ? index - 1 : Math.min(index + payload.length, length - 1)]?.focus();
+}
 // @generated:end
 
 // @custom:start types
@@ -134,7 +213,13 @@ export class OTPElement extends LitElement {
     }
   `;
 
+  static readonly formAssociated = true;
+  private readonly formAssociation = new FormAssociation(this, () => this.behavior.valueState, () => ({ name: this.name, disabled: this.disabled, values: fsdsFormValues(this.behavior.value, 'string', false) }));
+  formResetCallback() { this.segmentEdit.current = undefined; this.formAssociation.reset(); }
+  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
+
   @property({ type: Number }) length?: number = 6;
+  @property({ type: String }) name?: string;
   @property({ type: String }) value?: string;
   @property({ type: String }) defaultValue?: string;
   @property({ attribute: false }) onChange?: (value: string) => void;
@@ -151,7 +236,7 @@ export class OTPElement extends LitElement {
     return this.initializedBehavior ??= new OTPBehavior(this, {
     value: () => this.value,
     defaultValue: this.defaultValue,
-    onChange: (v) => this.onChange?.(v),
+    onChange: (v) => { this.formAssociation.sync(); this.onChange?.(v); },
   });
   }
 
@@ -159,6 +244,10 @@ export class OTPElement extends LitElement {
     super.connectedCallback();
     this.setAttribute("data-fsds-component", "otp");
   }
+  private readonly segmentEdit: FsdsSegmentEdit = {};
+  protected readonly segmentObserver = this.addController({ hostUpdated: () => {
+    if (this.isConnected) fsdsConfirmSegment(this.segmentEdit, this.behavior.value, this.length, this.mode, this.onComplete);
+  } });
 
   private computeClasses(): string {
     return [
@@ -172,49 +261,10 @@ export class OTPElement extends LitElement {
     return html`<div class="${this.computeClasses()}" role="group" aria-label=${ifDefined(this.label)} aria-describedby=${ifDefined(this.ariaDescribedby)} data-fsds-box="">
   <div class=${'otp__group'}>
     ${Array.from({ length: (this.length ?? 6) }, (_, index) => html`
-    <input class=${'otp__field'} type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" @input=${(e: Event) => {
-        const nativeEvent = 'nativeEvent' in e ? e.nativeEvent : e;
-        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
-        const target = (e.target as HTMLInputElement);
-        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
-        const current = String(this.behavior.value ?? '');
-        const key = 'key' in e ? e.key : '';
-        if (target.disabled) return;
-        if (e.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
-          e.preventDefault();
-          fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
-          return;
-        }
-        if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
-        if (e.type === 'keydown' && key !== 'Backspace') return;
-        if (e.type === 'keydown') e.preventDefault();
-        const char = e.type === 'keydown' ? '' : target.value.slice(-1);
-        target.value = current.charAt(index).trim();
-        this.behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
-        if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
-      }} @keydown=${(e: Event) => {
-        const nativeEvent = 'nativeEvent' in e ? e.nativeEvent : e;
-        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
-        const target = (e.target as HTMLInputElement);
-        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
-        const current = String(this.behavior.value ?? '');
-        const key = 'key' in e ? e.key : '';
-        if (target.disabled) return;
-        if (e.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
-          e.preventDefault();
-          fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
-          return;
-        }
-        if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
-        if (e.type === 'keydown' && key !== 'Backspace') return;
-        if (e.type === 'keydown') e.preventDefault();
-        const char = e.type === 'keydown' ? '' : target.value.slice(-1);
-        target.value = current.charAt(index).trim();
-        this.behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
-        if (e.type === 'keydown' || char) fields[index + (e.type === 'keydown' ? -1 : 1)]?.focus();
-      }} ?disabled=${this.disabled ?? false} aria-label=${ifDefined(this.fieldLabel)} aria-readonly=${ifDefined(this.readOnly === undefined ? undefined : (this.readOnly ? 'true' : 'false'))} data-otp-index=${index} .value=${(this.behavior.value ?? '').charAt(index).trim()} ?readonly=${this.readOnly ?? false} />
+    <input class=${'otp__field'} type="text" autocomplete="one-time-code" maxlength="1" @paste=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.segmentEdit)} @input=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.segmentEdit)} @keydown=${(e: Event) => fsdsEditSegment(e, index, this.length ?? 0, this.mode, () => this.behavior.value, next => this.behavior.setValue(next), this.segmentEdit)} inputmode=${this.mode === 'alphanumeric' ? 'text' : 'numeric'} ?disabled=${this.formAssociation.disabledByForm || (this.disabled ?? false)} aria-label=${ifDefined(this.fieldLabel)} aria-readonly=${ifDefined(this.readOnly === undefined ? undefined : (this.readOnly ? 'true' : 'false'))} data-otp-index=${index} data-fsds-segment=${index} .value=${(this.behavior.value ?? '').charAt(index).trim()} ?readonly=${this.readOnly ?? false} />
     `)}
   </div>
+  ${fsdsFormValues(this.behavior.value, 'string', false).map(entry => html`<input type="hidden" data-fsds-form-value="" name=${ifDefined(this.name)} .value=${entry} ?disabled=${this.disabled} />`)}
 </div>`;
   }
 }

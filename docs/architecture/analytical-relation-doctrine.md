@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Typed Analytical Relations and Combinatorial Projection
 owner: "@darianrosebrook"
-updated: 2026-09-15
+updated: 2026-12-20
 governs:
   # Exist after stage 0 / 0.5 (the corpus contract and its integrity checker):
   - packages/ds-contracts/analytical-pack/**
@@ -18,7 +18,23 @@ governs:
 
 # Typed Analytical Relations and Combinatorial Projection
 
-This document is an **architecture doc whose ratification is bounded**: what `status: active` ratifies is that **the L0–L2 kernel survives construction and subtraction** (stage 1.5 of "Order of construction"), and nothing past it. What exists: the **corpus contract** — `packages/ds-contracts/analytical-pack/` (vocabulary, form-name denylist, case schema, corpus) and `packages/ds-codegen/src/analytical/corpus-integrity.ts`, which binds the corpus and this document to each other mechanically (the diagnostic catalogue and the vocabulary appendix below are parsed by it); the stage-1 kernel — one zod model (`packages/ds-codegen/src/analytical/relation-model.ts`) from which `relation.contract.schema.json`, the assertion grammar and the fixture schema are emitted, the answer-free fixtures and their binding ledger (`packages/ds-contracts/analytical-fixtures/`), and the engine (`engines.ts` with `structure.ts` and `judgment.ts`) that adjudicates every stage-1 corpus case three-valued (admissible / illegal / unproven) with exactly the expected diagnostic or obligation; and the stage-1.5 **necessity census** — every independently variable coordinate of the kernel (`census-stage1.json`) carries a witness (`witnesses.json`) or has left the kernel as not-yet-admitted with the stage that may re-earn it (`removals.json`), checked by `necessity.test.ts`. The kernel is exactly what the model emits; a coordinate that is not in it confers no standing. Stage 1.5 closed on one of four outcomes precommitted before any ablation ran — PASS; UNNECESSARY COORDINATES FOUND (remove, rerun conservation); >2-AXIS DEPENDENCY FOUND (stop: the factoring is falsified); FUTURE-ONLY COORDINATE FOUND (remove, record the reintroducing stage) — and the recorded outcome is PASS reached through the second and fourth (`removals.json`), with no dependency needing more than two coordinates. Stage 2 adds the **L3 derivation algebra**: seven typed operators (`aggregate-to-grain`, `join`, `nest`, `bin`, `normalize`, `project`, `graph`) over the same zod authority, and `derivation.ts`, which validates a *declared* result against the grain and the preconditions the operator determines. `OPERATOR_LAWS` states each operator's transition law in one place; `stimulus.ts` binds a closure's stimulus pair to the one occurrence its cited cause explains. Coordinate standing below L4 is decided by quotient rather than by inspection: `census.ts` derives every independently variable coordinate from the emitted fixture schema, `erasure-plan.ts` and `quotient.ts` execute an erasure into the language of `quotient-image.schema.json`, `erasure-audit.ts` measures each erasure's footprint, `closure.ts` discharges the dependent case a tagged union presents, `final-quotient.ts` checks the simultaneous removal set, and `baseline.ts`, `freeze.ts` and `authority.ts` conserve the ledgers those verdicts rest on. The stage-2 close condition is **open** — `subtraction-stage2.json` and its sibling bases still carry unadjudicated candidates — so the algebra is built and stage 2 is not ratified. A **bounded stage-3 experiment** now runs against that open stage-2 basis under the sequencing decision recorded below: `packages/ds-codegen/src/analytical/projection.ts` enumerates projection programs as the product of declared coordinate, channel and task choices, and its test evaluates the doctrine's four precommitted metamorphic controls plus an observer-sensitivity control. It is an experiment, not a ratification: it settles no coordinate, and the realizations, the analytical normal-form candidate (end of stage 3), projection completeness and the FSDS thesis remain provisional and unbuilt, with each later stage re-earning its coordinates with its own witnesses (see `document_governance.md`).
+**Ratification ends at L0–L2.** Stage 2 has an executable derivation algebra
+and open coordinate decisions. Bounded enumeration, composition and runtime
+experiments can expose missing distinctions while those decisions remain
+open. The [implementation snapshot](../current-implementation-snapshot.md)
+records the evidence for each consumer.
+
+The [corpus checker](../../packages/ds-codegen/src/analytical/corpus-integrity.ts)
+reads the diagnostic catalogue and vocabulary appendix below. The
+[relation model](../../packages/ds-codegen/src/analytical/relation-model.ts)
+defines the schemas. The [necessity tests](../../packages/ds-codegen/src/analytical/necessity.test.ts)
+check the stage-one census against witnesses and removals.
+For a proposed derivation, start with the transition in
+[OPERATOR_LAWS](../../packages/ds-codegen/src/analytical/derivation.ts).
+For a proposed removal, inspect the [erasure plan](../../packages/ds-codegen/src/analytical/erasure-plan.ts),
+[closure](../../packages/ds-codegen/src/analytical/closure.ts) and
+[final quotient](../../packages/ds-codegen/src/analytical/final-quotient.ts)
+together. Each answers a different question about what survives.
 
 It extends `normal-form.md`. Read that first.
 
@@ -288,6 +304,140 @@ This check concerns value recovery within the current quotient. Retained
 coordinates can still await adjudication. Ratification also requires the
 subtraction and closure checks.
 
+### A distinction must survive at the result that uses it
+
+Consider two named results with grain `[a,b]`. One comes from a join
+and the other from nesting in the order `a`, then `b`. Always take
+the subtotal from the first result. Exchange the operators between
+the results while keeping the names fixed. The set of operators stays
+the same. The subtotal to `[b]` violates the hierarchy prefix rule
+only when the first result is nested. Subtotaling to `[a]` is the
+control in both orders.
+
+The [subtotal experiment](../../scripts/analytical-inventory/hierarchy/subtotal-swap.mjs)
+checks those schema judgments and compares two sets of readings. The
+current set distinguishes the exchange. With unresolved readings and
+direct derived vocabulary withheld, the grounded corpus still separates
+while the exchanged pair collapses. This is a hypothetical reduction.
+It neither changes a ledger nor establishes that any one pair is necessary.
+Run it from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/hierarchy/subtotal-swap.mjs`.
+
+When proposing a smaller basis, check three claims separately.
+
+1. Recover each declared value at its own occurrence. A locator that
+   first selects by operator already depends on the operator tag.
+   Withholding a direct reading leaves such dependencies in place.
+2. Keep every independently witnessed distinction. A set that recovers
+   the alphabet can still discard a ratified primitive.
+3. Compare grounded outcomes under the joint removal and test an
+   unfamiliar exchange with fixed names and a downstream consequence.
+   Once a case guides a rule change, keep it as a regression and reserve
+   a fresh case for the next generalization claim.
+
+### What a successful comparison can establish
+
+A [period comparison](analytical-composite-output.md#compare-readings-without-a-summary-host)
+can preserve every supplied binding while leaving the necessity of its
+representation open. To test necessity, identify what else disappears
+when a proposed distinction is erased.
+
+For example, inspect `relation.derivedBy.kind:project~graph` in the
+[closure ledger](../../packages/ds-contracts/analytical-fixtures/closures-stage2.json).
+Making the branch payloads alike forgets which fields supply the graph's
+source and target. Either binding can change a flow judgment on its own.
+A collision after deleting those bindings along with the operator tag
+cannot tell us which deletion caused the loss.
+
+Use the following checks before proposing a verdict.
+
+1. Read the stimulus receipt for the exact occurrence and cause. A held
+   receipt supports that association. It does not discharge the dependencies
+   of the erasure.
+2. Run `pnpm run analytical:closures` and inspect the affected coordinates.
+   Follow each to the [witnesses](../../packages/ds-contracts/analytical-fixtures/witnesses.json)
+   and [erasure footprints](../../packages/ds-contracts/analytical-fixtures/erasure-footprints.json).
+   Even a witness naming one coordinate may erase a sibling. For example,
+   erasing nest level incidence also erases level order. The
+   [support rules](../../packages/ds-codegen/src/analytical/support.ts)
+   distinguish that case from erasing only a fact's own refinements.
+3. If a required normalization erases an independently witnessed fact,
+   preserve that witness. Seek a comparison that isolates the proposed
+   distinction or test whether the operator and its arguments must be
+   represented together. More examples of the same joint deletion cannot
+   settle the question.
+
+Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gate`
+for the closure and verdict requirements. The final quotient can separate
+the grounded corpus with unresolved coordinates still available to it.
+
+### Can the result itself be summed?
+
+Authorization to collapse one axis says nothing about collapsing the
+axes left in the result. Check the grain again for every subtotal and
+grand total. Selecting one date discharges a time restriction for that
+snapshot only. Displaying several dates preserves the separate balances.
+Even a total hidden from the final graphic can invalidate an otherwise
+lawful display if computing it overflows. See the
+[binding and total checks](analytical-capability-contract.md#which-operation-reaches-the-consumer).
+
+### Does the declaration matter, and who owns it?
+
+Run the [presence experiment](../../scripts/analytical-inventory/holder-presence/replay.mjs)
+from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/holder-presence/replay.mjs`.
+Freeze the [predictions](../../scripts/analytical-inventory/holder-presence/expected.json)
+before using the judge. Check two different questions.
+
+* **Presence.** Hold the request and every other declaration fixed. Delete
+  exactly one holder. Erasure must change the declared side and leave the
+  absent side untouched. A sum along company conflicts with a restriction
+  along company, while a restriction along market permits this within-market
+  request. A declared bin needs a boundary convention. An independent
+  relation has no bin to adjudicate. In each case the lawful declaration
+  must give the same outcome as absence. Inspect the finding's subject and
+  evidence class, and check that collateral erasure stays inside the holder.
+  Silence about a restriction cannot establish that real stock adds over time.
+* **Ownership.** Move the same declaration between owners while keeping
+  the consumer fixed. Inspect which field is summed or which hierarchy
+  supplies the projection. Erasure changes both inputs, so this exchange
+  cannot serve as the one-sided witness above. Repeat with reversed
+  insertion order. Placing the projection between the candidate owners
+  also changes the sequence of operator kinds. That comparison cannot
+  isolate presence even when the observed failure follows the owner.
+
+### Which result failed?
+
+The [operator experiment](../../scripts/analytical-inventory/operator-recovery/replay.mjs)
+asks which information identifies an operator after withholding its tag.
+Run it from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/operator-recovery/replay.mjs`.
+
+An argument's role carries information. The same list of field names can
+mean a target grain, hierarchy levels or fields to keep. Consistently
+renaming those roles preserves the distinction. Retaining only the list
+loses it. Conversely, a bin with no boundary convention and a normalization
+can have identical named arguments. The replay preserves their explicit
+contrast at the result that owns the arguments. It tests recovery of valid
+declarations, not admission of arbitrary untagged data.
+
+Read the `subtotals` cases in the JSON output together.
+
+* `all` requests the same subtotal from every result. Exchanging the
+  operators moves the error to another subtotal. The status and code set
+  stay fixed. The [outcome comparison](../../packages/ds-codegen/src/analytical/final-quotient.ts)
+  skips equal outcomes, so inspect the subject in each canonical judgment.
+* `one` keeps a single request. The same exchange can change legality,
+  making the distinction visible even to the status and code comparison.
+* `control` keeps a legal hierarchy prefix. No subtotal should fail.
+
+The reduced reading set is a sensitivity control. It withholds unresolved
+coordinates and required derived vocabulary. A loss under that intervention
+does not establish a failure of the live basis or identify a unique repair.
+Any proposed replacement must preserve the result association as well as
+the arguments. A locator that filters on the missing tag cannot show how
+to reconstruct it.
+
 ## Judgment conservation across projections
 
 Invariant 13 makes admissibility compositional. This section states what
@@ -392,12 +542,66 @@ Named up front so they are non-claims from the start and not discoveries later.
 - **Substrate divergence is worse than for components.** SVG, Canvas, RN/Skia, SwiftUI `Path`, Compose `Canvas`, Figma vectors share no layout model, no flexbox, and differ in path and text-measurement semantics. DOM affordances carry almost nothing. This makes the lowering harder and the test better; per-target channel inventories in the pack are the mechanism that keeps the divergence in data rather than in emitter branches.
 - **Expressiveness versus checkability.** Real analytical data has unknown grain and string units. Invariant 7 and the unproven judgment are the resolution: incompleteness is a declared state that narrows admissibility and is ledgered, not a failure that blocks authoring.
 - **The closure form cannot discharge a two-member discriminated union.** A closure proves a discriminator carrier primitive by comparing it against a *same-enum control*: a sibling member pair on the same `.kind` leaf, with a compatible branch payload signature and a holding single-coordinate witness. A leaf with exactly two members has exactly one member pair — the carrier itself — so no sibling exists and obligation 7 is unsatisfiable **by construction** rather than false. Measured on `assertion.kind`, whose two members make `assertion.kind:aggregate~ratio-comparison` its only pair: obligations 1–6 hold, including obligation 3's *identical outside the assertion* (the carrier plus the aggregate branch's `op` normalization collides the stimuli), obligation 7 is indeterminate for want of a control, and obligation 8 fails because all seven footprint coordinates are primitive — so constructor and payload are composite under this encoding and composite-constructor versus derived-discriminator must be re-decided. The residue is real and stays held open in `codomain-adjudications.json`; what is missing is a proof form for a binary discriminator. Adding a third member to supply the control would be manufacturing the evidence the form exists to require.
-- **The erasure instrument cannot witness a coordinate whose ABSENCE is itself diagnosed.** A witness needs an erasure that leaves the surrounding representation well-formed: two stimuli must be distinguishable before it and identical after, with the erased side still a legal declaration. Where the engine diagnoses the *absence* of a coordinate, that condition cannot be met — the erasure is the violation, so the erased side is not a stimulus but the defect. Measured on `relation.derivedBy.bin.closure`: the field is optional in the schema, so `delete-slot` is the correct erasure and the erased declaration is schema-valid, yet deleting it introduces `REL_BIN_CLOSURE_UNDECLARED` — the diagnostic of `CASE_WHICH_BIN_GETS_TEN`, whose `asserted` is literally *bin with no declared closure* and whose terms carry `invariant:declared-closure`. The operation is not what decides this: `assertion.aggregate.nulls:exclude~<absent>` uses the same `spell-member-as-absent`, and IS witnessable, because an absent null policy is a legal default the engine does not diagnose. Such a coordinate is neither an artifact nor derived vocabulary, and its necessity is stated by the diagnostic that names its absence rather than by a discriminating pair. **The clause, not the vocabulary, was what needed correcting.** The instrument already exempted a semantic finding that the erasure produced, so that "a pair which changes only the tag is not refused for the finding the change is about" — but it *stated* that rule for one class, a member pair on a discriminator, while *measuring* something else: whether the erasure reached beyond the coordinate's own slot. The exemption is now stated for what it measures. Erasing a declaration is confined to the declaration's slot, so the `REL_BIN_CLOSURE_UNDECLARED` it produces is the corpus's own rule about the missing declaration — the distinction under test — and both `bin.closure` coordinates now carry holding witnesses and are adjudicated `witnessed`. The well-formedness line does not move: `REL_DERIVATION_INPUT_MISSING`, `REL_DERIVATION_RESULT_NOT_DERIVABLE` and `REL_DERIVATION_CYCLIC` are the boundary's own refusals, carry no corpus case, stay collateral for every class, and a slot-local erasure that produces one is still refused. So no fifth disposition is needed: a *declared* necessity is an ordinary necessity whose pair happens to be one fixture minus the declaration, and `witnessed` was always the right verdict — the instrument was refusing the evidence, not the vocabulary declining to name it. By contrast `evidence.rows.*#present` has no such pair at all: 164 of 213 specimens carry no `evidence.rows`, so presence is varied widely, but no fixture IS another fixture plus rows, which is what collision requires once the erasure leaves a row-less fixture untouched.
-- **A bound reference's incidence has a quotient now: the erasure REBINDS to the operand's own declared names.** The census carries an `#incidence` coordinate on every name reference, and its erasure used to rewrite the slot's names to reserved tokens — a legal quotient image but not a legal DECLARATION wherever the derivation boundary must resolve the reference, so eighteen `reference-topology` coordinates had no verdict this instrument could produce. The relation model now declares each derivation branch's operand namespaces (`x-fsds-operands`, the same doctrine as `x-fsds-sequence`: the declaration carries the fact and the walk refuses to guess — though the two keys differ deliberately, because a name list with no `x-fsds-sequence` is a defect while a reference with no namespace is simply UNBOUND, which assertion references legally are), the census carries the namespace on the locator, and the erasure rebinds a bound slot to the operand's own declared names in declaration order — read off the fixture, not reconstructed from the path. Declared names resolve, arity and distinctness survive, and every pair of stimuli differing only in WHICH declared things the slot binds is identified. Measured over the 34 live `reference-topology` coordinates: the never-discharged count falls eighteen → six, and the twelve that left the list split **six discharged and six corpus-dead** — their canonical bind is the binding the corpus already writes, because the slot holds the first-declared relation — which C1e enumerates as a corpus fact rather than a walk gap, and which a fixture declaring its input relation second would make live immediately. Distinctness then took two more: the law says `join.with` differs from `from` and `graph.edgeTo` from `edgeFrom`, so `distinctFrom` rides on the operand map beside the namespace, the census carries it onto the locator, and the canonical rebind SKIPS the sibling operand's own binding — the self-join and the degenerate edge the unconstrained pick produced are gone, and both coordinates are corpus-dead for a measured reason (the sibling-skipping pick is the next declared name, exactly the binding the corpus writes; a fixture joining a third-declared relation makes the erasure move immediately). The last three (`toGrain#incidence`, `project.keep` both facets) were refused because the law writes the SAME binding a second time in the result's own declaration (`sameSet(out.grain, d.toGrain)`, `sameSet(fieldNames(out), d.keep)`), which round 30 read as the coordinate's extent being wider than its locator — a census change. The MIRROR dissolved that: the measurement showed the equation holds in EVERY corpus declaration, unlawful ones included, so taking the OTHER SIDE of the equation as the pool satisfies it by construction with a one-sided locator. The census change was never needed; the law itself was the pool. The never-discharged list is now EMPTY — the round-25 eighteen fully resolved — and the only manufactured boundary defect left anywhere is `bin.closure` on FX_H_READINGS_BINNED_DROPS_TEMP (forgetting the closure leaves the binned result underivable) — and `structure.peers[]#incidence` -- the sixth residue when the binding quotient landed -- was mended by exactly the DECLARATION that record called for: the structure now carries the same `x-fsds-operands` map the branches carry, an array's ELEMENTS inherit their annotated property's namespace, and the peer sets rebind to declared relation names. The coordinate is DISCHARGED on every fixture where it moves, and the image is lawful in BOTH binding regimes, measured rather than asserted: where the canonical bind lands on a BASE relation the divergence law is conditioned on every member being an aggregate, so the image carries no finding at all; and where the bind lands on two AGGREGATES -- one declaration order away, pinned in `necessity.test.ts` -- the law FIRES on the rebound set and the image is judged illegal `REL_PEER_GRAIN_DIVERGENCE`, which is not a boundary refusal but the semantic distinction under test, the same principle that admits a slot-local erasure producing the corpus's own rule. Neither regime depends on the corpus's declaration order, so the operand-typing question is answered by the corpus in miniature and in both directions. Reach fell 4 -> 2 because two committed peer sets already name their structure's first two relations and the rebind is the identity on them; no verdict moved, and no witness names the coordinate. **The round-25 stimulus is now admitted**: on `FX_N_NESTED_SUBTOTAL_AT_PREFIX`, rebinding the first level from `country` to `revenue` moves exactly one path, leaves both sides with a clean derivation boundary, flips the verdict admissible → `REL_GRAIN_SUBTOTAL_MISMATCH` under the already-existing cause `CASE_NESTED_SUBTOTALS_OFF_GRAIN`, and `checkWitness` accepts it for `nest.levels#incidence` — the discharge this question was opened for. **What the discharge costs is measured, not conceded**: the rebinding lands on ONE arrangement, so forgetting incidence also forgets order, and the committed `#order` witness's own pair — whose sides differ only in the arrangement — is admitted for `#incidence` too. An erasure that PRESERVED the arrangement could not identify the fixtures that differ in which declared names are bound, so this is not a defect in the choice of image; it is the isolation obligation's stated one-degree-of-freedom intent stopping at the one place enforcing it would refuse the coordinate outright. The rule that ATTRIBUTES a collision's difference to the coordinate it names now exists at ADMISSION: `DIFFERENCE_MISATTRIBUTED` refuses a witness whose stimuli differ only in the arrangement of one list, because that difference is `#order`'s degree of freedom destroyed collaterally -- the same pair stays admissible for `#order` alone and for the joint set with incidence, since the owner is then named. No committed witness is refused by the rule (the round-33 sweep measured zero genuine hazards over committed pairs; the hazard was authored-only, and authored stimuli are unbounded, which is why the rule lives at admission rather than as a pre-filed ratchet). The prototype's division — thirteen reached, eight refused — was pessimistic in one place and right elsewhere: its refusal test was coordinate-wise while evidence is refused per-stimulus, so `bin.field`, counted unreachable because the retained binned field is written a second time, is discharged wherever its rebinding lands on a declared field the boundary accepts; `toGrain`, `keep` and `edgeTo` really are refused, and their coordinate's extent being wider than its locator remains the census change a quotient for them has to make. **No verdict moved on the erasure side**: `witnesses.json` is unchanged and the supersession classes were over IMAGES, not verdicts. Filing under the new quotient then happened, and it produced the sharpest correction of the whole arc: the round-25 pair was filed for `nest.levels#incidence` and the verdict moved unresolved → witnessed — and it was WRONG to, because forgetting incidence is a canonical rebinding that lands on ONE arrangement and takes `nest.levels#order` with it while the list survives. Two definitions of primitive standing had been running side by side: `primitiveRatified` conferred it from `coordinates.length === 1`, the witness audit classified the same argument as destroying a sibling facet, `final-quotient` carried a third copy of the syntactic rule, and the subtraction gate never consulted the drift checker at all — so every consumer was internally consistent, the ledger re-recorded green, and the composition was not. There is now ONE classifier (`support.ts`), consumed by the standing function, the audit, the closure ledger and the final quotient, and the drift check is part of `analytical:subtraction:gate`. The test it applies is the CARRIER, not the leaf: collateral INSIDE what the erasure removes — a member refinement of the declared leaf, or a declaration under a holder the erasure deletes — is a sub-distinction, so subsumption stays correct and those witnesses keep primitive standing; a reference-topology facet at the SAME locator while its carrier survives is an independent degree of freedom destroyed in place, and does not ratify. The filed witness still HOLDS and stays on file as evidence — `DIFFERENCE_MISATTRIBUTED` does not fire on an occupant difference — but the verdict returned to `unresolved`, because `witnessed` in this vocabulary means primitive ratification and the collateral is a sibling facet. The check is now inadmissible at the gate rather than visible only in a test: `subtraction --gate` reports the drift by name. One published verdict moved with it — `assertion.aggregate.along#present` was already `witnessed` under the syntactic rule, and its own adjudication prose had always said the witness "does NOT by itself establish the coordinate as a primitive analytical axis"; under the carrier test its collateral is conditional (the erasure deletes the list), so it keeps primitive standing and the published ledger is consistent rather than retroactively demoted. **And the classifier TRIAGES the candidates before anything is filed.** Run over the live basis candidates as single-coordinate witnesses, it partitions them 74 atomic / 8 own-refinements / 2 sibling-facet / 1 outside: 61 of the 64 unresolved candidates could in principle be ratified, and exactly three can never be ratified by a primitive claim — `nest.levels#incidence` and `toGrain#incidence`, each taking its own `#order` with it, and `structure.peers[]#present`, whose erasure reaches outside the holder it names. Those three are owned by the interaction family rather than by a primitive claim, and filing proceeds against this measured partition instead of discovering the standing question afterwards — which is the round-38 mistake, now unrepresentable here because the pin is two-directional: a later erasure change that widens or narrows the unwitnessable set fails it.  **And the first witness under the repaired standing is FILED.** `evidence.grainWitness#incidence` moves unresolved -> witnessed on an AUTHORED stimulus whose judgment follows from an already-existing cause: the declared witness column becomes one that repeats across rows, and the corpus's fan-out cause (`REL_GRAIN_FANOUT`, INSTANCE evidence) turns an admissible judgment illegal. The classifier classes it ATOMIC, so the witness ratifies primitive standing rather than a coarser claim -- 59 of 60 holding single-coordinate witnesses now ratify -- and the drift check that would have caught the round-38 overclaim is green on all three bases. It is the first verdict movement filed against the triage rather than discovered to be one. **And a SECOND witness is filed under the same standing.** `relation.derivedBy.aggregate-to-grain.from#incidence` moves unresolved -> witnessed on an authored pair over the committed `FX_NESTED_SUBTOTAL_OFF_HIERARCHY`: the a-side is illegal under the already-existing cause `CASE_NESTED_SUBTOTALS_OFF_GRAIN` (`REL_GRAIN_SUBTOTAL_MISMATCH`, a subtotal at a grain the nest does not declare) because the committed declaration aggregates the `hierarchy` relation, and moving `structure.relations.subtotals.derivedBy.from` to `sales` makes the same declaration admissible while nothing else about the fixture differs. The classifier classes it ATOMIC, so it ratifies primitive standing -- 60 of 60 holding single-coordinate witnesses now ratify -- and the drift check is green on all three bases. It is a coordinate the closure gate was waiting on nowhere: filing it moves the unresolved count 67 -> 66 and no carrier's diagnosis, which is what the targeted triage predicts for a candidate that blocks nothing. **And a THIRD witness is filed, this one on a MEMBER PAIR.** `field.additivity.kind:non-additive~ratio-measure` moves unresolved -> witnessed on an authored pair over the committed `FX_GDP_PER_CAPITA_ROLLUP_MEAN`: its `gdp_per_capita` field is a ratio measure averaged to a region grain, so the committed side is illegal `REL_RATIO_MEASURE_AVERAGED`, and declaring the same field non-additive makes the judgment admissible while nothing else about the fixture differs. The classifier classes it ATOMIC, so it ratifies primitive standing -- 61 of the 61 holding single-coordinate witnesses now ratify -- and the drift check is green on all three bases. Filing it moves the unresolved count 66 -> 65, the freeze split to 19 witnessed / 71 unresolved, and the ratifiable set to 62. The population lesson repeats with a twist worth keeping: the patched side's `_PATCHED` id ALREADY exists, minted by the additive-against-ratio-measure witness over the same base, so this filing swaps one synthesized specimen without adding a distinct id -- 26 ids repeat rather than 27, and 165 specimens carry an id-resolving outcome rather than 166. That the same base fixture now carries two filed member-pair witnesses, differing only in which additivity kind the patched side declares, is the member-pair distinction being earned twice over rather than once. **And a FIFTH witness is filed, on a derivation's FIELD binding.** `relation.derivedBy.normalize.field#incidence` moves unresolved -> witnessed on an authored pair over the committed `FX_SHARE_OF_AVERAGE_SCORE`: the committed declaration normalizes the non-additive `avg_score`, illegal `REL_ADDITIVITY_NORMALIZE_NONADDITIVE` under `CASE_NORMALIZED_AVERAGES`, and binding the relation's key field `region` instead is admissible -- so which field a normalize reads is the degree of freedom that decides whether the additivity law fires. It classes ATOMIC and ratifies (63 of the 63 holding single-coordinate witnesses), taking the subtraction to 63 unresolved of 118, the freeze split to 21 witnessed / 69 unresolved and the ratifiable set to 60. It is the FIRST filing that reaches a closure CARRIER: the two `normalize~X` closures now carry obligation 8's composite diagnosis, where the previous four filings left the closure diagnosis untouched because they blocked nothing. Its `_PATCHED` id is new rather than shared, so the specimen population gains a distinct id for the first time in three filings. **And a FOURTH witness is filed, on the null enum's second member pair.** `observation.null:censored~suppressed` moves unresolved -> witnessed on an authored pair over the committed `FX_SURVIVAL_MEAN_WITH_CENSORED_ROWS`: the corpus reads a censored bound as an observed value, which is illegal `REL_NULL_CENSORED_AS_OBSERVED`, and writing the `suppressed` member at that same slot leaves `null:missing-mechanism` outstanding rather than a finding, so the two members are separated by which obligation they attract and not by a difference in encoding. The classifier classes it ATOMIC, so it ratifies primitive standing -- 62 of the 62 holding single-coordinate witnesses now ratify -- and the drift check is green on all three bases. Filing it moves the unresolved count 65 -> 64, the freeze split to 20 witnessed / 70 unresolved, and the ratifiable set to 61. Two structural notes. First, a three-member enum now has TWO of its three member pairs witnessed -- `absent~censored` and `censored~suppressed`, which between them fix the censored member against both of its neighbours -- and the third, `suppressed~<absent>`, is of the same authorable shape. Second, the `_PATCHED` id is minted per BASE fixture rather than per witness, so a base carrying two filed witnesses contributes two fixtures under one id: this filing moves neither the distinct-id count (111) nor the repeated-id count (26), and only the oracle-bound figure (165 -> 164), because an id the oracle does not know cannot be resolved to an outcome. **And the terminal class for the three is NOT retention.** `required-derived-vocabulary` has two clauses and the one-clause policy text conflated them: CANDIDACY is the erasure test the policy is phrased in (an independently grounded cause requires a distinction that becomes unexpressible when exactly that coordinate is erased), and ADMISSION is what `final-quotient` enforces (the verdict must name a LIVE RETAINED coordinate the content is derivable from — invariant 17's factoring, which is why `derivedBy.kind` is retained and not witnessed). `nest.levels#incidence` satisfies candidacy and fails admission — nothing the kernel retains carries its content — so retention was refused by the close condition by name and the coordinate stays `unresolved`. That is a structural blocker rather than a bookkeeping gap: `witnessed` is measured impossible for it, `representation-artifact` is false (the distinction is real and oracle-separated), and `not-yet-admitted` requires removing it from the kernel and losing the distinction. Obligation 8 admits only non-primitive, non-interaction, adjudicated dependencies, so the three structurally-unwitnessable coordinates (`nest.levels#incidence`, `toGrain#incidence`, `peers[]#present`) have no terminal class this vocabulary can name without one of those three moves — a decision about the vocabulary, recorded rather than worked around.**And non-identity is not evidence.** 47 of the 61 ratifiable candidates change a fixture, but a witness needs two stimuli the oracle SEPARATES that the erasure identifies, and the constructibility sweep measures that against committed fixture pairs and against the synthesized specimen shapes: exactly ONE candidate is separable by a committed pair (`evidence.rows.*#present`, and the pair is about the rows' CONTENT — both sides carry rows, so it has never been filable as a presence witness), 17 have such a shape among the specimens (raw material for authoring, not citable stimuli, since a specimen repeats ids), and the remaining 44 have no separating shape at all. The bottleneck is therefore EVIDENCE rather than the instrument: every candidate can now be imaged and every class is known, and what is missing for the 44 is a discriminating case the corpus does not carry, and for the 21 an authored stimulus whose judgment follows from an already-existing cause. `C1f` pins the refusal causes — six at the landing, five since the peers declaration — the admitted authored pair, and the refused arrangement-only recast; `C1h` keeps the prototype that predicted the division and pins that the landed executor agrees with it on every coordinate both express, so the prediction cannot drift into a second definition of the erasure.
+- **Absence can be the finding under test.** Compare a left-closed bin
+  with the same bin lacking its boundary convention. Both declarations
+  type. The latter produces `REL_BIN_CLOSURE_UNDECLARED` under
+  `CASE_WHICH_BIN_GETS_TEN`. Erasing only the convention can therefore
+  witness a distinction. Removing the entire bin tests a different
+  proposition, as the [presence experiment](#does-the-declaration-matter-and-who-owns-it)
+  shows. An erasure that creates a dangling input, an underivable result
+  or a cycle fails [isolation](../../packages/ds-codegen/src/analytical/necessity.ts)
+  even when it touches only the intended slot.
+- **Rebind a reference within its declared namespace.** Use the
+  [census](../../packages/ds-codegen/src/analytical/census.ts) and
+  [erasure plan](../../packages/ds-codegen/src/analytical/erasure-plan.ts).
+  Respect operand distinctness and equations with the result, such as
+  projection fields matching the keep list. A canonical choice that
+  already appears in every fixture needs a different specimen before
+  it can demonstrate a loss. Compare both outcomes and erasure images.
+  For example, duplicate and unique orders both contain rows. Erasing
+  both sets can hide their difference without isolating row presence.
+- **Distinguish a collision from primitive support.** Rebinding a list
+  can also erase its order. An arrangement-only change belongs to order.
+  Even a genuine change of membership may lose a sibling facet while
+  the list survives. Check [support](../../packages/ds-codegen/src/analytical/support.ts)
+  and [the audited footprints](../../packages/ds-contracts/analytical-fixtures/erasure-footprints.json)
+  before assigning a verdict. Conditional refinements inside a deleted
+  holder differ from a sibling that survives independently. A holding
+  pair alone proves neither primitive standing nor recoverability from
+  other retained coordinates. For the latter, require an explicit
+  [factorization](../../packages/ds-codegen/src/analytical/final-quotient.ts)
+  and test it against the retained basis.
 - **The ORDER facet is emitted only where the declaration says the sequence is read, and a JSON array cannot say that by itself.** `addReference` used to emit `arity`, `order` and `incidence` for every name list, with `list` read from the emitted schema — and that schema carried no set-versus-sequence fact, because the five plain name-list declarations were identical but for `minItems` while the authority lived in the laws (`project.keep` is compared with `sameSet(fieldNames(out), d.keep)`; `nest.levels` is compared positionally by `isDeclaredNestGrain`, and `toGrain` against it). Permuting each list at its own slot measured the difference: `project.keep` and `structure.peers[]` never move a judgment over the instances each has that are long enough to permute, so their `#order` measured the encoding; `nest.levels` moves it; and `along`, `nonAdditiveAlong` and `grainWitness` had no committed instance long enough to permute at all. **The fact now lives on the declaration.** Every array-of-Name in `relation-model.ts` carries `x-fsds-sequence`, `listFacets` THROWS on a list that carries neither value — so a new name list arrives failing rather than silently gaining a facet nothing can adjudicate — and the five set-valued facets left the kernel with `representation-artifact` verdicts, which `final-quotient` recognizes as a third factorization form (`declared-set-order`) rather than as a reason string. What the corpus could not decide is stated rather than glossed: the untested class is not the inert class, which is why `toGrain#order` — no committed instance long enough to permute — is settled by an authored stimulus instead. A further asymmetry runs the same way and is still open: `relation.grain` is a name list declared as a union, so the walk emits the leaf and none of the three facets at all, and its order is inert over the 32 multi-element instances the corpus carries. The same facet's ARITY is a separate question and does not have one answer: `nonAdditiveAlong#arity`, `grainWitness#arity` and `peers[]#arity` each carry an authored pair whose sides differ at exactly that coordinate, while `toGrain#arity` is **not independently erasable** — the law requires the declared result grain to equal the target grain as a set, so truncating the target alone leaves the image unable to type its own result — and `nest.levels#arity` is evidence-blocked, because a three-level nest is admissible exactly as a two-level one is. A shape gap is therefore not one thing, and the class it was filed under said nothing about which.
 - **Endpoint bindings affect the conservation judgment independently.** In the [flow case](../../scripts/analytical-inventory/endpoint-incidence/expected.json), changing either reference can split a leaking interior node into terminals. Another interior node remains balanced. Reversing every edge exchanges incoming and outgoing amounts and preserves the leak. The [replay](../../scripts/analytical-inventory/endpoint-incidence/replay.mjs) checks the amounts, locations and both reference erasures under every input-field order. Each erasure must leave its surviving sibling distinct. When the two listings for a joint claim disagree, that claim is inadmissible. The single witnesses establish neither joint confluence nor an isolated discriminator. The closure census in `closure.test.ts` checks which normalizations consume a primitive.
 - **Binning can invalidate the declared grain.** The position of a reading is a quantitative key. Replacing the value by its interval leaves positions distinct. Replacing the position by its interval can merge positions within that interval. Separated positions can still remain distinct, so the declaration alone owes `grain:declared`. The [independent predictions](../../scripts/analytical-inventory/bin-incidence/expected.json) and [replay](../../scripts/analytical-inventory/bin-incidence/replay.mjs) check this distinction against the filed `relation.derivedBy.bin.field#incidence` witness, including a wrong obligation and a wrong erasure. The arithmetic is an external example of possible key loss. The engine judges the declarations. Under closure obligation 8, forgetting the selected field during normalization consumes an independently necessary distinction and cannot establish the discriminator alone.
-- **A witness side's required outcome must be a judgment the corpus supplies.** The pool is the corpus's own causes and obligations plus the ABSENCE of a finding on a near-neighbour; the boundary's well-formedness refusals are deliberately not in it, because the doctrine's own line says they carry no corpus case. Measured on the six join-cardinality member pairs, which had stood as one undifferentiated block. One carries a holding witness — `one-to-many~many-to-many`, whose sides are both corpus-licensed, the second reaching the corpus's `grain:declared` obligation because a join multiplying on both sides determines no result grain. Five do not, for two different reasons. `one-to-one~many-to-one` is refused because the authority determines the same result grain for both members, so no cause separates them; the other four are refused because the only distinguishing outcome on one side is `REL_DERIVATION_RESULT_NOT_DERIVABLE`, and a pair whose distinction IS a well-formedness refusal is not evidence about the coordinate -- it is evidence that one of the two declarations does not type. **Whether such a pair should nonetheless count is open**, and it is the first refusal here that turns on the KIND of required outcome rather than on the erasure or the corpus. The family is recorded rather than left as a backlog: a coordinate the authority cannot distinguish stays unresolved with that reason, which is a result and not a pending question. **And the pool is now a CLAUSE rather than a stated intention.** Nothing enforced it while a hand adjudication's cause was free text, so an authored pair could present a well-formedness refusal as if a cause explained it. `checkWitness` now reads the pool off the SAME oracle the sides resolve against and refuses an authored outcome that names no diagnostic, names a `REL_DERIVATION_*` code, or cites a code or term the corpus does not carry (`OUTCOME_NOT_CORPUS_SUPPLIED`). Measured before landing: all thirty-seven hand-adjudicated sides already on file cite the corpus, so the clause refuses no existing witness, and it is pinned two-directionally — the clause refusing a filed witness fails, and the clause admitting an authored refusal fails. **And WHICH side carries the refusal is the whole question, which the specimen population cannot answer.** `separatingPairs` clones a base fixture and keeps its id, so a specimen pair can show a judgment that names nothing on either side while the COMMITTED fixture at that id carries an ordinary corpus cause. Re-measured over the three remaining single-path candidates, as each would actually be filed: `relation.derivedBy.graph.value#incidence` and `relation.derivedBy.normalize.field#incidence` author cleanly — their committed sides are illegal under `REL_FLOW_NOT_CONSERVED` and `REL_ADDITIVITY_NORMALIZE_NONADDITIVE` respectively — while `relation.derivedBy.project.from#incidence` does not, because the side that fails to type is the AUTHORED one.  **And the pool clause checks VOCABULARY where a second clause checks APPLICABILITY.** A hand adjudication states what the engine will say about a stimulus the oracle does not carry; `OUTCOME_NOT_CORPUS_SUPPLIED` verified that the cited cause exists in the corpus, which is a fact about the vocabulary and not about this stimulus, and nothing compared the declaration against the engine. `OUTCOME_NOT_OBSERVED` now re-judges the authored side and refuses a declaration the engine does not produce. The clause has a filed casualty, and it is the right one: `evidence.grainWitness#incidence` declared `REL_GRAIN_FANOUT` for a witness column named `orders` — the RELATION, not a declared column — and the finding came from `row[f]?.value ?? "null:" + absent` repeating the same sentinel in every row, so a missing-field lookup was read as observed repetition. A witness is read only from rows that carry a value for every named column: an unresolved column leaves a SCHEMA-class `grain:declared` obligation, a declared column with no observations leaves an INSTANCE-class one, and a duplicated readable value still produces the instance finding. A unique readable value is admissible only when every SUPPLIED row was readable, because the two directions range over different populations: a repeat among the readable rows refutes uniqueness over the supplied population, which contains them, while the absence of a repeat over a proper subset establishes nothing about the rows that were discarded — each may carry a key that repeats one already read. A partially readable witness therefore leaves the same INSTANCE-class obligation standing. The fabricated entry is removed, the verdict is `unresolved` with that reason, and the replacement pair needs rows that do not yet exist — one declared column unique, another repeating — which is corpus work for the next slice. NON-CLAIM: the two unreadable states are distinguished by EVIDENCE CLASS and detail rather than by two catalogued codes; giving the declaration-level defect its own diagnostic means a catalogue entry plus a corpus case and its near-neighbour, and that is not done here. So of the seventeen specimen-shape candidates exactly ONE is closed by the pool clause and sixteen remain authorable, which is a narrower and more useful statement than "seventeen are backlog".
+- **A witness needs a corpus-licensed reason on each side.** Resolve both
+  sides first. A named holdout can document why a declaration fails to
+  type without providing evidence for a semantic distinction. A patched
+  fixture needs a hand adjudication. Check its vocabulary against the
+  oracle and its applicability against the actual judgment. A missing
+  diagnostic on an illegal side cannot explain a distinction. The absence
+  of a finding on a legal neighbour is meaningful.
+
+  Use the declared sets in [codes.ts](../../packages/ds-codegen/src/analytical/codes.ts).
+  `REL_DERIVATION_DISCARDS_MEMBERSHIP` is a catalogue cause. In contrast,
+  `DERIVATION_DIAG.RESULT_NOT_DERIVABLE` means the declared result cannot
+  follow from its inputs. The spelling shared by the codes has no standing.
+  For example, the flattened orders holdouts coincide after merging
+  interval and ratio. Reinterpreting the amount fails typing, so neither
+  ordering of that pair proves the distinction necessary.
+
+  Check [witness admission](../../packages/ds-codegen/src/analytical/necessity.ts)
+  itself. An outcome can fail eligibility (`OUTCOME_NOT_CORPUS_SUPPLIED`),
+  disagree with an observed patch (`OUTCOME_NOT_OBSERVED`), or fail
+  isolation independently. An erasure that retains a finding under the
+  same key may hide a second cause. An unevaluated comparison cannot
+  support admission. See the [two orderings and masking controls](../../packages/ds-codegen/src/analytical/necessity.test.ts).
+
+  Grain evidence has its own population requirement. A repeated value
+  among readable rows refutes uniqueness even if other rows are unreadable.
+  Unique values on a proper subset leave the obligation open. Distinguish
+  an unresolved column (schema evidence) from a declared column lacking
+  observations (instance evidence) even when both owe `grain:declared`.
 - **Where it lives** (decision D1, recommended, not decided): relation contracts at `packages/ds-contracts/relations/<Name>/<Name>.relation.json` against `relation.contract.schema.json` (exists; today only fixtures instantiate it, inline under `analytical-fixtures/`); pack authoring source at `packages/ds-contracts/analytical-pack/` (exists); engine at `packages/ds-codegen/src/analytical/` (exists: the corpus-integrity checker and the stage-1 engine) with its own `RelationIR` / `ProjectionIR` module rather than growing `ir.ts`. Emitters extend the existing target packs so tokens, styles, admission, and the CI generated-tree diff apply unchanged.
 - **The tabular oracle and `Table`** (decision D2, a probe, not a commitment): the existing `Table` component (`CODEGEN-TABLE-COMPOUND-PARTS-REALIZATION-01`) is the *candidate* realization of the tabular projection. The probe is whether it can carry a genuinely lossless peer projection of every stage-3 structure — multi-relation graphs, distribution-shaped cells, uncertainty, null kinds, units, derivation lineage. If it cannot, that does not falsify the normal form; it falsifies the assumption that one table component is the canonical human-readable oracle, and the oracle is then the typed relational serialization, rendered as several coordinated tables.
 
@@ -592,7 +796,9 @@ The doctrine is wrong, and should be narrowed or abandoned, if any of the follow
 
 ## What counts as complete
 
-Two bars, so the lane can neither stop early nor be denied a stopping point.
+State which claim the evidence supports. The
+[capability contract](analytical-capability-contract.md) defines the
+observations required for each milestone.
 
 | Bar | Requires |
 |---|---|
@@ -600,11 +806,24 @@ Two bars, so the lane can neither stop early nor be denied a stopping point.
 | **Projection system functionally complete** (end of stage 5) | Given structure + evidence + task, the legal projection set is enumerable; aliases are generated; combinators type from their parts; task understatement cannot evade channel-induced obligations; tabular and one visual target consume the same IR; a machine-comparable claim set proves the lore oracle; runtime conformance is witnessed against real rows; navigational and textual projections derive from the same source; losses and residues are explicit. |
 | **FSDS substrate experiment complete** (end of stage 6) | The same analytical IR crosses at least one genuinely hostile non-DOM realization after the web proof with zero per-target semantic interpretation; target-pack differences are channel inventories, not relation branches; the rail binds the projection program and the runtime witness without claiming pixel determinism; residue remains non-empty per family. |
 
-The semantic core can be called complete at the first bar without waiting for the third; the project thesis is not settled before the third. Stage 6 is what says whether this taught something about compositional normal forms or merely built a good web analytical grammar.
+Consider the [isolated-node probe](../../scripts/analytical-inventory/graph-occurrences/README.md).
+Removing one of two isolates leaves every edge intact. Predict the surviving
+node from the declared population, then check the result and each decoded
+peer against that prediction. Counting edges misses the change. Comparing
+the peers only to each other can miss a wrong source population.
+
+That check establishes a distinction in the graph result. A claim about
+navigation also needs an observed route to the surviving node. A claim
+about transfer requires the receiving target to preserve that same identity
+without reconstructing the population from incident edges. The FSDS thesis
+requires this last kind of evidence even when the semantic core is settled.
 
 ## What this does not claim
 
-- It does not claim the projection space, the enumerator, or any realization is built, and it does not claim stage 2 is ratified. The corpus contract and its integrity checker exist; the L0–L2 kernel — relation model, engines, schema emission, and the necessity census — is built and tested, and that kernel is what `status: active` ratifies. The L3 derivation algebra and the erasure, quotient, closure and receipt apparatus are built and tested under an open close condition; nothing past L0–L2 is ratified by this document.
+- The construction and subtraction result applies to L0–L2. Bounded
+  consumers and their runtime witnesses carry the scope stated in the
+  [capability contract](analytical-capability-contract.md). Stage 2
+  ratification, general enumeration and full realization remain open.
 - It does not claim the field algebra is complete, and it does not claim every term in the appendix has earned its place. It claims the *layering* is right, expects the fields to grow, and requires each to carry a necessity witness before stage 1 keeps it.
 - It does not claim that a case's prose is exhausted by its declared terms. The mechanical claim is narrower: every declared vocabulary reference resolves, the vocabulary equals this document's appendix, and no form name appears outside the colloquial field. Semantic completeness is what the structured relation representation of stage 1 provides; prose cannot.
 - It does not tell anyone what "revenue," "temperature," "country," or "customer" *is* in the world. It can say a value has ratio semantics, a currency unit, temporal extent, aggregation rules, provenance, and uncertainty. That is analytical meaning, not denotation. Concept identity, causal structure, and source ontology are deliberately out of scope so that, if a later layer needs them, it is possible to tell which layer did the work.

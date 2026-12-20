@@ -2,6 +2,7 @@
 // @generated:start imports
 import { computed, useId } from "vue";
 import { useTextField } from "./useTextField.js";
+import { createNativeFormReset } from "../../primitives/native-form-reset.js";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
 // @generated:end
 
@@ -47,6 +48,7 @@ const behavior = useTextField({
   defaultValue: props.defaultValue,
   onChange: (...args) => props.onChange?.(...args),
 });
+const vNativeFormReset = createNativeFormReset(() => behavior.resetValue(), () => behavior.value.value, () => behavior.getValueResetTarget());
 // @generated:end
 
 // @generated:start classes
@@ -72,7 +74,7 @@ const instanceId = useId();
     <label :class="'text-field__label'" :id="`${instanceId}-label`">
       <slot name="label" />
     </label>
-    <input :class="'text-field__field'" @input="(e) => requestNativeTextChange(e, () => behavior.setValue((e.currentTarget as HTMLInputElement).value), () => behavior.value.value)" :type="props.type" :value="behavior.value.value" :disabled="props.disabled" :name="props.name" :required="props.required" :aria-invalid="props.invalid" :aria-labelledby="$slots.label ? `${instanceId}-label` : undefined" :aria-describedby="[$slots.description ? `${instanceId}-description` : null, $slots.error && props.invalid ? `${instanceId}-error` : null, props.ariaDescribedby].filter(Boolean).join(' ') || undefined" />
+    <input :class="'text-field__field'" v-native-form-reset @input="(e) => requestNativeTextChange(e, () => behavior.setValue((e.currentTarget as HTMLInputElement).value), () => behavior.value.value)" :type="props.type" :value="behavior.value.value" :disabled="props.disabled" :name="props.name" :required="props.required" :aria-invalid="props.invalid" :aria-labelledby="$slots.label ? `${instanceId}-label` : undefined" :aria-describedby="[$slots.description ? `${instanceId}-description` : null, $slots.error && props.invalid ? `${instanceId}-error` : null, props.ariaDescribedby].filter(Boolean).join(' ') || undefined" />
     <span :class="'text-field__description'" :id="`${instanceId}-description`">
       <slot name="description" />
     </span>

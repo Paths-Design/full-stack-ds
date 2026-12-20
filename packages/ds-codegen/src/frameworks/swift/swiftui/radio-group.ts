@@ -46,7 +46,7 @@ export function emitNativeRadioGroup(ir: ComponentIR, exportName: string): strin
     `        self._selection = ControllableState(controlled: ${channel.valueProp}, defaultValue: ${defaultValue ?? '""'}, onChange: ${channel.changeHandlerProp})`);
   if (labelProp) lines.push(`        self.${labelProp} = ${labelProp}`);
   if (hasOrientation) lines.push("        self.orientation = orientation");
-  lines.push("    }", "", "    private var choices: some View {",
+  lines.push("    }", "", "#if os(macOS)", "    private var choices: some View {",
     `        SwiftUI.Picker(${labelProp ?? '""'}, selection: selection.binding()) {`,
     `            ForEach(${optionsProp}, id: \\.${valueMember}) { item in`,
     `                SwiftUI.Text(verbatim: item.${labelMember}).tag(item.${valueMember})`);
@@ -58,6 +58,27 @@ export function emitNativeRadioGroup(ir: ComponentIR, exportName: string): strin
   lines.push("            }", "        }", "        .pickerStyle(.radioGroup)", "    }", "", "    public var body: some View {");
   if (hasOrientation) lines.push("        if orientation == .horizontal {", "            choices.horizontalRadioGroupLayout()", "        } else {", "            choices", "        }");
   else lines.push("        choices");
-  lines.push("    }", "}", "// @generated:end");
+  lines.push("    }", "#else", "    private var nativeOptions: some View {",
+    `        ForEach(${optionsProp}, id: \\.${valueMember}) { item in`,
+    "            SwiftUI.Button {",
+    `                selection.binding().wrappedValue = item.${valueMember}`,
+    "            } label: {", "                HStack {",
+    `                    SwiftUI.Image(systemName: selection.value == item.${valueMember} ? "largecircle.fill.circle" : "circle")`,
+    `                    SwiftUI.Text(verbatim: item.${labelMember})`,
+    "                }", "            }");
+  if (disabledMember) lines.push(`            .disabled(item.${disabledMember}${disabledOptional ? " ?? false" : ""})`);
+  lines.push(`            .accessibilityLabel(item.${labelMember})`);
+  if (helpMember) {
+    const optional = members.find(entry => entry.name === helpMember)?.optional;
+    lines.push(`            .accessibilityHint(item.${helpMember}${optional ? ' ?? ""' : ""})`);
+  }
+  lines.push(`            .accessibilityAddTraits(selection.value == item.${valueMember} ? .isSelected : [])`,
+    "        }", "    }", "    public var body: some View {", "        Group {");
+  if (hasOrientation) lines.push("            if orientation == .horizontal { HStack { nativeOptions } }",
+    "            else { VStack(alignment: .leading) { nativeOptions } }");
+  else lines.push("            VStack(alignment: .leading) { nativeOptions }");
+  lines.push("        }", "        .accessibilityElement(children: .contain)");
+  if (labelProp) lines.push(`        .accessibilityLabel(${labelProp})`);
+  lines.push("    }", "#endif", "}", "// @generated:end");
   return lines.join("\n");
 }

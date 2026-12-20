@@ -47,6 +47,8 @@ import {
   loadCodomainAdjudications,
   loadCensusSnapshot,
   loadOracle,
+  corpusSupplied,
+  outsidePool,
   loadRemovals,
   loadWitnesses,
   outcomeFrom,
@@ -68,6 +70,51 @@ import type { RelationalStructure } from "./relation-model.js";
 import { type Fixture, loadFixtureValidator } from "./structure.js";
 
 const oracle = loadOracle();
+
+describe("holdout causes in the necessity oracle", () => {
+  it("allows the catalogued membership diagnostic despite its shared prefix", () => {
+    const outcome = oracle.outcomeOf("FX_PROJECT_DROPS_NEST_LEVEL")!.outcome;
+    expect(outcome.codes).toEqual(["REL_DERIVATION_DISCARDS_MEMBERSHIP"]);
+    expect(outsidePool(outcome, corpusSupplied(oracle))).toBeUndefined();
+  });
+
+  it.each(["a", "b"])("refuses a named typing failure on side %s even when erasure collides", label => {
+    const invalid = { fixture: "FX_H_ORDERS_FLATTENED_REINTERPRETS_AMOUNT" };
+    const valid = { fixture: "FX_H_ORDERS_FLATTENED_DROPS_REGION" };
+    const witness = {
+      coordinates: ["field.transformation:interval~ratio"],
+      a: label === "a" ? invalid : valid,
+      b: label === "b" ? invalid : valid,
+    };
+    const check = checkWitness(witness, kernel, oracle);
+    expect(check.ok).toBe(false);
+    expect(check.failures).toEqual([{
+      code: "OUTCOME_NOT_CORPUS_SUPPLIED",
+      detail: expect.stringContaining(label + ": REL_DERIVATION_RESULT_NOT_DERIVABLE"),
+    }]);
+  });
+
+  it("identifies the same conservation debt with absent rows and an unreadable edge", () => {
+    for (const id of ["FX_FLOW_DECLARED_CONSERVED_NO_ROWS", "FX_H_ROUTES_CONSERVED_ONE_EDGE_UNREADABLE"]) {
+      expect(oracle.outcomeOf(id)?.outcome, id).toEqual({
+        status: "unproven", codes: [], terms: ["invariant:conservation"],
+      });
+    }
+  });
+
+  it.each([
+    "FX_H_ORDERS_FLATTENED_REINTERPRETS_AMOUNT", "FX_H_DAILY_ROLLUP_INVENTS_MARGIN",
+    "FX_H_ORDERS_JOINED_INVENTS_DISCOUNT", "FX_H_SALES_NESTED_DROPS_STATE",
+    "FX_H_READINGS_BINNED_DROPS_TEMP", "FX_H_SHARES_NORMALIZED_ON_ABSENT_FIELD",
+  ])("retains the refusal without admitting it as a semantic witness for %s", id => {
+    const outcome = oracle.outcomeOf(id)!.outcome;
+    expect(outcome).toEqual({
+      status: "illegal", codes: ["REL_DERIVATION_RESULT_NOT_DERIVABLE"], terms: [],
+    });
+    expect(outsidePool(outcome, corpusSupplied(oracle))).toContain("well-formedness refusal");
+  });
+});
+
 const kernel = loadCensus();
 const kernelIds = new Set(kernel.map((c) => c.id));
 const stage1 = loadCensusSnapshot();
@@ -950,9 +997,9 @@ describe("C3 — the harness is falsified", () => {
       // b is clean and the same erasure introduces nothing there either, so the
       // clean side is discharged and the hostile side is what cannot be settled.
       expect(r.isolation.find((i) => i.side === "b" && i.coordinate === relInc.id)!.result).toMatchObject({ state: "discharged", by: ["no-introduced-finding", "quotient-legal", "slot-local"] });
-      // The ONLY reason it is refused. Everything else about this witness holds.
+      // The typing refusal and the unsettled isolation each disqualify it.
       expect(r.ok).toBe(false);
-      expect(codes).toEqual(["ERASURE_ISOLATION_UNEVALUATED"]);
+      expect(codes).toEqual(["OUTCOME_NOT_CORPUS_SUPPLIED", "ERASURE_ISOLATION_UNEVALUATED"]);
     });
 
     it("a definite structural refutation outranks an unsettled engine comparison", () => {
@@ -2217,7 +2264,7 @@ describe("C4b — CURRENT evidence standing: what the authority in force now sup
       expect(evidenceStanding(`relation.derivedBy.graph.${endpoint}#incidence`, support, holds))
         .toMatchObject({ state: "holding", via: "primitive" });
     }
-    expect(byClass).toEqual({ primitive: 65, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
+    expect(byClass).toEqual({ primitive: 68, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
     // And the class boundary is real: every closure-accounted coordinate is
     // absent from the primitive set, by construction of `evidenceStanding`.
     for (const id of support.closureAccounted) {
@@ -2356,12 +2403,15 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "assertion.aggregate.field#incidence",
       "assertion.aggregate.nulls:exclude~<absent>",
       "evidence.grainWitness#arity",
+      "evidence.rows.*#present",
+      "field.additivity#present",
       "field.additivity.kind:additive~non-additive",
       "field.additivity.kind:non-additive~ratio-measure",
       "field.temporality#present",
       "field.temporality.grain",
       "field.temporality.grain:day~month",
       "observation.null:censored~suppressed",
+      "relation.derivedBy#present",
       "relation.derivedBy.aggregate-to-grain.from#incidence",
       "relation.derivedBy.bin.closure",
       "relation.derivedBy.bin.closure:left-closed~<absent>",
@@ -2405,12 +2455,15 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "assertion.aggregate.field#incidence",
       "assertion.aggregate.nulls:exclude~<absent>",
       "evidence.grainWitness#arity",
+      "evidence.rows.*#present",
+      "field.additivity#present",
       "field.additivity.kind:additive~non-additive",
       "field.additivity.kind:non-additive~ratio-measure",
       "field.temporality#present",
       "field.temporality.grain",
       "field.temporality.grain:day~month",
       "observation.null:censored~suppressed",
+      "relation.derivedBy#present",
       "relation.derivedBy.aggregate-to-grain.from#incidence",
       "relation.derivedBy.bin.closure",
       "relation.derivedBy.bin.closure:left-closed~<absent>",
@@ -2934,23 +2987,49 @@ describe("a non-confluent coordinate set is refused as evidence before any colli
 });
 
 describe("an oracle-separated pair is NECESSARY for a witness and not sufficient", () => {
-  // The stage-2 witnessability measurement is the first of three stages, and the two later
-  // ones each refuse something the first admits, for a different reason. Recorded so that
-  // measurement is never read as "these ten are available".
-  it("refuses a pair that does not vary the coordinate it is offered for", () => {
-    // `evidence.rows.*#present` has a clean oracle-separated collided pair:
-    // FX_T_GRAIN_WITNESS_UNIQUE_ROWS (admissible) against ..._DUPLICATE_ROWS (illegal with
-    // REL_GRAIN_FANOUT). But BOTH carry `evidence.rows` -- three rows each -- so erasing the
-    // presence coordinate collides them only by destroying the rows' content, which is what
-    // actually differs between them. The adjudication policy's isolation rule is explicit that
-    // substitution must isolate the claimed distinction, and this one does not. It stays
-    // unresolved, and the footprint audit agrees by classifying the pair `over-erasing`.
-    const rowsOf = (id: string) => (oracle.fixtures.get(id) as unknown as { evidence?: { rows?: unknown } }).evidence?.rows;
-    const a = rowsOf("FX_T_GRAIN_WITNESS_UNIQUE_ROWS");
-    const b = rowsOf("FX_T_GRAIN_WITNESS_DUPLICATE_ROWS");
-    expect(a, "both sides carrying rows is exactly why this pair is no witness for presence").toBeDefined();
-    expect(b, "both sides carrying rows is exactly why this pair is no witness for presence").toBeDefined();
-    expect(a).not.toEqual(b);
+  it.each([
+    ["assertion.aggregate.along#present", "FX_STOCK_SUM_ALONG_DATE", "FX_N_STOCK_SUM_ALONG_PRODUCT"],
+    ["evidence.rows.*#present", "FX_T_GRAIN_WITNESS_UNIQUE_ROWS", "FX_T_GRAIN_WITNESS_DUPLICATE_ROWS"],
+  ])("distinguishes content from deletion in both orders for %s", (id, left, right) => {
+    const filed = witnesses.filter((w) => w.coordinates.length === 1 && w.coordinates[0] === id);
+    expect(filed).toHaveLength(1);
+    const pair = filed[0]!;
+    for (const reverse of [false, true]) {
+      const a = { fixture: reverse ? right : left };
+      const b = { fixture: reverse ? left : right };
+      const bad = checkWitness({ coordinates: [id], a, b }, kernel, oracle);
+      expect(bad.ok).toBe(false);
+      expect(bad.failures.map((f) => f.code)).toEqual(["DIFFERENCE_MISATTRIBUTED"]);
+      const good = checkWitness(reverse ? { ...pair, a: pair.b, b: pair.a } : pair, kernel, oracle);
+      expect(good.failures).toEqual([]);
+      expect(good.ok).toBe(true);
+    }
+  });
+
+  it("requires a single occupied along slot even with multiple assertions", () => {
+    const base = "FX_N_STOCK_SUM_ALONG_PRODUCT";
+    const side = (sum: boolean, minimum: boolean) => ({
+      base,
+      patch: [{ set: "assertions", value: [
+        { kind: "aggregate", relation: "stock", field: "on_hand", op: "sum", ...(sum ? { along: ["product"] } : {}) },
+        { kind: "aggregate", relation: "stock", field: "on_hand", op: "min", ...(minimum ? { along: ["product"] } : {}) },
+      ] }],
+      outcome: sum ? outcomeFrom("admissible") : outcomeFrom("illegal", ["REL_ADDITIVITY_SUM_SEMIADDITIVE"]),
+      cause: "Only the sum combines balances. It must preserve date regardless of the minimum request.",
+    });
+    const coordinates = ["assertion.aggregate.along#present"];
+    for (const reverse of [false, true]) {
+      for (const [left, right, valid] of [
+        [side(true, false), side(false, false), true],
+        [side(true, true), side(false, false), false],
+        [side(true, true), side(false, true), false],
+      ] as const) {
+        const [a, b] = reverse ? [right, left] : [left, right];
+        const result = checkWitness({ coordinates, a, b }, kernel, oracle);
+        expect(result.failures.map((f) => f.code)).toEqual(valid ? [] : ["DIFFERENCE_MISATTRIBUTED"]);
+        expect(result.ok).toBe(valid);
+      }
+    }
   });
 
   it("accepts a slot-local erasure whose introduced finding is the CORPUS's semantic rule, and still refuses a well-formedness break", () => {

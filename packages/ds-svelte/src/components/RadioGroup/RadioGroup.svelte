@@ -8,6 +8,7 @@ export type RadioGroupOrientation = "vertical" | "horizontal";
 <script lang="ts">
 // @generated:start imports
 import { requestNativeRadioChange } from "../../primitives/interaction.js";
+import { createNativeFormReset } from "../../primitives/native-form-reset.js";
 import { useRadioGroup } from "./useRadioGroup.svelte.js";
 // @generated:end
 
@@ -44,6 +45,7 @@ const behavior = useRadioGroup({
   defaultValue: () => defaultValue,
   onChange: () => onChange,
 });
+const nativeFormReset = createNativeFormReset(() => behavior.resetSelection(), () => behavior.selection, () => behavior.getSelectionResetTarget());
 // @generated:end
 
 // @generated:start classes
@@ -64,7 +66,7 @@ const classes = $derived(
 <fieldset class={classes} role="radiogroup" aria-label={ariaLabel} data-fsds-component="radio-group" data-fsds-box="">
   {#each (options ?? []) as item, index (index)}
   <label class={'radio-group__item'} data-checked={(item.value === behavior.selection)} data-disabled={item.disabled} title={item.description}>
-    <input class={'radio-group__option'} type="radio" onchange={(e) => requestNativeRadioChange(e, () => behavior.setSelection(item.value), () => behavior.selection)} name={name} value={item.value} checked={(item.value === behavior.selection)} disabled={item.disabled} aria-label={item.label} aria-checked={(item.value === behavior.selection)} />
+    <input class={'radio-group__option'} use:nativeFormReset type="radio" onchange={(e) => requestNativeRadioChange(e, () => behavior.setSelection(item.value), () => behavior.selection)} name={name} value={item.value} checked={(item.value === behavior.selection)} disabled={item.disabled} aria-label={item.label} aria-checked={(item.value === behavior.selection)} />
     <span class={'radio-group__label'}>{item.label}</span>
   </label>
   {/each}

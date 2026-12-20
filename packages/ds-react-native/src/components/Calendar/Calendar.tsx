@@ -19,6 +19,7 @@ export interface CalendarProps {
   month?: Date;
   defaultMonth?: Date;
   onMonthChange?: (month: Date) => void;
+  name?: string;
   value?: Date | Date[] | null;
   defaultValue?: Date | Date[] | null;
   onChange?: (value: Date | Date[] | null) => void;

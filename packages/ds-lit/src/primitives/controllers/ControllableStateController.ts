@@ -34,7 +34,8 @@ export class ControllableStateController<T> {
   }
 
   get value(): T {
-    return this.opts.controlled?.() ?? this._internal;
+    const current = this.opts.controlled?.();
+    return current === undefined ? this._internal : current;
   }
 
   /** Restore the initial uncontrolled value without firing a user change. */

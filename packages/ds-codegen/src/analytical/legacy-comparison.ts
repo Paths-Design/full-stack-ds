@@ -131,6 +131,7 @@ export const LAW: Record<string, string> = {
 
 export type SideOutcome = { image: string } | { failure: string } | { absent: string };
 export interface ClassInput {
+  coordinate?: string;
   operation: string | null;
   legacy: SideOutcome;
   new: SideOutcome;
@@ -169,6 +170,8 @@ const DISPOSITION: Record<string, string> = {
     "the legacy walker wrote a reserved token, which is a legal `name` but not a DECLARED one, so the image stops resolving: the boundary reports the operand missing or the result underivable and refuses it as a declaration, and no witness naming the coordinate can be admitted. The new plan REBINDS a bound slot to the operand's own declared names, so the collision is between two bindings -- which is what the coordinate names -- and the image stays a declaration. The legacy image is source-valid and says LESS than the coordinate forgets: it claims a referent that does not exist.",
   "forget-reference-arity:absent>scalar:legacy-invalid":
     "legacy truncated a reference list below its declared floor, leaving a source-invalid image; the new plan truncates to the floor and never below it",
+  "delete-holder:absent>empty-evidence:legacy-valid":
+    "Deleting grainWitness leaves its parent evidence container intact. The pinned walker also prunes the empty parent. Both images are legal and differ only in parent presence.",
   "delete-holder:scalar>absent:legacy-invalid":
     "legacy deleted the required child and left the holder missing a property the schema demands -- a source-invalid image -- while the new plan deletes the HOLDER, which is the only state in which a required child's presence varies. The legacy image asserted a partial declaration the representation cannot express; the new image is the lawful forgetting of the coordinate's degree of freedom.",
   "forget-reference-arity:absent>scalar:legacy-valid":
@@ -190,6 +193,15 @@ export function classifyDivergence(input: ClassInput): Classification {
   if ("failure" in legacy) return done("legacy-fails");
   if (input.newQuotientLegal === false) return done("new-image-not-quotient-legal");
   if (neutral(input.legacyImage) === neutral(input.newImage)) return done("agree");
+  // An empty parent has no scalar leaves. Require exact equality everywhere
+  // else before attributing the difference to pruning that parent.
+  const prior = input.legacyImage;
+  if (input.coordinate === "evidence.grainWitness#present" && input.operation === "delete-holder"
+    && input.legacyValidInSourceSchema === true && input.newQuotientLegal === true
+    && prior !== null && typeof prior === "object" && !Array.isArray(prior) && !("evidence" in prior)
+    && neutral({ ...prior, evidence: {} }) === neutral(input.newImage)) {
+    return done("delete-holder:absent>empty-evidence:legacy-valid", ["evidence: (absent) -> {}"]);
+  }
   const a = leaves(input.legacyImage);
   const b = leaves(input.newImage);
   const paths = [...new Set([...a.keys(), ...b.keys()])].filter((k) => neutral(a.get(k)) !== neutral(b.get(k))).sort();
@@ -240,6 +252,7 @@ export async function compare(): Promise<LegacyComparison> {
       for (const f of s.fixtures) {
         pairs++;
         const input: ClassInput = {
+          coordinate: nc?.id,
           operation,
           legacy: { absent: "coordinate not in legacy census" },
           new: { absent: "coordinate not in new census" },

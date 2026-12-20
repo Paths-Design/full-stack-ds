@@ -8,6 +8,8 @@ export interface ControllableStateOptions<T> {
 export interface ControllableStateResult<T> {
   readonly value: T;
   set(next: T): void;
+  reset(): T;
+  getResetTarget(): T;
 }
 
 export function createControllableState<T>(
@@ -25,5 +27,10 @@ export function createControllableState<T>(
       return value;
     },
     set,
+    getResetTarget() { return opts.controlled?.() ?? opts.defaultValue; },
+    reset() {
+      if (opts.controlled?.() === undefined) internal = opts.defaultValue;
+      return opts.controlled?.() ?? internal;
+    },
   };
 }
