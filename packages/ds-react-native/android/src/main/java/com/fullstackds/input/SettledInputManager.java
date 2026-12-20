@@ -31,8 +31,12 @@ public final class SettledInputManager extends ReactTextInputManager {
       return;
     }
     SettledEditText input = (SettledEditText)view;
+    // RN drops commands older than the latest native edit. Recording the
+    // provisional native text for such a command would hide the real finish.
+    if (args != null && !input.canUpdateWithEventCount(args.getInt(0))) return;
     input.applyingOwner = true;
     try { super.receiveCommand(view, command, args); }
-    finally { input.applyingOwner = false; input.rememberOwner(); }
+    finally { input.applyingOwner = false; }
+    input.rememberOwner();
   }
 }

@@ -32,7 +32,8 @@ final class SettledEditText extends ReactEditText {
     });
   }
   void rememberOwner() {
-    if (applyingOwner || depth > 0 || batchDepth > 0) return;
+    if (applyingOwner || depth > 0 || batchDepth > 0
+        || BaseInputConnection.getComposingSpanStart(getText()) >= 0) return;
     delivered = getText().toString();
   }
   private void settle() {
@@ -87,6 +88,9 @@ final class SettledEditText extends ReactEditText {
     // ReactEditText synthesizes Backspace for an empty commit, including
     // cancellation of a composing span. Only navigate from an empty field.
     setOnKeyPress(false);
+    // BaseInputConnection.closeConnection finishes spans on the shared Editable.
+    // Retire the previous wrapper before a replacement can start composing.
+    if (activeConnection != null) activeConnection.closeConnection();
     InputConnection base = super.onCreateInputConnection(attrs);
     // Restarting the keyboard can create the next connection before closing
     // the old one. Only the current connection can settle its own edits.
@@ -173,7 +177,12 @@ final class SettledEditText extends ReactEditText {
     return activeConnection;
   }
   @Override public void onAttachedToWindow() { detached=false; super.onAttachedToWindow(); }
-  @Override protected void onDetachedFromWindow() { detached=true; activeConnection=null; batchDepth=0; super.onDetachedFromWindow(); }
+  @Override protected void onDetachedFromWindow() {
+    detached = true;
+    if (activeConnection != null) activeConnection.closeConnection();
+    batchDepth = 0;
+    super.onDetachedFromWindow();
+  }
   private static final class NavigationEvent extends Event<NavigationEvent> {
     private final String key;
 
