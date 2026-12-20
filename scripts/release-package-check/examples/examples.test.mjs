@@ -26,9 +26,10 @@ for(const [component,label,mutate]of[
 for(const framework of ["react","vue","svelte","angular","lit"])test(framework+" uses installed public imports and explicit inputs",()=>{const s=source(framework);assert.ok(s.includes('from "@fsds/'+framework+'"'));for(const name of ["Progress","Image","Divider","Spinner"])assert.ok(s.includes(name));assert.ok(s.includes("formatValue"));assert.ok(s.includes("showAfterMs"))});
 test("rejects unknown components and frameworks",()=>{assert.throws(()=>source("native"));assert.throws(()=>assertExample("Unknown",{errors:[]}))});
 import {interactionSource,assertInteraction} from "./interactions.mjs";
+const atomicAttempt=()=>({injections:1,attempts:[{inputValue:"لا توجد",inputConnected:true,keys:["ArrowDown","Enter"],beforeActions:[],afterActions:[]}]});
 const interactionFacts={
- NavTree:()=>({errors:[],items:[{parent:"list"}],directChildren:["LI"],axe:{violations:[],incomplete:[]},labelVisible:true}),
- Command:()=>({errors:[],trace:{filters:[["Alpha","لا توجد"]],actions:[]},visibleOptions:0}),
+ NavTree:()=>({errors:[],fixtureKind:"native-flat",listCount:1,items:[{parent:"list"}],directChildren:["LI"],axe:{violations:[],incomplete:[]},labelVisible:true}),
+ Command:()=>({errors:[],sameTask:atomicAttempt(),trace:{filters:[["Alpha","لا توجد"]],actions:[]},visibleOptions:0}),
  OTP:()=>({errors:[],values:["1","2"],trace:{changes:["1","12"],complete:["12"]}}),
 };
 for(const component of Object.keys(interactionFacts))test(component+" accepts meaningful interaction facts",()=>assertInteraction(component,interactionFacts[component]()));
@@ -37,7 +38,10 @@ for(const [component,label,mutate]of[
  ["NavTree","axe list violation",f=>f.axe.violations=[{id:"list"}]],
  ["NavTree","custom host invalid under native list",f=>f.directChildren=["FSDS-NAV-TREE"]],
  ["NavTree","missing list parent",f=>f.items[0].parent="main"],
+ ["Command","missing same-task injection",f=>f.sameTask.injections=0],
+ ["Command","same-task stale action",f=>f.sameTask.attempts[0].afterActions=["alpha"]],
  ["Command","ignored caller filter",f=>f.trace.filters=[]],
+ ["Command","stale filter query",f=>f.trace.filters=[["Alpha","stale"]]],
  ["Command","rejected action executes",f=>f.trace.actions.push("Alpha")],
  ["Command","rejected result remains visible",f=>f.visibleOptions=1],
  ["OTP","completion callback absent",f=>f.trace.complete=[]],
@@ -47,12 +51,16 @@ for(const framework of ["react","vue","svelte","angular","lit"])test(framework+"
 import {contentCases,assertContent} from "./content.mjs";
 function contentFacts(component) {
  const c=contentCases.find(c=>c.component===component);
- return {errors:[],tag:c.tag,text:component==="Avatar"?"ل":c.text??c.props.text,injectedChildren:0,associated:true,cite:c.props.cite,href:c.props.href,target:c.props.target,disabled:true,title:c.props.title,actions:[],icons:["check"],rows:3,busy:"true",role:component==="Avatar"?"img":component==="Card"?"group":component==="Skeleton"?"status":null,name:component==="Avatar"?"ليلى":component==="Skeleton"?"جار التحميل":null,summary:"خيارات",states:[true,false,true],expanded:["false","true","false"],lines:1,labels:component==="ShowMore"?["المزيد","أقل","المزيد"]:["توسيع","طي","توسيع"]};
+ return {errors:[],tag:c.tag,text:component==="Avatar"?"ل":c.text??c.props.text,svgVisible:true,visualOpacity:1,images:0,exposedLabelCount:0,svgBox:{width:24,height:24},injectedChildren:0,associated:true,cite:c.props.cite,href:c.props.href,target:c.props.target,disabled:true,title:c.props.title,actions:[],icons:["check"],rows:3,busy:"true",role:component==="Avatar"?"img":component==="Card"?"group":component==="Skeleton"?"status":null,name:component==="Avatar"?"ليلى":component==="Skeleton"?"جار التحميل":null,summary:"خيارات",states:[true,false,true],expanded:["false","true","false"],lines:1,labels:component==="ShowMore"?["المزيد","أقل","المزيد"]:["توسيع","طي","توسيع"]};
 }
 for(const c of contentCases)test(c.component+" accepts declared public content",()=>assertContent(c.component,contentFacts(c.component)));
 for(const [component,label,mutate]of[
  ["ShowMore","expanded state ignored",f=>f.expanded=["false","false","false"]],
  ["Truncate","line limit ignored",f=>f.lines=3],
+ ["Icon","decorative image exposed",f=>f.images=1],
+ ["Icon","decorative label exposed",f=>f.exposedLabelCount=1],
+ ["Icon","decorative glyph hidden",f=>f.svgBox.width=0],
+ ["Icon","decorative glyph transparent",f=>f.visualOpacity=0],
  ["Avatar","initials ignored",f=>f.text=""],
  ["Skeleton","text line count ignored",f=>f.rows=1],
  ["Status","intent icon ignored",f=>f.icons=["info"]],
@@ -79,6 +87,20 @@ for(const [component,mutate]of [["Sheet",f=>f.visible=[true,true]],["Sheet",f=>f
 for(const framework of ["react","vue","svelte","angular","lit"])test(framework+" isolates overlay lifetime",()=>{const s=overlaySource(framework);assert.ok(s.includes("__unmountOverlay"));assert.ok(s.includes('from "@fsds/'+framework+'"'))});
 
 import {assertControl,code as controlCode} from "./controls.mjs";
-const controlFacts={CodeBlock:()=>({code:controlCode,injected:0,lines:["1","2"]}),Field:()=>({labelled:1,required:true,controlId:"account-identity",errorLinked:true,name:"account",initial:"قبل",errorVisible:true,trace:{values:["بعد"]}}),ProfileFlag:()=>({name:true,bio:true,dataNameVisible:false}),Carousel:()=>({trace:{indices:[1,0]}}),Pagination:()=>({trace:{indices:[2,0]},current:["true","true"]}),PageNavigator:()=>({trace:{indices:[1,2]}}),Shuttle:()=>({trace:{values:[["الكتاب"],[]]},selected:[0,1,0]}),ToggleSwitch:()=>({trace:{checked:[true,false]},checked:["false","true","false"]})};
+const controlFacts={Tabs:()=>({orientation:"vertical",selection:[["false","true"],["false","true"],["true","false"],["true","false"],["false","true"]],panels:[[false,true],[false,true],[true,false],[true,false],[false,true]],callsAtFocus:[0,1],trace:{values:["one","two"]},width:240,boxes:[{width:120,height:32,y:0},{width:120,height:32,y:32}]}),CodeBlock:()=>({code:controlCode,injected:0,lines:["1","2"]}),Field:()=>({labelled:1,required:true,controlId:"account-identity",errorLinked:true,name:"account",initial:"قبل",errorVisible:true,trace:{values:["بعد"]}}),ProfileFlag:()=>({name:true,bio:true,dataNameVisible:false}),Carousel:()=>({trace:{indices:[1,0]}}),Pagination:()=>({trace:{indices:[2,0]},current:["true","true"]}),PageNavigator:()=>({trace:{indices:[1,2]},atEnd:true}),Shuttle:()=>({trace:{values:[["الكتاب"],[]]},selected:[0,1,0]}),ToggleSwitch:()=>({trace:{checked:[true,false]},checked:["false","true","false"]})};
 for(const [component,make]of Object.entries(controlFacts))test(component+" accepts public control outcomes",()=>assertControl(component,{errors:[],...make()}));
-for(const [component,mutate]of [["CodeBlock",f=>f.code=""],["CodeBlock",f=>f.injected=1],["Field",f=>f.labelled=0],["Field",f=>f.trace.values=[]],["Field",f=>f.errorLinked=false],["Field",f=>f.controlId="wrong-id"],["ProfileFlag",f=>f.name=false],["ProfileFlag",f=>f.dataNameVisible=true],["Carousel",f=>f.trace.indices=[]],["Pagination",f=>f.current=["false","true"]],["PageNavigator",f=>f.trace.indices=[1]],["Shuttle",f=>f.selected=[0,0,0]],["ToggleSwitch",f=>f.trace.checked=[]]])test(component+" rejects lost public behavior "+String(mutate),()=>{const f={errors:[],...controlFacts[component]()};mutate(f);assert.throws(()=>assertControl(component,f))});
+for(const [component,mutate]of [["Tabs",f=>f.callsAtFocus=[1,2]],["Tabs",f=>f.orientation="horizontal"],["Tabs",f=>f.selection[1]=["true","false"]],["Tabs",f=>f.boxes[1].y=0],["PageNavigator",f=>f.atEnd=false],["CodeBlock",f=>f.code=""],["CodeBlock",f=>f.injected=1],["Field",f=>f.labelled=0],["Field",f=>f.trace.values=[]],["Field",f=>f.errorLinked=false],["Field",f=>f.controlId="wrong-id"],["ProfileFlag",f=>f.name=false],["ProfileFlag",f=>f.dataNameVisible=true],["Carousel",f=>f.trace.indices=[]],["Pagination",f=>f.current=["false","true"]],["PageNavigator",f=>f.trace.indices=[1]],["Shuttle",f=>f.selected=[0,0,0]],["ToggleSwitch",f=>f.trace.checked=[]]])test(component+" rejects lost public behavior "+String(mutate),()=>{const f={errors:[],...controlFacts[component]()};mutate(f);assert.throws(()=>assertControl(component,f))});
+
+import {assertMultiple} from "./multiple.mjs";
+import {obligations} from "./controls.mjs";
+const multipleFacts=()=>({errors:[],initial:{value:["a"],selected:["true","false"]},refused:{value:["a"],selected:["true","false"]},accepted:{value:["a","b"],selected:["true","true"]},deselected:{value:["b"],selected:["false","true"]},requests:[["a","b"],["a","b"],["b"]]});
+test("Select multiple retains controlled array ownership",()=>assertMultiple(multipleFacts()));
+for(const mutate of [f=>f.requests[0]="b",f=>f.refused.value=["b"],f=>f.refused.selected=["false","true"],f=>f.accepted.value=["a"],f=>f.deselected.value=["a","b"],f=>f.requests[2]=["a","b"],f=>f.cleanupError="failed cleanup"])test("Select rejects invalid multiple outcome "+String(mutate),()=>{const f=multipleFacts();mutate(f);assert.throws(()=>assertMultiple(f))});
+test("representative content does not credit unverified public data",()=>{const result=obligations("react","ProfileFlag");assert.deepEqual(result.obligationIds,[]);assert.deepEqual(result.unverifiedObligationIds,["react:ProfileFlag:prop:profile"]);const carousel=obligations("react","Carousel");assert.ok(carousel.obligationIds.includes("react:Carousel:callback:onIndexChange"));assert.ok(carousel.unverifiedObligationIds.includes("react:Carousel:prop:rotationStopLabel"))});
+const nesting={outerItems:["LI"],branchParent:"LI",innerParent:"FSDS-NAV-TREE",innerTag:"UL",innerItems:["LI"],itemParent:"LI",linkParent:"FSDS-NAV-TREE-ITEM"};
+const literalTree=()=>({errors:[],fixtureKind:"literal-nested",listCount:2,items:[{parent:"list"},{parent:"list"}],directChildren:["LI"],axe:{violations:[],incomplete:[]},labelVisible:true,childVisible:true,navigation:["#tree-buttons","#tree-buttons"],literal:{beforeRegistered:{branch:false,item:false},afterUpgraded:{branch:true,item:true},sourceHTML:"<ul><li><fsds-nav-tree><ul><li><fsds-nav-tree-item><a>Buttons</a></fsds-nav-tree-item></li></ul></fsds-nav-tree></li></ul>",before:structuredClone(nesting),after:structuredClone(nesting)}});
+test("NavTree literal native hierarchy survives parse and upgrade",()=>assertInteraction("NavTree",literalTree()));
+for(const mutate of [f=>f.literal.beforeRegistered.branch=true,f=>f.literal.afterUpgraded.item=false,f=>f.literal.before.innerParent="LI",f=>f.literal.after.itemParent="FSDS-NAV-TREE",f=>f.items.push({parent:"listitem"}),f=>f.listCount=3,f=>f.childVisible=false,f=>f.navigation=[]])test("NavTree rejects invalid literal hierarchy "+String(mutate),()=>{const f=literalTree();mutate(f);assert.throws(()=>assertInteraction("NavTree",f))});
+
+import {createRequire as createFixtureRequire} from "node:module";
+test("interaction client sources parse as JavaScript",async()=>{const require=createFixtureRequire(import.meta.url);const {transform}=createFixtureRequire(require.resolve("vite"))("esbuild");for(const framework of ["react","vue","svelte","angular","lit"])await transform(interactionSource(framework),{loader:"js",format:"esm"})});

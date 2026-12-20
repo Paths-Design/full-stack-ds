@@ -1,4 +1,6 @@
-import {source as controlSource,measure as measureControls,assertControl,recipes as controlRecipes} from "./controls.mjs";
+import {prepare as prepareLiteralTree} from "./literal-tree.mjs";
+import {source as multipleSource,measure as measureMultiple,assertMultiple} from "./multiple.mjs";
+import {source as controlSource,measure as measureControls,assertControl,recipes as controlRecipes,obligations as controlObligations} from "./controls.mjs";
 import {source as overlaySource,measure as measureOverlays,assertOverlay,recipes as overlayRecipes} from "./overlays.mjs";
 import assert from "node:assert/strict";
 import {source as disclosureSource,measure as measureDisclosures,assertDisclosure,recipes as disclosureRecipes} from "./disclosures.mjs";
@@ -37,17 +39,19 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  mkdirSync(evidence,{recursive:true});
  let owned,page;const errors=[],report={schemaVersion:1,framework,consumer,node:process.versions.node,runnerSha256:createHash("sha256").update(readFileSync(new URL(import.meta.url))).digest("hex"),errors,cells:[]};
  try{
- const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework)+await controlSource(framework,{repo,consumer}),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
+ const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework)+await controlSource(framework,{repo,consumer})+multipleSource(framework),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
  const root=realpathSync(consumer),packageRoot=join(root,"node_modules/@fsds",framework),dist=join(packageRoot,"dist");assert.equal(realpathSync(packageRoot),packageRoot,"installed package cannot be workspace link");
- report.runnerModules=Object.fromEntries(["verify.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs","controls.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
+ report.runnerModules=Object.fromEntries(["verify.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs","controls.mjs","multiple.mjs","literal-tree.mjs","atomic-input.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
  report.inputs=Object.keys(bundle.metafile.inputs);report.implementation=[];
  for(const file of report.inputs){if(file.startsWith("<"))continue;const path=realpathSync(resolve(consumer,file));assert.ok(!/[/\\]packages[/\\]ds-[^/\\]+[/\\]src[/\\]/.test(path),"workspace source in installed bundle");if(path.includes("/@fsds/"+framework+"/")){const r=relative(dist,path);assert.ok(r&&!r.startsWith("..")&&!isAbsolute(r),"escaped installed dist");report.implementation.push(path)}}
  assert.ok(report.implementation.length,"installed implementation required");
  report.package=JSON.parse(readFileSync(join(packageRoot,"package.json"),"utf8")).version;
  browser??=owned=await tools("@playwright/test").chromium.launch();report.browser={engine:browser.browserType().name(),version:browser.version()};page=await browser.newPage({locale:"ar-EG"});page.setDefaultTimeout(10000);page.on("pageerror",e=>errors.push(e.message));
+ const capture=async(component,phase)=>{writeFileSync(join(evidence,component+"-"+phase+"-DOM.html"),await page.content());const cdp=await page.context().newCDPSession(page);writeFileSync(join(evidence,component+"-"+phase+"-AX.json"),JSON.stringify(await cdp.send("Accessibility.getFullAXTree"),null,2));await cdp.detach();await page.screenshot({path:join(evidence,component+"-"+phase+".png"),fullPage:true})};
  await page.setContent('<html lang="ar" dir="rtl"><main style="width:240px"></main><input id="label-target"><div id="example-destination"></div></html>');
  await page.addStyleTag({path:installed.resolve("@fsds/tokens/tokens.css")});
  if(framework!=="lit")await page.addStyleTag({path:installed.resolve("@fsds/"+framework+"/styles.css")});
+ if(framework==="lit"){await prepareLiteralTree(page);await capture("NavTree","before-upgrade")}
  await page.addScriptTag({content:bundle.outputFiles[0].text});
  await page.locator("#spinner").waitFor({state:"attached"});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const spinner=async()=>({elapsed:await page.evaluate(()=>performance.now()-window.__exampleStarted),visible:await page.locator("#spinner .spinner__visual").isVisible()});
@@ -68,7 +72,7 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  try{assertExample(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
  report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,runnerSha256:report.runnerSha256,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
  }
- const contentFacts=await measureContent(page,errors);
+ const contentFacts=await measureContent(page,errors,capture);
  for(const [component,facts]of Object.entries(contentFacts)){
  const definition=contentCases.find(c=>c.component===component),cell={component,id:definition.id,facts,passed:false,obligationIds:definition.keys.map(k=>framework+":"+component+":prop:"+k)};
  try{assertContent(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
@@ -82,19 +86,21 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  try{assertDisclosure(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
  report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
  }
- const overlayFacts=await measureOverlays(page,errors,async(component,phase)=>{writeFileSync(join(evidence,component+"-"+phase+"-DOM.html"),await page.content());const cdp=await page.context().newCDPSession(page);writeFileSync(join(evidence,component+"-"+phase+"-AX.json"),JSON.stringify(await cdp.send("Accessibility.getFullAXTree"),null,2));await cdp.detach();await page.screenshot({path:join(evidence,component+"-"+phase+".png"),fullPage:true})});
+ const overlayFacts=await measureOverlays(page,errors,capture);
  for(const [component,facts]of Object.entries(overlayFacts)){
  const cell={component,id:overlayRecipes.find(r=>r.component===component).id,obligationIds:[...Object.keys(overlayRecipes.find(r=>r.component===component).props).map(key=>framework+":"+component+":prop:"+encodeURIComponent(key)),...(component==="Walkthrough"?["onStepChange","onNext","onPrevious","onSkip"]:["onOpenChange"]).map(key=>framework+":"+component+":callback:"+key)],facts,passed:false};
  try{assertOverlay(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
  report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
  }
- const controlFacts=await measureControls(page,errors,async(component,phase)=>{writeFileSync(join(evidence,component+"-"+phase+"-DOM.html"),await page.content());const cdp=await page.context().newCDPSession(page);writeFileSync(join(evidence,component+"-"+phase+"-AX.json"),JSON.stringify(await cdp.send("Accessibility.getFullAXTree"),null,2));await cdp.detach();await page.screenshot({path:join(evidence,component+"-"+phase+".png"),fullPage:true})});
+ const multipleFacts=await measureMultiple(page,errors,capture);
+ const multipleCell={component:"Select",id:"controlled-multiple-selection",obligationIds:["prop:multiple","prop:value","callback:onChange"].map(key=>framework+":Select:"+key),facts:multipleFacts,passed:false};try{assertMultiple(multipleFacts);multipleCell.passed=true}catch(error){multipleCell.error=error.stack??String(error)}report.cells.push(multipleCell);writeFileSync(join(evidence,"Select.json"),JSON.stringify({...multipleCell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
+ const controlFacts=await measureControls(page,errors,capture);
  for(const [component,facts]of Object.entries(controlFacts)){
- const definition=controlRecipes.find(r=>r.component===component),cell={component,id:definition.id,obligationIds:Object.keys(definition.props).map(key=>framework+":"+component+":prop:"+encodeURIComponent(key)),facts,passed:false};
+ const definition=controlRecipes.find(r=>r.component===component),cell={component,id:definition.id,...controlObligations(framework,component),facts,passed:false};
  try{assertControl(component,facts);cell.passed=true}catch(error){cell.error=error.stack??String(error)}
  report.cells.push(cell);writeFileSync(join(evidence,component+".json"),JSON.stringify({...cell,framework,node:report.node,browser:report.browser,package:report.package,implementation:report.implementation},null,2));
  }
- const interactionFacts=await measureInteractions(page,errors);
+ const interactionFacts=await measureInteractions(page,errors,capture);
  for(const [component,facts]of Object.entries(interactionFacts)){
  const obligations={NavTree:["prop:label"],Command:["prop:shouldFilter","prop:filter"],OTP:["prop:length","callback:onChange","callback:onComplete"]};
  const cell={component,obligationIds:obligations[component].map(key=>framework+":"+component+":"+key),id:component==="NavTree"?"valid-list-composition":component==="Command"?"filtered-activation":"completion",facts,passed:false};
