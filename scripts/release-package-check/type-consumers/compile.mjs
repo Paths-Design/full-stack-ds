@@ -55,6 +55,7 @@ export function compile(consumer, framework, evidence) {
     writeFileSync(join(evidence, group + ".json"), JSON.stringify(report, null, 2));
     outputs.push(report);
   }
+  verifyCompilerRuns(framework, outputs);
   return outputs;
 }
 
@@ -62,5 +63,4 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const [, , consumer, framework, evidence] = process.argv;
   const outputs = compile(consumer, framework, evidence);
   for (const { group, status, stdout, stderr, error } of outputs) console.log(framework, group, status, error ?? "", (stdout + stderr).slice(0, 720));
-  verifyCompilerRuns(framework, outputs);
 }

@@ -1,7 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import childProcess from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { compile } from "./compile.mjs";
 import { providerCases } from "./fixtures.mjs";
 import { verifyCompilerRuns } from "./verify.mjs";
+
+test("the imported compiler rejects accepted omissions and retains both reports", t => {
+  const consumer = mkdtempSync(join(tmpdir(), "fsds-label-compiler-"));
+  const evidence = join(consumer, "receipt");
+  const folder = "node_modules/@fsds/react";
+  const version = "1.0.0";
+  t.after(() => rmSync(consumer, { recursive: true, force: true }));
+  mkdirSync(join(consumer, folder), { recursive: true });
+  writeFileSync(join(consumer, folder, "package.json"), JSON.stringify({ version }));
+  writeFileSync(join(consumer, "package-lock.json"), JSON.stringify({
+    packages: { [folder]: { version, integrity: "sha512-test" } },
+  }));
+  const spawn = t.mock.method(childProcess, "spawnSync", () => ({
+    status: 0, signal: null, stdout: "", stderr: "",
+  }));
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => compile(consumer, "react", evidence), /compiler must reject invalid examples/);
+    assert.equal(spawn.mock.callCount(), 2);
+    for (const group of ["positive", "negative"]) {
+      const report = JSON.parse(readFileSync(join(evidence, group + ".json"), "utf8"));
+      assert.equal(report.group, group);
+      assert.equal(report.status, 0);
+    }
+  } finally {
+    spawn.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
 
 function reports(framework) {
   return ["positive", "negative"].map(group => {
