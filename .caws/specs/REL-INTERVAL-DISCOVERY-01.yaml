@@ -1,9 +1,11 @@
 id: REL-INTERVAL-DISCOVERY-01
 title: 'Carry independently bound interval comparisons through unhosted discovery into the showcase'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Independent interval replay and integrated Chromium preserve keyed assignments, readback-only cases, clearing and recovery'
 created_at: '2026-12-20T10:58:08.077Z'
-updated_at: '2026-12-20T11:31:22.318Z'
+updated_at: '2026-12-20T11:48:15.439Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
