@@ -14,7 +14,7 @@ export interface UseRadioGroupOptions {
 }
 
 export interface UseRadioGroupResult {
-  readonly selection: string;
+  readonly selection: string | undefined;
   setSelection(next: string): void;
 }
 // @generated:end
@@ -25,10 +25,10 @@ export interface UseRadioGroupResult {
 
 // @generated:start hook
 export function useRadioGroup(opts: UseRadioGroupOptions = {}): UseRadioGroupResult {
-  const selectionState = createControllableState<string>({
+  const selectionState = createControllableState<string | undefined>({
     controlled: opts.value,
-    defaultValue: opts.defaultValue?.() ?? "",
-    onChange: (v) => opts.onChange?.()?.(v),
+    defaultValue: opts.defaultValue?.(),
+    onChange: (next) => { if (next !== undefined) opts.onChange?.()?.(next); },
   });
 
   return {

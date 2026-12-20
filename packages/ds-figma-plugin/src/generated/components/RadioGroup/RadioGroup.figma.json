@@ -476,7 +476,7 @@
       "serialization": {
         "valueType": "string",
         "valueSource": "channel:selection",
-        "omitWhen": "empty"
+        "omitWhen": "unchecked"
       },
       "validity": {
         "model": "native"

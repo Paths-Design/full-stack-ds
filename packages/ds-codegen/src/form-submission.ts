@@ -42,3 +42,15 @@ export function formSerializerSource(ir: ComponentIR): string {
 }\n` : "";
 }
 
+
+/** A native radio group can have no checked option. The empty string is a
+ * valid option value, so only accepted state can be absent. Requests still
+ * carry the declared option type. */
+export function hasOptionalSelection(ir: ComponentIR, channel: string): boolean {
+  const control = ir.compositeControl;
+  return control?.nativeRadio === true && control.channel.name === channel;
+}
+
+export function acceptedChannelType(ir: ComponentIR, channel: string, type: string): string {
+  return hasOptionalSelection(ir, channel) ? `${type} | undefined` : type;
+}
