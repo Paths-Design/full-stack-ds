@@ -65,6 +65,15 @@ public final class OtpProbe extends Instrumentation {
                 }
                 boolean ok;
                 switch (op) {
+                    case "reconnect":
+                        InputConnection previous = connection;
+                        connection = field.onCreateInputConnection(new EditorInfo());
+                        if (connection == null || connection == previous || !connection.beginBatchEdit()) {
+                            throw new IllegalStateException("Expected a distinct active batch");
+                        }
+                        previous.closeConnection();
+                        ok = connection.commitText(text, 1);
+                        break;
                     case "nested":
                         ok = connection.beginBatchEdit() && connection.beginBatchEdit()
                             && connection.commitText(text, 1) && connection.endBatchEdit();
@@ -120,6 +129,9 @@ public final class OtpProbe extends Instrumentation {
             } else if ("compose".equals(action)) {
                 edit("compose", "1");
                 edit("commit", "2");
+            } else if ("reconnect".equals(action)) {
+                edit("reconnect", "1");
+                edit("outer", "2");
             } else if ("nested".equals(action)) {
                 edit("nested", "1");
                 edit("outer", "2");

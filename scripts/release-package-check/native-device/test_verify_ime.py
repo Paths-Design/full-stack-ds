@@ -33,6 +33,16 @@ class ImeTraceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "focus"):
             verify_trace("cancelSecond", self.records, self.identity)
 
+    def test_old_connection_close_must_not_release_new_batch(self):
+        self.records[1].update(operation="reconnect", spanStart="-1", spanEnd="-1")
+        self.records[2]["phase"] = "reconnect:1"
+        self.records[3]["operation"] = "outer"
+        self.records[4]["phase"] = "outer:2"
+        verify_trace("reconnect", self.records, self.identity)
+        self.records[2]["labels"][3] = 'Events=change="1"'
+        with self.assertRaisesRegex(ValueError, "reconnect:1 owner and callbacks"):
+            verify_trace("reconnect", self.records, self.identity)
+
     def test_nested_batch_requires_final_value_only(self):
         self.records[1].update(operation="nested", spanStart="-1", spanEnd="-1")
         self.records[2]["phase"] = "nested:1"

@@ -12,6 +12,7 @@ CASES = {
     "invalid": [("commit", "12a456", "")],
     "compose": [("compose", "1", ""), ("commit", "2", "2")],
     "finish": [("compose", "1", ""), ("finish", "", "1")],
+    "reconnect": [("reconnect", "1", ""), ("outer", "2", "2")],
     "nested": [("nested", "1", ""), ("outer", "2", "2")],
     "backspace": [("delete", "", "")],
     "cancelSecond": [("compose", "1", ""), ("commit", "", "")],
@@ -52,14 +53,14 @@ def verify_trace(action, records, identity):
             expect(raw["operation"], op, "operation")
             span = ("0", "1") if op == "compose" else ("-1", "-1")
             expect((raw["spanStart"], raw["spanEnd"]), span, "composing span")
-            if op in ("compose", "nested", "outer"):
+            if op in ("compose", "reconnect", "nested", "outer"):
                 expect(raw["text"], text, "native text")
         events = 'change="' + accepted + '"' if accepted else ""
         if len(accepted) == 6:
             events += '|complete="' + accepted + '"'
         expect(state["labels"][:4], ["NEXT SCENARIO", "accept", 'Parent="' + accepted + '"',
                                       "Events=" + events], phase + " owner and callbacks")
-        displayed = text if op in ("compose", "nested") else accepted
+        displayed = text if op in ("compose", "reconnect", "nested") else accepted
         offset = int(action == "cancelSecond")
         digits = [""] * offset + list(displayed)
         expect(state["digits"], digits + [""] * (6 - len(digits)), phase + " fields")
