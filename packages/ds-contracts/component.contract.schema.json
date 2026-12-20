@@ -2089,6 +2089,16 @@
           ],
           "description": "When the repeated item commits its channel update."
         },
+        "segmentPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["modeProp", "completionProp", "lengthProp"],
+          "properties": {
+            "modeProp": { "type": "string", "minLength": 1 },
+            "completionProp": { "type": "string", "minLength": 1 },
+            "lengthProp": { "type": "string", "minLength": 1 }
+          }
+        },
         "update": {
           "type": "string",
           "minLength": 1,
@@ -2167,6 +2177,7 @@
             "valueSource"
           ],
           "properties": {
+            "encoding": { "enum": ["date"], "description": "Serialize local calendar dates as YYYY-MM-DD, with one entry per selected date in selection order." },
             "valueType": {
               "type": "string",
               "description": "Type of the serialized value (e.g. \"string\", \"number\", \"File\", \"string[]\")."

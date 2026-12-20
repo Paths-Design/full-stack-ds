@@ -67,7 +67,6 @@
               },
               "attrs": {
                 "type": "text",
-                "inputmode": "numeric",
                 "autocomplete": "one-time-code",
                 "maxlength": "1"
               },
@@ -87,6 +86,11 @@
     "part": "field",
     "channel": "value",
     "interactionModel": "segmented-text",
+    "segmentPolicy": {
+      "modeProp": "mode",
+      "completionProp": "onComplete",
+      "lengthProp": "length"
+    },
     "commit": "input",
     "update": "channel:value.onChange:setCharAt(iter:index)"
   },
@@ -98,6 +102,11 @@
           "propType": { "kind": "number" },
           "description": "Number of individual input fields to render.",
           "default": 6
+        },
+        {
+          "name": "name",
+          "propType": { "kind": "string" },
+          "description": "Form name for native submission of the assembled value."
         },
         {
           "name": "value",
@@ -225,6 +234,7 @@
   },
   "form": {
     "participates": true,
+    "name": { "prop": "name" },
     "inputType": "text",
     "serialization": {
       "valueType": "string",

@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { FormAssociation } from "../../primitives/form-association.js";
 import { DateGridController } from "../../primitives/controllers/DateGridController.js";
 import { property } from 'lit/decorators.js';
 import { CalendarBehavior } from './CalendarBehavior.js';
@@ -12,6 +13,19 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 // @generated:start types
 export type CalendarMode = "single" | "range";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -208,6 +222,11 @@ export class CalendarElement extends LitElement {
     }
   `;
 
+  static readonly formAssociated = true;
+  private readonly formAssociation = new FormAssociation(this, () => this.behavior.valueState, () => ({ name: this.name, disabled: this.disabled, values: fsdsFormValues(this.behavior.value, 'date', true) }));
+  formResetCallback() { this.formAssociation.reset(); }
+  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
+
   @property({ type: String }) caption?: string;
   @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
@@ -215,6 +234,7 @@ export class CalendarElement extends LitElement {
   @property({ attribute: false }) month?: Date;
   @property({ attribute: false }) defaultMonth?: Date;
   @property({ attribute: false }) onMonthChange?: (month: Date) => void;
+  @property({ type: String }) name?: string;
   @property({ attribute: false }) value?: Date | Date[] | null;
   @property({ attribute: false }) defaultValue?: Date | Date[] | null;
   @property({ attribute: false }) onChange?: (value: Date | Date[] | null) => void;
@@ -233,14 +253,14 @@ export class CalendarElement extends LitElement {
     return this.initializedBehavior ??= new CalendarBehavior(this, {
     value: () => this.value,
     defaultValue: this.defaultValue,
-    onChange: (v) => this.onChange?.(v),
+    onChange: (v) => { this.formAssociation.sync(); this.onChange?.(v); },
     month: () => this.month,
     defaultMonth: this.defaultMonth,
     onMonthChange: (v) => this.onMonthChange?.(v),
     get shouldCloseOnSelect() { return host.shouldCloseOnSelect; },
   });
   }
-  private dateGrid = new DateGridController(this, () => ({ value: this.behavior.value, month: this.behavior.month, mode: (this.mode ?? "single"), locale: this.locale, minDate: this.minDate, maxDate: this.maxDate, disabled: this.disabled, caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
+  private dateGrid = new DateGridController(this, () => ({ value: this.behavior.value, month: this.behavior.month, mode: (this.mode ?? "single"), locale: this.locale, minDate: this.minDate, maxDate: this.maxDate, disabled: (this.formAssociation.disabledByForm || this.disabled), caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -288,6 +308,7 @@ export class CalendarElement extends LitElement {
       `)}
     </tbody>
   </table>
+  ${fsdsFormValues(this.behavior.value, 'date', true).map(entry => html`<input type="hidden" data-fsds-form-value="" name=${ifDefined(this.name)} .value=${entry} ?disabled=${this.disabled} />`)}
 </div>`;
   }
 }

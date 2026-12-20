@@ -1,3 +1,5 @@
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -254,7 +256,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -388,6 +390,10 @@ export function generateReactComponentSource(
     if (needsAnchoredHooks) {
       runtimeHooks.add("useEffect");
       runtimeHooks.add("useState");
+    }
+    if (ir.compositeControl?.segmentPolicy) {
+      runtimeHooks.add("useRef");
+      runtimeHooks.add("useEffect");
     }
     if (runtimeHooks.size === 0) {
       // CODEGEN-EMIT-LINT-HYGIENE-01: an empty specifier set emits no
@@ -2285,6 +2291,12 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  });`);
     lines.push(``);
   }
+  if (ir.compositeControl?.segmentPolicy) {
+    const channel = ir.compositeControl.channel.name;
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  const segmentEdit = useRef<FsdsSegmentEdit["current"]>(undefined);`);
+    lines.push(`  useEffect(() => { fsdsConfirmSegment(segmentEdit, ${channel}, ${lengthProp}, ${modeProp}, ${completionProp}); }, [${channel}, ${lengthProp}, ${modeProp}, ${completionProp}]);`);
+  }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  const nativeText${capitalize(channel)} = useNativeTextValue(${channel}, set${capitalize(channel)});`);
   }
@@ -3010,6 +3022,9 @@ function renderReactDomNode(
     attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   }
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`inputMode={${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -3258,6 +3273,14 @@ function renderReactDomNode(
   const renderedChildren = node.children.map((c) =>
     renderReactDomNode(c, childCtx, indent + 2),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderReactBinding("value", fact.value, ctx) ?? "undefined";
+    const name = renderReactBinding("value", { kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderReactBinding("value", { kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // ICON-CATALOG-RUNTIME-DELIVERY-01: a glyph node's svg surface comes from
   // the resolved catalog record — data-fsds-icon + viewBox + width/height
@@ -3641,7 +3664,10 @@ function renderReactBinding(
         renderReactBinding("__channel_update_operand__", o, ctx),
       );
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e.nativeEvent, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => ${ch.name}, next => ${setter}(next), segmentEdit)`
+        : composeChannelUpdateExpression(expr.op, {
         current: ch.name,
         setter,
         // `onInput`'s SyntheticEvent types `target` as the loose `EventTarget`
@@ -3759,3 +3785,8 @@ const NUMERIC_JSX_ATTRS = new Set([
   "aria-colcount", "aria-colindex", "aria-colspan",
   "aria-rowcount", "aria-rowindex", "aria-rowspan",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `{${values}.map((entry, index) => <input key={index} type="hidden" data-fsds-form-value="" name={${name}} value={entry} disabled={${disabled}} />)}`;
+}

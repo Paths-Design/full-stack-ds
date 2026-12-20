@@ -1,4 +1,5 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
+import { acceptedChannelType, hasOptionalSelection } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -219,7 +220,7 @@ function generateResultInterface(
     const t = ch.valueType ?? "unknown";
     const setter = `set${capitalize(ch.name)}`;
     // Svelte 5: expose as readonly getter (plain value, not Ref)
-    lines.push(`  readonly ${ch.name}: ${t};`);
+    lines.push(`  readonly ${ch.name}: ${acceptedChannelType(ir, ch.name, t)};`);
     lines.push(`  ${setter}(next: ${t}): void;`);
   }
 
@@ -523,16 +524,21 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     const varName = `${ch.name}State`;
     const t = ch.valueType ?? "unknown";
     const def = defaultExprFor(ch.defaultValueProp, t);
+    const optional = hasOptionalSelection(ir, ch.name);
+    const stateType = acceptedChannelType(ir, ch.name, t);
     const defaultExpr = ch.defaultValueProp
-      ? `opts.${ch.defaultValueProp}?.() ?? ${def}`
-      : def;
-    lines.push(`  const ${varName} = createControllableState<${t}>({`);
+      ? `opts.${ch.defaultValueProp}?.()${optional ? "" : ` ?? ${def}`}`
+      : optional ? "undefined" : def;
+    lines.push(`  const ${varName} = createControllableState<${stateType}>({`);
     // opts.<valueProp> is itself a getter; pass it directly.
     lines.push(`    controlled: opts.${ch.valueProp},`);
     lines.push(`    defaultValue: ${defaultExpr},`);
     // opts.<changeHandlerProp> is a getter — invoke per-change to read latest fn.
     const selectionHandler = bindings.useAnchorToggle ? selectionChangeHandler(ir, ch.name, `opts.${ch.changeHandlerProp}?.()?.`, name => `opts.${name}?.()`, "anchorToggle.setOpen(false)", "anchorToggle.anchorRef.el?.focus()") : undefined;
-    lines.push(`    onChange: ${selectionHandler ?? `(v) => opts.${ch.changeHandlerProp}?.()?.(v)`},`);
+    const radioHandler = optional
+      ? `(next) => { if (next !== undefined) opts.${ch.changeHandlerProp}?.()?.(next); }`
+      : undefined;
+    lines.push(`    onChange: ${radioHandler ?? selectionHandler ?? `(v) => opts.${ch.changeHandlerProp}?.()?.(v)`},`);
     lines.push(`  });`);
     lines.push(``);
   }
