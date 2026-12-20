@@ -27,10 +27,15 @@ describe("native successful-control metadata", () => {
 describe("Angular native reset lifecycle emission", () => {
   it.each(["Input", "TextField", "Checkbox", "Switch", "RadioGroup"])("binds reset to the current form for %s", name => {
     const source = generateAngularComponentSource(corpusIR(name));
-    expect(source).toContain('doc.addEventListener("reset", reset, true)');
-    expect(source).toContain('input.form === event.target');
-    expect(source).toContain('event.defaultPrevented || destroy.destroyed');
-    expect(source).toContain('destroy.onDestroy(() => doc.removeEventListener("reset", reset, true))');
+    expect(source).toContain("const root = host.getRootNode();");
+    expect(source).toContain('root.addEventListener("reset", reset, true)');
+    expect(source).toContain("ngAfterViewInit(): void { this.nativeFormReset(); }");
+    expect(source).toContain("const owner = event.target;");
+    expect(source).toContain("if (!controls().some(input => input.form === owner)) return;");
+    expect(source).toContain("event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)");
+    expect(source).toContain('destroy.onDestroy(() => root.removeEventListener("reset", reset, true))');
+    const deferred = source.slice(source.indexOf("queueMicrotask(() => {", source.indexOf("const owner = event.target;")));
+    expect(deferred.split("});")[0]).not.toContain("event.target");
     expect(source).toMatch(/this.behavior.reset(Value|Checked|Selection)\(\)/);
   });
 });
