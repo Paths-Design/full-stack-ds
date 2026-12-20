@@ -58,3 +58,10 @@ evidence:
     command: "pnpm exec vitest run packages/ds-codegen/src/validation/form-semantics.test.ts packages/ds-codegen/src/form-submission.test.ts packages/ds-codegen/src/radio-selection.test.ts --reporter=verbose"
     exit_code: 0
     commit_sha: "584f77d888d9f1cb4c359b0a39a60c007cf5614e"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Merged contract corpus and named native metadata pass. RadioGroup, Switch, Calendar, OTP and ToggleSwitch coverage in packages/ds-codegen/src/validation/form-semantics.test.ts and packages/ds-codegen/src/form-submission.test.ts. Local logs .caws/state/release-evidence/NPM-FORM-CONTRACT-01/form-semantic-main.log and form-corpus-main.log."
+    recorded_at: "2026-12-20T14:33:05.420Z"
+    command: node packages/ds-codegen/dist/cli.js --validate --check-semantics
+    exit_code: 0
+    commit_sha: "584f77d888d9f1cb4c359b0a39a60c007cf5614e"
