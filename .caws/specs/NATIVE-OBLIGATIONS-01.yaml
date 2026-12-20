@@ -35,3 +35,8 @@ contracts:
   - name: 'native-obligation-inventory'
     type: contract-test
     path: 'scripts/native-release/inventory/inventory.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "bb896c5d6 integrated at 7af500e75: node scripts/native-release/inventory/index.mjs --output .caws/state/release-evidence/NATIVE-OTP-01/inventory-integrated.json and python3 inspect-inventory.py independent comparison exit 0. 166 sources, 412 public API members, 17733 declarations, 330 projections including 3 omissions matched."
+    recorded_at: "2026-12-20T14:26:20.333Z"
