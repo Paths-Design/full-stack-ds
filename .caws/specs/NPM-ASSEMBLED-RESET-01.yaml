@@ -1,0 +1,51 @@
+id: NPM-ASSEMBLED-RESET-01
+title: 'Reset submitted calendar selections and segmented values with native form owners'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-20T15:24:10.685Z'
+updated_at: '2026-12-20T15:24:10.685Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Contract-driven assembled form controls'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/form-submission.ts'
+    - 'packages/ds-codegen/src/form-submission.test.ts'
+    - 'packages/ds-codegen/src/segment-editor.ts'
+    - 'packages/ds-codegen/src/segment-editor.test.ts'
+    - 'packages/ds-codegen/src/frameworks/react'
+    - 'packages/ds-react/src/primitives'
+    - 'packages/ds-react/src/components/Calendar'
+    - 'packages/ds-react/src/components/OTP'
+    - 'packages/ds-codegen/src/frameworks/vue'
+    - 'packages/ds-vue/src/primitives'
+    - 'packages/ds-vue/src/components/Calendar'
+    - 'packages/ds-vue/src/components/OTP'
+    - 'packages/ds-codegen/src/frameworks/angular'
+    - 'packages/ds-angular/src/primitives'
+    - 'packages/ds-angular/src/components/Calendar'
+    - 'packages/ds-angular/src/components/OTP'
+    - 'packages/ds-codegen/src/frameworks/svelte'
+    - 'packages/ds-svelte/src/primitives'
+    - 'packages/ds-svelte/src/components/Calendar'
+    - 'packages/ds-svelte/src/components/OTP'
+  out: []
+invariants:
+  - 'Canceled resets preserve edits and pending requests. Accepted resets restore defaults silently before native serialization and discard obsolete completions.'
+acceptance:
+  - id: A1
+    given: 'named Calendar endpoints and a segmented value edited after mount'
+    when: 'the current form accepts a reset'
+    then: 'immediate and settled FormData and visible selection and digits agree with initial or controlled values without callbacks in installed peers'
+  - id: A2
+    given: 'canceled resets or a pending segmented request and a moved form'
+    when: 'resetting and applying a later value'
+    then: 'only an accepted reset clears pending completion and only the current owner resets the mounted controls'
+non_functional: {}
+contracts:
+  - name: 'form-reset'
+    type: behavior
+    path: 'packages/ds-codegen/src/form-submission.ts'
