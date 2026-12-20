@@ -1,3 +1,4 @@
+import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
@@ -1488,7 +1489,7 @@ function generateDisclosureStateSource(ir: ComponentIR): string {
   const multiplePart = getMultipleItemPart(ir);
   let importsBody = generateCompoundStateImports(ir);
   importsBody += `\nimport { toggleInteractionItem } from "../../primitives/interaction.js";`;
-  const typesBody = generateDisclosureContextTypesLit(ir) + formSerializerSource(ir);
+  const typesBody = generateDisclosureContextTypesLit(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
 
   const itemNode = ir.dom && itemPart ? litFindDomNode(ir.dom, itemPart.name) : undefined;
   const chevronNode = itemNode?.children?.find(
@@ -1533,7 +1534,7 @@ function generateDisclosureStateSource(ir: ComponentIR): string {
 function generateCompoundStateSource(ir: ComponentIR): string {
   // The tab list's keyboard handler reads the inline direction.
   const importsBody = `${generateCompoundStateImports(ir)}\nimport { isRtl } from '../../primitives/direction/direction.js';`;
-  const typesBody = generateCompoundStateTypes(ir) + formSerializerSource(ir);
+  const typesBody = generateCompoundStateTypes(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const componentBody = [
     generateCompoundStateRootClass(ir),
     "",
@@ -1584,7 +1585,7 @@ export function generateLitComponentSource(ir: ComponentIR): string {
     return generateCompoundStateSource(ir);
   }
 
-  const typesBody = generateTypes(ir) + formSerializerSource(ir);
+  const typesBody = generateTypes(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   // Lit framework boundary: parts whose native realization is in the
   // HTML table content model set (TABLE_COMPOSITION_TAGS) CANNOT be
   // exported as autonomous custom elements. Autonomous custom elements
@@ -2927,6 +2928,9 @@ function renderLitDomNode(
     (node.componentInstance?.bindings ?? []).map((b) => [b.sourceAttr, b]),
   );
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`inputmode=\${this.${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -3668,7 +3672,10 @@ function renderLitBinding(
       const setter = `this.behavior.set${capitalizeLit(ch.name)}`;
       const operands = expr.operands.map((o) => renderLitBindingValue(o, ctx));
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e, ${operands[0]}, this.${policy.lengthProp} ?? 0, this.${policy.modeProp}, () => this.behavior.${ch.name}, next => ${setter}(next), this.${policy.completionProp})`
+        : composeChannelUpdateExpression(expr.op, {
         current: `this.behavior.${ch.name}`,
         setter,
         event: "e",

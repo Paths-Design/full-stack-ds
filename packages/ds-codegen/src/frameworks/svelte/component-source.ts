@@ -1,3 +1,4 @@
+import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
@@ -132,7 +133,7 @@ function generateSvelteInstanceSource(ir: ComponentIR): string {
   // the package's own build, before dist exists.
   const importsBody = [`import { Stack } from "../../primitives/index.js";`, ...svelteMessageImports(ir)].join("\n");
 
-  const typesBody = generateTypeAliases(ir) + formSerializerSource(ir);
+  const typesBody = generateTypeAliases(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsBody = generatePropsBlock(ir);
   const classesBody = generateClassesDerived(ir);
 
@@ -369,7 +370,7 @@ function generateSvelteCompoundStateRootSource(ir: ComponentIR): string {
   ].join("\n");
 
   // Type aliases for variant props
-  const typesBody = generateTypeAliases(ir) + formSerializerSource(ir);
+  const typesBody = generateTypeAliases(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
 
   // Props interface — styledProps already include value/defaultValue/onValueChange/idBase
   // for Tabs, so we just iterate them. Then add class, data-testid, children.
@@ -1456,7 +1457,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1725,7 +1726,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + formSerializerSource(ir) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -2121,6 +2122,9 @@ function renderSvelteDomNode(
 
   if (node.receivesNaming) attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`inputmode={${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -2854,7 +2858,10 @@ function renderSvelteBinding(
       const setter = `set${capitalizeSvelte(ch.name)}`;
       const operands = expr.operands.map((o) => renderSvelteBindingValue(o, ctx));
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => ${ctx.hookVar}.${ch.name}, next => ${ctx.hookVar}.${setter}(next), ${policy.completionProp})`
+        : composeChannelUpdateExpression(expr.op, {
         current: `${ctx.hookVar}.${ch.name}`,
         setter: `${ctx.hookVar}.${setter}`,
         event: "e",

@@ -1,3 +1,4 @@
+import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
@@ -146,7 +147,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -196,7 +197,7 @@ function generateAngularCompoundStateRootSource(ir: ComponentIR): string {
   const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
   const setterName = `set${capitalize(channelName)}`;
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   // Build @Input declarations
   const propLines: string[] = [];
@@ -453,7 +454,7 @@ function generateAngularDisclosureStateRootSource(ir: ComponentIR): string {
   const hasCollapsible = ir.styledProps.some((p) => p.name === "collapsible");
   const hasDisabled = ir.styledProps.some((p) => p.name === "disabled");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   const propLines: string[] = [];
   const declaredProps = new Set<string>();
@@ -2376,7 +2377,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     if (upd.op === "setCharAt") {
       // params: ($event, index). Body sets the char at `index` from the
       // native input payload's last character.
-      const body = composeChannelUpdateExpression("setCharAt", {
+      const policy = upd.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(event, index, this.${policy.lengthProp} ?? 0, this.${policy.modeProp}, () => ${current}, next => ${setter}(next), this.${policy.completionProp})`
+        : composeChannelUpdateExpression("setCharAt", {
         current,
         setter,
         event: "event",
@@ -2385,7 +2389,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
         operands: ["index"],
       });
       lines.push(
-        `  // Set the character at \`index\` to the last char of the input payload.`,
+        `  // Request the edited channel value for the selected segment.`,
       );
       lines.push(`  protected ${method}(event: Event, index: number): void {`);
       lines.push(`    ${body};`);
@@ -3009,6 +3013,9 @@ function renderAngularDomNode(
     (node.componentInstance?.bindings ?? []).map((b) => [b.sourceAttr, b]),
   );
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`[attr.inputmode]="${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'"`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;

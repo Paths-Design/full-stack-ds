@@ -187,9 +187,9 @@
   "omissions": [
     "root: attributes (role) not projected natively",
     "root: attribute bindings (aria-label, aria-describedby) not projected natively",
-    "field: attributes (type, inputmode, autocomplete, maxlength) not projected natively",
+    "field: attributes (type, autocomplete, maxlength) not projected natively",
     "field: attribute bindings (disabled, aria-label, aria-readonly, data-otp-index) not projected natively",
-    "field: event bindings (input, keydown) are not wired natively",
+    "field: event bindings (paste, input, keydown) are not wired natively",
     "field: iteration (count over length) emits a single host; repeated native instances not lowered",
     "structure.padding: host root has no padded panel to inset its children",
     "structure.padding-block: host root has no padded panel to inset its children",

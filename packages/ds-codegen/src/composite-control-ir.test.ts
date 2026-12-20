@@ -35,6 +35,29 @@ function findPartOrNull(
 }
 
 describe("CompositeControlIR", () => {
+  it("locates segmented editing policy via declared references after renaming", () => {
+    const c = loadContract("OTP");
+    c.name = "SegmentedCode";
+    const ir = buildComponentIR(c);
+    const expected = { modeProp: "mode", completionProp: "onComplete", lengthProp: "length" };
+    expect(ir.compositeControl?.segmentPolicy).toEqual(expected);
+    expect(findPart(ir.dom, "field").segmentPolicy).toEqual(expected);
+  });
+
+  it.each([
+    ["modeProp", "value"],
+    ["completionProp", "missing"],
+    ["completionProp", "onChange"],
+    ["completionProp", "value"],
+    ["lengthProp", "value"],
+  ] as const)("rejects invalid segmented policy %s = %s", (key, ref) => {
+    const c = loadContract("OTP");
+    c.compositeControl!.segmentPolicy = {
+      modeProp: "mode", completionProp: "onComplete", lengthProp: "length", [key]: ref,
+    };
+    expect(() => buildComponentIR(c)).toThrow(/segmentPolicy/);
+  });
+
   it("derives native radio reconciliation from host and accepted-selection facts after renaming", () => {
     const contract = loadContract("RadioGroup");
     contract.name = "ChoiceSet";

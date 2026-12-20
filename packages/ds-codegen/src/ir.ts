@@ -423,6 +423,7 @@ export type BindingExpression =
        * payload / iteration local. Event-position only.
        */
       kind: "channelUpdate";
+      segmentPolicy?: SegmentPolicyIR;
       channel: string;
       op: BindingUpdateOp;
       /**
@@ -882,7 +883,14 @@ export interface FormControlIR {
   activationKeys?: readonly ("Space" | "Enter")[];
 }
 
+export interface SegmentPolicyIR {
+  modeProp: string;
+  completionProp: string;
+  lengthProp: string;
+}
+
 export interface CompositeControlIR {
+  segmentPolicy?: SegmentPolicyIR;
   /** Repeated anatomy part instantiated by an enclosing iteration. */
   part: PartIR;
   channel: NormalizedChannelIR;
@@ -955,6 +963,7 @@ export interface DomNodeIR {
   /** Accepted string selection for a native radio change request. */
   nativeRadioChannel?: string;
   segmentedText?: boolean;
+  segmentPolicy?: SegmentPolicyIR;
   /** Normalized host activation; emitters only lower framework syntax. */
   activation?: ActivationIR;
   /** An ARIA-disabled anchor retains discovery while suppressing native navigation.
@@ -5364,6 +5373,24 @@ export function buildCompositeControlIR(
       `Contract "${contract.name}": compositeControl owns the ${control.channel} commit; remove authored anatomy.dom events from part "${control.part}".`,
     );
   }
+  const policy = control.segmentPolicy;
+  if (policy) {
+    const props = resolveProps(contract);
+    const mode = props.find((prop) => prop.name === policy.modeProp);
+    const completion = props.find((prop) => prop.name === policy.completionProp)?.propType;
+    const domain = literalDomainForProp(mode?.propType, contract.types ?? {});
+    if (control.interactionModel !== "segmented-text" || target.node.tag !== "input" ||
+        update.kind !== "channelUpdate" || update.op !== "setCharAt" ||
+        target.node.iteration?.kind !== "count" || target.node.iteration.sourceProp !== policy.lengthProp ||
+        !domain || domain.length !== 2 || !domain.includes("numeric") || !domain.includes("alphanumeric") ||
+        completion?.kind !== "callback" || completion.params.length !== 1 ||
+        completion.params[0]?.type.kind !== "string" || completion.returns.kind !== "void" ||
+        policy.completionProp === channel.changeHandlerProp) {
+      throw new Error(`Contract "${contract.name}": segmentPolicy requires a counted text input, a numeric/alphanumeric mode and a distinct (value: string) => void completion callback.`);
+    }
+    target.node.segmentPolicy = update.segmentPolicy = { ...policy };
+    target.node.events.paste = update;
+  }
   target.node.events[event] = update;
   if (control.interactionModel === "segmented-text") {
     target.node.segmentedText = true;
@@ -5388,6 +5415,7 @@ export function buildCompositeControlIR(
     commit: control.commit,
     event,
     update,
+    segmentPolicy: target.node.segmentPolicy,
     nativeRadio,
   };
 }

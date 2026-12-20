@@ -64,6 +64,13 @@ describe("assembled native form values", () => {
       const source = generate(name);
       expect(source).toContain('type="hidden" data-fsds-form-value=""');
       expect(source).toContain("function fsdsFormValues(");
+      if (name === "OTP") {
+        expect(source.match(/function fsdsEditSegment\(/g)).toHaveLength(1);
+        expect(source).toMatch(/fsdsEditSegment\((?:e(?:\.nativeEvent)?|event), index,/);
+        expect(source).toMatch(/(?:@paste|onpaste|onPaste|\(paste\))=/);
+      } else {
+        expect(source).not.toContain("fsdsEditSegment");
+      }
       expect(source).toContain("disabled");
       expect(source).toContain(name === "Calendar" ? "'date', true" : "'string', false");
     }

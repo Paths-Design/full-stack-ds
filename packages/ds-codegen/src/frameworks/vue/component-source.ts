@@ -1,3 +1,4 @@
+import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
@@ -130,7 +131,7 @@ export function generateVueComponentSource(ir: ComponentIR): string {
     ...vueMessageImports(ir),
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = generateDefineProps(ir);
   const classesBody = generateClassesComputed(ir);
@@ -603,7 +604,7 @@ function generateVueCompoundStateRootSource(ir: ComponentIR): string {
     `import { use${name}, provide${name}Context } from "./use${name}.js";`,
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   // Build Props interface — same as the standard path but without class logic
   const propNames = new Set(ir.styledProps.map((p) => p.name));
@@ -777,7 +778,7 @@ function generateVueDisclosureStateRootSource(ir: ComponentIR): string {
     `import { use${name}, provide${name}Context } from "./use${name}.js";`,
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   const propNames = new Set(ir.styledProps.map((p) => p.name));
   const propsLines: string[] = [`interface Props {`];
@@ -1661,7 +1662,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...vueMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + formSerializerSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
 
@@ -2379,6 +2380,9 @@ function renderVueDomNode(
 
   if (node.receivesNaming) attrs.push(':id="props.id"', ':aria-labelledby="props.ariaLabelledby"');
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`:inputmode="props.${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'"`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -3020,7 +3024,10 @@ function renderVueBinding(
       const setter = `behavior.set${capitalize(ch.name)}`;
       const operands = expr.operands.map((o) => renderVueBindingValue(o, ctx));
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e, ${operands[0]}, props.${policy.lengthProp} ?? 0, props.${policy.modeProp}, () => behavior.${ch.name}.value, next => ${setter}(next), props.${policy.completionProp})`
+        : composeChannelUpdateExpression(expr.op, {
         current: `behavior.${ch.name}.value`,
         setter,
         event: "e",

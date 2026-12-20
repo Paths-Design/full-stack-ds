@@ -109,9 +109,56 @@ describe("OTP — set-char-at-index (channelUpdate setCharAt)", () => {
     expect(onChange).toHaveBeenLastCalledWith("1034");
   });
 
+  it("rejects letters by default without moving focus or notifying the owner", () => {
+    const onChange = vi.fn();
+    render(<OTP label="رمز" fieldLabel="رقم" length={4} defaultValue="00" onChange={onChange} />);
+    fields()[2].focus();
+    fireEvent.input(fields()[2], { target: { value: "x" } });
+    expect(fields()[2].value).toBe("");
+    expect(document.activeElement).toBe(fields()[2]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("completes one accepted transition, preserving leading zeroes and interior holes", async () => {
+    const onComplete = vi.fn();
+    render(<OTP label="رمز" fieldLabel="رقم" length={4} defaultValue="00" onComplete={onComplete} />);
+    fireEvent.input(fields()[3], { target: { value: "2" } });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(onComplete).not.toHaveBeenCalled();
+    fireEvent.input(fields()[2], { target: { value: "1" } });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(onComplete.mock.calls).toEqual([["0012"]]);
+    fireEvent.input(fields()[2], { target: { value: "1" } });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(onComplete.mock.calls).toEqual([["0012"]]);
+  });
+
+  it("leaves a refused controlled edit incomplete", async () => {
+    const onComplete = vi.fn();
+    const onChange = vi.fn();
+    render(<OTP label="رمز" fieldLabel="رقم" length={4} value="001" onChange={onChange} onComplete={onComplete} />);
+    fireEvent.input(fields()[3], { target: { value: "2" } });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(fields()[3].value).toBe("");
+    expect(onChange.mock.calls).toEqual([["0012"]]);
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("distributes a paste as one accepted edit using the declared mode", async () => {
+    const onComplete = vi.fn();
+    const onChange = vi.fn();
+    render(<OTP label="رمز" fieldLabel="رقم" length={4} mode="alphanumeric" onChange={onChange} onComplete={onComplete} />);
+    expect(fields()[0].inputMode).toBe("text");
+    fireEvent.paste(fields()[0], { clipboardData: { getData: () => "0bC2" } });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(fields().map(el => el.value).join("")).toBe("0bC2");
+    expect(onChange.mock.calls).toEqual([["0bC2"]]);
+    expect(onComplete.mock.calls).toEqual([["0bC2"]]);
+  });
+
   it("takes the LAST character when a field briefly holds more than one (paste non-claim)", () => {
     const onChange = vi.fn();
-    render(<OTP label="رمز" fieldLabel="رقم" data-testid="otp" length={4} defaultValue="" onChange={onChange} />);
+    render(<OTP label="رمز" fieldLabel="رقم" mode="alphanumeric" data-testid="otp" length={4} defaultValue="" onChange={onChange} />);
     // A field momentarily holding "ab" keeps only the last char at that index.
     fireEvent.input(fields()[0], { target: { value: "ab" } });
     expect(onChange).toHaveBeenLastCalledWith("b");
