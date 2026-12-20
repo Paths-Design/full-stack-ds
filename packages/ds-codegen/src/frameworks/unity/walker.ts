@@ -349,7 +349,16 @@ function walkChildren(ctx: Context, cls: ClassPlan, parent: ElementPlan, nodes: 
       cls.members.push(host);
       continue;
     }
-    const type = elementType(ctx, node);
+    // Unity hosts caller-provided value content. The web formatter has no
+    // native callback, so its guarded value part remains the insertion host.
+    const formattedValue = node.content && "kind" in node.content && node.content.kind === "prop"
+      ? node.content.format : undefined;
+    if (formattedValue && (ctx.lowering.behavior !== "Progress" || !ctx.lowering.value ||
+        node.part !== ctx.lowering.value.part.name || formattedValue.valueProp !== ctx.lowering.valueProp ||
+        formattedValue.maximum !== ctx.lowering.max || node.children.length || node.componentRef !== undefined)) {
+      throw new Error(`UNITY_UNSUPPORTED_ANATOMY: ${ctx.ir.name} formatted value must match the value fill`);
+    }
+    const type = formattedValue ? "VisualElement" : elementType(ctx, node);
     const avatarImage = ctx.lowering.behavior === "Avatar" && node.componentRef !== undefined && node.part !== undefined;
     if (node.componentRef !== undefined &&
         (Object.keys(node.events).length || node.children.length ||
@@ -398,6 +407,10 @@ function walkChildren(ctx: Context, cls: ClassPlan, parent: ElementPlan, nodes: 
       ? { ref: identifier(pascal(node.part)) + (isEmittedApiName(ctx, node.part) && (ctx.lowering.behavior === "Toast" || ctx.lowering.behavior === "TextInput" || !ctx.compound.has(node.part)) ? "Control" : ""), declaration: "property", type, identity: identityFor(ctx, node.part), part: node.part, children: [] }
       : { ref: `node${++cls.locals}`, declaration: "local", type, children: [] };
     element.node = node;
+    if (formattedValue) {
+      if (++holes.count > 1) throw new Error(`UNITY_UNSUPPORTED_ANATOMY: ${ctx.ir.name} ${cls.name} declares more than one children insertion point`);
+      cls.contentContainer = element.ref;
+    }
     if (text !== undefined) element.text = text;
     if (contentBinding !== undefined) {
       element.textBinding = contentBinding;

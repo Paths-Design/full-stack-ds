@@ -9,7 +9,8 @@ namespace FullStackDS
     {
         public VisualElement Track { get; } = new VisualElement();
         public VisualElement Fill { get; } = new VisualElement();
-        public Label ValueControl { get; } = new Label();
+        public VisualElement ValueControl { get; } = new VisualElement();
+        public override VisualElement contentContainer => ValueControl;
         public ProgressControl ValueFill { get; }
         [UxmlAttribute] public float Value { get => (float)ValueFill.Value; set => ValueFill.Value = value; }
         [UxmlAttribute] public bool ShowValue { get => ValueFill.ShowValue; set => ValueFill.ShowValue = value; }

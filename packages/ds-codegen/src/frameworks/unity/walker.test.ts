@@ -394,7 +394,15 @@ describe("Unity passive anatomy path", () => {
     expect(source).toContain("public float Value { get => (float)ValueFill.Value; set => ValueFill.Value = value; }");
     expect(source).toContain("public bool ShowValue { get => ValueFill.ShowValue; set => ValueFill.ShowValue = value; }");
     expect(source).toContain('Variants.Get(this, "progress", "info", "success", "warning", "danger")');
+    expect(source).toContain("public VisualElement ValueControl { get; } = new VisualElement();");
+    expect(source).toContain("hierarchy.Add(ValueControl);");
     expect(source).toContain("public override VisualElement contentContainer => ValueControl;");
+    const value = progressIr.dom!.children.find(n => n.part === "value")!;
+    if (!value.content || !("kind" in value.content) || value.content.kind !== "prop" || !value.content.format) {
+      throw new Error("fixture requires a formatted numeric value");
+    }
+    value.content.format.valueProp = "unrelated";
+    expect(() => emit(progressIr)).toThrow(/UNITY_UNSUPPORTED_ANATOMY.*formatted value/);
     expect(source).not.toMatch(/FormatValue|public string Label/);
   });
 
