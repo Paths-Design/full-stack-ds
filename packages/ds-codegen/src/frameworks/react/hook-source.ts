@@ -1,4 +1,5 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
+import { acceptedChannelType, hasOptionalSelection } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -429,8 +430,9 @@ function generateResultInterface(
   for (const ch of bindings.useControllableState) {
     const t = ch.valueType ?? "unknown";
     const setter = `set${capitalize(ch.name)}`;
-    lines.push(`  ${ch.name}: ${t};`);
+    lines.push(`  ${ch.name}: ${acceptedChannelType(ir, ch.name, t)};`);
     lines.push(`  ${setter}: (next: ${t}) => void;`);
+    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`  reset${capitalize(ch.name)}: () => ${acceptedChannelType(ir, ch.name, t)};`, `  get${capitalize(ch.name)}ResetTarget: () => ${acceptedChannelType(ir, ch.name, t)};`);
   }
 
   if (bindings.useFocusTrap || bindings.usePortal || bindings.useAnchorToggle) {
@@ -874,16 +876,21 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     const setter = `set${capitalize(ch.name)}`;
     const t = ch.valueType ?? "unknown";
     const def = defaultExprFor(ir, ch.defaultValueProp, t);
+    const optional = hasOptionalSelection(ir, ch.name);
+    const stateType = acceptedChannelType(ir, ch.name, t);
     const defaultExpr = ch.defaultValueProp
-      ? `options.${ch.defaultValueProp} ?? ${def}`
-      : def;
+      ? `options.${ch.defaultValueProp}${optional ? "" : ` ?? ${def}`}`
+      : optional ? "undefined" : def;
     lines.push(
-      `  const [${ch.name}, ${setter}] = useControllableState<${t}>({`,
+      `  const [${ch.name}, ${setter}${(ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name ? `, reset${capitalize(ch.name)}, get${capitalize(ch.name)}ResetTarget` : ""}] = useControllableState<${stateType}>({`,
     );
     lines.push(`    controlled: options.${ch.valueProp},`);
     lines.push(`    defaultValue: ${defaultExpr},`);
     const selectionHandler = bindings.useAnchorToggle ? selectionChangeHandler(ir, ch.name, `options.${ch.changeHandlerProp}?.`, name => `options.${name}`, "anchorToggle.setOpen(false)", "anchorToggle.anchorRef.current?.focus()") : undefined;
-    lines.push(`    onChange: ${selectionHandler ?? `options.${ch.changeHandlerProp}`},`);
+    const radioHandler = optional
+      ? `(next) => { if (next !== undefined) options.${ch.changeHandlerProp}?.(next); }`
+      : undefined;
+    lines.push(`    onChange: ${radioHandler ?? selectionHandler ?? `options.${ch.changeHandlerProp}`},`);
     lines.push(`  });`);
     lines.push(``);
   }
@@ -1030,6 +1037,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     } else {
       lines.push(`    ${ch.name},`);
       lines.push(`    ${setter},`);
+      if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`    reset${capitalize(ch.name)},`, `    get${capitalize(ch.name)}ResetTarget,`);
     }
   }
   if (bindings.useAnchorToggle) {

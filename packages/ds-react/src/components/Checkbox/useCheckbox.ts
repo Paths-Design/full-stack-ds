@@ -19,6 +19,8 @@ export interface UseCheckboxOptions {
 export interface UseCheckboxResult {
   checked: boolean;
   setChecked: (next: boolean) => void;
+  resetChecked: () => boolean;
+  getCheckedResetTarget: () => boolean;
 }
 // @generated:end
 
@@ -28,7 +30,7 @@ export interface UseCheckboxResult {
 
 // @generated:start hook
 export function useCheckbox(options: UseCheckboxOptions = {}): UseCheckboxResult {
-  const [checked, setChecked] = useControllableState<boolean>({
+  const [checked, setChecked, resetChecked, getCheckedResetTarget] = useControllableState<boolean>({
     controlled: options.checked,
     defaultValue: options.defaultChecked ?? false,
     onChange: options.onChange,
@@ -37,6 +39,8 @@ export function useCheckbox(options: UseCheckboxOptions = {}): UseCheckboxResult
   return {
     checked,
     setChecked,
+    resetChecked,
+    getCheckedResetTarget,
   };
 }
 // @generated:end

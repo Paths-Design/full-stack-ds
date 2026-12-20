@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "coordinate": "field.additivity#present",
+      "base": "FX_N_SHARE_SUM_WITHIN_MARKET",
+      "slot": "structure.relations.shares.fields.share.additivity",
+      "present": {
+        "kind": "semi-additive",
+        "nonAdditiveAlong": [
+          "company"
+        ]
+      },
+      "lawful": {
+        "kind": "semi-additive",
+        "nonAdditiveAlong": [
+          "market"
+        ]
+      },
+      "code": "REL_ADDITIVITY_SUM_SEMIADDITIVE",
+      "subject": "shares.share",
+      "domain": "diagnostics",
+      "cause": "CASE_INVENTORY_SUMMED_OVER_TIME forbids summing along a dimension explicitly declared non-additive. The request sums along company. The whole stays within market, as in the admitted neighbour."
+    },
+    {
+      "coordinate": "relation.derivedBy#present",
+      "base": "FX_READINGS_BINNED_NO_CLOSURE",
+      "slot": "structure.relations.bucketed.derivedBy",
+      "present": {
+        "kind": "bin",
+        "from": "readings",
+        "field": "celsius"
+      },
+      "lawful": {
+        "kind": "bin",
+        "from": "readings",
+        "field": "celsius",
+        "closure": "left-closed"
+      },
+      "code": "REL_BIN_CLOSURE_UNDECLARED",
+      "subject": "bucketed.celsius",
+      "domain": "derivations",
+      "cause": "CASE_WHICH_BIN_GETS_TEN requires closure for a declared bin. Without a derivation the second relation is an independent input. The minimum on readings.celsius needs neither binning nor row combination."
+    }
+  ],
+  "prediction": "Only the present side is illegal, with one schema finding and no obligations. Erasure leaves the absent side unchanged. The lawful present alternative and absence have the same outcome. Each witness holds in both directions with only conditional refinements. Reject every proposed change to unrelated dispositions.",
+  "ownership": "Move the stock restriction between on_hand and spare while summing only on_hand along date. Move the sales nest between hierarchy and twin while projecting hierarchy without country. Only the first owner fails, respectively at stock.on_hand and flat. Both controls are lawful. For adjacent owners only the presence reading changes even on reversal. With flat between owners the nest and project order also changes. These moves are sensitivity controls, never presence witnesses."
+}

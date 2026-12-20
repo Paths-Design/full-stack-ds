@@ -180,6 +180,11 @@ describe("Unity support boundary", () => {
     expect(avatarName?.rule).toBe("prop-avatar-priority-refused");
     const switchName = classifyContract(load("Switch")).find(l => l.keyed === "/props/designed/members/form-field:name/name");
     expect(switchName).toMatchObject({ rule: "prop-form-field", disposition: "refused" });
+    for (const name of ["RadioGroup", "OTP", "Calendar"]) {
+      const names = classifyContract(load(name)).filter(l => l.keyed.endsWith("/members/form-field:name/name"));
+      expect(names, name).toHaveLength(1);
+      expect(names[0]).toMatchObject({ rule: "prop-form-field", disposition: "refused" });
+    }
   });
 
   it("keys array elements by identity while keeping RFC 6901 pointers", () => {

@@ -1,4 +1,6 @@
 import { resultFilterSource } from "../../result-filter.js";
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -130,7 +132,7 @@ export function generateVueComponentSource(ir: ComponentIR): string {
     ...vueMessageImports(ir),
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = generateDefineProps(ir);
   const classesBody = generateClassesComputed(ir);
@@ -603,7 +605,7 @@ function generateVueCompoundStateRootSource(ir: ComponentIR): string {
     `import { use${name}, provide${name}Context } from "./use${name}.js";`,
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   // Build Props interface — same as the standard path but without class logic
   const propNames = new Set(ir.styledProps.map((p) => p.name));
@@ -777,7 +779,7 @@ function generateVueDisclosureStateRootSource(ir: ComponentIR): string {
     `import { use${name}, provide${name}Context } from "./use${name}.js";`,
   ].join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   const propNames = new Set(ir.styledProps.map((p) => p.name));
   const propsLines: string[] = [`interface Props {`];
@@ -1652,9 +1654,11 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) importLines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) importLines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
+  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { createNativeFormReset } from "../../primitives/native-form-reset.js";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
   if (ir.pagedSet) importLines.push(`import { usePagedSet } from "../../primitives/hooks/usePaging.js";`);
   if (ir.resultFilter) importLines.push(`import { watchPostEffect as watchResults, shallowRef as resultInputRef } from "vue";`);
+  if (ir.compositeControl?.segmentPolicy) importLines.push(`import { watchPostEffect as watchSegment } from "vue";`);
   if (ir.collectionFilter) importLines.push(`import { ref as collectionRef } from "vue";`);
   if (ir.dateGrid) importLines.push(`import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";`);
   if (ir.transfer) importLines.push(`import { useTransferList } from "../../primitives/hooks/useTransferList.js";`);
@@ -1662,7 +1666,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...vueMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + resultFilterSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
 
@@ -1734,6 +1738,11 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.transfer) {
     hookLines.push(`const transfer = useTransferList(() => (${transferOptions(ir.transfer, (prop) => `props.${prop}`, (channel) => `behavior.${channel}.value`, (channel) => `behavior.set${capitalize(channel)}`)}));`);
   }
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    hookLines.push(`const segmentEdit: FsdsSegmentEdit = {};`,
+      `watchSegment(() => fsdsConfirmSegment(segmentEdit, behavior.${ir.compositeControl.channel.name}.value, props.${lengthProp}, props.${modeProp}, props.${completionProp}));`);
+  }
   if (ir.collectionFilter) {
     hookLines.push(`const collectionQuery = collectionRef("");`,
       `const visibleItems = computed(() => ${collectionFilterExpression(ir.collectionFilter, "props.", "collectionQuery.value")});`);
@@ -1745,6 +1754,10 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     const f = ir.resultFilter, selector = f.selector;
     hookLines.push(`const resultFilterInput = resultInputRef<HTMLElement | null>(null);`, `watchResults(cleanup => { const query = behavior.${f.queryChannel}.value; const enabled = props.${f.enabledProp}; const predicate = props.${f.predicateProp}; cleanup(fsdsFilterResults(resultFilterInput.value, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => behavior.${f.queryChannel}.value)); });`);
   }
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
+  const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
+  if (resetChannel) hookLines.push(`const vNativeFormReset = createNativeFormReset(() => behavior.reset${capitalize(resetChannel.name)}(), () => behavior.${resetChannel.name}.value, () => behavior.get${capitalize(resetChannel.name)}ResetTarget());`);
   const hookBody = hookLines.join("\n");
 
   // FEAT-MARKDOWN-CONTENT-TRANSFORM-01 — Vue lowering of the markdown
@@ -1924,6 +1937,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     rootPolymorphicTag: ir.root.polymorphicTagProp,
     iconGlyphIdents,
     fieldAssociationConsumerPart: assocConsumerPart,
+    formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootSelectorAnchored: selectorAnchor !== null,
     // FEAT-A11Y-COMPOSITE-KEYBOARD-01: keyboard-action facts for the walker's
     // `@keydown` lowering and roving-item tabindex rules.
@@ -2070,6 +2084,7 @@ interface VueRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  formResetPart?: string;
   /**
    * Selector-anchored root panel: the root element gets the anchored
    * position wiring (`:ref`, fixed-position `:style`, `:data-placement`)
@@ -2228,6 +2243,7 @@ function renderVueDomNode(
   if (node.collectionQueryInput) attrs.push('v-model="collectionQuery"');
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // action's post-open focus target) both receive the interaction panel ref.
+  if (ctx.formResetPart && node.part === ctx.formResetPart) attrs.push("v-native-form-reset");
   if (node.focusContainer || node.keyboardPanel) attrs.push(`:ref="bindInteractionPanel"`);
   if (node.keyboardAnchor) attrs.push(`:ref="bindInteractionAnchor"`);
   const classParts: string[] = [];
@@ -2385,6 +2401,9 @@ function renderVueDomNode(
 
   if (node.receivesNaming) attrs.push(':id="props.id"', ':aria-labelledby="props.ariaLabelledby"');
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`:inputmode="props.${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'"`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -2665,6 +2684,14 @@ function renderVueDomNode(
   const renderedChildren = node.children.map((c) =>
     renderVueDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderVueBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderVueBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderVueBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   const textChildLines = textChildren.map(
     (tc) => `${" ".repeat(childIndent)}${tc}`,
@@ -3018,7 +3045,10 @@ function renderVueBinding(
       const setter = `behavior.set${capitalize(ch.name)}`;
       const operands = expr.operands.map((o) => renderVueBindingValue(o, ctx));
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e, ${operands[0]}, props.${policy.lengthProp} ?? 0, props.${policy.modeProp}, () => behavior.${ch.name}.value, next => ${setter}(next), segmentEdit)`
+        : composeChannelUpdateExpression(expr.op, {
         current: `behavior.${ch.name}.value`,
         setter,
         event: "e",
@@ -3291,4 +3321,9 @@ function rewriteAriaBoolean(rendered: string, key: string): string {
     return `:${boundMatch[1]}="${expr} === undefined ? undefined : Boolean(${expr})"`;
   }
   return rendered;
+}
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `<input v-for="(entry, index) in ${values}" :key="index" type="hidden" data-fsds-form-value="" :name="${name}" :value="entry" :disabled="${disabled}" />`;
 }

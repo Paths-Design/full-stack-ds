@@ -1,6 +1,7 @@
 // @generated:start imports
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgFor } from "@angular/common";
+import { afterEveryRender } from "@angular/core";
 import { StackComponent } from "../../primitives/index.js";
 import { useOTP } from "./useOTP.js";
 // @generated:end
@@ -11,6 +12,84 @@ import { useOTP } from "./useOTP.js";
 
 // @generated:start types
 export type OTPMode = "numeric" | "alphanumeric";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
+
+type FsdsSegmentEdit = {
+  current?: { previous: string; next: string; length: number; mode?: string };
+};
+
+function fsdsConfirmSegment(
+  pending: FsdsSegmentEdit, value: string | undefined, length: number | undefined,
+  mode: string | undefined, complete?: (value: string) => void,
+): void {
+  const edit = pending.current;
+  if (!edit) return;
+  if (length !== edit.length || mode !== edit.mode) {
+    pending.current = undefined;
+    return;
+  }
+  if ((value ?? "") === edit.previous) return;
+  pending.current = undefined;
+  if (value === edit.next) complete?.(value);
+}
+
+function fsdsEditSegment(
+  event: Event,
+  index: number,
+  length: number,
+  mode: "numeric" | "alphanumeric" | undefined,
+  read: () => string | undefined,
+  request: (value: string) => void,
+  pending: FsdsSegmentEdit,
+): void {
+  const target = event.target as HTMLInputElement;
+  if ("isComposing" in event && event.isComposing) return;
+  const fields = Array.from(target.parentElement?.querySelectorAll("input") ?? []);
+  const current = read() ?? "";
+  const keyboard = event.type === "keydown";
+  const paste = event.type === "paste";
+  const key = keyboard ? (event as KeyboardEvent).key : "";
+  if (target.matches(":disabled")) {
+    target.value = current.charAt(index).trim();
+    return;
+  }
+  if (key === "ArrowLeft" || key === "ArrowRight") {
+    event.preventDefault();
+    fields[index + (key === "ArrowLeft" ? -1 : 1)]?.focus();
+    return;
+  }
+  if (keyboard && key !== "Backspace") return;
+  if (keyboard || paste) event.preventDefault();
+  const payload = paste ? (event as ClipboardEvent).clipboardData?.getData("text/plain") ?? ""
+    : keyboard ? "" : target.value.slice(-1);
+  target.value = current.charAt(index).trim();
+  if (target.readOnly || (paste && !payload)) return;
+  const valid = mode === "alphanumeric" ? /^[\p{L}\p{Nd}]+$/u : /^\p{Nd}+$/u;
+  // One position is one input cell (maxlength=1). Reject partial or invalid pastes.
+  if (payload && (!valid.test(payload) || payload.length > length - index ||
+      Array.from(payload).length !== payload.length)) return;
+  const next = (current.padEnd(index, " ").slice(0, index) + (payload || " ") +
+    current.slice(index + (payload.length || 1))).trimEnd();
+  if (next !== current) {
+    // Observe the committed channel without imposing a deadline on its owner.
+    pending.current = next.length === length && valid.test(next)
+      ? { previous: current, next, length, mode } : undefined;
+    request(next);
+  }
+  if (keyboard || payload) fields[keyboard ? index - 1 : Math.min(index + payload.length, length - 1)]?.focus();
+}
 // @generated:end
 
 // @custom:start types
@@ -26,14 +105,19 @@ export type OTPMode = "numeric" | "alphanumeric";
   template: `<div [ngClass]="classes()" role="group" [attr.aria-label]="label" [attr.aria-describedby]="ariaDescribedby" data-fsds-box="">
   <div [ngClass]="'otp__group'">
     <ng-container *ngFor="let _ of arrayFromCount((length ?? 6)); let index = index; trackBy: trackByIndex">
-      <input [ngClass]="'otp__field'" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" (input)="applySetCharAtValue($event, index)" (keydown)="applySetCharAtValue($event, index)" [disabled]="disabled" [attr.aria-label]="fieldLabel" [attr.aria-readonly]="readOnly" [attr.data-otp-index]="index" [value]="(behavior.value() ?? '').charAt(index).trim()" [readonly]="readOnly" />
+      <input [ngClass]="'otp__field'" type="text" autocomplete="one-time-code" maxlength="1" (paste)="applySetCharAtValue($event, index)" (input)="applySetCharAtValue($event, index)" (keydown)="applySetCharAtValue($event, index)" [attr.inputmode]="mode === 'alphanumeric' ? 'text' : 'numeric'" [disabled]="disabled" [attr.aria-label]="fieldLabel" [attr.aria-readonly]="readOnly" [attr.data-otp-index]="index" [value]="(behavior.value() ?? '').charAt(index).trim()" [readonly]="readOnly" />
     </ng-container>
   </div>
+  @for (entry of fsdsFormValues(behavior.value(), 'string', false); track $index) { <input type="hidden" data-fsds-form-value="" [attr.name]="name" [value]="entry" [disabled]="disabled" /> }
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OTPComponent {
+  private readonly segmentEdit: FsdsSegmentEdit = {};
+  protected readonly segmentObserver = afterEveryRender(() => fsdsConfirmSegment(this.segmentEdit, this.behavior.value(), this.length, this.mode, this.onComplete));
+  protected readonly fsdsFormValues = fsdsFormValues;
   @Input() length?: number = 6;
+  @Input() name?: string;
   private readonly inputValue = signal<string | undefined>(undefined);
   @Input() get value(): string | undefined { return this.inputValue(); }
   set value(value: string | undefined) { this.inputValue.set(value); }
@@ -84,29 +168,9 @@ export class OTPComponent {
 
   protected readonly trackByIndex = (index: number): number => index;
 
-  // Set the character at `index` to the last char of the input payload.
+  // Request the edited channel value for the selected segment.
   protected applySetCharAtValue(event: Event, index: number): void {
-    {
-        const nativeEvent = 'nativeEvent' in event ? event.nativeEvent : event;
-        if (nativeEvent && typeof nativeEvent === 'object' && 'isComposing' in nativeEvent && nativeEvent.isComposing) return;
-        const target = (event.target as HTMLInputElement);
-        const fields = Array.from(target.parentElement?.querySelectorAll('input') ?? []);
-        const current = String(this.behavior.value() ?? '');
-        const key = 'key' in event ? event.key : '';
-        if (target.disabled) return;
-        if (event.type === 'keydown' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
-          event.preventDefault();
-          fields[index + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
-          return;
-        }
-        if (target.readOnly) { target.value = current.charAt(index).trim(); return; }
-        if (event.type === 'keydown' && key !== 'Backspace') return;
-        if (event.type === 'keydown') event.preventDefault();
-        const char = event.type === 'keydown' ? '' : target.value.slice(-1);
-        target.value = current.charAt(index).trim();
-        this.behavior.setValue((current.padEnd(index, ' ').slice(0, index) + (char || ' ') + current.slice(index + 1)).trimEnd());
-        if (event.type === 'keydown' || char) fields[index + (event.type === 'keydown' ? -1 : 1)]?.focus();
-      };
+    fsdsEditSegment(event, index, this.length ?? 0, this.mode, () => this.behavior.value(), next => this.behavior.setValue(next), this.segmentEdit);
   }
 }
 

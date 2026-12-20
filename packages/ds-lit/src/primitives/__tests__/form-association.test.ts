@@ -1,3 +1,5 @@
+import { CalendarElement } from "../../components/Calendar/Calendar.js";
+import { OTPElement } from "../../components/OTP/OTP.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InputElement } from "../../components/Input/Input.js";
 import { CheckboxElement } from "../../components/Checkbox/Checkbox.js";
@@ -90,6 +92,52 @@ describe("shadow form submission", () => {
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await host.updateComplete;
     expect(entries()).toEqual([["upload", expect.objectContaining({ name: "ملف.txt", size: 4, type: "text/plain" })]]);
+  });
+
+  it("submits accepted local date keys, distinguishes null from uncontrolled and restores a selection", async () => {
+    const { entries } = capture();
+    const dates = [new Date(2031, 2, 7), new Date(2031, 2, 9)];
+    const host = Object.assign(new CalendarElement(), {
+      ariaLabel: "التاريخ", nextMonthLabel: "التالي", previousMonthLabel: "السابق",
+      mode: "range" as const, name: "stay", defaultValue: dates,
+    });
+    document.body.append(host);
+    await host.updateComplete;
+    expect(entries()).toEqual([["stay", "2031-03-07"], ["stay", "2031-03-09"]]);
+    host.value = null;
+    await host.updateComplete;
+    expect(entries()).toEqual([]);
+    host.formResetCallback();
+    expect(entries()).toEqual([]);
+    host.value = undefined;
+    host.formResetCallback();
+    expect(entries()).toEqual([["stay", "2031-03-07"], ["stay", "2031-03-09"]]);
+    host.disabled = true;
+    await host.updateComplete;
+    expect(entries()).toEqual([]);
+  });
+
+  it("restores assembled digits synchronously and submits one named entry", async () => {
+    const { entries } = capture();
+    const host = Object.assign(new OTPElement(), {
+      label: "الرمز", fieldLabel: "رقم", length: 4, defaultValue: "00", name: "code", onChange: vi.fn(),
+    });
+    document.body.append(host);
+    await host.updateComplete;
+    const fields = [...host.shadowRoot!.querySelectorAll<HTMLInputElement>("input[data-otp-index]")];
+    expect(fields).toHaveLength(4);
+    expect(entries()).toEqual([["code", "00"]]);
+    fields[2]!.value = "1";
+    fields[2]!.dispatchEvent(new Event("input", { bubbles: true }));
+    await host.updateComplete;
+    expect(entries()).toEqual([["code", "001"]]);
+    host.formResetCallback();
+    expect(entries()).toEqual([["code", "00"]]);
+    expect(fields.map(field => field.value)).toEqual(["0", "0", "", ""]);
+    expect(host.onChange).toHaveBeenCalledExactlyOnceWith("001");
+    host.name = "";
+    await host.updateComplete;
+    expect(entries()).toEqual([]);
   });
 
   it("restores a declined checkbox change and keeps a controlled selection on reset", async () => {

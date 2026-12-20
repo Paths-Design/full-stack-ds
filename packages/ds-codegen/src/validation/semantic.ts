@@ -88,6 +88,7 @@ import type { ComponentContract, ContractDomNode } from "../contract.js";
 import { REACT_ADMITTED_TYPES } from "../frameworks/react/admitted-types.js";
 import type { ValidationIssue } from "../validate.js";
 import { validateLocalization } from "./localization.js";
+import { validateFormSemantics } from "./form-semantics.js";
 
 /**
  * Layer ladder for by-reference composition. A contract may only reference
@@ -218,6 +219,7 @@ export function validateContractSemantics(
   // form.errors, form.validation, etc. — walk the form contract
   // recursively looking for it.
   walkVia(contract.form, propNames, issues, "/form");
+  issues.push(...validateFormSemantics(contract, propNames, channelNames));
 
   // --- Rule 6: stateMachine.transitions[*].{from,to} ⊆ states ------
   // Only enforced when states is in dimensional form AND

@@ -1,10 +1,11 @@
 id: NATIVE-OBLIGATIONS-01
 title: 'Derive auditable native public contract obligations and reject incomplete inventories'
 mode: feature
-lifecycle_state: active
-worktree: native-obligations
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Integrated inventory matches the form contract and rejects contradictory and substituted records without runtime claims.'
 created_at: '2026-12-19T23:54:05.507Z'
-updated_at: '2026-12-19T23:54:10.696Z'
+updated_at: '2026-12-20T14:27:02.891Z'
 created_by_session: '01a290b8-6f7b-7fa3-b245-cb2a67ced0fb'
 blast_radius:
   modules:
@@ -36,3 +37,16 @@ contracts:
   - name: 'native-obligation-inventory'
     type: contract-test
     path: 'scripts/native-release/inventory/inventory.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "bb896c5d6 integrated at 7af500e75: node scripts/native-release/inventory/index.mjs --output .caws/state/release-evidence/NATIVE-OTP-01/inventory-integrated.json and python3 inspect-inventory.py independent comparison exit 0. 166 sources, 412 public API members, 17733 declarations, 330 projections including 3 omissions matched."
+    recorded_at: "2026-12-20T14:26:20.333Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "node --test scripts/native-release/inventory/inventory.test.mjs at 7af500e75 exit 0, 33 cases incl missing, duplicate, stale, malformed UTF-8 and contradictory inputs. .caws/state/release-evidence/NATIVE-OTP-01/inventory-integrated-tests.log and inventory-utf8-red.log."
+    recorded_at: "2026-12-20T14:26:21.409Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "node scripts/native-release/inventory/index.mjs --check .caws/state/release-evidence/NATIVE-OTP-01/inventory-integrated.json exit 0 at 7af500e75, inventory-integrated.log diagnostics empty, verifiedRuntimeObligations 0. Raw inventory SHA256 4ac0eddc24b5d8acddcb1a43d28df9699715870f5522e7f58549dd07d9087783. Earlier Calendar findings retained in inventory-utf8.json."
+    recorded_at: "2026-12-20T14:26:22.608Z"

@@ -1,0 +1,72 @@
+id: NPM-FIELD-ASSOCIATION-01
+title: 'Deliver field identity and text channel to slotted native controls'
+mode: fix
+lifecycle_state: active
+worktree: npm-field-association
+created_at: '2026-12-20T16:25:51.557Z'
+updated_at: '2026-12-20T16:26:27.836Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Web field association and input adapters'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/ir.ts'
+    - 'packages/ds-codegen/src/field-association.ts'
+    - 'packages/ds-codegen/src/field-association.test.ts'
+    - 'packages/ds-contracts/components/Field/Field.usage.jsonl'
+    - 'e2e/lit-field-association.spec.ts'
+    - 'packages/ds-codegen/src/frameworks/react/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/react/field-association.test.ts'
+    - 'packages/ds-react/src/primitives'
+    - 'packages/ds-react/src/components/Field'
+    - 'packages/ds-react/src/components/Input'
+    - 'packages/ds-react/src/components/Switch'
+    - 'packages/ds-react/src/components/Checkbox'
+    - 'packages/ds-codegen/src/frameworks/vue/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/vue/field-association.test.ts'
+    - 'packages/ds-vue/src/primitives'
+    - 'packages/ds-vue/src/components/Field'
+    - 'packages/ds-vue/src/components/Input'
+    - 'packages/ds-vue/src/components/Switch'
+    - 'packages/ds-vue/src/components/Checkbox'
+    - 'packages/ds-codegen/src/frameworks/svelte/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/svelte/field-association.test.ts'
+    - 'packages/ds-svelte/src/primitives'
+    - 'packages/ds-svelte/src/components/Field'
+    - 'packages/ds-svelte/src/components/Input'
+    - 'packages/ds-svelte/src/components/Switch'
+    - 'packages/ds-svelte/src/components/Checkbox'
+    - 'packages/ds-codegen/src/frameworks/angular/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/angular/field-association.test.ts'
+    - 'packages/ds-angular/src/primitives'
+    - 'packages/ds-angular/src/components/Field'
+    - 'packages/ds-angular/src/components/Input'
+    - 'packages/ds-angular/src/components/Switch'
+    - 'packages/ds-angular/src/components/Checkbox'
+    - 'packages/ds-codegen/src/frameworks/lit/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/lit/field-association.test.ts'
+    - 'packages/ds-lit/src/primitives'
+    - 'packages/ds-lit/src/components/Field'
+    - 'packages/ds-lit/src/components/Input'
+    - 'packages/ds-lit/src/components/Switch'
+    - 'packages/ds-lit/src/components/Checkbox'
+  out: []
+invariants:
+  - 'Honor caller supplied control state and preserve required disabled and invalid flags on the control'
+acceptance:
+  - id: A1
+    given: 'a Field with a named child control and localized slots'
+    when: 'the control is mounted or replaced'
+    then: 'identity, submission name and label and description references follow that field without leaving stale associations'
+  - id: A2
+    given: 'the string channel declared by a Field and its slotted Input'
+    when: 'a default or controlled value is supplied and the user edits or resets it'
+    then: 'the input and native form reflect accepted values and each edit reaches the field callback once without a reset callback'
+non_functional: {}
+contracts:
+  - name: 'field'
+    type: behavior
+    path: 'packages/ds-contracts/components/Field/Field.contract.json'
