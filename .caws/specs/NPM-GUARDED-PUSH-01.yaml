@@ -27,3 +27,11 @@ contracts:
   - name: 'fragment-navigation'
     type: contract-test
     path: 'src/views/DocsView.test.tsx'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "src/views/DocsView.test.tsx passed on merged main including heading, sidebar collision, unknown fragment and deferred article. Local logs .caws/state/release-evidence/NPM-GUARDED-PUSH-01/merged-effect.log, return-clean-{rail,drift,root}.log and return-overall-frameworks.log."
+    recorded_at: "2026-12-20T13:36:10.288Z"
+    command: "pnpm exec vitest run src/views/DocsView.test.tsx --reporter=verbose"
+    exit_code: 0
+    commit_sha: e7eed615a280f1e9bb1e20c672722255bf0b591a
