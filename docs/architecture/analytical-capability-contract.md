@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Analytical capability and evidence contract
 owner: "@darianrosebrook"
-updated: 2026-10-01
+updated: 2026-12-20
 governs:
   - packages/ds-codegen/src/analytical/**
   - scripts/analytical-capability-audit/**
@@ -151,6 +151,23 @@ Precommit the claim, nearest counterexample and informative versus status-changi
 outcomes. Retain input, source revision, produced bytes, raw observations and
 sensitivity controls. Positive evidence, negative findings and inconclusive runs
 have different meanings. An attribution digest is not a correctness certificate.
+
+For a consumer claim, keep the expected facts independent of the projection
+code. Compare them at the producer, across serialization and at the visible
+or navigable destination. A useful control changes exactly one fact that
+the next observer could miss.
+
+| Claim | Intervention | Required observation |
+|---|---|---|
+| Association survives | Exchange quantities between numeric and string keys under a fixed subtotal | The [hierarchy observer](../../e2e/analytical-hierarchy.ts) checks each typed path in cells, readback and the focused destination. |
+| Transfer preserves quantity | Change a numeric value while leaving the label and extent intact | The [transfer observer](../../scripts/analytical-inventory/lookup/verify-transfer.mjs) must detect the wire mismatch even when the controls agree. |
+| Replacement clears state | Submit a second binding and release the first parsed body last | The current binding must still determine every reachable stop. Independent fresh loads cannot demonstrate replacement. |
+
+Record the served build identity separately from the observer revision.
+A passing browser report identifies the observed behavior. A replay of
+that report identifies what the receiving process consumed. Neither alone
+ties served assets to a source revision. Headless control measurements
+leave pixels and assistive-technology speech unobserved.
 
 | CAWS record | Permitted interpretation |
 |---|---|

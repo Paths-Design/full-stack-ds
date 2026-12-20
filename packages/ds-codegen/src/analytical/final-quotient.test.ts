@@ -65,30 +65,45 @@ describe("joint recovery of required enum vocabulary", () => {
     const spec = leaf === time ? "REL-ENUM-FACTORING-01" : "REL-VIEW-ALGEBRA-01";
     const base = leaf === time ? loadQuotientContext(spec, oracle) : ctx;
     const verdicts = new Map(base.verdicts);
+    const liveReaders = new Set(base.live);
     for (const c of base.census) {
-      if (c.leaf === leaf && c.kind === "member-pair" && !keep.includes(c.id))
+      if (c.leaf === leaf && c.kind === "member-pair" && !keep.includes(c.id)) {
         verdicts.set(c.id, "not-yet-admitted");
+        liveReaders.delete(c.id);
+      }
     }
-    return checkFinalQuotient(spec, oracle, { ...base, verdicts }).derivedVocabulary;
+    // Adjudication and absence from the live kernel must give the same reading.
+    // Exercise adjudication directly so this vocabulary test does not also
+    // enumerate every pair of removal orders across the specimen corpus.
+    const problem = enumRecoveryProblem(leaf, `retained-member-pairs(${leaf})`, { ...base, verdicts });
+    const clause = checkFinalQuotient(spec, oracle, { ...base, live: liveReaders }).derivedVocabulary;
+    expect(clause.problems).toEqual(problem === undefined ? [] : [problem]);
+    return clause;
   }
 
-  it("rejects self-only and insufficient single-pair recovery in the vocabulary clause itself", () => {
-    for (const [leaf, pair] of [[kind, "aggregate-to-grain~join"], [cardinality, "one-to-one~one-to-many"]]) {
-      for (const kept of [[], [leaf + ":" + pair]]) {
+  for (const [leaf, pair] of [[kind, "aggregate-to-grain~join"], [cardinality, "one-to-one~one-to-many"]]) {
+    for (const kept of [[], [leaf + ":" + pair]]) {
+      it(`rejects ${kept.length ? "single-pair" : "self-only"} recovery of ${leaf} in the vocabulary clause`, () => {
         const clause = recover(leaf, kept);
         expect(clause.checked).toBe(2);
         expect(clause.problems).toHaveLength(1);
         expect(clause.problems[0].startsWith(leaf + ":")).toBe(true);
-      }
+      });
     }
-  });
+  }
 
-  it("accepts sufficient readings without requiring all pairs, and distinguishes the binary case", () => {
+  it("recovers the operator from three sufficient readings", () => {
     expect(recover(kind, ["aggregate-to-grain~join", "nest~bin", "normalize~project"].map(p => kind + ":" + p)))
       .toEqual({ checked: 2, problems: [] });
+  });
+  it("recovers cardinality from two sufficient readings", () => {
     expect(recover(cardinality, ["one-to-one~one-to-many", "one-to-one~many-to-one"].map(p => cardinality + ":" + p)))
       .toEqual({ checked: 2, problems: [] });
+  });
+  it("recovers temporality from its binary distinction", () => {
     expect(recover(time, [time + ":instant~interval"])).toEqual({ checked: 1, problems: [] });
+  });
+  it("rejects temporality without the binary distinction", () => {
     expect(recover(time, []).problems).toHaveLength(1);
   });
 });

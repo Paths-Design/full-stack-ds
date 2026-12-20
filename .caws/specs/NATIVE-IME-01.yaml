@@ -1,0 +1,45 @@
+id: NATIVE-IME-01
+title: 'Deliver committed Android input through a composition-aware native adapter'
+mode: fix
+lifecycle_state: active
+worktree: native-ime
+created_at: '2026-12-20T03:33:45.837Z'
+updated_at: '2026-12-20T10:51:46.075Z'
+created_by_session: '01a2917e-4d94-7cb0-bc77-84905f06a276'
+blast_radius:
+  modules:
+    - 'React Native Android input and native distribution'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-react-native/android'
+    - 'packages/ds-react-native/src/primitives'
+    - 'packages/ds-react-native/package.json'
+    - 'packages/ds-react-native/react-native.config.js'
+    - packages/ds-react-native/react-native.config.cjs
+    - packages/ds-react-native/src/test-react-native.tsx
+    - scripts/release-package-check/verify.mjs
+    - scripts/release-package-check/native-input.mjs
+    - scripts/release-package-check/native-input.test.mjs
+  out: []
+invariants:
+  - 'Provisional IME text cannot change accepted channels or move focus; preserve controlled owner authority'
+acceptance:
+  - id: A1
+    given: 'native composing text'
+    when: 'composition is pending'
+    then: 'no settled callback is delivered until composition finishes or commits'
+  - id: A2
+    given: 'nested input transactions or cancellation'
+    when: 'text settles'
+    then: 'emit the latest settled text once and suppress cancelled changes'
+  - id: A3
+    given: 'packed native package'
+    when: 'an external Fabric Android consumer builds'
+    then: 'autolinking registers the input and installed replay demonstrates composition handling'
+non_functional: {}
+contracts:
+  - name: 'committed-input'
+    type: behavior
+    path: 'packages/ds-react-native/android'
