@@ -42,3 +42,11 @@ contracts:
   - name: 'modal-focus-trap'
     type: behavior
     path: 'packages/ds-unity/Runtime/ModalSurface.cs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "unity-tests.mjs --compile-only on Unity 7000.0.0b1: no CS0114, CS0109, CS0618 or CS8632; the same command printed the three warnings before the change. Editor logs of both lanes at 79c5611ea hold no package CS warning."
+    recorded_at: "2026-12-25T08:57:45.070Z"
+    command: node scripts/unity-tests.mjs --compile-only
+    exit_code: 0
+    commit_sha: "79c5611ea"
