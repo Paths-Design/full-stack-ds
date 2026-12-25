@@ -4,7 +4,7 @@ mode: doc
 lifecycle_state: active
 worktree: npm-web-family-doctrine
 created_at: '2026-12-25T23:09:23.664Z'
-updated_at: '2026-12-25T23:12:16.177Z'
+updated_at: '2026-12-25T23:13:09.579Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -21,6 +21,8 @@ scope:
     - 'docs/release-procedure.md'
     - 'docs/architecture/localization.md'
     - README.md
+    - packages/ds-lit/README.md
+    - docs/architecture/contract-group-axes.md
   out: []
 invariants:
   - 'Bound family claims to authored semantics and observed consumers without promoting pending candidates or changing release controls'
