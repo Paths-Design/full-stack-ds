@@ -50,3 +50,10 @@ evidence:
     command: node scripts/unity-tests.mjs --compile-only
     exit_code: 0
     commit_sha: "79c5611ea"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "InteractionTests Tab, blank-space, nothing-focusable, focus-return and multiline cases plus ModalRuntimePanelTests pass at 79c5611ea; on the old ModalSurface Tab went second > first > before > after. Events are synthesized in the panel, not physical key presses."
+    recorded_at: "2026-12-25T08:57:46.267Z"
+    command: "pnpm run test:unity"
+    exit_code: 0
+    commit_sha: "79c5611ea"
