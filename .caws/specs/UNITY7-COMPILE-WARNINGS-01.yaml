@@ -1,9 +1,11 @@
 id: UNITY7-COMPILE-WARNINGS-01
 title: 'Clear the Unity package''s own Unity 7 compiler warnings and prove Tab stays inside an open modal'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Unity package compiles without its own warnings on 7000.0.0b1 and an open modal keeps Tab inside'
 created_at: '2026-12-25T08:12:21.906Z'
-updated_at: '2026-12-25T08:31:18.750Z'
+updated_at: '2026-12-25T08:58:14.314Z'
 created_by_session: '43a0ac91-e416-404b-9cdd-e92298b54410'
 blast_radius:
   modules:
