@@ -83,6 +83,7 @@ namespace FullStackDS
                 Overlay.style.bottom = 0f;
             }
             host.RegisterCallback<AttachToPanelEvent>(_ => Host.schedule.Execute(Portal));
+            host.tabIndex = -1;
             tabOrder = new VisualElementFocusRing(content);
             host.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
             host.RegisterCallback<NavigationMoveEvent>(OnNavigationMove, TrickleDown.TrickleDown);
@@ -140,17 +141,23 @@ namespace FullStackDS
             Host.style.display = next ? DisplayStyle.Flex : DisplayStyle.None;
             Content.style.display = next ? DisplayStyle.Flex : DisplayStyle.None;
             if (Overlay != null) Overlay.style.display = next ? DisplayStyle.Flex : DisplayStyle.None;
+            // While open the host can hold focus itself, outside the tab order: a press on
+            // blank space, or a panel with nothing to focus, keeps the keyboard inside.
+            if (next) Host.focusable = true;
             if (next) FocusFirst(); else ReturnFocus();
+            if (!next) Host.focusable = false;
         }
 
         private void FocusFirst()
         {
             var panel = Content.panel;
-            previousFocus = panel?.focusController?.focusedElement as VisualElement;
+            // Portalling an open host focuses again and must not replace the opener.
+            previousFocus ??= panel?.focusController?.focusedElement as VisualElement;
             // The hidden close button would take focus and lose it at the next layout.
-            Content.Query<VisualElement>()
+            var first = Content.Query<VisualElement>()
                 .Where(element => element.focusable && element.enabledInHierarchy && (Dismissible || element != Trigger))
-                .First()?.Focus();
+                .First();
+            (first ?? Host).Focus();
         }
 
         private void ReturnFocus()
@@ -162,6 +169,8 @@ namespace FullStackDS
         private void OnKeyDown(KeyDownEvent evt)
         {
             if (!current) return;
+            // A multiline field would type the tab that is about to move focus out of it.
+            if (evt.keyCode == KeyCode.Tab) evt.StopPropagation();
             if (evt.keyCode != KeyCode.Escape) return;
             if (CloseOnEscape) RequestValue(false);
             evt.StopPropagation();

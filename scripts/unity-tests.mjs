@@ -64,7 +64,7 @@ if (fs.existsSync(versionFile) && !fs.readFileSync(versionFile, 'utf8').includes
   fs.rmSync(path.join(project, 'Library'), { recursive: true, force: true });
 }
 fs.writeFileSync(versionFile, `m_EditorVersion: ${editorVersion}\n`);
-// Unity 7 ships the built-in controls as their own module; an Editor without that module fails to resolve it.
+// Unity 7000.0.0b1 ships the built-in controls as their own module; an Editor without that module fails to resolve it.
 const controlsModule = 'com.unity.modules.uielementscontrols';
 const splitControls = fs.existsSync(path.resolve(path.dirname(editor), '../Resources/PackageManager/BuiltInPackages', controlsModule));
 fs.writeFileSync(path.join(project, 'Packages/manifest.json'), JSON.stringify({

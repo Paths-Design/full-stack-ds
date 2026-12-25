@@ -825,6 +825,66 @@ namespace FullStackDS.Tests
             last.Focus();
             Assert.That(TabStops(root, true, 2), Is.EqualTo(new[] { "first", "closeButton" }));
         }
+        private static string Focused(VisualElement root) => (root.panel.focusController.focusedElement as VisualElement)?.name ?? "none";
+        // Text and the backdrop take no focus themselves, so a press there must not hand focus to the panel.
+        [UnityTest] public IEnumerator PressingBlankSpaceInAnOpenDialogKeepsTheKeyboardInside()
+        {
+            var root = window.rootVisualElement;
+            var copy = new UnityEngine.UIElements.Label("Copy") { name = "copy" };
+            var dialog = OpenBetweenOutsideButtons(root, true, copy, new UnityEngine.UIElements.Button { name = "first" });
+            dialog.CloseOnBackdropClick = false;
+            yield return null; yield return null;
+            foreach (var blank in new VisualElement[] { copy, dialog.Backdrop })
+            {
+                dialog.CloseButton.Focus();
+                using (var evt = PointerDownEvent.GetPooled()) { evt.target = blank; blank.SendEvent(evt); }
+                Assert.That(TabStops(root, false, 2), Is.EqualTo(new[] { "closeButton", "first" }), blank.name);
+                using (var evt = PointerDownEvent.GetPooled()) { evt.target = blank; blank.SendEvent(evt); }
+                Assert.That(TabStops(root, true, 2), Is.EqualTo(new[] { "first", "closeButton" }), blank.name);
+            }
+            using (var evt = PointerDownEvent.GetPooled()) { evt.target = copy; copy.SendEvent(evt); }
+            using (var evt = KeyDownEvent.GetPooled(new Event { type = EventType.KeyDown, keyCode = KeyCode.Escape })) root.panel.visualTree.SendEvent(evt);
+            Assert.That(dialog.Open, Is.False, "Escape after pressing the copy");
+        }
+        [UnityTest] public IEnumerator DialogWithNothingFocusableStillHoldsTheKeyboard()
+        {
+            var root = window.rootVisualElement;
+            var dialog = OpenBetweenOutsideButtons(root, false, new UnityEngine.UIElements.Label("Working"));
+            yield return null; yield return null;
+            dialog.Open = false;
+            root.Q("before").Focus();
+            dialog.Open = true;
+            yield return null;
+            foreach (var stop in TabStops(root, false, 3).Concat(TabStops(root, true, 3))) Assert.That(stop, Is.EqualTo("root"));
+            dialog.Open = false;
+            Assert.That(Focused(root), Is.EqualTo("before"));
+        }
+        // The dialog moves to the panel root a frame after it attaches, which drops focus once more.
+        [UnityTest] public IEnumerator ClosingReturnsFocusToTheElementFocusedBeforeOpening()
+        {
+            var root = window.rootVisualElement;
+            var opener = Mount(new UnityEngine.UIElements.Button { name = "opener" });
+            yield return null;
+            opener.Focus();
+            var dialog = OpenBetweenOutsideButtons(root, true, new UnityEngine.UIElements.Button { name = "first" });
+            yield return null; yield return null;
+            Assert.That(Focused(root), Is.EqualTo("closeButton"));
+            dialog.Open = false;
+            Assert.That(Focused(root), Is.EqualTo("opener"));
+        }
+        // The Editor sends a Tab press as a key event and then a character event.
+        [UnityTest] public IEnumerator TabLeavesAMultilineFieldWithoutTypingIntoIt()
+        {
+            var root = window.rootVisualElement;
+            var notes = new UnityEngine.UIElements.TextField { name = "notes", multiline = true };
+            OpenBetweenOutsideButtons(root, true, notes, new UnityEngine.UIElements.Button { name = "first" });
+            yield return null; yield return null;
+            notes.Focus();
+            PressTab(root, false);
+            using (var evt = KeyDownEvent.GetPooled(new Event { type = EventType.KeyDown, character = '\t' })) root.panel.visualTree.SendEvent(evt);
+            Assert.That(Focused(root), Is.EqualTo("first"));
+            Assert.That(notes.value, Is.Empty);
+        }
         [Test] public void SheetReusesTheModalSurfaceAndAlignsToItsPlacementEdge()
         {
             var sheet = Mount(new FullStackDS.Sheet());
