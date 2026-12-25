@@ -17,7 +17,7 @@ function template(node,framework){
  const props=Object.entries(node.props??{}).map(([key,value])=>framework==="angular"?' ['+key+']="'+escape(JSON.stringify(value))+'"':' '+key+'={'+JSON.stringify(value)+'}').join("");
  return "<"+tag+props+">"+(node.children??[]).map(c=>template(c,framework)).join("")+"</"+tag+">";
 }
-export async function source(framework,{repo,consumer}){
+export async function source(framework,{consumer}){
  const list=names(),suffix={react:"",vue:"",svelte:"",angular:"Component",lit:"Element"}[framework];
  assert.notEqual(suffix,undefined,"disclosure framework");
  const members=new Set(["PopoverTrigger","PopoverContent","TooltipTrigger","TooltipContent"]);
@@ -33,10 +33,8 @@ export async function source(framework,{repo,consumer}){
   return code+'\nimport {mount as mountDisclosureHarness} from "svelte";mountDisclosureHarness('+match[1]+',{target:document.body});';
  }
  if(framework==="angular"){
-  const tools=createRequire(join(repo,"packages/ds-angular/package.json"));
-  const compilerPath=tools.resolve("@angular/compiler");
   const html=recipes.map(r=>'<section id="'+r.id+'">'+template(r.tree,"angular")+"</section>").join("");
-  return 'import '+JSON.stringify(compilerPath)+';'+imports+'import {Component as DisclosureComponent,createComponent as createDisclosureComponent,provideZonelessChangeDetection as disclosureZoneless} from "@angular/core";import {createApplication as createDisclosureApplication} from "@angular/platform-browser";class FsdsDisclosureHarness{};DisclosureComponent({selector:"fsds-disclosure-harness",standalone:true,imports:['+list.map(n=>"Disclosure"+n).join(",")+'],template:'+JSON.stringify(html)+'})(FsdsDisclosureHarness);(async()=>{const app=await createDisclosureApplication({providers:[disclosureZoneless()]});const ref=createDisclosureComponent(FsdsDisclosureHarness,{environmentInjector:app.injector});document.body.append(ref.location.nativeElement);app.attachView(ref.hostView);ref.changeDetectorRef.detectChanges()})();';
+  return 'import "@angular/compiler";'+imports+'import {Component as DisclosureComponent,createComponent as createDisclosureComponent,provideZonelessChangeDetection as disclosureZoneless} from "@angular/core";import {createApplication as createDisclosureApplication} from "@angular/platform-browser";class FsdsDisclosureHarness{};DisclosureComponent({selector:"fsds-disclosure-harness",standalone:true,imports:['+list.map(n=>"Disclosure"+n).join(",")+'],template:'+JSON.stringify(html)+'})(FsdsDisclosureHarness);(async()=>{const app=await createDisclosureApplication({providers:[disclosureZoneless()]});const ref=createDisclosureComponent(FsdsDisclosureHarness,{environmentInjector:app.injector});document.body.append(ref.location.nativeElement);app.attachView(ref.hostView);ref.changeDetectorRef.detectChanges()})();';
  }
  const data='const disclosureRecipes='+JSON.stringify(recipes)+';const disclosureComponents={'+list.map(n=>n+":Disclosure"+n).join(",")+'};';
  if(framework==="react")return imports+'import * as DisclosureReact from "react";import {createRoot as disclosureRoot} from "react-dom/client";'+data+'const disclosureNode=n=>typeof n==="string"?n:DisclosureReact.createElement(n.native??disclosureComponents[n.name],n.props??{},...(n.children??[]).map(disclosureNode));for(const r of disclosureRecipes){const box=document.createElement("section");box.id=r.id;document.body.append(box);disclosureRoot(box).render(disclosureNode(r.tree))}';

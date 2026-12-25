@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { join, resolve, isAbsolute, sep } from "node:path";
+import { resolve, isAbsolute } from "node:path";
 import { listComponentContracts } from "../../../packages/ds-codegen/src/contracts-fs.ts";
 import { samples, assertSample } from "./public-inputs.mjs";
 import { scenarios, assertExample } from "./scenarios.mjs";
@@ -21,6 +21,28 @@ export function exampleModules() {
     createHash("sha256").update(readFileSync(new URL(name, root))).digest("hex")]));
 }
 
+// Check the entire esbuild input list, including inputs that a filter for the
+// expected framework would silently drop. Only the entry point is virtual.
+export function installedInputs({consumer, framework, inputs}, realpath) {
+  const implementation = [];
+  assert.ok(Array.isArray(inputs) && new Set(inputs).size === inputs.length, "invalid example inputs");
+  for (const file of inputs) {
+    if (file === "<stdin>") continue;
+    assert.ok(/^node_modules\//.test(file) && !file.includes("\\")
+      && !file.split("/").some(part => !part || part === "." || part === "..")
+      && !file.includes("/packages/ds-"), "unexpected example input: " + file);
+    const path = resolve(consumer, file);
+    if (realpath) assert.equal(realpath(path), path, "linked example input: " + file);
+    if (!file.includes("/@fsds/")) continue;
+    if (file === "node_modules/@fsds/iconography/index.mjs") continue;
+    assert.ok(file.startsWith("node_modules/@fsds/" + framework + "/dist/")
+      && !file.includes("/node_modules/"), "escaped installed dist: " + file);
+    implementation.push(path);
+  }
+  assert.ok(implementation.length, "installed example implementation required");
+  return implementation;
+}
+
 // This detects misplaced cells and stale runner inputs. The candidate verifier
 // must independently match the installation to approved archive integrities.
 export function exampleRunIdentity(report) {
@@ -35,20 +57,24 @@ export function exampleRunIdentity(report) {
   assert.match(integrity, /^sha512-[A-Za-z0-9+/]{86}==$/, "missing package integrity");
   assert.deepEqual(runnerModules, exampleModules(), "stale example modules");
   assert.equal(report.runnerSha256, runnerModules["verify.mjs"], "stale example runner");
-  const prefix = join(consumer, "node_modules", "@fsds", framework);
-  const inputs = report.inputs.map(file => resolve(consumer, file))
-    .filter(file => file.startsWith(prefix + sep));
-  assert.ok(inputs.length > 0 && inputs.every(file => file.startsWith(join(prefix, "dist") + sep)),
-    "installed example implementation required");
-  assert.deepEqual(implementation, inputs, "example bundle inputs disagree");
+  assert.deepEqual(implementation, installedInputs(report), "example bundle inputs disagree");
   return createHash("sha256").update(JSON.stringify([framework, runId, consumer, node, browser,
-    version, integrity, runnerModules, implementation])).digest("hex");
+    version, integrity, runnerModules, report.inputs, implementation])).digest("hex");
+}
+
+// Bind each observation to its run before writing either artifact. This
+// catches accidental substitutions, not someone rewriting both digests.
+export function observationDigest(runIdentity, {component, id, facts, passed, error}) {
+  return createHash("sha256").update(JSON.stringify([runIdentity, component, id, facts, passed, error])).digest("hex");
 }
 
 export function assertExampleRun(report) {
   const identity = exampleRunIdentity(report);
-  for (const cell of report.cells) assert.equal(cell.runIdentity, identity,
-    "example from a different installation or run: " + cell.component);
+  for (const cell of report.cells) {
+    assert.equal(cell.runIdentity, identity, "example from a different installation or run: " + cell.component);
+    assert.equal(cell.observationSha256, observationDigest(identity, cell),
+      "example observation differs: " + cell.component);
+  }
 }
 
 // Derive the required set from the authored scenarios, independently of

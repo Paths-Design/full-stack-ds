@@ -110,7 +110,16 @@ for(const [component,label,mutate]of[
  ["Button","disabled activation runs",f=>f.actions.push("run")],
 ])test(component+" rejects "+label,()=>{const f=contentFacts(component);mutate(f);assert.throws(()=>assertContent(component,f))});
 
-import {assertDisclosure} from "./disclosures.mjs";
+import {assertDisclosure, source as disclosureHarness} from "./disclosures.mjs";
+import {source as controlHarness} from "./controls.mjs";
+
+test("Angular template fixtures import the consumer compiler", async () => {
+  for (const harness of [disclosureHarness, controlHarness]) {
+    const entry = await harness("angular", {consumer: "/installed"});
+    assert.ok(entry.startsWith('import "@angular/compiler";'));
+    assert.ok(entry.includes('from "@fsds/angular"'));
+  }
+});
 const disclosureFacts={List:()=>({errors:[],lists:1,items:1,text:"عنصر القائمة",axe:{violations:[],incomplete:[]}}),Accordion:()=>({errors:[],visible:[false,true,false],expanded:["false","true","false"]}),Popover:()=>({errors:[],visible:[false,true,false],focusRestored:true}),Tooltip:()=>({errors:[],visible:[false,true,false],description:"tooltip-id"})};
 for(const [component,make]of Object.entries(disclosureFacts))test(component+" accepts nested disclosure facts",()=>assertDisclosure(component,make()));
 for(const [component,mutate]of [["List",f=>f.items=0],["List",f=>f.axe.incomplete=[{id:"list"}]],["Accordion",f=>f.expanded=["false","false","false"]],["Popover",f=>f.focusRestored=false],["Tooltip",f=>f.description=null]])test(component+" rejects incorrect disclosure outcomes "+String(mutate),()=>{const f=disclosureFacts[component]();mutate(f);assert.throws(()=>assertDisclosure(component,f))});
@@ -151,7 +160,7 @@ for(const mutate of [f=>f.literal.beforeRegistered.branch=true,f=>f.literal.afte
 import {createRequire as createFixtureRequire} from "node:module";
 test("interaction client sources parse as JavaScript",async()=>{const require=createFixtureRequire(import.meta.url);const {transform}=createFixtureRequire(require.resolve("vite"))("esbuild");for(const framework of ["react","vue","svelte","angular","lit"])await transform(interactionSource(framework),{loader:"js",format:"esm"})});
 
-import { assertExampleRun, exampleModules, exampleRunIdentity, expectedExamples, observeExample, verifyExampleCoverage, verifyExamples } from "./receipts.mjs";
+import { assertExampleRun, installedInputs, observationDigest, exampleModules, exampleRunIdentity, expectedExamples, observeExample, verifyExampleCoverage, verifyExamples } from "./receipts.mjs";
 import { listComponentContracts } from "../../../packages/ds-codegen/src/contracts-fs.ts";
 import { fileURLToPath as contractsPath } from "node:url";
 
@@ -208,9 +217,29 @@ test("installed examples cannot mix consumers, runs, package bytes or runner rev
     integrity: "sha512-" + "A".repeat(86) + "==", runnerModules, runnerSha256: runnerModules["verify.mjs"],
     inputs: [input], implementation: ["/installed/" + input],
   };
-  const cell = {component: "Progress", runIdentity: exampleRunIdentity(report)};
-  const run = {...report, cells: [cell, {...cell, component: "Image"}]};
+  const capture = component => {
+    const cell = {component, facts: {text: component}, runIdentity: exampleRunIdentity(report)};
+    return {...cell, observationSha256: observationDigest(cell.runIdentity, cell)};
+  };
+  const cell = capture("Progress");
+  const run = {...report, cells: [cell, capture("Image")]};
   assertExampleRun(JSON.parse(JSON.stringify(run)));
+  assert.throws(() => installedInputs(report, () => "/workspace/linked.js"), /linked example input/);
+  assert.throws(() => assertExampleRun({...run, inputs: [input, "node_modules/react/index.js"]}),
+    /different installation or run/);
+  for (const file of [
+    "/workspace/packages/ds-react/src/index.ts",
+    "/another/node_modules/@fsds/react/dist/index.js",
+    "node_modules/other/node_modules/@fsds/react/dist/index.js",
+    "node_modules/@fsds/react/src/extra.js",
+    "<stdin>/packages/ds-react/src/extra.js",
+  ]) {
+    assert.throws(() => assertExampleRun({...run, inputs: [input, file]}),
+      /unexpected example input|escaped installed dist/, file);
+  }
+  assert.throws(() => assertExampleRun({...run, cells: [
+    {...cell, facts: {text: "substituted"}}, run.cells[1],
+  ]}), /observation differs/);
   for (const change of [
     {runId: "f8887b46-c7da-4f0a-9ab6-a2e98456b8cf"},
     {integrity: "sha512-" + "B".repeat(86) + "=="},

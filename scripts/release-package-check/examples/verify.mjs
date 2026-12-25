@@ -10,10 +10,10 @@ import {interactionSource,measureInteractions} from "./interactions.mjs";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdirSync, realpathSync } from "node:fs";
-import { join, resolve, relative, isAbsolute } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { scenarios, entries, fallback } from "./scenarios.mjs";
-import { exampleModules, exampleRunIdentity, expectedExamples, observeExample, assertExampleObservations } from "./receipts.mjs";
+import { installedInputs, observationDigest, exampleModules, exampleRunIdentity, expectedExamples, observeExample, assertExampleObservations } from "./receipts.mjs";
 
 export function source(framework) {
  const suffix={react:"",vue:"",svelte:"",angular:"Component",lit:"Element"}[framework];
@@ -45,13 +45,12 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
    runId:randomUUID(),runnerModules,runnerSha256:runnerModules["verify.mjs"],errors,cells:[]};
  try{
  const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework)+await controlSource(framework,{repo,consumer},samples)+multipleSource(framework),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
- const root=realpathSync(consumer),packageRoot=join(root,"node_modules/@fsds",framework),dist=join(packageRoot,"dist");assert.equal(realpathSync(packageRoot),packageRoot,"installed package cannot be workspace link");
+ const root=realpathSync(consumer),packageRoot=join(root,"node_modules/@fsds",framework);assert.equal(realpathSync(packageRoot),packageRoot,"installed package cannot be workspace link");
  const lock=JSON.parse(readFileSync(join(root,"package-lock.json"),"utf8"));
  const locked=lock.packages["node_modules/@fsds/"+framework];
  report.integrity=locked.integrity;
- report.inputs=Object.keys(bundle.metafile.inputs);report.implementation=[];
- for(const file of report.inputs){if(file.startsWith("<"))continue;const path=realpathSync(resolve(consumer,file));assert.ok(!/[/\\]packages[/\\]ds-[^/\\]+[/\\]src[/\\]/.test(path),"workspace source in installed bundle");if(path.includes("/@fsds/"+framework+"/")){const r=relative(dist,path);assert.ok(r&&!r.startsWith("..")&&!isAbsolute(r),"escaped installed dist");report.implementation.push(path)}}
- assert.ok(report.implementation.length,"installed implementation required");
+ report.inputs=Object.keys(bundle.metafile.inputs);
+ report.implementation=installedInputs(report,realpathSync);
  report.package=JSON.parse(readFileSync(join(packageRoot,"package.json"),"utf8")).version;
  assert.equal(report.package,locked.version,"installed package version differs from lock");
  browser??=owned=await tools("@playwright/test").chromium.launch();report.browser={engine:browser.browserType().name(),version:browser.version()};page=await browser.newPage({locale:"ar-EG"});page.setDefaultTimeout(10000);page.on("pageerror",e=>errors.push(e.message));
@@ -109,7 +108,8 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  const spinnerFacts={errors,early,late:await spinner(),namedStatuses:await page.locator("#spinner").getByRole("status",{name:"جار التحميل",exact:true}).count()};
  function record(observations) {
    for (const [component, facts] of Object.entries(observations)) {
-     const cell = {...observeExample(framework, component, facts),runIdentity};
+     const cell = {...observeExample(framework, component, structuredClone(facts)),runIdentity};
+     cell.observationSha256 = observationDigest(runIdentity, cell);
      report.cells.push(cell);
      writeFileSync(join(evidence, component + ".json"), JSON.stringify({
        ...cell, framework, node: report.node, runnerSha256: report.runnerSha256,
