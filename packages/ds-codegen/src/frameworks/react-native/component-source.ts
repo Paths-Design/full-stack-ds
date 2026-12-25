@@ -1099,9 +1099,9 @@ function emitComponent(ir: ComponentIR): string {
       ...(policy ? [
         "  // iOS may deliver additional keys to the old field before native focus catches up.",
         "  const typedKey = useRef<{ index: number; key: string } | null>(null);",
-        "  const typing = useRef<{ next: string; cursor: number; target: number | null; length: number; mode: string } | null>(null);",
+        "  const typing = useRef<{ next: string; cursor: number; targets: number[]; length: number; mode: string } | null>(null);",
       ] : []),
-      "  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; previous: string; length?: number; mode?: string } | null>(null);",
+      "  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; sender: number; previous: string; length?: number; mode?: string } | null>(null);",
       "  useLayoutEffect(() => {",
       ...(policy ? [
         `    if (typing.current && (typing.current.next !== ${value} || typing.current.length !== ${length} || typing.current.mode !== ${mode})) typing.current = null;`,
@@ -1109,12 +1109,13 @@ function emitComponent(ir: ComponentIR): string {
       "    if (!segmentRequest) return;",
       `    const samePolicy = ${policy ? `segmentRequest.length === ${length} && segmentRequest.mode === ${mode}` : "true"};`,
       "    // Retain an unconfirmed edit only while its originating field owns focus.",
-      `    if (samePolicy && segmentRequest.previous !== segmentRequest.next && ${value} === segmentRequest.previous && activeSegment.current === segmentRequest.origin) return;`,
+      `    if (samePolicy && segmentRequest.previous !== segmentRequest.next && ${value} === segmentRequest.previous && (activeSegment.current === segmentRequest.origin || activeSegment.current === segmentRequest.sender)) return;`,
       "    setSegmentRequest(null);",
       "    if (!samePolicy) return;",
       `    if (${value} !== segmentRequest.next) return;`,
       ...(policy ? [
-        "    if (typing.current) typing.current.target = segmentRequest.focus;",
+        "    // Requests can commit before an earlier native focus event is delivered.",
+        "    if (typing.current) typing.current.targets.push(segmentRequest.focus);",
       ] : []),
       "    segmentFields.current.get(segmentRequest.focus)?.focus();",
       `  }, [segmentRequest, ${value}${policy ? `, ${length}, ${mode}` : ""}]);`,
@@ -2360,8 +2361,9 @@ function emitNodeProps(
         `${pad}  activeSegment.current = ${index};`,
         ...(policy ? [
           `${pad}  typedKey.current = null;`,
-          `${pad}  if (typing.current?.target !== ${index} || typing.current.cursor <= ${index}) typing.current = null;`,
-          `${pad}  else typing.current.target = null;`,
+          `${pad}  const acknowledged = typing.current?.targets.indexOf(${index}) ?? -1;`,
+          `${pad}  if (acknowledged < 0 || (typing.current && typing.current.cursor <= ${index})) typing.current = null;`,
+          `${pad}  else typing.current?.targets.splice(0, acknowledged + 1);`,
         ] : []),
         `${pad}  setSegmentRequest(edit => edit?.origin === ${index} ? edit : null);`,
         `${pad}}}`,
@@ -2369,7 +2371,7 @@ function emitNodeProps(
         `${pad}  if (activeSegment.current === ${index}) activeSegment.current = null;`,
         ...(policy ? [
           `${pad}  if (typedKey.current?.index === ${index}) typedKey.current = null;`,
-          `${pad}  if (typing.current?.target === null) typing.current = null;`,
+          `${pad}  if (typing.current?.targets.length === 0) typing.current = null;`,
         ] : []),
         `${pad}  setSegmentRequest(edit => edit?.origin === ${index} ? null : edit);`,
         `${pad}}}`,
@@ -2404,10 +2406,10 @@ function emitNodeProps(
         `${pad}  const focus = payload ? ${policy ? `Math.min(start + payload.length, ${length} - 1)` : "start + 1"} : start - 1;`,
         ...(policy ? [
           `${pad}  if (key && payload === key && activeSegment.current === ${index} && start + 1 < ${length}) {`,
-          `${pad}    typing.current = { next, cursor: start + 1, target: burst?.target ?? null, length: ${length}, mode: ${safePropName(ir, policy.modeProp)} };`,
+          `${pad}    typing.current = { next, cursor: start + 1, targets: burst?.targets ?? [], length: ${length}, mode: ${safePropName(ir, policy.modeProp)} };`,
           `${pad}  }`,
         ] : []),
-        `${pad}  setSegmentRequest({ next, focus, origin: ${policy ? "burst?.target ?? " : ""}${index}, previous: ${current}, ${policy ? `length: ${length}, mode: ${safePropName(ir, policy.modeProp)}` : ""} });`,
+        `${pad}  setSegmentRequest({ next, focus, origin: ${policy ? "burst?.targets[0] ?? " : ""}${index}, sender: ${index}, previous: ${current}, ${policy ? `length: ${length}, mode: ${safePropName(ir, policy.modeProp)}` : ""} });`,
         `${pad}  if (next !== previous) {`,
         ...(policy ? [
           `${pad}    pendingCompletion.current = next.length === ${length} && segmentPattern.test(next)`,

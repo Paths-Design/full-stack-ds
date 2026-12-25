@@ -40,14 +40,15 @@ describe("rapid key events across native focus handoff", () => {
     field.props.onChangeText(nativeText);
   }
 
-  it("keeps the fourth key received by the old cell while focus is moving", () => {
+  it.each([false, true])("keeps the fourth key during a focus handoff (intermediate render %s)", separate => {
     const trace: string[] = [];
     const r = mountOtp({ onChange: (v: string) => trace.push(v), onComplete: (v: string) => trace.push("complete " + v) });
     act(() => { cells(r)[0].props.onFocus(); });
     act(() => { key(r, 0, "1", "1"); key(r, 0, "2", "12"); key(r, 0, "3", "123"); });
     // Fabric has reconciled cell 0 to "1", but focus 3 has not arrived.
+    if (separate) act(() => key(r, 0, "4", "14"));
     act(() => {
-      key(r, 0, "4", "14");
+      if (!separate) key(r, 0, "4", "14");
       cells(r)[0].props.onBlur();
       cells(r)[3].props.onFocus();
       key(r, 3, "5", "5");
@@ -118,12 +119,12 @@ describe("segmented channel projection", () => {
 });
 
 describe("segmented focus requests", () => {
-  function focusProbe(value?: string, onChange?: (next: string) => void) {
+  function focusProbe(value?: string, onChange?: (next: string) => void, length = 3) {
     const focused: number[] = [];
     let renderer!: ReactTestRenderer;
     act(() => {
       renderer = TestRenderer.create(
-        <OTP label="Verification" fieldLabel="Digit" value={value} onChange={onChange} length={3} />,
+        <OTP label="Verification" fieldLabel="Digit" value={value} onChange={onChange} length={length} />,
         {
           createNodeMock(element) {
             if (String(element.type) !== "TextInput") return null;
@@ -150,6 +151,31 @@ describe("segmented focus requests", () => {
       act(() => { cells(renderer)[index].props.onKeyPress({ nativeEvent: { key } }); });
     }
     expect(focused).toEqual([1, 2, 0, 0, 1]);
+  });
+
+  it("advances on delayed confirmation of a key sent to the still focused field", () => {
+    const trace: string[] = [];
+    const onChange = (v: string) => trace.push(v);
+    const { renderer, focused } = focusProbe("", onChange, 6);
+    const update = (value: string) => renderer.update(
+      <OTP label="Verification" fieldLabel="Digit" value={value} onChange={onChange} length={6} />);
+    act(() => { cells(renderer)[0].props.onFocus(); });
+    act(() => {
+      for (const text of ["1", "12", "123"]) {
+        cells(renderer)[0].props.onKeyPress({ nativeEvent: { key: text.slice(-1) } });
+        cells(renderer)[0].props.onChangeText(text);
+      }
+      update("123");
+    });
+    expect(focused).toEqual([3]);
+    act(() => {
+      cells(renderer)[0].props.onKeyPress({ nativeEvent: { key: "4" } });
+      cells(renderer)[0].props.onChangeText("14");
+    });
+    expect(trace).toEqual(["1", "12", "123", "1234"]);
+    expect(focused).toEqual([3]);
+    act(() => update("1234"));
+    expect(focused).toEqual([3, 4]);
   });
 
   it.each(["accept", "blur", "refocus", "mode", "length", "reset"])("delayed first edit respects %s", reason => {

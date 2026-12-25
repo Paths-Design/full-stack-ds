@@ -64,18 +64,19 @@ export function OTP({
   const activeSegment = useRef<number | null>(null);
   // iOS may deliver additional keys to the old field before native focus catches up.
   const typedKey = useRef<{ index: number; key: string } | null>(null);
-  const typing = useRef<{ next: string; cursor: number; target: number | null; length: number; mode: string } | null>(null);
-  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; previous: string; length?: number; mode?: string } | null>(null);
+  const typing = useRef<{ next: string; cursor: number; targets: number[]; length: number; mode: string } | null>(null);
+  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; sender: number; previous: string; length?: number; mode?: string } | null>(null);
   useLayoutEffect(() => {
     if (typing.current && (typing.current.next !== value || typing.current.length !== length || typing.current.mode !== mode)) typing.current = null;
     if (!segmentRequest) return;
     const samePolicy = segmentRequest.length === length && segmentRequest.mode === mode;
     // Retain an unconfirmed edit only while its originating field owns focus.
-    if (samePolicy && segmentRequest.previous !== segmentRequest.next && value === segmentRequest.previous && activeSegment.current === segmentRequest.origin) return;
+    if (samePolicy && segmentRequest.previous !== segmentRequest.next && value === segmentRequest.previous && (activeSegment.current === segmentRequest.origin || activeSegment.current === segmentRequest.sender)) return;
     setSegmentRequest(null);
     if (!samePolicy) return;
     if (value !== segmentRequest.next) return;
-    if (typing.current) typing.current.target = segmentRequest.focus;
+    // Requests can commit before an earlier native focus event is delivered.
+    if (typing.current) typing.current.targets.push(segmentRequest.focus);
     segmentFields.current.get(segmentRequest.focus)?.focus();
   }, [segmentRequest, value, length, mode]);
   // A parent may validate asynchronously. Only a committed change can confirm an edit.
@@ -117,14 +118,15 @@ export function OTP({
               onFocus={() => {
                 activeSegment.current = index;
                 typedKey.current = null;
-                if (typing.current?.target !== index || typing.current.cursor <= index) typing.current = null;
-                else typing.current.target = null;
+                const acknowledged = typing.current?.targets.indexOf(index) ?? -1;
+                if (acknowledged < 0 || (typing.current && typing.current.cursor <= index)) typing.current = null;
+                else typing.current?.targets.splice(0, acknowledged + 1);
                 setSegmentRequest(edit => edit?.origin === index ? edit : null);
               }}
               onBlur={() => {
                 if (activeSegment.current === index) activeSegment.current = null;
                 if (typedKey.current?.index === index) typedKey.current = null;
-                if (typing.current?.target === null) typing.current = null;
+                if (typing.current?.targets.length === 0) typing.current = null;
                 setSegmentRequest(edit => edit?.origin === index ? null : edit);
               }}
               onKeyPress={({ nativeEvent: { key } }) => {
@@ -149,9 +151,9 @@ export function OTP({
                 const next = (previous.padEnd(start, " ").slice(0, start) + (payload || " ") + previous.slice(start + (payload.length || 1))).trimEnd();
                 const focus = payload ? Math.min(start + payload.length, length - 1) : start - 1;
                 if (key && payload === key && activeSegment.current === index && start + 1 < length) {
-                  typing.current = { next, cursor: start + 1, target: burst?.target ?? null, length: length, mode: mode };
+                  typing.current = { next, cursor: start + 1, targets: burst?.targets ?? [], length: length, mode: mode };
                 }
-                setSegmentRequest({ next, focus, origin: burst?.target ?? index, previous: value, length: length, mode: mode });
+                setSegmentRequest({ next, focus, origin: burst?.targets[0] ?? index, sender: index, previous: value, length: length, mode: mode });
                 if (next !== previous) {
                   pendingCompletion.current = next.length === length && segmentPattern.test(next)
                     ? { previous: value, next, length: length, mode: mode } : null;
