@@ -79,7 +79,8 @@ function resetHost() {
   fs.rmSync(destination, { recursive: true, force: true });
   fs.cpSync(packageSource, destination, { recursive: true });
 }
-const stagedAssets = () => fs.readdirSync(assets).filter(name => !name.endsWith('.meta')).sort();
+// Unity writes .meta files and, in Unity 7, a .gen.csproj beside the scripts; neither comes from a case.
+const stagedAssets = () => fs.readdirSync(assets).filter(name => !/\.(meta|gen\.csproj)$/.test(name)).sort();
 
 function runPass(pass, witnesses = []) {
   const suffix = pass === 'consumer' ? '' : `-${pass}`;
