@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Codegen Semantic Authority
 owner: "@darianrosebrook"
-updated: 2026-11-01
+updated: 2026-12-25
 governs:
   - packages/ds-codegen/src/ir.ts
   - packages/ds-codegen/src/semantics.ts
@@ -112,6 +112,35 @@ Rules are **not** allowed to branch on:
 - Component name (`if (ir.name === "Tooltip")`)
 - Hardcoded prop names that only make sense for one component
 - Test name or file path
+
+## Find the smallest shared fix
+
+Start with the failed consumer action. Name the part that should respond, the
+value it should read and the observable effect. A family consists of contracts
+that need the same rule under the same conditions. A shared category or
+filename gives no such guarantee.
+
+| What fails | Where to make the change | What would falsify the choice |
+|---|---|---|
+| A contract omits a fact the grammar already expresses | Bind the prop, part, event or style in that contract. | A sibling with a correct declaration fails in the same way. |
+| Several declarations require the same interpretation | Validate and normalize the fact in IR. Share the transition or serialization logic across targets that implement it. | The rule needs a component name, private CSS prefix or incidental tree depth to decide its meaning. |
+| The normalized fact is correct and one target loses it | Repair that target’s host binding, timing or type projection. | A second target derives the same missing fact independently. Check the shared input first. |
+| Only the fixture or verifier loses the effect | Repair the consumer or observation and keep a failing example of the bad evidence. | The unmodified installed package still fails an independent valid use. |
+
+Check two independent dimensions of reach.
+
+- **Across contracts**, try a real sibling with different anatomy and a close
+  counterexample that must stay outside the rule. A renamed fixture detects
+  name checks. It cannot demonstrate a second adopter.
+- **Across targets**, follow the same fact through each affected adapter to
+  the public result. A component working in every web framework is still one
+  adopter. A common helper can also have just one adopter.
+
+For example, [form submission](architecture/contract-group-axes.md#axis-7-data-participation)
+uses the accepted value for both a date range and a segmented string. Their
+editing algorithms differ. Reusing the serializer does not entitle either
+component to the other’s editing behavior. Keep a single-use rule local to
+its actual owner until a second use clarifies which parts transfer.
 
 ## Classification fields every durable emitter rule must declare
 
