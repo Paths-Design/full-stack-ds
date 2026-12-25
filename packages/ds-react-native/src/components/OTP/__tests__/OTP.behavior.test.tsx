@@ -58,6 +58,44 @@ describe("rapid key events across native focus handoff", () => {
     expect(displayed(r)).toEqual(Array.from("123456"));
   });
 
+  it.each(["14", "1423", "1234"])("keeps ordered iOS keys across one native change %s while a controlled focus move is pending", nativeText => {
+    const trace: string[] = [];
+    const onChange = (v: string) => trace.push(v);
+    const onComplete = (v: string) => trace.push("complete " + v);
+    const r = mountOtp({ value: "", onChange, onComplete });
+    const confirm = (value: string) => r.update(
+      <OTP label="Verification" fieldLabel="Digit" value={value} onChange={onChange} onComplete={onComplete} />);
+    act(() => { cells(r)[0].props.onFocus(); });
+    act(() => { key(r, 0, "1", "1"); confirm("1"); });
+    act(() => {
+      for (const digit of "234") cells(r)[0].props.onKeyPress({ nativeEvent: { key: digit } });
+      cells(r)[0].props.onChangeText(nativeText);
+      cells(r)[0].props.onBlur();
+      cells(r)[1].props.onFocus();
+      key(r, 1, "5", "5");
+      key(r, 1, "6", "56");
+    });
+    expect(trace).toEqual(["1", "12", "123", "1234", "12345", "123456"]);
+    expect(displayed(r)).toEqual(["1", "", "", "", "", ""]);
+    act(() => confirm("123456"));
+    expect(trace).toEqual(["1", "12", "123", "1234", "12345", "123456", "complete 123456"]);
+    expect(displayed(r)).toEqual(Array.from("123456"));
+  });
+
+  it("keeps multi-character paste atomic and discards keys on a focus change", () => {
+    const requests: string[] = [];
+    const r = mountOtp({ onChange: (v: string) => requests.push(v) });
+    act(() => {
+      cells(r)[0].props.onFocus();
+      for (const digit of "12") cells(r)[0].props.onKeyPress({ nativeEvent: { key: digit } });
+      cells(r)[0].props.onBlur();
+      cells(r)[1].props.onFocus();
+      cells(r)[1].props.onChangeText("345");
+    });
+    expect(requests).toEqual([" 345"]);
+    expect(displayed(r)).toEqual(["", "3", "4", "5", "", ""]);
+  });
+
   it("does not carry a refused key, a paste, or an explicit focus change into the next edit", () => {
     const requests: string[] = [];
     const r = mountOtp({ value: "", onChange: (v: string) => requests.push(v) });

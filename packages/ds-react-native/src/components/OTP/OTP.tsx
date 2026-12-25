@@ -63,7 +63,8 @@ export function OTP({
   const segmentFields = useRef(new Map<number, Pick<TextInput, 'focus'>>());
   const activeSegment = useRef<number | null>(null);
   // iOS may deliver additional keys to the old field before native focus catches up.
-  const typedKey = useRef<{ index: number; key: string } | null>(null);
+  // Several key presses can precede one native change while focus is moving.
+  const typedKey = useRef<{ index: number; keys: string } | null>(null);
   const typing = useRef<{ next: string; cursor: number; targets: number[]; length: number; mode: string } | null>(null);
   const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; sender: number; previous: string; length?: number; mode?: string } | null>(null);
   useLayoutEffect(() => {
@@ -131,7 +132,9 @@ export function OTP({
               }}
               onKeyPress={({ nativeEvent: { key } }) => {
                 if (disabled) return;
-                typedKey.current = Platform.OS === "ios" && key.length === 1 && segmentPattern.test(key) ? { index: index, key } : null;
+                const queued = typedKey.current?.index === index ? typedKey.current.keys : "";
+                typedKey.current = Platform.OS === "ios" && !(readOnly) && key.length === 1 && segmentPattern.test(key)
+                  ? { index: index, keys: (queued + key).slice(0, length + 1) } : null;
                 if (!typedKey.current) typing.current = null;
                 if (key === "ArrowLeft" || (key === "Backspace" && !(readOnly) && !value.charAt(index).trim())) segmentFields.current.get(index - 1)?.focus();
                 if (key === "ArrowRight") segmentFields.current.get(index + 1)?.focus();
@@ -141,23 +144,30 @@ export function OTP({
                 if (controlledValue !== undefined && !onChange) return;
                 const pressed = typedKey.current;
                 typedKey.current = null;
-                const key = pressed?.index === index && text.endsWith(pressed.key) ? pressed.key : null;
-                const burst = key && activeSegment.current === index ? typing.current : null;
+                const keys = pressed?.index === index && activeSegment.current === index ? pressed.keys : "";
+                const burst = keys && text.includes(keys.slice(-1)) ? typing.current : null;
                 typing.current = null;
                 const start = burst?.cursor ?? index;
                 const previous = burst?.next ?? value;
-                const payload = burst && key ? key : text;
+                const payload = burst ? keys : text;
                 if (text && (!segmentPattern.test(text) || payload.length > length - start || Array.from(text).length !== text.length)) return;
                 const next = (previous.padEnd(start, " ").slice(0, start) + (payload || " ") + previous.slice(start + (payload.length || 1))).trimEnd();
                 const focus = payload ? Math.min(start + payload.length, length - 1) : start - 1;
-                if (key && payload === key && activeSegment.current === index && start + 1 < length) {
-                  typing.current = { next, cursor: start + 1, targets: burst?.targets ?? [], length: length, mode: mode };
+                if (keys && payload === keys && start + keys.length < length) {
+                  typing.current = { next, cursor: start + keys.length, targets: burst?.targets ?? [], length: length, mode: mode };
                 }
                 setSegmentRequest({ next, focus, origin: burst?.targets[0] ?? index, sender: index, previous: value, length: length, mode: mode });
                 if (next !== previous) {
                   pendingCompletion.current = next.length === length && segmentPattern.test(next)
                     ? { previous: value, next, length: length, mode: mode } : null;
-                  setValueValue(next);
+                  // Preserve each requested change. Only the owner's committed value can complete.
+                  let last = previous;
+                  if (keys === payload) for (let size = 1; size < keys.length; size++) {
+                    const prefix = next.slice(0, start + size) + previous.slice(start + size);
+                    if (prefix !== last) setValueValue(prefix);
+                    last = prefix;
+                  }
+                  if (next !== last) setValueValue(next);
                 }
               }}
               accessibilityState={{ disabled: disabled ? true : undefined }}
