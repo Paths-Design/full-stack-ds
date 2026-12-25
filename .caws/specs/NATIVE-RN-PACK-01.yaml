@@ -39,3 +39,9 @@ evidence:
     recorded_at: "2026-12-25T23:17:44.690Z"
     artifact_path: packages/ds-react-native/tsup.config.ts
     commit_sha: "78e035f372580ecce0536cd586d6f1626ed3584d"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Integrated 78e035f37 node --test packages/ds-react-native/build/order-shared-imports.test.mjs exit 0. Both orders converge with mappings stable, unrelated edits stay observable, mapped prefixes and missing duplicate unrelated chunks rejected. .caws/state/release-evidence/NATIVE-OTP-01/integrated-78e035f37/tests.log"
+    recorded_at: "2026-12-25T23:17:48.949Z"
+    artifact_path: packages/ds-react-native/build/order-shared-imports.test.mjs
+    commit_sha: "78e035f372580ecce0536cd586d6f1626ed3584d"
