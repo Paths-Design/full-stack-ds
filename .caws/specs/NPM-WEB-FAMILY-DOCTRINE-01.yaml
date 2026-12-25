@@ -4,7 +4,7 @@ mode: doc
 lifecycle_state: active
 worktree: npm-web-family-doctrine
 created_at: '2026-12-25T23:09:23.664Z'
-updated_at: '2026-12-25T23:16:10.259Z'
+updated_at: '2026-12-25T23:59:42.978Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -25,6 +25,7 @@ scope:
     - docs/architecture/contract-group-axes.md
     - packages/ds-contracts/components/Table/Table.contract.json
     - packages/ds-figma-plugin/src/generated/components/Table/Table.figma.json
+    - packages/ds-codegen/src/frameworks/godot/support-boundary.json
   out: []
 invariants:
   - 'Bound family claims to authored semantics and observed consumers without promoting pending candidates or changing release controls'
