@@ -42,7 +42,7 @@ function fsdsFormOptions(live: string[], defaults: string[]) {
 }
 
 function fsdsObserveSubmission(
-  carrier: HTMLSelectElement, reset: () => void, edit?: { current?: unknown; revision?: number },
+  carrier: HTMLSelectElement, reset: () => void, edit: { current?: unknown; revision?: number } | undefined = undefined,
 ) {
   let active = true;
   const watcher = watchFormReset(() => [carrier], event => {
@@ -58,7 +58,7 @@ function fsdsObserveSubmission(
 // reset dispatch. Preserve the live values in case a later listener cancels.
 function fsdsResetSubmission(
   event: Event, carrier: HTMLSelectElement, active: () => boolean,
-  commit: () => void, edit?: { current?: unknown; revision?: number },
+  commit: () => void, edit: { current?: unknown; revision?: number } | undefined = undefined,
 ) {
   const owner = carrier.form;
   if (!owner || owner !== event.target) return;

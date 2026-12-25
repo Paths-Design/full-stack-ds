@@ -19,6 +19,24 @@ function ir(name: string) {
 }
 
 describe("assembled native form values", () => {
+  // The installed Svelte production toolchain can preserve a parameter's
+  // question mark after erasing its type, leaving invalid JavaScript. Local
+  // compiler-only checks do not exercise that transform.
+  it.each(["Calendar", "OTP"])("keeps %s form helper parameters portable through type erasure", name => {
+    const component = ir(name);
+    const helpers = formSerializerSource(component, true) + segmentEditorSource(component, true);
+    const declarations = ts.createSourceFile("helpers.ts", helpers, ts.ScriptTarget.Latest, true)
+      .statements.filter(ts.isFunctionDeclaration);
+    const functions = declarations.map(node => node.name?.text);
+    expect(functions).toContain("fsdsObserveSubmission");
+    expect(functions).toContain("fsdsResetSubmission");
+    if (name === "OTP") expect(functions).toContain("fsdsConfirmSegment");
+    for (const fn of declarations) {
+      const optional = fn.parameters.filter(param => param.questionToken);
+      expect(optional.map(param => param.name.getText()), fn.name?.text).toEqual([]);
+    }
+  });
+
   it.each(["Calendar", "OTP"])("provides a named carrier for %s", name => {
     const component = ir(name);
     expect(component.formSubmission).toMatchObject({ nameProp: "name", value: { kind: "channel", channel: "value", field: "value" } });
