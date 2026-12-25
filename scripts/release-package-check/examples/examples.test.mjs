@@ -151,7 +151,7 @@ for(const mutate of [f=>f.literal.beforeRegistered.branch=true,f=>f.literal.afte
 import {createRequire as createFixtureRequire} from "node:module";
 test("interaction client sources parse as JavaScript",async()=>{const require=createFixtureRequire(import.meta.url);const {transform}=createFixtureRequire(require.resolve("vite"))("esbuild");for(const framework of ["react","vue","svelte","angular","lit"])await transform(interactionSource(framework),{loader:"js",format:"esm"})});
 
-import { expectedExamples, observeExample, verifyExampleCoverage, verifyExamples } from "./receipts.mjs";
+import { assertExampleRun, exampleModules, exampleRunIdentity, expectedExamples, observeExample, verifyExampleCoverage, verifyExamples } from "./receipts.mjs";
 import { listComponentContracts } from "../../../packages/ds-codegen/src/contracts-fs.ts";
 import { fileURLToPath as contractsPath } from "node:url";
 
@@ -198,6 +198,34 @@ for (const framework of ["react", "vue", "svelte", "angular", "lit"]) {
     assert.throws(() => verifyExamples(framework, {...report, errors: ["late exception"]}), /page errors/);
   });
 }
+
+test("installed examples cannot mix consumers, runs, package bytes or runner revisions", () => {
+  const runnerModules = exampleModules();
+  const input = "node_modules/@fsds/react/dist/index.js";
+  const report = {
+    framework: "react", consumer: "/installed", browser: {engine: "chromium", version: "145.0.0"},
+    runId: "b8887b46-c7da-4f0a-9ab6-a2e98456b8cf", node: "22.19.0", package: "1.0.0",
+    integrity: "sha512-" + "A".repeat(86) + "==", runnerModules, runnerSha256: runnerModules["verify.mjs"],
+    inputs: [input], implementation: ["/installed/" + input],
+  };
+  const cell = {component: "Progress", runIdentity: exampleRunIdentity(report)};
+  const run = {...report, cells: [cell, {...cell, component: "Image"}]};
+  assertExampleRun(JSON.parse(JSON.stringify(run)));
+  for (const change of [
+    {runId: "f8887b46-c7da-4f0a-9ab6-a2e98456b8cf"},
+    {integrity: "sha512-" + "B".repeat(86) + "=="},
+    {consumer: "/another", implementation: ["/another/" + input]},
+  ]) {
+    const foreign = {...cell, runIdentity: exampleRunIdentity({...report, ...change})};
+    assert.throws(() => assertExampleRun({...run, cells: [foreign, run.cells[1]]}), /different installation or run/);
+  }
+  for (const change of [
+    {runId: undefined}, {runnerModules: {}}, {runnerSha256: "old"},
+    {runnerModules: {...runnerModules, "controls.mjs": "old"}}, {implementation: []},
+    {browser: {engine: "chromium"}}, {integrity: undefined}, {inputs: []},
+    {inputs: ["node_modules/@fsds/react/dist/../src/index.js"]}, {cells: [cell, {component: "Image"}]},
+  ]) assert.throws(() => assertExampleRun({...run, ...change}));
+});
 
 test("Lit requires evidence of the literal nested composition", () => {
   const facts = literalTree();

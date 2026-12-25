@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, resolve, isAbsolute, sep } from "node:path";
 import { listComponentContracts } from "../../../packages/ds-codegen/src/contracts-fs.ts";
 import { samples, assertSample } from "./public-inputs.mjs";
 import { scenarios, assertExample } from "./scenarios.mjs";
@@ -9,6 +12,44 @@ import { recipes as overlays, assertOverlay } from "./overlays.mjs";
 import { recipes as controls, obligations, assertControl } from "./controls.mjs";
 import { assertMultiple } from "./multiple.mjs";
 import { assertInteraction } from "./interactions.mjs";
+
+export function exampleModules() {
+  const root = new URL("./", import.meta.url);
+  const modules = readdirSync(root).filter(name => name.endsWith(".mjs") && !name.endsWith(".test.mjs"));
+  modules.push("../../../packages/ds-codegen/src/contracts-fs.ts");
+  return Object.fromEntries(modules.sort().map(name => [name,
+    createHash("sha256").update(readFileSync(new URL(name, root))).digest("hex")]));
+}
+
+// This detects misplaced cells and stale runner inputs. The candidate verifier
+// must independently match the installation to approved archive integrities.
+export function exampleRunIdentity(report) {
+  const {framework, consumer, browser, node, package: version, integrity,
+    runnerModules, implementation, runId} = report;
+  assert.match(runId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, "missing example run ID");
+  assert.ok(isAbsolute(consumer) && resolve(consumer) === consumer, "invalid example consumer");
+  assert.equal(browser?.engine, "chromium", "unexpected example engine");
+  assert.match(browser.version, /^\d+(?:\.\d+)+$/, "missing browser version");
+  assert.match(node, /^\d+\.\d+\.\d+$/, "missing Node version");
+  assert.match(version, /^\d+\.\d+\.\d+(?:[-+][0-9a-zA-Z.+-]+)?$/, "missing package version");
+  assert.match(integrity, /^sha512-[A-Za-z0-9+/]{86}==$/, "missing package integrity");
+  assert.deepEqual(runnerModules, exampleModules(), "stale example modules");
+  assert.equal(report.runnerSha256, runnerModules["verify.mjs"], "stale example runner");
+  const prefix = join(consumer, "node_modules", "@fsds", framework);
+  const inputs = report.inputs.map(file => resolve(consumer, file))
+    .filter(file => file.startsWith(prefix + sep));
+  assert.ok(inputs.length > 0 && inputs.every(file => file.startsWith(join(prefix, "dist") + sep)),
+    "installed example implementation required");
+  assert.deepEqual(implementation, inputs, "example bundle inputs disagree");
+  return createHash("sha256").update(JSON.stringify([framework, runId, consumer, node, browser,
+    version, integrity, runnerModules, implementation])).digest("hex");
+}
+
+export function assertExampleRun(report) {
+  const identity = exampleRunIdentity(report);
+  for (const cell of report.cells) assert.equal(cell.runIdentity, identity,
+    "example from a different installation or run: " + cell.component);
+}
 
 // Derive the required set from the authored scenarios, independently of
 // which browser probes returned observations.
@@ -114,4 +155,5 @@ export function assertExampleObservations(framework, report) {
   assert.deepEqual(failed.map(c => c.component), [], "public example failed");
   const expected = definitions(framework);
   for (const cell of report.cells) checkFacts(expected.get(cell.component), cell.facts);
+  assertExampleRun(report);
 }

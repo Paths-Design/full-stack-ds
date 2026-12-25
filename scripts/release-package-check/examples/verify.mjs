@@ -7,13 +7,13 @@ import assert from "node:assert/strict";
 import {source as disclosureSource,measure as measureDisclosures} from "./disclosures.mjs";
 import {contentCases,measureContent} from "./content.mjs";
 import {interactionSource,measureInteractions} from "./interactions.mjs";
-import { createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdirSync, realpathSync } from "node:fs";
 import { join, resolve, relative, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { scenarios, entries, fallback } from "./scenarios.mjs";
-import { expectedExamples, observeExample, assertExampleObservations } from "./receipts.mjs";
+import { exampleModules, exampleRunIdentity, expectedExamples, observeExample, assertExampleObservations } from "./receipts.mjs";
 
 export function source(framework) {
  const suffix={react:"",vue:"",svelte:"",angular:"Component",lit:"Element"}[framework];
@@ -40,16 +40,22 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  if(framework==="angular"){const ar=createRequire(join(repo,"packages/ds-angular/package.json")),babel=createRequire(ar.resolve("@angular/compiler-cli/package.json"))("@babel/core"),{default:linker}=await import(pathToFileURL(ar.resolve("@angular/compiler-cli/linker/babel")).href);
  plugins.push({name:"angular-examples",setup(b){b.onLoad({filter:/\.[cm]?js$/},({path})=>{const code=readFileSync(path,"utf8");if(code.includes("ngDeclare"))return{contents:babel.transformSync(code,{filename:path,configFile:false,babelrc:false,plugins:[linker]}).code,loader:"js"}})}});}
  mkdirSync(evidence,{recursive:true});
- let owned,page;const errors=[],report={schemaVersion:2,framework,consumer,node:process.versions.node,runnerSha256:createHash("sha256").update(readFileSync(new URL(import.meta.url))).digest("hex"),errors,cells:[]};
+ const runnerModules=exampleModules();
+ let owned,page;const errors=[],report={schemaVersion:2,framework,consumer:realpathSync(consumer),node:process.versions.node,
+   runId:randomUUID(),runnerModules,runnerSha256:runnerModules["verify.mjs"],errors,cells:[]};
  try{
  const bundle=await build({absWorkingDir:resolve(consumer),tsconfigRaw:{compilerOptions:{}},stdin:{contents:source(framework)+interactionSource(framework)+await disclosureSource(framework,{repo,consumer})+overlaySource(framework)+await controlSource(framework,{repo,consumer},samples)+multipleSource(framework),resolveDir:consumer},bundle:true,write:false,metafile:true,plugins,conditions:["browser","svelte"],define:{"process.env.NODE_ENV":'"production"'}});
  const root=realpathSync(consumer),packageRoot=join(root,"node_modules/@fsds",framework),dist=join(packageRoot,"dist");assert.equal(realpathSync(packageRoot),packageRoot,"installed package cannot be workspace link");
- report.runnerModules=Object.fromEntries(["verify.mjs","receipts.mjs","scenarios.mjs","content.mjs","interactions.mjs","disclosures.mjs","overlays.mjs","controls.mjs","multiple.mjs","public-inputs.mjs","literal-tree.mjs","atomic-input.mjs"].map(file=>[file,createHash("sha256").update(readFileSync(new URL(file,import.meta.url))).digest("hex")]));
+ const lock=JSON.parse(readFileSync(join(root,"package-lock.json"),"utf8"));
+ const locked=lock.packages["node_modules/@fsds/"+framework];
+ report.integrity=locked.integrity;
  report.inputs=Object.keys(bundle.metafile.inputs);report.implementation=[];
  for(const file of report.inputs){if(file.startsWith("<"))continue;const path=realpathSync(resolve(consumer,file));assert.ok(!/[/\\]packages[/\\]ds-[^/\\]+[/\\]src[/\\]/.test(path),"workspace source in installed bundle");if(path.includes("/@fsds/"+framework+"/")){const r=relative(dist,path);assert.ok(r&&!r.startsWith("..")&&!isAbsolute(r),"escaped installed dist");report.implementation.push(path)}}
  assert.ok(report.implementation.length,"installed implementation required");
  report.package=JSON.parse(readFileSync(join(packageRoot,"package.json"),"utf8")).version;
+ assert.equal(report.package,locked.version,"installed package version differs from lock");
  browser??=owned=await tools("@playwright/test").chromium.launch();report.browser={engine:browser.browserType().name(),version:browser.version()};page=await browser.newPage({locale:"ar-EG"});page.setDefaultTimeout(10000);page.on("pageerror",e=>errors.push(e.message));
+ const runIdentity=exampleRunIdentity(report);
  const capture=async(component,phase)=>{writeFileSync(join(evidence,component+"-"+phase+"-DOM.html"),await page.content());const cdp=await page.context().newCDPSession(page);writeFileSync(join(evidence,component+"-"+phase+"-AX.json"),JSON.stringify(await cdp.send("Accessibility.getFullAXTree"),null,2));await cdp.detach();await page.screenshot({path:join(evidence,component+"-"+phase+".png"),fullPage:true})};
  await page.setContent('<html lang="ar" dir="rtl"><main style="width:240px"></main><input id="label-target"><div id="example-destination"></div></html>');
  await page.addStyleTag({path:installed.resolve("@fsds/tokens/tokens.css")});
@@ -103,7 +109,7 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  const spinnerFacts={errors,early,late:await spinner(),namedStatuses:await page.locator("#spinner").getByRole("status",{name:"جار التحميل",exact:true}).count()};
  function record(observations) {
    for (const [component, facts] of Object.entries(observations)) {
-     const cell = observeExample(framework, component, facts);
+     const cell = {...observeExample(framework, component, facts),runIdentity};
      report.cells.push(cell);
      writeFileSync(join(evidence, component + ".json"), JSON.stringify({
        ...cell, framework, node: report.node, runnerSha256: report.runnerSha256,
