@@ -1,0 +1,42 @@
+id: NPM-WEB-FAMILY-DOCTRINE-01
+title: 'Trace web fixes to their smallest shared semantic owner and installed evidence'
+mode: doc
+lifecycle_state: draft
+created_at: '2026-12-25T23:09:23.664Z'
+updated_at: '2026-12-25T23:09:23.664Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Web codegen, consumer and contribution guidance'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'docs/codegen-authority.md'
+    - 'docs/architecture/interaction-substrate.md'
+    - 'docs/architecture/consumer-projection-doctrine.md'
+    - 'docs/current-implementation-snapshot.md'
+    - 'docs/CONTRIBUTING.md'
+    - 'docs/release-procedure.md'
+    - 'docs/architecture/localization.md'
+  out: []
+invariants:
+  - 'Bound family claims to authored semantics and observed consumers without promoting pending candidates or changing release controls'
+acceptance:
+  - id: A1
+    given: 'a component failure across web backends'
+    when: 'a contributor follows the codegen and interaction guidance'
+    then: 'they can distinguish contract-local behavior from shared eligibility using a positive sibling, a near miss and the realized target path'
+  - id: A2
+    given: 'a public consumer claim'
+    when: 'reviewing the projection doctrine and contribution route'
+    then: 'the docs distinguish typed, generated and installed evidence and bound release claims to one candidate with explicit counterexamples'
+  - id: A3
+    given: 'the revised tracked documentation'
+    when: 'running docs claim and link checks and reviewing scope'
+    then: 'both commands succeed and the candidate changes only scoped documentation'
+non_functional: {}
+contracts:
+  - name: 'web-family-guidance'
+    type: behavior
+    path: 'docs/codegen-authority.md'
