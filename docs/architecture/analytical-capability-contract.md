@@ -65,6 +65,36 @@ second interpretation. M1 does not require all M2 candidate construction to be
 finished. A codomain mismatch must be exposed, not hidden in metadata or coerced
 into a convenient scalar aggregate.
 
+### Which operation reaches the consumer?
+
+An aggregate assertion combines observations. Omitting `along` does not
+authorize an observation display. When a caller cannot name a result grain
+for that sum, the [projection binder](../../packages/ds-codegen/src/analytical/projection.ts)
+refuses it. At the projection API, an explicit empty list requests a
+source read. The aggregate assertion schema requires a nonempty list
+when that property is present. Keep these two inputs separate when
+reporting corpus coverage.
+
+An inventory can sum products within each date and yield balances of
+14 and 16. Those balances cannot be added across time. A read of the
+two original balances produces the same groups by a different operation.
+Inspect the bound dimensions as well as the output. The grouped evaluator
+returns keys and values. A caller that needs a grand total must request
+`evaluateWithTotal`, which also judges summation over the retained grain.
+The [interval consumer](../../packages/ds-codegen/src/analytical/interval-view.ts)
+fixes the date by selecting a snapshot. A restriction on summing across
+warehouses still applies to its total.
+
+Run the [binding experiment](../../scripts/analytical-inventory/aggregate-binding/replay.mjs)
+from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/aggregate-binding/replay.mjs`.
+Compare readback, scaled extents and refusal causes against the
+[frozen cases](../../scripts/analytical-inventory/aggregate-binding/expected.json).
+The additive control must yield 30. Two distinct finite observations
+must remain readable even if their sum would overflow. The total checks
+apply to the supplied population. A complete roster and compatible units
+still need evidence from the calling domain.
+
 ### What an outcome comparison establishes
 
 When reducing a hand-authored judgment to status, diagnostic codes and

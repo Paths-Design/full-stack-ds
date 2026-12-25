@@ -1608,6 +1608,9 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) lines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
+  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) {
+    lines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
+  }
   if (ir.compositeControl?.segmentPolicy) lines.push(`import { afterEveryRender } from "@angular/core";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { afterNextRender } from "@angular/core";`);
   // CODEGEN-EMIT-LINT-HYGIENE-01: compound parts usually host on <fsds-stack>,
@@ -2205,6 +2208,54 @@ function generateDomTreeComponent(ir: ComponentIR): string {
 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`  protected canActivateInteraction = canActivateInteraction;`);
   if (hasDisabledActivation(ir.dom)) lines.push(`  protected isActivationDisabled = isActivationDisabled;`);
+  const resetControl = ir.behavior.form?.participates === false ? undefined : ir.formControl;
+  const resetRadio = ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined;
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
+  const resetChannel = resetControl?.channel ?? resetRadio?.channel;
+  if (resetChannel) {
+    const channel = resetChannel.name;
+    const controlPart = (resetControl ?? resetRadio)!.part.name;
+    const controlClass = controlPart === "root" ? ir.cssPrefix : `${ir.cssPrefix}__${controlPart}`;
+    const read = `this.behavior.${channel}()`;
+    const restore = resetRadio
+      ? `input.checked = input.value === ${read};`
+      : resetControl?.valueModel === "boolean"
+        ? `input.checked = ${read};`
+        : `input.value = ${read} ?? "";`;
+    lines.push(
+      `  protected readonly nativeFormReset = (() => {`,
+      `    const host: HTMLElement = inject(ElementRef).nativeElement;`,
+      `    const destroy = inject(DestroyRef);`,
+      `    const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".${controlClass}"));`,
+      `    const reset = (event: Event) => {`,
+      `      const owner = event.target;`,
+      `      if (!controls().some(input => input.form === owner)) return;`,
+      `      const target = this.behavior.get${capitalizeAngular(channel)}ResetTarget();`,
+      `      for (const input of controls()) {`,
+      `        if (input.form !== owner) continue;`,
+      `        ${resetRadio ? 'input.defaultChecked = input.value === target;' : resetControl?.valueModel === "boolean" ? 'input.defaultChecked = Boolean(target);' : 'input.defaultValue = String(target ?? "");'}`,
+      `      }`,
+      `      const finish = () => {`,
+      `        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;`,
+      `        this.behavior.reset${capitalizeAngular(channel)}();`,
+      `        for (const input of controls()) { if (input.form === owner) { ${restore} } }`,
+      `      };`,
+      `      // A trusted click can reach this microtask while reset is still in capture.`,
+      `      queueMicrotask(() => {`,
+      `        if (event.eventPhase === Event.NONE) finish();`,
+      `        else setTimeout(finish, 0);`,
+      `      });`,
+      `    };`,
+      `    return () => {`,
+      `      if (typeof host.getRootNode !== "function") return;`,
+      `      const subscription = watchFormReset(controls, reset, host);`,
+      `      destroy.onDestroy(subscription.dispose);`,
+      `    };`,
+      `  })();`,
+      `  ngAfterViewInit(): void { this.nativeFormReset(); }`,
+    );
+  }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  protected requestNativeText${capitalizeAngular(channel)}(event: Event): void {`,
       `    requestNativeTextChange(event, () => this.behavior.set${capitalizeAngular(channel)}((event.currentTarget as HTMLInputElement).value), () => this.behavior.${channel}(), restore => { if (!this.destroyRef.destroyed) afterNextRender(restore, { injector: this.injector }); });`,
@@ -2298,6 +2349,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(``);
     lines.push(`  protected ${handlerName}(event: Event): void {`);
     lines.push(`    this.behavior.${setter}(${valueExpr});`);
+    if (ch.valueType === "boolean" && ir.formControl?.channel.name === ch.name) {
+      lines.push(
+        `    const target = event.target as HTMLInputElement;`,
+        `    queueMicrotask(() => { if (target.isConnected) target.checked = this.behavior.${ch.name}(); });`,
+      );
+    }
     lines.push(`  }`);
   }
 
@@ -3057,7 +3114,13 @@ function renderAngularDomNode(
       refBindingByAttr.get(key),
     );
     if (rendered === null) continue;
-    attrs.push(rendered);
+    // Unset checkbox/radio values retain the native default "on".
+    // Channel-bound text values remain live property bindings.
+    if (node.tag === "input" && key === "value" && expr.kind === "prop") {
+      attrs.push(rendered.replace("[value]", "[attr.value]"));
+    } else {
+      attrs.push(rendered);
+    }
   }
 
   // IR-DOM-CSS-VAR-BINDING-01: lower `cssVarBindings` to Angular's
@@ -3505,6 +3568,8 @@ const ANGULAR_ATTR_BINDING_OVERRIDES_BY_TAG: Record<string, ReadonlySet<string>>
   // DOMString navigation setters stringify undefined. Optional metadata must
   // remove its attribute so the document's ordinary navigation policy applies.
   a: new Set(["target", "rel"]),
+  input: new Set(["name", "type", "placeholder", "form"]),
+  textarea: new Set(["name", "placeholder", "form"]),
   // Quote URL setters stringify undefined; unset source metadata stays absent.
   blockquote: new Set(["cite"]),
   q: new Set(["cite"]),

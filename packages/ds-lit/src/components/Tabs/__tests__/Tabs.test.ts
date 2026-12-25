@@ -399,14 +399,17 @@ describe("Tabs — behavioral", () => {
     container.remove();
   });
 
-  it("tablist is programmatically focusable, out of tab order", async () => {
+  it("programmatic list focus enters the single roving tab without a second tab stop", async () => {
     const { container, listEl } = await renderTabs();
-    // The tablist hosts the delegated roving keydown (connectedCallback
-    // addEventListener); its interactive role demands programmatic
-    // focusability while -1 keeps it out of tab order.
-    expect(listEl.getAttribute("tabindex")).toBe("-1");
-    listEl.focus();
-    expect(document.activeElement).toBe(listEl);
+    // Negative tabindex on the shadow host prevents sequential entry to
+    // slotted tabs in Firefox and WebKit. Focus belongs to the active tab.
+    expect(listEl.hasAttribute("tabindex")).toBe(false);
+    const selected = listEl.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!;
+    expect(selected).toBeTruthy();
+    expect(selected.tabIndex).toBe(0);
+    expect(listEl.querySelectorAll('[role="tab"][tabindex="0"]')).toHaveLength(1);
+    listEl.focus({ preventScroll: true });
+    expect(document.activeElement).toBe(selected);
     container.remove();
   });
 
