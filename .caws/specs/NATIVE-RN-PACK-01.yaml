@@ -32,3 +32,10 @@ contracts:
   - name: 'packed-native'
     type: behavior
     path: 'packages/ds-react-native/tsup.config.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Integrated 78e035f37 pnpm pack twice exit 0, cmp 0 SHA256 9775d549e8f8a4f74a8ea4efe4baaafc9081166db109df80ae8779b431caeffd. Installed context.sh exit 0 including shared provider identity and before to after update in JS renderer. Logs .caws/state/release-evidence/NATIVE-OTP-01/integrated-78e035f37/{a,b,context}.log. No platform behavior claim."
+    recorded_at: "2026-12-25T23:17:44.690Z"
+    artifact_path: packages/ds-react-native/tsup.config.ts
+    commit_sha: "78e035f372580ecce0536cd586d6f1626ed3584d"
