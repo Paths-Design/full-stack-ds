@@ -28,7 +28,10 @@ function check(label, actual, expected) {
 function patch(status, edits) {
   const outcome = { status, codes: [], terms: [] };
   for (const [kind, name] of e.findings[status]) outcome[kind === "diagnostic" ? "codes" : "terms"].push(name);
-  return { base: e.base, patch: edits, cause: e.cause, outcome };
+  const cause = edits.some(edit => edit.set?.endsWith(".amount"))
+    ? "The control balances amount at 4 in and 4 out. Where supplied, other also balances at 4."
+    : e.cause;
+  return { base: e.base, patch: edits, cause, outcome };
 }
 function observe(side, want, label) {
   const { fixture } = resolveSide(side, oracle);

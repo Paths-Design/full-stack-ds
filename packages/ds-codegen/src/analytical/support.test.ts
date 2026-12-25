@@ -100,7 +100,7 @@ describe("one definition of primitive support, consumed by every surface", () =>
         standing: "primitive", verdict: "subsumes-refinements", outside: [], sibling: [],
       });
     }
-    expect(ratified.size).toBe(68);
+    expect(ratified.size).toBe(71);
   });
 
   it("the classifier names THREE consequences, and each is exercised by a real witness", () => {
@@ -180,9 +180,9 @@ describe("the footprint-class triage over the live basis candidates", () => {
     const ratifiable = unresolved.filter((id) => readSupport([id], footprint, byId).ratifies);
     const moving = ratifiable.filter(movesOnCorpus);
     // A moving erasure still needs a pair with independent, distinct outcomes.
-    expect(unresolved.length).toBe(64);
-    expect(ratifiable.length).toBe(61);
-    expect(moving.length).toBe(49);
+    expect(unresolved.length).toBe(61);
+    expect(ratifiable.length).toBe(58);
+    expect(moving.length).toBe(46);
     // And the blocked three are NOT in it.
     expect(ratifiable).not.toContain("relation.derivedBy.nest.levels#incidence");
     expect(ratifiable).not.toContain("structure.peers[]#present");
@@ -232,8 +232,12 @@ describe("the constructibility triage: what EVIDENCE each ratifiable candidate h
     () => {
       // Search specimens can share ids. A separating shape needs an independently
       // judged, citable fixture or patch before it can support a witness.
-      expect(bySpecimenShape.length).toBe(16);
-      expect(bySpecimenShape).toContain("relation.derivedBy.graph.value#incidence");
+      expect(bySpecimenShape.length).toBe(13);
+      for (const facet of ["value#incidence", "value#present", "requiresConservation"]) {
+        const id = "relation.derivedBy.graph." + facet;
+        expect(ledger.verdicts[id]?.disposition).toBe("witnessed");
+        expect(bySpecimenShape).not.toContain(id);
+      }
       // And the remainder have no separating shape at all, which is a corpus gap
       // and not an instrument one.
       expect(ratifiable.length - bySpecimenShape.length).toBe(45);
