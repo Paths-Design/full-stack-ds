@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: unity7-warnings
 created_at: '2026-12-25T08:12:21.906Z'
-updated_at: '2026-12-25T08:12:24.846Z'
+updated_at: '2026-12-25T08:22:04.412Z'
 created_by_session: '43a0ac91-e416-404b-9cdd-e92298b54410'
 blast_radius:
   modules:
@@ -16,6 +16,7 @@ scope:
   in:
     - 'packages/ds-codegen/src/frameworks/unity'
     - 'packages/ds-unity'
+    - scripts/unity-tests.mjs
   out: []
 invariants:
   - 'No warning is suppressed with a pragma or NoWarn entry.'
