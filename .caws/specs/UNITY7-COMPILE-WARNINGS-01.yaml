@@ -57,3 +57,10 @@ evidence:
     command: "pnpm run test:unity"
     exit_code: 0
     commit_sha: "79c5611ea"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "test:unity at 79c5611ea on 7000.0.0b1 and 6000.6.7f1: consumer 117/117 and harness 120/120 on each, 0 skipped, provenance sourceDirty=false"
+    recorded_at: "2026-12-25T08:57:47.328Z"
+    command: "pnpm run test:unity"
+    exit_code: 0
+    commit_sha: "79c5611ea"
