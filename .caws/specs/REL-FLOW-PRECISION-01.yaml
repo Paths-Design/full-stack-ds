@@ -36,3 +36,12 @@ non_functional: {}
 contracts:
   - name: 'flow-conservation'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Integrated main-flow.json, 48 contrasts including the exact 9007199254740993 vs 9007199254740992 diagnostic at routed.b. main-fraction.json matches 1200 exact fraction comparisons."
+    recorded_at: "2026-12-25T23:10:39.999Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/flow-precision/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/flow-precision/replay.mjs
+    commit_sha: "8c17b614fb9d04009110acaf26a02184a83f0de9"
