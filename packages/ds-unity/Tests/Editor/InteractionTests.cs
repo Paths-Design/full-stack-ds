@@ -774,7 +774,7 @@ namespace FullStackDS.Tests
             Debug.Log($"FSDS tab stops ({root.panel.contextType}, shift={shift}): {string.Join(" > ", stops)}");
             return stops;
         }
-        private static FullStackDS.Dialog OpenBetweenOutsideButtons(VisualElement root, bool dismissible, params VisualElement[] body)
+        internal static FullStackDS.Dialog OpenBetweenOutsideButtons(VisualElement root, bool dismissible, params VisualElement[] body)
         {
             root.Add(new UnityEngine.UIElements.Button { name = "before" });
             var dialog = new FullStackDS.Dialog { Dismissible = dismissible };
@@ -784,7 +784,7 @@ namespace FullStackDS.Tests
             dialog.Open = true;
             return dialog;
         }
-        private static void AssertTabStaysInside(VisualElement root, FullStackDS.Dialog dialog)
+        internal static void AssertTabStaysInside(VisualElement root, FullStackDS.Dialog dialog)
         {
             dialog.CloseButton.Focus();
             Assert.That(TabStops(root, false, 4), Is.EqualTo(new[] { "first", "second", "closeButton", "first" }));
@@ -798,23 +798,6 @@ namespace FullStackDS.Tests
             yield return null; yield return null;
             Assert.That(root.panel.contextType, Is.EqualTo(ContextType.Editor));
             AssertTabStaysInside(root, dialog);
-        }
-        [UnityTest] public IEnumerator TabMovesOneStopAndWrapsInsideAnOpenDialogOnARuntimePanel()
-        {
-            var settings = ScriptableObject.CreateInstance<PanelSettings>();
-            settings.themeStyleSheet = TestAssets.RuntimeTheme();
-            var host = new GameObject("dialog host");
-            try
-            {
-                var document = host.AddComponent<UIDocument>();
-                document.panelSettings = settings;
-                var root = document.rootVisualElement;
-                var dialog = OpenBetweenOutsideButtons(root, true, new UnityEngine.UIElements.Button { name = "first" }, new UnityEngine.UIElements.Button { name = "second" });
-                yield return null; yield return null;
-                Assert.That(root.panel.contextType, Is.EqualTo(ContextType.Player));
-                AssertTabStaysInside(root, dialog);
-            }
-            finally { UnityEngine.Object.DestroyImmediate(host); UnityEngine.Object.DestroyImmediate(settings); }
         }
         // A native field delegates focus to an element inside it, and a hidden close button stays in the tree.
         [UnityTest] public IEnumerator TabLeavesNativeFieldsAndSkipsAHiddenCloseButton()
@@ -1771,6 +1754,35 @@ namespace FullStackDS.Tests
             Assert.That(markdown.text, Is.EqualTo("# Title\n\nBody with **strong** text."));
             foreach (var prop in new[] { "Heading", "Paragraph", "CodeBlock", "Emphasis", "Strong", "Link" })
                 Assert.That(typeof(FullStackDS.Markdown).GetProperty(prop), Is.Null, prop);
+        }
+    }
+
+    /// <summary>The modal on a Player-context panel, where Tab arrives as two separate events. Play mode comes
+    /// first: creating PanelSettings outside it makes the Editor write a default theme into Assets.</summary>
+    public class ModalRuntimePanelTests
+    {
+        private GameObject host;
+        private PanelSettings settings;
+        [UnityTearDown] public IEnumerator Cleanup()
+        {
+            if (Application.isPlaying) yield return new ExitPlayMode();
+            if (host != null) UnityEngine.Object.DestroyImmediate(host);
+            if (settings != null) UnityEngine.Object.DestroyImmediate(settings);
+        }
+        [UnityTest] public IEnumerator TabMovesOneStopAndWrapsInsideAnOpenDialogOnARuntimePanel()
+        {
+            yield return new EnterPlayMode();
+            settings = ScriptableObject.CreateInstance<PanelSettings>();
+            settings.themeStyleSheet = TestAssets.RuntimeTheme();
+            host = new GameObject("FSDS modal host");
+            var document = host.AddComponent<UIDocument>();
+            document.panelSettings = settings;
+            yield return null;
+            var root = document.rootVisualElement;
+            var dialog = InteractionTests.OpenBetweenOutsideButtons(root, true, new UnityEngine.UIElements.Button { name = "first" }, new UnityEngine.UIElements.Button { name = "second" });
+            yield return null; yield return null;
+            Assert.That(root.panel.contextType, Is.EqualTo(ContextType.Player));
+            InteractionTests.AssertTabStaysInside(root, dialog);
         }
     }
 }
