@@ -6,6 +6,8 @@ A local UPM package with contract-generated Switch, Accordion, Popover, Tabs, Te
 
 In Unity's Package Manager, choose **Install package from disk** and select this directory's `package.json`. Keep the package directory at a stable path. This is a local package, not a published Unity registry dependency.
 
+Unity 7 ships the native controls this package builds on as a separate built-in module. Enable **UIElements Controls** (`com.unity.modules.uielementscontrols`) in the project there; Unity 6 has no such module, so the package cannot declare it as a dependency.
+
 Open **Window → Full Stack DS → Interactive Controls** for the C# showcase. Import **Interactive controls** from the package's Samples section to get `Controls.uxml` and `RuntimeExample.cs`. Open the UXML in UI Builder. For runtime use, assign it to a `UIDocument` with a `PanelSettings` asset and add `RuntimeExample` to that GameObject.
 
 ```xml

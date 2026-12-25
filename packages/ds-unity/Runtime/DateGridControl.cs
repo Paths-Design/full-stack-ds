@@ -155,7 +155,7 @@ namespace FullStackDS
             }
         }
 
-        private static bool TryParse(string? text, out DateTime parsed)
+        private static bool TryParse(string text, out DateTime parsed)
         {
             parsed = default;
             if (string.IsNullOrWhiteSpace(text)) return false;

@@ -64,8 +64,11 @@ if (fs.existsSync(versionFile) && !fs.readFileSync(versionFile, 'utf8').includes
   fs.rmSync(path.join(project, 'Library'), { recursive: true, force: true });
 }
 fs.writeFileSync(versionFile, `m_EditorVersion: ${editorVersion}\n`);
+// Unity 7 ships the built-in controls as their own module; an Editor without that module fails to resolve it.
+const controlsModule = 'com.unity.modules.uielementscontrols';
+const splitControls = fs.existsSync(path.resolve(path.dirname(editor), '../Resources/PackageManager/BuiltInPackages', controlsModule));
 fs.writeFileSync(path.join(project, 'Packages/manifest.json'), JSON.stringify({
-  dependencies: { 'com.unity.test-framework': '1.7.0', 'com.unity.modules.uielements': '1.0.0' },
+  dependencies: { 'com.unity.test-framework': '1.7.0', 'com.unity.modules.uielements': '1.0.0', ...(splitControls && { [controlsModule]: '1.0.0' }) },
 }, null, 2));
 
 // Assets is recreated for each pass, so a fixture left by an earlier pass or

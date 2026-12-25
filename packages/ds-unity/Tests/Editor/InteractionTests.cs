@@ -747,6 +747,101 @@ namespace FullStackDS.Tests
             foreach (var prop in new[] { "AriaLabel", "InitialFocus", "ReturnFocus" })
                 Assert.That(typeof(FullStackDS.Dialog).GetProperty(prop), Is.Null, prop);
         }
+        // An editor panel raises the navigation event from the key event itself. A runtime panel leaves that to its
+        // input layer, which sends both events to whichever element held focus before the key event.
+        private static void PressTab(VisualElement root, bool shift)
+        {
+            var modifiers = shift ? EventModifiers.Shift : EventModifiers.None;
+            var tree = root.panel.visualTree;
+            // Left without a target, the key event goes to the innermost focused element, as a real one does.
+            VisualElement target = tree;
+            EventCallback<KeyDownEvent> observe = evt => target = (VisualElement)evt.target;
+            tree.RegisterCallback(observe, TrickleDown.TrickleDown);
+            using (var evt = KeyDownEvent.GetPooled(new Event { type = EventType.KeyDown, keyCode = KeyCode.Tab, modifiers = modifiers })) tree.SendEvent(evt);
+            tree.UnregisterCallback(observe, TrickleDown.TrickleDown);
+            if (root.panel.contextType == ContextType.Editor) return;
+            var direction = shift ? NavigationMoveEvent.Direction.Previous : NavigationMoveEvent.Direction.Next;
+            using (var evt = NavigationMoveEvent.GetPooled(direction, modifiers)) { evt.target = target; tree.SendEvent(evt); }
+        }
+        private static string[] TabStops(VisualElement root, bool shift, int presses)
+        {
+            var stops = new string[presses];
+            for (int i = 0; i < presses; i++)
+            {
+                PressTab(root, shift);
+                stops[i] = (root.panel.focusController.focusedElement as VisualElement)?.name ?? "none";
+            }
+            Debug.Log($"FSDS tab stops ({root.panel.contextType}, shift={shift}): {string.Join(" > ", stops)}");
+            return stops;
+        }
+        private static FullStackDS.Dialog OpenBetweenOutsideButtons(VisualElement root, bool dismissible, params VisualElement[] body)
+        {
+            root.Add(new UnityEngine.UIElements.Button { name = "before" });
+            var dialog = new FullStackDS.Dialog { Dismissible = dismissible };
+            foreach (var element in body) dialog.contentContainer.Add(element);
+            root.Add(dialog);
+            root.Add(new UnityEngine.UIElements.Button { name = "after" });
+            dialog.Open = true;
+            return dialog;
+        }
+        private static void AssertTabStaysInside(VisualElement root, FullStackDS.Dialog dialog)
+        {
+            dialog.CloseButton.Focus();
+            Assert.That(TabStops(root, false, 4), Is.EqualTo(new[] { "first", "second", "closeButton", "first" }));
+            dialog.CloseButton.Focus();
+            Assert.That(TabStops(root, true, 4), Is.EqualTo(new[] { "second", "first", "closeButton", "second" }));
+        }
+        [UnityTest] public IEnumerator TabMovesOneStopAndWrapsInsideAnOpenDialog()
+        {
+            var root = window.rootVisualElement;
+            var dialog = OpenBetweenOutsideButtons(root, true, new UnityEngine.UIElements.Button { name = "first" }, new UnityEngine.UIElements.Button { name = "second" });
+            yield return null; yield return null;
+            Assert.That(root.panel.contextType, Is.EqualTo(ContextType.Editor));
+            AssertTabStaysInside(root, dialog);
+        }
+        [UnityTest] public IEnumerator TabMovesOneStopAndWrapsInsideAnOpenDialogOnARuntimePanel()
+        {
+            var settings = ScriptableObject.CreateInstance<PanelSettings>();
+            settings.themeStyleSheet = TestAssets.RuntimeTheme();
+            var host = new GameObject("dialog host");
+            try
+            {
+                var document = host.AddComponent<UIDocument>();
+                document.panelSettings = settings;
+                var root = document.rootVisualElement;
+                var dialog = OpenBetweenOutsideButtons(root, true, new UnityEngine.UIElements.Button { name = "first" }, new UnityEngine.UIElements.Button { name = "second" });
+                yield return null; yield return null;
+                Assert.That(root.panel.contextType, Is.EqualTo(ContextType.Player));
+                AssertTabStaysInside(root, dialog);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); UnityEngine.Object.DestroyImmediate(settings); }
+        }
+        // A native field delegates focus to an element inside it, and a hidden close button stays in the tree.
+        [UnityTest] public IEnumerator TabLeavesNativeFieldsAndSkipsAHiddenCloseButton()
+        {
+            var root = window.rootVisualElement;
+            var text = new UnityEngine.UIElements.TextField { name = "text" };
+            OpenBetweenOutsideButtons(root, false, text, new Toggle { name = "toggle" }, new Slider { name = "slider" });
+            yield return null; yield return null;
+            Assert.That((root.panel.focusController.focusedElement as VisualElement)?.name, Is.EqualTo("text"), "opening focus");
+            text.Focus();
+            Assert.That(TabStops(root, false, 4), Is.EqualTo(new[] { "toggle", "slider", "text", "toggle" }));
+            text.Focus();
+            Assert.That(TabStops(root, true, 4), Is.EqualTo(new[] { "slider", "toggle", "text", "slider" }));
+        }
+        // An element outside the tab order can still take focus from a click; the panel's own search from there
+        // would continue past the dialog.
+        [UnityTest] public IEnumerator TabFromAnElementOutsideTheTabOrderStaysInsideTheDialog()
+        {
+            var root = window.rootVisualElement;
+            var last = new UnityEngine.UIElements.Button { name = "last", tabIndex = -1 };
+            OpenBetweenOutsideButtons(root, true, new UnityEngine.UIElements.Button { name = "first" }, last);
+            yield return null; yield return null;
+            last.Focus();
+            Assert.That(TabStops(root, false, 2), Is.EqualTo(new[] { "closeButton", "first" }));
+            last.Focus();
+            Assert.That(TabStops(root, true, 2), Is.EqualTo(new[] { "first", "closeButton" }));
+        }
         [Test] public void SheetReusesTheModalSurfaceAndAlignsToItsPlacementEdge()
         {
             var sheet = Mount(new FullStackDS.Sheet());

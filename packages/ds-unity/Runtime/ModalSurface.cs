@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -16,6 +14,7 @@ namespace FullStackDS
         private bool current;
         private readonly string stateClass;
         private VisualElement previousFocus;
+        private readonly VisualElementFocusRing tabOrder;
         public VisualElement Host { get; }
         public VisualElement Content { get; }
         public VisualElement Overlay { get; }
@@ -84,7 +83,9 @@ namespace FullStackDS
                 Overlay.style.bottom = 0f;
             }
             host.RegisterCallback<AttachToPanelEvent>(_ => Host.schedule.Execute(Portal));
+            tabOrder = new VisualElementFocusRing(content);
             host.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+            host.RegisterCallback<NavigationMoveEvent>(OnNavigationMove, TrickleDown.TrickleDown);
             if (Overlay != null)
             {
                 Overlay.RegisterCallback<PointerDownEvent>(evt =>
@@ -142,17 +143,14 @@ namespace FullStackDS
             if (next) FocusFirst(); else ReturnFocus();
         }
 
-        private List<VisualElement> Focusables()
-        {
-            return Content.Query<VisualElement>().Where(element => element.focusable && element.enabledInHierarchy).ToList();
-        }
-
         private void FocusFirst()
         {
             var panel = Content.panel;
             previousFocus = panel?.focusController?.focusedElement as VisualElement;
-            var focusables = Focusables();
-            if (focusables.Count > 0) focusables[0].Focus();
+            // The hidden close button would take focus and lose it at the next layout.
+            Content.Query<VisualElement>()
+                .Where(element => element.focusable && element.enabledInHierarchy && (Dismissible || element != Trigger))
+                .First()?.Focus();
         }
 
         private void ReturnFocus()
@@ -164,22 +162,30 @@ namespace FullStackDS
         private void OnKeyDown(KeyDownEvent evt)
         {
             if (!current) return;
-            if (evt.keyCode == KeyCode.Escape)
-            {
-                if (CloseOnEscape) RequestValue(false);
-                evt.StopPropagation();
-                return;
-            }
-            if (evt.keyCode != KeyCode.Tab) return;
-            var focusables = Focusables();
-            if (focusables.Count == 0) return;
-            var focused = Content.panel?.focusController?.focusedElement as VisualElement;
-            var index = focused == null ? -1 : focusables.IndexOf(focused);
-            var delta = evt.shiftKey ? -1 : 1;
-            var next = index < 0 ? 0 : (index + delta + focusables.Count) % focusables.Count;
-            focusables[next].Focus();
+            if (evt.keyCode != KeyCode.Escape) return;
+            if (CloseOnEscape) RequestValue(false);
             evt.StopPropagation();
-            evt.PreventDefault();
         }
+
+        /// <summary>Tab moves focus through this event, not through the key event that
+        /// precedes it: a panel sends both, and stopping the key event does not stop
+        /// this one. The tab order is the panel's own, limited to the content.</summary>
+        private void OnNavigationMove(NavigationMoveEvent evt)
+        {
+            if (!current) return;
+            FocusChangeDirection direction;
+            if (evt.direction == NavigationMoveEvent.Direction.Next) direction = VisualElementFocusChangeDirection.right;
+            else if (evt.direction == NavigationMoveEvent.Direction.Previous) direction = VisualElementFocusChangeDirection.left;
+            else return;
+            // From an element outside the tab order the ring searches the whole panel,
+            // so a result outside the content restarts from the ring's own end.
+            var next = Inside(evt.target) ? tabOrder.GetNextFocusable((Focusable)evt.target, direction) : null;
+            if (!Inside(next)) next = tabOrder.GetNextFocusable(null, direction);
+            next?.Focus();
+            evt.StopPropagation();
+            Host.focusController?.IgnoreEvent(evt);
+        }
+
+        private bool Inside(object target) => target is VisualElement element && Content.Contains(element);
     }
 }
