@@ -46,3 +46,10 @@ evidence:
     evidence_ref: "verify.mjs --web exited 0 on macOS arm64, Node 22.19.0, at 520411420 with 7 archives and 10 peer browser reports. The job has not run on a GitHub ubuntu-24.04 runner; the first push of main is owed."
     recorded_at: "2026-12-26T02:38:48.295Z"
     commit_sha: "1128289d6e961111dbf3395c38af5b2d1722d684"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "At 8013190e5 verify.mjs --web --candidate-dir exited 1 with PAYLOAD_INVENTORY: @fsds/vue. The extracted failure step printed list-vue.log with both form-reset files. payload.test.mjs 'listed and hashed inventory failures both name the package' failed before the payload.mjs change and passes after it. The step was run locally, not on a runner."
+    recorded_at: "2026-12-26T02:38:51.051Z"
+    command: node --test scripts/release-package-check/payload.test.mjs
+    exit_code: 0
+    commit_sha: "1128289d6e961111dbf3395c38af5b2d1722d684"
