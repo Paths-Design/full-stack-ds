@@ -56,3 +56,7 @@ evidence:
     status: pass
     evidence_ref: "Code b2b13d1d0 and docs 046db95fc. node scripts/release-package-check/verify.mjs --web exit 0 at source 5857547da. NPM-ASSEMBLED-RESET-01/integrated/{readback.py,replay.json} checks lock integrity across 7 tarballs and 10 peer installs with NPM-FORM-CONSUMER-01/merged-reset harness 1485f2daf. node guide/sequence.mjs exit 0, guide/installed/*.json and PNGs retain immediate and settled March 7 and 9 endpoints, three selected days, digits 00 and unchanged callbacks. Composite nullable and afterReset traces verify controlled behavior in Chromium 148. Mixed runner identities do not qualify a release."
     recorded_at: "2026-12-26T02:33:18.948Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "NPM-ASSEMBLED-RESET-01 guide/sequence.log and guide/installed/{lit-3.0.0,svelte-5.55.5,react-18.0.0,vue-3.5.0,angular-21.2.13}.json record old-owner reset and current-owner cancellation retaining March 10 and 12 endpoints and 0012 at return and after render. python3 integrated/readback.py exit 0 links all ten reports, checks no pending completion on 0013 after accepted reset, completion 0014 after cancellation. Source b2b13d1d0, no assistive technology claim."
+    recorded_at: "2026-12-26T02:33:20.158Z"
