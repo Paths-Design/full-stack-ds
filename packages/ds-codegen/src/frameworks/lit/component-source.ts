@@ -387,8 +387,8 @@ const LIT_SKIP_PROPS = new Set([
 // boolean-shaped ARIA attrs like `aria-pressed` accept `"true"`/`"false"`/
 // `"mixed"` strings at the DOM level). Declaring `@property() ariaLabel?:
 // string` produces TS2416 because `string | undefined` isn't assignable to
-// `string | null`. Emit ARIA props through the `override` path with
-// `string | null`. Reflect host-owned ARIA state. A forwarded accessible
+// `string | null`. Required string inputs narrow that inherited type.
+// Optional names remain nullable. Reflect host-owned ARIA state. A forwarded accessible
 // name belongs to the rendered control alone.
 const ARIA_MIXIN_NAMES = new Set([
   "ariaActiveDescendant",
@@ -2591,7 +2591,9 @@ function generateLitDomTreePropertyDecl(
       // suppresses the attribute callback during its own reflection, so
       // clearing the stale host attribute keeps the new control name intact.
       `  @property({ attribute: '${ariaCamelToKebab(p.name)}', reflect: true${forwardedLabel ? ", converter: { toAttribute: () => null }" : ""} })`,
-      `  override ${p.name}: string | null = null;`,
+      p.required && !p.defaultExpr && lowerLitPropType(p.propType) === "string"
+        ? `  override ${p.name}!: string;`
+        : `  override ${p.name}: string | null = null;`,
     ].join("\n");
   }
   if (LIT_ELEMENT_METHOD_NAMES.has(p.name)) {
