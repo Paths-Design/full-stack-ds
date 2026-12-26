@@ -193,6 +193,49 @@ patch can replace a synthesized specimen of identical content, and a shared
 patch id alone cannot bind an outcome. These contrasts concern the graph
 operator. They do not establish conservation through a rendered view or peer.
 
+#### When does the input relation matter?
+
+An identical field list and grain do not establish interchangeable sources.
+Keep both inputs in the declaration and change only the operator’s `from`.
+A graph reads the selected relation’s observations. A balanced second input
+cannot repair a leak in the first. An input without observations cannot
+borrow the other input’s evidence. For projection, keeping state while
+dropping country loses membership from a country–state nest. Direct sales
+declares no such nest. Keeping both levels is lawful for either input.
+
+Freeze [graph](../../scripts/analytical-inventory/source-selection/graph.json)
+and [projection](../../scripts/analytical-inventory/source-selection/project.json)
+outcomes independently of the implementation. Run
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/replay.mjs`.
+Check the common erased input through the judgment engine. Its judgment must
+follow the source that survives. Swap the observations and preserve a
+same-outcome control to distinguish input selection from a fixed preference
+for a relation name. These local erasures test necessity. They do not
+authorize removing an operand or settle a constructor comparison.
+
+To test where the failure belongs, run
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/exchange.mjs`.
+The [exchange](../../scripts/analytical-inventory/source-selection/exchange.json)
+assigns opposite inputs to two results and swaps them. Inspect the
+diagnostic subjects and each result’s source reading. The status and code
+set stay fixed, so the ordinary outcome comparison skips the pair. Withhold
+the graph source reading, the projection source reading, then both. Check
+the individual results as well as the paired exchange. Losing the source
+association can leave the right error attached to the wrong result.
+
+Use the [association control](../../scripts/analytical-inventory/source-selection/association.json)
+to check more than distinguishability. Clear both source slots, repopulate
+them from the ordered reading and judge the reconstructed inputs. Reversing
+that reading must move the diagnostic to the other result. This check
+supplies the result order, operator roles and inverse name map. It tests
+recovery of those source slots only.
+
+The quotient population counts specimens. Different fixture ids can carry
+the same renamed structure, assertions and evidence. Compare `corpus.live`
+with its `byContent` result and inspect `repeats` before interpreting pair
+counts as independent evidence. Conflicting judgments on identical content
+require investigation before combining them.
+
 ### L3.5 — Task
 
 A task is declared, not inferred. Each task names the invariants any projection serving it must preserve:
@@ -418,6 +461,16 @@ Use the following checks before proposing a verdict.
    distinction or test whether the operator and its arguments must be
    represented together. More examples of the same joint deletion cannot
    settle the question.
+
+To distinguish missing evidence from a conflict with an existing witness,
+run the [closure counterfactual](../../packages/ds-codegen/src/analytical/closure.test.ts)
+with `pnpm exec vitest run packages/ds-codegen/src/analytical/closure.test.ts -t "settling unknowns"`.
+The first comparison treats unresolved dependencies as removable in memory.
+If a witnessed operand still blocks the comparison, more verdicts alone
+cannot isolate the proposed distinction. The negative control also ignores
+primitive operands to check that the dependency test reacts while the
+other obligations stay fixed. Neither substitution changes the ledger or
+supports a removal.
 
 Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gate`
 for the closure and verdict requirements. The final quotient can separate

@@ -99,8 +99,8 @@ describe("stage-2 erasure freeze", () => {
 
   it("pins the verdict population independently of erasure mechanics", () => {
     expect(Object.fromEntries(Object.entries(frozen.verdicts).map(([d, ids]) => [d, ids.length]))).toEqual({
-      unresolved: 65,
-      witnessed: 29,
+      unresolved: 63,
+      witnessed: 31,
       "required-derived-vocabulary": 2,
       "representation-artifact": 34,
       "not-yet-admitted": 0,
