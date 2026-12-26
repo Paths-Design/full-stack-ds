@@ -41,3 +41,8 @@ contracts:
   - name: 'normal-form'
     type: behavior
     path: 'docs/normal-form.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "d40a4a328 docs/normal-form.md and docs/architecture/consumer-projection-doctrine.md. pnpm exec vitest run on four explicit files exited 0 with 86 cases (combined/entry-cases.log). Under .caws/state/release-evidence/NPM-WEB-NORMAL-FORM-01, style-audit/results.json and slot-audit/census.json cover emitted CSS and outlet pairs. At 862320b41 style-audit/installed/settled-chromium/results.json and slot-audit/installed/observations.json separate inherited and direct declarations and the empty Angular wrapper control. combined/entry-mutation.log demonstrates the entry rule in both CSS streams. Evidence bounded to those consumers."
+    recorded_at: "2026-12-26T18:03:05.830Z"
