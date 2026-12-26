@@ -155,8 +155,10 @@ The grid owns date selection. [Data participation](contract-group-axes.md#axis-7
 connects the resulting value to the form. Calendar and OTP both assemble a
 value from several interactive elements. They share the reset rule even
 though the grid submits dates and the segment editor submits a string.
-A named native input already contributes its own value. Giving it a second
-submission path would duplicate the entry.
+If a native control already contributes an entry to the same form, adding
+another submission path duplicates it. Check the form owner first. A named
+input inside a Lit shadow root relies on its host to submit eligible values
+to the outer form.
 
 An accepted reset restores the initial uncontrolled selection or keeps the
 caller’s controlled value, without calling `onChange`. In React, Vue,
