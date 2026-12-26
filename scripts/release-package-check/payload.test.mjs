@@ -53,6 +53,23 @@ test("accepts complete packed metadata, conditional targets, CSS and wildcard cl
   assert.equal(result.referencedFiles, 7);
   assert.equal(result.files, payload.files.size);
 });
+test("hashed inventories reject missing, extra and substituted reset declarations", () => {
+  const path = "dist/types/primitives/watch-form-reset.d.ts";
+  const extra = "dist/types/primitives/legacy-reset.d.ts";
+  const declaration = "export declare function watchFormReset(): void;";
+  const payload = fixture();
+  payload.expected.inventory = createHash("sha256")
+    .update(JSON.stringify([...payload.expected.inventory, path].sort())).digest("hex");
+
+  assert.throws(() => check(payload), /PAYLOAD_INVENTORY/);
+  payload.files.set(path, declaration);
+  assert.equal(check(payload).files, payload.files.size);
+  payload.files.set(extra, declaration);
+  assert.throws(() => check(payload), /PAYLOAD_INVENTORY/);
+  payload.files.delete(path);
+  assert.throws(() => check(payload), /PAYLOAD_INVENTORY/);
+});
+
 test("source-derived version policy preserves mixed package versions", () => {
   const payload = fixture();
   payload.manifest.version = "1.0.0";

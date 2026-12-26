@@ -1,5 +1,5 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
-import { acceptedChannelType, hasOptionalSelection } from "../../form-submission.js";
+import { acceptedChannelType, hasOptionalSelection, isFormResetChannel } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
 import { dismissalGateProps } from "../../dismissal-gates.js";
 /**
@@ -432,7 +432,7 @@ function generateResultInterface(
     const setter = `set${capitalize(ch.name)}`;
     lines.push(`  ${ch.name}: ${acceptedChannelType(ir, ch.name, t)};`);
     lines.push(`  ${setter}: (next: ${t}) => void;`);
-    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`  reset${capitalize(ch.name)}: () => ${acceptedChannelType(ir, ch.name, t)};`, `  get${capitalize(ch.name)}ResetTarget: () => ${acceptedChannelType(ir, ch.name, t)};`);
+    if (isFormResetChannel(ir, ch.name)) lines.push(`  reset${capitalize(ch.name)}: () => ${acceptedChannelType(ir, ch.name, t)};`, `  get${capitalize(ch.name)}ResetTarget: () => ${acceptedChannelType(ir, ch.name, t)};`);
   }
 
   if (bindings.useFocusTrap || bindings.usePortal || bindings.useAnchorToggle) {
@@ -882,7 +882,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
       ? `options.${ch.defaultValueProp}${optional ? "" : ` ?? ${def}`}`
       : optional ? "undefined" : def;
     lines.push(
-      `  const [${ch.name}, ${setter}${(ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name ? `, reset${capitalize(ch.name)}, get${capitalize(ch.name)}ResetTarget` : ""}] = useControllableState<${stateType}>({`,
+      `  const [${ch.name}, ${setter}${isFormResetChannel(ir, ch.name) ? `, reset${capitalize(ch.name)}, get${capitalize(ch.name)}ResetTarget` : ""}] = useControllableState<${stateType}>({`,
     );
     lines.push(`    controlled: options.${ch.valueProp},`);
     lines.push(`    defaultValue: ${defaultExpr},`);
@@ -1037,7 +1037,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     } else {
       lines.push(`    ${ch.name},`);
       lines.push(`    ${setter},`);
-      if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) lines.push(`    reset${capitalize(ch.name)},`, `    get${capitalize(ch.name)}ResetTarget,`);
+      if (isFormResetChannel(ir, ch.name)) lines.push(`    reset${capitalize(ch.name)},`, `    get${capitalize(ch.name)}ResetTarget,`);
     }
   }
   if (bindings.useAnchorToggle) {

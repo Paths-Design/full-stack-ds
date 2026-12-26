@@ -1,4 +1,4 @@
-type NativeControl = HTMLInputElement | HTMLTextAreaElement;
+type NativeControl = HTMLSelectElement | HTMLInputElement | HTMLTextAreaElement;
 
 /** Listen on the current tree and on forms that may move with the control. */
 export function watchFormReset(

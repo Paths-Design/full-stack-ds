@@ -49,6 +49,9 @@ export function useControllableState<T>(
     if (options.controlled?.() === undefined) internal.value = initial;
     return value.value;
   }
-  const getResetTarget = () => options.controlled?.() ?? initial;
+  const getResetTarget = () => {
+    const controlled = options.controlled?.();
+    return controlled === undefined ? initial : controlled;
+  };
   return { value, set, reset, getResetTarget };
 }

@@ -1,10 +1,11 @@
 id: REL-GRAPH-VALUE-01
 title: 'Isolate the graph requirement, value presence and selected measure'
 mode: feature
-lifecycle_state: active
-worktree: graph-value
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Graph quantity, requirement and field controls replayed on integrated main with Stage 2 ratification explicitly open'
 created_at: '2026-12-25T23:11:42.119Z'
-updated_at: '2026-12-25T23:11:46.348Z'
+updated_at: '2026-12-26T00:48:48.432Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -48,3 +49,28 @@ non_functional: {}
 contracts:
   - name: 'graph-witnesses'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Frozen e6587f115 replay at 86db3e65f. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/graph-value/main-graph.json and main-inspected.txt show routed.b leaking 10 in 7 out, absent binding unproven and both orders reaching common images."
+    recorded_at: "2026-12-26T00:47:41.762Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/graph-value/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/graph-value/expected.json
+    commit_sha: "86db3e65fff8b7d5e875287cc96b64b9ee05f7d1"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Both orders reject DIFFERENCE_MISATTRIBUTED and both SAME_OUTCOME controls. Swapped quantities reverse status. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/graph-value/main-graph.json controls and swapped.
+    recorded_at: "2026-12-26T00:47:44.017Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/graph-value/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/graph-value/replay.mjs
+    commit_sha: "86db3e65fff8b7d5e875287cc96b64b9ee05f7d1"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Only graph requirement, value presence and selection change. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/graph-value/main-commands.log, main-tests.log, main-final-quotient.log. No collapsed pairs. Ratification gates exit 1 with 61 main and 4 interaction unresolved, 22 provisional carriers."
+    recorded_at: "2026-12-26T00:47:46.615Z"
+    command: "pnpm run analytical:freeze:check"
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    commit_sha: "86db3e65fff8b7d5e875287cc96b64b9ee05f7d1"

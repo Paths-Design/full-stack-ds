@@ -482,6 +482,9 @@ describe("C1 — coverage: every kernel coordinate is ratified", () => {
       "assertion.aggregate.nulls:exclude~<absent>",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.requiresConservation",
+      "relation.derivedBy.graph.value#incidence",
+      "relation.derivedBy.graph.value#present",
     ].sort());
   });
 });
@@ -1690,6 +1693,30 @@ describe("C1f — an erasure the boundary REFUSES is not a quotient, and no corp
     expect(canonical(erase(base, incidence))).toBe(canonical(erase(patched, incidence)));
   });
 
+  it("isolates graph requirement, value presence and field selection in both directions", () => {
+    const prefix = "relation.derivedBy.graph.";
+    for (const facet of ["requiresConservation", "value#present", "value#incidence"]) {
+      const matches = witnesses.filter((w) => w.coordinates.join(" + ") === prefix + facet);
+      expect(matches, facet).toHaveLength(1);
+      const w = matches[0]!;
+      for (const pair of [w, { ...w, a: w.b, b: w.a }]) {
+        const r = checkWitness(pair, kernel, oracle);
+        expect(r.failures, facet).toEqual([]);
+        expect(r.ok).toBe(true);
+        const field = facet === "requiresConservation" ? facet : "value";
+        const parent = ".structure.relations.routed.derivedBy";
+        const leaf = parent + "." + field;
+        // A deletion also changes the parent key set. Rebinding preserves it.
+        expect(changedPaths(r.a.fixture, r.b.fixture).filter((path) => path !== ".id"))
+          .toEqual(facet === "value#incidence" ? [leaf] : [parent, leaf]);
+        if (facet === "value#incidence") {
+          const recast = checkWitness({ ...pair, coordinates: [prefix + "value#present"] }, kernel, oracle);
+          expect(recast.failures.map((f) => f.code)).toEqual(["DIFFERENCE_MISATTRIBUTED"]);
+        }
+      }
+    }
+  });
+
   it("the incidence erasure identifies the ORDER pair too, and admission now refuses the misattributed recast", () => {
     // WHAT THE DISCHARGE COSTS, measured rather than argued -- and now POLICED.
     // The order witness separates two fixtures holding the SAME two declared
@@ -2264,7 +2291,7 @@ describe("C4b — CURRENT evidence standing: what the authority in force now sup
       expect(evidenceStanding(`relation.derivedBy.graph.${endpoint}#incidence`, support, holds))
         .toMatchObject({ state: "holding", via: "primitive" });
     }
-    expect(byClass).toEqual({ primitive: 68, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
+    expect(byClass).toEqual({ primitive: 71, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
     // And the class boundary is real: every closure-accounted coordinate is
     // absent from the primitive set, by construction of `evidenceStanding`.
     for (const id of support.closureAccounted) {
@@ -2418,6 +2445,9 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.requiresConservation",
+      "relation.derivedBy.graph.value#incidence",
+      "relation.derivedBy.graph.value#present",
       "relation.derivedBy.join.cardinality",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.kind",
@@ -2470,6 +2500,9 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.requiresConservation",
+      "relation.derivedBy.graph.value#incidence",
+      "relation.derivedBy.graph.value#present",
       "relation.derivedBy.join.cardinality",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.kind",

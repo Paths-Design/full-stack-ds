@@ -4,7 +4,7 @@ authority: reference
 status: active
 title: Interaction substrate
 owner: "@darianrosebrook"
-updated: 2026-11-05
+updated: 2026-12-25
 ---
 
 # Interaction substrate
@@ -67,6 +67,22 @@ state, without adding a dialog-specific clone/ref implementation. Vue slot
 bindings, Svelte actions/snippets, Angular anchor directives and Lit anchor
 slots retain their idiomatic anchored-surface interfaces. This change does not
 add a universal `asChild` API to those targets.
+
+## Trace the owner of an interaction
+
+For a composite widget, trace focus, the active item, the accepted value and
+the submitted value separately. In Command, focus stays on the input. After
+an arrow key, resolve its `aria-activedescendant` to a live option and check
+which action Enter invokes. A highlighted row alone cannot establish either
+fact. A widget that moves DOM focus between tabs needs a different test.
+
+For segmented editing, `compositeControl.segmentPolicy` selects the web
+editor in `packages/ds-codegen/src/segment-editor.ts`. OTP accepts a valid
+paste that fits the remaining cells as one edit. Try an overlong or invalid
+paste and check that no partial edit escapes. For a controlled value, hold
+the parent’s response. A change request can be observed while completion
+still depends on the accepted value. Check the [submitted value](contract-group-axes.md#axis-7-data-participation)
+independently. Iteration alone grants none of these editing semantics.
 
 ## Evidence and limits
 

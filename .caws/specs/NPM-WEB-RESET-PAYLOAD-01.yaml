@@ -1,10 +1,11 @@
 id: NPM-WEB-RESET-PAYLOAD-01
 title: 'Qualify emitted reset primitives in web package inventories'
 mode: fix
-lifecycle_state: active
-worktree: npm-web-reset-payload
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Account for added reset primitive paths and reject missing, extra and substituted package entries'
 created_at: '2026-12-25T23:33:34.599Z'
-updated_at: '2026-12-25T23:33:40.157Z'
+updated_at: '2026-12-26T01:02:03.241Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -32,3 +33,12 @@ contracts:
   - name: 'package-paths'
     type: contract-test
     path: 'scripts/release-package-check/payload.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "At 9cd5dc616 the inventory pins in scripts/release-package-check/verify.mjs equal 3c0601a07. NPM-WEB-RESET-PAYLOAD-01/delta.py and delta.json compare all seven archive path sets, retaining every prior entry and adding four Angular, four Svelte and two Vue reset paths. The web-retry run passed the payload checks then failed on a separate Svelte production parse."
+    recorded_at: "2026-12-26T00:59:33.157Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "At 9cd5dc616 node --test scripts/release-package-check/payload.test.mjs exited 0 with 46 tests. NPM-WEB-RESET-PAYLOAD-01/integrated/mutations.mjs exited 0 accepting real payloads and rejecting 30 path additions, deletions and substitutions. Blank non-map modules remain indistinguishable by path alone. Full rail, drift and both suite commands exited 0 at 3c0601a07."
+    recorded_at: "2026-12-26T00:59:36.077Z"

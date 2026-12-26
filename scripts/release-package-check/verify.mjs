@@ -63,9 +63,9 @@ for (const file of runtimeOutputs) assert.ok(iconOutputs.has(file), "Missing led
 const inventory = {
   tokens: "ad190476dd73a610b5b369f526d109a4edfaa0c3868665b06b8394180c52ecc0",
   react: "8c0e05c49a57eecdd15e58a3776104a0ce1f16ca640ab34b556cdd15ab6447d1",
-  vue: "e6176318b02ede6162e2ef4bb6994e4088501a58f9e01fe27f3bc5b17c9a8c61",
-  svelte: "3c36ca42c816931070eafb8d55054fc5efaa784c3378739a2d28a6cbdda72b5a",
-  angular: "6f97d951365f8e6d8561114dbd55e8839b69c98000257f1fb2e0bbd4d461949b",
+  vue: "9881e15de171f6eb5d6b67dcf551f02d297f8b7ecd59cd5de88af4fa3f08f223",
+  svelte: "9a857260996c8751666145b7f501e67f3ab0d342b0bcc628b160d2ea227f083d",
+  angular: "484d98c0c59a7c52d7570619398ad0f43bc38efd3d4055687a6687fe57a3088f",
   lit: "90ddecb6d2cc9be3341adb870e4f54b612060f165511f890f598a0d9b950ba7d",
   "react-native": "11277f65e559b050c8d1ddb920e9b4e93c72f6d7680f8138e7287333fadd61f2",
   iconography: ["index.mjs", "index.d.ts", "README.md", "LICENSE", "THIRD_PARTY_NOTICES", "package.json"],

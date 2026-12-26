@@ -43,7 +43,52 @@ for (const kind of ['component', 'target', 'prop']) test('rejects duplicate ' + 
   if (kind === 'component') authority.contracts.push(structuredClone(authority.contracts[0]));
   if (kind === 'target') authority.targets.push('react');
   if (kind === 'prop') authority.contracts[0].contract.props.designed.members.push({ name: 'name', type: 'string' });
-  assert.throws(() => deriveInventory(authority), /duplicate/);
+  const expected = {
+    target: 'target react',
+    component: 'component Example',
+    prop: 'obligation lit:Example:prop:name',
+  };
+  assert.throws(() => deriveInventory(authority), error => {
+    assert.ok(error.message.includes('duplicate ' + expected[kind]), error.message);
+    if (kind === 'prop') {
+      assert.match(error.message, /Example\.contract\.json#\/props\/designed\/members\/0/);
+      assert.match(error.message, /Example\.contract\.json#\/props\/designed\/members\/3/);
+    }
+    return true;
+  });
+});
+
+test('malformed duplicates still identify the receipt row and the original declaration', () => {
+  const authority = fixture(), inventory = deriveInventory(authority);
+  const first = inventory.obligations[0];
+  const index = inventory.obligations.length;
+  inventory.obligations.push({id: first.id});
+  assert.throws(() => assertCompleteInventory(inventory, authority), error => {
+    assert.ok(error.message.includes('duplicate obligation ' + first.id));
+    assert.ok(error.message.includes('/obligations/0 (Example.contract.json#'));
+    assert.ok(error.message.includes('/obligations/' + index + ' (missing source)'));
+    return true;
+  });
+  for (const row of [null, {}, {id: ''}]) {
+    inventory.obligations[index] = row;
+    assert.throws(() => assertCompleteInventory(inventory, authority),
+      error => error.message.includes('omitted obligation ID at /obligations/' + index));
+  }
+});
+
+test('refused receipts locate a duplicate or missing obligation at its declaration', () => {
+  const authority = fixture();
+  for (const kind of ['omitted', 'duplicate']) {
+    const inventory = deriveInventory(authority);
+    const prop = inventory.obligations.find(o => o.id === 'lit:Example:prop:name');
+    if (kind === 'omitted') inventory.obligations.splice(inventory.obligations.indexOf(prop), 1);
+    else inventory.obligations.push(structuredClone(prop));
+    assert.throws(() => assertCompleteInventory(inventory, authority), error => {
+      assert.ok(error.message.includes(kind + ' obligation lit:Example:prop:name'), error.message);
+      assert.match(error.message, /Example\.contract\.json#\/props\/designed\/members\/0/);
+      return true;
+    });
+  }
 });
 
 for (const kind of ['component', 'target', 'obligation', 'orphan', 'changed', 'diagnostics', 'sources']) test('detects incomplete or altered inventory ' + kind, () => {

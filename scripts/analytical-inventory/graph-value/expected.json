@@ -1,0 +1,74 @@
+{
+  "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+  "cause": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. The path a to b to c carries 10 then 7 in amount. With conservation required, b leaks. No requirement makes no claim. An unnamed quantity leaves conservation unproven. Where supplied, other carries 4 in and 4 out, independently of amount.",
+  "quantities": {
+    "amount": [
+      10,
+      7
+    ],
+    "other": [
+      4,
+      4
+    ]
+  },
+  "findings": {
+    "illegal": [
+      [
+        "diagnostic",
+        "REL_FLOW_NOT_CONSERVED",
+        "routed.b",
+        "instance"
+      ]
+    ],
+    "unproven": [
+      [
+        "obligation",
+        "invariant:conservation",
+        "routed",
+        "instance"
+      ]
+    ],
+    "admissible": []
+  },
+  "contrasts": [
+    [
+      "requiresConservation",
+      "illegal",
+      "admissible",
+      [
+        true,
+        false
+      ],
+      "atomic"
+    ],
+    [
+      "value#present",
+      "illegal",
+      "unproven",
+      [
+        true,
+        false
+      ],
+      "own-refinements"
+    ],
+    [
+      "value#incidence",
+      "illegal",
+      "admissible",
+      [
+        true,
+        true
+      ],
+      "atomic"
+    ]
+  ],
+  "controls": {
+    "twoOccupied": "DIFFERENCE_MISATTRIBUTED",
+    "balancedWithoutRequirement": "SAME_OUTCOME",
+    "swapped": {
+      "amount": "admissible",
+      "other": "illegal"
+    },
+    "bothBalanced": "SAME_OUTCOME"
+  }
+}
