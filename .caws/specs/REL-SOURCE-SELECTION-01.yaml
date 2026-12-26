@@ -56,3 +56,11 @@ evidence:
     exit_code: 0
     artifact_path: scripts/analytical-inventory/source-selection/replay.mjs
     commit_sha: "49c08f753d511d2e57313ee59aab9217cc84e618"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Missing graph observations unproven and equal outcomes refused in main-selection.json. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/source-selection/main-exchange.json: four ordered reconstructions move to opposite subjects under reversal, one lost pair per source and two jointly in both populations."
+    recorded_at: "2026-12-26T02:27:53.797Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/exchange.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/source-selection/exchange.mjs
+    commit_sha: "49c08f753d511d2e57313ee59aab9217cc84e618"
