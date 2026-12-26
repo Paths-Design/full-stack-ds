@@ -2,7 +2,6 @@ id: NPM-FORM-CONSUMER-01
 title: 'Exercise native form behavior from installed web packages'
 mode: fix
 lifecycle_state: active
-worktree: npm-form-consumer
 created_at: '2026-12-19T22:39:58.224Z'
 updated_at: '2026-12-19T23:49:06.329Z'
 created_by_session: '01a29075-148a-79c0-9e17-5a94cf61b44d'
