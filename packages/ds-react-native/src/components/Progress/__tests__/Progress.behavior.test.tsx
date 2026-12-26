@@ -33,15 +33,23 @@ describe("Progress — behavioral surfaces", () => {
     expect(highFill.props.style[1].width).toBe("100%");
   });
 
-  it("renders the value layer only when showValue is set", () => {
-    const without = mountProgress({ value: 40, children: "40%" }).root
-      .findAllByProps({ testID: "subject" })
-      .at(-1)!;
-    const withValue = mountProgress({ value: 40, showValue: true, children: "40%" }).root
-      .findAllByProps({ testID: "subject" })
-      .at(-1)!;
-    expect(withValue.findAllByType("Text" as never).length).toBeGreaterThan(
-      without.findAllByType("Text" as never).length,
-    );
+  it("renders only the requested formatted value and keeps numeric zero", () => {
+    const calls: number[][] = [];
+    const formatValue = (value: number, maximum: number) => {
+      calls.push([value, maximum]);
+      return `قيمة ${value} من ${maximum}`;
+    };
+    function texts(props: Omit<ProgressProps, "label">) {
+      return mountProgress(props).root
+        .findAllByProps({ testID: "subject" }).at(-1)!
+        .findAllByType("Text" as never).map(node => node.children.join(""));
+    }
+    expect(texts({ value: 40, formatValue })).toEqual([]);
+    expect(texts({ showValue: true, formatValue }).join("")).toBe("");
+    expect(calls).toEqual([]);
+    expect(texts({ value: 0, showValue: true, formatValue })).toEqual(["قيمة 0 من 100"]);
+    expect(texts({ value: 40, showValue: true, formatValue })).toEqual(["قيمة 40 من 100"]);
+    expect(calls).toEqual([[0, 100], [40, 100]]);
+    expect(texts({ value: 40, showValue: true })).toEqual(["40"]);
   });
 });

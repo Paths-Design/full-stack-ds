@@ -1,4 +1,5 @@
 import { formattedPropRead } from "../../formatted-prop.js";
+import { canHostFormattedValue } from "../native-formatted-content.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { projectedCollections } from "../../projected-collection.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
@@ -117,11 +118,9 @@ function generateReactNativeComponentFile(ir: ComponentIR): string {
     : nativeHighlightTransform(ir)
       ? emitHighlightPresentation(ir, nativeHighlightTransform(ir)!)
       : emitComponent(ir);
-  const sections: string[] = [];
-  sections.push(emitImports(ir, component));
-  sections.push(emitTypes(ir));
-  sections.push(emitProps(ir));
-  sections.push(component);
+  const sections = [emitTypes(ir), emitProps(ir), component];
+  const usesReactNode = sections.some(section => /\bReactNode\b/.test(section));
+  sections.unshift(emitImports(ir, component, usesReactNode));
   return sections.filter(Boolean).join("\n\n") + "\n";
 }
 
@@ -490,7 +489,7 @@ function emitCompoundSelectionComponent(ir: ComponentIR): string {
   return lines.join("\n");
 }
 
-function emitImports(ir: ComponentIR, component: string): string {
+function emitImports(ir: ComponentIR, component: string, usesReactNode: boolean): string {
   const usage = collectRuntimeUsage(ir);
   const rnValueImports = new Set<string>();
   const rnTypeImports = new Set<string>(["StyleProp", rootStyleType(ir)]);
@@ -535,7 +534,8 @@ function emitImports(ir: ComponentIR, component: string): string {
   // sequence controls), beyond the anatomy walk. Import the host actually used.
   if (component.includes("<RNText")) rnValueImports.add("Text as RNText");
   else rnValueImports.delete("Text as RNText");
-  const reactImports = new Set(["ReactNode"]);
+  const reactImports = new Set<string>();
+  if (usesReactNode) reactImports.add("ReactNode");
   if (usage.channelSetters.size > 0) {
     reactImports.add("useCallback");
   }
@@ -721,7 +721,13 @@ function emitProps(ir: ComponentIR): string {
     );
     emitted.add(modifier.safeName);
   }
-  if (!emitted.has("children")) lines.push(`${INDENT}children?: ReactNode;`);
+  // The numeric formatter supplies its own text. Only expose children
+  // beside it if another part actually projects caller content.
+  const root = ir.dom;
+  const formattedValue = root?.children.some(child => canHostFormattedValue(root, child));
+  if (!emitted.has("children") && (!formattedValue || collectRuntimeUsage(ir).props.has("children"))) {
+    lines.push(`${INDENT}children?: ReactNode;`);
+  }
   if (rootPressableAcceptsOnPress(ir)) {
     lines.push(`${INDENT}onPress?: (event: GestureResponderEvent) => void;`);
   }

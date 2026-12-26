@@ -21,7 +21,7 @@ export type ProgressIntent = "info" | "success" | "warning" | "danger";
 // @custom:end
 
 // @generated:start props
-export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "data-testid" | "formatValue" | "intent" | "label" | "showValue" | "size" | "value" | "variant"> {
+export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "aria-label" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "children" | "className" | "data-testid" | "formatValue" | "intent" | "label" | "role" | "showValue" | "size" | "value" | "variant"> {
   value?: number;
   variant?: ProgressVariant;
   size?: ProgressSize;
@@ -62,7 +62,7 @@ export function Progress({
     .join(" ");
 
   return (
-  <Stack layout="native" className={`${classNames}`} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label} data-testid={testId} data-fsds-component="progress" data-fsds-box="" {...rest}>
+  <Stack layout="native" {...rest} className={`${classNames}`} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label} data-testid={testId} data-fsds-component="progress" data-fsds-box="">
     <span className="progress__track" aria-hidden="true">
       <span className="progress__fill" style={{ "--fsds-progress-fill-width": value } as CSSProperties} />
     </span>

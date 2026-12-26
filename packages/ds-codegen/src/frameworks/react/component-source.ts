@@ -835,6 +835,7 @@ function buildHostAttrsExtendsClause(
   // match — but omit it anyway for consistency, so the interface body
   // is the single source of truth for that field.
   omit.add("children");
+  for (const attr of ir.dom?.ownedRangeAttributes ?? []) omit.add(attr);
   if (ir.dom?.disabledActivation) {
     // The contract owns disabled discovery and semantics; inherited host
     // props must not advertise overrides the generated host cannot honor.
@@ -3277,7 +3278,7 @@ function renderReactDomNode(
         `style={{ position: "fixed", top: \`\${anchoredPosition.top}px\`, left: \`\${anchoredPosition.left}px\`, visibility: anchoredPosition.ready ? "visible" : "hidden" }}`,
       );
     }
-    if (node.disabledActivation) attrs.unshift(`{...rest}`);
+    if (node.disabledActivation || node.ownedRangeAttributes) attrs.unshift(`{...rest}`);
     else attrs.push(`{...rest}`);
     if (rootCssVarStyle) attrs.push(rootCssVarStyle);
   } else if (classParts.length > 0) {

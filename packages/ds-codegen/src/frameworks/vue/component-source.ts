@@ -1670,7 +1670,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
 
   const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsInterfaceBody = generatePropsInterface(ir);
-  const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
+  const definePropsBody = (ir.dom?.disabledActivation || ir.dom?.ownedRangeAttributes ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
 
   // Build the hook call. Vue's primitives expect getter-shaped controlled
   // values (`() => boolean | undefined`), and value-shaped onChange.
@@ -2581,7 +2581,7 @@ function renderVueDomNode(
   }
 
   if (ctx.isRoot) {
-    if (node.disabledActivation) attrs.unshift(`v-bind="$attrs"`);
+    if (node.disabledActivation || node.ownedRangeAttributes) attrs.unshift(`v-bind="$attrs"`);
     if (classParts.length > 0) {
       // The root node's BEM class is included in `classNames` (computed).
       // The dom-tree's root part class is the same as classRecipe.base, so

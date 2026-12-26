@@ -971,6 +971,8 @@ export interface DomNodeIR {
    * Source fact: authored aria-disabled on an HTML anchor; applies by host capability.
    * Realization keeps href absent while disabled and guards activation callbacks. */
   disabledActivation?: { disabled: BindingExpression };
+  /** Bound range semantics take precedence over native host attributes, including undefined. */
+  ownedRangeAttributes?: string[];
   /** Bind the rendered content host to the focus-scope behavior. */
   focusContainer?: boolean;
   /**
@@ -4011,6 +4013,10 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
     attrs,
     bindings,
     disabledActivation,
+    ...(!componentRef && bindings["aria-valuenow"] && bindings["aria-valuemin"] && bindings["aria-valuemax"]
+      ? { ownedRangeAttributes: ["role", "aria-valuenow", "aria-valuemin", "aria-valuemax", "aria-label", "aria-labelledby"]
+          .filter(name => bindings[name] !== undefined || attrs[name] !== undefined) }
+      : {}),
     propertyBindings,
     events,
     content,

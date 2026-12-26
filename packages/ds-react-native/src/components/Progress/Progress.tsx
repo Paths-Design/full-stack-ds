@@ -1,7 +1,7 @@
 // @generated:start imports
 import type { StyleProp, ViewStyle } from "react-native";
 import { Text as RNText, View } from "react-native";
-import { type ReactNode, useMemo } from "react";
+import { useMemo } from "react";
 import { useFsdsTheme } from "../../tokens";
 import { createProgressStyles } from "./Progress.styles";
 // @generated:end
@@ -21,7 +21,6 @@ export interface ProgressProps {
   label: string;
   showValue?: boolean;
   formatValue?: (value: number, max: number) => string;
-  children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { ComponentContract } from "./contract.js";
 import { buildComponentIR, parseBindingExpression } from "./ir.js";
 import { formattedPropRead } from "./formatted-prop.js";
+import { generateReactComponentSource } from "./frameworks/react/component-source.js";
+import { generateVueComponentSource } from "./frameworks/vue/component-source.js";
 
 function contract(): ComponentContract {
   const directory = resolve(__dirname, "../../ds-contracts/components/Progress");
@@ -34,6 +36,22 @@ describe("contract numeric formatting", () => {
     const value = valid.props!.designed!.members!.find(prop => prop.name === "value")!;
     value.propType = { kind: "string" };
     expect(() => buildComponentIR(valid)).toThrow("FORMAT_BINDING_INVALID");
+  });
+  it("keeps a bound range and its name together when callers forward host attributes", () => {
+    const input: ComponentContract = JSON.parse(JSON.stringify(contract()).replaceAll("--fsds-progress-", "--fsds-meter-"));
+    input.name = "Meter";
+    const ir = buildComponentIR(input);
+    const root = ir.dom!;
+    const react = generateReactComponentSource(ir, "../../primitives");
+    expect(react).toMatch(/<Stack[^>]*\{\.\.\.rest\}[^>]*role="progressbar"[^>]*aria-valuenow=\{value\}[^>]*aria-label=\{label\}/);
+    expect(react).toMatch(/Omit<HTMLAttributes<HTMLDivElement>, [^>]*"aria-valuenow"[^>]*"role"/);
+    const vue = generateVueComponentSource(ir);
+    expect(vue).toContain("defineOptions({ inheritAttrs: false });");
+    expect(vue).toMatch(/<div[^>]*v-bind="\$attrs"[^>]*role="progressbar"[^>]*:aria-valuenow="props.value"[^>]*:aria-label="props.label"/);
+    expect(root.ownedRangeAttributes).toEqual(["role", "aria-valuenow", "aria-valuemin", "aria-valuemax", "aria-label"]);
+    const anatomy = input.anatomy as { dom: { bindings: Record<string, string> } };
+    delete anatomy.dom.bindings["aria-valuenow"];
+    expect(buildComponentIR(input).dom!.ownedRangeAttributes).toBeUndefined();
   });
   it("refuses formatted attribute bindings", () => {
     const invalid = contract();

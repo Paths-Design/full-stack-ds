@@ -77,6 +77,7 @@ describe("numeric content projection across native emitters", () => {
   it("invokes the React Native formatter only with a numeric source", () => {
     const source = generateReactNativeComponentSource(buildComponentIR(contract)).componentFile;
     expect(source).toContain("formatValue(value, 100)");
+    expect(source).not.toContain("children?: ReactNode");
     expect(source).toContain("value == null ? ''");
     expect(source).not.toMatch(/>\s*\{formatValue\}\s*</);
   });

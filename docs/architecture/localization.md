@@ -86,6 +86,16 @@ supplies no text. Without a formatter, the [web read](../../packages/ds-codegen/
 uses the number's string representation. Inspect the label and the
 progressbar's numeric ARIA attributes separately from its visible text.
 
+A bound range has one source for its name, current value and limits.
+Forward native attributes before those bindings in adapters that permit
+host attributes. A caller spreading an optional `aria-valuenow` with value
+`undefined` must leave a determinate bar determinate. Exercise that case
+alongside an omitted `value`, a caller-provided description and a localized
+label. Inspect the accessible value, visible fraction and motion together.
+[The range fixture](../../packages/ds-codegen/src/formatted-prop.test.ts)
+checks ownership and attribute order on a renamed contract. Browser
+measurements still have to establish the resulting layout and motion.
+
 ## Gates
 
 Two checks run inside `pnpm run generate:check`, which builds each contract's
