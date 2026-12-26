@@ -206,6 +206,16 @@ selection; an omitted `values` or `month` is `null` and uncontrolled, and
 `emptyList()` clears a range. On SwiftUI a binding makes the value
 controlled, and a binding holding `nil` is an empty selection.
 
+Compose attaches `rememberDateGridFocus` from `DateGridFocus.kt` to the
+selectable day cells. One enabled day in the displayed month takes keyboard
+focus. The arrow keys move by day or week, with left and right mirrored in
+RTL. Home and End use the locale's week boundaries. Page Up and Page Down
+move by month, or by year with Shift. Moves respect the date bounds. A move
+into another month requests that month. The first committed grid after the
+request receives focus on the destination if it is present and enabled.
+Otherwise the request expires. Enter and Space request selection on key
+down. In controlled mode the owner decides whether to commit each request.
+
 The web core is copied from `packages/ds-codegen/src/date/date-grid.ts` into
 each package by generation and drift-gated. The native cores are separate
 implementations of the same rules over each platform's calendar API. Their
@@ -273,8 +283,8 @@ divergences are ledgered in
 ## Non-claims
 
 - The grid is Gregorian. Hijri and Persian locales see Gregorian months.
-- Native targets do not lower roving focus or the grid's keys: every enabled
-  day is a focus stop. Compose does not announce today.
+- The Compose keyboard behavior described above does not establish keyboard
+  support on SwiftUI or React Native. Compose does not announce today.
 - Only the web targets declare multiple selection on the grid. The React
   Native, SwiftUI and Compose emitters do not lower `aria-multiselectable`;
   each day there still exposes its own selected state.
