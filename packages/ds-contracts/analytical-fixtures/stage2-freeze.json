@@ -132,7 +132,6 @@
       "relation.derivedBy.bin.closure:left-closed~right-closed",
       "relation.derivedBy.bin.closure:right-closed~<absent>",
       "relation.derivedBy.bin.from#incidence",
-      "relation.derivedBy.graph.from#incidence",
       "relation.derivedBy.join.cardinality:many-to-one~many-to-many",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-one",
       "relation.derivedBy.join.cardinality:one-to-one~many-to-many",
@@ -164,7 +163,6 @@
       "relation.derivedBy.nest.levels#arity",
       "relation.derivedBy.nest.levels#incidence",
       "relation.derivedBy.normalize.from#incidence",
-      "relation.derivedBy.project.from#incidence",
       "relation.derivedBy.project.keep#arity",
       "relation.derivedBy.project.keep#incidence",
       "structure.peers#present",
@@ -193,6 +191,7 @@
       "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.from#incidence",
       "relation.derivedBy.graph.requiresConservation",
       "relation.derivedBy.graph.value#incidence",
       "relation.derivedBy.graph.value#present",
@@ -200,6 +199,7 @@
       "relation.derivedBy.kind:bin~normalize",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
+      "relation.derivedBy.project.from#incidence",
       "structure.peers[]#arity"
     ],
     "required-derived-vocabulary": [

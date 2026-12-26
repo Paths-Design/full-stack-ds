@@ -1,0 +1,38 @@
+{
+  "graph": [
+    {
+      "ordered": [
+        "edges",
+        "reserve"
+      ],
+      "recovered": "routed.b",
+      "reversed": "twin.b"
+    },
+    {
+      "ordered": [
+        "reserve",
+        "edges"
+      ],
+      "recovered": "twin.b",
+      "reversed": "routed.b"
+    }
+  ],
+  "project": [
+    {
+      "ordered": [
+        "hierarchy",
+        "sales"
+      ],
+      "recovered": "flat",
+      "reversed": "twin"
+    },
+    {
+      "ordered": [
+        "sales",
+        "hierarchy"
+      ],
+      "recovered": "twin",
+      "reversed": "flat"
+    }
+  ]
+}

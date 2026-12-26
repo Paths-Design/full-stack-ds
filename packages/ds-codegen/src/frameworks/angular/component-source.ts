@@ -1,3 +1,4 @@
+import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
@@ -42,6 +43,7 @@ import type {
   BindingExpression,
   BindingPredicateOp,
   ComponentIR,
+  PartIR,
   DomNodeIR,
   IdRefIR,
   IterationIR,
@@ -1125,15 +1127,7 @@ export function generateAngularCompoundStateParts(
  */
 function generateCompoundPartComponent(
   ir: ComponentIR,
-  part: {
-    details?: import("../../ir.js").PartIR["details"];
-    name: string;
-    semanticElement?: string;
-    isExplicitSubcomponent?: true;
-    layoutVariant?: string;
-    nativeTag?: string;
-    isProjectedCollectionItem?: true;
-  },
+  part: PartIR,
 ): string {
   const subName = `${ir.name}${part.name[0].toUpperCase()}${part.name.slice(1)}`;
   const className = `${subName}Component`;
@@ -1142,10 +1136,7 @@ function generateCompoundPartComponent(
   // A projected list item must be the immediate child of its list. Angular
   // keeps the component host, so putting the role on a nested Stack leaves
   // the list with a generic child and puts item semantics one level too deep.
-  const explicitListItem = part.isExplicitSubcomponent &&
-    (part.nativeTag ?? part.semanticElement) === "li" &&
-    part.details?.aria?.role === "listitem";
-  if (explicitListItem || (part.isProjectedCollectionItem && part.nativeTag === "li")) {
+  if (isProjectedListItem(part)) {
     return [
       `@Component({`,
       `  selector: "li[fsds${subName}], fsds-${toKebab(subName)}",`,
@@ -1901,7 +1892,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
         }
       : {}),
   };
-  const rawTemplate = renderAngularDomNode(ir.dom, ctx, 0);
+  const nativeItemHost = nativeListItemRoot(ir) !== undefined;
+  const rawTemplate = nativeItemHost
+    ? ir.dom.children.map(child => renderAngularDomNode(child, { ...ctx, isRoot: false }, 0)).join("\n")
+    : renderAngularDomNode(ir.dom, ctx, 0);
   const hasChildrenGuard = treeHasChildrenGuard(ir.dom);
   const usesProjectionProbe = Boolean(highlight && hasChildrenGuard);
   const template = usesProjectionProbe
@@ -1960,7 +1954,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(``);
   }
   lines.push(`@Component({`);
-  lines.push(`  selector: "fsds-${selector}",`);
+  lines.push(`  selector: "${nativeItemHost ? `li[fsds${ir.name}], ` : ""}fsds-${selector}",`);
   lines.push(`  standalone: true,`);
   lines.push(`  imports: [${decoratorImports.join(", ")}],`);
   if (assocProvides) {
@@ -1972,7 +1966,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   // A static Angular id input also creates a host attribute. Only the
   // associated native control should own that id for label activation.
   const hostId = assocProvides?.controlIdProp ? ', "[attr.id]": "null"' : "";
-  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${hostId} },`);
+  const hostAttributes = nativeItemHost
+    ? Object.entries(ir.dom.attrs)
+      .filter(([name]) => name !== "role")
+      .map(([name, value]) => `, ${JSON.stringify(name)}: ${JSON.stringify(value)}`).join("")
+    : "";
+  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes}${hostId} },`);
   lines.push(`  template: \`${escapeAngularTemplateLiteral(template)}\`,`);
   lines.push(`  changeDetection: ChangeDetectionStrategy.OnPush,`);
   lines.push(`})`);

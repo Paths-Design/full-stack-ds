@@ -1,3 +1,4 @@
+import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { externalLabelProjection } from "./label-association.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
@@ -40,6 +41,7 @@ import type {
   BindingExpression,
   BindingPredicateOp,
   ComponentIR,
+  PartIR,
   DomNodeIR,
   IdRefIR,
   IterationIR,
@@ -117,8 +119,25 @@ function litStaticStylesLine(
   ir: ComponentIR,
   hostRule = ":host { display: contents; }",
   extraHostRules = "",
+  projection?: { listClass?: string; itemClass?: string },
 ): string[] {
-  const componentCss = emitLitInlineCss(ir);
+  const componentCss = emitLitInlineCss(ir, selector => {
+    // Consumers supply the native list and item wrappers across the slot.
+    if (projection?.listClass && selector === "." + projection.listClass) {
+      return selector + " > slot::slotted(ul)";
+    }
+    if (projection?.itemClass) {
+      const item = "." + projection.itemClass;
+      const last = item + ":last-child";
+      if (selector === last || selector.startsWith(last + "::")) {
+        return ":host([data-fsds-last-sibling]) " + item + selector.slice(last.length);
+      }
+      if (selector.startsWith(item + " > *")) {
+        return item + " > slot::slotted(" + selector.slice((item + " > ").length) + ")";
+      }
+    }
+    return selector;
+  });
   const hostBody = [hostRule, extraHostRules].filter((s) => s.trim()).join(" ");
   if (!componentCss) {
     return [`  static override styles = css\`${hostBody}\`;`];
@@ -646,20 +665,14 @@ function generateClassMapObject(ir: ComponentIR): string {
  */
 function generateCompoundPartClass(
   ir: ComponentIR,
-  part: {
-    details?: import("../../ir.js").PartIR["details"];
-    name: string;
-    semanticElement?: string;
-    isExplicitSubcomponent?: true;
-    layoutVariant?: string;
-    nativeTag?: string;
-  },
+  part: PartIR,
 ): string {
   const subName = `${ir.name}${part.name[0].toUpperCase()}${part.name.slice(1)}`;
   const className = `${subName}Element`;
   const elementName = `fsds-${toKebabCase(subName)}`;
   const cssClass = `${ir.cssPrefix}__${part.name}`;
-  const renderedTag = part.isExplicitSubcomponent
+  const nativeItemWrapper = nativeListItemRoot(ir) !== undefined && isProjectedListItem(part);
+  const renderedTag = nativeItemWrapper ? "div" : part.isExplicitSubcomponent
     ? part.nativeTag ?? part.semanticElement
     : part.semanticElement;
   const asAttr =
@@ -668,17 +681,16 @@ function generateCompoundPartClass(
       : "";
   const variantAttr =
     part.layoutVariant === "horizontal" ? ` variant="horizontal"` : "";
-  // LIT-HOST-LISTITEM-ROLE (see generateDomTreeClassBody): a compound part
-  // whose semantic element is `li` has its host standing in for the list
-  // item inside the consumer's list — same host-role compensation. Stamped
-  // in connectedCallback, not the constructor (custom-elements spec).
-  const hostOwnsItemRole = renderedTag === "li" && part.details?.aria?.role === "listitem";
-  const hostRoleLines =
-    renderedTag === "li" || part.details?.interactive && part.details.aria?.role
+  // A projected part inside a caller-owned li leaves its role on that item.
+  // Other compound hosts expose their role when the element connects.
+  const hostRole = renderedTag === "li"
+    ? part.details?.aria?.role ?? "listitem"
+    : part.details?.interactive ? part.details.aria?.role : undefined;
+  const hostRoleLines = hostRole
       ? [
           `  override connectedCallback(): void {`,
           `    super.connectedCallback();`,
-          `    this.setAttribute("role", "${part.details?.aria?.role ?? "listitem"}");`,
+          `    this.setAttribute("role", ${JSON.stringify(hostRole)});`,
           ...(part.details?.interactive ? [`    this.classList.add("${cssClass}");`] : []),
           `  }`,
           ``,
@@ -687,11 +699,30 @@ function generateCompoundPartClass(
 
   return [
     `export class ${className} extends LitElement {`,
-    ...litStaticStylesLine(ir),
+    ...litStaticStylesLine(ir, undefined, "", nativeItemWrapper ? { itemClass: cssClass } : undefined),
     ``,
     ...hostRoleLines,
+    ...(nativeItemWrapper ? [
+      `  private _siblings?: MutationObserver;`,
+      `  override connectedCallback(): void {`,
+      `    super.connectedCallback();`,
+      `    const item = this.parentElement;`,
+      `    const sync = () => { this.toggleAttribute("data-fsds-last-sibling", item?.matches("li:last-child") ?? false); };`,
+      `    sync();`,
+      `    if (item?.parentElement) {`,
+      `      this._siblings = new MutationObserver(sync);`,
+      `      this._siblings.observe(item.parentElement, { childList: true });`,
+      `    }`,
+      `  }`,
+      `  override disconnectedCallback(): void {`,
+      `    this._siblings?.disconnect();`,
+      `    this._siblings = undefined;`,
+      `    super.disconnectedCallback();`,
+      `  }`,
+      ``,
+    ] : []),
     `  override render() {`,
-    `    return html\`<fsds-stack${asAttr}${variantAttr}${!hostOwnsItemRole && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
+    `    return html\`<fsds-stack${asAttr}${variantAttr}${!nativeItemWrapper && !hostRole && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
     `}`,
     ``,
@@ -1934,7 +1965,13 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   // that declare `a11y.role: "switch"` (ToggleSwitch) keep the implicit
   // `<button>` role, which makes `aria-checked` an axe-illegal attribute.
   // Mirrors how React's emitter spreads `role="switch"` onto the element.
+  const nativeItem = nativeListItemRoot(ir);
   const rootForRender: DomNodeIR =
+    nativeItem ? {
+      ...ir.dom, tag: "div", attrs: { ...ir.dom.attrs, role: "presentation" },
+      children: ir.dom.children.map(node =>
+        node === nativeItem.list ? { ...node, tag: "div" } : node),
+    } :
     ir.root.rootRole && !ir.dom.attrs["role"] && !ir.dom.bindings["role"]
       ? {
           ...ir.dom,
@@ -1956,7 +1993,9 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
-  lines.push(...litStaticStylesLine(ir));
+  const assignedList = nativeItem?.list;
+  lines.push(...litStaticStylesLine(ir, undefined, "", assignedList?.part
+    ? { listClass: ir.cssPrefix + "__" + assignedList.part } : undefined));
   lines.push(``);
   const formChannel = nativeSubmissionChannel(ir);
   if (formChannel) {
@@ -2246,15 +2285,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   const selectorAnchor = selectorAnchoredRootPortal(ir);
   const rootPortal = portalsRootToBody(ir) || selectorAnchor !== null;
   const needsLifecycle = (hasOverlayClick && booleanChannel) || rootPortal;
-  // LIT-HOST-LISTITEM-ROLE: an `li`-rooted component renders its list item
-  // inside the shadow root, so the HOST element is what sits inside the
-  // consumer's <ul> — and a custom element is not a valid list child. Stamp
-  // role="listitem" on the host so the flattened tree reads ul > listitem
-  // for assistive tech and axe's `list` rule. This is the structural fix the
-  // scaffold-violation policy demands instead of suppressing the rule.
-  // Light-DOM emitters render the native <li> directly and need no host
-  // compensation.
-  const needsHostListItemRole = ir.dom.tag === "li";
+
 
   if (hasOverlayClick && booleanChannel) {
     const setter = `set${capitalizeLit(booleanChannel.name)}`;
@@ -2333,9 +2364,6 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`    super.connectedCallback();`);
     // Host attribute for audit/devtools (ICONOGRAPHY-TOKEN-DISCIPLINE-02 Phase 5).
     lines.push(`    this.setAttribute("data-fsds-component", "${ir.cssPrefix}");`);
-    if (needsHostListItemRole) {
-      lines.push(`    this.setAttribute("role", "listitem");`);
-    }
     if (hasOverlayClick && booleanChannel) {
       lines.push(`    this.addEventListener('click', this._handleOverlayClick);`);
     }
@@ -2382,9 +2410,6 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`  override connectedCallback(): void {`);
     lines.push(`    super.connectedCallback();`);
     lines.push(`    this.setAttribute("data-fsds-component", "${ir.cssPrefix}");`);
-    if (needsHostListItemRole) {
-      lines.push(`    this.setAttribute("role", "listitem");`);
-    }
     lines.push(`  }`);
   }
 

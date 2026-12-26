@@ -1,10 +1,11 @@
 id: NPM-NAVTREE-SEMANTICS-01
 title: 'Expose one semantic list item per NavTree in valid lists'
 mode: fix
-lifecycle_state: active
-worktree: npm-navtree-semantics
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Installed Angular and Lit navigation branches expose one accessible item per entry and preserve valid list ownership'
 created_at: '2026-12-20T02:44:20.840Z'
-updated_at: '2026-12-26T01:08:44.012Z'
+updated_at: '2026-12-26T02:49:07.098Z'
 created_by_session: '01a29153-8325-7eb0-aa66-84838c1bc736'
 blast_radius:
   modules:
@@ -36,3 +37,8 @@ contracts:
   - name: 'navtree-semantics'
     type: contract-test
     path: 'packages/ds-codegen/src/navtree-semantics.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "NavTree 6f99bb856 merged bcae793a1. Installed from new tarballs built at b879267b6. NPM-NAVTREE-SEMANTICS-01/merged/role/{tree.log,angular-ax.json,lit-ax.json,*-counterexamples.json,*.png}, V=.../merged node role/probe.mjs exit 0. Both README installations expose two items each under a list, two named links, direct LI children only, click and Enter and padding 0/37/0. Rejects span and extra AX item. node box/toast.mjs merged/role exit 0 observes one status per Lit example. Chromium only, no announcement claim. Merged source unit, IR, claims and links exit 0."
+    recorded_at: "2026-12-26T02:48:01.333Z"

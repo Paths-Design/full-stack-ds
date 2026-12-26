@@ -36,6 +36,20 @@ The existing `<fsds-breadcrumbs-item>` selector also exposes list-item semantics
 
 Component-specific semantics, composition examples, and supported behavior are documented in the [repository](https://github.com/Paths-Design/full-stack-ds). A package build alone does not establish accessibility or native device compatibility for every component.
 
+## Navigation branches
+
+Import `NavTreeComponent` and `NavTreeItemComponent` from `@fsds/angular` in your standalone component. The branch provides the nested list. Group its items in an `<ng-container>` so the template parser keeps them inside the branch.
+
+```html
+<ul>
+  <li fsdsNavTree label="Guides" href="/guides">
+    <ng-container>
+      <li fsdsNavTreeItem><a href="/guides/start" aria-current="page">Getting started</a></li>
+    </ng-container>
+  </li>
+</ul>
+```
+
 ## License
 
 MIT, copyright DesignPaths, LLC. The bundled THIRD_PARTY_NOTICES preserves upstream Lucide and Feather attribution and license texts. The distributed icon catalog excludes the adapted glyphs identified there.

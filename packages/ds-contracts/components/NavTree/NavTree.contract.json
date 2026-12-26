@@ -237,7 +237,7 @@
   "a2ui": {
     "category": "navigation",
     "usageHints": [
-      "Compose one NavTree per group inside a list landmark such as NavList - the branch renders an <li> and must sit inside a <ul>.",
+      "Compose each NavTree as one list item directly inside a parent list. Use the native item host in Angular and wrap the Lit element in a caller-supplied <li>.",
       "Pass href to make the heading a navigable link; omit it to render a static heading label.",
       "Render each subpage row as a NavTreeItem whose child is an <a>; mark the active row's anchor with aria-current=\"page\".",
       "One grouping level per instance. For deeper hierarchies, nest a further list inside a NavTreeItem (List-style composition).",
