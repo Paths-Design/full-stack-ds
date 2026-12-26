@@ -1,3 +1,5 @@
+import { memo } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Field } from "../Field";
@@ -14,6 +16,46 @@ import { Switch } from "../../Switch/Switch";
  * slotted Input binds them on its root element.
  */
 describe("Field label ownership", () => {
+  it("follows the real input through memo, nested layout and opaque replacements", () => {
+    const MemoInput = memo(Input);
+    function Wrapped({ inputId }: { inputId: string }) {
+      return <div id="opaque"><Input id={inputId} /></div>;
+    }
+    const example = (control: React.ReactNode) =>
+      <Field name="account" id="field-id" slots={{ label: "الحساب", control, help: "مساعدة" }} />;
+    const { container, rerender } = render(example(<Input id="direct" />));
+    const label = container.querySelector<HTMLLabelElement>("label.field__label")!;
+    const check = (control: React.ReactNode, expected?: string) => {
+      rerender(example(control));
+      const input = container.querySelector<HTMLInputElement>("input")!;
+      expect(input.id).toBeTruthy();
+      if (expected) expect(input.id).toBe(expected);
+      expect(container.querySelectorAll(`[id="${input.id}"]`)).toHaveLength(1);
+      expect(label.control).toBe(input);
+      expect(input.getAttribute("aria-describedby")).toBe(container.querySelector(".field__help")!.id);
+      expect(input.name).toBe("account");
+    };
+    check(<MemoInput id="memo" />, "memo");
+    check(<div id="wrapper"><Input /></div>, "field-id");
+    check(<div id="wrapper"><Input id="nested" /></div>, "nested");
+    check(<div id="field-id"><Input /></div>);
+    check(<Wrapped inputId="first" />, "first");
+    check(<Wrapped inputId="second" />, "second");
+    check(<Checkbox id="box" />, "field-id");
+    check(<Input />, "field-id");
+  });
+
+  it("renders a matching label before hydration for transparent layouts and memo", () => {
+    const MemoInput = memo(Input);
+    for (const control of [<MemoInput key="memo" id="explicit" />, <div key="layout" id="wrapper"><Input id="explicit" /></div>]) {
+      const dom = document.createElement("div");
+      dom.innerHTML = renderToString(<Field id="owner" name="account" slots={{ label: "الحساب", control }} />);
+      const input = dom.querySelector("input")!;
+      expect(input.id).toBe("explicit");
+      expect(dom.querySelector("label")!.control).toBe(input);
+    }
+  });
+
   it.each([Checkbox, Switch])("keeps wrapper IDs separate from the nested native control", Control => {
     const example = (control: React.ReactNode) => <form>
       <Field id="field-id" name="consent" slots={{ label: "الموافقة", control, help: "اختياري" }} />

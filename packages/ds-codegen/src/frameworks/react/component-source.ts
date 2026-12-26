@@ -386,7 +386,7 @@ export function generateReactComponentSource(
       runtimeHooks.add("useRef");
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
-    if (ir.collectionFilter) runtimeHooks.add("useState");
+    if (ir.collectionFilter || ir.fieldAssociation?.provides) runtimeHooks.add("useState");
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
       runtimeHooks.add("useEffect");
@@ -2062,9 +2062,8 @@ function wrapReactFieldAssociationProvider(
 /**
  * Generate a React component that renders the contract's `dom` tree. Native
  * HTML elements with attribute and event bindings; consumer-provided children
- * land at the `tag: "slot"` / `tag: "children"` region. Unlike the
- * legacy path, this does not wrap in `<Stack>` — `dom.tag` is the rendered
- * root, matching the contract's intent.
+ * land at the `tag: "slot"` / `tag: "children"` region. A native-layout
+ * Stack can render the declared root tag without adding a wrapper.
  *
  * Relies on the generated `useX` hook for channel state (the channel hook
  * composes `useControllableState` and any other primitives).
@@ -2300,7 +2299,10 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   lines.push(`  ${destructured.join(",\n  ")}`);
   lines.push(`}: ${name}Props) {`);
   lines.push(...reactMessagePrologue(ir));
-  if (ir.fieldAssociation?.consumerPart) lines.push(`  const fieldAssociation = useFieldAssociation();`);
+  if (ir.fieldAssociation?.consumerPart) {
+    const explicit = ir.fieldAssociation.consumerPart === ir.dom.part ? "rest.id" : "";
+    lines.push(`  const fieldAssociation = useFieldAssociation(${explicit});`);
+  }
   if (channels.length > 0) {
     lines.push(`  const { ${hookResultParts.join(", ")} } = use${name}({`);
     lines.push(hookOptionsLines.join(",\n") + ",");
@@ -2457,6 +2459,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
       if (ref.when) deps.push(ref.when.prop);
     }
     const { controlSlot, controlIdProp, textChannel } = provides;
+    lines.push(`  const [mountedControlId, registerControlId] = useState<string>();`);
     if (controlSlot) {
       lines.push(`  const controlId = slottedControlId(slots?.[${JSON.stringify(controlSlot)}], ${controlIdProp ?? "undefined"});`);
     }
@@ -2469,6 +2472,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  const fieldAssociationValue = useMemo(`);
     lines.push(`    () => ({`);
     lines.push(...adapter.entries.map(entry => "      " + entry));
+    lines.push(`      registerControlId,`);
     lines.push(
       `      describedBy: ${reactIdRefListExpr(provides.describedBy, undefined)},`,
     );
@@ -3193,7 +3197,7 @@ function renderReactDomNode(
   for (const refAttr of node.idRefAttrs) {
     if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
         refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
-      attrs.push("htmlFor={fieldAssociationValue.controlId}");
+      attrs.push("htmlFor={mountedControlId ?? fieldAssociationValue.controlId}");
       continue;
     }
     attrs.push(

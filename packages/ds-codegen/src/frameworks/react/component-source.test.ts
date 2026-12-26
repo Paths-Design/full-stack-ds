@@ -38,6 +38,7 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
     expect(src).toMatch(/^ {2}name,$/m);
     expect(src).toContain('const controlId = slottedControlId(slots?.["control"], id);');
     expect(src).toContain("controlId: controlId ||");
+    expect(src).toContain("htmlFor={mountedControlId ?? fieldAssociationValue.controlId}");
     expect(src).toContain("name: name,");
     expect(src).toContain("const { value, setValue: _setValue } = useField({");
     expect(src).toContain("const fieldValue = controlledValue === undefined ? undefined : value;");
@@ -49,6 +50,7 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
   it("exposes the slot ID only for root controls", () => {
     const text = generateReactComponentSource(corpusIR("Input"), STACK_IMPORT);
     expect(text).toContain("Object.defineProperty(Input, fieldControlRoot, { value: true })");
+    expect(text).toContain("useFieldAssociation(rest.id)");
     expect(text).toContain("{...rest} id={rest.id || fieldAssociation?.controlId}");
     for (const name of ["Checkbox", "Switch", "TextField"]) {
       expect(generateReactComponentSource(corpusIR(name), STACK_IMPORT)).not.toContain("fieldControlRoot");

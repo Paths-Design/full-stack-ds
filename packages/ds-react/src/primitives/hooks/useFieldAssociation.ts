@@ -1,19 +1,31 @@
-import { createContext, isValidElement, useContext, type ReactNode } from "react";
+import { Fragment, createContext, isValidElement, useContext, useEffect, useLayoutEffect, type ReactNode } from "react";
 
 // A parent renders before its slot. Carry the IR's native control location
 // on the component type so label ownership also works during server rendering.
 export const fieldControlRoot = Symbol("fsds.fieldControlRoot");
 
-export function slottedControlId(control: ReactNode, fallback?: string): string | undefined {
-  if (!isValidElement<{ id?: string }>(control)) return fallback;
-  const { id } = control.props;
-  if (typeof id !== "string" || !id) return fallback;
-  const { type } = control;
-  if (typeof type === "string" || (typeof type === "function" && fieldControlRoot in type)) return id;
-  // A wrapper keeps its caller ID. If it also equals the requested control
-  // ID, leave the native input and label to share the generated one.
-  return id === fallback ? undefined : fallback;
+function ownsControlRoot(type: unknown): boolean {
+  // memo preserves the wrapped component and its props.
+  if (type && typeof type === "object" && "type" in type) return ownsControlRoot(type.type);
+  return typeof type === "function" && fieldControlRoot in type;
 }
+
+const labelable = new Set(["button", "input", "meter", "output", "progress", "select", "textarea"]);
+
+export function slottedControlId(control: ReactNode, fallback?: string): string | undefined {
+  if (!isValidElement<{ id?: string; children?: ReactNode }>(control)) return fallback;
+  const { type, props: { id, children } } = control;
+  if (ownsControlRoot(type) || (typeof type === "string" && labelable.has(type))) {
+    return id || fallback;
+  }
+  // A layout element or nested control keeps its own ID. Avoid assigning
+  // that ID a second time when the owner also requested it for the input.
+  const available = id === fallback ? undefined : fallback;
+  if (typeof type === "string" || type === Fragment) return slottedControlId(children, available);
+  return available;
+}
+
+const useMountedEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Field-association context (FEAT-A11Y-LABEL-ID-ASSOCIATION-01).
@@ -35,6 +47,8 @@ export interface FieldAssociation {
   onChange?: (value: string) => void;
   /** Generated id for the slotted control element (the label's `for` target). */
   controlId: string;
+  /** Root controls inside opaque slots report their own explicit ID on mount. */
+  registerControlId?: (id: string | undefined) => void;
   /** Space-joined describedby id list, or undefined when nothing applies. */
   describedBy: string | undefined;
 }
@@ -44,6 +58,14 @@ export const FieldAssociationContext = createContext<FieldAssociation | null>(
 );
 FieldAssociationContext.displayName = "FieldAssociationContext";
 
-export function useFieldAssociation(): FieldAssociation | null {
-  return useContext(FieldAssociationContext);
+export function useFieldAssociation(explicitId?: string): FieldAssociation | null {
+  const field = useContext(FieldAssociationContext);
+  const register = field?.registerControlId;
+  const override = explicitId && explicitId !== field?.controlId ? explicitId : undefined;
+  useMountedEffect(() => {
+    if (!register || !override) return;
+    register(override);
+    return () => register(undefined);
+  }, [register, override]);
+  return field;
 }

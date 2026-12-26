@@ -60,7 +60,7 @@ export function Input({
   ariaLabelledby,
   ...rest
 }: InputProps) {
-  const fieldAssociation = useFieldAssociation();
+  const fieldAssociation = useFieldAssociation(rest.id);
   const { value, setValue, resetValue, getValueResetTarget } = useInput({
     value: controlledValue ?? (defaultValue === undefined ? fieldAssociation?.value : undefined),
     defaultValue: defaultValue ?? fieldAssociation?.defaultValue,

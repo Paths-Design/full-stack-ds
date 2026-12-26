@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type HTMLAttributes, type ReactNode, useId, useMemo } from "react";
+import { type HTMLAttributes, type ReactNode, useId, useMemo, useState } from "react";
 import { Stack } from "../../primitives";
 import { useField } from "./useField";
 import { slottedControlId } from "../../primitives/hooks/useFieldAssociation";
@@ -100,6 +100,7 @@ export function Field({
 
   const instanceId = useId();
 
+  const [mountedControlId, registerControlId] = useState<string>();
   const controlId = slottedControlId(slots?.["control"], id);
   const fieldValue = controlledValue === undefined ? undefined : value;
   const fieldAssociationValue = useMemo(
@@ -109,6 +110,7 @@ export function Field({
       value: fieldValue,
       onChange: onChange,
       defaultValue: defaultValue,
+      registerControlId,
       describedBy: [slots?.help && status !== "invalid" ? `${instanceId}-help` : null, slots?.error && status === "invalid" ? `${instanceId}-error` : null].filter(Boolean).join(" ") || undefined,
     }),
     [instanceId, slots?.help, status, slots?.error, name, controlId, fieldValue, onChange, defaultValue],
@@ -118,7 +120,7 @@ export function Field({
   <FieldAssociationContext.Provider value={fieldAssociationValue}>
     <Stack layout="native" className={`${classNames}`} aria-labelledby={slots?.label ? `${instanceId}-label` : undefined} role="group" data-testid={testId} data-fsds-component="field" data-fsds-box="" {...rest}>
       <div className="field__header">
-        <label className="field__label" id={`${instanceId}-label`} htmlFor={fieldAssociationValue.controlId}>
+        <label className="field__label" id={`${instanceId}-label`} htmlFor={mountedControlId ?? fieldAssociationValue.controlId}>
           {slots?.label}
         </label>
       </div>
