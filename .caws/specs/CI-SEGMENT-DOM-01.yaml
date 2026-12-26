@@ -2,9 +2,8 @@ id: CI-SEGMENT-DOM-01
 title: 'Give the segment editor test the DOM it uses under coverage'
 mode: chore
 lifecycle_state: active
-worktree: ci-segment-dom
 created_at: '2026-12-26T03:57:42.565Z'
-updated_at: '2026-12-26T03:57:52.713Z'
+updated_at: '2026-12-26T04:23:52.778Z'
 created_by_session: '7447e685-a246-40b0-a6ce-11fc23a046b1'
 blast_radius:
   modules:
@@ -14,6 +13,7 @@ operational_rollback_slo: 5m
 scope:
   in:
     - 'packages/ds-codegen/src/segment-editor.test.ts'
+    - packages/ds-svelte/src/components/OTP/__tests__/OTP.behavior.test.ts
   out: []
 invariants:
   - 'Assertions and coverage floors are unchanged'
@@ -30,3 +30,14 @@ rollback:
   - 'Revert the test commit'
 non_functional: {}
 contracts: []
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Under packages/ds-codegen/vitest.config.ts the test failed with ReferenceError: document is not defined before the jsdom line and passes after it, on the merged content."
+    recorded_at: "2026-12-26T04:41:17.920Z"
+    commit_sha: fc419c6b2b70a0797b40251395524844568dd64f
+  - criterion_id: A2
+    status: unchecked
+    evidence_ref: "Local, load about 550. Original limits: svelte 87.8 against 87 with 772 of 772; tokens, angular and react-native exit 0. With a 120s CLI test timeout only: react 84.4, vue 87.14, lit 87.75, figma-plugin 95.13, showcase 89.11, all exit 0. Codegen floor not evaluated because of 39 timeouts. The hosted Coverage thresholds job is owed."
+    recorded_at: "2026-12-26T04:41:20.262Z"
+    commit_sha: fc419c6b2b70a0797b40251395524844568dd64f

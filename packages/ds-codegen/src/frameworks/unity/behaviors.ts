@@ -648,8 +648,8 @@ export function unityLowering(ir: ComponentIR): UnityLowering {
     }
   }
   // A command palette: open + search channels over a dialog panel with a
-  // consumer result slot. No interaction controller declares the palette, so a
-  // dedicated lowering owns the shell and both channels.
+  // consumer result slot. The dedicated lowering owns the shell and both
+  // channels. Its runtime toggles display independently of web presence.
   if (ir.surface?.kind === "dialog" && ir.dom !== undefined && ir.behavior.normalizedChannels.length === 2) {
     const open = ir.behavior.normalizedChannels.find(candidate => candidate.valueType === "boolean");
     const search = ir.behavior.normalizedChannels.find(candidate => candidate.valueType === "string");

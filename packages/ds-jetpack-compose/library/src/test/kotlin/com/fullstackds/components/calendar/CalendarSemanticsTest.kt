@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -13,13 +14,17 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -51,6 +56,47 @@ class CalendarSemanticsTest {
 
     private fun day(year: Int, month: Int, dayOfMonth: Int): Date =
         Date.from(LocalDate.of(year, month, dayOfMonth).atStartOfDay(zone).toInstant())
+
+    @Test
+    fun rtlKeyboardMovesFocusAndRespectsControlledMonthAndSelection() = runComposeUiTest {
+        val changes = mutableListOf<Date>()
+        val months = mutableListOf<Date>()
+        var accept by mutableStateOf(false)
+        var month by mutableStateOf(day(2031, 3, 1))
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Calendar(
+                    previousMonthLabel = "Back", nextMonthLabel = "Next", locale = "en-US",
+                    month = month, minDate = day(2031, 3, 5), value = day(2031, 3, 10),
+                    onMonthChange = { months += it; if (accept) month = it },
+                    onChange = { changes += requireNotNull(it) },
+                )
+            }
+        }
+        fun press(key: Key) {
+            onRoot().performKeyInput { pressKey(key) }
+            waitForIdle()
+        }
+        press(Key.Tab)
+        onNodeWithContentDescription("Next").assertIsFocused()
+        press(Key.Tab)
+        onNodeWithContentDescription("Monday, March 10, 2031").assertIsFocused().assertIsSelected()
+        press(Key.DirectionLeft)
+        val next = onNodeWithContentDescription("Tuesday, March 11, 2031")
+        next.assertIsFocused().assertIsNotSelected()
+        press(Key.PageDown)
+        next.assertIsFocused()
+        assertEquals(listOf(day(2031, 4, 1)), months)
+        assertTrue(changes.isEmpty())
+        press(Key.Spacebar)
+        assertEquals(listOf(day(2031, 3, 11)), changes)
+        next.assertIsNotSelected()
+        runOnIdle { accept = true }
+        press(Key.PageDown)
+        onNodeWithContentDescription("Friday, April 11, 2031").assertIsFocused()
+        assertEquals(List(2) { day(2031, 4, 1) }, months)
+        assertEquals(listOf(day(2031, 3, 11)), changes)
+    }
 
     @Test
     fun theNavControlsMoveTheMonthChannel() = runComposeUiTest {

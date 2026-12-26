@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Typed Analytical Relations and Combinatorial Projection
 owner: "@darianrosebrook"
-updated: 2026-12-20
+updated: 2026-12-25
 governs:
   # Exist after stage 0 / 0.5 (the corpus contract and its integrity checker):
   - packages/ds-contracts/analytical-pack/**
@@ -550,6 +550,82 @@ does not establish a failure of the live basis or identify a unique repair.
 Any proposed replacement must preserve the result association as well as
 the arguments. A locator that filters on the missing tag cannot show how
 to reconstruct it.
+
+### Can we reconstruct the operator at each result?
+
+Run the [association replay](../../scripts/analytical-inventory/constructor-association/replay.mjs)
+from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/constructor-association/replay.mjs`.
+Read `forecastMisses` alongside the [original predictions](../../scripts/analytical-inventory/constructor-association/expected.json)
+and [holdout](../../scripts/analytical-inventory/constructor-association/holdout.json).
+A set of codes counts a repeated failure once. For a prefix, one bad
+projection and two bad projections produce the same code set. Compare
+each derivation's subject, code and evidence class before declaring a match.
+
+Take a hierarchy ordered by country, city and store. Give each output
+the same list, country and store. As `keep`, the list drops city and
+loses membership. As `toGrain`, it skips a level and fails the subtotal
+prefix rule. In the `interior` trial, move the only projection from north
+to west. The membership error must move with it, and the subtotal error
+must move the other way. Both code sets stay fixed. Keeping every level
+in order should leave every assignment legal.
+
+Check three different questions in the report.
+
+* In `samples`, each untagged payload retains its argument names at
+  its owning result. The decoder tries every strict derivation schema
+  and requires a unique match. The role itself pays for the distinction.
+  Replacing either role with an anonymous list erases it. The ambiguous
+  bin and normalization control must also refuse to guess.
+* In `readings`, withholding the aggregate versus project comparison
+  alone leaves the general kind reading and other comparisons available.
+  The reduced readings group assignments by multiplicity. They can count
+  projections without saying which output projects.
+* In `corpus`, even the reduced readings separate the pairs with
+  different coarse outcomes. That check cannot detect an exchange inside
+  an equal outcome. Keep the owner exchange as a separate falsifier for
+  any proposed replacement.
+
+Compare assignments within a fixed declaration order. Across orders,
+[the positional map](../../packages/ds-codegen/src/analytical/quotient.ts)
+numbers relations by first appearance. In `acrossOrders`, put the only
+projection first and change which result comes first. Even the complete
+reading vectors coincide. The named subjects differ. A consumer reporting
+the original name needs the corresponding map or another binding to that
+name. An equality check up to renaming has a different obligation.
+
+To test that binding, apply the inverse map from the other declaration
+order. Compare the resulting [canonical judgment](../../packages/ds-codegen/src/analytical/judgment.ts)
+with the named expectation. A stale map can produce a plausible name
+and the correct codes while assigning the error to the wrong result.
+The [historical baseline check](../../packages/ds-codegen/src/analytical/baseline.ts)
+compares only domains in the recorded entry. An entry without
+`derivations` cannot establish that a derivation kept its subject.
+Preserve the historical freeze. Give the [holdout](../../packages/ds-codegen/src/analytical/stage1.test.ts)
+or a dedicated exchange test an independently derived subject for each
+affected result.
+
+Check what changed inside a list, too. The [incidence reading](../../packages/ds-codegen/src/analytical/final-quotient.ts)
+serializes the references in sequence, so a reader can recover the length
+and order even if those separate readings are withheld. Conversely,
+[rebinding references](../../packages/ds-codegen/src/analytical/erasure-plan.ts)
+can change more than membership. In the complete hierarchy above,
+keep the result grain in hierarchy order and give the subtotal
+`[country, store, city]`. Rebinding to `[country, city, store]` makes
+the subtotal legal while preserving the same members. Compare with a
+projection keeping those fields, where either permutation is legal.
+
+Before recovering an operand from the result, validate agreement including
+multiplicity. Replacing a repeated country with a missing store can hide a
+declaration error. Preserve the original subtotal sequence separately.
+If a proposed encoding rejects disagreements at admission, also test where
+the rejection is reported. Preserving only admitted inputs cannot establish
+conservation of diagnostics on the rejected ones.
+
+These are schema judgments on the declared fixtures. They establish
+neither an execution result over rows nor permission to remove a tag
+from the contract. A replacement must account for the cost of retaining
+argument roles and preserve associations through its own transport.
 
 ## Judgment conservation across projections
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import ts from "typescript";

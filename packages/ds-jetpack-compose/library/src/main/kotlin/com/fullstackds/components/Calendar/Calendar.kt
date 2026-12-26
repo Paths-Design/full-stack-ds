@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.fullstackds.date.FsdsDateGrid
 import com.fullstackds.date.FsdsDateGridDay
+import com.fullstackds.focus.rememberDateGridFocus
 import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
@@ -117,6 +118,7 @@ fun Calendar(
         }
         showMonth(day.date)
     }
+    val dayFocus = rememberDateGridFocus(dateGrid, minDate, maxDate, ::showMonth, ::select)
     val fsdsTheme = LocalFsdsTheme.current
     fun layeredSlot(slotName: String): String? {
         val def = calendarTokenScopes["root"]?.get(slotName)
@@ -252,6 +254,8 @@ fun Calendar(
                                 .clip(dayShape)
                                 .then(if (dayBackground != null) Modifier.background(dayBackground, dayShape) else Modifier)
                                 .hoverable(interactionSource, enabled = !day.disabled)
+                                .then(dayFocus(day, column))
+                                .onFocusChanged { focused = it.isFocused }
                                 .selectable(
                                     selected = day.selected,
                                     enabled = !day.disabled,
@@ -262,7 +266,6 @@ fun Calendar(
                                     contentDescription = day.fullLabel
                                     collectionItemInfo = CollectionItemInfo(rowIndex = row, rowSpan = 1, columnIndex = column, columnSpan = 1)
                                 }
-                                .onFocusChanged { focused = it.isFocused }
                                 .then(if (dayRing != null && ringWidth > 0.dp) Modifier.border(ringWidth, dayRing, dayShape) else Modifier),
                             contentAlignment = Alignment.Center,
                         ) {
