@@ -93,17 +93,23 @@ A design system should maximize local creative freedom while minimizing global s
 
 ## Mold and material
 
-The generated CSS split is the clearest instance of this doctrine.
+The generated CSS split applies to individual declarations. `<Name>.css`
+sets ordinary properties, including layout and state-dependent reads.
+`<Name>.tokens.css` defines custom properties for the relevant scopes.
+A selector can occur in both files. Button’s small modifier supplies
+both size-specific property reads and slot values.
 
-`<Name>.css` is the mold: durable structure, layout, affordance rules, state reaction sites, and one consumer site per CSS property.
+Prefer one shared state rule when variants change only the values it
+reads. Keep the conditions together when they determine the result jointly.
+Switch’s thumb travel depends on both size and checked state. Test the
+displacement at each size before merging those rules. Checkbox also
+selects on a checked input but has a different indicator.
 
-`<Name>.tokens.css` is the material map: root slot declarations, variant/state slot resolution, and scoped values that flow through brand, density, theme, and component-local overrides.
-
-The mold is not wet clay. Consumers should not need to carve new internal selectors for ordinary variation. But the mold is also not a sealed appliance. It exposes governed channels into which different material can be injected.
-
-More precisely: `.css` defines the admissible degrees of freedom; `.tokens.css` supplies values for those degrees of freedom.
-
-If a desired customization requires adding a new selector, the component may be missing an admitted degree of freedom. If it can be achieved by changing a slot, semantic token, density, or brand value, the mold is sufficiently expressive.
+Consumers should be able to make an admitted change without recreating
+an internal selector. Follow the [layering guide](./component-layering.md)
+from a public choice to the property it changes. If a value on an ancestor
+has no effect, inspect the consuming element and its local defaults before
+adding a new override.
 
 ## Prop buckets and token layers are admitted openness
 

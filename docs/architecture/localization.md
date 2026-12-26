@@ -62,7 +62,12 @@ can differ from the translated caption. The default comparison lowercases
 the value and trimmed query using the runtime locale. For application-specific
 matching, supply `filter(value, search)` and return a score of at least one
 to include the item. Check keyboard selection with a translated caption
-and a distinct identifier. Check the empty message separately.
+and a distinct identifier. For example, pair `open-settings` with
+`فتح الإعدادات`. Searching for the identifier should find the item.
+To make the caption searchable, supply a predicate that looks up the
+localized caption by value. Keep the stable identifier for activation.
+Toggle `noResults` separately while holding the results constant to
+check who controls the empty message.
 
 The preview supplies sample options for RadioGroup
 and Shuttle and sample steps for Walkthrough. Their library defaults are empty
