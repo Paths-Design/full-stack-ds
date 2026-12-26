@@ -62,6 +62,10 @@ export function fixtureEvidence(root, candidate) {
         { id: "custom", query: "秘密", options: ["Beta 日本語"], selectedLabel: "Alpha العربية",
           queryCalls: ["a", "b", "c"].map(value => ({ value, term: "秘密" })) },
       ] },
+      ...(framework === "react" ? { stackRefs: {
+        mounted: { hosts: ["BUTTON", "BUTTON", "DIV"], matches: [true, true, true] },
+        detached: [true, true, true],
+      } } : {}),
       hydrated: framework === "react", contentTemplate: "svg", markdown: { stage: "focused-before-navigation", keyboard: [
         { input: "Tab from before", anchorFocused: true }, { input: "Tab from anchor", afterFocused: true },
         { input: "Shift+Tab from after", anchorFocused: true }, { input: "Enter", hash: "#packed-markdown-approved", openedPages: 0 },

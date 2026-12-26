@@ -85,6 +85,8 @@ const react = `${imports("react")}
 import * as React from "react";
 import { NavList, NavListItem, type NavListOrientation } from "@fsds/react";
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
+import { Stack } from "@fsds/react";
 import { Blockquote, Markdown } from "@fsds/react";
 import { Breadcrumbs, BreadcrumbsItem } from "@fsds/react";
 import { Button, Icon, NavTree, Switch, TextField, Tabs, TabsList, TabsTab, TabsPanel, Dialog, Links, Postcard, type PostcardStats, type LinkActivationEvent, useFsdsMessages, Table, TableCaption, TableHead, TableBody, TableFooter, TableRow, TableHeaderCell, TableCell } from "@fsds/react";
@@ -193,6 +195,37 @@ function App() {
         React.createElement(TableCell, { headers: "header-group header-seats row-team-a", lang: "ar", dir: "rtl", title: "المقاعد" }, "١٢ ", React.createElement("button", { onClick: () => setTableCount(value => value + 1) }, "تعديل")))),
       React.createElement(TableFooter, null, React.createElement(TableRow, null, React.createElement(TableCell, { colSpan: 2 }, "One team"))))));
 }
+Object.assign(window, {
+  readStackRefs() {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const calls: { native: (Element | null)[]; stack: (Element | null)[] } = { native: [], stack: [] };
+    const objectRef = React.createRef<Element>();
+    let mounted;
+    try {
+      flushSync(() => root.render(React.createElement(React.Fragment, null,
+        React.createElement("button", { ref: (el: Element | null) => { calls.native.push(el); } }, "مرجع"),
+        React.createElement(Stack, { as: "button", ref: (el: Element | null) => { calls.stack.push(el); } }, "إجراء"),
+        React.createElement(Stack, { ref: objectRef }, "محتوى")
+      )));
+      const nodes = Array.from(host.children);
+      const refs = [calls.native[0], calls.stack[0], objectRef.current];
+      mounted = {
+        hosts: nodes.map(el => el.tagName),
+        matches: refs.map((el, i) => el?.isConnected === true && el === nodes[i]),
+      };
+    } finally {
+      root.unmount();
+      host.remove();
+    }
+    return { mounted, detached: [
+      calls.native.length === 2 && calls.native[1] === null,
+      calls.stack.length === 2 && calls.stack[1] === null,
+      objectRef.current === null,
+    ] };
+  }
+});
 const container = document.getElementById("hydration")!;
 const original = container.firstElementChild;
 hydrateRoot(container, React.createElement(Button, { onClick: () => {
@@ -1100,6 +1133,11 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
           await page.locator("#hydration button").click();
           await expect(page.locator("#hydration")).toHaveAttribute("data-reused", "true");
           observation.hydrated = true;
+          observation.stackRefs = await page.evaluate(() => window.readStackRefs());
+          assert.deepEqual(observation.stackRefs, {
+            mounted: { hosts: ["BUTTON", "BUTTON", "DIV"], matches: [true, true, true] },
+            detached: [true, true, true],
+          }, "installed React Stack host refs");
         }
         if (framework === "react") await expect(page.locator("#translated-message")).toHaveText("Prêt à publier");
         if (framework === "lit") {
