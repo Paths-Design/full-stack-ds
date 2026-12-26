@@ -20,7 +20,7 @@ scope:
     - 'docs/architecture/date-grid.md'
   out: []
 invariants:
-  - 'Preserve authored short labels, full accessible names, localized order, font scaling, controlled values and keyboard focus. No publication.'
+  - 'Use short labels when they fit and locale-native narrow weekday labels when needed. Keep all seven columns visible, full accessible names, localized order, font scaling, controlled values and keyboard focus. No publication.'
 acceptance:
   - id: A1
     given: 'an Arabic calendar on Android'
