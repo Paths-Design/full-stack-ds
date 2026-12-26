@@ -100,6 +100,9 @@
   if (self.onFieldFocus) self.onFieldFocus(@{@"text":self.field.text ?: @""});
 }
 - (void)ended {
+  // UIKit can end editing with a final change that had no editingChanged
+  // notification. Deliver it while the outgoing field still owns the JS cursor.
+  [self settle];
   if (self.onFieldBlur) self.onFieldBlur(@{@"text":self.field.text ?: @""});
 }
 - (void)sendKey:(NSString *)key {
