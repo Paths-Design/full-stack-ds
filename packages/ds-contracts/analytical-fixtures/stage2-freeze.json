@@ -5,8 +5,8 @@
   },
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
-    "erasureAuthorityDigest": "10789c3ba9fd7f3941158b15c02a269985f6ff85cc4df5d672e1fd6d200f17f7",
-    "witnessAuthorityDigest": "e2e790862bc59e6c0de715100e39ab240588672f38764049484a61323fb66426",
+    "erasureAuthorityDigest": "f7d8178e559413d6b33b24c413d373bd333f3a511b4dece5d590c854a9916f8b",
+    "witnessAuthorityDigest": "cad4160a7205694bb4cf4f08800f56b7fe4ac9e5b4e1244a67660c5d793c860f",
     "quotientSchemaVersion": 1,
     "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
   },
@@ -914,15 +914,15 @@
   "transitions": [
     {
       "identity": "erasureAuthorityDigest",
-      "from": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-      "to": "10789c3ba9fd7f3941158b15c02a269985f6ff85cc4df5d672e1fd6d200f17f7",
-      "reason": "Order collisions compare positional references before sorting. Raw plan execution and recorded erasure images are unchanged. The independent alias replay exposes spelling-sensitive collisions."
+      "from": "10789c3ba9fd7f3941158b15c02a269985f6ff85cc4df5d672e1fd6d200f17f7",
+      "to": "f7d8178e559413d6b33b24c413d373bd333f3a511b4dece5d590c854a9916f8b",
+      "reason": "Restrict identifier maps to own keys so the legal name constructor retains its positional identity. Existing erasure images remain unchanged."
     },
     {
       "identity": "witnessAuthorityDigest",
-      "from": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
-      "to": "e2e790862bc59e6c0de715100e39ab240588672f38764049484a61323fb66426",
-      "reason": "Use positional paths and multisets to attribute permutations and require a unique image on both source and comparison inputs. Recheck existing witness standing without changing any authored verdict."
+      "from": "e2e790862bc59e6c0de715100e39ab240588672f38764049484a61323fb66426",
+      "to": "cad4160a7205694bb4cf4f08800f56b7fe4ac9e5b4e1244a67660c5d793c860f",
+      "reason": "Evaluate isolation on the same input as collision and check permutation attribution at its slots even when another coordinate changes. The combined assertion control exercises both alias orders."
     }
   ]
 }

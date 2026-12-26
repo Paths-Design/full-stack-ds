@@ -14,7 +14,7 @@ const spec = JSON.parse(raw);
 const load = (name) => import(resolve("packages/ds-codegen/src/analytical/" + name + ".ts"));
 const { checkWitness, loadOracle, resolveSide } = await load("necessity");
 const { loadCensus, loadPlans } = await load("census");
-const { alphaRename } = await load("alpha-rename");
+const { alphaRename, renameSubject } = await load("alpha-rename");
 const { canonical, collides } = await load("quotient");
 const { executePlan } = await load("erasure-plan");
 const { judge } = await load("engines");
@@ -255,7 +255,51 @@ function renameExperiment(submittedTrials) {
     orderAccepted: exp.orderAccepted,
     incidenceAccepted: exp.incidenceAccepted,
   });
-  return { summary, trials };
+  // An ordinary legal identifier can also name a property on Object.prototype.
+  maps.inherited = { orchard: "constructor" };
+  check("unmapped owner", renameSubject("constructor", {}), "constructor");
+  const inherited = side(1, "inherited");
+  const named = resolveSide(inherited, oracle).fixture;
+  assert.deepEqual(alphaRename(named, {}).structure, named.structure);
+  const a = side(0, "identity");
+  check(
+    "inherited alias admission",
+    checkWitness(
+      {
+        coordinates: ["relation.derivedBy.aggregate-to-grain.toGrain#order"],
+        a,
+        b: inherited,
+      },
+      census,
+      oracle,
+    ).ok,
+    true,
+  );
+
+  // The extra assertion edit is outside the permuted target list. It cannot
+  // make that permutation evidence for incidence. Lexical sorting of the
+  // original fields would also introduce a defect on the unchanged sibling.
+  maps.sorted = { district: "a", ward: "b", block: "c" };
+  const combined = [];
+  for (const key of ["identity", "sorted"]) {
+    for (const facet of ["order", "incidence"]) {
+      const left = side(0, key),
+        right = side(1, key);
+      right.patch[1].value[0].op = "count";
+      const coordinates = [
+        "assertion.aggregate.op:count~min",
+        "relation.derivedBy.aggregate-to-grain.toGrain#" + facet,
+      ];
+      const result = checkWitness({ coordinates, a: left, b: right }, census, oracle);
+      combined.push({ key, facet, result });
+      check(
+        key + " combined " + facet,
+        [result.ok, result.failures.map((f) => f.code)],
+        facet === "order" ? [true, []] : [false, ["DIFFERENCE_MISATTRIBUTED"]],
+      );
+    }
+  }
+  return { summary, trials, inherited, combined };
 }
 const renaming = renameExperiment(trials);
 

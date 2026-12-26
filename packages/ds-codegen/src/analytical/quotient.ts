@@ -182,10 +182,10 @@ export function nameBlindMap(fixture: Fixture | QuotientImage): Record<string, s
   const relations = (fixture as Fixture).structure?.relations;
   if (isMarker(relations) || typeof relations !== "object" || relations === null) return map;
   for (const [rel, decl] of Object.entries(relations)) {
-    if (!(rel in map)) map[rel] = `r${++r}`;
+    if (!Object.hasOwn(map, rel)) map[rel] = `r${++r}`;
     const fields = (decl as { fields?: unknown })?.fields;
     if (isMarker(fields) || typeof fields !== "object" || fields === null) continue;
-    for (const field of Object.keys(fields)) if (!(field in map)) map[field] = `f${++f}`;
+    for (const field of Object.keys(fields)) if (!Object.hasOwn(map, field)) map[field] = `f${++f}`;
   }
   return map;
 }

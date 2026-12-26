@@ -391,10 +391,8 @@ export interface WitnessCheck {
  * neither single coordinate suffices (invariant 7).
  */
 /**
- * True when the two stimuli differ ONLY in the arrangement of the lists the
- * owner coordinate locates: every changed path sits inside one of the owner's
- * slots, and each slot holds the SAME multiset of names on both sides — so
- * nothing moved except the positions.
+ * Attribute the difference at the claimed slots. A second coordinate can
+ * change elsewhere without turning a permutation into a membership change.
  */
 function arrangementOnlyDifference(left: Fixture, right: Fixture, owner: Coordinate): boolean {
   // The collision comparison ignores aliases. Raw paths and field names
@@ -406,7 +404,7 @@ function arrangementOnlyDifference(left: Fixture, right: Fixture, owner: Coordin
   const inside = slotPaths(aF, plan.locator);
   const paths = changedPaths(aF, bF).filter((p) => p !== ".id");
   if (paths.length === 0 || inside.length === 0) return false;
-  if (!paths.every((p) => inside.some((sl) => p === sl || p.startsWith(`${sl}[`) || p.startsWith(`${sl}.`)))) return false;
+  if (!paths.some((p) => inside.some((sl) => p === sl || p.startsWith(`${sl}[`) || p.startsWith(`${sl}.`)))) return false;
   const listsOf = (f: QuotientImage) => resolveSlots(f, plan.locator).map((s) => (s.parent as Record<string, unknown>)[s.key as string]);
   const la = listsOf(aF);
   const lb = listsOf(bF);
@@ -531,7 +529,7 @@ export function checkWitness(
   // A collision is necessary evidence only for the degree of freedom that
   // produced it. A bound incidence erasure lands on ONE arrangement of
   // declared names, so it destroys the arrangement collaterally — and a pair
-  // whose entire difference is the ARRANGEMENT (the same occupant multiset at
+  // whose difference at the cited slots is the ARRANGEMENT (the same occupant multiset at
   // one list slot) is separated by order's degree of freedom, not incidence's.
   // Citing incidence over such a pair credits the coordinate with a
   // distinction its own erasure produced by collateral. Scoped to the
@@ -547,7 +545,7 @@ export function checkWitness(
     if (arrangementOnlyDifference(a.fixture, b.fixture, owner)) {
       failures.push({
         code: "DIFFERENCE_MISATTRIBUTED",
-        detail: `${c.id}: the stimuli differ only in the ARRANGEMENT of one list — ${owner.id}'s degree of freedom, which ${c.id}'s canonical rebinding also destroys — so the collision is over a difference the witness does not name; cite ${owner.id} alone or beside ${c.id}`,
+        detail: `${c.id}: the cited lists differ only in ARRANGEMENT — ${owner.id}'s degree of freedom, which ${c.id}'s canonical rebinding also destroys — so the collision is over a difference the witness does not name; cite ${owner.id} alone or beside ${c.id}`,
       });
     }
   }
@@ -865,8 +863,10 @@ export function checkCombinedIsolation(
   check: DerivationChecker = checkDerivations,
   lookup: PlanLookup = planFor,
 ): IsolationResult {
-  const before = fixture as unknown as Record<string, unknown>;
-  const after = eraseAll(fixture, coords) as unknown as Record<string, unknown>;
+  // Check isolation on the same representation used for collision.
+  const input = comparisonInput(fixture, coords);
+  const before = input as unknown as Record<string, unknown>;
+  const after = eraseAll(input, coords) as unknown as Record<string, unknown>;
   const changed = changedPaths(before, after);
   if (changed.length === 0) return { state: "discharged", by: ["unchanged"] };
 
@@ -907,7 +907,7 @@ export function checkCombinedIsolation(
   if (unplanned.length > 0 && changed.length > 0) {
     return { state: "unevaluated", reason: `${unplanned.map((c) => c.id).join(", ")} has no erasure plan, so the union of locators does not bound the combined change` };
   }
-  const slots = plans.flatMap((p) => (p ? slotPaths(fixture, p.locator) : []));
+  const slots = plans.flatMap((p) => (p ? slotPaths(input, p.locator) : []));
   const within = (p: string) => slots.some((sl) => p === sl || p.startsWith(`${sl}.`) || p.startsWith(`${sl}[`));
   const inside = changed.filter(within);
   const impliedBy = (p: string) => inside.some((q) => q !== p && (q.startsWith(`${p}.`) || q.startsWith(`${p}[`)));
@@ -931,8 +931,10 @@ export function checkIsolation(
   check: DerivationChecker = checkDerivations,
   lookup: PlanLookup = planFor,
 ): IsolationResult {
-  const before = fixture as unknown as Record<string, unknown>;
-  const after = erase(fixture, c) as unknown as Record<string, unknown>;
+  // Check isolation on the same representation used for collision.
+  const input = comparisonInput(fixture, [c]);
+  const before = input as unknown as Record<string, unknown>;
+  const after = erase(input, c) as unknown as Record<string, unknown>;
 
   // Erasure may not manufacture a derivation-boundary defect.
   //
@@ -1081,7 +1083,7 @@ export function checkIsolation(
     // input or an underivable result means the erasure broke the structure, and a collision
     // would be that break. That is the line `codes.ts` draws, and this does not move it.
     const isolationPlan = lookup(c);
-    const isolationSlots = isolationPlan ? slotPaths(fixture, isolationPlan.locator) : [];
+    const isolationSlots = isolationPlan ? slotPaths(input, isolationPlan.locator) : [];
     const withinSlot = (p: string) => isolationSlots.some((sl) => p === sl || p.startsWith(`${sl}.`) || p.startsWith(`${sl}[`));
     // A CONTAINER that holds the slot counts as the slot: `changedPaths` reports the parent
     // object alongside the leaf it lost, and the parent is an ancestor of the slot rather than
@@ -1158,7 +1160,7 @@ export function checkIsolation(
       reason: `${c.id} changed ${changed.length} path(s) and has no erasure plan, so no locator bounds where the change was allowed to reach`,
     };
   }
-  const slots = slotPaths(fixture, plan.locator);
+  const slots = slotPaths(input, plan.locator);
   const within = (p: string) => slots.some((s) => p === s || p.startsWith(`${s}.`) || p.startsWith(`${s}[`));
   const inside = changed.filter(within);
   // A container's ARITY token moves when a child is added or removed, so a

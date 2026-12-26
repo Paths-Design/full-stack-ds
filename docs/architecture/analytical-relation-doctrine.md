@@ -658,6 +658,14 @@ multiple images, stop before attributing the collision or claiming
 isolation. Retain the original names for reporting judgments. These
 checks cover consistent renamings with fixed declaration order.
 
+A second edit outside the list does not change which list fact moved.
+In the replay's combined case, changing the assertion from minimum to
+count still leaves the subtotal difference entirely about order. Check
+isolation on the representation used to compare collisions. Sorting
+authored spellings instead can turn a legal sibling subtotal into a
+diagnostic. A passing combined comparison measures the declared pair.
+It does not establish that each edit independently caused the judgment.
+
 ## Judgment conservation across projections
 
 Invariant 13 makes admissibility compositional. This section states what

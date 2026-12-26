@@ -1065,8 +1065,8 @@
   ],
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
-    "erasureAuthorityDigest": "10789c3ba9fd7f3941158b15c02a269985f6ff85cc4df5d672e1fd6d200f17f7",
-    "witnessAuthorityDigest": "e2e790862bc59e6c0de715100e39ab240588672f38764049484a61323fb66426",
+    "erasureAuthorityDigest": "f7d8178e559413d6b33b24c413d373bd333f3a511b4dece5d590c854a9916f8b",
+    "witnessAuthorityDigest": "cad4160a7205694bb4cf4f08800f56b7fe4ac9e5b4e1244a67660c5d793c860f",
     "quotientSchemaVersion": 1,
     "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
   }
