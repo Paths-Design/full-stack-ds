@@ -4,7 +4,7 @@ mode: doc
 lifecycle_state: active
 worktree: npm-web-normal-form
 created_at: '2026-12-26T02:49:12.051Z'
-updated_at: '2026-12-26T06:02:46.054Z'
+updated_at: '2026-12-26T06:31:41.713Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -19,6 +19,12 @@ scope:
     - docs/architecture/localization.md
     - docs/architecture/unity-target.md
     - docs/architecture/design/component-design-bindings.md
+    - docs/architecture/composer-slot-projection.md
+    - docs/architecture/component-layering.md
+    - docs/specifications/states-to-css.md
+    - docs/current-implementation-snapshot.md
+    - docs/architecture/consumer-projection-doctrine.md
+    - docs/architecture/tokens-architecture.md
   out: []
 invariants:
   - 'Keep the rendered primitive claim distinct from host ownership, component scope, framework coverage and release qualification'
