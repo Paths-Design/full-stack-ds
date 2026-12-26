@@ -213,6 +213,22 @@ same-outcome control to distinguish input selection from a fixed preference
 for a relation name. These local erasures test necessity. They do not
 authorize removing an operand or settle a constructor comparison.
 
+To test where the failure belongs, run
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/exchange.mjs`.
+The [exchange](../../scripts/analytical-inventory/source-selection/exchange.json)
+assigns opposite inputs to two results and swaps them. Inspect the
+diagnostic subjects and each result’s source reading. The status and code
+set stay fixed, so the ordinary outcome comparison skips the pair. Withhold
+the graph source reading, the projection source reading, then both. Check
+the individual results as well as the paired exchange. Losing the source
+association can leave the right error attached to the wrong result.
+
+The quotient population counts specimens. Different fixture ids can carry
+the same renamed structure, assertions and evidence. Compare `corpus.live`
+with its `byContent` result and inspect `repeats` before interpreting pair
+counts as independent evidence. Conflicting judgments on identical content
+require investigation before combining them.
+
 ### L3.5 — Task
 
 A task is declared, not inferred. Each task names the invariants any projection serving it must preserve:
