@@ -49,13 +49,14 @@ export function fixtureEvidence(root, candidate) {
     const browser = prefix + "browser-" + framework;
     add(browser + ".png", screenshot);
 
-    const runtime = { framework, consumer: "/consumer", node: "22.19.0",
+    const runtime = { framework, consumer: "/" + id, node: "22.19.0",
       browser: { engine: "chromium", version: "148.0.0" } };
     const formIdentity = {
       ...runtime,
       passed: true, package: { name: "@fsds/" + framework, version: archives["@fsds/" + framework].version },
       peer: { name: Object.keys(peers)[0], version: Object.values(peers)[0] },
-      modules: ["/consumer/node_modules/@fsds/" + framework + "/dist/index.js"],
+      bundleInputs: ["node_modules/@fsds/" + framework + "/dist/index.js", "<stdin>"],
+      modules: [runtime.consumer + "/node_modules/@fsds/" + framework + "/dist/index.js"],
     };
     add(browser + ".json", {
       forms: { ...formIdentity, forms: valid() },

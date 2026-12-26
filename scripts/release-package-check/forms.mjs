@@ -615,6 +615,24 @@ export const nativeFormMarkup = `<form id="native">
 </form>`;
 
 function sorted(entries) { return [...entries].sort(([a, av], [b, bv]) => a.localeCompare(b) || av.localeCompare(bv)); }
+// The reference is an observation too. Matching omissions on the two sides
+// cannot establish that a required control is invalid or has the right owner.
+function assertNativeControl(reference, [id, type, props], stage) {
+  const filled = stage !== "initial" && stage !== "reset";
+  const edits = { unnamed: "unused", account: "نور", city: "دبي" };
+  const toggle = type === "RadioGroup" || type === "Checkbox" || type === "Switch";
+  const value = type === "RadioGroup" ? props.options[0].value
+    : toggle ? props.value ?? "on" : (filled ? edits[id] : undefined) ?? props.defaultValue ?? "";
+  const expected = {
+    case: id, name: props.name ?? "", value, checked: filled && toggle,
+    disabled: stage === "disabled" || props.disabled === true,
+    valid: !props.required || filled, associated: true, innerAssociated: true,
+  };
+  for (const [key, fact] of Object.entries(expected)) {
+    assert.equal(reference?.[key], fact, stage + ": native " + id + "." + key);
+  }
+}
+
 export function assertFormObservations(report) {
   assert.equal(report.stages.length, 6, "forms require initial, filled, reset, reassociated, disabled and restored observations");
   assert.deepEqual(report.errors, [], "form fixture runtime errors");
@@ -633,6 +651,8 @@ export function assertFormObservations(report) {
         assert.equal(reference.value, "", label + ": reference must offer the empty radio value");
         assert.equal(reference.checked, !["initial", "reset"].includes(label), label + ": checked radio differs from absent selection");
       }
+      assertNativeControl(reference, formCases[i], label);
+      assert.equal(typeof control.innerAssociated, "boolean", label + ": native or host association");
       for (const key of ["name", "value", "checked", "disabled", "valid", "associated"]) {
         assert.equal(control[key], reference[key], label + ": " + control.case + "." + key);
       }
@@ -763,6 +783,26 @@ export async function exerciseForms({ page, observation }) {
   } finally { page.off("pageerror", errors); }
 }
 
+// The detached reader has the recorded esbuild inputs, not the install.
+export function formBundleModules(inputs, { consumer, framework }, label) {
+  assert.ok(Array.isArray(inputs) && inputs.includes("<stdin>"), label);
+  assert.equal(new Set(inputs).size, inputs.length, label);
+  const modules = [];
+  const component = "node_modules/@fsds/" + framework + "/";
+  for (const input of inputs) {
+    if (input === "<stdin>") continue;
+    assert.ok(typeof input === "string" && input.startsWith("node_modules/") &&
+      !input.includes("\\") && !input.includes("\0") &&
+      input.split("/").every(part => part && part !== "." && part !== ".."), label);
+    if (input.startsWith(component)) {
+      assert.ok(input.startsWith(component + "dist/"), label);
+      modules.push(consumer + "/" + input);
+    }
+  }
+  assert.ok(modules.length, label);
+  return modules;
+}
+
 export function assertInstalledFormModules(inputs, { consumer, framework }) {
   const root = realpathSync(consumer);
   const packageRoot = join(root, "node_modules/@fsds", framework);
@@ -779,6 +819,8 @@ export function assertInstalledFormModules(inputs, { consumer, framework }) {
     }
   }
   assert.ok(implementation.length, "form fixture must load installed public package");
+  const recorded = formBundleModules(Object.keys(inputs), { consumer: root, framework }, "forms bundle inputs");
+  assert.deepEqual(implementation, recorded, "forms bundle must use the recorded installed modules");
   return implementation;
 }
 

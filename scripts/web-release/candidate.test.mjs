@@ -207,6 +207,29 @@ for (const [label, file, mutate, error] of [
   ["clipped stat", "vue-3.5.0-browser-vue.json", r => { r.postcard.stages[6].textGeometry[4].rects[0].right = 450; }, /CANDIDATE_BROWSER/],
   ["missing form report", "react-18.0.0-browser-react.json", r => { delete r.forms; }, /CANDIDATE_FORMS/],
   ["wrong form peer", "lit-3.0.0-browser-lit.json", r => { r.forms.peer.version = "3.1.0"; }, /CANDIDATE_FORMS/],
+  ["different installation root", "react-18.0.0-browser-react.json", r => {
+    for (const row of [r, r.forms, r.composite]) {
+      row.consumer = "/unrelated/react-18.0.0";
+      if (row.modules) row.modules = [row.consumer + "/node_modules/@fsds/react/dist/index.js"];
+    }
+  }, /CANDIDATE_FORMS/],
+  ["stolen peer directory", "react-18.0.0-browser-react.json", r => {
+    for (const row of [r, r.forms, r.composite]) {
+      row.consumer = "/react-19.2.6";
+      if (row.modules) row.modules = [row.consumer + "/node_modules/@fsds/react/dist/index.js"];
+    }
+  }, /CANDIDATE_FORMS/],
+  ["inconsistent diagnostic directory", "react-18.0.0-peer-types.json", r => { r.NodeNext[0].file = "/other/react-18.0.0/peer.mts"; }, /CANDIDATE_TYPES/],
+  ["missing form inputs", "lit-3.0.0-browser-lit.json", r => { delete r.forms.bundleInputs; }, /CANDIDATE_FORMS/],
+  ["mixed workspace inputs", "lit-3.0.0-browser-lit.json", r => {
+    r.forms.bundleInputs = ["node_modules/@fsds/lit/dist/index.js", "/packages/ds-lit/src/index.ts", "<stdin>"];
+  }, /CANDIDATE_FORMS/],
+  ["unrecorded installed module", "vue-3.5.0-browser-vue.json", r => {
+    r.composite.bundleInputs = ["node_modules/@fsds/vue/dist/extra.js", "node_modules/@fsds/vue/dist/index.js", "<stdin>"];
+  }, /CANDIDATE_FORMS/],
+  ["unverified form native control", "react-18.0.0-browser-react.json", r => {
+    for (const side of ["library", "native"]) delete r.forms.forms.stages[2][side].controls[1].valid;
+  }, /native account.valid/],
   ["workspace form implementation", "lit-3.0.0-browser-lit.json", r => { r.forms.modules = ["/packages/ds-lit/src/index.ts"]; }, /CANDIDATE_FORMS/],
   ["form validity failure", "vue-3.5.0-browser-vue.json", r => { r.forms.forms.stages[0].library.valid = true; }, /outer form validity/],
   ["missing control trace", "vue-3.5.0-browser-vue.json", r => { delete r.forms.forms.controlled; }, /CANDIDATE_FORMS/],

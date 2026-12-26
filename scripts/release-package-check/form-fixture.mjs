@@ -5,7 +5,7 @@ function valid() {
   const initial = ["", "", "on", "yes", "never", "", "yes", "a", ""];
   const filled = ["unused", "نور", "on", "yes", "never", "دبي", "yes", "a", ""];
   const base = formCases.map(([id], i) => ({ case: id, name: names[i], value: initial[i], checked: false,
-    disabled: i === 4, valid: ![1, 5].includes(i), associated: true, attributes: { name: names[i] || null, type: null, placeholder: null } }));
+    disabled: i === 4, valid: ![1, 5].includes(i), associated: true, innerAssociated: true, attributes: { name: names[i] || null, type: null, placeholder: null } }));
   const report = { controlled: controlled(), errors: [], stages: ["initial", "filled", "reset", "reassociated", "disabled", "restored"].map(stage => {
     const active = ["filled", "reassociated", "disabled", "restored"].includes(stage);
     const data = stage === "disabled" ? [] : active ?

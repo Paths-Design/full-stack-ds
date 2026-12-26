@@ -1,4 +1,4 @@
-import { assertFormObservations, assertCompositeObservations } from "../release-package-check/forms.mjs";
+import { assertFormObservations, assertCompositeObservations, formBundleModules } from "../release-package-check/forms.mjs";
 import { checkPostcard, checkBreadcrumbs } from "./composition.mjs";
 import { crc32, inflateSync } from "node:zlib";
 import { posix } from "node:path";
@@ -61,6 +61,7 @@ function checkForms(report, run, identity, composite) {
   for (const file of report.modules) {
     assert.ok(typeof file === "string" && file.startsWith(prefix) && posix.resolve(file) === file, label);
   }
+  assert.deepEqual(report.modules, formBundleModules(report.bundleInputs, run, label), label);
   assert.deepEqual(report.forms?.errors, [], label);
   if (composite) assertCompositeObservations(report.forms);
   else {
@@ -173,6 +174,7 @@ export function verifyQualification(candidate, records) {
   assert.ok(Number.isInteger(missing.status) && missing.status > 0 &&
     missing.requests.some(([name, status]) => name === "@fsds/iconography" && status === 404) &&
     records.get("missing-iconography.log").toString().includes("E404"), "CANDIDATE_INSTALL: missing iconography control");
+  let matrixRoot;
   for (const { framework, peers, id } of peerCases) {
     const prefix = id + "-";
     const label = "CANDIDATE_INSTALL: " + id;
@@ -193,14 +195,19 @@ export function verifyQualification(candidate, records) {
       assert.ok(/^http:\/\/127\.0\.0\.1:\d+\//.test(resolved) && new URL(resolved).pathname === "/" + name + "/archive.tgz", label);
     }
     const types = json(prefix + "peer-types.json");
+    const report = json(prefix + "browser-" + framework + ".json");
+    const directory = posix.dirname(types.Bundler?.[0]?.file ?? "");
+    matrixRoot ??= posix.dirname(directory);
     for (const mode of ["Bundler", "NodeNext"]) {
       assert.deepEqual(types[mode]?.map(({ line, code }) => [line, code]), [[3, 2322]], "CANDIDATE_TYPES: " + id + " " + mode);
       const diagnostic = types[mode][0];
       assert.ok(diagnostic.file.endsWith("/" + id + "/peer.mts") && diagnostic.message.includes("number"), "CANDIDATE_TYPES: " + id);
+      assert.equal(diagnostic.file, posix.join(matrixRoot, id, "peer.mts"), "CANDIDATE_TYPES: " + id + " " + mode);
     }
     if (framework === "react") assert.match(records.get(prefix + "ssr.html").toString(), /<button\b[^>]*>.*Hydrate.*<\/button>/s, label + " SSR");
     const browser = prefix + "browser-" + framework;
     verifyScreenshot(records.get(browser + ".png"), id);
-    checkBrowser(json(browser + ".json"), framework, identity);
+    assert.equal(report.consumer, posix.join(matrixRoot, id), "CANDIDATE_FORMS: " + id + " installation");
+    checkBrowser(report, framework, identity);
   }
 }

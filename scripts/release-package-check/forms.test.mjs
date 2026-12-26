@@ -10,6 +10,28 @@ for (const [name, mutate, message] of [
   ["missing required validation", r => { r.stages[0].library.valid = true; }, /outer form validity/],
   ["reset retains text", r => { r.stages[2].library.controls[1].value = "نور"; }, /account.value/],
   ["missing form association", r => { r.stages[3].library.controls[1].associated = false; }, /account.associated/],
+  ["matching missing control state", r => {
+    for (const side of ["library", "native"]) delete r.stages[2][side].controls[1].associated;
+  }, /native account.associated/],
+  ["matching false native validity", r => {
+    for (const side of ["library", "native"]) r.stages[2][side].controls[1].valid = true;
+  }, /native account.valid/],
+  ["matching detached native owners", r => {
+    for (const side of ["library", "native"]) r.stages[3][side].controls[1].associated = false;
+  }, /native account.associated/],
+  ["matching false disabled state", r => {
+    for (const side of ["library", "native"]) r.stages[4][side].controls[0].disabled = false;
+  }, /native unnamed.disabled/],
+  ["matching missed radio check", r => {
+    for (const side of ["library", "native"]) r.stages[5][side].controls[7].checked = false;
+  }, /native plan.checked/],
+  ["matching renamed input", r => {
+    for (const side of ["library", "native"]) r.stages[2][side].controls[1].name = "other";
+  }, /native account.name/],
+  ["matching missing value", r => {
+    for (const side of ["library", "native"]) delete r.stages[2][side].controls[1].value;
+  }, /native account.value/],
+  ["missing native identity", r => { delete r.stages[0].native.controls[1].case; }, /native account.case/],
   ["disabled control submitted", r => { r.stages[4].library.data.push(["account", "نور"]); }, /submitted entries/],
   ["stringified undefined placeholder", r => { r.stages[0].library.controls[0].attributes.placeholder = "undefined"; }, /absent attributes/],
   ["incomplete observations", r => { r.stages.pop(); }, /require initial/],
