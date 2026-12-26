@@ -2046,7 +2046,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       lines.push(`  @Input({ required: true }) get ${p.safeName}(): string { return this.${signalName}(); }`);
       lines.push(`  set ${p.safeName}(value: string) { this.${signalName}.set(value); }`);
       declaredProps.add(p.name);
-    } else if (dateGridProp || p.name === assocProvides?.controlIdProp) {
+    } else if (dateGridProp || p.name === assocProvides?.controlIdProp ||
+        assocProvides?.describedBy.some(ref => ref.when?.prop === p.name)) {
+      // A projected OnPush control reads description guards through the
+      // provider. Invalidate that read even when its own inputs are stable.
       const type = lowerAngularPropType(p.propType);
       const fallback = p.defaultExpr !== undefined ? ` ?? ${p.defaultExpr}` : "";
       lines.push(`  private readonly input${capitalizeAngular(p.safeName)} = signal<${type} | undefined>(undefined);`);

@@ -14,7 +14,7 @@ import { InputComponent } from "../../Input/Input.component";
 @Component({
   standalone: true,
   imports: [FieldComponent, InputComponent],
-  template: `<fsds-field [name]="fieldName()" [id]="controlId()" [value]="value()" [onChange]="request" [status]="status">
+  template: `<fsds-field [name]="fieldName()" [id]="controlId()" [value]="value()" [onChange]="request" [status]="status()">
     <span slot="label">Email address</span>
     <fsds-input slot="control" data-testid="control"></fsds-input>
     <span slot="help">Help text.</span>
@@ -27,7 +27,7 @@ class HostComponent {
   readonly value = signal<string | undefined>(undefined);
   edits: string[] = [];
   request = (next: string) => this.edits.push(next);
-  status?: "idle" | "validating" | "valid" | "invalid";
+  readonly status = signal<"idle" | "validating" | "valid" | "invalid" | undefined>(undefined);
 }
 
 @Component({
@@ -36,13 +36,14 @@ class HostComponent {
   template: `<form>
     <fsds-field name="email" id="account" defaultValue="primary" [onChange]="request">
       <span slot="label">الحساب</span>
-      <div slot="control"><fsds-input [attr.id]="hostId()"></fsds-input></div>
+      <div slot="control" [attr.id]="layoutId()"><fsds-input [attr.id]="hostId()"></fsds-input></div>
       <div slot="help"><fsds-input defaultValue="extra"></fsds-input></div>
     </fsds-field>
   </form>`,
 })
 class WrappedHost {
   readonly hostId = signal<string | null>("account");
+  readonly layoutId = signal<string | null>(null);
   edits: string[] = [];
   request = (next: string) => this.edits.push(next);
 }
@@ -54,7 +55,7 @@ describe("Field ↔ Input association", () => {
 
   function renderHost(status?: "invalid") {
     const fixture = TestBed.createComponent(HostComponent);
-    fixture.componentInstance.status = status;
+    fixture.componentInstance.status.set(status);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -99,6 +100,44 @@ describe("Field ↔ Input association", () => {
     fixture.detectChanges();
     expect(new FormData(form).getAll("email")).toEqual(["primary"]);
     expect(fixture.componentInstance.edits).toEqual(["current"]);
+    fixture.destroy();
+  });
+
+  it("keeps the label on the native input while a layout wrapper reserves the Field ID", async () => {
+    const fixture = TestBed.createComponent(WrappedHost);
+    const owner = fixture.componentInstance;
+    owner.hostId.set(null);
+    owner.layoutId.set("account");
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const input = host.querySelector<HTMLInputElement>(".field__control input")!;
+    const label = host.querySelector<HTMLLabelElement>(".field__label")!;
+    for (const layout of ["account", "other", "account", null]) {
+      owner.layoutId.set(layout);
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+      expect(host.querySelector('[slot="control"]')!.getAttribute("id")).toBe(layout);
+      expect(host.querySelectorAll('[id="account"]')).toHaveLength(1);
+      expect(input.id === "account").toBe(layout !== "account");
+      expect(label.control).toBe(input);
+      expect(new FormData(host.querySelector("form")!).getAll("email")).toEqual(["primary"]);
+    }
+    fixture.destroy();
+  });
+
+  it("updates the existing control description when only the validation status changes", () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const input = host.querySelector("input")!;
+    for (const status of ["idle", "invalid", "valid"] as const) {
+      fixture.componentInstance.status.set(status);
+      fixture.detectChanges();
+      expect(host.querySelector("input")).toBe(input);
+      const target = host.querySelector(status === "invalid" ? ".field__error" : ".field__help")!;
+      expect(input.getAttribute("aria-describedby")).toBe(target.id);
+    }
     fixture.destroy();
   });
 

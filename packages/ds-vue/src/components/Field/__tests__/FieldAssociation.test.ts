@@ -286,6 +286,51 @@ describe("Field ↔ Input association", () => {
     expect(wrapper.find("input").attributes("aria-describedby")).toBe(errorId);
   });
 
+  it("keeps caller description references on standalone controls before and after mount", async () => {
+    const attrs = { id: "caller", "aria-describedby": "external hint", "data-marker": "kept" };
+    const markup = await renderToString(h(Input as Component, attrs));
+    const dom = new DOMParser().parseFromString(markup, "text/html");
+    const input = dom.querySelector("input")!;
+    expect(input.id).toBe("caller");
+    expect(input.getAttribute("data-marker")).toBe("kept");
+    expect(input.getAttribute("aria-describedby")).toBe("external hint");
+    const wrapper = mount(Input, { attrs });
+    try {
+      expect(wrapper.get("input").attributes("aria-describedby")).toBe("external hint");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("preserves external descriptions as the Field changes its active description", async () => {
+    const status = ref<"idle" | "invalid">("idle");
+    const description = ref<string | undefined>("external hint");
+    const wrapper = mount({
+      setup: () => () => h(Field as Component, { name: "email", status: status.value }, {
+        label: () => "الحساب",
+        control: () => h(Input as Component, { "aria-describedby": description.value }),
+        help: () => "شرح",
+        error: () => "خطأ",
+      }),
+    });
+    try {
+      const input = wrapper.get("input").element;
+      const help = wrapper.get(".field__help").element.id;
+      const error = wrapper.get(".field__error").element.id;
+      const ids = () => input.getAttribute("aria-describedby")?.split(/\s+/).sort();
+      expect(ids()).toEqual(["external", "hint", help].sort());
+      status.value = "invalid";
+      await nextTick();
+      expect(ids()).toEqual(["external", "hint", error].sort());
+      description.value = undefined;
+      await nextTick();
+      expect(ids()).toEqual([error]);
+      expect(wrapper.get("input").element).toBe(input);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("renders a standalone Input without generated ids (no provider)", () => {
     const wrapper = mount(Input as Component, {});
     expect(wrapper.find("input").attributes("id")).toBeUndefined();

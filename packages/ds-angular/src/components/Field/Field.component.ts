@@ -68,7 +68,9 @@ export class FieldComponent {
   @Input() defaultValue?: string;
   @Input() onChange?: (value: string) => void;
   @Input() validate?: ((value: string, context: { name: string; touched: boolean; dirty: boolean }) => string | string[] | null | Promise<string | string[] | null>);
-  @Input() status?: FieldStatus;
+  private readonly inputStatus = signal<FieldStatus | undefined>(undefined);
+  @Input() get status(): FieldStatus | undefined { return this.inputStatus(); }
+  set status(value: FieldStatus | undefined) { this.inputStatus.set(value); }
   @Input() validating?: boolean;
   @Input() class?: string;
 

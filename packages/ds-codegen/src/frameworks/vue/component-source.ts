@@ -2613,7 +2613,11 @@ function renderVueDomNode(
     } else {
       attrs.push(`:id="fieldAssociation?.controlId"`);
     }
-    attrs.push(`:aria-describedby="fieldAssociation?.describedBy"`);
+    // Root controls receive caller attributes here. Keep their description
+    // references alongside the active Field references during SSR and updates.
+    attrs.push(ctx.isRoot
+      ? `:aria-describedby="[fieldAssociation?.describedBy, $attrs['aria-describedby']].filter(Boolean).join(' ') || undefined"`
+      : `:aria-describedby="fieldAssociation?.describedBy"`);
   }
 
   if (ctx.isRoot) {
