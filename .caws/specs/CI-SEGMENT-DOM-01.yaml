@@ -2,7 +2,6 @@ id: CI-SEGMENT-DOM-01
 title: 'Give the segment editor test the DOM it uses under coverage'
 mode: chore
 lifecycle_state: active
-worktree: ci-segment-dom
 created_at: '2026-12-26T03:57:42.565Z'
 updated_at: '2026-12-26T04:23:52.778Z'
 created_by_session: '7447e685-a246-40b0-a6ce-11fc23a046b1'
