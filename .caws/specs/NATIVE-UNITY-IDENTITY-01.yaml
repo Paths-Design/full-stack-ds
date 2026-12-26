@@ -37,3 +37,7 @@ evidence:
     status: pass
     evidence_ref: "Unity 6000.6.7f1 -batchmode -executeMethod Identity.Read twice exit 0. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/unity-identity/preview/imports.log, one/resolved.tsv and two/resolved.tsv identical SHA256 c50a327d9c397a06803c154028117d219ed3ce8363bf8b199dad7404f448c8f3 with 167 bidirectional GUIDs. Identical Git package tree and entries with different tar timestamps verified in /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/unity-identity/archive-comparison.log for 760c4422681835055fc86b4a81b9a4eac552c877."
     recorded_at: "2026-12-26T20:03:32.593Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "pnpm exec vitest run src/consumption/unity-identity.test.ts exit 0, /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/unity-identity/integrated.log on 760c4422681835055fc86b4a81b9a4eac552c877 package. Negative cases assert affected missing folder, missing file, shared and malformed identities. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/unity-identity/red.log and untracked.log retain failures before adding metadata."
+    recorded_at: "2026-12-26T20:03:35.257Z"
