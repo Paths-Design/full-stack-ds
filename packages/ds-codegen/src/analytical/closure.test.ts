@@ -192,15 +192,8 @@ describe("adopting the closure form confers no standing", () => {
     for (const c of ledger.closures) expect(primitive.has(c.carrier), `${c.carrier} must not be ratified by a closure`).toBe(false);
   });
 
-  it("no coordinate gains standing by appearing in a closure: standing tracks the subtraction's verdicts and nothing else", () => {
-    // The derivation footprints are unresolved except one. That one is settled by the SUBTRACTION
-    // (`relation.derivedBy.join.cardinality`, retained as required derived vocabulary by
-    // REL-OPERATOR-LEAF-FACTORING-01), not by the closure that depends on it -- which is what this
-    // asserts: standing agrees with the basis verdicts for every dependency, and none is primitive.
-    // The additivity footprint is the other kind of decided: `nonAdditiveAlong#incidence` is
-    // PRIMITIVELY ratified, which is the fact the handle model hid -- under the handle the
-    // dependency looked merely unadjudicated, and obligation 8 would have read as "not yet"
-    // rather than as the composite-constructor finding it actually is.
+  it("reads standing from holding witnesses and basis verdicts independently of closure membership", () => {
+    // A primitive payload blocks isolation even when every unknown is settled.
     const recorded = new Map<string, string>();
     for (const { ledger: l } of basesForSpec("REL-VIEW-ALGEBRA-01")) {
       for (const id of l.basis.candidates) recorded.set(id, l.verdicts[id]?.disposition ?? "unresolved");
@@ -255,6 +248,49 @@ describe("adopting the closure form confers no standing", () => {
       "relation.derivedBy.kind:project~graph",
     ]);
     for (const c of affected) expect(c.rereadIf).toContain("COMPOSITE CONSTRUCTOR");
+  });
+
+  it("settling unknowns alone cannot isolate carriers that consume primitive operands", () => {
+    const hypothetical = (dependencies: Set<string>, ignoreWitnesses: boolean): StandingIndex => ({
+      of(id) {
+        const live = standing.of(id);
+        if (dependencies.has(id) &&
+            (live.state === "unresolved" || (ignoreWitnesses && live.state === "primitive"))) {
+          return { state: "resolved", disposition: "representation-artifact" };
+        }
+        return live;
+      },
+    });
+    const promoted: string[] = [];
+    const open = new Set<string>();
+    for (const c of ledger.closures) {
+      const baseline = check(c);
+      const deps = new Set(baseline.standing.map(s => s.coordinate));
+      for (const s of baseline.standing) if (s.standing.state === "unresolved") open.add(s.coordinate);
+      const settled = check(c, hypothetical(deps, false));
+      expect(settled.problems, c.carrier).toEqual([]);
+      expect(settled.standing.some(s => s.standing.state === "unresolved")).toBe(false);
+      expect(settled.standing.some(s => s.standing.state === "primitive")).toBe(true);
+      expect(settled.obligations.find(o => o.id.startsWith("8-"))?.held, c.carrier).toBe(false);
+      expect(settled.promotion, c.carrier).toBe("provisional");
+
+      // Deliberately contradict the witnesses in memory. Only the dependency
+      // condition should change. This control grants no actual standing.
+      const ignored = check(c, hypothetical(deps, true));
+      expect(ignored.problems, c.carrier).toEqual([]);
+      expect(ignored.obligations.find(o => o.id.startsWith("8-"))?.held, c.carrier).toBe(true);
+      const other = (r: typeof baseline) => r.obligations.filter(o => !o.id.startsWith("8-"));
+      expect(other(ignored), c.carrier).toEqual(other(settled));
+      if (ignored.promotion === "holding") promoted.push(c.carrier);
+    }
+    expect(open.size).toBe(12);
+    expect(promoted.sort()).toEqual([
+      "field.additivity.kind:additive~semi-additive",
+      "field.additivity.kind:semi-additive~ratio-measure",
+      AGG_PROJECT,
+      "relation.derivedBy.kind:bin~project",
+      "relation.derivedBy.kind:normalize~project",
+    ]);
   });
 
   it("refuses a carrier already ratified while its closure is not holding", () => {

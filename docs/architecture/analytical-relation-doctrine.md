@@ -439,6 +439,16 @@ Use the following checks before proposing a verdict.
    represented together. More examples of the same joint deletion cannot
    settle the question.
 
+To distinguish missing evidence from a conflict with an existing witness,
+run the [closure counterfactual](../../packages/ds-codegen/src/analytical/closure.test.ts)
+with `pnpm exec vitest run packages/ds-codegen/src/analytical/closure.test.ts -t "settling unknowns"`.
+The first comparison treats unresolved dependencies as removable in memory.
+If a witnessed operand still blocks the comparison, more verdicts alone
+cannot isolate the proposed distinction. The negative control also ignores
+primitive operands to check that the dependency test reacts while the
+other obligations stay fixed. Neither substitution changes the ledger or
+supports a removal.
+
 Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gate`
 for the closure and verdict requirements. The final quotient can separate
 the grounded corpus with unresolved coordinates still available to it.
