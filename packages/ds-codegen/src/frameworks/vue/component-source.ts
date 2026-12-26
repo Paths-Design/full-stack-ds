@@ -2414,6 +2414,13 @@ function renderVueDomNode(
   }
 
   if (node.receivesNaming) attrs.push(':id="props.id"', ':aria-labelledby="props.ariaLabelledby"');
+  // Vue appends fallthrough attributes after explicit bindings. Reserve
+  // srcset before src on an image root so changing both cannot request
+  // the previous candidate when the primary is assigned.
+  if (ctx.isRoot && node.tag === "img" && node.bindings.src &&
+      !node.bindings.srcset && node.attrs.srcset === undefined) {
+    attrs.push(':srcset="$attrs.srcset as string | undefined"');
+  }
   const fieldBindings = { ...node.bindings };
   if (node.segmentPolicy) {
     attrs.push(`:inputmode="props.${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'"`);
