@@ -36,3 +36,7 @@ evidence:
     status: pass
     evidence_ref: "Merge 0094b328c and initial 533922bf4. node --experimental-strip-types scripts/release-package-check/obligations.mjs --output and --check each exited 0 at the merge on the new contract digests. NPM-WEB-OBLIGATIONS-01/combined/merged-corpus.json contains 34910 declarations across 275 pairs with zero runtime credit. The corresponding 58 tests, full generation, drift and suites exited 0 on the reviewed implementation."
     recorded_at: "2026-12-26T01:16:52.971Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "NPM-WEB-OBLIGATIONS-01/combined/check-mutations.py exited 0 observing CLI exit 1 and source locations for a missing entry, a truncated duplicate (rows 0 and 34910) and a missing Vue target. check-cli.py exited 0 against file-backed copies, with expected exit 1 for dangling and contradictory form fields and duplicate OTP length at both source coordinates 16916 and 16930. No semantic runtime claim."
+    recorded_at: "2026-12-26T01:16:54.974Z"
