@@ -58,6 +58,24 @@ for (const kind of ['component', 'target', 'prop']) test('rejects duplicate ' + 
   });
 });
 
+test('malformed duplicates still identify the receipt row and the original declaration', () => {
+  const authority = fixture(), inventory = deriveInventory(authority);
+  const first = inventory.obligations[0];
+  const index = inventory.obligations.length;
+  inventory.obligations.push({id: first.id});
+  assert.throws(() => assertCompleteInventory(inventory, authority), error => {
+    assert.ok(error.message.includes('duplicate obligation ' + first.id));
+    assert.ok(error.message.includes('/obligations/0 (Example.contract.json#'));
+    assert.ok(error.message.includes('/obligations/' + index + ' (missing source)'));
+    return true;
+  });
+  for (const row of [null, {}, {id: ''}]) {
+    inventory.obligations[index] = row;
+    assert.throws(() => assertCompleteInventory(inventory, authority),
+      error => error.message.includes('omitted obligation ID at /obligations/' + index));
+  }
+});
+
 test('refused receipts locate a duplicate or missing obligation at its declaration', () => {
   const authority = fixture();
   for (const kind of ['omitted', 'duplicate']) {

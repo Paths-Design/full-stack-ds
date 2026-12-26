@@ -64,7 +64,7 @@ export async function readAuthority(repo) {
 function indexUnique(values, kind, key, coordinate) {
   const seen = new Map();
   for (const [index, value] of values.entries()) {
-    const id = key(value);
+    const id = key(value, index);
     if (seen.has(id)) {
       assert.fail(`duplicate ${kind} ${id} at ${coordinate(seen.get(id))} and ${coordinate({value, index})}`);
     }
@@ -75,8 +75,13 @@ function indexUnique(values, kind, key, coordinate) {
 
 const targetIndex = ({index}) => `/targets/${index}`;
 const location = row => `${row.source.path}#${row.source.pointer}`;
-const obligationIndex = rows => indexUnique(rows, 'obligation', row => row.id,
-  ({value, index}) => `/obligations/${index} (${location(value)})`);
+const obligationIndex = rows => indexUnique(rows, 'obligation', (row, index) => {
+  assert.ok(typeof row?.id === 'string' && row.id.length, `omitted obligation ID at /obligations/${index}`);
+  return row.id;
+}, ({value, index}) => {
+  const declared = typeof value.source?.path === 'string' && typeof value.source.pointer === 'string';
+  return `/obligations/${index}` + (declared ? ` (${location(value)})` : ' (missing source)');
+});
 
 export function deriveInventory({ contracts, targets, sources = [], derivationSha256 = null }) {
   assert.ok(contracts.length && targets.length, 'inventory requires contracts and targets');
