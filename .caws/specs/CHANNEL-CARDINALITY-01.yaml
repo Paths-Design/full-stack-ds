@@ -4,7 +4,7 @@ mode: feature
 lifecycle_state: active
 worktree: channel-cardinality
 created_at: '2026-12-26T07:01:00.682Z'
-updated_at: '2026-12-26T07:01:07.037Z'
+updated_at: '2026-12-26T07:10:47.505Z'
 created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
 blast_radius:
   modules:
@@ -19,6 +19,7 @@ scope:
     - 'packages/ds-codegen/src/ir.ts'
     - 'packages/ds-codegen/src/channel-cardinality.test.ts'
     - 'packages/ds-codegen/src/channel-cardinality.ts'
+    - packages/ds-figma-plugin/src/generated/components/Accordion/Accordion.figma.json
   out: []
 invariants:
   - 'Keep unconditional channels unchanged and preserve valid dynamic and uncontrolled usage. No publication or changes to web package emitters.'
