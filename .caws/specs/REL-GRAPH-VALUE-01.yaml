@@ -47,3 +47,12 @@ non_functional: {}
 contracts:
   - name: 'graph-witnesses'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Frozen e6587f115 replay at 86db3e65f. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/graph-value/main-graph.json and main-inspected.txt show routed.b leaking 10 in 7 out, absent binding unproven and both orders reaching common images."
+    recorded_at: "2026-12-26T00:47:41.762Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/graph-value/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/graph-value/expected.json
+    commit_sha: "86db3e65fff8b7d5e875287cc96b64b9ee05f7d1"
