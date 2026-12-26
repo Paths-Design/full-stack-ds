@@ -1,0 +1,37 @@
+id: NATIVE-GODOT-INPUT-01
+title: 'Preserve native Godot text editing through controlled owner acceptance'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-26T05:44:44.074Z'
+updated_at: '2026-12-26T05:44:44.074Z'
+created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
+blast_radius:
+  modules:
+    - 'Godot LineEdit native text ownership'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-godot/addons/full_stack_ds/runtime/text_input.gd'
+    - 'packages/ds-godot/verification/main.gd'
+  out: []
+invariants:
+  - 'Keep controlled ownership, ordered value requests, owner resets and disabled suppression. No publication.'
+acceptance:
+  - id: A1
+    given: 'a focused native Input with an accepting owner'
+    when: 'consecutive keys, deletion, interior insertion, selection replacement and Unicode arrive'
+    then: 'native text, caret, focus and requests match LineEdit in the installed addon'
+  - id: A2
+    given: 'an accepted native edit'
+    when: 'Undo and Redo are requested'
+    then: 'the owner receives the same ordered edits as native LineEdit'
+  - id: A3
+    given: 'controlled refusal or disabled input'
+    when: 'a native edit is attempted'
+    then: 'the owner remains authoritative, disabled input sends no request and explicit reset emits nothing'
+non_functional: {}
+contracts:
+  - name: 'input'
+    type: behavior
+    path: 'packages/ds-contracts/components/Input/Input.contract.json'
