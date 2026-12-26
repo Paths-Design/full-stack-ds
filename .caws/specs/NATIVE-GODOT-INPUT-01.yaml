@@ -1,9 +1,10 @@
 id: NATIVE-GODOT-INPUT-01
 title: 'Preserve native Godot text editing through controlled owner acceptance'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: native-godot-input
 created_at: '2026-12-26T05:44:44.074Z'
-updated_at: '2026-12-26T05:44:44.074Z'
+updated_at: '2026-12-26T05:44:51.308Z'
 created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
 blast_radius:
   modules:
