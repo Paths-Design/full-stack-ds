@@ -35,3 +35,12 @@ non_functional: {}
 contracts:
   - name: 'constructor-association'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Freeze 628e40839 retains original misses separately. Integrated main-association.json has 8 forecast misses from 3 to 2, exact code and subject checks hold, no failures. Mixed-code mutation fails 22 comparisons."
+    recorded_at: "2026-12-26T05:43:12.343Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/constructor-association/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/constructor-association/holdout.json
+    commit_sha: eac6e3cec632dde4e48f0bb8012fccc418f04c7d
