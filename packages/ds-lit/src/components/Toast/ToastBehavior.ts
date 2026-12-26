@@ -1,6 +1,6 @@
 // @generated:start imports
 import type { ReactiveControllerHost } from 'lit';
-import { AnchorToggleController } from '../../primitives/index.js';
+import { ControllableStateController } from '../../primitives/index.js';
 // @generated:end
 
 // @custom:start imports
@@ -20,21 +20,27 @@ export interface ToastBehaviorOptions {
 
 // @generated:start hook
 export class ToastBehavior {
-  readonly anchorToggle: AnchorToggleController;
+  readonly openState: ControllableStateController<boolean>;
 
   constructor(host: ReactiveControllerHost, private opts: ToastBehaviorOptions = {}) {
-    this.anchorToggle = new AnchorToggleController(
-      host as ReactiveControllerHost & EventTarget,
-      {
-        open: opts.open,
-        defaultOpen: false,
-        onOpenChange: opts.onOpenChange,
-      },
-    );
+    this.openState = new ControllableStateController<boolean>(host, {
+      controlled: opts.open,
+      defaultValue: false,
+      onChange: opts.onOpenChange,
+    });
   }
 
-  get open(): boolean { return this.anchorToggle.open; }
-  setOpen(value: boolean) { this.anchorToggle.setOpen(value); }
+  get open(): boolean { return this.openState.value; }
+  setOpen(value: boolean) { this.openState.set(value); }
+
+  handleItemKeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;
+    const target = event.target;
+    if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.setOpen(false);
+  }
 }
 // @generated:end
 

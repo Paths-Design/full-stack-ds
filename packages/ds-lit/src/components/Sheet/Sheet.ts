@@ -3,6 +3,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { property } from 'lit/decorators.js';
+import '../Icon/Icon.js';
 import { SheetBehavior } from './SheetBehavior.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 // @generated:end
@@ -82,7 +83,7 @@ export class SheetElement extends LitElement {
       --_fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
       --_fsds-sheet-size-width: 400px;
       --_fsds-sheet-size-height: 300px;
-      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
@@ -157,12 +158,14 @@ export class SheetElement extends LitElement {
       font-weight: var(--fsds-sheet-design-title-typography-weight, var(--fsds-sheet-text-weight-title, var(--_fsds-sheet-text-weight-title, 500)));
       color: var(--fsds-sheet-design-title-foreground-color, var(--fsds-sheet-color-text-title, var(--_fsds-sheet-color-text-title, #141414)));
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .sheet__description {
       margin: 0;
       color: var(--fsds-sheet-design-description-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       font-size: var(--fsds-sheet-design-description-typography-size, var(--fsds-sheet-text-size, var(--_fsds-sheet-text-size, 16px)));
+      overflow-wrap: anywhere;
     }
 
     .sheet__body {
@@ -184,11 +187,8 @@ export class SheetElement extends LitElement {
     }
 
     .sheet__close {
-      position: absolute;
-      top: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      inset-inline-end: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
-      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
+      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
+      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -197,6 +197,8 @@ export class SheetElement extends LitElement {
       border-radius: var(--fsds-sheet-design-close-shape-radius, 9999px);
       color: var(--fsds-sheet-design-close-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       cursor: pointer;
+      flex-shrink: 0;
+      padding: var(--fsds-sheet-design-close-spacing-padding, 0);
     }
 
     .sheet--right .sheet__content {
@@ -323,7 +325,9 @@ export class SheetElement extends LitElement {
       <p class=${'sheet__description'} id="sheet-description">
         <slot name="description" @slotchange=${() => this.requestUpdate()}></slot>
       </p>
-      <button class=${'sheet__close'} type="button" @click=${(e: MouseEvent) => { if (canActivateInteraction(e, false)) this.behavior.setOpenness(false); }} aria-label=${this.closeLabel}></button>
+      <button class=${'sheet__close'} type="button" @click=${(e: MouseEvent) => { if (canActivateInteraction(e, false)) this.behavior.setOpenness(false); }} aria-label=${this.closeLabel}>
+        <fsds-icon .name=${"x"} .size=${"sm"}></fsds-icon>
+      </button>
     </div>
     <div class=${'sheet__body'}>
       <slot></slot>
@@ -402,7 +406,7 @@ export class SheetContentElement extends LitElement {
       --_fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
       --_fsds-sheet-size-width: 400px;
       --_fsds-sheet-size-height: 300px;
-      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
@@ -477,12 +481,14 @@ export class SheetContentElement extends LitElement {
       font-weight: var(--fsds-sheet-design-title-typography-weight, var(--fsds-sheet-text-weight-title, var(--_fsds-sheet-text-weight-title, 500)));
       color: var(--fsds-sheet-design-title-foreground-color, var(--fsds-sheet-color-text-title, var(--_fsds-sheet-color-text-title, #141414)));
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .sheet__description {
       margin: 0;
       color: var(--fsds-sheet-design-description-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       font-size: var(--fsds-sheet-design-description-typography-size, var(--fsds-sheet-text-size, var(--_fsds-sheet-text-size, 16px)));
+      overflow-wrap: anywhere;
     }
 
     .sheet__body {
@@ -504,11 +510,8 @@ export class SheetContentElement extends LitElement {
     }
 
     .sheet__close {
-      position: absolute;
-      top: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      inset-inline-end: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
-      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
+      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
+      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -517,6 +520,8 @@ export class SheetContentElement extends LitElement {
       border-radius: var(--fsds-sheet-design-close-shape-radius, 9999px);
       color: var(--fsds-sheet-design-close-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       cursor: pointer;
+      flex-shrink: 0;
+      padding: var(--fsds-sheet-design-close-spacing-padding, 0);
     }
 
     .sheet--right .sheet__content {
@@ -630,7 +635,7 @@ export class SheetHeaderElement extends LitElement {
       --_fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
       --_fsds-sheet-size-width: 400px;
       --_fsds-sheet-size-height: 300px;
-      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
@@ -705,12 +710,14 @@ export class SheetHeaderElement extends LitElement {
       font-weight: var(--fsds-sheet-design-title-typography-weight, var(--fsds-sheet-text-weight-title, var(--_fsds-sheet-text-weight-title, 500)));
       color: var(--fsds-sheet-design-title-foreground-color, var(--fsds-sheet-color-text-title, var(--_fsds-sheet-color-text-title, #141414)));
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .sheet__description {
       margin: 0;
       color: var(--fsds-sheet-design-description-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       font-size: var(--fsds-sheet-design-description-typography-size, var(--fsds-sheet-text-size, var(--_fsds-sheet-text-size, 16px)));
+      overflow-wrap: anywhere;
     }
 
     .sheet__body {
@@ -732,11 +739,8 @@ export class SheetHeaderElement extends LitElement {
     }
 
     .sheet__close {
-      position: absolute;
-      top: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      inset-inline-end: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
-      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
+      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
+      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -745,6 +749,8 @@ export class SheetHeaderElement extends LitElement {
       border-radius: var(--fsds-sheet-design-close-shape-radius, 9999px);
       color: var(--fsds-sheet-design-close-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       cursor: pointer;
+      flex-shrink: 0;
+      padding: var(--fsds-sheet-design-close-spacing-padding, 0);
     }
 
     .sheet--right .sheet__content {
@@ -858,7 +864,7 @@ export class SheetTitleElement extends LitElement {
       --_fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
       --_fsds-sheet-size-width: 400px;
       --_fsds-sheet-size-height: 300px;
-      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
@@ -933,12 +939,14 @@ export class SheetTitleElement extends LitElement {
       font-weight: var(--fsds-sheet-design-title-typography-weight, var(--fsds-sheet-text-weight-title, var(--_fsds-sheet-text-weight-title, 500)));
       color: var(--fsds-sheet-design-title-foreground-color, var(--fsds-sheet-color-text-title, var(--_fsds-sheet-color-text-title, #141414)));
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .sheet__description {
       margin: 0;
       color: var(--fsds-sheet-design-description-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       font-size: var(--fsds-sheet-design-description-typography-size, var(--fsds-sheet-text-size, var(--_fsds-sheet-text-size, 16px)));
+      overflow-wrap: anywhere;
     }
 
     .sheet__body {
@@ -960,11 +968,8 @@ export class SheetTitleElement extends LitElement {
     }
 
     .sheet__close {
-      position: absolute;
-      top: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      inset-inline-end: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
-      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
+      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
+      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -973,6 +978,8 @@ export class SheetTitleElement extends LitElement {
       border-radius: var(--fsds-sheet-design-close-shape-radius, 9999px);
       color: var(--fsds-sheet-design-close-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       cursor: pointer;
+      flex-shrink: 0;
+      padding: var(--fsds-sheet-design-close-spacing-padding, 0);
     }
 
     .sheet--right .sheet__content {
@@ -1086,7 +1093,7 @@ export class SheetDescriptionElement extends LitElement {
       --_fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
       --_fsds-sheet-size-width: 400px;
       --_fsds-sheet-size-height: 300px;
-      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
@@ -1161,12 +1168,14 @@ export class SheetDescriptionElement extends LitElement {
       font-weight: var(--fsds-sheet-design-title-typography-weight, var(--fsds-sheet-text-weight-title, var(--_fsds-sheet-text-weight-title, 500)));
       color: var(--fsds-sheet-design-title-foreground-color, var(--fsds-sheet-color-text-title, var(--_fsds-sheet-color-text-title, #141414)));
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .sheet__description {
       margin: 0;
       color: var(--fsds-sheet-design-description-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       font-size: var(--fsds-sheet-design-description-typography-size, var(--fsds-sheet-text-size, var(--_fsds-sheet-text-size, 16px)));
+      overflow-wrap: anywhere;
     }
 
     .sheet__body {
@@ -1188,11 +1197,8 @@ export class SheetDescriptionElement extends LitElement {
     }
 
     .sheet__close {
-      position: absolute;
-      top: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      inset-inline-end: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
-      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
+      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
+      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1201,6 +1207,8 @@ export class SheetDescriptionElement extends LitElement {
       border-radius: var(--fsds-sheet-design-close-shape-radius, 9999px);
       color: var(--fsds-sheet-design-close-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       cursor: pointer;
+      flex-shrink: 0;
+      padding: var(--fsds-sheet-design-close-spacing-padding, 0);
     }
 
     .sheet--right .sheet__content {
@@ -1314,7 +1322,7 @@ export class SheetBodyElement extends LitElement {
       --_fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
       --_fsds-sheet-size-width: 400px;
       --_fsds-sheet-size-height: 300px;
-      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
@@ -1389,12 +1397,14 @@ export class SheetBodyElement extends LitElement {
       font-weight: var(--fsds-sheet-design-title-typography-weight, var(--fsds-sheet-text-weight-title, var(--_fsds-sheet-text-weight-title, 500)));
       color: var(--fsds-sheet-design-title-foreground-color, var(--fsds-sheet-color-text-title, var(--_fsds-sheet-color-text-title, #141414)));
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .sheet__description {
       margin: 0;
       color: var(--fsds-sheet-design-description-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       font-size: var(--fsds-sheet-design-description-typography-size, var(--fsds-sheet-text-size, var(--_fsds-sheet-text-size, 16px)));
+      overflow-wrap: anywhere;
     }
 
     .sheet__body {
@@ -1416,11 +1426,8 @@ export class SheetBodyElement extends LitElement {
     }
 
     .sheet__close {
-      position: absolute;
-      top: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      inset-inline-end: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
-      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
+      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
+      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1429,6 +1436,8 @@ export class SheetBodyElement extends LitElement {
       border-radius: var(--fsds-sheet-design-close-shape-radius, 9999px);
       color: var(--fsds-sheet-design-close-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       cursor: pointer;
+      flex-shrink: 0;
+      padding: var(--fsds-sheet-design-close-spacing-padding, 0);
     }
 
     .sheet--right .sheet__content {
@@ -1542,7 +1551,7 @@ export class SheetFooterElement extends LitElement {
       --_fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
       --_fsds-sheet-size-width: 400px;
       --_fsds-sheet-size-height: 300px;
-      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+      --_fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
@@ -1617,12 +1626,14 @@ export class SheetFooterElement extends LitElement {
       font-weight: var(--fsds-sheet-design-title-typography-weight, var(--fsds-sheet-text-weight-title, var(--_fsds-sheet-text-weight-title, 500)));
       color: var(--fsds-sheet-design-title-foreground-color, var(--fsds-sheet-color-text-title, var(--_fsds-sheet-color-text-title, #141414)));
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .sheet__description {
       margin: 0;
       color: var(--fsds-sheet-design-description-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       font-size: var(--fsds-sheet-design-description-typography-size, var(--fsds-sheet-text-size, var(--_fsds-sheet-text-size, 16px)));
+      overflow-wrap: anywhere;
     }
 
     .sheet__body {
@@ -1644,11 +1655,8 @@ export class SheetFooterElement extends LitElement {
     }
 
     .sheet__close {
-      position: absolute;
-      top: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      inset-inline-end: var(--fsds-sheet-spacing-padding, var(--_fsds-sheet-spacing-padding, 16px));
-      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
-      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 16px)));
+      width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
+      height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, var(--_fsds-sheet-size-close, 32px)));
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1657,6 +1665,8 @@ export class SheetFooterElement extends LitElement {
       border-radius: var(--fsds-sheet-design-close-shape-radius, 9999px);
       color: var(--fsds-sheet-design-close-foreground-color, var(--fsds-sheet-color-text-description, var(--_fsds-sheet-color-text-description, #474647)));
       cursor: pointer;
+      flex-shrink: 0;
+      padding: var(--fsds-sheet-design-close-spacing-padding, 0);
     }
 
     .sheet--right .sheet__content {

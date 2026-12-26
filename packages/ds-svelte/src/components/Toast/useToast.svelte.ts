@@ -1,5 +1,5 @@
 // @generated:start imports
-import { createAnchorToggle } from "../../primitives/index.js";
+import { createControllableState } from "../../primitives/index.js";
 // @generated:end
 
 // @custom:start imports
@@ -15,8 +15,7 @@ export interface UseToastOptions {
 export interface UseToastResult {
   readonly open: boolean;
   setOpen(next: boolean): void;
-  panelRef: { el: HTMLElement | null };
-  anchorRef: { el: HTMLElement | null };
+  handleItemKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
 
@@ -26,16 +25,25 @@ export interface UseToastResult {
 
 // @generated:start hook
 export function useToast(opts: UseToastOptions = {}): UseToastResult {
-  const anchorToggle = createAnchorToggle({
-    open: opts.open,
-    onOpenChange: (v) => opts.onOpenChange?.()?.(v),
+  const openState = createControllableState<boolean>({
+    controlled: opts.open,
+    defaultValue: false,
+    onChange: (v) => opts.onOpenChange?.()?.(v),
   });
 
+  function handleItemKeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;
+    const target = event.target;
+    if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openState.set(false);
+  }
+
   return {
-    get open() { return anchorToggle.open; },
-    setOpen(v) { anchorToggle.setOpen(v); },
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef,
+    get open() { return openState.value; },
+    setOpen(v) { openState.set(v); },
+    handleItemKeydown,
   };
 }
 // @generated:end

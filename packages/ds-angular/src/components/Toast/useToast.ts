@@ -1,6 +1,6 @@
 // @generated:start imports
 import { type DestroyRef, type Signal } from "@angular/core";
-import { createAnchorToggle } from "../../primitives/index.js";
+import { createControllableState } from "../../primitives/index.js";
 // @generated:end
 
 // @custom:start imports
@@ -17,8 +17,7 @@ export interface UseToastOptions {
 export interface UseToastResult {
   open: Signal<boolean>;
   setOpen: (next: boolean) => void;
-  panelRef: { nativeElement: HTMLElement | null };
-  anchorRef: { nativeElement: HTMLElement | null };
+  handleItemKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
 
@@ -28,18 +27,25 @@ export interface UseToastResult {
 
 // @generated:start hook
 export function useToast(options: UseToastOptions): UseToastResult {
-  const anchorToggle = createAnchorToggle({
-    open: options.open,
-    defaultOpen: false,
-    onOpenChange: options.onOpenChange,
-    destroyRef: options.destroyRef,
+  const { value: open, set: setOpen } = createControllableState<boolean>({
+    controlled: options.open,
+    defaultValue: false,
+    onChange: options.onOpenChange,
   });
 
+  function handleItemKeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;
+    const target = event.target;
+    if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+  }
+
   return {
-    open: anchorToggle.open,
-    setOpen: anchorToggle.setOpen,
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef,
+    open,
+    setOpen,
+    handleItemKeydown,
   };
 }
 // @generated:end

@@ -94,6 +94,17 @@ describe("Toast — unit", () => {
     const onOpenChangeSpy = vi.fn();
     render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    const owner = document.querySelector<HTMLElement>(".toast__item");
+    expect(owner).not.toBeNull();
+    const control = owner!.querySelector<HTMLElement>("button, input, [tabindex]") ?? owner!;
+    control.focus();
+    expect((control.getRootNode() as Document | ShadowRoot).activeElement).toBe(control);
+    control.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).toHaveBeenCalledTimes(1);
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 });

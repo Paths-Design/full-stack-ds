@@ -12,6 +12,7 @@
   --fsds-toast-size-max-width: 400px;
   --fsds-toast-progress-color: var(--fsds-semantic-color-foreground-primary, #141414);
   --fsds-toast-progress-height: var(--fsds-core-spacing-size-02, 2px);
+  --fsds-toast-size-close: var(--fsds-core-spacing-size-08, 32px);
 }
 
 .toast--info {

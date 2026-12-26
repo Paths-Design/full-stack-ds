@@ -7580,6 +7580,14 @@
     },
     {
       "component": "Dialog",
+      "sourceKey": "title",
+      "part": "title",
+      "property": "overflow-wrap",
+      "value": "anywhere",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Dialog",
       "sourceKey": "tokens",
       "part": "root",
       "property": "dialog.elevation",
@@ -9812,6 +9820,14 @@
     },
     {
       "component": "Sheet",
+      "sourceKey": "description",
+      "part": "description",
+      "property": "overflow-wrap",
+      "value": "anywhere",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Sheet",
       "sourceKey": "overlay",
       "part": "overlay",
       "property": "inset",
@@ -9865,6 +9881,14 @@
       "property": "font-weight",
       "value": "500",
       "reason": "uss-scalar"
+    },
+    {
+      "component": "Sheet",
+      "sourceKey": "title",
+      "part": "title",
+      "property": "overflow-wrap",
+      "value": "anywhere",
+      "reason": "uss-property"
     },
     {
       "component": "Sheet",
@@ -10984,6 +11008,14 @@
     },
     {
       "component": "Toast",
+      "sourceKey": "description",
+      "part": "description",
+      "property": "overflow-wrap",
+      "value": "anywhere",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Toast",
       "sourceKey": "item",
       "part": "item",
       "property": "box-shadow",
@@ -11052,6 +11084,14 @@
       "part": "root",
       "property": "z-index",
       "value": "1000",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Toast",
+      "sourceKey": "title",
+      "part": "title",
+      "property": "overflow-wrap",
+      "value": "anywhere",
       "reason": "uss-property"
     },
     {

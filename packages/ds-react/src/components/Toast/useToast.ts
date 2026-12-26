@@ -1,6 +1,6 @@
 // @generated:start imports
-import { type ReactNode, type RefObject } from "react";
-import { useAnchorToggle, usePortal } from "../../primitives/hooks";
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject, useCallback, useRef } from "react";
+import { useControllableState, usePortal } from "../../primitives/hooks";
 // @generated:end
 
 // @custom:start imports
@@ -19,8 +19,8 @@ export interface UseToastResult {
   open: boolean;
   setOpen: (next: boolean) => void;
   panelRef: RefObject<HTMLDivElement | null>;
-  anchorRef: RefObject<HTMLElement | null>;
   renderInPortal: (node: ReactNode) => ReactNode;
+  handleItemKeydown: (event: ReactKeyboardEvent<HTMLElement>) => void;
 }
 // @generated:end
 
@@ -30,22 +30,30 @@ export interface UseToastResult {
 
 // @generated:start hook
 export function useToast(options: UseToastOptions = {}): UseToastResult {
-  // anchor + panel refs come from useAnchorToggle below.
-  const anchorToggle = useAnchorToggle({
-    open: options.open,
-    defaultOpen: false,
-    onOpenChange: options.onOpenChange,
+  const [open, setOpen] = useControllableState<boolean>({
+    controlled: options.open,
+    defaultValue: false,
+    onChange: options.onOpenChange,
   });
 
+  const panelRef = useRef<HTMLDivElement>(null);
   const portal = usePortal({
     enabled: true,
   });
 
+  const handleItemKeydown = useCallback((event: ReactKeyboardEvent<HTMLElement>): void => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || event.repeat) return;
+    const target = event.target;
+    if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+  }, [setOpen]);
   return {
-    open: anchorToggle.open,
-    setOpen: anchorToggle.setOpen,
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef as RefObject<HTMLDivElement | null>,
+    open,
+    setOpen,
+    panelRef,
+    handleItemKeydown,
     renderInPortal: portal.render,
   };
 }

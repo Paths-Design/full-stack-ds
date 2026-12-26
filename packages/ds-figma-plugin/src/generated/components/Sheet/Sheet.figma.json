@@ -579,7 +579,7 @@
       "cssProperty": "width",
       "selectorKey": "close",
       "part": "close",
-      "defaultValue": "16px",
+      "defaultValue": "32px",
       "resolvesTo": "sheet.size.close",
       "editableTargets": [
         "web"
@@ -595,7 +595,7 @@
       "cssProperty": "height",
       "selectorKey": "close",
       "part": "close",
-      "defaultValue": "16px",
+      "defaultValue": "32px",
       "resolvesTo": "sheet.size.close",
       "editableTargets": [
         "web"
@@ -643,6 +643,21 @@
       "part": "close",
       "defaultValue": "#474647",
       "resolvesTo": "sheet.color.textDescription",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".sheet__close"
+    },
+    {
+      "property": "spacing.padding",
+      "group": "spacing",
+      "valueType": "dimension",
+      "slot": "sheet.design.close.spacing.padding",
+      "cssVar": "--fsds-sheet-design-close-spacing-padding",
+      "cssProperty": "padding",
+      "selectorKey": "close",
+      "part": "close",
+      "defaultValue": "0",
       "editableTargets": [
         "web"
       ],
@@ -948,7 +963,7 @@
           "--fsds-sheet-border-radius": "var(--fsds-semantic-shape-control-radius-default, 6px)",
           "--fsds-sheet-size-width": "400px",
           "--fsds-sheet-size-height": "300px",
-          "--fsds-sheet-size-close": "var(--fsds-core-spacing-size-06, 16px)",
+          "--fsds-sheet-size-close": "var(--fsds-core-spacing-size-08, 32px)",
           "--fsds-sheet-spacing-padding": "var(--fsds-core-spacing-size-06, 16px)",
           "--fsds-sheet-spacing-gap": "var(--fsds-core-spacing-size-04, 8px)",
           "--fsds-sheet-text-size": "var(--fsds-semantic-typography-body-02, 16px)",
@@ -1022,7 +1037,8 @@
           "font-size": "var(--fsds-sheet-text-size-title, 14px)",
           "font-weight": "var(--fsds-sheet-text-weight-title, 500)",
           "color": "var(--fsds-sheet-color-text-title, #141414)",
-          "flex": "1 1 auto"
+          "flex": "1 1 auto",
+          "overflow-wrap": "anywhere"
         }
       },
       {
@@ -1030,7 +1046,8 @@
         "declarations": {
           "margin": "0",
           "color": "var(--fsds-sheet-color-text-description, #474647)",
-          "font-size": "var(--fsds-sheet-text-size, 16px)"
+          "font-size": "var(--fsds-sheet-text-size, 16px)",
+          "overflow-wrap": "anywhere"
         }
       },
       {
@@ -1058,11 +1075,8 @@
       {
         "selector": ".sheet__close",
         "declarations": {
-          "position": "absolute",
-          "top": "var(--fsds-sheet-spacing-padding, 16px)",
-          "inset-inline-end": "var(--fsds-sheet-spacing-padding, 16px)",
-          "width": "var(--fsds-sheet-size-close, 16px)",
-          "height": "var(--fsds-sheet-size-close, 16px)",
+          "width": "var(--fsds-sheet-size-close, 32px)",
+          "height": "var(--fsds-sheet-size-close, 32px)",
           "display": "inline-flex",
           "align-items": "center",
           "justify-content": "center",
@@ -1070,7 +1084,9 @@
           "border": "0",
           "border-radius": "9999px",
           "color": "var(--fsds-sheet-color-text-description, #474647)",
-          "cursor": "pointer"
+          "cursor": "pointer",
+          "flex-shrink": "0",
+          "padding": "0"
         }
       },
       {

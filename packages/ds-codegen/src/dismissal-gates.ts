@@ -1,4 +1,4 @@
-import type { NormalizedDismissalTriggerIR } from "./ir.js";
+import type { BehaviorIR, NormalizedDismissalTriggerIR } from "./ir.js";
 
 /** The normalized trigger owns gate names; backends supply only prop syntax. */
 export function dismissalGateProps(trigger: NormalizedDismissalTriggerIR | undefined): readonly string[] {
@@ -12,4 +12,36 @@ export function dismissalGateExpression(
   const fallback = trigger?.defaultEnabled ?? true;
   const gates = dismissalGateProps(trigger);
   return gates.length ? gates.map(prop => `(${accessor(prop)} ?? ${fallback})`).join(" && ") : String(fallback);
+}
+
+/**
+ * A part owns its own Escape or overlay click. The anchor primitive also
+ * observes outside pointers, so selecting it requires an outside trigger.
+ */
+export function documentDismissalPlan(behavior: BehaviorIR) {
+  const triggers = behavior.normalizedDismissalTriggers;
+  const escape = triggers.find(t => t.event === "escape" && !t.targetPart);
+  const hasOutsideClickTrigger = triggers.some(t => t.event === "outsideClick");
+  const useAnchor = hasOutsideClickTrigger &&
+    behavior.focus?.strategy !== "trap" &&
+    behavior.normalizedChannels.some(channel => channel.isDisclosureChannel);
+  return {
+    hasEscapeTrigger: !!escape,
+    escapeEnabledByProp: escape?.enabledByProp,
+    hasOutsideClickTrigger,
+    useAnchor,
+    useDismissal: !!escape && !useAnchor,
+  };
+}
+
+/** All DOM adapters use the same native key event and focus guard. */
+export function focusedEscapeBody(setter: string): string[] {
+  return [
+    'if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;',
+    'const target = event.target;',
+    'if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;',
+    'event.preventDefault();',
+    'event.stopPropagation();',
+    setter + '(false);',
+  ];
 }

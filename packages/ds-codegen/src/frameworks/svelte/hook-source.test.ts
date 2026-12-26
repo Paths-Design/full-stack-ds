@@ -41,10 +41,11 @@ describe("generateSvelteHookSource — real corpus contracts", () => {
     expect(source).toContain(`createScrollLock`);
   });
 
-  it("emits anchor-toggle wiring for Toast's auto-dismiss surface", () => {
+  it("binds Toast Escape to its item without document or pointer dismissal", () => {
     const source = generateSvelteHookSource(corpusIR("Toast"));
 
-    expect(source).toContain(`createAnchorToggle`);
+    expect(source).not.toMatch(/AnchorToggle|useDismissal|createDismissal|DismissalController/);
+    expect(source).toContain("handleItemKeydown");
     expect(source).toContain(`export interface UseToastOptions`);
   });
 
@@ -58,13 +59,13 @@ describe("generateSvelteHookSource — real corpus contracts", () => {
 });
 
 describe("CODEGEN-EMIT-LINT-HYGIENE-01: svelte hook import hygiene", () => {
-  it("Toast imports only createAnchorToggle — createControllableState is never referenced", () => {
+  it("Toast imports only the state primitive it consumes", () => {
     const source = generateSvelteHookSource(corpusIR("Toast"));
 
     expect(source).toContain(
-      `import { createAnchorToggle } from "../../primitives/index.js";`,
+      `import { createControllableState } from "../../primitives/index.js";`,
     );
-    expect(source).not.toContain("createControllableState");
+    expect(source).not.toContain("createAnchorToggle");
   });
 
   it("Tabs keeps the full compound import set it actually uses", () => {

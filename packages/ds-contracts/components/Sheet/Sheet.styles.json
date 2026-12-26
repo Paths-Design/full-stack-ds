@@ -267,6 +267,12 @@
       "platforms": [
         "web"
       ]
+    },
+    "overflow-wrap": {
+      "literal": "anywhere",
+      "platforms": [
+        "web"
+      ]
     }
   },
   "description": {
@@ -291,6 +297,12 @@
         "property": "typography.size",
         "slot": "sheet.design.description.typography.size"
       }
+    },
+    "overflow-wrap": {
+      "literal": "anywhere",
+      "platforms": [
+        "web"
+      ]
     }
   },
   "body": {
@@ -388,23 +400,9 @@
     }
   },
   "close": {
-    "position": {
-      "literal": "absolute",
-      "platforms": [
-        "web"
-      ]
-    },
-    "top": {
-      "resolvesTo": "sheet.spacing.padding",
-      "fallback": "16px"
-    },
-    "inset-inline-end": {
-      "resolvesTo": "sheet.spacing.padding",
-      "fallback": "16px"
-    },
     "width": {
       "resolvesTo": "sheet.size.close",
-      "fallback": "16px",
+      "fallback": "32px",
       "design": {
         "property": "sizing.width",
         "slot": "sheet.design.close.sizing.width"
@@ -412,7 +410,7 @@
     },
     "height": {
       "resolvesTo": "sheet.size.close",
-      "fallback": "16px",
+      "fallback": "32px",
       "design": {
         "property": "sizing.height",
         "slot": "sheet.design.close.sizing.height"
@@ -475,6 +473,22 @@
       "platforms": [
         "web"
       ]
+    },
+    "flex-shrink": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ]
+    },
+    "padding": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ],
+      "design": {
+        "property": "spacing.padding",
+        "slot": "sheet.design.close.spacing.padding"
+      }
     }
   },
   ".sheet--right .sheet__content": {

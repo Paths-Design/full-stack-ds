@@ -11,7 +11,7 @@
   --fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
   --fsds-sheet-size-width: 400px;
   --fsds-sheet-size-height: 300px;
-  --fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+  --fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
   --fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
   --fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
   --fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
