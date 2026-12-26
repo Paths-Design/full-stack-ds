@@ -205,6 +205,50 @@ for (const [label, file, mutate, error] of [
   ["wrong current page", "vue-3.5.0-browser-vue.json", r => { r.breadcrumbs.stages[0].roots[2].link.current = null; }, /CANDIDATE_BROWSER/],
   ["wrong crumb href", "svelte-5.20.0-browser-svelte.json", r => { r.breadcrumbs.stages[5].roots[2].link.href = "#other"; }, /CANDIDATE_BROWSER/],
   ["clipped stat", "vue-3.5.0-browser-vue.json", r => { r.postcard.stages[6].textGeometry[4].rects[0].right = 450; }, /CANDIDATE_BROWSER/],
+  ["missing form report", "react-18.0.0-browser-react.json", r => { delete r.forms; }, /CANDIDATE_FORMS/],
+  ["wrong form peer", "lit-3.0.0-browser-lit.json", r => { r.forms.peer.version = "3.1.0"; }, /CANDIDATE_FORMS/],
+  ["different installation root", "react-18.0.0-browser-react.json", r => {
+    for (const row of [r, r.forms, r.composite]) {
+      row.consumer = "/unrelated/react-18.0.0";
+      if (row.modules) row.modules = [row.consumer + "/node_modules/@fsds/react/dist/index.js"];
+    }
+  }, /CANDIDATE_FORMS/],
+  ["stolen peer directory", "react-18.0.0-browser-react.json", r => {
+    for (const row of [r, r.forms, r.composite]) {
+      row.consumer = "/react-19.2.6";
+      if (row.modules) row.modules = [row.consumer + "/node_modules/@fsds/react/dist/index.js"];
+    }
+  }, /CANDIDATE_FORMS/],
+  ["inconsistent diagnostic directory", "react-18.0.0-peer-types.json", r => { r.NodeNext[0].file = "/other/react-18.0.0/peer.mts"; }, /CANDIDATE_TYPES/],
+  ["missing form inputs", "lit-3.0.0-browser-lit.json", r => { delete r.forms.bundleInputs; }, /CANDIDATE_FORMS/],
+  ["mixed workspace inputs", "lit-3.0.0-browser-lit.json", r => {
+    r.forms.bundleInputs = ["node_modules/@fsds/lit/dist/index.js", "/packages/ds-lit/src/index.ts", "<stdin>"];
+  }, /CANDIDATE_FORMS/],
+  ["unrecorded installed module", "vue-3.5.0-browser-vue.json", r => {
+    r.composite.bundleInputs = ["node_modules/@fsds/vue/dist/extra.js", "node_modules/@fsds/vue/dist/index.js", "<stdin>"];
+  }, /CANDIDATE_FORMS/],
+  ["unverified form native control", "react-18.0.0-browser-react.json", r => {
+    for (const side of ["library", "native"]) delete r.forms.forms.stages[2][side].controls[1].valid;
+  }, /native account.valid/],
+  ["workspace form implementation", "lit-3.0.0-browser-lit.json", r => { r.forms.modules = ["/packages/ds-lit/src/index.ts"]; }, /CANDIDATE_FORMS/],
+  ["form validity failure", "vue-3.5.0-browser-vue.json", r => { r.forms.forms.stages[0].library.valid = true; }, /outer form validity/],
+  ["missing control trace", "vue-3.5.0-browser-vue.json", r => { delete r.forms.forms.controlled; }, /CANDIDATE_FORMS/],
+  ["omitted same-task form reset", "lit-3.0.0-browser-lit.json", r => { delete r.forms.forms.immediateReset; }, /immediate reset/],
+  ["controlled null replaced by a date", "svelte-5.20.0-browser-svelte.json", r => { r.composite.forms.nullable.refused.push("2031-03-07"); }, /composite controlled null/],
+  ["synthetic composite reset", "react-19.0.0-browser-react.json", r => { r.composite.forms.trusted.events[1].trusted = false; }, /composite trusted reset/],
+  ["missing edit after reset", "angular-21.2.13-browser-angular.json", r => { delete r.composite.forms.trusted.edited; }, /composite trusted reset/],
+  ["copied composite installation", "lit-3.0.0-browser-lit.json", r => { r.composite.consumer = "/different"; r.composite.modules = ["/different/node_modules/@fsds/lit/dist/index.js"]; }, /CANDIDATE_FORMS/],
+  ["mixed form Node versions", "react-19.0.0-browser-react.json", r => { r.forms.node = "20.0.0"; }, /CANDIDATE_FORMS/],
+  ["noncanonical form path", "react-18.0.0-browser-react.json", r => { r.composite.modules = ["/consumer/node_modules/@fsds/react/dist/../src/index.ts"]; }, /CANDIDATE_FORMS/],
+  ["contradictory form framework", "lit-3.0.0-browser-lit.json", r => { r.forms.framework = "react"; }, /CANDIDATE_FORMS/],
+  ["form modules in another consumer", "vue-3.5.0-browser-vue.json", r => { r.forms.modules = ["/different/node_modules/@fsds/vue/dist/index.js"]; }, /CANDIDATE_FORMS/],
+  ["mixed form browser versions", "react-18.0.0-browser-react.json", r => { r.composite.browser.version = "1.0.1"; }, /CANDIDATE_FORMS/],
+  ["absent controlled OTP acceptance", "angular-21.2.13-browser-angular.json", r => { delete r.composite.forms.editing.deferred; }, /composite accepted edits/],
+  ["omitted OTP editing trace", "react-19.0.0-browser-react.json", r => { delete r.composite.forms.editing; }, /composite accepted edits/],
+  ["stale same-task OTP", "svelte-5.20.0-browser-svelte.json", r => { r.composite.forms.immediateReset[2][1] = "0012"; }, /composite immediate reset/],
+  ["missing composite report", "svelte-5.20.0-browser-svelte.json", r => { delete r.composite; }, /CANDIDATE_FORMS/],
+  ["missed completion", "angular-21.2.13-browser-angular.json", r => { r.composite.forms.completions = []; }, /composite OTP completion/],
+  ["reset retains stale digits", "react-18.0.0-browser-react.json", r => { r.composite.forms.stages[4].data[2][1] = "0012"; }, /composite submission/],
   ["wrong table association", "lit-3.0.0-browser-lit.json", r => { r.table.header.scope = "row"; }, /CANDIDATE_BROWSER/],
   ["lost keyboard focus", "lit-3.0.0-browser-lit.json", r => { r.markdown.keyboard[0].anchorFocused = false; }, /CANDIDATE_BROWSER/],
   ["wrong active tab", "angular-21.2.13-browser-angular.json", r => { r.tabsDisabled.trace[0].focused = "overview"; }, /CANDIDATE_BROWSER/],
