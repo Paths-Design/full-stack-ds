@@ -1,5 +1,9 @@
 {
   "root": {
+    "max-inline-size": {
+      "literal": "min(100%, var(--fsds-box-model-max-width, 100%))",
+      "platforms": ["web"]
+    },
     "display": {
       "literal": "inline-block",
       "platforms": [
@@ -263,7 +267,7 @@
       ]
     },
     "grid-template-columns": {
-      "literal": "repeat(7, 1fr)",
+      "literal": "repeat(7, minmax(0, 1fr))",
       "platforms": [
         "web"
       ]
@@ -302,6 +306,52 @@
   ".calendar__grid > * > *": {
     "display": {
       "literal": "contents",
+      "platforms": [
+        "web"
+      ]
+    }
+  },
+  "weekday": {
+    "white-space": {
+      "literal": "nowrap",
+      "platforms": [
+        "web"
+      ]
+    },
+    "min-width": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ]
+    }
+  },
+  ".calendar__weekday::before": {
+    "content": {
+      "literal": "attr(data-fsds-weekday-short)",
+      "platforms": [
+        "web"
+      ]
+    },
+    "display": {
+      "literal": "block",
+      "platforms": [
+        "web"
+      ]
+    },
+    "height": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ]
+    },
+    "overflow": {
+      "literal": "hidden",
+      "platforms": [
+        "web"
+      ]
+    },
+    "visibility": {
+      "literal": "hidden",
       "platforms": [
         "web"
       ]

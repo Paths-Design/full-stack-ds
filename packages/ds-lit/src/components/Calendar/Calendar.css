@@ -15,6 +15,7 @@
   height: var(--fsds-box-model-height, auto);
   min-height: var(--fsds-box-model-min-height, 0);
   max-height: var(--fsds-box-model-max-height, none);
+  max-inline-size: min(100%, var(--fsds-box-model-max-width, 100%));
   display: inline-block;
   box-sizing: border-box;
   background-color: var(--fsds-calendar-design-root-background-fill, var(--fsds-calendar-color-background, #ffffff));
@@ -64,7 +65,7 @@
 
 .calendar__grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--fsds-calendar-design-grid-spacing-gap, 2px);
   width: 100%;
   border-spacing: 0;
@@ -76,6 +77,19 @@
 
 .calendar__grid > * > * {
   display: contents;
+}
+
+.calendar__weekday {
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.calendar__weekday::before {
+  content: attr(data-fsds-weekday-short);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .calendar__day {

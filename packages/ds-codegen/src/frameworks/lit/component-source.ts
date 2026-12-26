@@ -7,7 +7,7 @@ import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -2868,6 +2868,7 @@ function renderLitDomNode(
   const attrs: string[] = [];
   if (node.collectionQueryInput) attrs.push('.value=${this.collectionQuery} @input=${(event: Event) => { this.collectionQuery = (event.currentTarget as HTMLInputElement).value; this.requestUpdate(); }}');
   if (node.focusContainer || node.keyboardPanel) attrs.push(`\${ref(element => { this.interactionPanel = element instanceof HTMLElement ? element : undefined; })}`);
+  if (isDateGridHost(node)) attrs.push(`\${ref(this.dateGrid.bindGrid)}`);
   if (node.keyboardAnchor) attrs.push(`\${ref(element => { this.interactionAnchor = element instanceof HTMLElement ? element : undefined; })}`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);

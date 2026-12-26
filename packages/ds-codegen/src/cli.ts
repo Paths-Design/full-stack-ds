@@ -1583,6 +1583,11 @@ function writeContentTransformRuntime(binding: TargetBinding): void {
       label: "date-grid core",
     },
     {
+      dir: "date",
+      file: "weekday-fit.ts",
+      label: "weekday heading measurement",
+    },
+    {
       dir: "transfer",
       file: "transfer-list.ts",
       label: "transfer-list core",

@@ -1,5 +1,6 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { ref } from 'lit/directives/ref.js';
 import { FormAssociation } from "../../primitives/form-association.js";
 import { DateGridController } from "../../primitives/controllers/DateGridController.js";
 import { property } from 'lit/decorators.js';
@@ -119,6 +120,7 @@ export class CalendarElement extends LitElement {
       height: var(--fsds-box-model-height, auto);
       min-height: var(--fsds-box-model-min-height, 0);
       max-height: var(--fsds-box-model-max-height, none);
+      max-inline-size: min(100%, var(--fsds-box-model-max-width, 100%));
       display: inline-block;
       box-sizing: border-box;
       background-color: var(--fsds-calendar-design-root-background-fill, var(--fsds-calendar-color-background, var(--_fsds-calendar-color-background, #ffffff)));
@@ -168,7 +170,7 @@ export class CalendarElement extends LitElement {
 
     .calendar__grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: var(--fsds-calendar-design-grid-spacing-gap, 2px);
       width: 100%;
       border-spacing: 0;
@@ -180,6 +182,19 @@ export class CalendarElement extends LitElement {
 
     .calendar__grid > * > * {
       display: contents;
+    }
+
+    .calendar__weekday {
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .calendar__weekday::before {
+      content: attr(data-fsds-weekday-short);
+      display: block;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
     }
 
     .calendar__day {
@@ -286,7 +301,7 @@ export class CalendarElement extends LitElement {
       <span aria-hidden="true">›</span>
     </button>
   </div>
-  <table class=${'calendar__grid'} role="grid" @keydown=${this.dateGrid.keydown} aria-label=${this.dateGrid.state.caption} aria-multiselectable=${this.dateGrid.state.multiselectable}>
+  <table class=${'calendar__grid'} ${ref(this.dateGrid.bindGrid)} role="grid" @keydown=${this.dateGrid.keydown} aria-label=${this.dateGrid.state.caption} aria-multiselectable=${this.dateGrid.state.multiselectable}>
     <thead>
       <tr role="row">
         ${(this.dateGrid.state.weekdays ?? []).map((item) => html`
@@ -402,6 +417,7 @@ export class CalendarHeaderElement extends LitElement {
       height: var(--fsds-box-model-height, auto);
       min-height: var(--fsds-box-model-min-height, 0);
       max-height: var(--fsds-box-model-max-height, none);
+      max-inline-size: min(100%, var(--fsds-box-model-max-width, 100%));
       display: inline-block;
       box-sizing: border-box;
       background-color: var(--fsds-calendar-design-root-background-fill, var(--fsds-calendar-color-background, var(--_fsds-calendar-color-background, #ffffff)));
@@ -451,7 +467,7 @@ export class CalendarHeaderElement extends LitElement {
 
     .calendar__grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: var(--fsds-calendar-design-grid-spacing-gap, 2px);
       width: 100%;
       border-spacing: 0;
@@ -463,6 +479,19 @@ export class CalendarHeaderElement extends LitElement {
 
     .calendar__grid > * > * {
       display: contents;
+    }
+
+    .calendar__weekday {
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .calendar__weekday::before {
+      content: attr(data-fsds-weekday-short);
+      display: block;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
     }
 
     .calendar__day {
