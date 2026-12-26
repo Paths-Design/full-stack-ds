@@ -148,11 +148,24 @@ function svelteCallbacksPresent(wires, source) {
     init?.type === 'CallExpression' && init.callee.type === 'Identifier' && init.callee.name === '$props');
   if (props.length !== 1) return false;
   const bindings = props[0].id.properties;
+  // Only credit generated paths that preserve the instance scope. Count hosts
+  // even in unsupported scopes so a shadowed duplicate cannot disappear.
   const children = [];
-  function visit(node) {
+  const instanceScope = new Set();
+  function visit(node, direct = true) {
     if (!node || typeof node !== 'object') return;
-    if (node.type === 'Component') children.push(node);
-    for (const value of Object.values(node)) visit(value);
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item, direct);
+      return;
+    }
+    const unbound = direct && ['Fragment', 'RegularElement', 'Component', 'IfBlock'].includes(node.type) &&
+      !node.nodes?.some(item => item.type === 'ConstTag' || item.type === 'SnippetBlock') &&
+      !node.attributes?.some(item => item.type === 'LetDirective');
+    if (node.type === 'Component') {
+      children.push(node);
+      if (unbound) instanceScope.add(node);
+    }
+    for (const value of Object.values(node)) visit(value, unbound);
   }
   visit(fragment);
   function expression(child, name) {
@@ -164,7 +177,12 @@ function svelteCallbacksPresent(wires, source) {
       const classes = expression(child, 'class');
       return child.name === ref && classes?.type === 'Literal' && classes.value === part;
     });
-    if (hosts.length !== 1 || hosts[0].attributes.some(item => item.type === 'SpreadAttribute')) return false;
+    if (hosts.length !== 1 || !instanceScope.has(hosts[0]) ||
+        hosts[0].attributes.some(item => item.type === 'SpreadAttribute')) return false;
+    const imported = instance.content.body.some(item => item.type === 'ImportDeclaration' &&
+      item.source.value === `../${ref}/${ref}.svelte` &&
+      item.specifiers.some(spec => spec.type === 'ImportDefaultSpecifier' && spec.local.name === ref));
+    if (!imported) return false;
     const callback = expression(hosts[0], handler);
     const matches = bindings.filter(binding => binding.type === 'Property' && !binding.computed &&
       binding.key.type === 'Identifier' && binding.key.name === prop);
@@ -392,6 +410,9 @@ if (MODE === 'self-test') {
     .replace('onClick={onDismiss}', 'onClick={close}');
   assert.notEqual(aliased, chip);
   assert.ok(svelteCallbacksPresent(callbacks, aliased));
+  const sibling = chip.replace('{#if icon}', '{#if icon}{@const onDismiss = onClick}');
+  assert.notEqual(sibling, chip);
+  assert.ok(svelteCallbacksPresent(callbacks, sibling));
   const dismissal = 'onClick={onDismiss}';
   const broken = chip.replace(dismissal, '');
   const swapped = chip.replace(/onClick=\{(onClick|onDismiss)\}/g, (_, name) =>
@@ -401,7 +422,12 @@ if (MODE === 'self-test') {
     swapped,
     chip.replace('onClick, dismissible, onDismiss,', 'onClick: onDismiss, dismissible, onDismiss: onClick,'),
     chip.replace('onClick, dismissible, onDismiss,', 'onClick, dismissible, onDismiss = onClick,'),
+    chip.replace('{#if dismissible}', '{#if dismissible}{@const onDismiss = onClick}'),
+    aliased.replace('{#if dismissible}', '{#if dismissible}{@const close = onClick}'),
+    chip.replace('{#if dismissible}', '{#if dismissible}{@const { onDismiss } = { onDismiss: onClick }}'),
+    chip.replace('{#if dismissible}', '{#each [onClick] as onDismiss}').replace('</Button>\n  {/if}', '</Button>\n  {/each}'),
     chip.replace(dismissal, 'onclick={onDismiss}'),
+    chip.replace('../Button/Button.svelte', '../Input/Input.svelte'),
     chip.replace('chip__dismiss', 'chip__other'),
     broken + '\n<!-- <Button class={\'chip__dismiss\'} onClick={onDismiss}/> -->\n<button onclick={onDismiss}>{useFsdsMessages()}</button>',
     chip.replace(dismissal, dismissal + ' {...other}'),
