@@ -78,7 +78,7 @@ import {
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
 import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
-import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { mediaFallbackHelperSource, needsForwardedSrcSet } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -2417,8 +2417,7 @@ function renderVueDomNode(
   // Vue appends fallthrough attributes after explicit bindings. Reserve
   // srcset before src on an image root so changing both cannot request
   // the previous candidate when the primary is assigned.
-  if (ctx.isRoot && node.tag === "img" && node.bindings.src &&
-      !node.bindings.srcset && node.attrs.srcset === undefined) {
+  if (ctx.isRoot && needsForwardedSrcSet(node)) {
     attrs.push(':srcset="$attrs.srcset as string | undefined"');
   }
   const fieldBindings = { ...node.bindings };

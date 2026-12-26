@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import ts from "typescript";
-import { mediaFallbackHelperSource } from "./media-fallback.js";
+import { mediaFallbackHelperSource, needsForwardedSrcSet } from "./media-fallback.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -25,6 +25,21 @@ function fixture() {
 }
 
 describe("image fallback semantics", () => {
+  it("reserves only a forwarded candidate set on images with a bound source", () => {
+    const node = buildComponentIR(fixture().contract).dom!;
+    expect(needsForwardedSrcSet(node)).toBe(true);
+    expect(needsForwardedSrcSet({ ...node, tag: "video" })).toBe(false);
+    expect(needsForwardedSrcSet({ ...node, bindings: {} })).toBe(false);
+    for (const key of ["srcset", "srcSet"]) {
+      expect(needsForwardedSrcSet({
+        ...node, attrs: { ...node.attrs, [key]: "/fixed.svg 1x" },
+      })).toBe(false);
+      expect(needsForwardedSrcSet({
+        ...node, bindings: { ...node.bindings, [key]: node.bindings.src! },
+      })).toBe(false);
+    }
+  });
+
   it("derives both string inputs from the renamed contract", () => {
     const { contract } = fixture();
     expect(buildComponentIR(contract).dom).toMatchObject({

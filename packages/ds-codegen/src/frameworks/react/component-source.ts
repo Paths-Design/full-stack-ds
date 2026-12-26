@@ -60,7 +60,7 @@ import {
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
 import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
-import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { mediaFallbackHelperSource, needsForwardedSrcSet } from "../../media-fallback.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -3045,6 +3045,8 @@ function renderReactDomNode(
   if (node.receivesNaming) {
     attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   }
+  // Reserve the key before src. The later rest spread preserves its position.
+  if (ctx.isRoot && needsForwardedSrcSet(node)) attrs.push("srcSet={rest.srcSet}");
   const fieldBindings = { ...node.bindings };
   if (node.segmentPolicy) {
     attrs.push(`inputMode={${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
