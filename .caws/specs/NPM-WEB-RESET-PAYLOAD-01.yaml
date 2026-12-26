@@ -1,9 +1,11 @@
 id: NPM-WEB-RESET-PAYLOAD-01
 title: 'Qualify emitted reset primitives in web package inventories'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Account for added reset primitive paths and reject missing, extra and substituted package entries'
 created_at: '2026-12-25T23:33:34.599Z'
-updated_at: '2026-12-25T23:33:40.157Z'
+updated_at: '2026-12-26T01:02:03.241Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
