@@ -96,7 +96,7 @@
       "safeName": "contentLabel",
       "type": "string",
       "required": true,
-      "description": "Accessible name of the surrounding table content region. Defaults to the localized Table content message.",
+      "description": "Supply the accessible name of the surrounding table content region. Use ariaLabel to name the table itself.",
       "defaultExpr": null,
       "nodeKind": null
     },
@@ -529,7 +529,7 @@
       "type": "string",
       "typeRefs": [],
       "required": true,
-      "description": "Accessible name of the surrounding table content region. Defaults to the localized Table content message.",
+      "description": "Supply the accessible name of the surrounding table content region. Use ariaLabel to name the table itself.",
       "propType": {
         "kind": "fallback",
         "raw": "string"

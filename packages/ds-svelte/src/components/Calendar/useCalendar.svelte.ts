@@ -20,6 +20,8 @@ export interface UseCalendarOptions {
 export interface UseCalendarResult {
   readonly value: Date | Date[] | null;
   setValue(next: Date | Date[] | null): void;
+  resetValue(): Date | Date[] | null;
+  getValueResetTarget(): Date | Date[] | null;
   readonly month: Date;
   setMonth(next: Date): void;
   panelRef: { el: HTMLElement | null };
@@ -54,6 +56,8 @@ export function useCalendar(opts: UseCalendarOptions = {}): UseCalendarResult {
   return {
     get value() { return valueState.value; },
     setValue(v) { valueState.set(v); },
+    resetValue() { return valueState.reset(); },
+    getValueResetTarget() { return valueState.getResetTarget(); },
     get month() { return monthState.value; },
     setMonth(v) { monthState.set(v); },
     panelRef,

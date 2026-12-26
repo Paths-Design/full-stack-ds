@@ -349,7 +349,10 @@ function webKeyframes(ir: ComponentIR): KeyframeIR[] {
  * duration with a single iteration lands on the final frame immediately, which
  * is what a user asking for reduced motion wants to see.
  */
-export function reducedMotionBlock(ir: ComponentIR): string {
+export function reducedMotionBlock(
+  ir: ComponentIR,
+  projectSelector: (selector: string) => string = selector => selector,
+): string {
   if (!ir.motion.honorsReducedMotion) return "";
 
   // Nothing animates -> nothing to neutralise. Emitting an empty media query
@@ -357,7 +360,7 @@ export function reducedMotionBlock(ir: ComponentIR): string {
   // component regardless of whether it moves, which is worse than no block.
   const selectors = webCssBlocks(ir)
     .filter((block) => blockAnimates(block.declarations))
-    .map((block) => block.selector);
+    .map((block) => projectSelector(block.selector));
   if (selectors.length === 0) return "";
 
   // One grouped rule rather than one per selector: the declarations are
@@ -372,7 +375,7 @@ export function reducedMotionBlock(ir: ComponentIR): string {
     `    transition-duration: 0.01ms;\n` +
     `  }\n` +
     loopCss(ir).map((loop) =>
-      `  ${loop.selector} { animation: none; ${loop.staticDeclaration} }\n`,
+      `  ${projectSelector(loop.selector)} { animation: none; ${loop.staticDeclaration} }\n`,
     ).join("") +
     `}`
   );
@@ -641,10 +644,14 @@ export function generateCSS(contract: ComponentContract): string {
  * targets, while this string is what actually styles the rendered
  * shadow tree at runtime.
  */
-export function emitLitInlineCss(ir: ComponentIR): string {
+export function emitLitInlineCss(
+  ir: ComponentIR,
+  projectSelector: (selector: string) => string = selector => selector,
+): string {
   const rootSelector = `.${ir.cssPrefix}`;
   const consumed = webTokenConsumption(ir).consumed;
-  const projected = litTokenDefaultBlocks(ir, onlyConsumedDeclarations(webCssBlocks(ir), consumed));
+  const projected = litTokenDefaultBlocks(ir, onlyConsumedDeclarations(webCssBlocks(ir), consumed)
+    .map(block => ({ ...block, selector: projectSelector(block.selector) })));
   const restingBlocks = projected.blocks.filter(block => !block.startingStyle);
 
   const tokensGroups = groupBlocksByRoot(restingBlocks, rootSelector)
@@ -676,7 +683,7 @@ export function emitLitInlineCss(ir: ComponentIR): string {
   // (Accordion's chevron, for one) animating unconditionally in the shadow
   // tree while its .css artifact honored the media query. The block is
   // derived, so it is empty exactly when nothing animates.
-  const litReducedMotionBody = withLitTokenFallbacks(reducedMotionBlock(ir), projected.defaults);
+  const litReducedMotionBody = withLitTokenFallbacks(reducedMotionBlock(ir, projectSelector), projected.defaults);
   if (litReducedMotionBody) parts.push(litReducedMotionBody);
 
   return parts.join("\n\n").trimEnd();

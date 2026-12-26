@@ -1822,6 +1822,248 @@
         "cause": "The grain:declared triad requires observations to establish uniqueness on order_id. A declared column without observations cannot establish uniqueness or demonstrate a repeated order."
       },
       "note": "The declared order_id witness needs observations. Removing the rows holder leaves the grain unproven. Unique versus duplicate rows changes content while both holders remain present."
+    },
+    {
+      "coordinates": [
+        "relation.derivedBy.graph.requiresConservation"
+      ],
+      "a": {
+        "fixture": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE"
+      },
+      "b": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "delete": "structure.relations.routed.derivedBy.requiresConservation"
+          }
+        ],
+        "cause": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. The path a to b to c carries 10 then 7 in amount. With conservation required, b leaks. No requirement makes no claim. An unnamed quantity leaves conservation unproven. Where supplied, other carries 4 in and 4 out, independently of amount.",
+        "outcome": {
+          "status": "admissible",
+          "codes": [],
+          "terms": []
+        }
+      },
+      "note": "CASE_LEAKING_FLOW. Removing the conservation requirement leaves the same edges and amount binding. The graph makes no claim of balance. The independent minimum remains admissible."
+    },
+    {
+      "coordinates": [
+        "relation.derivedBy.graph.value#present"
+      ],
+      "a": {
+        "fixture": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE"
+      },
+      "b": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "delete": "structure.relations.routed.derivedBy.value"
+          }
+        ],
+        "cause": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. The path a to b to c carries 10 then 7 in amount. With conservation required, b leaks. No requirement makes no claim. An unnamed quantity leaves conservation unproven. Where supplied, other carries 4 in and 4 out, independently of amount.",
+        "outcome": {
+          "status": "unproven",
+          "codes": [],
+          "terms": [
+            "invariant:conservation"
+          ]
+        }
+      },
+      "note": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. Removing the value operand leaves conservation required but supplies no quantity to check. An unbound amount column cannot establish the invariant. Presence subsumes which field is selected."
+    },
+    {
+      "coordinates": [
+        "relation.derivedBy.graph.value#incidence"
+      ],
+      "a": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "set": "structure.relations.edges.fields.other",
+            "value": {
+              "transformation": "ratio"
+            }
+          },
+          {
+            "set": "evidence.rows.edges.0.other",
+            "value": 4
+          },
+          {
+            "set": "evidence.rows.edges.1.other",
+            "value": 4
+          }
+        ],
+        "cause": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. The path a to b to c carries 10 then 7 in amount. With conservation required, b leaks. No requirement makes no claim. An unnamed quantity leaves conservation unproven. Where supplied, other carries 4 in and 4 out, independently of amount.",
+        "outcome": {
+          "status": "illegal",
+          "codes": [
+            "REL_FLOW_NOT_CONSERVED"
+          ],
+          "terms": []
+        }
+      },
+      "b": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "set": "structure.relations.edges.fields.other",
+            "value": {
+              "transformation": "ratio"
+            }
+          },
+          {
+            "set": "evidence.rows.edges.0.other",
+            "value": 4
+          },
+          {
+            "set": "evidence.rows.edges.1.other",
+            "value": 4
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.value",
+            "value": "other"
+          }
+        ],
+        "cause": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. The path a to b to c carries 10 then 7 in amount. With conservation required, b leaks. No requirement makes no claim. An unnamed quantity leaves conservation unproven. Where supplied, other carries 4 in and 4 out, independently of amount.",
+        "outcome": {
+          "status": "admissible",
+          "codes": [],
+          "terms": []
+        }
+      },
+      "note": "CASE_LEAKING_FLOW. The same two quantitative columns travel with the same edges. Binding amount gives 10 in and 7 out at b. Binding other gives 4 in and 4 out. Both sides require conservation and name a value."
+    },
+    {
+      "coordinates": [
+        "relation.derivedBy.graph.from#incidence"
+      ],
+      "a": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "set": "structure.relations.reserve",
+            "value": {
+              "grain": [
+                "src",
+                "dst"
+              ],
+              "fields": {
+                "src": {
+                  "transformation": "nominal",
+                  "key": true
+                },
+                "dst": {
+                  "transformation": "nominal",
+                  "key": true
+                },
+                "amount": {
+                  "transformation": "ratio"
+                }
+              }
+            }
+          },
+          {
+            "set": "evidence.rows.reserve",
+            "value": [
+              {
+                "src": "a",
+                "dst": "b",
+                "amount": 4
+              },
+              {
+                "src": "b",
+                "dst": "c",
+                "amount": 4
+              }
+            ]
+          }
+        ],
+        "cause": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. Only the selected source supplies the conserved quantity. edges=leak, reserve=balanced.",
+        "outcome": {
+          "status": "illegal",
+          "codes": [
+            "REL_FLOW_NOT_CONSERVED"
+          ],
+          "terms": []
+        }
+      },
+      "b": {
+        "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+        "patch": [
+          {
+            "set": "structure.relations.reserve",
+            "value": {
+              "grain": [
+                "src",
+                "dst"
+              ],
+              "fields": {
+                "src": {
+                  "transformation": "nominal",
+                  "key": true
+                },
+                "dst": {
+                  "transformation": "nominal",
+                  "key": true
+                },
+                "amount": {
+                  "transformation": "ratio"
+                }
+              }
+            }
+          },
+          {
+            "set": "evidence.rows.reserve",
+            "value": [
+              {
+                "src": "a",
+                "dst": "b",
+                "amount": 4
+              },
+              {
+                "src": "b",
+                "dst": "c",
+                "amount": 4
+              }
+            ]
+          },
+          {
+            "set": "structure.relations.routed.derivedBy.from",
+            "value": "reserve"
+          }
+        ],
+        "cause": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. Only the selected source supplies the conserved quantity. edges=leak, reserve=balanced.",
+        "outcome": {
+          "status": "admissible",
+          "codes": [],
+          "terms": []
+        }
+      },
+      "note": "CASE_LEAKING_FLOW. With both inputs declared and both observed, selecting edges exposes 10 in and 7 out at b. Selecting reserve exposes 4 in and 4 out. The minimum assertion stays on edges."
+    },
+    {
+      "coordinates": [
+        "relation.derivedBy.project.from#incidence"
+      ],
+      "a": {
+        "fixture": "FX_PROJECT_DROPS_NEST_LEVEL"
+      },
+      "b": {
+        "base": "FX_PROJECT_DROPS_NEST_LEVEL",
+        "patch": [
+          {
+            "set": "structure.relations.flat.derivedBy.from",
+            "value": "sales"
+          }
+        ],
+        "cause": "CASE_FLATTENING_DISCARDS_NEST_MEMBERSHIP. Both inputs declare the same grain and fields. Only hierarchy nests country then state. Switching flat.from to sales removes the membership obligation without changing keep. Keeping both levels is lawful for either source.",
+        "outcome": {
+          "status": "admissible",
+          "codes": [],
+          "terms": []
+        }
+      },
+      "note": "CASE_FLATTENING_DISCARDS_NEST_MEMBERSHIP. The same keep list drops country from a nested input. Direct sales has identical fields and grain but no declared nest membership to lose."
     }
   ]
 }

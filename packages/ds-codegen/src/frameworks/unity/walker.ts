@@ -829,7 +829,9 @@ function textInputRootApi(ctx: Context, classes: ClassPlan[]): RootApi {
   members.push(
     "        public bool Controlled { get => Control.Controlled; set => Control.Controlled = value; }",
     "        public event Action<string> ValueRequested { add => Control.ValueRequested += value; remove => Control.ValueRequested -= value; }",
-    "        public void SetValueWithoutNotify(string next) => Control.SetValueWithoutNotify(next);",
+    // A root that is itself the native field hides the inherited setter. An override would recurse, because
+    // TextControl forwards to the native setter of the same element.
+    `        public ${controlRef === "this" ? "new " : ""}void SetValueWithoutNotify(string next) => Control.SetValueWithoutNotify(next);`,
     "        public void RequestValue(string next) => Control.RequestValue(next);",
   );
   if (lowering.placeholderProp !== undefined) {

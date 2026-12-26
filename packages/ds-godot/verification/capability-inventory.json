@@ -256,7 +256,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "72cfdffc09279f3584b9fe9482288ddddde21a054a7a16172918c1732d64572e",
+      "contractSha256": "372ba8df3080ed74e7da495876b3740952f8f12041d9d164a8986c91d4aab242",
       "sidecarSha256": {
         "tokens": "70e9876dc7658d8fec28c120409dc48b68f24703b5c1dd1a284bf8ca89ef259d",
         "styles": "f850a6065d615ce946a0a3dc5f2955bd1a774e99d19ed83cbfd754d86aa8d97d"
@@ -1271,7 +1271,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "e404b37646cf859906e5473e4d7af487467a0af5ac3f7f2fecc17387578955ed",
+      "contractSha256": "1c4f62ef709e01d4277cfb563d9169db7d2645304b7b95e38a71518db80542b0",
       "sidecarSha256": {
         "tokens": "27c324f09194c7f08d1886676adef3a86d3a9325e2891d22789b4e1aaa395fc8",
         "styles": "1b31e29d23fe54e9532d4fcd92b70fec0938fc49c8adf2ece544a9b1bfaea926"
@@ -2180,7 +2180,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "c7f9ebb64dc4452aa82452e111212b4f79370d3f5d49d570620a44f61bc98237",
+      "contractSha256": "4f327002392d30d4f24e1ad9935651eae004344eb5393e21e481436283e7be5d",
       "sidecarSha256": {
         "tokens": "a29ec4fe479bff29db03fd30627d2ef8369e778d17d433e644285f4adefc5d4c",
         "styles": "39488aacbd7158f7d81f1e6e0aac786be92dc95974bde1706239df0eba21e392"

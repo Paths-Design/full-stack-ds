@@ -1,3 +1,4 @@
+import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
@@ -41,6 +42,7 @@ import type {
   BindingExpression,
   BindingPredicateOp,
   ComponentIR,
+  PartIR,
   DomNodeIR,
   IdRefIR,
   IterationIR,
@@ -150,7 +152,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -1127,15 +1129,7 @@ export function generateAngularCompoundStateParts(
  */
 function generateCompoundPartComponent(
   ir: ComponentIR,
-  part: {
-    details?: import("../../ir.js").PartIR["details"];
-    name: string;
-    semanticElement?: string;
-    isExplicitSubcomponent?: true;
-    layoutVariant?: string;
-    nativeTag?: string;
-    isProjectedCollectionItem?: true;
-  },
+  part: PartIR,
 ): string {
   const subName = `${ir.name}${part.name[0].toUpperCase()}${part.name.slice(1)}`;
   const className = `${subName}Component`;
@@ -1144,10 +1138,7 @@ function generateCompoundPartComponent(
   // A projected list item must be the immediate child of its list. Angular
   // keeps the component host, so putting the role on a nested Stack leaves
   // the list with a generic child and puts item semantics one level too deep.
-  const explicitListItem = part.isExplicitSubcomponent &&
-    (part.nativeTag ?? part.semanticElement) === "li" &&
-    part.details?.aria?.role === "listitem";
-  if (explicitListItem || (part.isProjectedCollectionItem && part.nativeTag === "li")) {
+  if (isProjectedListItem(part)) {
     return [
       `@Component({`,
       `  selector: "li[fsds${subName}], fsds-${toKebab(subName)}",`,
@@ -1611,7 +1602,7 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) lines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
-  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) {
+  if (ir.formSubmission || ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) {
     lines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
   }
   if (ir.compositeControl?.segmentPolicy) lines.push(`import { afterEveryRender } from "@angular/core";`);
@@ -1902,7 +1893,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
         }
       : {}),
   };
-  const rawTemplate = renderAngularDomNode(ir.dom, ctx, 0);
+  const nativeItemHost = nativeListItemRoot(ir) !== undefined;
+  const rawTemplate = nativeItemHost
+    ? ir.dom.children.map(child => renderAngularDomNode(child, { ...ctx, isRoot: false }, 0)).join("\n")
+    : renderAngularDomNode(ir.dom, ctx, 0);
   const hasChildrenGuard = treeHasChildrenGuard(ir.dom);
   const usesProjectionProbe = Boolean(highlight && hasChildrenGuard);
   const template = usesProjectionProbe
@@ -1961,7 +1955,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(``);
   }
   lines.push(`@Component({`);
-  lines.push(`  selector: "fsds-${selector}",`);
+  lines.push(`  selector: "${nativeItemHost ? `li[fsds${ir.name}], ` : ""}fsds-${selector}",`);
   lines.push(`  standalone: true,`);
   lines.push(`  imports: [${decoratorImports.join(", ")}],`);
   if (assocProvides) {
@@ -1970,7 +1964,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     // service instance.
     lines.push(`  providers: [FieldAssociationService],`);
   }
-  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}" },`);
+  const hostAttributes = nativeItemHost
+    ? Object.entries(ir.dom.attrs)
+      .filter(([name]) => name !== "role")
+      .map(([name, value]) => `, ${JSON.stringify(name)}: ${JSON.stringify(value)}`).join("")
+    : "";
+  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes} },`);
   lines.push(`  template: \`${escapeAngularTemplateLiteral(template)}\`,`);
   lines.push(`  changeDetection: ChangeDetectionStrategy.OnPush,`);
   lines.push(`})`);
@@ -2010,7 +2009,19 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(`  private readonly segmentEdit: FsdsSegmentEdit = {};`,
       `  protected readonly segmentObserver = afterEveryRender(() => fsdsConfirmSegment(this.segmentEdit, this.behavior.${ir.compositeControl.channel.name}(), this.${lengthProp}, this.${modeProp}, this.${completionProp}));`);
   }
-  if (ir.formSubmission) lines.push(`  protected readonly fsdsFormValues = fsdsFormValues;`);
+  if (ir.formSubmission) {
+    const reset = "this.behavior.reset" + capitalizeAngular(ir.formSubmission.value.channel);
+    lines.push(
+      `  protected readonly fsdsFormValues = fsdsFormValues;`,
+      `  protected readonly fsdsFormOptions = fsdsFormOptions;`,
+      `  private readonly submissionHost: HTMLElement = inject(ElementRef).nativeElement;`,
+      `  private readonly submissionLifetime = inject(DestroyRef);`,
+      `  ngAfterViewInit(): void {`,
+      `    const control = this.submissionHost.querySelector<HTMLSelectElement>("select[data-fsds-form-value]");`,
+      `    if (control) this.submissionLifetime.onDestroy(fsdsObserveSubmission(control, ${reset}${ir.compositeControl?.segmentPolicy ? ", this.segmentEdit" : ""}));`,
+      `  }`,
+    );
+  }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   if (mediaFallbackHelperSource(ir)) lines.push(`  protected readonly fsdsImageError = fsdsImageError;`);
   // Resolved messages: a computed signal over the injected catalog, read by
@@ -4164,5 +4175,7 @@ const VOID_HTML_ELEMENTS_ANGULAR = new Set([
 
 function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
   const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
-  return `@for (entry of ${values}; track $index) { <input type="hidden" data-fsds-form-value="" [attr.name]="${name}" [value]="entry" [disabled]="${disabled}" /> }`;
+  const defaults = `fsdsFormValues(behavior.get${capitalizeAngular(fact.value.channel)}ResetTarget(), '${fact.encoding}', ${fact.omitEmpty})`;
+  const options = `fsdsFormOptions(${values}, ${defaults})`;
+  return `<select multiple hidden data-fsds-form-value="" [attr.name]="${name}" [disabled]="${disabled}">@for (entry of ${options}; track $index) { <option [value]="entry.value" [selected]="entry.selected" [attr.data-fsds-default]="entry.defaultSelected ? '1' : null"></option> }</select>`;
 }

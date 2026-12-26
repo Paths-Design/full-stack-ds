@@ -141,6 +141,101 @@ Operators closed over relational structures, each with a typing rule. The initia
 
 Every derivation is classified into one of five kinds, and the kind is part of the derivation's type: **truth-preserving reorganization** (pivot, sort by intrinsic order) · **meaning-producing derivation** (aggregate, bin, rank — yields new claims) · **lossy but admissible** (dropping uncertainty, sampling, top-N with declared remainder) · **perceptual-only** (no analytical standing: jitter, label collision avoidance, colour ramp choice) · **illegal** for the structure presented. The classification is what lets a downstream consumer know which steps changed what may be inferred.
 
+#### What does a balanced flow prove?
+
+For a graph that requires conservation, compare incoming and outgoing
+amounts at each typed internal node. The equality is over the finite
+numbers supplied as evidence. The checker adds them in exact units of
+2⁻¹⁰⁷⁴, the smallest positive binary64 value. An intermediate sum can
+exceed the range of a number without losing a later cancellation. A
+missing or unusable observation leaves the requirement unproven.
+A [null-tagged payload](../../scripts/analytical-inventory/flow-precision/observations.mjs)
+cannot prove an endpoint or a quantity. Excluding censored values from
+a separate minimum does not authorize dropping an edge or treating its
+bound as a measurement. Test both apparent equality and apparent leakage.
+
+Keep the units and input boundary explicit. For instance, incoming amounts
+of 9007199254740991 and 2 exceed outgoing amounts of 9007199254740990
+and 2 by one. Rounding the totals before comparison hides the leak.
+Reversing the rows must preserve both the judgment and the subject.
+An upstream decimal conversion can already have lost information.
+A tolerance, currency scale or measurement uncertainty needs an explicit
+contract. This check establishes none of them.
+
+Run the [precision replay](../../scripts/analytical-inventory/flow-precision/replay.mjs)
+from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/flow-precision/replay.mjs`.
+The [integer cases](../../scripts/analytical-inventory/flow-precision/predictions.json)
+and [scaled controls](../../scripts/analytical-inventory/flow-precision/holdout-predictions.json)
+compare integer coefficients at a common scale independently of the
+checker. Inspect the edge rows, node subject, evidence class and direction.
+An event total alone cannot establish node balance.
+
+#### Which graph distinction carries the result?
+
+At the middle node of `a → b → c`, compare 10 entering with 7 leaving.
+Keep the endpoints, rows and assertion fixed. Dropping the conservation
+requirement permits this graph without establishing balance. Keeping the
+requirement and omitting the value binding leaves conservation unproven
+on `routed`. With the binding present, the mismatch is a diagnostic on
+`routed.b`. To isolate **which field** matters, supply both numeric fields
+on both sides and change only the binding. Selecting 4 in and 4 out passes.
+Swap the quantities between columns to check that the result follows the
+selected observations. A rebind cannot witness presence, and two fields
+with the same judgment cannot witness a necessary distinction.
+
+Freeze [predictions](../../scripts/analytical-inventory/graph-value/expected.json)
+before filing a witness. Run
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/graph-value/replay.mjs`
+from the root. Inspect both side orders, subjects, erasure motion and the
+common erased image. Compare the inventory by canonical content. An authored
+patch can replace a synthesized specimen of identical content, and a shared
+patch id alone cannot bind an outcome. These contrasts concern the graph
+operator. They do not establish conservation through a rendered view or peer.
+
+#### When does the input relation matter?
+
+An identical field list and grain do not establish interchangeable sources.
+Keep both inputs in the declaration and change only the operator’s `from`.
+A graph reads the selected relation’s observations. A balanced second input
+cannot repair a leak in the first. An input without observations cannot
+borrow the other input’s evidence. For projection, keeping state while
+dropping country loses membership from a country–state nest. Direct sales
+declares no such nest. Keeping both levels is lawful for either input.
+
+Freeze [graph](../../scripts/analytical-inventory/source-selection/graph.json)
+and [projection](../../scripts/analytical-inventory/source-selection/project.json)
+outcomes independently of the implementation. Run
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/replay.mjs`.
+Check the common erased input through the judgment engine. Its judgment must
+follow the source that survives. Swap the observations and preserve a
+same-outcome control to distinguish input selection from a fixed preference
+for a relation name. These local erasures test necessity. They do not
+authorize removing an operand or settle a constructor comparison.
+
+To test where the failure belongs, run
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/exchange.mjs`.
+The [exchange](../../scripts/analytical-inventory/source-selection/exchange.json)
+assigns opposite inputs to two results and swaps them. Inspect the
+diagnostic subjects and each result’s source reading. The status and code
+set stay fixed, so the ordinary outcome comparison skips the pair. Withhold
+the graph source reading, the projection source reading, then both. Check
+the individual results as well as the paired exchange. Losing the source
+association can leave the right error attached to the wrong result.
+
+Use the [association control](../../scripts/analytical-inventory/source-selection/association.json)
+to check more than distinguishability. Clear both source slots, repopulate
+them from the ordered reading and judge the reconstructed inputs. Reversing
+that reading must move the diagnostic to the other result. This check
+supplies the result order, operator roles and inverse name map. It tests
+recovery of those source slots only.
+
+The quotient population counts specimens. Different fixture ids can carry
+the same renamed structure, assertions and evidence. Compare `corpus.live`
+with its `byContent` result and inspect `repeats` before interpreting pair
+counts as independent evidence. Conflicting judgments on identical content
+require investigation before combining them.
+
 ### L3.5 — Task
 
 A task is declared, not inferred. Each task names the invariants any projection serving it must preserve:
@@ -367,6 +462,16 @@ Use the following checks before proposing a verdict.
    represented together. More examples of the same joint deletion cannot
    settle the question.
 
+To distinguish missing evidence from a conflict with an existing witness,
+run the [closure counterfactual](../../packages/ds-codegen/src/analytical/closure.test.ts)
+with `pnpm exec vitest run packages/ds-codegen/src/analytical/closure.test.ts -t "settling unknowns"`.
+The first comparison treats unresolved dependencies as removable in memory.
+If a witnessed operand still blocks the comparison, more verdicts alone
+cannot isolate the proposed distinction. The negative control also ignores
+primitive operands to check that the dependency test reacts while the
+other obligations stay fixed. Neither substitution changes the ledger or
+supports a removal.
+
 Run `pnpm run analytical:closures:gate` and `pnpm run analytical:subtraction:gate`
 for the closure and verdict requirements. The final quotient can separate
 the grounded corpus with unresolved coordinates still available to it.
@@ -405,6 +510,14 @@ before using the judge. Check two different questions.
   insertion order. Placing the projection between the candidate owners
   also changes the sequence of operator kinds. That comparison cannot
   isolate presence even when the observed failure follows the owner.
+
+For [holder admission](../../scripts/analytical-inventory/presence-admission/README.md),
+count occupied slots across the pair. A locator can visit every sum and
+minimum in the same request. Deleting both dimension lists on one input
+passes a changed-side check while conflating two occurrences. A second
+occupied list retained on both inputs also fails because coordinate-wide
+erasure changes both. Use an unrestricted minimum on both sides to isolate
+the sum. Compare the actual images, including any empty parent container.
 
 ### Which result failed?
 
