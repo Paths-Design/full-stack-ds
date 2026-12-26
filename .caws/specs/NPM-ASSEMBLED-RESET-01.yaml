@@ -51,3 +51,8 @@ contracts:
   - name: 'form-reset'
     type: behavior
     path: 'packages/ds-codegen/src/form-submission.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Code b2b13d1d0 and docs 046db95fc. node scripts/release-package-check/verify.mjs --web exit 0 at source 5857547da. NPM-ASSEMBLED-RESET-01/integrated/{readback.py,replay.json} checks lock integrity across 7 tarballs and 10 peer installs with NPM-FORM-CONSUMER-01/merged-reset harness 1485f2daf. node guide/sequence.mjs exit 0, guide/installed/*.json and PNGs retain immediate and settled March 7 and 9 endpoints, three selected days, digits 00 and unchanged callbacks. Composite nullable and afterReset traces verify controlled behavior in Chromium 148. Mixed runner identities do not qualify a release."
+    recorded_at: "2026-12-26T02:33:18.948Z"
