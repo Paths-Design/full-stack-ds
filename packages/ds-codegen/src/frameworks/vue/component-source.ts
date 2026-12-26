@@ -1673,7 +1673,11 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
 
   const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsInterfaceBody = generatePropsInterface(ir);
-  const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
+  const rootControl = assocConsumerPart && ir.dom.part === assocConsumerPart;
+  const options = rootControl
+    ? "defineOptions({ inheritAttrs: false, fsdsFieldControlRoot: true });\n\n"
+    : ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "";
+  const definePropsBody = options + generateDefineProps(ir);
 
   // Build the hook call. Vue's primitives expect getter-shaped controlled
   // values (`() => boolean | undefined`), and value-shaped onChange.
@@ -1939,7 +1943,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
       `  describedBy: ${vueIdRefListExpr(assocProvides.describedBy, undefined, "script")},`,
       `}));`,
       assocProvides.controlSlot
-        ? `const { fieldContext, fieldLabelTarget } = createFieldScope(fieldAssociationValue);`
+        ? `const { fieldContext, fieldLabelTarget, FieldControlContent } = createFieldScope(fieldAssociationValue, ${JSON.stringify(assocProvides.controlSlot)});`
         : `const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);`,
     );
   }
@@ -2245,7 +2249,7 @@ function renderVueDomNode(
   if (node.tag === "slot" || node.tag === "children") {
     if (node.slotName) {
       if (node.slotName === ctx.fieldAssociationControlSlot) {
-        return `${pad}<FieldControlScope :context="fieldContext"><slot name="${node.slotName}" /></FieldControlScope>`;
+        return `${pad}<FieldControlScope :context="fieldContext"><FieldControlContent /></FieldControlScope>`;
       }
       return `${pad}<slot name="${node.slotName}" />`;
     }
@@ -2603,7 +2607,12 @@ function renderVueDomNode(
     // Template scope auto-unwraps the injected ComputedRef (top-level
     // script-setup binding), so the accessor is `.controlId`, not
     // `.value.controlId`.
-    attrs.push(`:id="fieldAssociation?.controlId"`);
+    if (ctx.isRoot) {
+      // A present but undefined fallthrough id must not erase the inherited ID.
+      attrs.push(`v-bind="$attrs"`, `:id="($attrs.id as string | undefined) || fieldAssociation?.controlId"`);
+    } else {
+      attrs.push(`:id="fieldAssociation?.controlId"`);
+    }
     attrs.push(`:aria-describedby="fieldAssociation?.describedBy"`);
   }
 

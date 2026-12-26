@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { renderToString } from "vue/server-renderer";
 import { h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import Field from "../Field.vue";
@@ -14,6 +15,61 @@ import Switch from "../../Switch/Switch.vue";
  * and a slotted Input binds them on its root element.
  */
 describe("Field ↔ Input association", () => {
+  it.each([
+    { type: Input, caller: "different", expected: "different" },
+    { type: Input, caller: undefined, expected: "account" },
+    { type: Checkbox, caller: "account", expected: null },
+    { type: Switch, caller: "account", expected: null },
+  ])("renders a single association before mounting with caller ID $caller", async ({ type, caller, expected }) => {
+    const control = vi.fn(() => h(type as Component, { id: caller }));
+    const markup = await renderToString(h(Field as Component, { name: "email", id: "account" }, {
+      label: () => "الحساب",
+      control,
+      help: () => h(Checkbox as Component, { defaultChecked: true, value: "extra" }),
+    }));
+    const dom = new DOMParser().parseFromString(markup, "text/html");
+    const primary = dom.querySelector<HTMLInputElement>(".field__control input")!;
+    expect(control).toHaveBeenCalledTimes(1);
+    expect(dom.querySelectorAll('input[name="email"]')).toHaveLength(1);
+    expect(dom.querySelector<HTMLLabelElement>("label.field__label")!.control).toBe(primary);
+    expect(primary.id).toBeTruthy();
+    if (expected) expect(primary.id).toBe(expected);
+    else {
+      expect(dom.querySelector(".field__control > label")?.id).toBe("account");
+      expect(primary.id).not.toBe("account");
+    }
+    expect(dom.querySelectorAll('[id="account"]').length).toBeLessThanOrEqual(1);
+  });
+
+  it("retains a single projected subtree through wrapper and parent rerenders", async () => {
+    const scene = ref(0);
+    const control = vi.fn((id: string) => h("div", { id: "layout" }, [
+      h(Input as Component, { id, "data-caller": id }),
+    ]));
+    const wrapper = mount({
+      setup: () => () => {
+        const id = "entry-" + scene.value;
+        return h(Field as Component, { name: "email", id: "account" }, {
+          label: () => "الحساب", control: () => control(id),
+        });
+      },
+    }, { attachTo: document.body });
+    try {
+      const entry = wrapper.get("input").element;
+      expect(control).toHaveBeenCalledTimes(1);
+      for (const index of [0, 1, 2]) {
+        scene.value = index;
+        await nextTick();
+        expect(wrapper.get("input").element).toBe(entry);
+        expect(entry.id).toBe("entry-" + index);
+        expect(entry.dataset.caller).toBe(entry.id);
+        expect(wrapper.get("label").element.control).toBe(entry);
+      }
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("reserves the Field name and label for the control slot", async () => {
     const extra = ref("plain");
     const wrapper = mount(Field as Component, {

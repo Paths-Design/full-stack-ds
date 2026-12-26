@@ -1,6 +1,9 @@
 import {
   computed,
+  Fragment,
   inject,
+  isVNode,
+  onBeforeUpdate,
   onBeforeUnmount,
   onMounted,
   onUpdated,
@@ -8,6 +11,8 @@ import {
   shallowRef,
   useAttrs,
   useId,
+  useSlots,
+  type VNode,
   type ComputedRef,
   type InjectionKey,
 } from "vue";
@@ -53,21 +58,56 @@ export function provideFieldAssociation(
 }
 
 /** Keep auxiliary slots independent even when a composer is itself projected. */
-export function createFieldScope(value: ComputedRef<FieldAssociation>) {
+export function createFieldScope(value: ComputedRef<FieldAssociation>, slot: string) {
   provide(FIELD_ASSOCIATION_KEY, undefined);
-  return createFieldContext(value);
+  const slots = useSlots();
+  // Slot functions can change on a parent update. Evaluate the current
+  // function in render and share the same nodes between inspection and
+  // projection, including the server render before any child can register.
+  const render = shallowRef(slots[slot]);
+  onBeforeUpdate(() => { render.value = slots[slot]; });
+  const nodes = computed(() => render.value?.() ?? []);
+  return {
+    ...createFieldContext(value, nodes),
+    FieldControlContent: () => nodes.value,
+  };
 }
 
-function createFieldContext(value: ComputedRef<FieldAssociation>) {
+function projectedIds(nodes: unknown) {
+  const reserved = new Set<string>();
+  let nativeId: string | undefined;
+  function inspect(value: unknown): void {
+    if (Array.isArray(value)) {
+      value.forEach(inspect);
+      return;
+    }
+    if (!isVNode(value)) return;
+    const { type, props, children } = value;
+    const id = typeof props?.id === "string" && props.id ? props.id : undefined;
+    if (typeof type === "object" && "fsdsFieldControlRoot" in type && type.fsdsFieldControlRoot) {
+      nativeId = id;
+      return;
+    }
+    if (id) reserved.add(id);
+    // Walk transparent wrappers. Never call a component to guess its output.
+    if (typeof type === "string" || type === Fragment) inspect(children);
+  }
+  inspect(nodes);
+  return { nativeId, reserved };
+}
+
+function createFieldContext(value: ComputedRef<FieldAssociation>, nodes?: ComputedRef<VNode[]>) {
   const instanceId = useId();
   const child = shallowRef<{ owner: symbol; id: string; controlIsRoot: boolean }>();
   // Vue forwards caller attributes to the component root. When that root
   // wraps the control, its ID is reserved and cannot also label the input.
+  const projected = computed(() => projectedIds(nodes?.value));
   const association = computed(() => {
     const field = value.value;
     const host = child.value;
-    if (host && !host.controlIsRoot && host.id === field.controlId) {
-      return { ...field, controlId: host.id + "-" + instanceId + "-control" };
+    if (projected.value.reserved.has(field.controlId) ||
+        (host && !host.controlIsRoot && host.id === field.controlId)) {
+      return { ...field, controlId: field.controlId + "-" + instanceId + "-control" };
     }
     return field;
   });
@@ -84,7 +124,8 @@ function createFieldContext(value: ComputedRef<FieldAssociation>) {
       }
     },
   };
-  const fieldLabelTarget = computed(() => child.value?.controlIsRoot ? child.value.id : association.value.controlId);
+  const fieldLabelTarget = computed(() => projected.value.nativeId ??
+    (child.value?.controlIsRoot ? child.value.id : association.value.controlId));
   return { fieldContext, fieldLabelTarget };
 }
 

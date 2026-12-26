@@ -43,7 +43,8 @@ describe("field association adapters", () => {
     expect(react).toContain("<FieldAssociationContext.Provider value={fieldAssociationValue}>{slots?.entry}</FieldAssociationContext.Provider>");
     expect(react).toContain("<FieldAssociationContext.Provider value={null}>");
     const vue = generateVueComponentSource(ir);
-    expect(vue).toContain('<FieldControlScope :context="fieldContext"><slot name="entry" /></FieldControlScope>');
+    expect(vue).toContain('createFieldScope(fieldAssociationValue, "entry")');
+    expect(vue).toContain('<FieldControlScope :context="fieldContext"><FieldControlContent /></FieldControlScope>');
     expect(vue).toContain('<slot name="help" />');
     const svelte = generateSvelteComponentSource(ir);
     expect(svelte).toContain("<FieldControlScope association={() => fieldAssociationValue} content={entry} />");

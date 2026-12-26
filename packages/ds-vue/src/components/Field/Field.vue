@@ -73,7 +73,7 @@ const fieldAssociationValue = computed(() => ({
   defaultValue: props.defaultValue,
   describedBy: [slots.help && props.status !== 'invalid' ? `${instanceId}-help` : null, slots.error && props.status === 'invalid' ? `${instanceId}-error` : null].filter(Boolean).join(' ') || undefined,
 }));
-const { fieldContext, fieldLabelTarget } = createFieldScope(fieldAssociationValue);
+const { fieldContext, fieldLabelTarget, FieldControlContent } = createFieldScope(fieldAssociationValue, "control");
 // @generated:end
 
 // @custom:start trailing
@@ -89,7 +89,7 @@ const { fieldContext, fieldLabelTarget } = createFieldScope(fieldAssociationValu
       </label>
     </div>
     <div :class="'field__control'">
-      <FieldControlScope :context="fieldContext"><slot name="control" /></FieldControlScope>
+      <FieldControlScope :context="fieldContext"><FieldControlContent /></FieldControlScope>
     </div>
     <div :class="'field__meta'">
       <span :class="'field__help'" :id="`${instanceId}-help`">
