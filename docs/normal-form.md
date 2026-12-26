@@ -118,6 +118,8 @@ Calendar and OTP share an obligation to serialize an assembled value for a form.
 
 The same distinction applies to structure. Breadcrumbs, NavList and NavTree have projected list items. Only NavTree also matches the native list-item root rule. A list-shaped option must keep its option semantics. Even an identical tag can mislead. Calendar and Table use header cells, but only Table exposes a header cell for the caller to compose.
 
+A runtime version can change which consumers reach a shared operation. Consider the React [Stack primitive](../packages/ds-codegen/src/frameworks/react/primitive-source.ts). Carousel needs its root element to manage the slide sequence. Walkthrough needs its root element to position the tour. On each supported React peer, compare a native button with a Stack rendered as a button. Check the ref on mount and on removal. Then click Next and observe the visible slide and callback. Place the tour against a known anchor and measure its bounds. Identical markup can survive a lost ref, so markup equality alone would miss both failures.
+
 Use the [implementation guide](codegen-authority.md#find-the-smallest-shared-fix) to locate the owner, [consumer projection doctrine](architecture/consumer-projection-doctrine.md#prove-a-promise-at-the-point-of-use) to design the observation and [release procedure](release-procedure.md#qualifying-consumer-evidence) to bind it to installed archives.
 
 ## The seven properties
