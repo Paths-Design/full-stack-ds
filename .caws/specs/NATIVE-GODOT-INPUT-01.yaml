@@ -1,9 +1,11 @@
 id: NATIVE-GODOT-INPUT-01
 title: 'Preserve native Godot text editing through controlled owner acceptance'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Installed Godot LineEdit differential, history and controlled authority replay match the gated candidate.'
 created_at: '2026-12-26T05:44:44.074Z'
-updated_at: '2026-12-26T05:44:51.308Z'
+updated_at: '2026-12-26T19:17:58.917Z'
 created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
 blast_radius:
   modules:
