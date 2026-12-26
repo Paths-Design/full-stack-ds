@@ -1,0 +1,50 @@
+id: REL-SOURCE-SELECTION-01
+title: 'Test source relation selection across conservation and nested projection'
+mode: feature
+lifecycle_state: active
+worktree: source-selection
+created_at: '2026-12-26T00:55:58.765Z'
+updated_at: '2026-12-26T00:56:04.981Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/source-selection'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+    - 'packages/ds-codegen/src/analytical/necessity.test.ts'
+    - 'packages/ds-codegen/src/analytical/subtraction.test.ts'
+    - 'packages/ds-codegen/src/analytical/support.test.ts'
+    - 'packages/ds-codegen/src/analytical/closure.test.ts'
+    - 'packages/ds-codegen/src/analytical/freeze.test.ts'
+    - 'packages/ds-codegen/src/analytical/erasure-audit.test.ts'
+    - 'packages/ds-codegen/src/analytical/legacy-comparison.test.ts'
+    - 'packages/ds-codegen/src/analytical/final-quotient.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/witnesses.json'
+    - 'packages/ds-contracts/analytical-fixtures/subtraction-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/legacy-erasure-comparison.json'
+  out: []
+invariants:
+  - 'Preserve the frozen independent oracle, binding laws and unrelated decisions. Keep graph constructor and transfer claims separate.'
+acceptance:
+  - id: A1
+    given: 'two source relations with the same fields'
+    when: 'changing only graph or projection input'
+    then: 'verify frozen judgments, subjects, lawful common images and both witness orders'
+  - id: A2
+    given: 'balanced, leaking, unseen and membership-preserving controls'
+    when: 'the source changes'
+    then: 'preserve uncertainty and refuse non-discriminating outcomes'
+  - id: A3
+    given: 'the full subtraction population'
+    when: 'filing independently supported witnesses'
+    then: 'reconcile all footprint, closure and standing changes with no unrelated promotions'
+non_functional: {}
+contracts:
+  - name: 'source-selection'
+    type: behavior

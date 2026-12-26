@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Consumer Projection Doctrine
 owner: "@darianrosebrook"
-updated: 2026-06-11
+updated: 2026-12-25
 governs:
   - docs/normal-form.md
   - docs/architecture/component-layering.md
@@ -129,6 +129,28 @@ Documentation may add guidance, caveats, examples, and composition advice. It sh
 A2UI should expose only the surface an agent is allowed to depend on: designed props, valid value kinds, enum domains, events/channels, form participation, usage hints, and children policy. Renderer seams such as `className`, `style`, refs, raw HTML attributes, and function-valued callbacks are not agent capability; they are implementation detail.
 
 Framework previews should boot the real generated packages, not examples that merely resemble them. The preview is evidence that realization still works; it is not product documentation by assertion.
+
+## Prove a promise at the point of use
+
+A consumer promise names an input, its destination and an observable effect.
+For a localized control, supply distinctive text and read the accessible name
+of the element a keyboard user reaches. An attribute on a wrapper can contain
+the right words while the control remains unnamed. For actions, activate the
+intended control and check the payload, call count and absence of a sibling
+callback. A Chip’s primary action and dismissal are separate promises.
+
+The contract decides who supplies [localized text](localization.md).
+A required label remains a direct input under a provider. Compile both a
+valid use and one missing that label against the public package. Check the
+diagnostic identifies the missing input. For raw custom-element markup,
+exercise the actual element before and after its input changes. HTML alone
+cannot enforce a TypeScript requirement.
+
+Record which contracts use the [same rule](../codegen-authority.md#find-the-smallest-shared-fix),
+which targets emit it and which installed consumers exhibited the effect.
+A generated declaration, an accepted build and a successful interaction
+answer different questions. Report the narrowest claim supported by the
+observations.
 
 ## Review test
 
