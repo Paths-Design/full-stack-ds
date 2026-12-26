@@ -1,9 +1,10 @@
 id: NATIVE-CALENDAR-LEGIBILITY-01
 title: 'Preserve readable localized Compose calendar headings at enlarged text sizes'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: native-calendar-legibility
 created_at: '2026-12-26T05:56:48.166Z'
-updated_at: '2026-12-26T05:56:48.166Z'
+updated_at: '2026-12-26T05:56:53.887Z'
 created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
 blast_radius:
   modules:
