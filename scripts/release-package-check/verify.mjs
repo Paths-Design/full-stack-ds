@@ -9,6 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { publicSurface } from "./api.mjs";
+import { assertIOSInputPayload } from "./native-ios.mjs";
 import { assertNativeInputPayload } from "./native-input.mjs";
 import { assertReleasePayload } from "./payload.mjs";
 import { registryChecks, writeCandidate } from "./matrix.mjs";
@@ -67,7 +68,7 @@ const inventory = {
   svelte: "9a857260996c8751666145b7f501e67f3ab0d342b0bcc628b160d2ea227f083d",
   angular: "484d98c0c59a7c52d7570619398ad0f43bc38efd3d4055687a6687fe57a3088f",
   lit: "90ddecb6d2cc9be3341adb870e4f54b612060f165511f890f598a0d9b950ba7d",
-  "react-native": "11277f65e559b050c8d1ddb920e9b4e93c72f6d7680f8138e7287333fadd61f2",
+  "react-native": "b495544c75e1743f8e4fcd12e59072da54522215f776be2e68b1a4cc2ce0f59d",
   iconography: ["index.mjs", "index.d.ts", "README.md", "LICENSE", "THIRD_PARTY_NOTICES", "package.json"],
 };
 const tarballs = [];
@@ -103,7 +104,10 @@ for (const name of names) {
     wildcardWitnesses: {},
   };
   const checked = assertReleasePayload({ manifest, files, expected });
-  if (name === "react-native") assertNativeInputPayload(directory, files);
+  if (name === "react-native") {
+    assertNativeInputPayload(directory, files);
+    assertIOSInputPayload(directory, files);
+  }
   if (["react", "vue", "lit"].includes(name)) {
     const facadeTargets = Object.values(manifest.exports).filter(value => value && typeof value === "object" && typeof value.require === "string").map(value => value.require.slice(2));
     assert.deepEqual([...files.keys()].filter(path => path.endsWith(".cjs")).sort(), facadeTargets.sort(), name + ": only public CommonJS facades may be packed");
