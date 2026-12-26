@@ -1607,7 +1607,7 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
     lines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
   }
   if (ir.compositeControl?.segmentPolicy) lines.push(`import { afterEveryRender } from "@angular/core";`);
-  if (ir.nativeTextChannels?.length || hasDelayedEntry(ir)) lines.push(`import { afterNextRender } from "@angular/core";`);
+  if (ir.nativeTextChannels?.length) lines.push(`import { afterNextRender } from "@angular/core";`);
   // CODEGEN-EMIT-LINT-HYGIENE-01: compound parts usually host on <fsds-stack>,
   // but native-table composition (Table) renders raw table elements — import
   // StackComponent only when the body actually references it.
@@ -2028,8 +2028,11 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   if (mediaFallbackHelperSource(ir)) lines.push(`  protected readonly fsdsImageError = fsdsImageError;`);
   if (hasDelayedEntry(ir)) {
     lines.push(
-      `  @ViewChild("entryRoot") private entryRoot?: ElementRef<Element>;`,
-      `  protected readonly entryMount = afterNextRender(() => fsdsAlignEntry(this.entryRoot?.nativeElement ?? null));`,
+      // A programmatic consumer can run local detection before the next
+      // application render. Align the transition while it is still pending.
+      `  @ViewChild("entryRoot") private set entryRoot(root: ElementRef<Element> | undefined) {`,
+      `    fsdsAlignEntry(root?.nativeElement ?? null);`,
+      `  }`,
     );
   }
   // Resolved messages: a computed signal over the injected catalog, read by

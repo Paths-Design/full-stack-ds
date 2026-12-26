@@ -1,7 +1,6 @@
 // @generated:start imports
 import { Component, Input, ChangeDetectionStrategy, ViewChild, type ElementRef } from "@angular/core";
 import { NgClass } from "@angular/common";
-import { afterNextRender } from "@angular/core";
 // @generated:end
 
 // @custom:start imports
@@ -43,8 +42,9 @@ function fsdsAlignEntry(root: Element | null): void {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpinnerComponent {
-  @ViewChild("entryRoot") private entryRoot?: ElementRef<Element>;
-  protected readonly entryMount = afterNextRender(() => fsdsAlignEntry(this.entryRoot?.nativeElement ?? null));
+  @ViewChild("entryRoot") private set entryRoot(root: ElementRef<Element> | undefined) {
+    fsdsAlignEntry(root?.nativeElement ?? null);
+  }
   @Input() size?: SpinnerSize;
   @Input() thickness?: SpinnerThickness;
   @Input() ariaHidden?: boolean;

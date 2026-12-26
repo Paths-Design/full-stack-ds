@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
 import { corpusIR } from "./frameworks/corpus-fixtures.js";
+import { generateAngularComponentSource } from "./frameworks/angular/component-source.js";
 import { entryAlignmentSource, hasDelayedEntry } from "./entry-alignment.js";
 
 describe("root visibility entry", () => {
+  it("aligns the queried Angular root during local view detection", () => {
+    const indicator = { ...corpusIR("Spinner"), name: "DelayedIndicator" };
+    const source = generateAngularComponentSource(indicator);
+    expect(source).toContain("#entryRoot");
+    expect(source).toMatch(/@ViewChild\("entryRoot"\) private set entryRoot\([^)]+\) \{\s+fsdsAlignEntry\(root\?\.nativeElement \?\? null\);/);
+    expect(source).not.toContain("afterNextRender");
+    expect(generateAngularComponentSource(corpusIR("Divider"))).not.toContain("#entryRoot");
+  });
+
   it("requires a hidden entry and a delayed visibility transition on the same root", () => {
     const ir = corpusIR("Spinner");
     expect(hasDelayedEntry(ir)).toBe(true);
