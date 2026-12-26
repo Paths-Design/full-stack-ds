@@ -6,6 +6,9 @@ import unittest
 from verify_ime import parse, verify_capture, verify_trace
 
 
+RUN = "a" * 32
+
+
 class CaptureTest(unittest.TestCase):
     def test_input_receipt_and_installed_bytes_are_both_required(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -246,19 +249,33 @@ class ImeTraceTest(unittest.TestCase):
     def test_rejects_duplicate_truncated_and_failed_instrumentation(self):
         line = "INSTRUMENTATION_STATUS: phase=initial\n"
         with self.assertRaisesRegex(ValueError, "Duplicate"):
-            parse(line + line, "compose")
+            parse(line + line, "compose", RUN)
         with self.assertRaisesRegex(ValueError, "incomplete"):
-            parse(line, "compose")
+            parse(line, "compose", RUN)
         with self.assertRaisesRegex(ValueError, "probe result"):
-            parse(line + "INSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_CODE: 0\n", "compose")
+            parse(f"INSTRUMENTATION_STATUS: capture={RUN}:compose\n" + line + "INSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_CODE: 0\n", "compose", RUN)
+
+    def test_rejects_replayed_observations_even_with_current_terminal_marker(self):
+        line = "INSTRUMENTATION_STATUS: capture={}:{}\nINSTRUMENTATION_STATUS_CODE: 1\n"
+        result = f"INSTRUMENTATION_RESULT: probe=captured:compose:{RUN}\nINSTRUMENTATION_CODE: -1\n"
+        for stale in [line.format("b" * 32, "compose"), line.format(RUN, "finish"),
+                      "INSTRUMENTATION_STATUS_CODE: 1\n"]:
+            with self.assertRaisesRegex(ValueError, "capture"):
+                parse(stale + result, "compose", RUN)
+        with self.assertRaisesRegex(ValueError, "probe result"):
+            parse(line.format(RUN, "compose") + result.replace(RUN, "b" * 32), "compose", RUN)
+        with self.assertRaisesRegex(ValueError, "run ID"):
+            parse(line.format("", "compose") + result.replace(RUN, ""), "compose", "")
 
     def test_result_identifies_the_action_and_terminates_the_trace(self):
-        status = "INSTRUMENTATION_STATUS: phase=initial\nINSTRUMENTATION_STATUS_CODE: 1\n"
-        result = "INSTRUMENTATION_RESULT: probe=captured:batchCancel\nINSTRUMENTATION_CODE: -1\n"
-        self.assertEqual(parse(status + result, "batchCancel"), [{"phase": "initial"}])
+        status = f"INSTRUMENTATION_STATUS: capture={RUN}:batchCancel\nINSTRUMENTATION_STATUS: phase=initial\nINSTRUMENTATION_STATUS_CODE: 1\n"
+        result = f"INSTRUMENTATION_RESULT: probe=captured:batchCancel:{RUN}\nINSTRUMENTATION_CODE: -1\n"
+        self.assertEqual(parse(status + result, "batchCancel", RUN), [{"phase": "initial"}])
         with self.assertRaisesRegex(ValueError, "probe result"):
-            parse(status + result, "restartCancel")
+            parse(status + result.replace("batchCancel", "restartCancel"), "batchCancel", RUN)
         with self.assertRaisesRegex(ValueError, "after result"):
-            parse(result + status, "batchCancel")
+            parse(result + status, "batchCancel", RUN)
+        with self.assertRaisesRegex(ValueError, "capture"):
+            parse(status + result, "restartCancel", RUN)
         with self.assertRaisesRegex(ValueError, "record order"):
-            parse(status.replace("CODE: 1", "CODE: 1: extra") + result, "batchCancel")
+            parse(status.replace("CODE: 1", "CODE: 1: extra") + result, "batchCancel", RUN)

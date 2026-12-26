@@ -37,7 +37,10 @@ probe=$("${device[@]}" shell pm path probe.otp)
 [[ $probe =~ ^package:/data/app/[-A-Za-z0-9_=~+]+/probe\.otp-[-A-Za-z0-9_=~+]+/base\.apk$ ]]
 "${device[@]}" pull "${probe#package:}" "$out/installed-probe.apk"
 cmp "$out/probe.apk" "$out/installed-probe.apk"
+# Retain the expected ID outside the trace directory for offline verification.
+run_id=$(python3 -c 'import uuid; print(uuid.uuid4().hex)')
+echo "IME run ID: $run_id"
 for action in pendingArrow arrow refocus commitDetach commitRestart batchCancel ownerBatch restartFinish restartCancel control compose finish cancel insert invalid nested cancelSecond backspace reconnect closeDuringComposition staleFinish staleCancel modern receiveClipboard autofill; do
-  "${device[@]}" shell am instrument -w -e action "$action" probe.otp/.OtpProbe > "$out/$action.log" 2>&1
+  "${device[@]}" shell am instrument -w -e action "$action" -e runId "$run_id" probe.otp/.OtpProbe > "$out/$action.log" 2>&1
 done
-python3 -B "$here/../verify_ime.py" "$out" --apk "$apk" --source "$4" --native "$5" --icon "$6" | tee "$out/result.log"
+python3 -B "$here/../verify_ime.py" "$out" --run-id "$run_id" --apk "$apk" --source "$4" --native "$5" --icon "$6" | tee "$out/result.log"

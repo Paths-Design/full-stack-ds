@@ -1,6 +1,7 @@
 """Verify ordered status records from the packed consumer's OtpProbe."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 from verify_otp import digest_file, expect, verify_identity
@@ -52,7 +53,9 @@ def verify_capture(directory, expected_apk):
            "installed probe APK")
 
 
-def parse(text, action):
+def parse(text, action, run_id):
+    if not re.fullmatch(r"[0-9a-f]{32}", run_id):
+        raise ValueError("Invalid run ID")
     records, current = [], {}
     result = []
     for line in text.splitlines():
@@ -65,12 +68,13 @@ def parse(text, action):
             current[key] = json.loads(value) if key in ("digits", "labels") else value
         elif line.startswith("INSTRUMENTATION_STATUS_CODE: "):
             expect(line.split(": ", 1)[1], "1" if len(records) % 2 == 0 else "2", "record order")
+            expect(current.pop("capture", None), f"{run_id}:{action}", "capture")
             records.append(current)
             current = {}
         elif line.startswith("INSTRUMENTATION_"):
             result.append(line)
     expect(current, {}, "incomplete observation")
-    expect(result, ["INSTRUMENTATION_RESULT: probe=captured:" + action, "INSTRUMENTATION_CODE: -1"], "probe result")
+    expect(result, [f"INSTRUMENTATION_RESULT: probe=captured:{action}:{run_id}", "INSTRUMENTATION_CODE: -1"], "probe result")
     return records
 
 
@@ -114,6 +118,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--apk", required=True, type=Path, help="Expected consumer APK from the build")
+    parser.add_argument("--run-id", required=True, help="Expected ID from the host runner output")
     parser.add_argument("--source", required=True)
     parser.add_argument("--native", required=True)
     parser.add_argument("--icon", required=True)
@@ -123,7 +128,7 @@ if __name__ == "__main__":
     errors = []
     for case in CASES:
         try:
-            trace = parse((args.directory / (case + ".log")).read_text(), case)
+            trace = parse((args.directory / (case + ".log")).read_text(), case, args.run_id)
             verify_trace(case, trace, identities)
             print(case, "verified")
         except (OSError, ValueError, KeyError, TypeError) as error:

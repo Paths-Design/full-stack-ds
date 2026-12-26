@@ -22,12 +22,14 @@ public final class OtpProbe extends Instrumentation {
     private final List<String> labels = new ArrayList<>();
     private Activity activity;
     private String action;
+    private String runId;
     private InputConnection connection;
     private String failure;
 
     public void onCreate(Bundle args) {
         super.onCreate(args);
         action = args.getString("action");
+        runId = args.getString("runId");
         start();
     }
     void walk(View v) {
@@ -52,6 +54,7 @@ public final class OtpProbe extends Instrumentation {
             result.putInt("focus",fields.indexOf(activity.getCurrentFocus()));
         });
         if (fields.size() != 6) throw new IllegalStateException("Expected six inputs, got " + fields.size());
+        result.putString("capture", runId + ":" + action);
         sendStatus(1, result);
     }
     // Drive the actual installed manager with a deliberately obsolete event count.
@@ -241,6 +244,7 @@ public final class OtpProbe extends Instrumentation {
                 raw.putString("text", field.getText().toString());
                 raw.putInt("spanStart", BaseInputConnection.getComposingSpanStart(field.getText()));
                 raw.putInt("spanEnd", BaseInputConnection.getComposingSpanEnd(field.getText()));
+                raw.putString("capture", runId + ":" + action);
                 sendStatus(2, raw);
             } catch (Exception ex) { failure = ex.toString(); }
         });
@@ -308,7 +312,7 @@ public final class OtpProbe extends Instrumentation {
             } else if ("insert".equals(action)) {
                 edit("commit", "123456");
             } else throw new IllegalArgumentException(action);
-            out.putString("probe", "captured:" + action);
+            out.putString("probe", "captured:" + action + ":" + runId);
             finish(Activity.RESULT_OK,out);
         } catch (Throwable ex) {
             out.putString("failure",ex.toString());
