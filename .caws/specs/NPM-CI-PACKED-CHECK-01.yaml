@@ -1,9 +1,11 @@
 id: NPM-CI-PACKED-CHECK-01
 title: 'Run the packed web package check in CI'
 mode: chore
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Packed web package check runs in CI and passed on its first hosted run 51891457225'
 created_at: '2026-12-26T01:46:35.504Z'
-updated_at: '2026-12-26T02:14:46.196Z'
+updated_at: '2026-12-26T03:57:36.477Z'
 created_by_session: '7447e685-a246-40b0-a6ce-11fc23a046b1'
 blast_radius:
   modules:
