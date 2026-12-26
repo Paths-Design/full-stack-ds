@@ -1,3 +1,4 @@
+import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
@@ -41,6 +42,7 @@ import type {
   BindingExpression,
   BindingPredicateOp,
   ComponentIR,
+  PartIR,
   DomNodeIR,
   IdRefIR,
   IterationIR,
@@ -1124,15 +1126,7 @@ export function generateAngularCompoundStateParts(
  */
 function generateCompoundPartComponent(
   ir: ComponentIR,
-  part: {
-    details?: import("../../ir.js").PartIR["details"];
-    name: string;
-    semanticElement?: string;
-    isExplicitSubcomponent?: true;
-    layoutVariant?: string;
-    nativeTag?: string;
-    isProjectedCollectionItem?: true;
-  },
+  part: PartIR,
 ): string {
   const subName = `${ir.name}${part.name[0].toUpperCase()}${part.name.slice(1)}`;
   const className = `${subName}Component`;
@@ -1141,10 +1135,7 @@ function generateCompoundPartComponent(
   // A projected list item must be the immediate child of its list. Angular
   // keeps the component host, so putting the role on a nested Stack leaves
   // the list with a generic child and puts item semantics one level too deep.
-  const explicitListItem = part.isExplicitSubcomponent &&
-    (part.nativeTag ?? part.semanticElement) === "li" &&
-    part.details?.aria?.role === "listitem";
-  if (explicitListItem || part.nativeTag === "li") {
+  if (isProjectedListItem(part)) {
     return [
       `@Component({`,
       `  selector: "li[fsds${subName}], fsds-${toKebab(subName)}",`,
@@ -1899,7 +1890,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
         }
       : {}),
   };
-  const nativeItemHost = ir.dom.tag === "li";
+  const nativeItemHost = nativeListItemRoot(ir) !== undefined;
   const rawTemplate = nativeItemHost
     ? ir.dom.children.map(child => renderAngularDomNode(child, { ...ctx, isRoot: false }, 0)).join("\n")
     : renderAngularDomNode(ir.dom, ctx, 0);

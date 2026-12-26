@@ -40,6 +40,12 @@ on the host reaches the inner box by inheritance. Lit resets the boundary
 with `:host(...)` inside the shadow tree. Angular primitive layout uses
 layered CSS so that component and consumer rules can take precedence.
 
+Check the part’s role before deciding which element owns its geometry.
+[The list ownership rules](../../../packages/ds-codegen/src/list-ownership.ts)
+distinguish a projected item in NavList, Breadcrumbs or NavTree from a
+Shuttle option. Both can use `li`. Moving an option’s role to a generic
+list-item host would break its association with the listbox.
+
 Identify the element that owns the geometry before moving either marker.
 In the [Angular branch example](../../../packages/ds-angular/README.md#navigation-branches),
 `li[fsdsNavTree]` is the list item, host and rendered box. Both markers

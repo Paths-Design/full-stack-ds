@@ -10,6 +10,7 @@
  * by the hand-authored @custom:start tests block in the component's test file.
  */
 import type { ComponentIR, NormalizedChannelIR, DomNodeIR } from "../../ir.js";
+import { nativeListItemRoot } from "../../list-ownership.js";
 import { renderSections, type Section } from "../../preserve.js";
 import {
   buildComponentTestPlan,
@@ -704,9 +705,8 @@ export function generateLitTest(ir: ComponentIR): string {
   }
   // A neutral custom element inside a native list item does not own the
   // item's name. Match the light DOM that the browser parses before upgrade.
-  const nativeItem = plan.accessibility.needsListParent && ir.dom?.tag === "li";
-  const assignedList = nativeItem && ir.dom?.children.some(node =>
-    node.tag === "ul" && node.children.some(child => child.tag === "children"));
+  const nativeItem = nativeListItemRoot(ir);
+  const assignedList = nativeItem?.list;
   const itemLabel = nativeItem && plan.accessibility.labelInput?.name === "aria-label"
     ? plan.accessibility.labelInput.value : undefined;
   if (plan.accessibility.labelInput && itemLabel === undefined) {

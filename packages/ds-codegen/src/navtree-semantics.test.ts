@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadCorpusContract } from './frameworks/corpus-fixtures.js';
 import { buildComponentIR } from './ir.js';
+import { isProjectedListItem, nativeListItemRoot } from './list-ownership.js';
 import { generateAngularComponentSource } from './frameworks/angular/component-source.js';
 import { generateLitComponentSource } from './frameworks/lit/component-source.js';
 import { generateLitTest } from './frameworks/lit/tests.js';
@@ -40,6 +41,62 @@ describe('native list branch ownership', () => {
     expect(branch).toContain("<div class=${'" + ir.cssPrefix + "__list'}>");
     expect(branch).not.toMatch(/<ul\b|as="ul"/);
   });
+  it.each(['NavList', 'Breadcrumbs', 'NavTree'])('keeps native item ownership in %s', name => {
+    const ir = buildComponentIR(loadCorpusContract(name));
+    const angular = generateAngularComponentSource(ir);
+    const part = angular.split(`selector: "li[fsds${name}Item]`)[1]!.split('export class')[0]!;
+    expect(part).toContain('"role": "listitem"');
+    expect(part).toContain('<ng-content />');
+    expect(part).not.toContain('<fsds-stack');
+    const lit = generateLitComponentSource(ir).split(`export class ${name}ItemElement`)[1]!.split('export class')[0]!;
+    if (name === 'NavTree') {
+      expect(lit).not.toContain('this.setAttribute("role", "listitem")');
+      expect(lit).toContain('data-fsds-last-sibling');
+    } else {
+      expect(lit).toContain('this.setAttribute("role", "listitem")');
+      expect(lit).not.toContain('data-fsds-last-sibling');
+    }
+  });
+
+  it.each(['Shuttle', 'Command', 'Select'])('preserves the options in %s', name => {
+    const ir = buildComponentIR(loadCorpusContract(name));
+    const angular = generateAngularComponentSource(ir);
+    const lit = generateLitComponentSource(ir);
+    expect(angular).toContain('role="option"');
+    expect(angular).not.toContain('"role": "listitem"');
+    expect(lit).toMatch(/role="option"|setAttribute\("role", "option"\)/);
+    expect(lit).not.toContain('data-fsds-last-sibling');
+  });
+
+  it('respects an explicit option on a native li root in the component and fixture', () => {
+    const contract = loadCorpusContract('NavTree');
+    const ir = buildComponentIR({
+      ...contract, a11y: { ...contract.a11y, role: 'option' },
+    });
+    expect(ir.root.rootRole).toBe('option');
+    const angular = generateAngularComponentSource(ir);
+    const lit = generateLitComponentSource(ir);
+    expect.soft(angular).not.toContain('li[fsdsNavTree],');
+    expect.soft(angular).toMatch(/<li [^>]*role="option"/);
+    expect.soft(lit).toMatch(/<li [^>]*role="option"/);
+    expect.soft(lit).not.toContain('data-fsds-last-sibling');
+    expect(generateLitTest(ir)).not.toContain('list.append(item)');
+  });
+
+  it('leaves conflicting roles and interactive descendants with their own renderer', () => {
+    const ir = buildComponentIR(loadCorpusContract('NavTree'));
+    const root = ir.dom!;
+    const item = ir.compoundParts.find(part => part.name === 'item')!;
+    expect(nativeListItemRoot(ir)?.list?.part).toBe('list');
+    expect(isProjectedListItem(item)).toBe(true);
+    expect(isProjectedListItem({ ...item, details: { ...item.details, interactive: true } })).toBe(false);
+    expect(isProjectedListItem({ ...item, isExplicitSubcomponent: undefined })).toBe(false);
+    expect(nativeListItemRoot({ ...ir, dom: { ...root, attrs: { ...root.attrs, role: 'option' } } })).toBeUndefined();
+    expect(nativeListItemRoot({
+      ...ir, dom: { ...root, bindings: { ...root.bindings, role: { kind: 'prop', prop: 'itemRole' } } },
+    })).toBeUndefined();
+  });
+
   it('retains roles and native semantics for unrelated interactive roots', () => {
     const ir = buildComponentIR(loadCorpusContract('ToggleSwitch'));
     expect(generateLitComponentSource(ir)).toContain('role="switch"');

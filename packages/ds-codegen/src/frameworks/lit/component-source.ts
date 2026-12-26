@@ -1,3 +1,4 @@
+import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { externalLabelProjection } from "./label-association.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
@@ -39,6 +40,7 @@ import type {
   BindingExpression,
   BindingPredicateOp,
   ComponentIR,
+  PartIR,
   DomNodeIR,
   IdRefIR,
   IterationIR,
@@ -662,20 +664,13 @@ function generateClassMapObject(ir: ComponentIR): string {
  */
 function generateCompoundPartClass(
   ir: ComponentIR,
-  part: {
-    details?: import("../../ir.js").PartIR["details"];
-    name: string;
-    semanticElement?: string;
-    isExplicitSubcomponent?: true;
-    layoutVariant?: string;
-    nativeTag?: string;
-  },
+  part: PartIR,
 ): string {
   const subName = `${ir.name}${part.name[0].toUpperCase()}${part.name.slice(1)}`;
   const className = `${subName}Element`;
   const elementName = `fsds-${toKebabCase(subName)}`;
   const cssClass = `${ir.cssPrefix}__${part.name}`;
-  const nativeItemWrapper = ir.dom?.tag === "li" && (part.nativeTag ?? part.semanticElement) === "li";
+  const nativeItemWrapper = nativeListItemRoot(ir) !== undefined && isProjectedListItem(part);
   const renderedTag = nativeItemWrapper ? "div" : part.isExplicitSubcomponent
     ? part.nativeTag ?? part.semanticElement
     : part.semanticElement;
@@ -685,10 +680,8 @@ function generateCompoundPartClass(
       : "";
   const variantAttr =
     part.layoutVariant === "horizontal" ? ` variant="horizontal"` : "";
-  // LIT-HOST-LISTITEM-ROLE (see generateDomTreeClassBody): a compound part
-  // whose semantic element is `li` has its host standing in for the list
-  // item inside the consumer's list — same host-role compensation. Stamped
-  // in connectedCallback, not the constructor (custom-elements spec).
+  // A projected part inside a caller-owned li leaves its role on that item.
+  // Other compound hosts expose their role when the element connects.
   const hostOwnsItemRole = renderedTag === "li" && part.details?.aria?.role === "listitem";
   const hostRoleLines =
     renderedTag === "li" || part.details?.interactive && part.details.aria?.role
@@ -1970,12 +1963,12 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   // that declare `a11y.role: "switch"` (ToggleSwitch) keep the implicit
   // `<button>` role, which makes `aria-checked` an axe-illegal attribute.
   // Mirrors how React's emitter spreads `role="switch"` onto the element.
+  const nativeItem = nativeListItemRoot(ir);
   const rootForRender: DomNodeIR =
-    ir.dom.tag === "li" ? {
+    nativeItem ? {
       ...ir.dom, tag: "div", attrs: { ...ir.dom.attrs, role: "presentation" },
       children: ir.dom.children.map(node =>
-        node.tag === "ul" && node.children.some(child => child.tag === "children")
-          ? { ...node, tag: "div" } : node),
+        node === nativeItem.list ? { ...node, tag: "div" } : node),
     } :
     ir.root.rootRole && !ir.dom.attrs["role"] && !ir.dom.bindings["role"]
       ? {
@@ -1998,9 +1991,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
-  const assignedList = ir.dom.tag === "li"
-    ? ir.dom.children.find(node => node.tag === "ul" && node.children.some(child => child.tag === "children"))
-    : undefined;
+  const assignedList = nativeItem?.list;
   lines.push(...litStaticStylesLine(ir, undefined, "", assignedList?.part
     ? { listClass: ir.cssPrefix + "__" + assignedList.part } : undefined));
   lines.push(``);
