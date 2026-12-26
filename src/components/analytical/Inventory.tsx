@@ -3,7 +3,8 @@ import { Hierarchy } from "./Hierarchy";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { InventoryCase } from "../../../packages/ds-codegen/src/analytical/inventory.js";
-import { LotComparison, readLots } from "./LotComparison";
+import { projectLots } from "../../../scripts/analytical-inventory/regional/lot-readback";
+import { LotComparison } from "./LotComparison";
 import type { InventoryDensity, InventoryUpload } from "../../../scripts/analytical-composite-preview.js";
 
 const rowKey = (row: InventoryCase["rows"][number]) => JSON.stringify([row.region, row.key]);
@@ -109,10 +110,10 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
   useEffect(() => () => activeRequest.current?.abort(), []);
   const result = upload.kind === "selection" ? upload.result : upload.kind === "example" ? (cases[index] ?? cases[0]) : undefined;
   const hierarchy = upload.kind === "hierarchy" ? upload.result : undefined;
-  const comparison = upload.kind === "comparison" ? upload.result : undefined;
-  const lots = comparison?.status === "selected" ? readLots(comparison.artifact) : undefined;
+  const comparison = upload.kind === "comparison" ? projectLots(upload.result, true) : undefined;
+  const lots = comparison?.status === "selected" ? comparison.table : undefined;
   const standing = comparison ? (comparison.status === "selected"
-    ? lots ? "selected" : "unproven · Invalid lot readback"
+    ? "selected"
     : comparison.status + " · " + comparison.reason)
     : hierarchy ? (hierarchy.kind === "selected" ? "selected" : hierarchy.kind + " · " + hierarchy.reason)
     : result ? `${result.status}${result.reason ? ` · ${result.reason}` : ""}`

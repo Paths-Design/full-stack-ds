@@ -500,7 +500,7 @@ asks for one aligned group per warehouse with a common scale. It checks
 the whole search before selecting a readback. The stock file supplies no
 bounded range for the composite metric. A missing product on either day
 leaves correspondence unproven. An observed zero is still a reading.
-The [consumer](../../src/components/analytical/LotComparison.tsx) follows
+The [shared readback](../../scripts/analytical-inventory/regional/lot-readback.ts) follows
 the ordered dataset references and joins on typed lot keys. It reports
 second minus first in the requested order, without inferring chronology,
 unobserved dates or transfers.
@@ -510,6 +510,18 @@ Compare the saved exchanges and table images against the
 [frozen lots](../../scripts/analytical-inventory/regional/comparison.json).
 Changing only the dates must change both headers while preserving every
 quantity. Keeping only the totals would miss swapped lots and lost zeros.
+
+The [browser table](../../src/components/analytical/LotComparison.tsx) and
+[Godot controls](../../scripts/analytical-inventory/regional/comparison-peer.gd)
+consume the same projected labels and signed changes. To replay, use
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/comparison-peer.mjs EXCHANGES NEW_DIRECTORY GODOT`.
+Pass the Playwright output directory containing the lot JSON files, a fresh
+output path and the Godot executable. The runner reads only the response
+from each exchange. It compares control text and layout against the
+[frozen peer cases](../../scripts/analytical-inventory/regional/comparison-peer.json).
+Removing text support from the readback target withholds the table.
+Vertical spacing can vary without changing the answer. Headless control
+inspection does not establish pixel visibility or screen reader behavior.
 
 ### Does the declaration matter, and who owns it?
 

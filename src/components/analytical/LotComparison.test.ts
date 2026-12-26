@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import * as discovery from "../../../packages/ds-codegen/src/analytical/composite-discovery";
 import { readFileSync } from "node:fs";
 import { compareLots } from "../../../scripts/analytical-inventory/regional/comparison";
-import { readLots } from "./LotComparison";
+import { readLots } from "../../../scripts/analytical-inventory/regional/lot-readback";
 
 it("recovers every frozen tree from the actual upload adapter", () => {
   const fixture = (name: string) => JSON.parse(readFileSync(
