@@ -408,6 +408,7 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: css-var styleMap dead-guard removal", ()
   it("emits String(...) without the dead guard when the prop has a contract default", () => {
     const src = generateLitComponentSource(buildComponentIR(CSS_VAR_CONTRACT));
     expect(src).toContain(`'--fsds-fixture-css-var-default-lines': String((this.lines ?? 3))`);
+    expect(src).not.toContain("(this.lines ?? 3) == null");
   });
 
   it("falsification: the dead === undefined guard must not appear for the defaulted prop", () => {
@@ -417,10 +418,10 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: css-var styleMap dead-guard removal", ()
     expect(src).not.toContain("(this.lines ?? 3) === undefined");
   });
 
-  it("keeps the undefined-preserving guard exactly when the prop has NO contract default", () => {
+  it("omits null and undefined when the prop has no contract default", () => {
     const src = generateLitComponentSource(buildComponentIR(CSS_VAR_CONTRACT));
     expect(src).toContain(
-      `'--fsds-fixture-css-var-default-gutter': this.gutter === undefined ? undefined : String(this.gutter)`,
+      `'--fsds-fixture-css-var-default-gutter': this.gutter == null ? undefined : String(this.gutter)`,
     );
   });
 });

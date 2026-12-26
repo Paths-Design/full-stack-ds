@@ -3100,41 +3100,18 @@ function renderLitDomNode(
       const { varName, value } = binding;
       const valueExpr = cssVariableValue(renderLitBindingValue(value, ctx), binding);
       if (valueExpr === null) continue;
-      // styleMap value slots are typed `string | undefined`. Prop and
-      // channel sources may carry non-string types (number/boolean),
-      // so coerce with String(). But a literal `String(undefined)`
-      // serializes to the string "undefined", which styleMap then sets
-      // as `--fsds-foo: undefined;` — a parseable but semantically
-      // wrong CSS declaration that overrides the var() rule's
-      // fallback. The runtime rail caught this on Progress (default
-      // props have no `value`, so the inline emit produced
-      // `--fsds-progress-fill-width: undefined`, blocking the CSS
-      // rule's `var(..., 0)` fallback from resolving).
-      //
-      // Lowering becomes:
-      //   <expr> === undefined ? undefined : String(<expr>)
-      // — preserves styleMap's "omit when undefined" semantics while
-      // satisfying lit-analyzer's `string | undefined` typing for
-      // arbitrary custom-property slots. Iteration aliases (loop
-      // locals) can't be undefined in the iterated scope, but using
-      // a uniform expression keeps the emit branch-free.
-      //
-      // EXCEPT when a contract default already absorbs undefined: a
-      // `prop:`-kind source with a default renders as `(this.x ?? d)` —
-      // never undefined — so the guard's `=== undefined` branch is
-      // statically dead (eslint no-constant-binary-expression on generated
-      // ShowMore) and evaluates the coalesced accessor twice. Emit
-      // `String(...)` directly for that shape; every other source (bare
-      // prop, path'd prop, channel, projection, iteration local) can still
-      // observe undefined and keeps the guard.
-      const defaultAbsorbsUndefined =
+      // Lit initializes optional properties to undefined and converts a
+      // removed Number or String attribute to null. Omit both from
+      // styleMap so CSS var() fallbacks apply. Zero is an explicit value.
+      // A direct defaulted prop already coalesces both.
+      const hasDefault =
         value.kind === "prop" &&
         (value.path === undefined || value.path.length === 0) &&
         ctx.styledByName.get(value.prop)?.defaultExpr !== undefined;
       entries.push(
-        defaultAbsorbsUndefined
+        hasDefault
           ? `'${varName}': String(${valueExpr})`
-          : `'${varName}': ${valueExpr} === undefined ? undefined : String(${valueExpr})`,
+          : `'${varName}': ${valueExpr} == null ? undefined : String(${valueExpr})`,
       );
     }
     if (entries.length > 0) {

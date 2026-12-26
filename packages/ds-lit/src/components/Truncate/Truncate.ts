@@ -150,7 +150,7 @@ export class TruncateElement extends LitElement {
 
   override render() {
     return html`<div class="${this.computeClasses()}" data-fsds-box="">
-  <span class=${'truncate__content'} style=${styleMap({ '--fsds-truncate-content-lines': this.lines === undefined ? undefined : String(this.lines) })}>
+  <span class=${'truncate__content'} style=${styleMap({ '--fsds-truncate-content-lines': this.lines == null ? undefined : String(this.lines) })}>
     <slot></slot>
   </span>
   ${this.expandable ? html`

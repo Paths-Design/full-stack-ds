@@ -147,5 +147,27 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
 // @generated:end
 
 // @custom:start tests
+import { LitElement } from "lit";
+
+it.each(["linear", "circular"])("restores the absent %s fill when the value attribute is removed", async variant => {
+  const { element } = await renderElement("fsds-progress", { variant, label: "التقدم" });
+  if (!(element instanceof LitElement)) throw new Error("Expected an upgraded Lit element");
+  const fill = element.shadowRoot!.querySelector<HTMLElement>(".progress__fill")!;
+  const bar = element.shadowRoot!.querySelector('[role="progressbar"]')!;
+  const width = () => fill.style.getPropertyValue("--fsds-progress-fill-width");
+  expect(width()).toBe("");
+  element.setAttribute("value", "50");
+  await element.updateComplete;
+  expect(width()).toBe("50");
+  expect(bar.getAttribute("aria-valuenow")).toBe("50");
+  element.removeAttribute("value");
+  await element.updateComplete;
+  expect(bar.hasAttribute("aria-valuenow")).toBe(false);
+  expect(width()).toBe("");
+  element.setAttribute("value", "0");
+  await element.updateComplete;
+  expect(bar.getAttribute("aria-valuenow")).toBe("0");
+  expect(width()).toBe("0");
+});
 
 // @custom:end
