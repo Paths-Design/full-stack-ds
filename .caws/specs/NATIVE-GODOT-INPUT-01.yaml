@@ -44,3 +44,7 @@ evidence:
     status: pass
     evidence_ref: Godot --headless --path . --script menu.gd exit 0 at e59c31dd5. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/godot-input/integrated/menu.log undo ownedc and redo ownedcd with ordered requests.
     recorded_at: "2026-12-26T19:17:48.971Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Godot --headless --path . --script editor.gd exit 0 at e59c31dd5. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/godot-input/integrated/editor.log refusal, reset, disabled and enabled retain owner and request history."
+    recorded_at: "2026-12-26T19:17:52.119Z"
