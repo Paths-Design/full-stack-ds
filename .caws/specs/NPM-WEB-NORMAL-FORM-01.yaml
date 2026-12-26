@@ -46,3 +46,7 @@ evidence:
     status: pass
     evidence_ref: "d40a4a328 docs/normal-form.md and docs/architecture/consumer-projection-doctrine.md. pnpm exec vitest run on four explicit files exited 0 with 86 cases (combined/entry-cases.log). Under .caws/state/release-evidence/NPM-WEB-NORMAL-FORM-01, style-audit/results.json and slot-audit/census.json cover emitted CSS and outlet pairs. At 862320b41 style-audit/installed/settled-chromium/results.json and slot-audit/installed/observations.json separate inherited and direct declarations and the empty Angular wrapper control. combined/entry-mutation.log demonstrates the entry rule in both CSS streams. Evidence bounded to those consumers."
     recorded_at: "2026-12-26T18:03:05.830Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "d40a4a328 doc-freshness-baseline.json and docs. pnpm run docs:check-claims and pnpm run docs:check-links exited 0 on merged main. git diff --exit-code d40a4a328 HEAD for the 11 landing paths exited 0. See .caws/state/release-evidence/NPM-WEB-NORMAL-FORM-01/merged-{identity,claims,links}.log. combined/command-gate-{rail,drift,root}.status and combined/resumed-frameworks.status are 0. These gates do not establish npm parity."
+    recorded_at: "2026-12-26T18:03:08.479Z"
