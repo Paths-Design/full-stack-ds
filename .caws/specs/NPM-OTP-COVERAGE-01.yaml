@@ -1,0 +1,28 @@
+id: NPM-OTP-COVERAGE-01
+title: 'Exercise emitted segment edits in the codegen coverage runner'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-26T04:00:46.776Z'
+updated_at: '2026-12-26T04:00:46.776Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'OTP deferred reset consumer tests'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/segment-editor.test.ts'
+  out: []
+invariants:
+  - 'Retain edit, invalid text, navigation and reset assertions, suite configuration and coverage floors.'
+acceptance:
+  - id: A1
+    given: 'the segment editor DOM tests in the node-default codegen coverage suite'
+    when: 'the file runs under both codegen and root configurations'
+    then: 'real DOM input and keyboard events exercise the existing edit ordering assertions and the codegen coverage command meets its configured thresholds'
+non_functional: {}
+contracts:
+  - name: 'segment-edits'
+    type: contract-test
+    path: 'packages/ds-codegen/src/segment-editor.test.ts'
