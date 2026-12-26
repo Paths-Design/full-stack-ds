@@ -16,6 +16,10 @@ const changes = git("status", "--short");
 const raw = readFileSync(new URL("exchange.json", import.meta.url));
 const digest = createHash("sha256").update(raw).digest("hex");
 if (digest !== "bd34fa6ef94829c809be52fa34105f984bb88070ba4d5a9cc1051db78d7b9c59") throw Error("Exchange prediction drift");
+const associations = readFileSync(new URL("association.json", import.meta.url));
+const associationDigest = createHash("sha256").update(associations).digest("hex");
+if (associationDigest !== "23400b64f141c382b6b680eebd211ae63fcaae2cfcc7c4bfe6c6cb00a17bf426") throw Error("Association drift");
+const expectedAssociations = JSON.parse(associations);
 const { operators, predictions } = JSON.parse(raw);
 const oracle = loadOracle(), ctx = loadQuotientContext("REL-VIEW-ALGEBRA-01", oracle);
 const ledger = loadWitnesses().witnesses;
@@ -58,6 +62,34 @@ for (const [name, live] of Object.entries(arms)) {
   }
 }
 
+// Only the source slots are reconstructed here. Result order, operand roles
+// and the reverse name map are supplied. No general decoder is assumed.
+function recover(spec, fixture, renamed, index) {
+  const { kind, output, code, evidence } = spec;
+  const want = expectedAssociations[kind][index];
+  const names = nameBlindMap(fixture);
+  const inverse = new Map(Object.keys(fixture.structure.relations).map(name => [names[name], name]));
+  const reading = readCoordinate(renamed, ctx.plans.get(source(kind)));
+  // These name-blind references are scalar rN tokens, never arbitrary labels.
+  const ordered = reading.split(";").map(token => inverse.get(JSON.parse(token)));
+  check(kind + " source order", ordered, want.ordered);
+  const blank = structuredClone(fixture);
+  const owners = [output, "twin"];
+  for (const owner of owners) delete blank.structure.relations[owner].derivedBy.from;
+  function replay(slots, expectedSubject) {
+    const restored = structuredClone(blank);
+    owners.forEach((owner, i) => { restored.structure.relations[owner].derivedBy.from = slots[i]; });
+    check(kind + " restored schema", oracle.validate(restored), []);
+    const result = judge(restored.structure, restored.assertions, restored.evidence);
+    check(kind + " restored subject " + expectedSubject,
+      [result.status, result.diagnostics, result.obligations,
+        result.derivations.map(d => [d.kind, d.code, d.evidenceClass, d.subject])],
+      ["illegal", [], [], [["diagnostic", code, evidence, expectedSubject]]]);
+    return { slots, result };
+  }
+  return { reading, recovered: replay(ordered, want.recovered), reversed: replay([...ordered].reverse(), want.reversed) };
+}
+
 // The single-result comparisons are filed witnesses. The twins are separate
 // sensitivity probes. A subject change is invisible to status, codes and terms.
 function exchange(spec, mode) {
@@ -79,7 +111,9 @@ function exchange(spec, mode) {
     check(kind + " " + mode + " " + i, [result.status, result.diagnostics, result.obligations,
       result.derivations.map(d => [d.kind, d.code, d.subject, d.evidenceClass])],
       [outcome.status, [], [], fails ? [["diagnostic", code, subjects[i], evidence]] : []]);
-    return { id: kind + mode + i, fixture, renamed: alphaRename(fixture, nameBlindMap(fixture)), result, outcome };
+    const renamed = alphaRename(fixture, nameBlindMap(fixture));
+    const association = mode === "twin" ? recover(spec, fixture, renamed, i) : undefined;
+    return { id: kind + mode + i, fixture, renamed, result, outcome, association };
   });
   // Resolve by content. A corpus fixture can precede its witness in the
   // deduplicated population, and patched fixture ids are not unique.
@@ -118,5 +152,5 @@ function exchange(spec, mode) {
 for (const spec of operators) for (const mode of ["single", "twin"]) exchange(spec, mode);
 check("revision", git("rev-parse", "HEAD"), revision);
 check("changes", git("status", "--short"), changes);
-console.log(JSON.stringify({ revision, changes, digest, probes, corpus, repeats, failures }, null, 2));
+console.log(JSON.stringify({ revision, changes, digest, associationDigest, probes, corpus, repeats, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

@@ -223,6 +223,13 @@ the graph source reading, the projection source reading, then both. Check
 the individual results as well as the paired exchange. Losing the source
 association can leave the right error attached to the wrong result.
 
+Use the [association control](../../scripts/analytical-inventory/source-selection/association.json)
+to check more than distinguishability. Clear both source slots, repopulate
+them from the ordered reading and judge the reconstructed inputs. Reversing
+that reading must move the diagnostic to the other result. This check
+supplies the result order, operator roles and inverse name map. It tests
+recovery of those source slots only.
+
 The quotient population counts specimens. Different fixture ids can carry
 the same renamed structure, assertions and evidence. Compare `corpus.live`
 with its `byContent` result and inspect `repeats` before interpreting pair
