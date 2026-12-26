@@ -32,3 +32,8 @@ contracts:
   - name: 'forms'
     type: contract-test
     path: 'scripts/release-package-check/forms.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "4f84f1996b67e60ad6df99ee5df4f170fdad92b0 matches 28e918fe008ed01dfad1972da4f87edb0ddb6084 across all seven verifier files. node --test scripts/release-package-check/forms.test.mjs scripts/web-release/*.test.mjs exited 0 on merged files including lost reassociation and duplicate completion negatives. In .caws/state/release-evidence/NPM-FORM-CONSUMER-01 see main-{match,test}.log and qualified/{retry,detached,rehearsal,readback}.log for 28e918fe0 web qualification, seven matched archives, ten locked installs, form observations in qualified/observations.tar.gz, readback.json. No public upload or final candidate claim."
+    recorded_at: "2026-12-26T04:12:04.733Z"
