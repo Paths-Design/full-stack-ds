@@ -1,10 +1,11 @@
 id: NATIVE-GODOT-INPUT-01
 title: 'Preserve native Godot text editing through controlled owner acceptance'
 mode: fix
-lifecycle_state: active
-worktree: native-godot-input
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Installed Godot LineEdit differential, history and controlled authority replay match the gated candidate.'
 created_at: '2026-12-26T05:44:44.074Z'
-updated_at: '2026-12-26T05:44:51.308Z'
+updated_at: '2026-12-26T19:17:58.917Z'
 created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
 blast_radius:
   modules:
@@ -36,3 +37,16 @@ contracts:
   - name: 'input'
     type: behavior
     path: 'packages/ds-contracts/components/Input/Input.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Godot --headless --path . --script compare.gd exit 0, installed archive e59c31dd5 identical addon to 58ce9e8e14e1e50e5610c709f2f7f7125ec47d1a. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/godot-input/integrated/compare.log matches committed LineEdit differential including caret, replacement and Unicode."
+    recorded_at: "2026-12-26T19:17:45.802Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Godot --headless --path . --script menu.gd exit 0 at e59c31dd5. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/godot-input/integrated/menu.log undo ownedc and redo ownedcd with ordered requests.
+    recorded_at: "2026-12-26T19:17:48.971Z"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Godot --headless --path . --script editor.gd exit 0 at e59c31dd5. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/godot-input/integrated/editor.log refusal, reset, disabled and enabled retain owner and request history."
+    recorded_at: "2026-12-26T19:17:52.119Z"

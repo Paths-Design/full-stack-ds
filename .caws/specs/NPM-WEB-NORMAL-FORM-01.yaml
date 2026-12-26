@@ -1,10 +1,11 @@
 id: NPM-WEB-NORMAL-FORM-01
 title: 'State where family reuse ends and what proves it in the normal-form argument'
 mode: doc
-lifecycle_state: active
-worktree: npm-web-normal-form
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Documented when siblings share a rule, verified projection examples and cleared the freshness baseline.'
 created_at: '2026-12-26T02:49:12.051Z'
-updated_at: '2026-12-26T06:31:41.713Z'
+updated_at: '2026-12-26T18:04:07.004Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -42,3 +43,12 @@ contracts:
   - name: 'normal-form'
     type: behavior
     path: 'docs/normal-form.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "d40a4a328 docs/normal-form.md and docs/architecture/consumer-projection-doctrine.md. pnpm exec vitest run on four explicit files exited 0 with 86 cases (combined/entry-cases.log). Under .caws/state/release-evidence/NPM-WEB-NORMAL-FORM-01, style-audit/results.json and slot-audit/census.json cover emitted CSS and outlet pairs. At 862320b41 style-audit/installed/settled-chromium/results.json and slot-audit/installed/observations.json separate inherited and direct declarations and the empty Angular wrapper control. combined/entry-mutation.log demonstrates the entry rule in both CSS streams. Evidence bounded to those consumers."
+    recorded_at: "2026-12-26T18:03:05.830Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "d40a4a328 doc-freshness-baseline.json and docs. pnpm run docs:check-claims and pnpm run docs:check-links exited 0 on merged main. git diff --exit-code d40a4a328 HEAD for the 11 landing paths exited 0. See .caws/state/release-evidence/NPM-WEB-NORMAL-FORM-01/merged-{identity,claims,links}.log. combined/command-gate-{rail,drift,root}.status and combined/resumed-frameworks.status are 0. These gates do not establish npm parity."
+    recorded_at: "2026-12-26T18:03:08.479Z"

@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-dismissal-affordances
 created_at: '2026-12-26T07:13:10.088Z'
-updated_at: '2026-12-26T17:43:52.106Z'
+updated_at: '2026-12-26T19:21:09.164Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -57,6 +57,9 @@ scope:
     - packages/ds-figma-plugin/src/generated/components/Dialog/Dialog.figma.json
     - packages/ds-unity/Runtime/Components/Dialog/Dialog.cs
     - packages/ds-gpui/src/components/Dialog/Dialog.rs
+    - packages/ds-svelte/src/primitives/behaviors/createAnchorToggle.svelte.ts
+    - packages/ds-lit/src/primitives/controllers/AnchorToggleController.ts
+    - packages/ds-angular/src/primitives/hooks/createAnchorToggle.ts
   out: []
 invariants:
   - 'Preserve required caller text, focus and intentional outside activation, with no component name cases in emitters'

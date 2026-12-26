@@ -10,7 +10,85 @@ func make_control(component: String):
 	var scene = load("res://addons/full_stack_ds/components/%s/%s.tscn" % [component, component])
 	return scene.instantiate()
 
+func input_key(code: Key, character: String = "") -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.pressed = pressed
+		event.keycode = code
+		event.unicode = character.unicode_at(0) if character else 0
+		get_viewport().push_input(event)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+func verify_input_editor() -> void:
+	var field = make_control("Input")
+	add_child(field)
+	await get_tree().process_frame
+	field.set_contract_prop("value", "owned")
+	var requests: Array[String] = []
+	var owners: Array[String] = []
+	var accept := func(next: String) -> void:
+		owners.append(field.get_contract_prop("value"))
+		requests.append(next)
+		field.set_contract_prop("value", next)
+	field.value_requested.connect(accept)
+	field.grab_focus()
+	field.edit()
+	field.caret_column = 5
+	await get_tree().process_frame
+	var expected: Array[String] = []
+	for step in [
+		[KEY_C, "c", "ownedc", 6],
+		[KEY_D, "d", "ownedcd", 7],
+		["undo", "", "ownedc", 6],
+		["redo", "", "ownedcd", 7],
+		[KEY_BACKSPACE, "", "ownedc", 6],
+		[KEY_X, "x", "owxnedc", 3],
+		[KEY_Y, "y", "owxynedc", 4],
+		[KEY_Z, "z", "ozynedc", 2],
+		[KEY_E, "é", "ozéynedc", 3],
+	]:
+		match step[0]:
+			"undo", "redo":
+				field.menu_option(LineEdit.MENU_UNDO if step[0] == "undo" else LineEdit.MENU_REDO)
+				await get_tree().process_frame
+			_:
+				if step[0] == KEY_X:
+					field.caret_column = 2
+				if step[0] == KEY_Z:
+					field.select(1, 3)
+					field.caret_column = 3
+				await input_key(step[0], step[1])
+		expected.append(step[2])
+		print("EDITOR ", JSON.stringify([field.text, field.caret_column, field.has_focus(), requests, owners]))
+		check(field.has_focus() and field.text == step[2] and field.caret_column == step[3], "Native edit failed at " + step[2])
+		check(field.get_contract_prop("value") == step[2] and requests == expected, "Controlled requests diverged at " + step[2])
+		check(owners == ["owned"] + expected.slice(0, -1), "Owner changed before accepting " + step[2])
+	field.value_requested.disconnect(accept)
+	field.value_requested.connect(func(next: String) -> void: requests.append(next))
+	field.set_contract_prop("value", "reset")
+	field.caret_column = 5
+	await input_key(KEY_A, "a")
+	expected.append("reseta")
+	check(field.text == "reset" and field.get_contract_prop("value") == "reset" and requests == expected, "Refused input or silent reset failed")
+	check(field.caret_column == 5, "Refused append lost the caret")
+	field.caret_column = 2
+	await input_key(KEY_X, "x")
+	expected.append("rexset")
+	check(field.text == "reset" and field.caret_column == 2 and requests == expected, "Refusal lost the insertion point")
+	field.value_requested.connect(func(_next: String) -> void: field.set_contract_prop("value", "normalized"), CONNECT_ONE_SHOT)
+	await input_key(KEY_Y, "y")
+	expected.append("reyset")
+	check(field.text == "normalized" and field.get_contract_prop("value") == "normalized" and requests == expected, "Owner rewrite lost or echoed")
+	field.set_contract_prop("value", "reset")
+	field.set_contract_prop("disabled", true)
+	await input_key(KEY_B, "b")
+	check(not field.has_focus() and field.text == "reset" and requests == expected, "Disabled input changed")
+	field.queue_free()
+	await get_tree().process_frame
+
 func _ready() -> void:
+	await verify_input_editor()
 	var trace = JSON.parse_string(FileAccess.get_file_as_string("res://traces.json"))
 	for case in trace.cases:
 		var control = make_control(case.component)
