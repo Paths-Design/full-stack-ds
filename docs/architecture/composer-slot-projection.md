@@ -68,6 +68,12 @@ projects directly inside the wrapper. The [Toast styles](../../packages/ds-contr
 hide an empty action. Field’s `validating` guard instead follows an
 ordinary state input across the Web targets.
 
+To check the effect in Toast, measure the row with the action omitted.
+Temporarily remove the empty wrapper in a test and compare the row, then
+restore the wrapper and disable just the `:empty` display rule. A flex
+item with zero width can still add a gap. Check the order of actual tab
+stops at the body portal, including controls outside the original mount.
+
 Emptiness and absence have different effects. An empty wrapper can still
 occupy a grid track, add a gap or supply an ID. In Angular, inspect the
 compiled projection and the rendered wrapper separately. For Lit, inspect

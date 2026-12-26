@@ -27,8 +27,9 @@ also supply different slot values.
 The [style sidecar](../../packages/ds-contracts/components/Button/Button.styles.json)
 groups declarations by selector. The [IR](../../packages/ds-codegen/src/ir.ts)
 expands the key, resolves style values and supplies the appropriate guards.
-The [CSS emitter](../../packages/ds-codegen/src/css.ts) splits each generated
-block **by declaration**. Inspect both outputs for a selector.
+For ordinary style blocks, the [CSS emitter](../../packages/ds-codegen/src/css.ts)
+splits the lowered rules **by declaration**. Inspect both outputs for a
+selector.
 
 | Declaration | Destination | Example |
 | --- | --- | --- |
@@ -42,6 +43,18 @@ Follow the lowered declaration through `renderStyleBlock` and
 generated token block can be correct when there are no declarations to
 emit. A portal can require a declaration at `:root` so detached parts
 can reach it. Check the actual destination and its ancestors.
+
+Two details matter when reading the result.
+
+- Box-model defaults can become fallbacks at the consuming property
+  before the split. A size-specific padding value can therefore appear
+  inside a property read. Inspect the edge that actually changes.
+- `@starting-style` follows a separate formatting path. For
+  [Accordion](../../packages/ds-contracts/components/Accordion/Accordion.styles.json),
+  the opening content starts at zero opacity and zero grid track size.
+  Use ordinary property values for that entry state. Keep design bindings
+  on the resting rule. A custom property in the entry block can also enter
+  the ordinary slot output, so the at-rule alone cannot confine it to entry.
 
 ## When to share a state rule
 

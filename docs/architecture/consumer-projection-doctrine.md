@@ -93,7 +93,7 @@ A design system should maximize local creative freedom while minimizing global s
 
 ## Mold and material
 
-The generated CSS split applies to individual declarations. `<Name>.css`
+For ordinary rules the CSS split applies to each declaration. `<Name>.css`
 sets ordinary properties, including layout and state-dependent reads.
 `<Name>.tokens.css` defines custom properties for the relevant scopes.
 A selector can occur in both files. Button’s small modifier supplies
