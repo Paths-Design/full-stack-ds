@@ -5,7 +5,7 @@ status: active
 title: The Normal Form of Compositional Systems
 owner: "@darianrosebrook"
 updated: 2026-12-25
-verified_at_commit: c66ac7c06509b36675f88198fc5d483a45db3012
+verified_at_commit: 73f0bc780d0d3b5f0cf0bda06c5076fadcb954fc
 governs:
   - fsds.targets.json
   - packages/ds-codegen/src/validation/admission-descriptor.ts
