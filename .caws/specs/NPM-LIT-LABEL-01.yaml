@@ -29,3 +29,8 @@ contracts:
   - name: 'label'
     type: behavior
     path: 'packages/ds-contracts/components/Label/Label.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "c78500335 merged 33967a096. At .caws/state/release-evidence/NPM-LIT-LABEL-01, pnpm --filter @fsds/lit pack and strict npm install, node association.mjs and node replaced.mjs exited 0 on committed/consumer. committed/{observations,content}/{chromium,firefox,webkit}.json and PNGs show Arabic accessible names, native label.control and click focus following target changes, preserved caller nodes and computed style. Source checksums, native-final rail/drift/root/frameworks and merged-label tests exit 0. No AT or release claim."
+    recorded_at: "2026-12-26T00:05:32.317Z"
