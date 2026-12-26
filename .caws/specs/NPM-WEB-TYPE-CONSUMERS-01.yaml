@@ -1,10 +1,11 @@
 id: NPM-WEB-TYPE-CONSUMERS-01
 title: 'Qualify direct localized labels through installed framework compilers'
 mode: feature
-lifecycle_state: active
-worktree: npm-web-type-consumers
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Checked direct label types with installed provider fixtures in both module modes, including hostile diagnostic receipts.'
 created_at: '2026-12-20T02:17:34.769Z'
-updated_at: '2026-12-20T18:11:01.718Z'
+updated_at: '2026-12-26T00:20:18.438Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -38,3 +39,12 @@ contracts:
   - name: 'type-consumers'
     type: contract-test
     path: 'scripts/release-package-check/type-consumers/verify.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "4832924f2 merged b583243aa. NPM-WEB-TYPE-CONSUMERS-01/corpus/{non-lit,updated}.mjs logs exited 0. Ten installed peers used tsc, vue-tsc, svelte-check and ngc under Bundler and NodeNext. All 30 valid provider examples per configuration exited 0. node corpus/readback.mjs on merged main verified 40 retained reports and their expected mode. See post-readback.log. Separate archive installations, not a release candidate."
+    recorded_at: "2026-12-26T00:18:49.708Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "At b583243aa, node --test scripts/release-package-check/type-consumers/verify.test.mjs exited 0. NPM-WEB-TYPE-CONSUMERS-01/main-spec.log and post-readback.log rechecked 260 negative examples per mode for missing, wrong, undefined and null labels under providers with matching diagnostics and rejected mismatched modes. Lit typed consumers only. Browser HTML has no static enforcement."
+    recorded_at: "2026-12-26T00:18:51.002Z"

@@ -1,0 +1,76 @@
+id: REL-SOURCE-SELECTION-01
+title: 'Test source relation selection across conservation and nested projection'
+mode: feature
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Source-only conservation and projection witnesses verified including swapped subjects and exact pair loss, with Stage 2 still open'
+created_at: '2026-12-26T00:55:58.765Z'
+updated_at: '2026-12-26T02:29:03.244Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/source-selection'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+    - 'packages/ds-codegen/src/analytical/necessity.test.ts'
+    - 'packages/ds-codegen/src/analytical/subtraction.test.ts'
+    - 'packages/ds-codegen/src/analytical/support.test.ts'
+    - 'packages/ds-codegen/src/analytical/closure.test.ts'
+    - 'packages/ds-codegen/src/analytical/freeze.test.ts'
+    - 'packages/ds-codegen/src/analytical/erasure-audit.test.ts'
+    - 'packages/ds-codegen/src/analytical/legacy-comparison.test.ts'
+    - 'packages/ds-codegen/src/analytical/final-quotient.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/witnesses.json'
+    - 'packages/ds-contracts/analytical-fixtures/subtraction-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/legacy-erasure-comparison.json'
+  out: []
+invariants:
+  - 'Preserve the frozen independent oracle, binding laws and unrelated decisions. Keep graph constructor and transfer claims separate.'
+acceptance:
+  - id: A1
+    given: 'two source relations with the same fields'
+    when: 'changing only graph or projection input'
+    then: 'verify frozen judgments, subjects, lawful common images and both witness orders'
+  - id: A2
+    given: 'balanced, leaking, unseen and membership-preserving controls'
+    when: 'the source changes'
+    then: 'preserve uncertainty and refuse non-discriminating outcomes'
+  - id: A3
+    given: 'the full subtraction population'
+    when: 'filing independently supported witnesses'
+    then: 'reconcile all footprint, closure and standing changes with no unrelated promotions'
+non_functional: {}
+contracts:
+  - name: 'source-selection'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: Frozen 19dd61e1a. Clean 49c08f753 at /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/source-selection/main-selection.json. Before filing only the two filing assertions failed in red.json. Both orders and source-only changes match. Common images rejudged.
+    recorded_at: "2026-12-26T02:27:48.227Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/source-selection/replay.mjs
+    commit_sha: "49c08f753d511d2e57313ee59aab9217cc84e618"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Missing graph observations unproven and equal outcomes refused in main-selection.json. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/source-selection/main-exchange.json: four ordered reconstructions move to opposite subjects under reversal, one lost pair per source and two jointly in both populations."
+    recorded_at: "2026-12-26T02:27:53.797Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/exchange.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/source-selection/exchange.mjs
+    commit_sha: "49c08f753d511d2e57313ee59aab9217cc84e618"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Only graph.from and project.from incidence witnessed. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/source-selection/main-commands.log and main-counterfactual.json: zero promotions on resolving twelve unknowns. Gates remain open for 59 main, four interactions and 22 provisional carriers. No change to oracle or production code."
+    recorded_at: "2026-12-26T02:27:58.675Z"
+    command: "pnpm run analytical:freeze:check"
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    commit_sha: "49c08f753d511d2e57313ee59aab9217cc84e618"

@@ -1,0 +1,12 @@
+{
+  "rule": "The graph declares equality with no tolerance. Compare the finite numeric values actually supplied. Do not infer a decimal scale. The two sides of each contrast are exact integer multiples of a common power of two.",
+  "cases": [
+    ["half-unit", [9007199254740991, 2], [9007199254740990, 2], -1, "illegal"],
+    ["subnormal", [1, 2], [3], -1074, "admissible"],
+    ["subnormal-gap", [1, 2], [4], -1074, "illegal"],
+    ["overflow", [2, 2], [2, 3], 1022, "illegal"],
+    ["overflow-balanced", [2, 2], [3, 1], 1022, "admissible"],
+    ["cancellation", [9007199254740991, 2, -9007199254740991], [2], 0, "admissible"],
+    ["one-unit", [9007199254740991, 2, -9007199254740991], [1], 0, "illegal"]
+  ]
+}
