@@ -1961,7 +1961,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     // service instance.
     lines.push(`  providers: [FieldAssociationService],`);
   }
-  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""} },`);
+  const hostAttributes = nativeItemHost
+    ? Object.entries(ir.dom.attrs)
+      .filter(([name]) => name !== "role")
+      .map(([name, value]) => `, ${JSON.stringify(name)}: ${JSON.stringify(value)}`).join("")
+    : "";
+  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes} },`);
   lines.push(`  template: \`${escapeAngularTemplateLiteral(template)}\`,`);
   lines.push(`  changeDetection: ChangeDetectionStrategy.OnPush,`);
   lines.push(`})`);

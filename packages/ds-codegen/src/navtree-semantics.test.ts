@@ -64,7 +64,15 @@ describe('native list branch ownership', () => {
     const lit = generateLitComponentSource(ir);
     expect(angular).toContain('role="option"');
     expect(angular).not.toContain('"role": "listitem"');
-    expect(lit).toMatch(/role="option"|setAttribute\("role", "option"\)/);
+    if (name === 'Shuttle') {
+      expect(lit.match(/<li [^>]*role="option"/g)).toHaveLength(2);
+    } else {
+      const element = name === 'Command' ? 'CommandItemElement' : 'SelectOptionElement';
+      const part = lit.split(`export class ${element} `)[1]!.split('export class')[0]!;
+      expect(part.match(/setAttribute\("role", "option"\)/g)).toHaveLength(1);
+      expect(part).not.toContain('role="option"');
+      if (name === 'Select') expect(lit.match(/<button [^>]*role="option"/g)).toHaveLength(1);
+    }
     expect(lit).not.toContain('data-fsds-last-sibling');
   });
 
@@ -81,6 +89,30 @@ describe('native list branch ownership', () => {
     expect.soft(lit).toMatch(/<li [^>]*role="option"/);
     expect.soft(lit).not.toContain('data-fsds-last-sibling');
     expect(generateLitTest(ir)).not.toContain('list.append(item)');
+  });
+
+  it('places an explicit option role on exactly one Lit element, including a passive part', () => {
+    const contract = loadCorpusContract('NavTree');
+    if (Array.isArray(contract.anatomy) || !contract.anatomy?.details?.item) throw new Error('Missing authored item');
+    const details = contract.anatomy.details;
+    details.item = { ...details.item, aria: { role: 'option' } };
+    const ir = buildComponentIR(contract);
+    const source = generateLitComponentSource(ir).split('export class NavTreeItemElement')[1]!.split('export class')[0]!;
+    expect(source.match(/setAttribute\("role", "option"\)/g)).toHaveLength(1);
+    expect(source).not.toContain('role="option"');
+    expect(source).not.toContain('data-fsds-last-sibling');
+  });
+
+  it('keeps the native Angular item as the sole owner of its declared attributes', () => {
+    const contract = loadCorpusContract('NavTree');
+    if (Array.isArray(contract.anatomy) || !contract.anatomy?.dom) throw new Error('Missing authored root');
+    contract.anatomy.dom.attrs = { 'data-audit': 'root', dir: 'rtl', role: 'listitem' };
+    const source = generateAngularComponentSource(buildComponentIR(contract));
+    const host = source.split('export class NavTreeComponent')[0]!.split('host: {')[1]!.split('},')[0]!;
+    expect(host).toContain('"data-audit": "root"');
+    expect(host).toContain('"dir": "rtl"');
+    expect(host.match(/"role": "listitem"/g)).toHaveLength(1);
+    expect(source.match(/"data-audit"/g)).toHaveLength(1);
   });
 
   it('leaves conflicting roles and interactive descendants with their own renderer', () => {

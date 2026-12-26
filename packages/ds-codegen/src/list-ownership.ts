@@ -5,7 +5,12 @@ import type { ComponentIR, PartIR } from "./ir.js";
 export function nativeListItemRoot(ir: ComponentIR) {
   const dom = ir.dom;
   if (dom?.tag !== "li" || (ir.root.explicitRole ?? ir.root.implicitRole) !== "listitem" ||
-      dom.bindings.role || (dom.attrs.role && dom.attrs.role !== "listitem")) return undefined;
+      (dom.attrs.role && dom.attrs.role !== "listitem")) return undefined;
+  // Delegating the root must keep the authored attributes. Dynamic bindings
+  // and events belong to the ordinary node renderer.
+  if (Object.keys(dom.bindings).length || Object.keys(dom.events).length) return undefined;
+  if (Object.keys(dom.attrs).some(key =>
+    !/^[a-zA-Z][\w.:-]*$/.test(key) || key === "data-fsds-box" || key === "data-fsds-component")) return undefined;
   const list = dom.children.find(child =>
     child.tag === "ul" && child.children.length === 1 && child.children[0]?.tag === "children");
   return { list };

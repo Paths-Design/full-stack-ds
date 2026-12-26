@@ -682,13 +682,14 @@ function generateCompoundPartClass(
     part.layoutVariant === "horizontal" ? ` variant="horizontal"` : "";
   // A projected part inside a caller-owned li leaves its role on that item.
   // Other compound hosts expose their role when the element connects.
-  const hostOwnsItemRole = renderedTag === "li" && part.details?.aria?.role === "listitem";
-  const hostRoleLines =
-    renderedTag === "li" || part.details?.interactive && part.details.aria?.role
+  const hostRole = renderedTag === "li"
+    ? part.details?.aria?.role ?? "listitem"
+    : part.details?.interactive ? part.details.aria?.role : undefined;
+  const hostRoleLines = hostRole
       ? [
           `  override connectedCallback(): void {`,
           `    super.connectedCallback();`,
-          `    this.setAttribute("role", "${part.details?.aria?.role ?? "listitem"}");`,
+          `    this.setAttribute("role", ${JSON.stringify(hostRole)});`,
           ...(part.details?.interactive ? [`    this.classList.add("${cssClass}");`] : []),
           `  }`,
           ``,
@@ -720,7 +721,7 @@ function generateCompoundPartClass(
       ``,
     ] : []),
     `  override render() {`,
-    `    return html\`<fsds-stack${asAttr}${variantAttr}${!nativeItemWrapper && !hostOwnsItemRole && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
+    `    return html\`<fsds-stack${asAttr}${variantAttr}${!nativeItemWrapper && !hostRole && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
     `}`,
     ``,
