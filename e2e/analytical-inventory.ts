@@ -127,6 +127,16 @@ export function testInventory() {
       await info.attach("lots-" + offset, { contentType: "application/json", path });
       await table.screenshot({ path: info.outputPath("lots-" + offset + ".png") });
     }
+    const labels = ["A B", "A  B"];
+    await uploadInventory(page, root, { comparison: {
+      days: labels, locations, products, locationField: "warehouse",
+      stock: stock.map(([day, ...lot]) => [labels[day - 1], ...lot]),
+    } });
+    await expect(table).toBeVisible();
+    const headers = await table.getByRole("columnheader").allInnerTexts();
+    writeFileSync(info.outputPath("headers.json"), JSON.stringify(headers));
+    await table.screenshot({ path: info.outputPath("headers.png") });
+    expect(headers.slice(2, 4)).toEqual(['Day "A B"', 'Day "A  B"']);
     const missing = await uploadInventory(page, root, { comparison: { days: [1, 2], locations, products,
       locationField: "warehouse", stock: stock.filter(([day,,p]) => day !== 2 || p !== "q") } });
     const path = info.outputPath("missing.json");

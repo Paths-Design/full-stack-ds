@@ -40,7 +40,8 @@ export function readLots(artifact: CompositeReadbackArtifact) {
 }
 
 export function LotComparison({ comparison }: { comparison: NonNullable<ReturnType<typeof readLots>> }) {
-  const cell = { padding: ".5rem .75rem", textAlign: "right" } as const;
+  // Whitespace is data inside quoted identifiers, including the date headers.
+  const cell = { whiteSpace: "pre", padding: ".5rem .75rem", textAlign: "right" } as const;
   return <div style={{ overflowX: "auto" }}>
     <table style={{ width: "100%", fontVariantNumeric: "tabular-nums" }}>
       <caption>Stock by warehouse and product (items)</caption>
