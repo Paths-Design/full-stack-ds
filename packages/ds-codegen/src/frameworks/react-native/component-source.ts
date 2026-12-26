@@ -501,6 +501,11 @@ function emitImports(ir: ComponentIR, component: string): string {
   } else {
     collectRnComponents(ir.dom, rnValueImports, ir);
   }
+  if (isCompoundStateContainer(ir) && isDisclosureContainer(ir)) {
+    rnTypeImports.add("ViewProps");
+    rnValueImports.add("Platform");
+    rnValueImports.add("requireNativeComponent");
+  }
   if (usesLinking(ir.dom)) rnValueImports.add("Linking");
   if (isCheckboxControl(ir)) rnValueImports.add("View");
   if (isCheckboxControl(ir)) rnValueImports.add("Pressable");

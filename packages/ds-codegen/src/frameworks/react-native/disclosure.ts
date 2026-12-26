@@ -23,6 +23,9 @@ export function emitDisclosure(ir: ComponentIR, renderChildren: (node: DomNodeIR
   const styles = `const theme = useFsdsTheme();
   const styles = useMemo(() => create${name}Styles(theme), [theme]);`;
   return `// @generated:start component
+const Group = Platform.OS === "android" ? requireNativeComponent<ViewProps>("FsdsDisclosureGroup") : View;
+const Heading = Platform.OS === "android" ? requireNativeComponent<ViewProps>("FsdsDisclosureHeading") : View;
+
 const [Provider, useDisclosure] = createCompoundContext<{
   disabled: boolean;
   isOpen: (key: string) => boolean;
@@ -53,9 +56,9 @@ export function ${name}({
   }
   return (
     <Provider value={{ disabled, isOpen, toggle }}>
-      <View style={[styles.root, style]} testID={testID} accessibilityLabel={accessibilityLabel} accessibilityLabelledBy={accessibilityLabelledBy}>
+      <Group style={[styles.root, style]} testID={testID} accessibilityLabel={accessibilityLabel} accessibilityLabelledBy={accessibilityLabelledBy}>
         {renderTextChildren(children)}
-      </View>
+      </Group>
     </Provider>
   );
 }
@@ -80,7 +83,7 @@ export function ${Trigger}({ value, children, testID, accessibilityLabel }: ${Tr
   const { disabled, isOpen, toggle } = useDisclosure();
   ${styles}
   return (
-    <View style={styles.${header.part}}>
+    <Heading style={styles.${header.part}}>
       <Pressable
         testID={testID}
         style={styles.${trigger.part}}
@@ -88,11 +91,12 @@ export function ${Trigger}({ value, children, testID, accessibilityLabel }: ${Tr
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ expanded: isOpen(value), disabled }}
         disabled={disabled}
+        focusable={!disabled}
         onPress={() => toggle(value)}
       >
 ${renderChildren(trigger)}
       </Pressable>
-    </View>
+    </Heading>
   );
 }
 

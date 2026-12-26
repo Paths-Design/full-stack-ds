@@ -1,6 +1,6 @@
 // @generated:start imports
-import type { StyleProp, ViewStyle } from "react-native";
-import { Pressable, View } from "react-native";
+import type { StyleProp, ViewProps, ViewStyle } from "react-native";
+import { Platform, Pressable, View, requireNativeComponent } from "react-native";
 import { type ReactNode, useMemo, useState } from "react";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
@@ -30,6 +30,9 @@ export interface AccordionProps {
 // @generated:end
 
 // @generated:start component
+const Group = Platform.OS === "android" ? requireNativeComponent<ViewProps>("FsdsDisclosureGroup") : View;
+const Heading = Platform.OS === "android" ? requireNativeComponent<ViewProps>("FsdsDisclosureHeading") : View;
+
 const [Provider, useDisclosure] = createCompoundContext<{
   disabled: boolean;
   isOpen: (key: string) => boolean;
@@ -61,9 +64,9 @@ export function Accordion({
   }
   return (
     <Provider value={{ disabled, isOpen, toggle }}>
-      <View style={[styles.root, style]} testID={testID} accessibilityLabel={accessibilityLabel} accessibilityLabelledBy={accessibilityLabelledBy}>
+      <Group style={[styles.root, style]} testID={testID} accessibilityLabel={accessibilityLabel} accessibilityLabelledBy={accessibilityLabelledBy}>
         {renderTextChildren(children)}
-      </View>
+      </Group>
     </Provider>
   );
 }
@@ -90,7 +93,7 @@ export function AccordionTrigger({ value, children, testID, accessibilityLabel }
   const theme = useFsdsTheme();
   const styles = useMemo(() => createAccordionStyles(theme), [theme]);
   return (
-    <View style={styles.header}>
+    <Heading style={styles.header}>
       <Pressable
         testID={testID}
         style={styles.trigger}
@@ -98,6 +101,7 @@ export function AccordionTrigger({ value, children, testID, accessibilityLabel }
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ expanded: isOpen(value), disabled }}
         disabled={disabled}
+        focusable={!disabled}
         onPress={() => toggle(value)}
       >
         {renderTextChildren(children)}
@@ -106,7 +110,7 @@ export function AccordionTrigger({ value, children, testID, accessibilityLabel }
           size="sm"
         />
       </Pressable>
-    </View>
+    </Heading>
   );
 }
 
