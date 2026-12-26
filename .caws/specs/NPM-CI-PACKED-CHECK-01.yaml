@@ -4,7 +4,7 @@ mode: chore
 lifecycle_state: active
 worktree: npm-ci-packed-check
 created_at: '2026-12-26T01:46:35.504Z'
-updated_at: '2026-12-26T01:46:41.635Z'
+updated_at: '2026-12-26T02:14:46.196Z'
 created_by_session: '7447e685-a246-40b0-a6ce-11fc23a046b1'
 blast_radius:
   modules:
@@ -17,6 +17,8 @@ scope:
     - '.github/workflows/ci.yml'
     - '.github/workflows/release.yml'
     - 'docs/specifications/governed-ci.md'
+    - scripts/release-package-check/payload.mjs
+    - scripts/release-package-check/payload.test.mjs
   out: []
 invariants:
   - 'The CI check never uploads a candidate, creates a tag, publishes a package or enables release variables'
