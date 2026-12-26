@@ -326,7 +326,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "ca1d35f1f386101c01499cd223c242bb3ab75c86caef0f0a7c9de2de5ec702f4",
+      "contractSha256": "b01e5698f95e2d7a9b462cf0d6e94fa67dbb4f293fe5d1dc3430f468fb34c4b3",
       "sidecarSha256": {
         "tokens": "51532280a8b8b5a5da1952dc0174f49eb08aa8f21fc08b3bb75ad05d06b909f5",
         "styles": "b4ea922ccdc8e0cca691b3d6d7a07867dfc1b61d4759258bbcc7cd16a3dc36b6"
