@@ -1,9 +1,11 @@
 id: NPM-VUE-CONSUMER-FIXTURES-01
 title: 'Exercise localized Vue controls through valid mounted consumers'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verified mounted Vue label and cleanup assertions, invalid fixture refusal and the shared Toast planner on bbe28fbac.'
 created_at: '2026-12-26T03:43:00.466Z'
-updated_at: '2026-12-26T04:15:29.506Z'
+updated_at: '2026-12-26T06:28:13.555Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
