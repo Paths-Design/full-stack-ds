@@ -1,0 +1,8 @@
+{
+ "question":"Which lots changed between day 1 and day 2 within each warehouse, in items? Compare the same population, keeping explicit zero and both typed keys. Require both day identities in a standalone answer.",
+ "answer":[[1,"p",4,5],[1,"q",2,3],["number 1","p",6,6],["B","p",0,0],["I","p",2,2]],
+ "universe":["overlay","warehouse/together/shared","warehouse/together/free","warehouse/separate/shared","warehouse/separate/free","product/together/shared","product/together/free","product/separate/shared","product/separate/free"],
+ "required":"warehouse/together/shared",
+ "prediction":"Readback can carry both keyed datasets. Without bounded endpoints predict unsupported metric. The snapshot lookup drops day so predict missing day labels in standalone readback. Do not promote unlabeled values as the answer.",
+ "controls":"Reversing snapshot rows must preserve the keyed answer. Dropping q on day 2 cannot support full comparison. Reversing the two day assignments must change the answer. Truncating after eight cannot establish uniqueness."
+}
