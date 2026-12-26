@@ -1,0 +1,107 @@
+{
+  "authority": [
+    "CASE_FLATTENING_DISCARDS_NEST_MEMBERSHIP",
+    "CASE_NESTED_SUBTOTALS_OFF_GRAIN"
+  ],
+  "scope": "For each hierarchy keep both output grains, fields and ordered operands equal. Base grain equals the list as a set. A prefix is a valid subtotal. A project must preserve all levels. The only changing fact is which output receives which argument role.",
+  "levels": [
+    "zone",
+    "site"
+  ],
+  "cases": [
+    {
+      "name": "prefix",
+      "list": [
+        "zone"
+      ],
+      "project": "REL_DERIVATION_DISCARDS_MEMBERSHIP",
+      "aggregate-to-grain": null
+    },
+    {
+      "name": "reverse",
+      "list": [
+        "site",
+        "zone"
+      ],
+      "project": null,
+      "aggregate-to-grain": "REL_GRAIN_SUBTOTAL_MISMATCH"
+    },
+    {
+      "name": "complete",
+      "list": [
+        "zone",
+        "site"
+      ],
+      "project": null,
+      "aggregate-to-grain": null
+    },
+    {
+      "name": "suffix",
+      "list": [
+        "site"
+      ],
+      "project": "REL_DERIVATION_DISCARDS_MEMBERSHIP",
+      "aggregate-to-grain": "REL_GRAIN_SUBTOTAL_MISMATCH"
+    }
+  ],
+  "outputs": [
+    [
+      "red",
+      "blue"
+    ],
+    [
+      "zulu",
+      "alpha"
+    ]
+  ],
+  "declarations": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "assignments": [
+    [
+      "aggregate-to-grain",
+      "project"
+    ],
+    [
+      "project",
+      "aggregate-to-grain"
+    ],
+    [
+      "aggregate-to-grain",
+      "aggregate-to-grain"
+    ],
+    [
+      "project",
+      "project"
+    ]
+  ],
+  "predictions": {
+    "namedStates": 4,
+    "anonymousStates": 1,
+    "survivingDirectContrastStates": 1,
+    "subjectClasses": [
+      4,
+      4,
+      1,
+      4
+    ],
+    "coarseClasses": [
+      3,
+      3,
+      1,
+      3
+    ],
+    "witnessedOnlyExchangeDistinct": false,
+    "liveExchangeDistinct": true,
+    "withoutPairExchangeDistinct": true,
+    "roleRecovery": "One strict schema candidate per result after JSON transport with tag absent. Missing, ambiguous or mixed roles cannot be guessed. Decode each occurrence from its own supplied role.",
+    "control": "Swapping named arguments between unequal assignments exchanges the offending result except in the lawful control. Reversing insertion and lexical order must not change subjects."
+  }
+}
