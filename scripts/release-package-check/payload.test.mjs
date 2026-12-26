@@ -70,6 +70,16 @@ test("hashed inventories reject missing, extra and substituted reset declaration
   assert.throws(() => check(payload), /PAYLOAD_INVENTORY/);
 });
 
+test("listed and hashed inventory failures both name the package", () => {
+  const listed = fixture();
+  listed.files.set("dist/extra.js", "export {};");
+  assert.throws(() => check(listed), /PAYLOAD_INVENTORY: @fsds\/vue /);
+
+  const hashed = fixture();
+  hashed.expected.inventory = "0".repeat(64);
+  assert.throws(() => check(hashed), /PAYLOAD_INVENTORY: @fsds\/vue /);
+});
+
 test("source-derived version policy preserves mixed package versions", () => {
   const payload = fixture();
   payload.manifest.version = "1.0.0";
