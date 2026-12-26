@@ -1,10 +1,11 @@
 id: NATIVE-UNITY-IDENTITY-01
 title: 'Stabilize Unity package script and folder identities across clean imports'
 mode: fix
-lifecycle_state: active
-worktree: native-unity-identity
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Two clean Unity imports and identity mutation checks match the integrated package archive.'
 created_at: '2026-12-26T05:45:01.468Z'
-updated_at: '2026-12-26T05:45:10.547Z'
+updated_at: '2026-12-26T20:03:40.314Z'
 created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
 blast_radius:
   modules:
@@ -33,3 +34,12 @@ contracts:
   - name: 'package'
     type: behavior
     path: 'packages/ds-unity/package.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Unity 6000.6.7f1 -batchmode -executeMethod Identity.Read twice exit 0. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/unity-identity/preview/imports.log, one/resolved.tsv and two/resolved.tsv identical SHA256 c50a327d9c397a06803c154028117d219ed3ce8363bf8b199dad7404f448c8f3 with 167 bidirectional GUIDs. Identical Git package tree and entries with different tar timestamps verified in /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/unity-identity/archive-comparison.log for 760c4422681835055fc86b4a81b9a4eac552c877."
+    recorded_at: "2026-12-26T20:03:32.593Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "pnpm exec vitest run src/consumption/unity-identity.test.ts exit 0, /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/unity-identity/integrated.log on 760c4422681835055fc86b4a81b9a4eac552c877 package. Negative cases assert affected missing folder, missing file, shared and malformed identities. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/unity-identity/red.log and untracked.log retain failures before adding metadata."
+    recorded_at: "2026-12-26T20:03:35.257Z"

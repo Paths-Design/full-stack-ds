@@ -1,0 +1,40 @@
+id: REL-STOCK-COMPARISON-01
+title: 'Discover and read back dated regional lot comparisons'
+mode: feature
+lifecycle_state: active
+worktree: stock-comparison
+created_at: '2026-12-26T17:45:10.081Z'
+updated_at: '2026-12-26T17:45:18.449Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'Analytical inventory consumer'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/regional'
+    - 'scripts/analytical-composite-preview.ts'
+    - 'src/components/analytical'
+    - 'e2e'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+  out: []
+invariants:
+  - 'Do not sum snapshots across time or silently intersect lot populations'
+acceptance:
+  - id: A1
+    given: 'two snapshots'
+    when: 'discovering comparisons'
+    then: 'recover the frozen candidate set and exact dated lots'
+  - id: A2
+    given: 'mismatched lots or incomplete search'
+    when: 'requesting shared comparison'
+    then: 'withhold the answer with a reason'
+  - id: A3
+    given: 'selected readback'
+    when: 'rendered in the showcase'
+    then: 'preserve dates, typed lot keys, quantities and zero'
+non_functional: {}
+contracts:
+  - name: 'stock-comparison'
+    type: behavior

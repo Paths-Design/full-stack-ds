@@ -627,6 +627,45 @@ neither an execution result over rows nor permission to remove a tag
 from the contract. A replacement must account for the cost of retaining
 argument roles and preserve associations through its own transport.
 
+### Does the witness survive independent renaming?
+
+Run the [witness replay](../../scripts/analytical-inventory/witness-renaming/replay.mjs)
+from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/witness-renaming/replay.mjs`.
+
+Use two outputs of the same nested relation. Both request district,
+ward and block. Permute the first subtotal to ward, block, district.
+It violates the hierarchy prefix while still naming exactly the result
+grain's members. Change the field and result names on **one side** of
+the comparison, updating their references. The witness must still
+establish order. An incidence erasure that also makes the two sides
+coincide cannot take credit for this permutation.
+
+Read the submitted declaration first. A missing or empty operand fails
+schema validation. A list that disagrees with the output can instead
+reach the typing rule. A typing refusal alone does not establish
+analytical necessity. Inspect the sibling result too. Giving the
+declared grain as block, district, ward preserves its membership but
+rebinding every subtotal to that listing can make both outputs illegal.
+
+The [comparison](../../packages/ds-codegen/src/analytical/quotient.ts)
+uses positional names before sorting away order. The
+[witness checker](../../packages/ds-codegen/src/analytical/necessity.ts)
+compares positional paths and members to identify a pure permutation.
+For a combined erasure, check the possible execution orders on both the
+submitted input and the input used for comparison. If either produces
+multiple images, stop before attributing the collision or claiming
+isolation. Retain the original names for reporting judgments. These
+checks cover consistent renamings with fixed declaration order.
+
+A second edit outside the list does not change which list fact moved.
+In the replay's combined case, changing the assertion from minimum to
+count still leaves the subtotal difference entirely about order. Check
+isolation on the representation used to compare collisions. Sorting
+authored spellings instead can turn a legal sibling subtotal into a
+diagnostic. A passing combined comparison measures the declared pair.
+It does not establish that each edit independently caused the judgment.
+
 ## Judgment conservation across projections
 
 Invariant 13 makes admissibility compositional. This section states what
