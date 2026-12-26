@@ -386,7 +386,6 @@ export function generateReactComponentSource(
       runtimeHooks.add("useRef");
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
-    if (ir.fieldAssociation?.provides?.controlSlot) runtimeHooks.add("isValidElement");
     if (ir.collectionFilter) runtimeHooks.add("useState");
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
@@ -484,6 +483,10 @@ export function generateReactComponentSource(
   }
   if (/\buseFieldAssociation\(/.test(bodyHaystack)) {
     fieldAssocImports.push("useFieldAssociation");
+  }
+  const identityImports = ["fieldControlRoot", "slottedControlId"].filter(name => bodyHaystack.includes(name));
+  if (identityImports.length) {
+    importLines.push(`import { ${identityImports.join(", ")} } from "../../primitives/hooks/useFieldAssociation";`);
   }
   if (fieldAssocImports.length > 0) {
     importLines.push(
@@ -2455,9 +2458,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     }
     const { controlSlot, controlIdProp, textChannel } = provides;
     if (controlSlot) {
-      lines.push(`  const slottedControl = slots?.[${JSON.stringify(controlSlot)}];`);
-      lines.push(`  const childId = isValidElement<{ id?: unknown }>(slottedControl) ? slottedControl.props.id : undefined;`);
-      lines.push(`  const controlId = (typeof childId === "string" && childId) || ${controlIdProp ?? "undefined"};`);
+      lines.push(`  const controlId = slottedControlId(slots?.[${JSON.stringify(controlSlot)}], ${controlIdProp ?? "undefined"});`);
     }
     if (textChannel) {
       lines.push(`  const fieldValue = ${controlledAliasFor(textChannel.valueProp)} === undefined ? undefined : ${textChannel.name};`);
@@ -2622,6 +2623,9 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  );`);
   }
   lines.push(`}`);
+  if (ir.fieldAssociation?.consumerPart && ir.fieldAssociation.consumerPart === ir.dom.part) {
+    lines.push(`Object.defineProperty(${name}, fieldControlRoot, { value: true });`);
+  }
   return lines.join("\n");
 }
 
@@ -3255,7 +3259,7 @@ function renderReactDomNode(
     ctx.fieldAssociationConsumerPart &&
     ctx.fieldAssociationConsumerPart === node.part
   ) {
-    attrs.push(`id={fieldAssociation?.controlId}`);
+    if (!ctx.isRoot) attrs.push(`id={fieldAssociation?.controlId}`);
     attrs.push(`aria-describedby={fieldAssociation?.describedBy}`);
   }
 
@@ -3297,6 +3301,9 @@ function renderReactDomNode(
     }
     if (node.disabledActivation) attrs.unshift(`{...rest}`);
     else attrs.push(`{...rest}`);
+    if (ctx.fieldAssociationConsumerPart && ctx.fieldAssociationConsumerPart === node.part) {
+      attrs.push(`id={rest.id || fieldAssociation?.controlId}`);
+    }
     if (rootCssVarStyle) attrs.push(rootCssVarStyle);
   } else if (classParts.length > 0) {
     attrs.unshift(`className=${classPartsExpr(classParts)}`);

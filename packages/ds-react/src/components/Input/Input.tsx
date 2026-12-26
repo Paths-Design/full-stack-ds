@@ -4,6 +4,7 @@ import { useNativeFormReset } from "../../primitives/useNativeFormReset";
 import { useNativeTextValue } from "../../primitives/useNativeTextValue";
 import { Stack } from "../../primitives";
 import { useInput } from "./useInput";
+import { fieldControlRoot } from "../../primitives/hooks/useFieldAssociation";
 import { useFieldAssociation } from "../../primitives/hooks";
 import "./Input.css";
 // @generated:end
@@ -78,9 +79,10 @@ export function Input({
     .join(" ");
 
   return (
-  <Stack layout="native" as="input" className={`${classNames}`} onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = nativeTextValue.onChange; request(event); }} type={type} value={nativeTextValue.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name ?? fieldAssociation?.name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} data-testid={testId} data-fsds-component="input" data-fsds-box="" {...rest} />
+  <Stack layout="native" as="input" className={`${classNames}`} onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = nativeTextValue.onChange; request(event); }} type={type} value={nativeTextValue.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name ?? fieldAssociation?.name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} aria-describedby={fieldAssociation?.describedBy} data-testid={testId} data-fsds-component="input" data-fsds-box="" {...rest} id={rest.id || fieldAssociation?.controlId} />
   );
 }
+Object.defineProperty(Input, fieldControlRoot, { value: true });
 // @generated:end
 
 // @custom:start trailing

@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Field } from "../Field";
 import { Input } from "../../Input/Input";
+import { Checkbox } from "../../Checkbox/Checkbox";
+import { Switch } from "../../Switch/Switch";
 
 /**
  * FEAT-A11Y-LABEL-ID-ASSOCIATION-01 — end-to-end field association.
@@ -11,6 +13,42 @@ import { Input } from "../../Input/Input";
  * control id + describedby ids through FieldAssociationContext, and a
  * slotted Input binds them on its root element.
  */
+describe("Field label ownership", () => {
+  it.each([Checkbox, Switch])("keeps wrapper IDs separate from the nested native control", Control => {
+    const example = (control: React.ReactNode) => <form>
+      <Field id="field-id" name="consent" slots={{ label: "الموافقة", control, help: "اختياري" }} />
+    </form>;
+    const { container, rerender } = render(example(<Input id="direct" />));
+    const label = container.querySelector<HTMLLabelElement>("label.field__label")!;
+    expect(label.control).toBe(container.querySelector("#direct"));
+    expect(label.htmlFor).toBe("direct");
+    for (const id of ["box", "replacement", "field-id", undefined]) {
+      rerender(example(<Control key={id ?? "plain"} id={id} />));
+      const input = container.querySelector<HTMLInputElement>("input")!;
+      expect(input.closest("label")!.id).toBe(id ?? "");
+      if (id) expect(container.querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
+      if (id === "field-id") {
+        expect(input.id).toBeTruthy();
+        expect(input.id).not.toBe(id);
+      } else {
+        expect(input.id).toBe("field-id");
+      }
+      expect(label.control).toBe(input);
+      expect(input.getAttribute("aria-describedby")).toBe(container.querySelector(".field__help")!.id);
+      expect(input.checked).toBe(false);
+      fireEvent.click(label);
+      expect(input.checked).toBe(true);
+      expect([...new FormData(input.form!).entries()]).toEqual([["consent", "on"]]);
+    }
+    rerender(example(<Input id={undefined} />));
+    expect(label.control).toBe(container.querySelector("input"));
+    expect(label.htmlFor).toBe("field-id");
+    rerender(example(<Input id="direct-again" />));
+    expect(label.htmlFor).toBe("direct-again");
+    expect(label.control).toBe(container.querySelector("input"));
+  });
+});
+
 describe("Field ↔ Input association", () => {
   it("associates the explicit id, name, default and edit handler with the native input", async () => {
     const request = vi.fn();

@@ -1,4 +1,19 @@
-import { createContext, useContext } from "react";
+import { createContext, isValidElement, useContext, type ReactNode } from "react";
+
+// A parent renders before its slot. Carry the IR's native control location
+// on the component type so label ownership also works during server rendering.
+export const fieldControlRoot = Symbol("fsds.fieldControlRoot");
+
+export function slottedControlId(control: ReactNode, fallback?: string): string | undefined {
+  if (!isValidElement<{ id?: string }>(control)) return fallback;
+  const { id } = control.props;
+  if (typeof id !== "string" || !id) return fallback;
+  const { type } = control;
+  if (typeof type === "string" || (typeof type === "function" && fieldControlRoot in type)) return id;
+  // A wrapper keeps its caller ID. If it also equals the requested control
+  // ID, leave the native input and label to share the generated one.
+  return id === fallback ? undefined : fallback;
+}
 
 /**
  * Field-association context (FEAT-A11Y-LABEL-ID-ASSOCIATION-01).
@@ -9,9 +24,9 @@ import { createContext, useContext } from "react";
  * `aria-describedby` without the consumer threading ids by hand.
  *
  * Controls that declare `fieldAssociation: "control"` in their contract
- * consume this via `useFieldAssociation()` and bind the values onto their
- * root element. Outside a provider the hook returns `null` and the control
- * renders no generated ids — standalone usage is unchanged.
+ * consume this via `useFieldAssociation()` on their declared native control.
+ * The control can be the root or a nested input. Standalone controls receive
+ * no generated association.
  */
 export interface FieldAssociation {
   name?: string;

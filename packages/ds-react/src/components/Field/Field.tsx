@@ -1,7 +1,8 @@
 // @generated:start imports
-import { isValidElement, type HTMLAttributes, type ReactNode, useId, useMemo } from "react";
+import { type HTMLAttributes, type ReactNode, useId, useMemo } from "react";
 import { Stack } from "../../primitives";
 import { useField } from "./useField";
+import { slottedControlId } from "../../primitives/hooks/useFieldAssociation";
 import { FieldAssociationContext } from "../../primitives/hooks";
 import "./Field.css";
 // @generated:end
@@ -99,9 +100,7 @@ export function Field({
 
   const instanceId = useId();
 
-  const slottedControl = slots?.["control"];
-  const childId = isValidElement<{ id?: unknown }>(slottedControl) ? slottedControl.props.id : undefined;
-  const controlId = (typeof childId === "string" && childId) || id;
+  const controlId = slottedControlId(slots?.["control"], id);
   const fieldValue = controlledValue === undefined ? undefined : value;
   const fieldAssociationValue = useMemo(
     () => ({
