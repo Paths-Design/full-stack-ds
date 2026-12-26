@@ -1,9 +1,10 @@
 id: NPM-OTP-COVERAGE-01
 title: 'Exercise emitted segment edits in the codegen coverage runner'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: npm-otp-coverage
 created_at: '2026-12-26T04:00:46.776Z'
-updated_at: '2026-12-26T04:00:46.776Z'
+updated_at: '2026-12-26T04:01:03.053Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
