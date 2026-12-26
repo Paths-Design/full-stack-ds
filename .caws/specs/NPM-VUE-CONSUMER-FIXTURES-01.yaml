@@ -46,3 +46,7 @@ evidence:
     status: pass
     evidence_ref: "Merge bbe28fbac8d91f44e4b4d49b550c01fd4c7e2357. .caws/state/release-evidence/NPM-VUE-CONSUMER-FIXTURES-01/merged-source.log and .status confirm the same 12 files as 27666ca12. pnpm --filter @fsds/vue exec vitest run with Dialog OTP Toast Shuttle and useAnchorToggle, merged-vue.log exit 0, exercised Arabic dialog/close, OTP group/segments and Shuttle actions plus updates. owner-vue.log exit 0 and owner-gate-{rail,drift,root,frameworks}.status 0. No browser or screen reader claim."
     recorded_at: "2026-12-26T06:25:57.421Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Mounted useAnchorToggle cleanup detaches both document listeners. The mock-reject.log negative control exits 1 for Missing required prop label after local mock restoration. merged-vue.log exit 0 exercises mounted hooks and the fixture guard, merged-plan.log exit 0 for pnpm exec vitest run packages/ds-codegen/src/test-plan.test.ts including required Toast inputs. Logs under .caws/state/release-evidence/NPM-VUE-CONSUMER-FIXTURES-01/. This checks the scoped warnings and fixtures, not every possible Vue diagnostic."
+    recorded_at: "2026-12-26T06:26:01.252Z"
