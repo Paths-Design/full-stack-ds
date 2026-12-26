@@ -44,3 +44,8 @@ contracts:
   - name: 'attribution'
     type: behavior
     path: 'LICENSE'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Merge 41b2133b1. Python archive byte comparison exit 0 under .caws/state/release-evidence/NATIVE-OTP-01/notices-integrated-41b2133b1/{archives,verify,consumer-verify}.log. Swift, Godot, GPUI source archives, Unity UPM tar and compiled Compose AAR classes.jar plus APK match repository LICENSE 1073 bytes and THIRD_PARTY_NOTICES 3587 bytes. GPUI registry packaging remains separate and blocked."
+    recorded_at: "2026-12-26T07:27:33.209Z"
