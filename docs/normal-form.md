@@ -7,6 +7,14 @@ owner: "@darianrosebrook"
 updated: 2026-12-25
 verified_at_commit: c66ac7c06509b36675f88198fc5d483a45db3012
 governs:
+  - fsds.targets.json
+  - packages/ds-codegen/src/validation/admission-descriptor.ts
+  - packages/ds-codegen/src/cli.ts
+  - packages/ds-codegen/src/box-model.ts
+  - packages/ds-codegen/src/list-ownership.ts
+  - packages/ds-codegen/src/form-submission.ts
+  - packages/ds-codegen/src/active-descendant-source.ts
+  - packages/ds-lit/src/primitives/form-association.ts
   - packages/ds-contracts/**/*.contract.json
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-contracts/primitives/Stack.primitive.json
@@ -100,7 +108,9 @@ A family is defined by a shared obligation. A single component can belong to sev
 3. **Derive membership.** Enumerate matches from the loaded contracts and IR. Exercise a real sibling and a similar case that must stay outside the rule. If there is just one match, rename or vary the fixture to challenge name-based dispatch. A synthetic fixture tests the rule without adding another production adopter.
 4. **Replay the same action.** Check the affected consumers and the excluded case. Change or remove the binding in a controlled test and require a failure at the promised observation. Run the existing gates on the combined change.
 
-Calendar and OTP share an obligation to serialize an assembled value for a form. The former submits date endpoints for a range. The latter combines segments into a string that must retain leading zeros. A successful native input already contributes its own entry. Adding another carrier would duplicate it. Segment editing remains a separate OTP behavior. See [data participation](architecture/contract-group-axes.md#axis-7-data-participation).
+A shared function can have more callers than the change has beneficiaries. Trace the condition inside the function back to each public input. For example, [activation](../packages/ds-codegen/src/interaction-runtime.ts) can cancel a native default and can also suppress a callback. Check those outcomes separately. A disabled link must prevent navigation. A summary whose native toggle is already canceled can use the same function without gaining anything from that cancellation rule. Setting an attribute directly on an internal button can help isolate the condition. To claim a second adopter, show how a caller reaches it through the supported API.
+
+Calendar and OTP share an obligation to serialize an assembled value for a form. The former submits date endpoints for a range. The latter combines segments into a string that must retain leading zeros. In light DOM, a successful native input already contributes its own entry. Adding another carrier would duplicate it. In Lit, a shadow input has no outer form owner. The [host adapter](../packages/ds-lit/src/primitives/form-association.ts) uses `ElementInternals` to submit the entries. Segment editing remains a separate OTP behavior. See [data participation](architecture/contract-group-axes.md#axis-7-data-participation).
 
 The same distinction applies to structure. Breadcrumbs, NavList and NavTree have projected list items. Only NavTree also matches the native list-item root rule. A list-shaped option must keep its option semantics. Even an identical tag can mislead. Calendar and Table use header cells, but only Table exposes a header cell for the caller to compose.
 
@@ -188,7 +198,7 @@ The builders in [ir.ts](../packages/ds-codegen/src/ir.ts) and [interaction.ts](.
 
 `buildInteractionIR` in `interaction.ts` applies the same discipline to trigger/content relationships. Contracts name the channel, triggering parts, operation and presence policy. It validates those references, synthesizes plain activation bindings, and binds trapped content to a focus handle. The shared web runtime owns controlled-state commits, cancellation and repeated-item transitions; framework adapters own reactive inputs and host attachment. Renamed-contract tests and browser witnesses cover this migration, including the matrix disclosure and real inactive-panel visibility. They do not establish complete focus-policy or accessibility parity; see [Interaction substrate](architecture/interaction-substrate.md).
 
-`buildKeyboardActions` in `ir.ts` shows what the discipline buys when a realization has to reach every target at once. A structured `a11y.keyboard` entry may declare a `behavior` drawn from a closed vocabulary — `open`, `select`, and the four `roving-*` moves — and the IR lowers it into a keydown realization bound to the `when` part's rendered node. The op sequence is derived from declared facts only: the boolean channel for `open`, the `compositeControl` part for `select`, and `focus.strategy`, `focus.orientation` and `focus.wrap` for the roving moves. All five web emitters consume that op sequence; none of them knows which component it came from. The vocabulary being closed is the load-bearing part — an open one would let a contract smuggle a per-component instruction through as data. An entry that omits `behavior` produces no IR fact at all and stays declaration-only, realized by native host semantics or a behavior primitive, which keeps the declaration honest about what it does and does not attach.
+**`buildKeyboardActions`** lowers a declared keyboard behavior on its owning part. The [schema](../packages/ds-contracts/component.contract.schema.json) defines the allowed operations. Compare [Select](../packages/ds-contracts/components/Select/Select.contract.json) with [Command](../packages/ds-contracts/components/Command/Command.contract.json). A roving operation moves DOM focus between options. Command keeps focus on the input and [updates its active descendant](../packages/ds-codegen/src/active-descendant-source.ts). Both can change the highlighted option on ArrowDown. Check which element retains focus, which option is referenced and what Enter activates. Highlight alone cannot distinguish the two policies. A keyboard entry without a behavior can describe native or primitive handling without generating a keydown operation.
 
 These builders make the distinction between declared intent and an attached, observable realization explicit.
 
