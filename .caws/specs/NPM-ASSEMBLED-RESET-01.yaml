@@ -2,9 +2,9 @@ id: NPM-ASSEMBLED-RESET-01
 title: 'Reset submitted calendar selections and segmented values with native form owners'
 mode: fix
 lifecycle_state: active
-worktree: npm-assembled-reset
+worktree: npm-calendar-reset-guide
 created_at: '2026-12-20T15:24:10.685Z'
-updated_at: '2026-12-20T15:24:18.443Z'
+updated_at: '2026-12-26T01:23:06.709Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -33,6 +33,8 @@ scope:
     - 'packages/ds-svelte/src/primitives'
     - 'packages/ds-svelte/src/components/Calendar'
     - 'packages/ds-svelte/src/components/OTP'
+    - packages/ds-lit/src/components/OTP/OTP.ts
+    - docs/architecture/date-grid.md
   out: []
 invariants:
   - 'Canceled resets preserve edits and pending requests. Accepted resets restore defaults silently before native serialization and discard obsolete completions.'

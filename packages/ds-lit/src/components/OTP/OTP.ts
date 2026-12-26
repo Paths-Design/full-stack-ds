@@ -32,7 +32,7 @@ type FsdsSegmentEdit = {
 
 function fsdsConfirmSegment(
   pending: FsdsSegmentEdit, value: string | undefined, length: number | undefined,
-  mode: string | undefined, complete?: (value: string) => void,
+  mode: string | undefined, complete: ((value: string) => void) | undefined,
 ): void {
   const edit = pending.current;
   if (!edit) return;

@@ -27,6 +27,7 @@ preserve table semantics and attach the component's part styles.
 import { TableElement, tableCaption, tableHead, tableBody, tableRow, tableHeaderCell, tableCell } from '@fsds/lit';
 
 const table = new TableElement();
+table.contentLabel = 'Order history';
 table.ariaLabel = 'Orders';
 table.renderContent = () => [
   tableCaption('Orders'),
@@ -52,8 +53,8 @@ sorting, selection or pagination behavior.
 `responsive` defaults to `true`: wide content scrolls horizontally, and the
 content viewport is in the tab order for native arrow-key scrolling. Set it
 to `false` to allow visible overflow and remove that viewport tab stop.
-`contentLabel` names the surrounding region and defaults to the localized
-“Table content” message. `ariaLabel` separately names the native table.
+Supply the required `contentLabel` to name the surrounding region.
+The optional `ariaLabel` names the native table separately.
 
 ## License
 

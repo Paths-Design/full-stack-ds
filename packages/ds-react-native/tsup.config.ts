@@ -7,6 +7,7 @@ export default defineConfig({
   target: "es2022",
   // Root components and the public token provider share the same contexts.
   splitting: true,
+  onSuccess: "node build/order-shared-imports.mjs",
   dts: true,
   sourcemap: true,
   clean: true,

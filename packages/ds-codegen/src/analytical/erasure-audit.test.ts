@@ -280,7 +280,7 @@ describe("the witness audit", () => {
 
   it("classifies the filed witnesses and leaves none with an unresolved plan", () => {
     // 47 at stage 1.5, plus the stage-2 necessities added by later adjudications.
-    expect(live.witnesses.length).toBe(72);
+    expect(live.witnesses.length).toBe(75);
     expect(byVerdict("unresolved-plan")).toEqual([]);
   });
 
@@ -307,6 +307,7 @@ describe("the witness audit", () => {
       "observation.null",
       "relation.derivedBy#present",
       "relation.derivedBy.bin.closure",
+      "relation.derivedBy.graph.value#present",
     ]);
   });
 
@@ -373,8 +374,8 @@ describe("the witness audit", () => {
     for (const id of two.declared) expect(ledgeredCoordinates.has(id), `${id} is named by a lapsed witness that no adjudication covers`).toBe(true);
   });
 
-  it("leaves the remaining fifty-five atomic, so the correction is bounded", () => {
-    expect(byVerdict("atomic").length).toBe(55);
+  it("leaves the remaining witnesses atomic, so the correction is bounded", () => {
+    expect(byVerdict("atomic").length).toBe(57);
     for (const w of byVerdict("atomic")) {
       expect(w.declared.length).toBe(1);
       expect(w.actual).toEqual(w.declared);
@@ -441,7 +442,7 @@ describe("the terminal invariant is measured over the population the report name
       expect(bend((x) => { x.scopes.quotientLanguageInvalid.specimens = 112; }), `${side}: wrong scope count`).toEqual([
         // The scope check fires FIRST and names the population it did not check,
         // so the mutation surfaces as the terminal-invariant scope complaint.
-        expect.stringContaining("measured over 112 of 227 specimens"),
+        expect.stringContaining("measured over 112 of 229 specimens"),
       ]);
       // No named population at all: coverage could only be compared by count.
       expect(bend((x) => { delete (x.specimens as unknown as Record<string, unknown>).populationDigest; }), `${side}: no named population`).toEqual([
@@ -606,7 +607,7 @@ describe("the terminal invariant is measured over the population the report name
     // A null recorded scope must not suppress detection of a changed current one.
     const suppressed = run((r, l) => { r.scopes.sourceLanguageDeparture = null; l.scopes.sourceLanguageDeparture.populationDigest = "0".repeat(64); });
     expectProblem(suppressed, "RECORDED", "sourceLanguageDeparture scope is not a scope", "null scope beside a changed current digest");
-    expectProblem(run((r) => { r.scopes.sourceLanguageDeparture.specimens = 999; }), "RECORDED", "sourceLanguageDeparture scope covers 999 specimens, not the 137 authored", "source count 999");
+    expectProblem(run((r) => { r.scopes.sourceLanguageDeparture.specimens = 999; }), "RECORDED", "sourceLanguageDeparture scope covers 999 specimens, not the 141 authored", "source count 999");
     expectProblem(run((r) => { r.specimens.total = 0; r.scopes.quotientLanguageInvalid.specimens = 0; }), "RECORDED", "specimens.total 0 is not corpus + stimuli + synthesized", "total 0 beside unchanged components");
 
     // BOTH-SIDES corruptions of the fields that only had equality comparisons.
@@ -845,10 +846,10 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
       byId.set(f.id, set);
     }
     const shared = [...byId].filter(([, cs]) => cs.size > 1);
-    expect(s.fixtures.length).toBe(227);
+    expect(s.fixtures.length).toBe(229);
     // Both quantitative bin operands have the same patched id and distinct declarations.
     expect(byId.get("FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED")?.size).toBe(2);
-    expect(byId.get("FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED")?.size).toBe(3);
+    expect(byId.get("FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED")?.size).toBe(7);
     expect(byId.size).toBe(115);
     expect(byId.get("FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED")?.size).toBe(2);
     expect(byId.get("FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED")?.size).toBe(4);
@@ -861,20 +862,20 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
     expect(shared.map(([id]) => id)).toContain("FX_SURVEY_MEAN_SATISFACTION");
   });
 
-  it("and an id-resolving sweep claims 165 bound specimens where content says 79", () => {
+  it("and an id-resolving sweep claims 163 bound specimens where content says 79", () => {
     const s = specimens();
     const oracle = loadOracle();
-    expect(s.fixtures.filter((f) => hasOutcome(f, oracle)).length).toBe(165);
+    expect(s.fixtures.filter((f) => hasOutcome(f, oracle)).length).toBe(163);
     expect(s.fixtures.filter((f) => contentMatches(f, oracle)).length).toBe(91);
     expect(s.fixtures.filter((f) => isBound(f, oracle)).length).toBe(79);
     // An outcome retrieved by id can belong to different content.
-    expect(s.fixtures.filter((f) => hasOutcome(f, oracle) && !contentMatches(f, oracle)).length).toBe(86);
+    expect(s.fixtures.filter((f) => hasOutcome(f, oracle) && !contentMatches(f, oracle)).length).toBe(84);
   });
 
   it("finds no discriminating unresolved pair among content-bound specimens", () => {
     const doc = loadSubtraction();
     const unresolved = doc.basis.candidates.filter((id) => (doc.verdicts[id]?.disposition ?? "unresolved") === "unresolved");
-    expect(unresolved.length).toBe(64);
+    expect(unresolved.length).toBe(61);
 
     const s = specimens();
     const oracle = loadOracle();

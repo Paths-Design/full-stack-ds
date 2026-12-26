@@ -1,17 +1,19 @@
 import type { ComponentIR } from "./ir.js";
 
 /** Shared web editing semantics. Each emitter supplies access to its own accepted channel. */
-export function segmentEditorSource(ir: ComponentIR): string {
+export function segmentEditorSource(ir: ComponentIR, deferredReset = false): string {
   if (!ir.compositeControl?.segmentPolicy) return "";
+  const revision = deferredReset ? "\n  revision?: number;" : "";
+  const advance = deferredReset ? "\n    pending.revision = (pending.revision ?? 0) + 1;" : "";
   return String.raw`
 
-type FsdsSegmentEdit = {
+type FsdsSegmentEdit = {${revision}
   current?: { previous: string; next: string; length: number; mode?: string };
 };
 
 function fsdsConfirmSegment(
   pending: FsdsSegmentEdit, value: string | undefined, length: number | undefined,
-  mode: string | undefined, complete?: (value: string) => void,
+  mode: string | undefined, complete: ((value: string) => void) | undefined,
 ): void {
   const edit = pending.current;
   if (!edit) return;
@@ -61,7 +63,7 @@ function fsdsEditSegment(
       Array.from(payload).length !== payload.length)) return;
   const next = (current.padEnd(index, " ").slice(0, index) + (payload || " ") +
     current.slice(index + (payload.length || 1))).trimEnd();
-  if (next !== current) {
+  if (next !== current) {${advance}
     // Observe the committed channel without imposing a deadline on its owner.
     pending.current = next.length === length && valid.test(next)
       ? { previous: current, next, length, mode } : undefined;
