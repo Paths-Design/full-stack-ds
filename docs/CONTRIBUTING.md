@@ -4,7 +4,7 @@ authority: policy
 status: active
 title: Contributing
 owner: "@darianrosebrook"
-updated: 2026-09-14
+updated: 2026-12-25
 ---
 
 # Contributing
@@ -35,6 +35,13 @@ gates (the walkthrough below includes the step).
   did not change, so a green pre-push proves your touched lanes passed, not
   that CI will pass. CI is authoritative.
 - Never bypass a failing gate to proceed — fix the underlying issue.
+
+For a component fix, start with the [smallest shared fix](codegen-authority.md#find-the-smallest-shared-fix).
+Trace the failing public action back to its owner. Try a sibling that should
+benefit and a similar case that should stay unchanged. If only one contract
+qualifies, say so. Follow the [consumer review](architecture/consumer-projection-doctrine.md#prove-a-promise-at-the-point-of-use)
+through the affected frameworks and keep [release evidence](release-procedure.md#qualifying-consumer-evidence)
+tied to the packages exercised.
 
 ## Work happens under a CAWS spec
 
