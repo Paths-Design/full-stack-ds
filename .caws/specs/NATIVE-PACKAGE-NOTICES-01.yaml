@@ -49,3 +49,7 @@ evidence:
     status: pass
     evidence_ref: "Merge 41b2133b1. Python archive byte comparison exit 0 under .caws/state/release-evidence/NATIVE-OTP-01/notices-integrated-41b2133b1/{archives,verify,consumer-verify}.log. Swift, Godot, GPUI source archives, Unity UPM tar and compiled Compose AAR classes.jar plus APK match repository LICENSE 1073 bytes and THIRD_PARTY_NOTICES 3587 bytes. GPUI registry packaging remains separate and blocked."
     recorded_at: "2026-12-26T07:27:33.209Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "pnpm exec vitest run src/consumption/native-distribution.test.ts. .caws/state/release-evidence/NATIVE-OTP-01/authority/notices/red.log missing, substitution.log changed Swift notice exit 1, green.log exit 0 all ten. notices-gates-c417c4395/{rail,drift,root,frameworks}.exit all 0. No publication."
+    recorded_at: "2026-12-26T07:27:36.913Z"
