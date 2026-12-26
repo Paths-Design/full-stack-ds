@@ -41,3 +41,8 @@ contracts:
   - name: 'vue-consumers'
     type: contract-test
     path: 'packages/ds-vue/src/test-setup.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Merge bbe28fbac8d91f44e4b4d49b550c01fd4c7e2357. .caws/state/release-evidence/NPM-VUE-CONSUMER-FIXTURES-01/merged-source.log and .status confirm the same 12 files as 27666ca12. pnpm --filter @fsds/vue exec vitest run with Dialog OTP Toast Shuttle and useAnchorToggle, merged-vue.log exit 0, exercised Arabic dialog/close, OTP group/segments and Shuttle actions plus updates. owner-vue.log exit 0 and owner-gate-{rail,drift,root,frameworks}.status 0. No browser or screen reader claim."
+    recorded_at: "2026-12-26T06:25:57.421Z"
