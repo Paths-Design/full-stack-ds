@@ -1,6 +1,38 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import * as discovery from "../../../packages/ds-codegen/src/analytical/composite-discovery";
+import { readFileSync } from "node:fs";
 import { compareLots } from "../../../scripts/analytical-inventory/regional/comparison";
 import { readLots } from "./LotComparison";
+
+it("recovers every frozen tree from the actual upload adapter", () => {
+  const fixture = (name: string) => JSON.parse(readFileSync(
+    new URL("../../../scripts/analytical-inventory/regional/" + name + ".json", import.meta.url), "utf8"));
+  const { stock, products, locations } = fixture("experiment");
+  const { required, universe } = fixture("comparison");
+  const spy = vi.spyOn(discovery, "discoverComposites");
+  try {
+    const result = compareLots({ stock, products, locations, days: [1, 2], locationField: "warehouse" });
+    if (result.status !== "selected") throw new Error(result.reason);
+    expect(spy).toHaveBeenCalledTimes(1);
+    const search = spy.mock.results[0]!.value as ReturnType<typeof discovery.discoverComposites>;
+    expect(search.complete).toBe(true);
+    const ids = search.candidates.map(({ composite: tree }) => {
+      if (tree.combinator === "layer") return "overlay";
+      if (tree.combinator !== "facet") throw new Error("Unexpected host");
+      const together = tree.parts.length === 1 && tree.parts[0]?.kind === "composite"
+        && tree.parts[0].composite.combinator === "layer";
+      if (!together) expect(tree.parts.map(p => p.kind)).toEqual(["qualified", "qualified"]);
+      return [tree.partition, together ? "together" : "separate", tree.policy.position].join("/");
+    });
+    expect([...ids].sort()).toEqual([...universe].sort());
+    const chosen = search.candidates[ids.indexOf(required)]!;
+    expect(chosen.metric.kind).toBe("unsupported");
+    if (chosen.readback.kind !== "selected") throw new Error("Expected dated readback");
+    expect(result.artifact.carrier).toEqual(chosen.readback.program.carrier);
+  } finally {
+    spy.mockRestore();
+  }
+});
 
 const input = {
   days: ["1", 1], locationField: "warehouse", locations: [[1, "East"]],
