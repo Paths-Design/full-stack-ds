@@ -26,3 +26,8 @@ contracts:
   - name: 'delegated-events'
     type: contract-test
     path: 'scripts/gpui-web-consistency-audit.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "79533fd8c includes 523c44c0b script bytes (git diff --exit-code 0). node scripts/gpui-web-consistency-audit.mjs --self-test and --check exit 0 on merged main. In .caws/state/release-evidence/NPM-REFERENCED-EVENTS-01 see shadow-compile.log, shadow-red.log, shadow-test.log and main-{test,audit}.log. Missing, crossed and locally shadowed referenced bindings lose credit. Alert and Chip retain baseline. Static wiring only."
+    recorded_at: "2026-12-26T03:57:03.211Z"
