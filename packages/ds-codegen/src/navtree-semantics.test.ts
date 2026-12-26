@@ -103,6 +103,19 @@ describe('native list branch ownership', () => {
     expect(source).not.toContain('data-fsds-last-sibling');
   });
 
+  it('keeps the status on the Toast item host and preserves the inline notification', () => {
+    const ir = buildComponentIR(loadCorpusContract('Toast'));
+    const source = generateLitComponentSource(ir);
+    const [root, rest] = source.split('export class ToastItemElement ');
+    const item = rest!.split('export class')[0]!;
+    expect(root).toContain('role="region"');
+    expect(root!.match(/role="status"/g)).toHaveLength(1);
+    expect(item.match(/setAttribute\("role", "status"\)/g)).toHaveLength(1);
+    expect(item).not.toContain('role="status"');
+    expect(item).not.toContain('"listitem"');
+    expect(item).toContain('<slot></slot>');
+  });
+
   it('keeps the native Angular item as the sole owner of its declared attributes', () => {
     const contract = loadCorpusContract('NavTree');
     if (Array.isArray(contract.anatomy) || !contract.anatomy?.dom) throw new Error('Missing authored root');
