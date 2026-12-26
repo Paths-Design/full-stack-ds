@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-dismissal-affordances
 created_at: '2026-12-26T07:13:10.088Z'
-updated_at: '2026-12-26T19:51:04.437Z'
+updated_at: '2026-12-26T20:06:40.666Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -65,6 +65,8 @@ scope:
     - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.unsupported.json
     - packages/ds-vue/src/components/Calendar/useCalendar.ts
     - packages/ds-vue/src/components/Walkthrough/useWalkthrough.ts
+    - packages/ds-swiftui/Tests/DsSwiftUITests/ComponentSmokeTests.swift
+    - examples/operations-dashboard/swift/Sources/OperationsDashboard/Overlays.swift
   out: []
 invariants:
   - 'Preserve required caller text, focus and intentional outside activation, with no component name cases in emitters'
