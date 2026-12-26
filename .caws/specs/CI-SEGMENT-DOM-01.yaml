@@ -37,7 +37,9 @@ evidence:
     recorded_at: "2026-12-26T04:41:17.920Z"
     commit_sha: fc419c6b2b70a0797b40251395524844568dd64f
   - criterion_id: A2
-    status: unchecked
-    evidence_ref: "Local, load about 550. Original limits: svelte 87.8 against 87 with 772 of 772; tokens, angular and react-native exit 0. With a 120s CLI test timeout only: react 84.4, vue 87.14, lit 87.75, figma-plugin 95.13, showcase 89.11, all exit 0. Codegen floor not evaluated because of 39 timeouts. The hosted Coverage thresholds job is owed."
-    recorded_at: "2026-12-26T04:41:20.262Z"
-    commit_sha: fc419c6b2b70a0797b40251395524844568dd64f
+    status: pass
+    evidence_ref: "Hosted CI run 51904060290, job 160477947924 (Coverage thresholds) at 7d3ca4f4157c7e23c99ca56f275ba2f500135791, which contains fc419c6b2: pnpm run test:coverage ran all ten chained suites and succeeded. Lines: react 84.4/81, codegen 90.47/82, figma-plugin 95.13/93, tokens 83.98/80, showcase 89.11/80, vue 87.14/87, svelte 87.8/87, lit 87.75/83, angular 89.41/87, react-native 90.56/83. coverage-floors.json and runner configs unchanged since 5d84832fa."
+    recorded_at: "2026-12-26T06:09:50.860Z"
+    command: "pnpm run test:coverage"
+    exit_code: 0
+    commit_sha: "7d3ca4f4157c7e23c99ca56f275ba2f500135791"
