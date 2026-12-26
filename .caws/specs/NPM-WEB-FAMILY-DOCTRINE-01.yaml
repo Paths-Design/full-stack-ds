@@ -1,9 +1,11 @@
 id: NPM-WEB-FAMILY-DOCTRINE-01
 title: 'Trace web fixes to their smallest shared semantic owner and installed evidence'
 mode: doc
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Document shared rule eligibility and installed evidence boundaries, verify Table naming and derived metadata'
 created_at: '2026-12-25T23:09:23.664Z'
-updated_at: '2026-12-26T00:05:01.069Z'
+updated_at: '2026-12-26T00:55:54.754Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
