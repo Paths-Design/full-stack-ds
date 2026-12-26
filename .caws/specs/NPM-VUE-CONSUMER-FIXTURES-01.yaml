@@ -1,0 +1,36 @@
+id: NPM-VUE-CONSUMER-FIXTURES-01
+title: 'Exercise localized Vue controls through valid mounted consumers'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-26T03:43:00.466Z'
+updated_at: '2026-12-26T03:43:00.466Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Vue consumer fixture harness and direct localized inputs'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-vue/src/test-setup.ts'
+    - 'packages/ds-vue/src/components/Dialog/__tests__/Dialog.test.ts'
+    - 'packages/ds-vue/src/components/OTP/__tests__/OTP.test.ts'
+    - 'packages/ds-vue/src/primitives/__tests__/shuttle.test.ts'
+    - 'packages/ds-vue/src/primitives/hooks/__tests__/useAnchorToggle.test.ts'
+  out: []
+invariants:
+  - 'Keep all behavioral expectations, production APIs and required caller-supplied text intact. Do not suppress Vue diagnostics.'
+acceptance:
+  - id: A1
+    given: 'Dialog OTP and Shuttle are used by consumer tests'
+    when: 'the public components mount and update'
+    then: 'direct labels reach the corresponding native or accessible elements and the existing interactions pass without missing-prop or fallthrough warnings'
+  - id: A2
+    given: 'a Vue composable with lifecycle cleanup or an invalid consumer fixture'
+    when: 'the tests execute'
+    then: 'hooks run on mounted instances, unmount is observable, and invalid fixtures cannot silently pass on relevant Vue warnings'
+non_functional: {}
+contracts:
+  - name: 'vue-consumers'
+    type: contract-test
+    path: 'packages/ds-vue/src/test-setup.ts'
