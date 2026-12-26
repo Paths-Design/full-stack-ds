@@ -106,6 +106,7 @@ public final class OtpProbe extends Instrumentation {
             try {
                 if (currentConnection(field) != connection) throw new IllegalStateException("Connection changed before " + op);
                 boolean ok;
+                Bundle raw = new Bundle();
                 switch (op) {
                     case "receiveClipboard": {
                         // Dispatch Android's clipboard payload without reading or overwriting a system clipboard.
@@ -173,9 +174,12 @@ public final class OtpProbe extends Instrumentation {
                         ok = text.contentEquals(field.getText());
                         break;
                     case "restart": {
-                        if ("batchCancel".equals(action) && !connection.beginBatchEdit()) {
+                        boolean batchRequested = "batchCancel".equals(action);
+                        boolean beganBatch = batchRequested && connection.beginBatchEdit();
+                        if (batchRequested && !beganBatch) {
                             throw new IllegalStateException("No batch before restart");
                         }
+                        raw.putBoolean("beganBatch", beganBatch);
                         InputConnection prior = connection;
                         connection = field.onCreateInputConnection(new EditorInfo());
                         if (connection == null || connection == prior) throw new IllegalStateException("No replacement");
@@ -231,7 +235,6 @@ public final class OtpProbe extends Instrumentation {
                     default: throw new IllegalArgumentException(op);
                 }
                 if (!ok) failure = "InputConnection rejected " + op;
-                Bundle raw = new Bundle();
                 raw.putString("operation", op);
                 raw.putString("view", field.getClass().getName());
                 raw.putBoolean("active", currentConnection(field) == connection);
@@ -305,7 +308,7 @@ public final class OtpProbe extends Instrumentation {
             } else if ("insert".equals(action)) {
                 edit("commit", "123456");
             } else throw new IllegalArgumentException(action);
-            out.putString("probe", "captured");
+            out.putString("probe", "captured:" + action);
             finish(Activity.RESULT_OK,out);
         } catch (Throwable ex) {
             out.putString("failure",ex.toString());

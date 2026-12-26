@@ -1,6 +1,41 @@
+import hashlib
+from pathlib import Path
+import tempfile
 import unittest
 
-from verify_ime import parse, verify_trace
+from verify_ime import parse, verify_capture, verify_trace
+
+
+class CaptureTest(unittest.TestCase):
+    def test_input_receipt_and_installed_bytes_are_both_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            expected = directory / "expected.apk"
+            base = directory / "base.apk"
+            built = directory / "probe.apk"
+            installed = directory / "installed-probe.apk"
+            source = Path(__file__).with_name("ime")
+            receipt = directory / "inputs.sha256"
+            expected.write_bytes(b"app")
+            base.write_bytes(expected.read_bytes())
+            built.write_bytes(b"probe")
+            installed.write_bytes(built.read_bytes())
+            files = [base, built, source / "OtpProbe.java", source / "AndroidManifest.xml"]
+            rows = [hashlib.sha256(p.read_bytes()).hexdigest() + "  " + str(p) for p in files]
+            receipt.write_text("\n".join(rows))
+            verify_capture(directory, expected)
+            for path, message in [(installed, "installed probe APK"), (built, "probe.apk"),
+                                  (base, "base.apk"), (expected, "consumer APK")]:
+                original = path.read_bytes()
+                path.write_bytes(b"unrelated")
+                with self.assertRaisesRegex(ValueError, message):
+                    verify_capture(directory, expected)
+                path.write_bytes(original)
+            for lines, message in [(rows[:-1], "receipt count"), (rows[::-1], "receipt name"),
+                                   (rows[:2] + ["0" * 64 + rows[2][64:]] + rows[3:], "OtpProbe.java")]:
+                receipt.write_text("\n".join(lines))
+                with self.assertRaisesRegex(ValueError, message):
+                    verify_capture(directory, expected)
 
 
 class ImeTraceTest(unittest.TestCase):
@@ -94,10 +129,20 @@ class ImeTraceTest(unittest.TestCase):
     def test_restart_preserves_the_option_to_cancel_or_finish(self):
         self.records[1]["text"] = "7"
         self.records[2].update(phase="compose:7", digits=["7"] + [""] * 5)
-        restart = dict(self.records[1], operation="restart")
+        restart = dict(self.records[1], operation="restart", beganBatch="false")
         trace = self.records[:3] + [restart, dict(self.records[2], phase="restart:7"),
             dict(self.records[3], text=""), dict(self.records[0], phase="commit:", focus="0")]
         verify_trace("restartCancel", trace, self.identity)
+        with self.assertRaisesRegex(ValueError, "batch before restart"):
+            verify_trace("batchCancel", trace, self.identity)
+        restart["beganBatch"] = "true"
+        verify_trace("batchCancel", trace, self.identity)
+        with self.assertRaisesRegex(ValueError, "batch before restart"):
+            verify_trace("restartCancel", trace, self.identity)
+        del restart["beganBatch"]
+        with self.assertRaisesRegex(ValueError, "batch before restart"):
+            verify_trace("restartCancel", trace, self.identity)
+        restart["beganBatch"] = "false"
         restart.update(spanStart="-1", spanEnd="-1")
         with self.assertRaisesRegex(ValueError, "composing span"):
             verify_trace("restartCancel", trace, self.identity)
@@ -201,8 +246,19 @@ class ImeTraceTest(unittest.TestCase):
     def test_rejects_duplicate_truncated_and_failed_instrumentation(self):
         line = "INSTRUMENTATION_STATUS: phase=initial\n"
         with self.assertRaisesRegex(ValueError, "Duplicate"):
-            parse(line + line)
+            parse(line + line, "compose")
         with self.assertRaisesRegex(ValueError, "incomplete"):
-            parse(line)
+            parse(line, "compose")
         with self.assertRaisesRegex(ValueError, "probe result"):
-            parse(line + "INSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_CODE: 0\n")
+            parse(line + "INSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_CODE: 0\n", "compose")
+
+    def test_result_identifies_the_action_and_terminates_the_trace(self):
+        status = "INSTRUMENTATION_STATUS: phase=initial\nINSTRUMENTATION_STATUS_CODE: 1\n"
+        result = "INSTRUMENTATION_RESULT: probe=captured:batchCancel\nINSTRUMENTATION_CODE: -1\n"
+        self.assertEqual(parse(status + result, "batchCancel"), [{"phase": "initial"}])
+        with self.assertRaisesRegex(ValueError, "probe result"):
+            parse(status + result, "restartCancel")
+        with self.assertRaisesRegex(ValueError, "after result"):
+            parse(result + status, "batchCancel")
+        with self.assertRaisesRegex(ValueError, "record order"):
+            parse(status.replace("CODE: 1", "CODE: 1: extra") + result, "batchCancel")
