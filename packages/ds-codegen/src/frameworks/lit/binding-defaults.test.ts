@@ -3,6 +3,26 @@ import type { ComponentContract } from "../../contract.js";
 import { buildComponentIR } from "../../ir.js";
 import { generateLitComponentSource } from "./component-source.js";
 
+describe("Lit ARIA input types", () => {
+  it.each([true, false])("respects the contract when the accessible name has required=%s", required => {
+    const contract: ComponentContract = {
+      name: "FixtureLandmark",
+      layer: "primitive",
+      cssPrefix: "fixture-landmark",
+      anatomy: {
+        parts: ["root"],
+        dom: { tag: "nav", part: "root", bindings: { "aria-label": "prop:ariaLabel" } },
+      },
+      props: { designed: { members: [
+        { name: "ariaLabel", type: "string", required, description: "Localized landmark name" },
+      ] } },
+    };
+    const source = generateLitComponentSource(buildComponentIR(contract));
+    expect(source).toContain(required ? "override ariaLabel!: string;" : "override ariaLabel: string | null = null;");
+    expect(source).toContain("aria-label=${ifDefined(this.ariaLabel ?? undefined)}");
+  });
+});
+
 // FIX-UNDEFINED-PROP-ACCESSOR-DEFAULTING-01 — Lit accessor defaulting.
 //
 // Cross-framework parity rule: a prop explicitly set to `undefined` must

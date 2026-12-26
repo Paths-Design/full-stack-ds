@@ -469,6 +469,8 @@ describe("Unity passive anatomy path", () => {
     expect(source).toContain("public string DefaultValue { get => Control.DefaultValue; set => Control.DefaultValue = value; }");
     expect(source).toContain('EnableInClassList("input--invalid", value)');
     expect(source).toContain("Control = TextControl.Attach(this);");
+    // The root is the native field, so its silent setter hides the inherited one without overriding it.
+    expect(source).toContain("public new void SetValueWithoutNotify(string next) => Control.SetValueWithoutNotify(next);");
     expect(source).not.toMatch(/AriaLabel|public bool Required|public string Name /);
   });
 
@@ -482,6 +484,8 @@ describe("Unity passive anatomy path", () => {
     expect(source).toContain('LabelSlot.AddToClassList("text-field__label");');
     expect(source).toContain("public TextControl Control { get; }");
     expect(source).toContain("Control = TextControl.Attach(Field);");
+    // The root only holds the native field, so there is no inherited setter to hide.
+    expect(source).toContain("public void SetValueWithoutNotify(string next) => Control.SetValueWithoutNotify(next);");
     expect(source).toContain("public string Value { get => Control.Value; set => Control.Value = value; }");
     expect(source).not.toMatch(/AriaLabel|public bool Required|public string Name /);
   });

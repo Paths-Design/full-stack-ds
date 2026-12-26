@@ -105,7 +105,7 @@ export function assertReleasePayload({ manifest, files, expected }) {
   if (expected.exports) assert.deepEqual(manifest.exports, expected.exports, "EXPORT_SET: changed target");
   const inventory = [...entries.keys()].sort();
   if (Array.isArray(expected.inventory)) {
-    assert.deepEqual(inventory, [...expected.inventory].sort(), "PAYLOAD_INVENTORY: unexpected archive contents");
+    assert.deepEqual(inventory, [...expected.inventory].sort(), "PAYLOAD_INVENTORY: " + manifest.name + " unexpected archive contents");
   } else {
     const paths = inventory.map(file => file.replace(/(chunk|messages)-[a-zA-Z0-9_-]{8}\./g, "$1-HASH.")).sort();
     const digest = createHash("sha256").update(JSON.stringify(paths)).digest("hex");

@@ -1655,6 +1655,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) importLines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) importLines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { createNativeFormReset } from "../../primitives/native-form-reset.js";`);
+  if (ir.formSubmission) importLines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
   if (ir.pagedSet) importLines.push(`import { usePagedSet } from "../../primitives/hooks/usePaging.js";`);
   if (ir.compositeControl?.segmentPolicy) importLines.push(`import { watchPostEffect as watchSegment } from "vue";`);
@@ -1665,7 +1666,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...vueMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
 
@@ -1753,6 +1754,18 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   // applies by: participating native carrier; removable when the renderer preserves reset targets.
   const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
   if (resetChannel) hookLines.push(`const vNativeFormReset = createNativeFormReset(() => behavior.reset${capitalize(resetChannel.name)}(), () => behavior.${resetChannel.name}.value, () => behavior.get${capitalize(resetChannel.name)}ResetTarget());`);
+  if (ir.formSubmission) {
+    const reset = "behavior.reset" + capitalize(ir.formSubmission.value.channel);
+    hookLines.push(
+      `let stopSubmission: (() => void) | undefined;`,
+      `const vSubmission = {`,
+      `  mounted(element: HTMLSelectElement) {`,
+      `    stopSubmission = fsdsObserveSubmission(element, ${reset}${ir.compositeControl?.segmentPolicy ? ", segmentEdit" : ""});`,
+      `  },`,
+      `  unmounted() { stopSubmission?.(); },`,
+      `};`,
+    );
+  }
   const hookBody = hookLines.join("\n");
 
   // FEAT-MARKDOWN-CONTENT-TRANSFORM-01 — Vue lowering of the markdown
@@ -3319,5 +3332,7 @@ function rewriteAriaBoolean(rendered: string, key: string): string {
 
 function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
   const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
-  return `<input v-for="(entry, index) in ${values}" :key="index" type="hidden" data-fsds-form-value="" :name="${name}" :value="entry" :disabled="${disabled}" />`;
+  const defaults = `fsdsFormValues(behavior.get${capitalize(fact.value.channel)}ResetTarget(), '${fact.encoding}', ${fact.omitEmpty})`;
+  const options = `fsdsFormOptions(${values}, ${defaults})`;
+  return `<select multiple hidden data-fsds-form-value="" v-submission :name="${name}" :disabled="${disabled}"><option v-for="(entry, index) in ${options}" :key="index" :value="entry.value" :selected="entry.selected" :data-fsds-default="entry.defaultSelected ? '1' : undefined"></option></select>`;
 }

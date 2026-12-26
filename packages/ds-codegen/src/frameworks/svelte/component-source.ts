@@ -1379,6 +1379,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) importLines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) importLines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { createNativeFormReset } from "../../primitives/native-form-reset.js";`);
+  if (ir.formSubmission) importLines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
   if (hasHook) {
     importLines.push(`import { use${ir.name} } from "./use${ir.name}.svelte.js";`);
@@ -1459,7 +1460,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1593,6 +1594,15 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   // applies by: participating native carrier; removable when the renderer preserves reset targets.
   const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
   if (resetChannel) hookLines.push(`const nativeFormReset = createNativeFormReset(() => ${hookVar}.reset${capitalizeSvelte(resetChannel.name)}(), () => ${hookVar}.${resetChannel.name}, () => ${hookVar}.get${capitalizeSvelte(resetChannel.name)}ResetTarget());`);
+  if (ir.formSubmission) {
+    const channel = capitalizeSvelte(ir.formSubmission.value.channel);
+    hookLines.push(
+      `function observeSubmission(element: HTMLSelectElement) {`,
+      `  return { destroy: fsdsObserveSubmission(element, ${hookVar}.reset${channel}${ir.compositeControl?.segmentPolicy ? ", segmentEdit" : ""}) };`,
+      `}`,
+      `const submissionTarget = () => ${hookVar}.get${channel}ResetTarget();`,
+    );
+  }
   const hookBody = hookLines.join("\n");
 
   // ICON-CATALOG-RUNTIME-DELIVERY-01: glyph nodes get a size-hints const
@@ -1738,7 +1748,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -3057,5 +3067,7 @@ const ARIA_BOOLEANISH_ATTRS = new Set([
 
 function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
   const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
-  return `{#each ${values} as entry, index (index)}<input type="hidden" data-fsds-form-value="" name={${name}} value={entry} disabled={${disabled}} />{/each}`;
+  const defaults = `fsdsFormValues(submissionTarget(), '${fact.encoding}', ${fact.omitEmpty})`;
+  const options = `fsdsFormOptions(${values}, ${defaults})`;
+  return `<select multiple hidden data-fsds-form-value="" use:observeSubmission name={${name}} disabled={${disabled}}>{#each ${options} as entry, index (index)}<option value={entry.value} selected={entry.selected} data-fsds-default={entry.defaultSelected ? "1" : undefined}></option>{/each}</select>`;
 }

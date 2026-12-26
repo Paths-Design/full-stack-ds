@@ -142,7 +142,7 @@ export class NavTreeElement extends LitElement {
       border-radius: var(--fsds-nav-tree-design-heading-label-shape-radius, var(--fsds-nav-tree-size-radius, var(--_fsds-nav-tree-size-radius, 6px)));
     }
 
-    .nav-tree__list {
+    .nav-tree__list > slot::slotted(ul) {
       display: flex;
       flex-direction: column;
       gap: var(--fsds-nav-tree-design-list-spacing-gap, var(--fsds-nav-tree-size-gap-item, var(--_fsds-nav-tree-size-gap-item, 1px)));
@@ -244,7 +244,6 @@ export class NavTreeElement extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.setAttribute("data-fsds-component", "nav-tree");
-    this.setAttribute("role", "listitem");
   }
 
   private computeClasses(): string {
@@ -257,7 +256,7 @@ export class NavTreeElement extends LitElement {
   override render() {
     const iconGlyphPx = ICON_GLYPH_SIZE_HINTS[(this.iconSize ?? "sm")];
     const iconGlyph = resolveIcon(this.icon ?? "", iconGlyphPx ?? Number.NaN);
-    return html`<li class="${this.computeClasses()}" role="listitem" data-fsds-box="">
+    return html`<div class="${this.computeClasses()}" role="presentation" data-fsds-box="">
   <div class=${'nav-tree__heading'}>
     ${this.icon ? html`
     <span class=${'nav-tree__icon'} aria-hidden="true">
@@ -275,10 +274,10 @@ export class NavTreeElement extends LitElement {
     <span class=${'nav-tree__headingLabel'}>${this.label}</span>
     ` : nothing}
   </div>
-  <ul class=${'nav-tree__list'}>
+  <div class=${'nav-tree__list'}>
     <slot></slot>
-  </ul>
-</li>`;
+  </div>
+</div>`;
   }
 }
 
@@ -666,11 +665,11 @@ export class NavTreeItemElement extends LitElement {
       border-block-start: 1px solid var(--fsds-nav-tree-color-connector, var(--_fsds-nav-tree-color-connector, #d0d0d0));
     }
 
-    .nav-tree__item:last-child::before {
+    :host([data-fsds-last-sibling]) .nav-tree__item::before {
       bottom: 50%;
     }
 
-    .nav-tree__item > * {
+    .nav-tree__item > slot::slotted(*) {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -683,19 +682,19 @@ export class NavTreeItemElement extends LitElement {
       transition-duration: var(--fsds-nav-tree-design-condition-a5ce9422d04f-motion-duration, 120ms);
     }
 
-    .nav-tree__item > *:hover {
+    .nav-tree__item > slot::slotted(*:hover) {
       background-color: var(--fsds-nav-tree-design-condition-474d5cfdf987-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-tree-state-layer-hover, var(--_fsds-nav-tree-state-layer-hover, 0.04)) * 100%), transparent));
       color: var(--fsds-nav-tree-design-condition-474d5cfdf987-foreground-color, var(--fsds-nav-tree-color-foreground-hover, var(--_fsds-nav-tree-color-foreground-hover, #141414)));
     }
 
-    .nav-tree__item > *:focus-visible {
+    .nav-tree__item > slot::slotted(*:focus-visible) {
       outline-offset: var(--fsds-nav-tree-design-condition-62c009a6b895-focus-offset, var(--fsds-semantic-focus-ring-offset, 2px));
       outline-color: var(--fsds-nav-tree-design-condition-62c009a6b895-focus-color, var(--fsds-nav-tree-color-outline-focus, var(--_fsds-nav-tree-color-outline-focus, #0566fe)));
       outline-width: var(--fsds-nav-tree-design-condition-62c009a6b895-focus-width, var(--fsds-semantic-focus-ring-width, 2px));
       outline-style: var(--fsds-nav-tree-design-condition-62c009a6b895-focus-style, var(--fsds-semantic-focus-ring-style, solid));
     }
 
-    .nav-tree__item > *[aria-current="page"] {
+    .nav-tree__item > slot::slotted(*[aria-current="page"]) {
       background-color: var(--fsds-nav-tree-design-condition-ad856367fa22-background-fill, color-mix(in srgb, currentColor calc(var(--fsds-nav-tree-state-layer-selected, var(--_fsds-nav-tree-state-layer-selected, 0.08)) * 100%), transparent));
       color: var(--fsds-nav-tree-design-condition-ad856367fa22-foreground-color, var(--fsds-nav-tree-color-foreground-current, var(--_fsds-nav-tree-color-foreground-current, #141414)));
       font-weight: var(--fsds-nav-tree-design-condition-ad856367fa22-typography-weight, 600);
@@ -716,7 +715,7 @@ export class NavTreeItemElement extends LitElement {
 
     @media (prefers-reduced-motion: reduce) {
       .nav-tree__headingLink,
-      .nav-tree__item > * {
+      .nav-tree__item > slot::slotted(*) {
         animation-duration: 0.01ms;
         animation-iteration-count: 1;
         transition-duration: 0.01ms;
@@ -724,13 +723,25 @@ export class NavTreeItemElement extends LitElement {
     }
   `;
 
+  private _siblings?: MutationObserver;
   override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute("role", "listitem");
+    const item = this.parentElement;
+    const sync = () => { this.toggleAttribute("data-fsds-last-sibling", item?.matches("li:last-child") ?? false); };
+    sync();
+    if (item?.parentElement) {
+      this._siblings = new MutationObserver(sync);
+      this._siblings.observe(item.parentElement, { childList: true });
+    }
+  }
+  override disconnectedCallback(): void {
+    this._siblings?.disconnect();
+    this._siblings = undefined;
+    super.disconnectedCallback();
   }
 
   override render() {
-    return html`<fsds-stack as="li" class="nav-tree__item"><slot></slot></fsds-stack>`;
+    return html`<fsds-stack class="nav-tree__item"><slot></slot></fsds-stack>`;
   }
 }
 

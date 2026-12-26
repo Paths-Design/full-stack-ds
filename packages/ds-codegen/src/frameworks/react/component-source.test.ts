@@ -48,7 +48,10 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
     expect(src).toMatch(/^ {2}caption,$/m);
     expect(src).toMatch(/^ {2}locale,$/m);
     expect(src).not.toContain('locale = "en-US"');
-    expect(src).toContain("const { value, setValue, month, setMonth } = useCalendar({");
+    expect(src).toContain("const { value, setValue, resetValue, getValueResetTarget, month, setMonth } = useCalendar({");
+    expect(src).toContain("onValueChange: setValue, onMonthChange: setMonth");
+    expect(src).toContain("fsdsObserveSubmission(element, resetValue)");
+    expect(src).toContain("fsdsFormOptions(fsdsFormValues(value, 'date', true), fsdsFormValues(getValueResetTarget(), 'date', true))");
     expect(src).not.toMatch(/: _[A-Za-z]+/);
   });
 

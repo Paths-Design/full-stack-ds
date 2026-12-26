@@ -505,7 +505,7 @@ export class ToastItemElement extends LitElement {
   }
 
   override render() {
-    return html`<fsds-stack as="li" role="status" class="toast__item"><slot></slot></fsds-stack>`;
+    return html`<fsds-stack as="li" class="toast__item"><slot></slot></fsds-stack>`;
   }
 }
 

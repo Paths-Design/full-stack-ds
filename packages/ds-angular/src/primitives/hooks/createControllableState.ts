@@ -27,7 +27,10 @@ export function createControllableState<T>(
   opts: ControllableStateOptions<T>,
 ): ControllableStateResult<T> {
   const internal = signal<T>(opts.defaultValue);
-  const value = computed(() => opts.controlled?.() ?? internal());
+  const value = computed(() => {
+    const controlled = opts.controlled?.();
+    return controlled === undefined ? internal() : controlled;
+  });
 
   function set(next: T): void {
     requestInteractionChange(opts.controlled?.(), next, internal.set, opts.onChange);
@@ -37,6 +40,9 @@ export function createControllableState<T>(
     if (opts.controlled?.() === undefined) internal.set(opts.defaultValue);
   }
 
-  const getResetTarget = () => opts.controlled?.() ?? opts.defaultValue;
+  const getResetTarget = () => {
+    const controlled = opts.controlled?.();
+    return controlled === undefined ? opts.defaultValue : controlled;
+  };
   return { value, set, reset, getResetTarget };
 }

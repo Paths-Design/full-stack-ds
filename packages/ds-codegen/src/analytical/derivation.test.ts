@@ -694,6 +694,57 @@ describe("conservation fails closed on evidence it cannot read", () => {
     }
   });
 
+  it("compares the supplied quantities exactly even when a running total loses a unit", () => {
+    const limit = Number.MAX_SAFE_INTEGER;
+    for (const [incoming, outgoing, detail] of [
+      [[limit, 2], [limit - 1, 2], "9007199254740993 but flow out is 9007199254740992"],
+      [[limit / 2, 1], [(limit - 1) / 2, 1], "4503599627370496.5 but flow out is 4503599627370496"],
+      [[-0.5, -0.25], [-0.5], "-0.75 but flow out is -0.5"],
+      [[limit, 2, -limit], [2], null],
+      [[Number.MIN_VALUE, Number.MIN_VALUE], [2 * Number.MIN_VALUE], null],
+      [[Number.MAX_VALUE, Number.MAX_VALUE], [Number.MAX_VALUE, Number.MAX_VALUE], null],
+    ] as const) {
+      const rows = [
+        ...incoming.map((qty, i) => ({ src: "a" + i, dst: "b", qty })),
+        ...outgoing.map((qty, i) => ({ src: "b", dst: "c" + i, qty })),
+      ];
+      for (const edges of [rows, [...rows].reverse()]) {
+        const findings = checkDerivations(structure, { rows: { edges } });
+        if (detail === null) expect(findings).toEqual([]);
+        else expect(findings).toMatchObject([{
+          code: DIAG.FLOW_NOT_CONSERVED, subject: "flow.b", evidenceClass: "instance", detail: expect.stringContaining(detail),
+        }]);
+      }
+    }
+  });
+
+  it("cannot use a null-tagged payload to establish or refute balance", () => {
+    for (const tag of ["absent", "censored", "suppressed"]) {
+      for (const field of ["src", "dst", "qty"] as const) {
+        for (const qty of [5, 7]) {
+          const first = { src: "a", dst: "b", qty: 5 };
+          const last = { src: "b", dst: "c", qty };
+          const wrap = (edge: typeof first) => ({ ...edge, [field]: { value: edge[field], null: tag } });
+          const edges = field === "src" ? [first, wrap(last)] : [wrap(first), last];
+          expect(run(edges)).toEqual(["invariant:conservation"]);
+          expect(run([first, last])).toEqual(qty === 5 ? [] : [DIAG.FLOW_NOT_CONSERVED]);
+        }
+      }
+    }
+  });
+
+  it("keeps overflow distinct and non-finite input unproven", () => {
+    const max = Number.MAX_VALUE;
+    const edges = [
+      { src: "a", dst: "b", qty: max }, { src: "c", dst: "b", qty: max },
+      { src: "b", dst: "d", qty: max }, { src: "b", dst: "e", qty: max / 2 },
+    ];
+    expect(run(edges)).toEqual([DIAG.FLOW_NOT_CONSERVED]);
+    for (const qty of [Infinity, -Infinity, NaN]) {
+      expect(run([...edges, { src: "b", dst: "f", qty }])).toEqual(["invariant:conservation"]);
+    }
+  });
+
   it("CONTROL: all rows complete and unbalanced is a DIAGNOSTIC, not an obligation", () => {
     expect(
       run([
