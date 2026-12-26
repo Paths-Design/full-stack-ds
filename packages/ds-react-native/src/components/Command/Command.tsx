@@ -120,6 +120,7 @@ export function Command({
           </View>
           <View
             style={styles.list}
+            accessibilityLabel={searchLabel}
           >
             {noResults ? (
             <View

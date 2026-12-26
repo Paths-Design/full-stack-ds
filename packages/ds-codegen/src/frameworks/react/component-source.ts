@@ -1,3 +1,4 @@
+import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, isFormResetChannel, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
@@ -256,7 +257,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -386,6 +387,7 @@ export function generateReactComponentSource(
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
     if (ir.collectionFilter) runtimeHooks.add("useState");
+    if (ir.resultFilter) { runtimeHooks.add("useEffect"); runtimeHooks.add("useState"); }
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
       runtimeHooks.add("useEffect");
@@ -2294,6 +2296,11 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  });`);
     lines.push(``);
   }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter;
+    lines.push(`  const [resultFilterInput, setResultFilterInput] = useState<HTMLElement | null>(null);`,
+      `  useEffect(() => fsdsFilterResults(resultFilterInput, ${f.queryChannel}, ${f.enabledProp}, ${f.predicateProp}, ${JSON.stringify(f.selector)}, ${JSON.stringify(f.valueAttribute)}, () => ${f.queryChannel}));`);
+  }
   // source fact: native form-control IR and HTML reset default properties.
   // applies by: participating native carrier; removable when the renderer preserves reset targets.
   const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
@@ -2863,6 +2870,7 @@ function renderReactDomNode(
 
   // Build attribute list. Order: static attrs, then bound attrs, then class, then root-only data-testid + ...rest.
   const attrs: string[] = [];
+  if (node.resultFilterInput) attrs.push("ref={setResultFilterInput}");
   if (node.collectionQueryInput) attrs.push('value={collectionQuery} onChange={event => setCollectionQuery(event.currentTarget.value)}');
   const classParts: string[] = [];
 
