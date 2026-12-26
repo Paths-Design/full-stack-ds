@@ -37,3 +37,8 @@ contracts:
   - name: 'type-consumers'
     type: contract-test
     path: 'scripts/release-package-check/type-consumers/verify.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "4832924f2 merged b583243aa. NPM-WEB-TYPE-CONSUMERS-01/corpus/{non-lit,updated}.mjs logs exited 0. Ten installed peers used tsc, vue-tsc, svelte-check and ngc under Bundler and NodeNext. All 30 valid provider examples per configuration exited 0. node corpus/readback.mjs on merged main verified 40 retained reports and their expected mode. See post-readback.log. Separate archive installations, not a release candidate."
+    recorded_at: "2026-12-26T00:18:49.708Z"
