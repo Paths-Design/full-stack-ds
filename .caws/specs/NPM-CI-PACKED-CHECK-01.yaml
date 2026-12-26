@@ -53,3 +53,8 @@ evidence:
     command: node --test scripts/release-package-check/payload.test.mjs
     exit_code: 0
     commit_sha: "1128289d6e961111dbf3395c38af5b2d1722d684"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "release.yml qualify runs on ubuntu-24.04. Installed playwright-core 1.60.0 lists ubuntu24.04-x64 and no ubuntu26.04 build; commit a3029a58f records the 26.04 install failure in three other jobs."
+    recorded_at: "2026-12-26T02:38:53.651Z"
+    commit_sha: "1128289d6e961111dbf3395c38af5b2d1722d684"
