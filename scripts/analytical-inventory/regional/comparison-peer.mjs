@@ -26,9 +26,15 @@ writeFileSync(inputs, JSON.stringify(cases, null, 2));
 const log = execFileSync(godot, ["--headless", "--path", "scripts/analytical-inventory/godot",
   "--script", resolve(import.meta.dirname, "comparison-peer.gd"), "--", inputs, observed], { timeout: 60000 });
 writeFileSync(resolve(output, "engine.log"), log);
-const { version, cases: readings } = load(observed);
+const { version, cases: readings, captions } = load(observed);
 for (const [id, dates] of Object.entries(expected.cases)) {
   const cells = readings[id];
+  const caption = captions[id];
+  if (typeof dates === "string") assert.equal(caption, null, id);
+  else {
+    assert.equal(caption?.text, "Stock by warehouse and product (items)", id);
+    assert.ok(caption.visible && caption.w > 0 && caption.h > 0 && caption.bottom <= cells[0].y, id);
+  }
   assert.ok(cells.every(c => c.visible && c.w > 0 && c.h > 0), id);
   if (typeof dates === "string") {
     assert.equal(cells.length, 1);

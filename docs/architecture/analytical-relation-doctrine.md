@@ -519,7 +519,10 @@ Pass the Playwright output directory containing the lot JSON files, a fresh
 output path and the Godot executable. The runner reads only the response
 from each exchange. It compares control text and layout against the
 [frozen peer cases](../../scripts/analytical-inventory/regional/comparison-peer.json).
-Removing text support from the readback target withholds the table.
+The caption carries the unit. Check it separately from every numeric cell.
+Declaring table text unsupported withholds the table. The status label
+still uses engine text. This simulates a target constraint without disabling
+the Godot text renderer.
 Vertical spacing can vary without changing the answer. Headless control
 inspection does not establish pixel visibility or screen reader behavior.
 
