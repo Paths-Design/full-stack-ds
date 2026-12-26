@@ -1,0 +1,51 @@
+{
+  "design": "Use the two independently frozen source contrasts. Duplicate the result as twin. Assign the two sources in both permutations. Keep the result declarations, observations, output names and assertion fixed. Exactly one failure must move. For the single-result versions the judgment must change.",
+  "operators": [
+    {
+      "kind": "graph",
+      "trial": 0,
+      "output": "routed",
+      "sources": [
+        "edges",
+        "reserve"
+      ],
+      "subjects": [
+        "routed.b",
+        "twin.b"
+      ],
+      "code": "REL_FLOW_NOT_CONSERVED",
+      "evidence": "instance"
+    },
+    {
+      "kind": "project",
+      "trial": 5,
+      "output": "flat",
+      "sources": [
+        "hierarchy",
+        "sales"
+      ],
+      "subjects": [
+        "flat",
+        "twin"
+      ],
+      "code": "REL_DERIVATION_DISCARDS_MEMBERSHIP",
+      "evidence": "schema"
+    }
+  ],
+  "predictions": {
+    "twin": {
+      "coarseDiffering": 0,
+      "withSourceDistinct": true,
+      "withoutOwnSourceDistinct": false,
+      "withoutOtherSourceDistinct": true
+    },
+    "single": {
+      "coarseDiffering": 1,
+      "withSourceDistinct": true,
+      "withoutOwnSourceDistinct": false,
+      "withoutOtherSourceDistinct": true
+    },
+    "corpus": "Withholding each source in isolation collapses at least the filed contrast. Both withheld collapse at least two distinct pairs. Withdrawing only unresolved and derived readings keeps these two distinctions."
+  },
+  "nonclaim": "Both observations are derived probes. Subject identity is inspected separately from the frozen outcome vocabulary. No authority change."
+}
