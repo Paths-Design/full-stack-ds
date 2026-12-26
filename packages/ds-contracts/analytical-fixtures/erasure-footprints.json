@@ -3,11 +3,11 @@
   "digests": {
     "fixtures.jsonl": "317507a6a81a65dedc8c8b1cb8a97ee795e378c4c95773e407993478e7d8c193",
     "witnesses.json": "933d26142c21c3abc8f0ab5a1b9bcb746c103706b1ce7b317877161df8553ae6",
-    "closures-stage2.json": "10681b292536db921b0a8dd24c1082d5820f22d227f5b3a8519641017747b392"
+    "closures-stage2.json": "b41d69b81429cd32ef3f2a0650ffe5cccde517ff8224c554dcc245f4a6c9c29b"
   },
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
-    "erasureAuthorityDigest": "f7d8178e559413d6b33b24c413d373bd333f3a511b4dece5d590c854a9916f8b",
+    "erasureAuthorityDigest": "b1505cdb8545854734789ab8510ef9e6ade45ad05d93f7458a18addb14f6e015",
     "witnessAuthorityDigest": "cad4160a7205694bb4cf4f08800f56b7fe4ac9e5b4e1244a67660c5d793c860f",
     "quotientSchemaVersion": 1,
     "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
