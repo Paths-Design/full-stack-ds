@@ -112,20 +112,25 @@ Calendar's days are iterated too, but they commit through the date-grid core's
 
 `nativeFormCarrier` and `buildFormSubmission` in
 `packages/ds-codegen/src/form-submission.ts` distinguish a named native
-control from an assembled value. A matching native name binding keeps the
-control in charge of submission. Ambiguous controls or a conflicting name
-binding fail validation. Adding another hidden value would duplicate entries.
+control from an assembled value. Ambiguous controls or a conflicting name
+binding fail validation. In light DOM a matching native control submits its
+own value. Adding a second carrier would duplicate entries. Inside a Lit
+shadow root the control has no outer form owner. The associated custom
+element contributes the entries through `ElementInternals`.
 
-For an assembled channel, the contract supplies the name, value source,
-encoding and omission policy. Calendar ranges produce ordered entries under
-one name. OTP preserves leading zeroes in a single string. Compare
+For an assembled channel, the contract supplies the name and value source.
+The IR defaults to string encoding and retains empty strings unless the
+contract specifies otherwise. OTP preserves leading zeroes and submits
+`["code", ""]` when its name is `code` and its value is empty. Calendar
+requests date encoding and omission of empty selections. A range contributes
+ordered entries under one name. Compare
 `Array.from(new FormData(form).entries())` with the expected tuples.
 Converting to an object would discard repeated names. Include an absent
 selection, an empty string, a disabled control and a rejected edit.
 
 Verify reset and reassociation separately. Light DOM controls can observe
 their form owner through `watch-form-reset.ts`. Lit’s associated custom
-elements use `ElementInternals` and form lifecycle callbacks. Move the control
+elements receive form lifecycle callbacks. Move the control
 between forms and reset each one. Observe the accepted value, validity,
 entries and callbacks before and after a cancelled reset and an accepted
 reset. The [interaction rules](interaction-substrate.md) govern editing.

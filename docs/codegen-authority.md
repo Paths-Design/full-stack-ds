@@ -142,6 +142,14 @@ editing algorithms differ. Reusing the serializer does not entitle either
 component to the other’s editing behavior. Keep a single-use rule local to
 its actual owner until a second use clarifies which parts transfer.
 
+In Svelte, inspect the complete attribute path. `CommandItem` and
+`SelectOption` pass native attributes to `Stack`, which renders a list item.
+`SelectTrigger` uses the same path for a button. Supply a distinctive
+`aria-label` and an `onclick` handler to each part. Check the accessible name
+and the element receiving the click. `NavTreeItem` also uses `Stack`, but
+its own props do not forward arbitrary attributes. A search for `<Stack`
+alone would overstate the reach of a forwarding change.
+
 ## Classification fields every durable emitter rule must declare
 
 When adding a new generation rule, document:
