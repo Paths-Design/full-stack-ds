@@ -135,8 +135,13 @@ function sample(levels, names, order, rule, ops) {
   // Only the sensitivity comparison uses branch-selected readings.
   const renamed = alphaRename(f, nameBlindMap(f));
   const readings = Object.fromEntries(live.map(id => [id, readCoordinate(renamed, ctx.plans.get(id))]));
+  const coarse = { status: result.status, codes: codesOf(result), terms: termsOf(result) };
+  const codes = [...new Set(ops.map(op => rule[op]).filter(Boolean))].sort();
+  check(label + " exact outcome", coarse, {
+    status: codes.length ? "illegal" : "admissible", codes, terms: [],
+  });
   return { ops, wire, anonymous, result, rebuilt, rotated, readings,
-    coarse: { status: result.status, codes: codesOf(result), terms: termsOf(result) } };
+    coarse };
 }
 
 function exercise(levels, names, order, rule, assignments, expected) {
@@ -208,6 +213,26 @@ for (const rule of holdout.cases) for (const order of holdout.orders) {
     reducedStates: holdout.expectedReducedStates,
   });
 }
+const acrossOrders = [];
+for (const [rule, names, orders] of [
+  [pair.cases.find(r => r.name === "prefix"), pair.outputs[0], pair.declarations],
+  [holdout.cases.find(r => r.name === "interior"), holdout.outputs, holdout.orders],
+]) {
+  const examples = orders.map(order => {
+    const ops = names.map(() => "aggregate-to-grain");
+    const owner = names[order[0]];
+    ops[order[0]] = "project";
+    const s = sample(names.length === 2 ? pair.levels : holdout.levels, names, order, rule, ops);
+    const map = nameBlindMap(s.wire);
+    return { order, owner, map, signature: signature(s.rebuilt), readings: s.readings };
+  });
+  const [first, second] = examples;
+  check(rule.name + " distinct owners", first.owner !== second.owner, true);
+  check(rule.name + " distinct judgments", count(examples.map(s => s.signature)), 2);
+  check(rule.name + " identical positional readings", first.readings, second.readings);
+  check(rule.name + " positional owner", first.map[first.owner], second.map[second.owner]);
+  acrossOrders.push({ name: rule.name, examples });
+}
 const identity = { revision, changes, endRevision: git("rev-parse", "HEAD"), endChanges: git("status", "--short") };
-console.log(JSON.stringify({ identity, digests, corpus, forecastMisses, trials, controls, decisions, failures }, null, 2));
+console.log(JSON.stringify({ identity, digests, corpus, forecastMisses, trials, acrossOrders, controls, decisions, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

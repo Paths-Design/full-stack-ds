@@ -586,6 +586,14 @@ Check three different questions in the report.
   an equal outcome. Keep the owner exchange as a separate falsifier for
   any proposed replacement.
 
+Compare assignments within a fixed declaration order. Across orders,
+[the positional map](../../packages/ds-codegen/src/analytical/quotient.ts)
+numbers relations by first appearance. In `acrossOrders`, put the only
+projection first and change which result comes first. Even the complete
+reading vectors coincide. The named subjects differ. A consumer reporting
+the original name needs the corresponding map or another binding to that
+name. An equality check up to renaming has a different obligation.
+
 These are schema judgments on the declared fixtures. They establish
 neither an execution result over rows nor permission to remove a tag
 from the contract. A replacement must account for the cost of retaining
