@@ -1,0 +1,68 @@
+id: UNITY7-COMPILE-WARNINGS-01
+title: 'Clear the Unity package''s own Unity 7 compiler warnings and prove Tab stays inside an open modal'
+mode: fix
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Unity package compiles without its own warnings on 7000.0.0b1 and an open modal keeps Tab inside'
+created_at: '2026-12-25T08:12:21.906Z'
+updated_at: '2026-12-25T08:58:14.314Z'
+created_by_session: '43a0ac91-e416-404b-9cdd-e92298b54410'
+blast_radius:
+  modules:
+    - 'packages/ds-unity'
+    - 'packages/ds-codegen/src/frameworks/unity'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/unity'
+    - 'packages/ds-unity'
+    - scripts/unity-tests.mjs
+    - docs/architecture/unity-target.md
+  out: []
+invariants:
+  - 'No warning is suppressed with a pragma or NoWarn entry.'
+  - 'Input forwards SetValueWithoutNotify to TextControl without overriding the native virtual method.'
+  - 'Generated Unity files change only through the generator.'
+acceptance:
+  - id: A1
+    given: 'the Unity package sources and Unity 7000.0.0b1'
+    when: 'scripts/unity-tests.mjs --compile-only runs'
+    then: 'no CS0114, CS0109, CS0618 or CS8632 is reported for package files'
+  - id: A2
+    given: 'an open Dialog in a mounted panel with three focusable elements and focusable elements outside it'
+    when: 'Tab or Shift+Tab is delivered through the panel''s key event path'
+    then: 'focus moves exactly one element, wraps from last to first and first to last, and never lands outside the dialog'
+  - id: A3
+    given: 'the package on Unity 7000.0.0b1 and 6000.6.7f1'
+    when: 'test:unity runs on each'
+    then: 'the consumer and harness passes both pass with nothing skipped'
+rollback:
+  - 'Revert the merge commit and regenerate the Unity target.'
+non_functional: {}
+contracts:
+  - name: 'modal-focus-trap'
+    type: behavior
+    path: 'packages/ds-unity/Runtime/ModalSurface.cs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "unity-tests.mjs --compile-only on Unity 7000.0.0b1: no CS0114, CS0109, CS0618 or CS8632; the same command printed the three warnings before the change. Editor logs of both lanes at 79c5611ea hold no package CS warning."
+    recorded_at: "2026-12-25T08:57:45.070Z"
+    command: node scripts/unity-tests.mjs --compile-only
+    exit_code: 0
+    commit_sha: "79c5611ea"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "InteractionTests Tab, blank-space, nothing-focusable, focus-return and multiline cases plus ModalRuntimePanelTests pass at 79c5611ea; on the old ModalSurface Tab went second > first > before > after. Events are synthesized in the panel, not physical key presses."
+    recorded_at: "2026-12-25T08:57:46.267Z"
+    command: "pnpm run test:unity"
+    exit_code: 0
+    commit_sha: "79c5611ea"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "test:unity at 79c5611ea on 7000.0.0b1 and 6000.6.7f1: consumer 117/117 and harness 120/120 on each, 0 skipped, provenance sourceDirty=false"
+    recorded_at: "2026-12-25T08:57:47.328Z"
+    command: "pnpm run test:unity"
+    exit_code: 0
+    commit_sha: "79c5611ea"
