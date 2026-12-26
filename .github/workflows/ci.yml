@@ -496,6 +496,77 @@ jobs:
           path: playwright-report/
           if-no-files-found: ignore
 
+  packed-web-packages:
+    name: Packed web packages (installed consumers)
+    # Playwright 1.60 cannot install Chromium on ubuntu-26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: gate
+    # Packs the seven web release archives, checks their contents against the
+    # reviewed inventory, and exercises them from installed consumers across
+    # the declared peer versions. The workspace suites resolve source through
+    # workspace links, so they cannot observe a changed archive file list or a
+    # broken export. This job writes no release candidate and publishes
+    # nothing; release.yml owns both.
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.14.0
+
+      # The exact version release.yml qualifies with.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check release tooling
+        run: node --test scripts/web-release/*.test.mjs scripts/release-package-check/*.test.mjs
+
+      - name: Build design tokens
+        run: pnpm run tokens:build
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check packed web packages
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: node scripts/release-package-check/verify.mjs --web
+
+      # The verifier names an evidence directory that disappears with the
+      # runner. Print each command log that recorded a nonzero exit, then the
+      # last archive's file list: an inventory mismatch reports only a digest,
+      # and the verifier stops at the first archive that differs.
+      - name: Print failing evidence
+        if: failure()
+        run: |
+          shopt -s nullglob
+          lists=("$RUNNER_TEMP"/fsds-release-packages-*/list-*.log)
+          find "$RUNNER_TEMP" -path '*/fsds-release-packages-*' -name '*.log' \
+            -not -path '*/node_modules/*' -not -path '*/cache/*' -print0 |
+            while IFS= read -r -d '' log; do
+              if grep -qE '^exit: ([1-9]|null)' "$log"; then
+                echo "::group::$log"
+                tail -n 120 "$log"
+                echo "::endgroup::"
+              fi
+            done
+          if [ "${#lists[@]}" -gt 0 ]; then
+            last=$(ls -t "${lists[@]}" | head -n 1)
+            echo "::group::$last"
+            cat "$last"
+            echo "::endgroup::"
+          fi
+
   native-compile-rail:
     name: Native compile rail (Kotlin compile-admission smoke)
     runs-on: ubuntu-latest
