@@ -1,9 +1,11 @@
 id: NPM-REFERENCED-EVENTS-01
 title: 'Require Svelte callback evidence on the referenced part in web consistency checks'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Verify the Svelte referenced handler and part together and reject crossed and shadowed callbacks.'
 created_at: '2026-12-20T15:37:10.921Z'
-updated_at: '2026-12-20T15:37:18.997Z'
+updated_at: '2026-12-26T04:00:32.345Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
