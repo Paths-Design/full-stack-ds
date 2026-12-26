@@ -4,8 +4,8 @@ authority: spec
 status: implemented
 title: Governed CI and the rail operator workflow
 owner: "@darianrosebrook"
-updated: 2026-12-17
-verified_at_commit: d45cea2c4323034be6619db510075c58bb697e8c
+updated: 2026-12-25
+verified_at_commit: c0b1a0453028f3b47a6dc1fb72d6776a7d1aab4a
 governs:
   - package.json
   - pnpm-lock.yaml
