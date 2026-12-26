@@ -109,7 +109,7 @@ describe("Toast — unit", () => {
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-toast", { "regionLabel": "placeholder", "dismissLabel": "placeholder", "aria-label": "Test Toast", "open": true }, [{"html":"<span>content</span>"}]);
+    const { element } = await renderElement("fsds-toast", { "regionLabel": "Test Toast", "dismissLabel": "placeholder", "open": true }, [{"html":"<span>content</span>"}]);
     const results = await axe(element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

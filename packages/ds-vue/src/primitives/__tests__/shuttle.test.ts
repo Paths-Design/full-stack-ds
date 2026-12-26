@@ -11,8 +11,20 @@ afterEach(() => {
 });
 
 it("uses the latest consumer callback after it is added, replaced or removed", async () => {
-  const wrapper = mount(Shuttle as Component, { props: { options: ["alpha", "beta"] } });
+  const wrapper = mount(Shuttle as Component, {
+    props: {
+      options: ["alpha", "beta"],
+      availableLabel: "المتاح",
+      selectedLabel: "المحدد",
+      addLabel: "إضافة",
+      removeLabel: "إزالة",
+    },
+  });
   mounted.push(wrapper);
+  expect(wrapper.get('[role="listbox"][data-side="available"]').element).toHaveAccessibleName("المتاح");
+  expect(wrapper.get('[role="listbox"][data-side="selected"]').element).toHaveAccessibleName("المحدد");
+  expect(wrapper.get("button.shuttle__add").element).toHaveAccessibleName("إضافة");
+  expect(wrapper.get("button.shuttle__remove").element).toHaveAccessibleName("إزالة");
   const first = vi.fn();
   const second = vi.fn();
   await wrapper.setProps({ onValueChange: first });
