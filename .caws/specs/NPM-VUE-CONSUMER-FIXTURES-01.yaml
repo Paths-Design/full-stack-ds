@@ -1,9 +1,10 @@
 id: NPM-VUE-CONSUMER-FIXTURES-01
 title: 'Exercise localized Vue controls through valid mounted consumers'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: npm-vue-consumer-fixtures
 created_at: '2026-12-26T03:43:00.466Z'
-updated_at: '2026-12-26T03:43:00.466Z'
+updated_at: '2026-12-26T03:43:05.356Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
