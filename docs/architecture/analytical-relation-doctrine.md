@@ -171,6 +171,28 @@ compare integer coefficients at a common scale independently of the
 checker. Inspect the edge rows, node subject, evidence class and direction.
 An event total alone cannot establish node balance.
 
+#### Which graph distinction carries the result?
+
+At the middle node of `a → b → c`, compare 10 entering with 7 leaving.
+Keep the endpoints, rows and assertion fixed. Dropping the conservation
+requirement permits this graph without establishing balance. Keeping the
+requirement and omitting the value binding leaves conservation unproven
+on `routed`. With the binding present, the mismatch is a diagnostic on
+`routed.b`. To isolate **which field** matters, supply both numeric fields
+on both sides and change only the binding. Selecting 4 in and 4 out passes.
+Swap the quantities between columns to check that the result follows the
+selected observations. A rebind cannot witness presence, and two fields
+with the same judgment cannot witness a necessary distinction.
+
+Freeze [predictions](../../scripts/analytical-inventory/graph-value/expected.json)
+before filing a witness. Run
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/graph-value/replay.mjs`
+from the root. Inspect both side orders, subjects, erasure motion and the
+common erased image. Compare the inventory by canonical content. An authored
+patch can replace a synthesized specimen of identical content, and a shared
+patch id alone cannot bind an outcome. These contrasts concern the graph
+operator. They do not establish conservation through a rendered view or peer.
+
 ### L3.5 — Task
 
 A task is declared, not inferred. Each task names the invariants any projection serving it must preserve:
