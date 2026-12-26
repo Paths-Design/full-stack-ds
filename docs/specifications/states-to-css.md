@@ -4,71 +4,79 @@ authority: spec
 status: active
 title: "Contract states → CSS selectors"
 owner: "@darianrosebrook"
-updated: 2026-08-17
-verified_at_commit: b1d510f9
+updated: 2026-12-25
+verified_at_commit: 665d7a0d38e6c703f94e114e530f69377b7a254e
 governs:
   - packages/ds-codegen/src/ir.ts
   - packages/ds-codegen/src/css.ts
   - packages/ds-codegen/src/states-to-css.test.ts
 ---
 
-# Contract `states` → CSS selectors
+# Contract states and CSS selectors
 
-A contract's `states` array declares **author intent**: the visual or interaction states the component supports. The CSS emitter (`packages/ds-codegen/src/ir.ts`) decides how to express each state in idiomatic CSS, so designers and integrators get the selector shape they expect for free.
+The [contract schema](../../packages/ds-contracts/component.contract.schema.json)
+describes state as dimensions. Values on separate axes can occur together.
+An input can be invalid and have keyboard focus at the same time. A declaration
+in `states.dimensions` alone creates neither a selector nor a runtime state.
+
+Trace three decisions for each observable state.
+
+1. **Who owns it?** A browser can track focus on a native input. A component
+   can receive validation state from its caller. Check the part that carries
+   the class, attribute or native property after the transition.
+2. **Which element changes appearance?** The native input can own the
+   checked state while a sibling thumb moves. Choose a selector in the
+   component’s `.styles.json` that reaches the intended part.
+3. **Which declaration changes?** Supply the property read or the scoped
+   slot definition at that selector. The [layering rules](../architecture/component-layering.md)
+   separate declarations by kind.
 
 ## Mapping
 
-| Contract state | Emitted selector | Notes |
-|---|---|---|
-| `hover` | `.<prefix>:hover` | Pseudo-class |
-| `focus`, `focus-visible` | `.<prefix>:focus-visible` | Both map to `:focus-visible`; we never emit raw `:focus` |
-| `focus-within` | `.<prefix>:focus-within` | Pseudo-class |
-| `active` | `.<prefix>:active` | Pseudo-class |
-| `visited` | `.<prefix>:visited` | Pseudo-class |
-| `disabled` | `.<prefix>:disabled` | Pseudo-class |
-| `read-only` | `.<prefix>:read-only` | Pseudo-class |
-| `checked` | `.<prefix>:checked` | Pseudo-class |
-| `indeterminate` | `.<prefix>:indeterminate` | Pseudo-class |
-| `expanded` | `.<prefix>[aria-expanded="true"]` | ARIA attribute selector |
-| `pressed` | `.<prefix>[aria-pressed="true"]` | ARIA attribute selector |
-| `selected` | `.<prefix>[aria-selected="true"]` | ARIA attribute selector |
-| anything else (e.g. `entering`, `leaving`, `loading`, `error`) | `.<prefix>--<state>` | BEM modifier class — toggle via JS / hook |
+[`computeCssBlocks` and `expandStylesKey`](../../packages/ds-codegen/src/ir.ts)
+lower style sidecar keys. These examples use `x` as a component prefix.
+The table describes selector expansion before interaction suppression.
 
-The mapping table lives at `DERIVABLE_STATE_TO_PSEUDO` in `packages/ds-codegen/src/ir.ts`. Add entries there when introducing new derivable states (e.g. `invalid` → `[aria-invalid="true"]`).
+| Style key | Selector or rule |
+| --- | --- |
+| `root` | `.x` |
+| `hover`, `active`, `visited`, `focus-within` | Corresponding root pseudo-class |
+| `focus`, `focus-visible` | `.x:focus-visible` |
+| `disabled` | Host-specific disabled selector when supplied, otherwise `.x:disabled` |
+| `read-only`, `checked`, `indeterminate` | Corresponding root pseudo-class |
+| `expanded`, `pressed`, `selected` | Corresponding true-valued ARIA attribute, such as `.x[aria-expanded="true"]` |
+| `--invalid` | `.x--invalid` |
+| `thumb` or `__thumb` | `.x__thumb` for an ordinary part |
+| `[data-state="open"]` | `.x[data-state="open"]` |
 
-## Why split into derivable vs. modifier?
+The aliases are defined by `DERIVABLE_STATE_TO_PSEUDO`. Explicit
+pseudo-classes, attribute selectors and compound selectors have their own
+grammar. A bare key with no matching alias normally takes the anatomy
+path. Writing `invalid` where a modifier is intended can target
+`.x__invalid`. Verify that the contract admits the selector and the
+renderer supplies its subject. Portal content and marked surface parts
+can use different selectors to follow their rendered location.
 
-- **Derivable states** are observable by the browser (`:hover`, `:focus-visible`, `aria-*` attributes set by the component). No JS is needed to apply them, and pseudo-class selectors are what designers expect when writing component CSS.
-- **Modifier states** describe intent the browser can't infer (`entering`, `loading`, `error`). They need a runtime — a hook, a class toggle from a parent — to apply. Authors wire those up in their component's `@custom` block, or via a behavior primitive when one exists.
+## Choose the subject
 
-## Tokens per state
+- [Button](../../packages/ds-contracts/components/Button/Button.styles.json)
+  uses a hover read. The [emitted selector](../../packages/ds-react/src/components/Button/Button.css)
+  includes `:not(:disabled)`. Check enabled hover and hover after disabling
+  the same button. The selector suppresses styling. Activation is a separate
+  interaction check.
+- [Input](../../packages/ds-contracts/components/Input/Input.styles.json)
+  combines validation and keyboard focus. Check the invalid class on the
+  input, then compare border and outline with keyboard focus, after blur
+  and when disabled.
+- [Switch](../../packages/ds-contracts/components/Switch/Switch.styles.json)
+  uses a checked descendant to select the thumb. The root wrapper cannot
+  acquire a native input’s checked state. Test the small and large variants
+  by toggling the input and measuring the thumb after motion settles.
 
-`tokens.<stateName>` populates declarations on the resulting selector. For example, given:
-
-```json
-{
-  "states": ["default", "hover"],
-  "tokens": {
-    "root": { "x.color.fg": { "resolvesTo": "semantic.color.fg", "fallback": "black", "property": "color" } },
-    "hover": { "x.color.fg-hover": { "resolvesTo": "semantic.color.fg-hover", "fallback": "blue", "property": "color" } }
-  }
-}
-```
-
-the emitter produces:
-
-```css
-.x { color: var(--semantic-color-fg, black); }
-.x:hover { color: var(--semantic-color-fg-hover, blue); }
-```
-
-## Contract authoring guidance
-
-- Always include `"default"` in `states`. The emitter skips it (no selector emitted) but downstream tooling expects it.
-- Don't add `"focus"` **and** `"focus-visible"` — they map to the same selector. Prefer `"focus-visible"`.
-- ARIA-derived states (`expanded`, `pressed`, `selected`) require the component to set the corresponding `aria-*` attribute on the root element. The dom-tree emitter handles this when `attrs.aria-expanded` is bound to a channel; otherwise you need to set it yourself in `@custom`.
-- Don't declare `"role": "generic"` in `a11y.role` — `generic` is the implicit role of every element and emitting it explicitly is an axe violation. Omit `a11y.role` entirely when the component has no specific role.
-
-## See also
-
-- [`docs/architecture/component-layering.md`](../architecture/component-layering.md) — defines WHERE state pseudo-class rules land (in `.css`, nested under the component root, reading state-specific slots) and how variant scopes compose with them via slot redirection.
+Use [the selector tests](../../packages/ds-codegen/src/states-to-css.test.ts)
+for key expansion and `pnpm run generate:check` for contract validation.
+Run `pnpm run audit:pseudo-state` and `pnpm run audit:state-suppression`
+to check the corresponding source obligations. For a runtime claim, mount
+the installed package, change the state through the public API or a real
+user action and compare the computed result with an excluded case.
+In Lit, inspect the element in the relevant shadow root.
