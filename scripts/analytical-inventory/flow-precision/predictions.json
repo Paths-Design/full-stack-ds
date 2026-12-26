@@ -1,0 +1,14 @@
+{
+  "base":"FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+  "rule":"All observations are positive safe integers, every edge has a distinct ordered pair and b is the only internal node. Compare the exact incoming and outgoing quantities at b. If the implementation cannot establish a balance it must not admit an unequal flow. Reverse row order and swap inflow with outflow.",
+  "cases":[
+    ["balanced",[3,7],[4,6],"admissible"],
+    ["leak",[3,7],[4,5],"illegal"],
+    ["unit",[9007199254740991,2],[9007199254740990,2],"illegal"],
+    ["reordered",[9007199254740991,1,1],[9007199254740990,2],"illegal"],
+    ["large-balanced",[9007199254740991,1,1],[9007199254740990,3],"admissible"]
+  ],
+  "diagnostic":"REL_FLOW_NOT_CONSERVED",
+  "subject":"routed.b",
+  "evidence":"instance"
+}

@@ -139,7 +139,7 @@ export class BreadcrumbsElement extends LitElement {
   `;
 
   @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
-  override ariaLabel: string | null = null;
+  override ariaLabel!: string;
   @property({ type: String }) separator?: string = "/";
 
   override connectedCallback(): void {

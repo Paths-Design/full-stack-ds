@@ -6,9 +6,9 @@
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
     "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-    "witnessAuthorityDigest": "af4086e2f82a1edc8a4c49e685e759e4db8c954bd8b3f660c00c3ca64e35093c",
+    "witnessAuthorityDigest": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
     "quotientSchemaVersion": 1,
-    "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
+    "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
   },
   "fixtures": [
     "FX_SURVEY_MEAN_SATISFACTION",
@@ -114,7 +114,6 @@
       "assertion.ratio-comparison.field#incidence",
       "assertion.ratio-comparison.relation#incidence",
       "evidence.grainWitness#incidence",
-      "evidence.rows.*#present",
       "field.additivity.kind:additive~semi-additive",
       "field.additivity.kind:semi-additive~non-additive",
       "field.additivity.kind:semi-additive~ratio-measure",
@@ -134,9 +133,6 @@
       "relation.derivedBy.bin.closure:right-closed~<absent>",
       "relation.derivedBy.bin.from#incidence",
       "relation.derivedBy.graph.from#incidence",
-      "relation.derivedBy.graph.requiresConservation",
-      "relation.derivedBy.graph.value#incidence",
-      "relation.derivedBy.graph.value#present",
       "relation.derivedBy.join.cardinality:many-to-one~many-to-many",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-one",
       "relation.derivedBy.join.cardinality:one-to-one~many-to-many",
@@ -180,6 +176,7 @@
       "assertion.aggregate.field#incidence",
       "assertion.aggregate.nulls:exclude~<absent>",
       "evidence.grainWitness#arity",
+      "evidence.rows.*#present",
       "field.additivity#present",
       "field.additivity.kind:additive~non-additive",
       "field.additivity.kind:non-additive~ratio-measure",
@@ -196,6 +193,9 @@
       "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.requiresConservation",
+      "relation.derivedBy.graph.value#incidence",
+      "relation.derivedBy.graph.value#present",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.kind:bin~normalize",
       "relation.derivedBy.nest.levels#order",
@@ -913,10 +913,10 @@
   "adjudicated": {},
   "transitions": [
     {
-      "identity": "witnessAuthorityDigest",
-      "from": "88a81235086cb5c5cdb9d22dea82e83fae6f40a934c554373d29a8e91f1a7d7a",
-      "to": "af4086e2f82a1edc8a4c49e685e759e4db8c954bd8b3f660c00c3ca64e35093c",
-      "reason": "REL-HOLDOUT-CAUSES-01 distinguishes DERIVATION_DIAG from the catalogued loss of nest membership by declared membership. Ineligibility still refuses a witness while allowing independent isolation diagnostics on structurally valid stimuli. No filed witness or primitive verdict changes."
+      "identity": "ruleDigest",
+      "from": "78908f2f017ffe6914538cdecce7176c47536a70ab63ec4ca205c4f869c4abb9",
+      "to": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df",
+      "reason": "REL-FLOW-PRECISION-01 excludes null-tagged endpoints and quantities from conservation evidence. The graph requirement stays unproven for apparent equality and apparent leakage. Holdout outcomes and occurrences are unchanged."
     }
   ]
 }

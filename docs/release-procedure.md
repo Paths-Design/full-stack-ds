@@ -4,12 +4,29 @@ authority: reference
 status: active
 title: Web package release procedure
 owner: "@darianrosebrook"
-updated: 2026-12-14
+updated: 2026-12-25
 ---
 
 # Web package releases
 
 The release set contains iconography, tokens, React, Vue, Svelte, Angular and Lit under the @fsds scope. A package tag has the form fsds-react-v1.0.0 or fsds-react-v1.0.0-rc.1. Stable versions use latest and prereleases use next. Each package has its own version and changelog. Releases share a qualified candidate manifest and exact archive identities.
+
+## Qualifying consumer evidence
+
+For each supported framework and peer version, identify the source commit,
+archive integrities, installed package versions, runner revision and browser.
+Keep the failing input, expected effect and observed result together. Check
+that the bundled implementation came from the installed package. A workspace
+alias or a preview can hide an invalid published entry point.
+
+A focused replay can isolate a repair. A release claim requires a complete
+run for each required configuration against the same candidate. Never combine
+passing rows from separate failed installations into a passing report.
+Recheck the full set after integration, including the production build,
+type diagnostics and the [observable consumer effects](architecture/consumer-projection-doctrine.md#prove-a-promise-at-the-point-of-use).
+Treat missing, stale or contradictory evidence as an open check.
+
+## Rehearsal and publication
 
 Run node scripts/web-release/cli.mjs rehearse /absolute/path/candidate.json to exercise every package tag and retry using the actual candidate archives in a local registry simulation. This command needs no Git tags, main ancestry or publication approval and has no network adapter. Its JSON output records archive integrity and each simulated state. It does not establish public registry installation, authentication, provenance or GitHub execution.
 

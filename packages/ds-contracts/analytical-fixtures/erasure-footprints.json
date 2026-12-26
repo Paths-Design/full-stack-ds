@@ -2,24 +2,24 @@
   "$comment": "Measured semantic footprints. q is in the footprint of P iff E_q(s) = E_q(t) implies E_P(s) = E_P(t): a COARSENING relation, claimed from locators and operations and then falsified against specimens, never derived by string prefix on coordinate ids. (The earlier reading, `erasing q after P changes nothing`, is recorded in the module doc as rejected: it over-reports on merges.) `dead` names erasures no specimen distinguishes, which is a fact about the specimen set and not a verdict on the coordinate. `sourceLanguageDeparture` counts images that are not unmodified source declarations and is usually expected; `quotientLanguageInvalid` counts images that are not legal quotient images and is always a defect. The witness audit CLASSIFIES; it moves no standing, because a witness whose footprint exceeds what it declares is an adjudication, one at a time.",
   "digests": {
     "fixtures.jsonl": "317507a6a81a65dedc8c8b1cb8a97ee795e378c4c95773e407993478e7d8c193",
-    "witnesses.json": "457d1ffe06a962c8ff0883ef949a9568bbd2c394bc91877b428b160b1a322db8",
-    "closures-stage2.json": "17bd2ca72cf5539aa1127ce504ee57e8b1ae01fc5fedacca755432bc28bf79ee"
+    "witnesses.json": "63d71c1c515a52947299e4a5983a5360e5796eb7df8ef93dee75029f1621acc7",
+    "closures-stage2.json": "4c65055c0ac680d8b349b210d6ada75da1c01b99b1a4636a21d8af6b7098c364"
   },
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
     "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-    "witnessAuthorityDigest": "af4086e2f82a1edc8a4c49e685e759e4db8c954bd8b3f660c00c3ca64e35093c",
+    "witnessAuthorityDigest": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
     "quotientSchemaVersion": 1,
-    "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
+    "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
   },
-  "footprintBasisDigest": "64f0d049a3061f8b0202478c6aa059f309e2e2e3bff17ae92475dfacc6501b62",
+  "footprintBasisDigest": "5ac4895bc8d69616f31112bde2be0832fff27bb2e9d2c2cc04e9139fb32707b2",
   "quotientSchemaVersion": 1,
   "specimens": {
     "corpus": 91,
-    "stimuli": 44,
-    "synthesized": 90,
-    "total": 225,
-    "populationDigest": "97a9bc1a924bce3b2419040e8735db86a978f28cabe3ea8238109a8ea04e2819"
+    "stimuli": 50,
+    "synthesized": 88,
+    "total": 229,
+    "populationDigest": "9de1031631fe5f7610eba42a2fc799bdc98fa0188aaed58b30a0b699f5fd04bf"
   },
   "unbuilt": [
     {
@@ -154,103 +154,103 @@
   "sourceLanguageDeparture": [
     {
       "coordinate": "assertion.kind",
-      "specimens": 135,
+      "specimens": 141,
       "error": "/assertions/0/kind must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.kind:aggregate~ratio-comparison",
-      "specimens": 135,
+      "specimens": 141,
       "error": "/assertions/0/kind must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation",
-      "specimens": 135,
+      "specimens": 141,
       "error": "/structure/relations/survey/fields/respondent/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation:nominal~ratio",
-      "specimens": 135,
+      "specimens": 141,
       "error": "/structure/relations/survey/fields/respondent/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "relation.grain",
-      "specimens": 135,
+      "specimens": 141,
       "error": "/structure/relations/survey/grain must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation:nominal~interval",
-      "specimens": 134,
+      "specimens": 140,
       "error": "/structure/relations/survey/fields/respondent/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.aggregate.op",
-      "specimens": 133,
+      "specimens": 139,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation:nominal~ordinal",
-      "specimens": 132,
+      "specimens": 138,
       "error": "/structure/relations/survey/fields/respondent/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "field.transformation:interval~ratio",
-      "specimens": 126,
+      "specimens": 132,
       "error": "/structure/relations/readings/fields/temp/transformation must be string",
       "specimen": "FX_TEMP_RATIO_COMPARISON"
     },
     {
       "coordinate": "field.transformation:ordinal~ratio",
-      "specimens": 125,
+      "specimens": 131,
       "error": "/structure/relations/survey/fields/satisfaction/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.aggregate.op:sum~min",
-      "specimens": 106,
+      "specimens": 112,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_TEMP_SUM"
-    },
-    {
-      "coordinate": "assertion.aggregate.op:sum~mean",
-      "specimens": 79,
-      "error": "/assertions/0/op must be string",
-      "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.aggregate.op:mean~min",
-      "specimens": 78,
+      "specimens": 82,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
-      "coordinate": "assertion.aggregate.op:sum~count",
-      "specimens": 61,
+      "coordinate": "assertion.aggregate.op:sum~mean",
+      "specimens": 81,
       "error": "/assertions/0/op must be string",
-      "specimen": "FX_TEMP_SUM"
+      "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
     {
       "coordinate": "assertion.aggregate.op:count~min",
-      "specimens": 59,
+      "specimens": 63,
       "error": "/assertions/0/op must be string",
       "specimen": "FX_REGION_MAX"
     },
     {
+      "coordinate": "assertion.aggregate.op:sum~count",
+      "specimens": 63,
+      "error": "/assertions/0/op must be string",
+      "specimen": "FX_TEMP_SUM"
+    },
+    {
       "coordinate": "relation.derivedBy.kind",
-      "specimens": 44,
+      "specimens": 48,
       "error": "/structure/relations/shares/derivedBy must have required property 'toGrain'",
       "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
     },
     {
       "coordinate": "field.transformation:ordinal~interval",
-      "specimens": 38,
+      "specimens": 39,
       "error": "/structure/relations/survey/fields/satisfaction/transformation must be string",
       "specimen": "FX_SURVEY_MEAN_SATISFACTION"
     },
@@ -262,27 +262,33 @@
     },
     {
       "coordinate": "field.temporality.kind",
-      "specimens": 31,
+      "specimens": 32,
       "error": "/structure/relations/events/fields/at/temporality/kind must be string",
       "specimen": "FX_EVENT_AT_SUM"
     },
     {
       "coordinate": "field.temporality.kind:instant~interval",
-      "specimens": 31,
+      "specimens": 32,
       "error": "/structure/relations/events/fields/at/temporality/kind must be string",
       "specimen": "FX_EVENT_AT_SUM"
     },
     {
       "coordinate": "relation.derivedBy.kind:nest~graph",
-      "specimens": 22,
+      "specimens": 26,
       "error": "/structure/relations/hierarchy/derivedBy must have required property 'toGrain'",
       "specimen": "FX_NESTED_SUBTOTAL_OFF_HIERARCHY"
     },
     {
       "coordinate": "relation.derivedBy.kind:aggregate-to-grain~graph",
-      "specimens": 21,
+      "specimens": 25,
       "error": "/structure/relations/subtotals/derivedBy/kind must be string",
       "specimen": "FX_NESTED_SUBTOTAL_OFF_HIERARCHY"
+    },
+    {
+      "coordinate": "relation.derivedBy.kind:bin~graph",
+      "specimens": 20,
+      "error": "/structure/relations/bucketed/derivedBy must have required property 'toGrain'",
+      "specimen": "FX_READINGS_BINNED_NO_CLOSURE"
     },
     {
       "coordinate": "relation.derivedBy.kind:aggregate-to-grain~bin",
@@ -297,10 +303,22 @@
       "specimen": "FX_NESTED_SUBTOTAL_OFF_HIERARCHY"
     },
     {
+      "coordinate": "relation.derivedBy.kind:normalize~graph",
+      "specimens": 19,
+      "error": "/structure/relations/shares/derivedBy must have required property 'toGrain'",
+      "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
+    },
+    {
       "coordinate": "relation.derivedBy.kind:aggregate-to-grain~normalize",
       "specimens": 18,
       "error": "/structure/relations/shares/derivedBy must have required property 'toGrain'",
       "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
+    },
+    {
+      "coordinate": "relation.derivedBy.kind:join~graph",
+      "specimens": 18,
+      "error": "/structure/relations/order_lines/derivedBy must have required property 'toGrain'",
+      "specimen": "FX_ORDER_REVENUE_SUMMED_AFTER_LINE_JOIN"
     },
     {
       "coordinate": "relation.derivedBy.kind:join~nest",
@@ -315,6 +333,12 @@
       "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
     },
     {
+      "coordinate": "field.additivity.kind",
+      "specimens": 17,
+      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
+      "specimen": "FX_STOCK_SUM_ALONG_DATE"
+    },
+    {
       "coordinate": "relation.derivedBy.kind:aggregate-to-grain~join",
       "specimens": 17,
       "error": "/structure/relations/order_lines/derivedBy must have required property 'toGrain'",
@@ -327,10 +351,10 @@
       "specimen": "FX_NESTED_SUBTOTAL_OFF_HIERARCHY"
     },
     {
-      "coordinate": "field.additivity.kind",
-      "specimens": 16,
-      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
-      "specimen": "FX_STOCK_SUM_ALONG_DATE"
+      "coordinate": "relation.derivedBy.kind:project~graph",
+      "specimens": 17,
+      "error": "/structure/relations/routed/derivedBy must have required property 'toGrain'",
+      "specimen": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE"
     },
     {
       "coordinate": "relation.derivedBy.kind:aggregate-to-grain~project",
@@ -339,40 +363,16 @@
       "specimen": "FX_NESTED_SUBTOTAL_OFF_HIERARCHY"
     },
     {
-      "coordinate": "relation.derivedBy.kind:bin~graph",
-      "specimens": 16,
-      "error": "/structure/relations/bucketed/derivedBy must have required property 'toGrain'",
-      "specimen": "FX_READINGS_BINNED_NO_CLOSURE"
-    },
-    {
       "coordinate": "relation.derivedBy.kind:nest~project",
       "specimens": 15,
       "error": "/structure/relations/hierarchy/derivedBy must have required property 'toGrain'",
       "specimen": "FX_NESTED_SUBTOTAL_OFF_HIERARCHY"
     },
     {
-      "coordinate": "relation.derivedBy.kind:normalize~graph",
-      "specimens": 15,
-      "error": "/structure/relations/shares/derivedBy must have required property 'toGrain'",
-      "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
-    },
-    {
-      "coordinate": "relation.derivedBy.kind:join~graph",
-      "specimens": 14,
-      "error": "/structure/relations/order_lines/derivedBy must have required property 'toGrain'",
-      "specimen": "FX_ORDER_REVENUE_SUMMED_AFTER_LINE_JOIN"
-    },
-    {
       "coordinate": "relation.derivedBy.kind:bin~normalize",
       "specimens": 13,
       "error": "/structure/relations/shares/derivedBy must have required property 'toGrain'",
       "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
-    },
-    {
-      "coordinate": "relation.derivedBy.kind:project~graph",
-      "specimens": 13,
-      "error": "/structure/relations/routed/derivedBy must have required property 'toGrain'",
-      "specimen": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE"
     },
     {
       "coordinate": "observation.null:absent~censored",
@@ -387,6 +387,24 @@
       "specimen": "FX_ORDER_REVENUE_SUMMED_AFTER_LINE_JOIN"
     },
     {
+      "coordinate": "field.additivity.kind:additive~semi-additive",
+      "specimens": 11,
+      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
+      "specimen": "FX_STOCK_SUM_ALONG_DATE"
+    },
+    {
+      "coordinate": "field.additivity.kind:semi-additive~non-additive",
+      "specimens": 11,
+      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
+      "specimen": "FX_STOCK_SUM_ALONG_DATE"
+    },
+    {
+      "coordinate": "field.additivity.kind:semi-additive~ratio-measure",
+      "specimens": 11,
+      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
+      "specimen": "FX_STOCK_SUM_ALONG_DATE"
+    },
+    {
       "coordinate": "relation.derivedBy.kind:bin~project",
       "specimens": 11,
       "error": "/structure/relations/bucketed/derivedBy must have required property 'toGrain'",
@@ -397,24 +415,6 @@
       "specimens": 11,
       "error": "/structure/relations/shares/derivedBy must have required property 'toGrain'",
       "specimen": "FX_SHARE_OF_AVERAGE_SCORE"
-    },
-    {
-      "coordinate": "field.additivity.kind:additive~semi-additive",
-      "specimens": 10,
-      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
-      "specimen": "FX_STOCK_SUM_ALONG_DATE"
-    },
-    {
-      "coordinate": "field.additivity.kind:semi-additive~non-additive",
-      "specimens": 10,
-      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
-      "specimen": "FX_STOCK_SUM_ALONG_DATE"
-    },
-    {
-      "coordinate": "field.additivity.kind:semi-additive~ratio-measure",
-      "specimens": 10,
-      "error": "/structure/relations/stock/fields/on_hand/additivity must NOT have additional properties",
-      "specimen": "FX_STOCK_SUM_ALONG_DATE"
     },
     {
       "coordinate": "relation.derivedBy.kind:normalize~project",
@@ -534,12 +534,12 @@
   "quotientLanguageInvalid": [],
   "scopes": {
     "sourceLanguageDeparture": {
-      "specimens": 135,
-      "populationDigest": "5864074a083f52c7ec182ac0d815999944393e02772e2d9c30f6db46b0222967"
+      "specimens": 141,
+      "populationDigest": "9c334bda900bc08abecec3edd545c391f7fce341e59b13dae908156f4fb7f8d5"
     },
     "quotientLanguageInvalid": {
-      "specimens": 225,
-      "populationDigest": "97a9bc1a924bce3b2419040e8735db86a978f28cabe3ea8238109a8ea04e2819"
+      "specimens": 229,
+      "populationDigest": "9de1031631fe5f7610eba42a2fc799bdc98fa0188aaed58b30a0b699f5fd04bf"
     }
   },
   "footprints": {
@@ -1565,6 +1565,40 @@
       "standing": "primitive"
     },
     {
+      "witness": "evidence.rows.*#present",
+      "declared": [
+        "evidence.rows.*#present"
+      ],
+      "actual": [
+        "evidence.rows.*#present",
+        "observation.null",
+        "observation.null:absent~<absent>",
+        "observation.null:absent~censored",
+        "observation.null:absent~suppressed",
+        "observation.null:censored~<absent>",
+        "observation.null:censored~suppressed",
+        "observation.null:suppressed~<absent>",
+        "observation.unit",
+        "observation.value"
+      ],
+      "collateral": [
+        "observation.null",
+        "observation.null:absent~<absent>",
+        "observation.null:absent~censored",
+        "observation.null:absent~suppressed",
+        "observation.null:censored~<absent>",
+        "observation.null:censored~suppressed",
+        "observation.null:suppressed~<absent>",
+        "observation.unit",
+        "observation.value"
+      ],
+      "sibling": [],
+      "outside": [],
+      "verdict": "subsumes-refinements",
+      "holds": true,
+      "standing": "primitive"
+    },
+    {
       "witness": "field.additivity.kind",
       "declared": [
         "field.additivity.kind"
@@ -2276,6 +2310,54 @@
       "sibling": [],
       "outside": [],
       "verdict": "atomic",
+      "holds": true,
+      "standing": "primitive"
+    },
+    {
+      "witness": "relation.derivedBy.graph.requiresConservation",
+      "declared": [
+        "relation.derivedBy.graph.requiresConservation"
+      ],
+      "actual": [
+        "relation.derivedBy.graph.requiresConservation"
+      ],
+      "collateral": [],
+      "sibling": [],
+      "outside": [],
+      "verdict": "atomic",
+      "holds": true,
+      "standing": "primitive"
+    },
+    {
+      "witness": "relation.derivedBy.graph.value#incidence",
+      "declared": [
+        "relation.derivedBy.graph.value#incidence"
+      ],
+      "actual": [
+        "relation.derivedBy.graph.value#incidence"
+      ],
+      "collateral": [],
+      "sibling": [],
+      "outside": [],
+      "verdict": "atomic",
+      "holds": true,
+      "standing": "primitive"
+    },
+    {
+      "witness": "relation.derivedBy.graph.value#present",
+      "declared": [
+        "relation.derivedBy.graph.value#present"
+      ],
+      "actual": [
+        "relation.derivedBy.graph.value#incidence",
+        "relation.derivedBy.graph.value#present"
+      ],
+      "collateral": [
+        "relation.derivedBy.graph.value#incidence"
+      ],
+      "sibling": [],
+      "outside": [],
+      "verdict": "subsumes-refinements",
       "holds": true,
       "standing": "primitive"
     },

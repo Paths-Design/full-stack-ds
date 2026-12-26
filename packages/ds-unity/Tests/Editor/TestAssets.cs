@@ -52,7 +52,8 @@ namespace FullStackDS.Tests
         public static string SampleSheetAtCommittedGuid()
         {
             var imported = AssetDatabase.GUIDToAssetPath(Editor.ControlsShowcase.SampleStyleSheetGuid);
-            if (!string.IsNullOrEmpty(imported)) return imported;
+            // The Library still answers with the old path for a sample the host has since removed.
+            if (AssetDatabase.LoadAssetAtPath<StyleSheet>(imported) != null) return imported;
             Claim(SampleFolder);
             return Import("Sample.uss", withMeta: true);
         }

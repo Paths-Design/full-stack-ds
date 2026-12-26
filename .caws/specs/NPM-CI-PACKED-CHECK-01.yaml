@@ -1,0 +1,41 @@
+id: NPM-CI-PACKED-CHECK-01
+title: 'Run the packed web package check in CI'
+mode: chore
+lifecycle_state: active
+worktree: npm-ci-packed-check
+created_at: '2026-12-26T01:46:35.504Z'
+updated_at: '2026-12-26T01:46:41.635Z'
+created_by_session: '7447e685-a246-40b0-a6ce-11fc23a046b1'
+blast_radius:
+  modules:
+    - 'CI workflow'
+    - 'Web release qualification workflow'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - '.github/workflows/ci.yml'
+    - '.github/workflows/release.yml'
+    - 'docs/specifications/governed-ci.md'
+  out: []
+invariants:
+  - 'The CI check never uploads a candidate, creates a tag, publishes a package or enables release variables'
+  - 'Existing CI jobs keep their commands and dependencies'
+  - 'The packed check itself is not weakened to pass'
+acceptance:
+  - id: A1
+    given: 'a clean checkout with pinned Node and pnpm'
+    when: 'the CI packed check commands run in order'
+    then: 'the release unit tests and the installed web package check exit 0 and record browser reports for every peer configuration'
+  - id: A2
+    given: 'a package whose archive file list differs from the reviewed inventory'
+    when: 'the same CI command runs'
+    then: 'it exits nonzero naming the package and the job prints the failing evidence'
+  - id: A3
+    given: 'the release qualification job'
+    when: 'its runner image is compared with the pinned Playwright support list'
+    then: 'it names an image on which Chromium can be installed'
+rollback:
+  - 'Revert the workflow commit; no package bytes change'
+non_functional: {}
+contracts: []

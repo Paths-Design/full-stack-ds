@@ -1,9 +1,11 @@
 id: NPM-LIGHT-FORM-01
 title: 'Honor native light DOM form defaults and reset semantics'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Seven packed archives at 7f7744d90 passed native serialization and reassociation in fifteen engine and framework pairs plus React radio option removal.'
 created_at: '2026-12-19T22:58:49.252Z'
-updated_at: '2026-12-19T22:58:54.064Z'
+updated_at: '2026-12-20T18:09:38.957Z'
 created_by_session: '01a29085-e540-7741-a5ea-ff20be16b3bd'
 blast_radius:
   modules:
@@ -36,3 +38,18 @@ non_functional: {}
 contracts:
   - name: 'native-form'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "NPM-LIGHT-FORM-01/main-pack/SHA512 and main-whole.log. Consumer b14351865 checks browser FormData against native controls. All fifteen engine/framework receipts include accepted=on after edit, absent name attributes and no undefined keys."
+    recorded_at: "2026-12-20T18:07:55.033Z"
+    command: node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIGHT-FORM-01/main-pack/browsers.mjs
+    exit_code: 0
+    commit_sha: "7f7744d9028b541bc8077b68c9ad1f29996e4efa"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "NPM-LIGHT-FORM-01/main-whole.log, main-shadow.log and main-options.log. Installed resets, cancellation, moved owners and shadow roots in all three engines plus six React option removal checks. Controlled refusal and callback counts verified."
+    recorded_at: "2026-12-20T18:07:57.772Z"
+    command: node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIGHT-FORM-01/main-pack/shadow.mjs
+    exit_code: 0
+    commit_sha: "7f7744d9028b541bc8077b68c9ad1f29996e4efa"
