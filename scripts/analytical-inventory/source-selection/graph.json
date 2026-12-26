@@ -1,0 +1,44 @@
+{
+  "coordinate": "relation.derivedBy.graph.from#incidence",
+  "base": "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
+  "design": "Supply edges and reserve with identical schemas and a→b→c rows. Keep min on edges.amount. Change only routed.derivedBy.from. Erasure should bind both to the same first declared relation. Require admission in both orders unless both outcomes agree.",
+  "expected": {
+    "leak": [
+      "illegal",
+      "REL_FLOW_NOT_CONSERVED",
+      "routed.b",
+      "flow into b is 10 but flow out is 7, and no leakage is declared"
+    ],
+    "balanced": [
+      "admissible"
+    ],
+    "missing": [
+      "unproven",
+      "invariant:conservation",
+      "routed"
+    ]
+  },
+  "cases": [
+    [
+      "leak",
+      "balanced"
+    ],
+    [
+      "balanced",
+      "leak"
+    ],
+    [
+      "leak",
+      "leak"
+    ],
+    [
+      "balanced",
+      "balanced"
+    ],
+    [
+      "leak",
+      "missing"
+    ]
+  ],
+  "control": "Duplicate outcomes must fail with SAME_OUTCOME. Same two named relations in each pair. No empty row set as a missing-evidence substitute."
+}
