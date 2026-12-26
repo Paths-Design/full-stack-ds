@@ -78,6 +78,7 @@ import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
 import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -152,7 +153,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -1606,7 +1607,7 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
     lines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
   }
   if (ir.compositeControl?.segmentPolicy) lines.push(`import { afterEveryRender } from "@angular/core";`);
-  if (ir.nativeTextChannels?.length) lines.push(`import { afterNextRender } from "@angular/core";`);
+  if (ir.nativeTextChannels?.length || hasDelayedEntry(ir)) lines.push(`import { afterNextRender } from "@angular/core";`);
   // CODEGEN-EMIT-LINT-HYGIENE-01: compound parts usually host on <fsds-stack>,
   // but native-table composition (Table) renders raw table elements — import
   // StackComponent only when the body actually references it.
@@ -1874,6 +1875,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     rootRole: ir.root.rootRole,
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: autoDismissActive,
     rootPolymorphicTag: ir.root.polymorphicTagProp,
     iconGlyphIdents,
@@ -2024,6 +2026,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
   if (mediaFallbackHelperSource(ir)) lines.push(`  protected readonly fsdsImageError = fsdsImageError;`);
+  if (hasDelayedEntry(ir)) {
+    lines.push(
+      `  @ViewChild("entryRoot") private entryRoot?: ElementRef<Element>;`,
+      `  protected readonly entryMount = afterNextRender(() => fsdsAlignEntry(this.entryRoot?.nativeElement ?? null));`,
+    );
+  }
   // Resolved messages: a computed signal over the injected catalog, read by
   // template (`fsdsMessages().key`) and class (`this.fsdsMessages().key`).
   if (needsCatalog(ir)) {
@@ -2863,6 +2871,7 @@ interface AngularRenderContext {
   /** Prop-name → resolved styled-prop lookup, mirroring the lit emitter's `styledByName`. Populated at root construction and carried into nested contexts via the `{ ...ctx }` spread. */
   styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string }>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /**
    * Role synthesized on the rendered DOM root from `a11y.role` when the
    * authored tree does not already assign it. Parity with the React, Vue,
@@ -3214,6 +3223,7 @@ function renderAngularDomNode(
       attrs.push(`role="${ctx.rootRole}"`);
     }
     if (ctx.sequence) attrs.push(`#sequenceRoot`);
+    if (ctx.alignEntry) attrs.push(`#entryRoot`);
     if (ctx.autoDismissPause) {
       attrs.push(
         `(pointerenter)="autoDismiss.pauseListeners.pointerenter()"`,

@@ -84,6 +84,7 @@ import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
 import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -1462,7 +1463,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1723,6 +1724,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     rootSelectorAnchored: selectorAnchor !== null,
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(autoDismissPolicy && autoDismissChannel),
     rootRole: ir.root.rootRole,
     rootPolymorphicTag: ir.root.polymorphicTagProp,
@@ -1750,7 +1752,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -1815,6 +1817,7 @@ interface SvelteRenderContext {
   channelByName: Map<string, NormalizedChannelIR>;
   hookVar: string;
   isRoot: boolean;
+  alignEntry?: boolean;
   /** Component cssPrefix for the root's data-fsds-component identification attr. */
   cssPrefix?: string;
   /** When true, attach `use:portal` to the root so it relocates to body. */
@@ -2300,6 +2303,7 @@ function renderSvelteDomNode(
       );
     }
     if (ctx.sequence) attrs.push(`use:sequence.bindRoot`);
+    if (ctx.alignEntry) attrs.push(`use:fsdsAlignEntry`);
     if (ctx.autoDismissPause) {
       attrs.push(
         `onpointerenter={autoDismiss.pauseListeners.onpointerenter}`,

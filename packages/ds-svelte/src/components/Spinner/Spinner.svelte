@@ -16,6 +16,20 @@ export type SpinnerThickness = "hairline" | "regular" | "bold";
 
 // @generated:start types
 
+
+function fsdsAlignEntry(root: Element | null): void {
+  const view = root?.ownerDocument.defaultView;
+  if (!view || !root?.isConnected || typeof root.getAnimations !== "function") return;
+  const mounted = view.performance.now();
+  for (const animation of root.getAnimations()) {
+    if ("transitionProperty" in animation && animation.transitionProperty === "visibility" &&
+        animation.timeline === root.ownerDocument.timeline && animation.startTime === null &&
+        animation.pending && animation.playState === "running" &&
+        (animation.effect?.getTiming().delay ?? 0) > 0) {
+      animation.startTime = mounted;
+    }
+  }
+}
 // @generated:end
 
 // @custom:start types
@@ -52,6 +66,6 @@ const classes = $derived(
 // @custom:end
 </script>
 
-<div class={classes} aria-label={label} aria-hidden={ariaHidden} style:--fsds-spinner-delay={showAfterMs} data-fsds-component="spinner" data-fsds-box="" role="status">
+<div class={classes} aria-label={label} aria-hidden={ariaHidden} style:--fsds-spinner-delay={showAfterMs} data-fsds-component="spinner" data-fsds-box="" use:fsdsAlignEntry role="status">
   <span class={'spinner__visual'} aria-hidden="true"></span>
 </div>

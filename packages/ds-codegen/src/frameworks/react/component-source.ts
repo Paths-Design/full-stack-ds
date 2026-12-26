@@ -61,6 +61,7 @@ import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
 import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource, needsForwardedSrcSet } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -259,7 +260,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -2526,6 +2527,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     useStackRoot: reactDomRootUsesStack(ir),
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(autoDismissPolicy && autoDismissChannel),
     overlayClickSetter,
     overlayClickEnabledProp: overlayClickTrigger?.enabledByProp,
@@ -2616,6 +2618,7 @@ interface ReactRenderContext {
   componentName?: string;
   channelByName: Map<string, NormalizedChannelIR>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /**
    * Component cssPrefix (e.g. "button"), carried so the root element can emit
    * `data-fsds-component="<cssPrefix>"` for audit/devtools discoverability.
@@ -3256,6 +3259,7 @@ function renderReactDomNode(
       attrs.push(`data-fsds-component="${ctx.cssPrefix}" data-fsds-box=""`);
     }
     if (ctx.sequence) attrs.push(`ref={sequence.bindRoot}`);
+    if (ctx.alignEntry) attrs.push(`ref={fsdsAlignEntry}`);
     if (ctx.autoDismissPause) {
       attrs.push(`{...autoDismissPauseProps}`);
     }

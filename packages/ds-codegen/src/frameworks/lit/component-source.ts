@@ -74,6 +74,7 @@ import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
 import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
 import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -375,7 +376,7 @@ function applyLitAliasRename(
 
 function generateTypes(ir: ComponentIR): string {
   const aliases = emitNonReactTypeAliases(ir).join("\n");
-  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir);
+  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir);
 }
 
 // ---------------------------------------------------------------------------
@@ -1949,6 +1950,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     idRefGatedSlots: collectLitIdRefGatedSlots(ir),
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(
       resolveSurfaceAutoDismiss(ir) &&
         channels.some((c) => c.valueType === "boolean"),
@@ -2101,17 +2103,22 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     );
     lines.push(`  @state() private _hasChildren = false;`);
     lines.push(``);
+  }
+  if (hasChildrenGuard || hasDelayedEntry(ir)) {
     lines.push(`  override firstUpdated(): void {`);
-    lines.push(
-      `    const slot = this.shadowRoot?.querySelector('slot:not([name])') as HTMLSlotElement | null;`,
-    );
-    lines.push(`    if (slot) {`);
-    lines.push(
-      `      const update = () => { this._hasChildren = slot.assignedNodes({ flatten: true }).some(node => node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent !== "")); };`,
-    );
-    lines.push(`      slot.addEventListener('slotchange', update);`);
-    lines.push(`      update();`);
-    lines.push(`    }`);
+    if (hasDelayedEntry(ir)) lines.push(`    fsdsAlignEntry(this.renderRoot.querySelector("[data-fsds-entry-root]"));`);
+    if (hasChildrenGuard) {
+      lines.push(
+        `    const slot = this.shadowRoot?.querySelector('slot:not([name])') as HTMLSlotElement | null;`,
+      );
+      lines.push(`    if (slot) {`);
+      lines.push(
+        `      const update = () => { this._hasChildren = slot.assignedNodes({ flatten: true }).some(node => node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent !== "")); };`,
+      );
+      lines.push(`      slot.addEventListener('slotchange', update);`);
+      lines.push(`      update();`);
+      lines.push(`    }`);
+    }
     lines.push(`  }`);
   }
 
@@ -2678,6 +2685,7 @@ interface LitRenderContext {
   channelByName: Map<string, NormalizedChannelIR>;
   styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string; required: boolean }>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /** Slotted controls receive element references instead of shadow-scoped ids. */
   fieldConsumerPart?: string;
   hasFormAssociation?: boolean;
@@ -3185,6 +3193,7 @@ function renderLitDomNode(
     attrs.push(`data-fsds-box=""`);
     attrs.unshift(`class="\${this.computeClasses()}"`);
     if (ctx.sequence) attrs.push(`\${ref(this.sequence.bindRoot)}`);
+    if (ctx.alignEntry) attrs.push(`data-fsds-entry-root=""`);
     if (ctx.autoDismissPause) {
       attrs.push(
         `@pointerenter=\${this.autoDismiss.pauseListeners.pointerenter}`,
@@ -3604,6 +3613,13 @@ function renderLitBinding(
       // guard-free form is emitted.
       // ARIAMixin properties carry nullable strings, including the string
       // "false". Preserve that three-way state through component references.
+      if (isBoolean && !isAriaMixin && refBinding?.kind === "prop" &&
+          refBinding.targetProp && ARIA_MIXIN_NAMES.has(refBinding.targetProp)) {
+        // A referenced element receives its ARIAMixin field as string | null.
+        // Presence syntax would create a different attribute (e.g. ariahidden).
+        const text = `(${rawAcc} ? 'true' : 'false')`;
+        return `.${refBinding.targetProp}=\${${hasDefault ? text : `${rawAcc} == null ? null : ${text}`}}`;
+      }
       if (isAriaMixin && isBoolean && refBinding?.kind === "prop") {
         return `.${refBinding.targetProp}=\${${rawAcc}}`;
       }

@@ -12,6 +12,20 @@ import { styleMap } from 'lit/directives/style-map.js';
 // @generated:start types
 export type SpinnerSize = "xs" | "sm" | "md" | "lg";
 export type SpinnerThickness = "hairline" | "regular" | "bold";
+
+function fsdsAlignEntry(root: Element | null): void {
+  const view = root?.ownerDocument.defaultView;
+  if (!view || !root?.isConnected || typeof root.getAnimations !== "function") return;
+  const mounted = view.performance.now();
+  for (const animation of root.getAnimations()) {
+    if ("transitionProperty" in animation && animation.transitionProperty === "visibility" &&
+        animation.timeline === root.ownerDocument.timeline && animation.startTime === null &&
+        animation.pending && animation.playState === "running" &&
+        (animation.effect?.getTiming().delay ?? 0) > 0) {
+      animation.startTime = mounted;
+    }
+  }
+}
 // @generated:end
 
 // @custom:start types
@@ -181,6 +195,9 @@ export class SpinnerElement extends LitElement {
   @property({ type: String }) label?: string;
   @property({ type: Boolean }) inline?: boolean;
   @property({ type: Number }) showAfterMs?: number;
+  override firstUpdated(): void {
+    fsdsAlignEntry(this.renderRoot.querySelector("[data-fsds-entry-root]"));
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -196,7 +213,7 @@ export class SpinnerElement extends LitElement {
   }
 
   override render() {
-    return html`<div class="${this.computeClasses()}" role="status" aria-label=${ifDefined(this.label)} aria-hidden=${ifDefined(this.ariaHidden == null ? undefined : (String(this.ariaHidden) === 'true' ? 'true' : 'false'))} style=${styleMap({ '--fsds-spinner-delay': this.showAfterMs === undefined ? undefined : String(this.showAfterMs) })} data-fsds-box="">
+    return html`<div class="${this.computeClasses()}" role="status" aria-label=${ifDefined(this.label)} aria-hidden=${ifDefined(this.ariaHidden == null ? undefined : (String(this.ariaHidden) === 'true' ? 'true' : 'false'))} style=${styleMap({ '--fsds-spinner-delay': this.showAfterMs === undefined ? undefined : String(this.showAfterMs) })} data-fsds-box="" data-fsds-entry-root="">
   <span class=${'spinner__visual'} aria-hidden="true"></span>
 </div>`;
   }
