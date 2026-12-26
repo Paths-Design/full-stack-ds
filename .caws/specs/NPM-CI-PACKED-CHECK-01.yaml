@@ -40,3 +40,9 @@ rollback:
   - 'Revert the workflow commit; no package bytes change'
 non_functional: {}
 contracts: []
+evidence:
+  - criterion_id: A1
+    status: unchecked
+    evidence_ref: "verify.mjs --web exited 0 on macOS arm64, Node 22.19.0, at 520411420 with 7 archives and 10 peer browser reports. The job has not run on a GitHub ubuntu-24.04 runner; the first push of main is owed."
+    recorded_at: "2026-12-26T02:38:48.295Z"
+    commit_sha: "1128289d6e961111dbf3395c38af5b2d1722d684"
