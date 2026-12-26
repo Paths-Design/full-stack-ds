@@ -1,4 +1,5 @@
 import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
 import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { externalLabelProjection } from "./label-association.js";
 import { segmentEditorSource } from "../../segment-editor.js";
@@ -374,7 +375,7 @@ function applyLitAliasRename(
 
 function generateTypes(ir: ComponentIR): string {
   const aliases = emitNonReactTypeAliases(ir).join("\n");
-  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir);
+  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir) + resultFilterSource(ir);
 }
 
 // ---------------------------------------------------------------------------
@@ -1993,6 +1994,10 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    lines.push(`  private resultFilterDispose?: () => void;`, `  protected readonly resultFilterObserver = (() => { this.addController({hostUpdated: () => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults(this.renderRoot.querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}, this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => this.behavior.${f.queryChannel}); }, hostDisconnected: () => this.resultFilterDispose?.()}); return true; })();`);
+  }
   const assignedList = nativeItem?.list;
   lines.push(...litStaticStylesLine(ir, undefined, "", assignedList?.part
     ? { listClass: ir.cssPrefix + "__" + assignedList.part } : undefined));

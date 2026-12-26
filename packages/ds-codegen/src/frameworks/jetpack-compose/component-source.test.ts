@@ -705,6 +705,8 @@ describe("generateJetpackComposeComponentSource — date-grid surface (CALENDAR-
     // The committed core derives the grid; no day list prop, no fixed projection.
     expect(src).toContain("import com.fullstackds.date.FsdsDateGrid");
     expect(src).toContain("val dateGrid = FsdsDateGrid.compute(");
+    expect(src).toContain("val dayFocus = rememberDateGridFocus(dateGrid, minDate, maxDate, ::showMonth, ::select)");
+    expect(src).toMatch(/\.then\(dayFocus\(day, column\)\)\s+\.onFocusChanged \{ focused = it.isFocused \}\s+\.selectable\(/);
     expect(src).toContain("        month = month ?: uncontrolledMonth,");
     expect(src).toContain("        locale = locale,");
     expect(src).not.toContain("days: List<Date>");

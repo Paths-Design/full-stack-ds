@@ -100,7 +100,7 @@ describe("Toast — unit", () => {
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "aria-label": "Test Toast", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "Test Toast", "dismissLabel": "placeholder", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

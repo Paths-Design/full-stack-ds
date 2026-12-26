@@ -1,10 +1,11 @@
 id: REL-CONSTRUCTOR-ASSOCIATION-01
 title: 'Separate operator role from result association under joint erasure'
 mode: feature
-lifecycle_state: active
-worktree: constructor-association
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Named owner recovery and positional loss verified on frozen nested assignments with refusal controls and contributor doctrine. Stage 2 remains open.'
 created_at: '2026-12-26T02:50:06.903Z'
-updated_at: '2026-12-26T02:50:10.138Z'
+updated_at: '2026-12-26T05:43:58.651Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -36,3 +37,28 @@ non_functional: {}
 contracts:
   - name: 'constructor-association'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Freeze 628e40839 retains original misses separately. Integrated main-association.json has 8 forecast misses from 3 to 2, exact code and subject checks hold, no failures. Mixed-code mutation fails 22 comparisons."
+    recorded_at: "2026-12-26T05:43:12.343Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/constructor-association/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/constructor-association/holdout.json
+    commit_sha: eac6e3cec632dde4e48f0bb8012fccc418f04c7d
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Integrated main-association.json records the interior membership subject moving north to west and four refusals. Across orders both names use r3 with matching positional vectors.
+    recorded_at: "2026-12-26T05:43:15.055Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/constructor-association/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/constructor-association/replay.mjs
+    commit_sha: eac6e3cec632dde4e48f0bb8012fccc418f04c7d
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Integrated regression and doctrine checks pass. Interior has 8 live and pair-withheld states, 4 reduced and 1 anonymous. All separate 7206 coarse corpus pairs except anonymous which was not a corpus arm. Stage 2 remains open."
+    recorded_at: "2026-12-26T05:43:17.584Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/constructor-association.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/constructor-association.test.ts
+    commit_sha: eac6e3cec632dde4e48f0bb8012fccc418f04c7d

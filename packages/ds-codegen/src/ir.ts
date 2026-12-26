@@ -953,6 +953,7 @@ export interface KeyboardActionIR {
  * its idiomatic representation.
  */
 export interface DomNodeIR {
+  resultFilterInput?: boolean;
   formSubmission?: FormSubmissionIR;
   /** This input owns the local query for a filtered array iteration. */
   collectionQueryInput?: boolean;
@@ -1888,6 +1889,7 @@ export interface ComponentIR {
   pagedSet?: PagedSetIR;
   /** Month-grid date selection owned by a date-grid runtime (see date-grid.ts). */
   dateGrid?: DateGridIR;
+  resultFilter?: NonNullable<ComponentContract["resultFilter"]> & { selector: string };
   collectionFilter?: CollectionFilterIR;
   /** Dual-listbox transfer owned by a transfer-list runtime (see transfer.ts). */
   transfer?: TransferIR;
@@ -2235,6 +2237,25 @@ export function buildComponentIR(
     validateSlotPropNamespaces(dom, styledProps, contract.name);
   }
   // Domain checks run on a DOM whose bindings and iteration scopes are valid.
+  const resultFilter = contract.resultFilter ? { ...contract.resultFilter, selector: "." + cssPrefix + "__" + contract.resultFilter.itemPart + '[role="' + (parts.find(p => p.name === contract.resultFilter!.itemPart)?.details?.aria?.role ?? "") + '"]' } : undefined;
+  if (resultFilter) {
+    const nodes: DomNodeIR[] = dom ? [dom] : [];
+    for (const node of nodes) nodes.push(...node.children);
+    const inputs = nodes.filter(node => node.part === resultFilter.inputPart);
+    if (inputs.length !== 1 || inputs[0].tag !== "input") throw new Error("resultFilter requires one rendered input part");
+    inputs[0].resultFilterInput = true;
+    if (!parts.find(p => p.name === resultFilter.itemPart)?.details?.aria?.role) throw new Error("resultFilter requires an item role");
+    for (const part of [resultFilter.inputPart, resultFilter.itemPart]) if (!parts.some(p => p.name === part)) throw new Error("Unknown resultFilter part: " + part);
+    if (contract.channels?.[resultFilter.queryChannel]?.valueType !== "string") throw new Error("resultFilter requires a string query channel");
+    if (!styledProps.some(p => p.name === resultFilter.enabledProp && (p.type === "boolean" || p.propType.kind === "boolean"))) throw new Error("resultFilter requires a boolean enabled prop");
+    const predicate = styledProps.find(p => p.name === resultFilter.predicateProp)?.propType;
+    const numericPredicate = predicate?.kind === "callback" && predicate.params.length === 2 && predicate.params.every(p => p.type.kind === "string") && predicate.returns.kind === "number";
+    // Legacy styled signatures retain their explicit undefined union in public declarations.
+    const legacySignature = predicate?.kind === "fallback" ? predicate.raw.replace(/\s/g, "") : "";
+    const parameters = String.raw`\([A-Za-z_$][\w$]*:string,[A-Za-z_$][\w$]*:string\)=>number`;
+    const legacyPredicate = new RegExp("^(?:" + parameters + "|\\(" + parameters + "\\)(?:\\|undefined)?)$").test(legacySignature);
+    if (!numericPredicate && !legacyPredicate) throw new Error("resultFilter requires a (value: string, search: string) => number predicate");
+  }
   const collectionFilter = resolveCollectionFilter(dom, styledProps);
   const dateGrid = buildDateGridIR(contract, behavior.normalizedChannels, dom);
   const formSubmission = buildFormSubmission(contract, dom);
@@ -2340,6 +2361,7 @@ export function buildComponentIR(
     motion,
     pagedSet,
     dateGrid,
+    resultFilter,
     ...(formSubmission ? { formSubmission } : {}),
     collectionFilter,    ...(transfer ? { transfer } : {}),
     tokenFacts,

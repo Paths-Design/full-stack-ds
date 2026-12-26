@@ -1,0 +1,39 @@
+id: NATIVE-DISCLOSURE-01
+title: 'Realize React Native compound disclosure interaction and panel visibility'
+mode: fix
+lifecycle_state: active
+worktree: native-disclosure
+created_at: '2026-12-26T06:36:14.975Z'
+updated_at: '2026-12-26T06:36:23.745Z'
+created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
+blast_radius:
+  modules:
+    - 'React Native compound disclosure emission and installed consumer'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/react-native/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/react-native/disclosure.ts'
+    - 'packages/ds-react-native/src/components/Accordion'
+  out: []
+invariants:
+  - 'Preserve controlled ownership, existing disclosure IR, and unrelated selection behavior. No publication.'
+acceptance:
+  - id: A1
+    given: 'compound disclosure items'
+    when: 'triggers are pressed in single, collapsible and multiple modes'
+    then: 'current panels, expanded state and ordered value requests match the channel'
+  - id: A2
+    given: 'controlled refusal, disabled state and changed owner values'
+    when: 'users request disclosure changes'
+    then: 'only accepted owner state controls visible panels and disabled triggers emit nothing'
+  - id: A3
+    given: 'the packed native library'
+    when: 'a consumer imports and renders the public disclosure parts'
+    then: 'the trigger requests and panel visibility are observable through package exports'
+non_functional: {}
+contracts:
+  - name: 'disclosure'
+    type: behavior
+    path: 'packages/ds-contracts/components/Accordion/Accordion.contract.json'

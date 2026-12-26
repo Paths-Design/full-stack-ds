@@ -747,6 +747,19 @@
       "via": "declared interaction triggers and their parts project onto the generated control operation"
     },
     {
+      "id": "web-result-filter-refused",
+      "match": [
+        "contract:/resultFilter/inputPart",
+        "contract:/resultFilter/itemPart",
+        "contract:/resultFilter/queryChannel",
+        "contract:/resultFilter/enabledProp",
+        "contract:/resultFilter/predicateProp",
+        "contract:/resultFilter/valueAttribute"
+      ],
+      "disposition": "refused",
+      "reason": "The surface configuration excludes the search and filter props. It has no DOM option projection or callback for item scores."
+    },
+    {
       "id": "channels",
       "match": [
         "contract:/channels/**"

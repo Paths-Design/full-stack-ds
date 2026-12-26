@@ -1,0 +1,47 @@
+id: CI-SEGMENT-DOM-01
+title: 'Give the segment editor test the DOM it uses under coverage'
+mode: chore
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Segment editor test runs in jsdom, Svelte OTP behavior tests added, and all ten coverage suites pass their unchanged floors on hosted CI.'
+created_at: '2026-12-26T03:57:42.565Z'
+updated_at: '2026-12-26T06:09:55.695Z'
+created_by_session: '7447e685-a246-40b0-a6ce-11fc23a046b1'
+blast_radius:
+  modules:
+    - 'Codegen test suite'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/segment-editor.test.ts'
+    - packages/ds-svelte/src/components/OTP/__tests__/OTP.behavior.test.ts
+  out: []
+invariants:
+  - 'Assertions and coverage floors are unchanged'
+acceptance:
+  - id: A1
+    given: 'the codegen coverage configuration, which defaults to node'
+    when: 'the segment editor test runs'
+    then: 'it executes against a DOM and passes'
+  - id: A2
+    given: 'all ten coverage suites'
+    when: 'each runs'
+    then: 'each exits 0 at its recorded floor'
+rollback:
+  - 'Revert the test commit'
+non_functional: {}
+contracts: []
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Under packages/ds-codegen/vitest.config.ts the test failed with ReferenceError: document is not defined before the jsdom line and passes after it, on the merged content."
+    recorded_at: "2026-12-26T04:41:17.920Z"
+    commit_sha: fc419c6b2b70a0797b40251395524844568dd64f
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Hosted CI run 51904060290, job 160477947924 (Coverage thresholds) at 7d3ca4f4157c7e23c99ca56f275ba2f500135791, which contains fc419c6b2: pnpm run test:coverage ran all ten chained suites and succeeded. Lines: react 84.4/81, codegen 90.47/82, figma-plugin 95.13/93, tokens 83.98/80, showcase 89.11/80, vue 87.14/87, svelte 87.8/87, lit 87.75/83, angular 89.41/87, react-native 90.56/83. coverage-floors.json and runner configs unchanged since 5d84832fa."
+    recorded_at: "2026-12-26T06:09:50.860Z"
+    command: "pnpm run test:coverage"
+    exit_code: 0
+    commit_sha: "7d3ca4f4157c7e23c99ca56f275ba2f500135791"

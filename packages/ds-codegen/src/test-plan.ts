@@ -766,8 +766,13 @@ function findAuthoredRoleLabelProp(
 ): string | undefined {
   if (!ir.dom) return undefined;
 
-  const boundLabelProp = (node: DomNodeIR): string | undefined => {
+  const boundLabelProp = (node: DomNodeIR, ownsName = false): string | undefined => {
     const binding = node.bindings["aria-label"];
+    // A message can also name a nested action. Only use the caller input
+    // of the naming host, never a descendant dismissal or navigation label.
+    if (ownsName && binding?.kind === "message" && !binding.params?.length) {
+      return binding.sourceProp;
+    }
     if (binding?.kind === "prop" && (!binding.path || binding.path.length === 0)) {
       return binding.prop;
     }
@@ -780,7 +785,7 @@ function findAuthoredRoleLabelProp(
     isRoot = false,
   ): string | undefined => {
     if (predicate(node, isRoot)) {
-      const prop = boundLabelProp(node);
+      const prop = boundLabelProp(node, true);
       if (prop) return prop;
     }
     for (const child of node.children) {
@@ -809,7 +814,7 @@ function findAuthoredRoleLabelProp(
   // explicit a11y role. A prop-bound aria-label is still stronger evidence
   // than injecting an arbitrary host attribute, especially for Svelte and
   // shadow-DOM targets where host attributes do not fall through.
-  return find(ir.dom, (node) => boundLabelProp(node) !== undefined, true);
+  return boundLabelProp(ir.dom, true) ?? find(ir.dom, (node) => boundLabelProp(node) !== undefined, true);
 }
 
 

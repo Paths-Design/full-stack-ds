@@ -1793,6 +1793,19 @@
       "via": "walker.ts (Command)/CommandControl: the open and search channels are exposed as generated API with commit/request semantics; the palette owns no second selected-channel realisation."
     },
     {
+      "id": "web-result-filter-refused",
+      "match": [
+        "contract:/resultFilter/inputPart",
+        "contract:/resultFilter/itemPart",
+        "contract:/resultFilter/queryChannel",
+        "contract:/resultFilter/enabledProp",
+        "contract:/resultFilter/predicateProp",
+        "contract:/resultFilter/valueAttribute"
+      ],
+      "disposition": "refused",
+      "reason": "CommandControl exposes search state and consumer slots. It does not filter slotted result items or read DOM option attributes."
+    },
+    {
       "id": "channels",
       "match": ["contract:/channels/**"],
       "disposition": "lowered",
@@ -2013,6 +2026,21 @@
       "requiresAny": [{ "match": ["contract:/transfer/valueChannel"], "valueIn": ["selection"] }],
       "disposition": "lowered",
       "via": "walker.ts (Transfer)/TransferControl: the declared transfer value channel and options prop drive the runtime dual-list derivation."
+    },
+    {
+      "id": "interaction-external-trigger-list",
+      "match": ["contract:/interaction/triggers"],
+      "requiresAny": [{ "match": ["contract:/resultFilter/inputPart"] }],
+      "disposition": "refused",
+      "reason": "An empty trigger collection declares no trigger to render. CommandControl exposes the open channel to the caller."
+    },
+    {
+      "id": "result-surface-behavior",
+      "match": ["contract:/focus/strategy", "contract:/focus/orientation", "contract:/focus/wrap", "contract:/interaction/presence"],
+      "requiresAny": [{ "match": ["contract:/resultFilter/inputPart"] }],
+      "disposition": "pending",
+      "phase": "P4",
+      "reason": "CommandControl hides the permanent dialog via display. It does not unmount it, trap focus or navigate projected results."
     },
     {
       "id": "interaction-close-operation",

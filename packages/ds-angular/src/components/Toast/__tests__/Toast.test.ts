@@ -89,10 +89,10 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [ToastComponent],
-  template: "<fsds-toast [regionLabel]=\"regionLabel\" [dismissLabel]=\"dismissLabel\" [open]=\"open\" aria-label=\"Test Toast\"><span>content</span></fsds-toast>",
+  template: "<fsds-toast [regionLabel]=\"regionLabel\" [dismissLabel]=\"dismissLabel\" [open]=\"open\"><span>content</span></fsds-toast>",
 })
 class ToastAxeHost {
-  readonly regionLabel = "placeholder";
+  readonly regionLabel = "Test Toast";
   readonly dismissLabel = "placeholder";
   readonly open = true;
 }

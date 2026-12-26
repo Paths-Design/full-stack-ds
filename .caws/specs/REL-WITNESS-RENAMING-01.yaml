@@ -1,0 +1,44 @@
+id: REL-WITNESS-RENAMING-01
+title: 'Keep order witness admission stable under independent renaming'
+mode: fix
+lifecycle_state: active
+worktree: witness-renaming
+created_at: '2026-12-26T05:57:55.206Z'
+updated_at: '2026-12-26T06:24:06.313Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/witness-renaming'
+    - 'packages/ds-codegen/src/analytical/necessity.ts'
+    - 'packages/ds-codegen/src/analytical/witness-renaming.test.ts'
+    - 'packages/ds-codegen/src/analytical/quotient.ts'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+    - packages/ds-codegen/src/analytical/alpha-rename.ts
+  out: []
+invariants:
+  - 'Preserve original named subjects, oracle predictions, controlled refusals and current witness verdicts. Do not promote analytical coordinates.'
+acceptance:
+  - id: A1
+    given: 'disagreed operands and two result owners'
+    when: 'applying each erasure'
+    then: 'preserve independent expectations about submitted judgments, schema rejection, sibling changes and control outcomes'
+  - id: A2
+    given: 'two differently arranged substrate operands'
+    when: 'independently renaming their declarations and references'
+    then: 'accept genuine order witnesses and reject incidence attribution in every frozen pair'
+  - id: A3
+    given: 'the current analytical corpus'
+    when: 'renewing evidence and replaying admission'
+    then: 'preserve prior witness standing and document the measured limits'
+non_functional: {}
+contracts:
+  - name: 'witness-renaming'
+    type: behavior

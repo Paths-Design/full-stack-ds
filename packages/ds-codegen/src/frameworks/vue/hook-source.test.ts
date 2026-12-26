@@ -68,11 +68,18 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: vue hook import hygiene", () => {
     expect(source).not.toContain("useControllableState");
   });
 
-  it("Command's hook never references ref( so it must not import ref", () => {
+  it("Command imports the panel ref used by its open-gated focus trap", () => {
     const source = generateVueHookSource(corpusIR("Command"));
 
-    expect(source).toContain(`import { type Ref } from "vue";`);
-    expect(source).not.toMatch(/import \{[^}]*\bref\b[^}]*\} from "vue";/);
+    expect(source).toContain(`import { ref, type Ref } from "vue";`);
+    expect(source).toContain("const panelRef = ref<HTMLElement | null>(null);");
+    expect(source).toMatch(/useFocusTrap\(panelRef, \{\s*active: open,/);
+    const manual = structuredClone(corpusIR("Command"));
+    manual.behavior.focus!.strategy = "manual";
+    const withoutTrap = generateVueHookSource(manual);
+    expect(withoutTrap).not.toContain("useFocusTrap");
+    expect(withoutTrap).toContain(`import { type Ref } from "vue";`);
+    expect(withoutTrap).not.toMatch(/import \{[^}]*\bref\b[^}]*\} from "vue";/);
   });
 
   it("Tabs keeps the full compound import set it actually uses", () => {

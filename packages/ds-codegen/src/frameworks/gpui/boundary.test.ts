@@ -60,6 +60,20 @@ describe("GPUI support boundary", () => {
     expect(corpusViolations).toEqual([]);
   });
 
+  it("keeps projected result filtering pending and rejects unknown filter inputs", () => {
+    const contract = loadContractWithSidecars(root, "Command");
+    const leaves = classifyLeaves(contract, boundary).filter(leaf => leaf.pointer.startsWith("/resultFilter/"));
+    expect(leaves.map(leaf => leaf.pointer).sort()).toEqual([
+      "/resultFilter/enabledProp", "/resultFilter/inputPart", "/resultFilter/itemPart",
+      "/resultFilter/predicateProp", "/resultFilter/queryChannel", "/resultFilter/valueAttribute",
+    ]);
+    for (const leaf of leaves) expect(leaf).toMatchObject({ disposition: "pending", rule: "result-filter" });
+    Object.assign(contract.resultFilter!, { futureBehavior: true });
+    expect(auditContract(contract, boundary)).toContainEqual({
+      pointer: "/resultFilter/futureBehavior", source: "contract", rule: "unadjudicated", kind: "catch-all",
+    });
+  });
+
   it("refuses to classify a leaf family the ledger does not adjudicate", () => {
     const contract = loadContractWithSidecars(root, "Switch") as unknown as Record<string, unknown>;
     contract.unadjudicatedFamily = { invented: true };

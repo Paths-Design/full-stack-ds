@@ -1,28 +1,43 @@
 package com.fullstackds.components.calendar
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import com.fullstackds.date.FsdsDate
+import com.fullstackds.date.FsdsDateGrid
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Drives the generated Calendar through its semantics tree: the grid is
@@ -43,6 +58,47 @@ class CalendarSemanticsTest {
         Date.from(LocalDate.of(year, month, dayOfMonth).atStartOfDay(zone).toInstant())
 
     @Test
+    fun rtlKeyboardMovesFocusAndRespectsControlledMonthAndSelection() = runComposeUiTest {
+        val changes = mutableListOf<Date>()
+        val months = mutableListOf<Date>()
+        var accept by mutableStateOf(false)
+        var month by mutableStateOf(day(2031, 3, 1))
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Calendar(
+                    previousMonthLabel = "Back", nextMonthLabel = "Next", locale = "en-US",
+                    month = month, minDate = day(2031, 3, 5), value = day(2031, 3, 10),
+                    onMonthChange = { months += it; if (accept) month = it },
+                    onChange = { changes += requireNotNull(it) },
+                )
+            }
+        }
+        fun press(key: Key) {
+            onRoot().performKeyInput { pressKey(key) }
+            waitForIdle()
+        }
+        press(Key.Tab)
+        onNodeWithContentDescription("Next").assertIsFocused()
+        press(Key.Tab)
+        onNodeWithContentDescription("Monday, March 10, 2031").assertIsFocused().assertIsSelected()
+        press(Key.DirectionLeft)
+        val next = onNodeWithContentDescription("Tuesday, March 11, 2031")
+        next.assertIsFocused().assertIsNotSelected()
+        press(Key.PageDown)
+        next.assertIsFocused()
+        assertEquals(listOf(day(2031, 4, 1)), months)
+        assertTrue(changes.isEmpty())
+        press(Key.Spacebar)
+        assertEquals(listOf(day(2031, 3, 11)), changes)
+        next.assertIsNotSelected()
+        runOnIdle { accept = true }
+        press(Key.PageDown)
+        onNodeWithContentDescription("Friday, April 11, 2031").assertIsFocused()
+        assertEquals(List(2) { day(2031, 4, 1) }, months)
+        assertEquals(listOf(day(2031, 3, 11)), changes)
+    }
+
+    @Test
     fun theNavControlsMoveTheMonthChannel() = runComposeUiTest {
         val months = mutableListOf<Date>()
         setContent { Calendar(previousMonthLabel = "Mois précédent", nextMonthLabel = "Mois suivant", defaultMonth = day(2031, 3, 1), onMonthChange = { months += it }) }
@@ -53,6 +109,52 @@ class CalendarSemanticsTest {
         onNodeWithContentDescription("Mois précédent").performClick()
         onNodeWithText("February 2031").assertExists()
         assertEquals(listOf(day(2031, 4, 1), day(2031, 3, 1), day(2031, 2, 1)), months)
+    }
+
+    @Test
+    fun localizedWeekdaysFitAndStayOverTheirDayColumns() = runComposeUiTest {
+        val month = day(2031, 3, 1)
+        var tag by mutableStateOf("en-US")
+        var scale by mutableStateOf(1f)
+        setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(1f, scale),
+                LocalLayoutDirection provides if (tag == "ar-EG") LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
+                Calendar(previousMonthLabel = "Back", nextMonthLabel = "Next", month = month, locale = tag)
+            }
+        }
+        for (locale in listOf("ar-EG", "fr-FR", "en-US", "ja-JP")) {
+            for (fontScale in listOf(1f, 1.5f)) {
+                runOnIdle { tag = locale; scale = fontScale }
+                waitForIdle()
+                val grid = FsdsDateGrid.compute(emptyList(), month, false, locale)
+                assertEquals(7, grid.weekdays.size)
+                grid.weekdays.forEachIndexed { column, weekday ->
+                    val cell = onNodeWithContentDescription(weekday.long).fetchSemanticsNode().boundsInRoot
+                    val first = grid.weeks.first().days[column]
+                    val dayBounds = onNodeWithContentDescription(first.fullLabel).fetchSemanticsNode().boundsInRoot
+                    val label = onNodeWithText(weekday.short, useUnmergedTree = true)
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
+                    val layout = layouts.single()
+                    val text = label.fetchSemanticsNode().boundsInRoot
+                    val context = "$locale $fontScale ${weekday.short} $text $cell"
+                    assertEquals(dayBounds.center.x, cell.center.x, 1f, context)
+                    assertTrue(cell.bottom <= dayBounds.top, context)
+                    assertEquals(weekday.short.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true), context)
+                    // Skia rounds individual line positions independently of the measured paragraph.
+                    assertTrue(!layout.didOverflowHeight && !layout.multiParagraph.didExceedMaxLines, context)
+                    assertTrue(layout.multiParagraph.height <= text.height, context)
+                    assertTrue(text.top + layout.getLineBottom(layout.lineCount - 1) <= dayBounds.top, context)
+                    assertTrue(text.left >= cell.left && text.right <= cell.right, context)
+                    for (line in 0 until layout.lineCount) {
+                        assertTrue(layout.getLineLeft(line) >= 0f && layout.getLineRight(line) <= text.width, context)
+                    }
+                    assertTrue(text.top >= cell.top && text.bottom <= cell.bottom, context)
+                }
+            }
+        }
     }
 
     @Test

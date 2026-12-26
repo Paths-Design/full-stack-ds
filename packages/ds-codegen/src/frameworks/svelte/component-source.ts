@@ -1,4 +1,5 @@
 import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
@@ -1460,7 +1461,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1589,6 +1590,10 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (ir.dateGrid) {
     hookLines.push(`const dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, jsAccessorFor, (channel) => `${hookVar}.${channel}`, (channel) => `${hookVar}.set${capitalizeSvelte(channel)}`)}));`);
+  }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    hookLines.push(`let resultFilterInput = $state<HTMLElement | null>(null);`, `$effect(() => { const query = ${hookVar}.${f.queryChannel}; const enabled = ${f.enabledProp}; const predicate = ${f.predicateProp}; return fsdsFilterResults(resultFilterInput, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => ${hookVar}.${f.queryChannel}); });`);
   }
   // source fact: native form-control IR and HTML reset default properties.
   // applies by: participating native carrier; removable when the renderer preserves reset targets.
@@ -1748,7 +1753,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -1967,6 +1972,7 @@ function renderSvelteDomNode(
   }
 
   const attrs: string[] = [];
+  if (node.resultFilterInput) attrs.push("bind:this={resultFilterInput}");
   if (node.collectionQueryInput) attrs.push('bind:value={collectionQuery}');
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // realization's panel, FEAT-A11Y-COMPOSITE-KEYBOARD-01) both bind the

@@ -1,0 +1,88 @@
+{
+  "measurement": "The coarse comparison is a set of distinct codes and terms. One and two identical codes have the same reading. Retain the original forecast in expected.json. These corrected counts describe the outcome contract, not a fresh prediction.",
+  "pairCoarse": [
+    2,
+    2,
+    1,
+    3
+  ],
+  "holdout": {
+    "levels": [
+      "country",
+      "city",
+      "store"
+    ],
+    "list": [
+      "country",
+      "store"
+    ],
+    "outputs": [
+      "north",
+      "south",
+      "west"
+    ],
+    "orders": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "reason": "Omitting the interior city loses membership for project and violates the prefix for aggregate. Each assignment must be recoverable from its own result's named role. Changing the list to a prefix legalizes only aggregation. Supplying every level in order legalizes both.",
+    "cases": [
+      {
+        "name": "interior",
+        "list": [
+          "country",
+          "store"
+        ],
+        "project": "REL_DERIVATION_DISCARDS_MEMBERSHIP",
+        "aggregate-to-grain": "REL_GRAIN_SUBTOTAL_MISMATCH",
+        "subjectClasses": 8,
+        "coarseClasses": 3
+      },
+      {
+        "name": "prefix",
+        "list": [
+          "country",
+          "city"
+        ],
+        "project": "REL_DERIVATION_DISCARDS_MEMBERSHIP",
+        "aggregate-to-grain": null,
+        "subjectClasses": 8,
+        "coarseClasses": 2
+      },
+      {
+        "name": "complete",
+        "list": [
+          "country",
+          "city",
+          "store"
+        ],
+        "project": null,
+        "aggregate-to-grain": null,
+        "subjectClasses": 1,
+        "coarseClasses": 1
+      }
+    ],
+    "namedStates": 8,
+    "anonymousStates": 1,
+    "liveStates": 8,
+    "withoutPairStates": 8,
+    "distinctPermutationsAfterWithholding": "Each multiset of operators should collapse to one reduced reading. With the reduced readings, one versus two projects can still differ by operand multiplicity.",
+    "expectedReducedStates": 4,
+    "maxLostWithinOneMultiset": 3,
+    "controls": [
+      "drop an operand role",
+      "provide both operand roles",
+      "supply a kind in the payload",
+      "use bin/normalize arguments without their contrast",
+      "reverse which output receives a role without changing list values"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
 import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
@@ -150,7 +151,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) + (ir.resultFilter ? '\nimport { afterEveryRender } from "@angular/core";\n' : "");
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -1207,6 +1208,9 @@ function generateCompoundPartComponent(
     `  selector: "fsds-${selector}",`,
     `  standalone: true,`,
     `  imports: [NgClass, StackComponent],`,
+    ...(ir.resultFilter?.itemPart === part.name
+      ? [`  host: { "data-fsds-part": ${JSON.stringify(ir.cssPrefix + "." + part.name)} },`]
+      : []),
     `  template: \`${escapeAngularTemplateLiteral(template)}\`,`,
     `  changeDetection: ChangeDetectionStrategy.OnPush,`,
     `})`,
@@ -1994,6 +1998,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
       `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
     );
+  }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    const itemHost = JSON.stringify('[data-fsds-part="' + ir.cssPrefix + '.' + f.itemPart + '"]');
+    lines.push(`  private resultFilterDispose?: () => void;`,
+      `  protected readonly resultFilterObserver = (() => { const destroy = inject(DestroyRef), host = inject(ElementRef<HTMLElement>); destroy.onDestroy(() => this.resultFilterDispose?.()); return afterEveryRender(() => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults((host.nativeElement as HTMLElement).querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}(), this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => this.behavior.${f.queryChannel}(), item => item.closest(${itemHost})?.getAttribute(${JSON.stringify(f.valueAttribute)}) ?? null, ${itemHost}); }); })();`);
   }
   if (ir.compositeControl?.segmentPolicy) {
     const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
