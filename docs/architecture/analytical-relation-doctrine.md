@@ -605,6 +605,23 @@ Preserve the historical freeze. Give the [holdout](../../packages/ds-codegen/src
 or a dedicated exchange test an independently derived subject for each
 affected result.
 
+Check what changed inside a list, too. The [incidence reading](../../packages/ds-codegen/src/analytical/final-quotient.ts)
+serializes the references in sequence, so a reader can recover the length
+and order even if those separate readings are withheld. Conversely,
+[rebinding references](../../packages/ds-codegen/src/analytical/erasure-plan.ts)
+can change more than membership. In the complete hierarchy above,
+keep the result grain in hierarchy order and give the subtotal
+`[country, store, city]`. Rebinding to `[country, city, store]` makes
+the subtotal legal while preserving the same members. Compare with a
+projection keeping those fields, where either permutation is legal.
+
+Before recovering an operand from the result, validate agreement including
+multiplicity. Replacing a repeated country with a missing store can hide a
+declaration error. Preserve the original subtotal sequence separately.
+If a proposed encoding rejects disagreements at admission, also test where
+the rejection is reported. Preserving only admitted inputs cannot establish
+conservation of diagnostics on the rejected ones.
+
 These are schema judgments on the declared fixtures. They establish
 neither an execution result over rows nor permission to remove a tag
 from the contract. A replacement must account for the cost of retaining
