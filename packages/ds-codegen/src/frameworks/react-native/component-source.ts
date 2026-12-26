@@ -1,3 +1,4 @@
+import { emitDisclosure } from "./disclosure.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { projectedCollections } from "../../projected-collection.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
@@ -111,7 +112,9 @@ export function generateReactNativeComponentSource(
 }
 
 function generateReactNativeComponentFile(ir: ComponentIR): string {
-  const component = isCompoundSelectionContainer(ir)
+  const component = isCompoundStateContainer(ir) && isDisclosureContainer(ir)
+    ? emitDisclosure(ir, node => emitNodeChildren(node, ir, 4, "Pressable").join("\n"))
+    : isCompoundSelectionContainer(ir)
     ? emitCompoundSelectionComponent(ir)
     : nativeHighlightTransform(ir)
       ? emitHighlightPresentation(ir, nativeHighlightTransform(ir)!)
@@ -584,7 +587,7 @@ function emitImports(ir: ComponentIR, component: string): string {
     nativeHighlightTransform(ir)
       ? `import { prepareSourceLines } from "../../primitives/highlight/source-model";`
       : "",
-    isCompoundSelectionContainer(ir)
+    isCompoundStateContainer(ir)
       ? `import { createCompoundContext } from "../../primitives/hooks";`
       : "",
     ir.motion.sequence
