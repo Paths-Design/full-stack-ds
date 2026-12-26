@@ -578,9 +578,6 @@ export function emitCoachmarkSurface(ir: ComponentIR): string {
  *     the ring is drawn inside the cell bounds;
  *   - the today ring reuses the declared focus-ring width — the contract
  *     declares no separate today-ring geometry;
- *   - `focus.strategy = "roving"` and the grid's arrow and page keys are not
- *     lowered: every enabled day is a focus stop, and TalkBack and switch
- *     access traverse the grid through its collection semantics;
  *   - today (`aria-current="date"`) is drawn as a ring but not announced: the
  *     JVM has no system-localized "today" and Compose no current-item state;
  *   - formatting is ISO-Gregorian with the locale's digits, so a Buddhist- or
@@ -729,6 +726,7 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`import androidx.compose.ui.unit.dp`);
   lines.push(`import com.fullstackds.date.FsdsDateGrid`);
   lines.push(`import com.fullstackds.date.FsdsDateGridDay`);
+  lines.push(`import com.fullstackds.focus.rememberDateGridFocus`);
   lines.push(`import com.fullstackds.tokens.LocalFsdsTheme`);
   if (bgSlot || fgSlot || mutedSlot || borderSlot || hoverSlot || selectedBgSlot || selectedFgSlot || todayRingSlot || focusRingSlot) {
     lines.push(`import com.fullstackds.tokens.toFsdsColor`);
@@ -802,6 +800,7 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`        }`);
   lines.push(`        showMonth(day.date)`);
   lines.push(`    }`);
+  lines.push(`    val dayFocus = rememberDateGridFocus(dateGrid, ${minDateProp?.safeName ?? "null"}, ${maxDateProp?.safeName ?? "null"}, ::showMonth, ::select)`);
   if (consumesTokens) {
     lines.push(`    val fsdsTheme = LocalFsdsTheme.current`);
     lines.push(`    fun layeredSlot(slotName: String): String? {`);
@@ -959,6 +958,8 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`                                .clip(dayShape)`);
   lines.push(`                                .then(if (dayBackground != null) Modifier.background(dayBackground, dayShape) else Modifier)`);
   lines.push(`                                .hoverable(interactionSource, enabled = !day.disabled)`);
+  lines.push(`                                .then(dayFocus(day, column))`);
+  lines.push(`                                .onFocusChanged { focused = it.isFocused }`);
   lines.push(`                                .selectable(`);
   lines.push(`                                    selected = day.selected,`);
   lines.push(`                                    enabled = !day.disabled,`);
@@ -969,7 +970,6 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`                                    contentDescription = day.fullLabel`);
   lines.push(`                                    collectionItemInfo = CollectionItemInfo(rowIndex = row, rowSpan = 1, columnIndex = column, columnSpan = 1)`);
   lines.push(`                                }`);
-  lines.push(`                                .onFocusChanged { focused = it.isFocused }`);
   lines.push(`                                .then(if (dayRing != null && ringWidth > 0.dp) Modifier.border(ringWidth, dayRing, dayShape) else Modifier),`);
   lines.push(`                            contentAlignment = Alignment.Center,`);
   lines.push(`                        ) {`);
