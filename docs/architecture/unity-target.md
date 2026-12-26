@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Unity UI Toolkit pilot
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
+updated: 2026-12-26
+verified_at_commit: 760c4422681835055fc86b4a81b9a4eac552c877
 governs:
   - packages/ds-codegen/src/frameworks/unity/**
   - packages/ds-unity/Runtime/**
