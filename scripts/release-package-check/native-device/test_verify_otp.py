@@ -1,7 +1,37 @@
+import hashlib
 import unittest
 from xml.etree import ElementTree as ET
 
-from verify_otp import APP, observe, verify_identity, verify_scenario, verify_step, verify_initial
+from verify_otp import APP, observe, verify_binding, verify_identity, verify_scenario, verify_step, verify_initial
+
+
+class BindingTest(unittest.TestCase):
+    def setUp(self):
+        self.source = "a" * 40
+        inputs = {"source": {"candidate": self.source}, "host": "données"}
+        encoded = ('{"source":{"candidate":"' + self.source + '"},"host":"données"}').encode()
+        identity = hashlib.sha256(encoded).hexdigest()
+        self.prepared = dict(identity=identity, inputs=inputs)
+        self.built = dict(self.prepared, applicationId=APP)
+        self.installed = dict(identity=identity, applicationId=APP)
+
+    def test_replay_requires_the_expected_source(self):
+        verify_binding(self.prepared, self.built, self.installed, self.source)
+        for wrong in ("", self.source[:9], "b" * 40):
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "source"):
+                verify_binding(self.prepared, self.built, self.installed, wrong)
+
+    def test_matching_receipt_strings_do_not_prove_input_integrity(self):
+        for receipt in (self.prepared, self.built, self.installed):
+            receipt["identity"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "build inputs"):
+            verify_binding(self.prepared, self.built, self.installed, self.source)
+
+    def test_substituted_preparation_or_application_fails(self):
+        with self.assertRaisesRegex(ValueError, "Prepared inputs"):
+            verify_binding(dict(self.prepared, inputs={}), self.built, self.installed, self.source)
+        with self.assertRaisesRegex(ValueError, "built application"):
+            verify_binding(self.prepared, dict(self.built, applicationId="other"), self.installed, self.source)
 
 
 class StepTest(unittest.TestCase):

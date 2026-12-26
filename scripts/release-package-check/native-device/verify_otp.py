@@ -2,8 +2,11 @@
 import argparse
 import hashlib
 import json
+import re
+import subprocess
 from pathlib import Path
 from xml.etree import ElementTree
+from zipfile import ZipFile
 
 APP = "com.fsdspackedconsumer"
 SCENARIOS = ("accept", "refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric",
@@ -140,16 +143,52 @@ def verify_scenario(state, frame):
     expect(state["events"], "|".join(events), "ordered callbacks")
 
 
-def verify(device, captures):
-    built = json.loads((device / "built.json").read_text())
-    installed = json.loads((device / "installed.json").read_text())
+def digest_file(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verify_binding(prepared, built, installed, candidate):
+    if not re.fullmatch("[0-9a-f]{40}", candidate):
+        raise ValueError("Expected a full source commit")
+    inputs = built["inputs"]
+    expect(inputs["source"]["candidate"], candidate, "capture source")
+    # driver.mjs hashes the UTF-8 JSON.stringify representation of its ordered inputs.
+    encoded = json.dumps(inputs, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+    expect(hashlib.sha256(encoded).hexdigest(), built["identity"], "build inputs")
+    expect(prepared["identity"], built["identity"], "prepared build")
+    if prepared["inputs"] != inputs:
+        raise ValueError("Prepared inputs differ from build inputs")
+    expect(built["applicationId"], APP, "built application")
     expect(installed["applicationId"], APP, "application")
     expect(installed["identity"], built["identity"], "installed build")
-    apk_hash = hashlib.sha256((device / "installed-base.apk").read_bytes()).hexdigest()
+
+
+def verify(device, captures, candidate):
+    prepared = json.loads((device / "prepared.json").read_text())
+    built = json.loads((device / "built.json").read_text())
+    installed = json.loads((device / "installed.json").read_text())
+    verify_binding(prepared, built, installed, candidate)
+    # Read the retained files beside the receipts. Never follow paths from a
+    # substituted build record to a different run's artifact directory.
+    for key, filename in (("apk", "apk.apk"), ("bundle", "bundle.bundle"),
+                          ("rawMap", "rawMap.map"), ("hermesMap", "hermesMap.map")):
+        expect(digest_file(device / filename), built[key]["sha256"], filename)
+    expect(digest_file(device / "PackageList.java"), built["packageListSha256"], "package registration")
+    expect(digest_file(device / "autolinking.json"), built["autolinkingSha256"], "autolinking metadata")
+    apk_hash = digest_file(device / "installed-base.apk")
     expect(apk_hash, installed["apkSha256"], "pulled APK")
     expect(apk_hash, built["apk"]["sha256"], "built APK")
+    with ZipFile(device / "installed-base.apk") as apk:
+        bundle = "assets/index.android.bundle"
+        expect(apk.namelist().count(bundle), 1, "embedded bundle count")
+        expect(hashlib.sha256(apk.read(bundle)).hexdigest(), built["bundle"]["sha256"], "embedded bundle")
     inputs = built["inputs"]
-    expect(inputs["fixture"], hashlib.sha256(Path(__file__).with_name("OtpApp.tsx").read_bytes()).hexdigest(), "fixture")
+    expect(inputs["fixture"], digest_file(Path(__file__).with_name("OtpApp.tsx")), "fixture")
+    expect(inputs["driver"], digest_file(Path(__file__).with_name("driver.mjs")), "driver")
     identities = {"Source": inputs["source"]["candidate"]}
     for label, package in (("Native package", "@fsds/react-native"), ("Icon package", "@fsds/iconography")):
         matches = [p["sha256"] for p in inputs["payloads"] if p["name"] == package]
@@ -184,6 +223,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("device", type=Path)
     parser.add_argument("captures", type=Path)
+    parser.add_argument("--source", help="Expected full candidate SHA for historical replay (defaults to HEAD)")
     args = parser.parse_args()
-    verify(args.device, args.captures)
+    source = args.source if args.source is not None else subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=Path(__file__).parent, text=True).strip()
+    verify(args.device, args.captures, source)
 
