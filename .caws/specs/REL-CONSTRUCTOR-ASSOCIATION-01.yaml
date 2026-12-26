@@ -1,9 +1,11 @@
 id: REL-CONSTRUCTOR-ASSOCIATION-01
 title: 'Separate operator role from result association under joint erasure'
 mode: feature
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Named owner recovery and positional loss verified on frozen nested assignments with refusal controls and contributor doctrine. Stage 2 remains open.'
 created_at: '2026-12-26T02:50:06.903Z'
-updated_at: '2026-12-26T02:50:10.138Z'
+updated_at: '2026-12-26T05:43:58.651Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
