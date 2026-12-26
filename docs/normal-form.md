@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: The Normal Form of Compositional Systems
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
+updated: 2026-12-26
+verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
 governs:
   - fsds.targets.json
   - packages/ds-codegen/src/validation/admission-descriptor.ts

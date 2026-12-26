@@ -4,8 +4,8 @@ authority: spec
 status: active
 title: "Contract states → CSS selectors"
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
+updated: 2026-12-26
+verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
 governs:
   - packages/ds-codegen/src/ir.ts
   - packages/ds-codegen/src/css.ts
@@ -18,6 +18,16 @@ The [contract schema](../../packages/ds-contracts/component.contract.schema.json
 describes state as dimensions. Values on separate axes can occur together.
 An input can be invalid and have keyboard focus at the same time. A declaration
 in `states.dimensions` alone creates neither a selector nor a runtime state.
+
+When a selector reads a bound range attribute, the order in which an
+adapter forwards host attributes can change both paint and accessibility.
+For example, Progress uses the absence of `aria-valuenow` to select its
+indeterminate appearance. The [DOM node IR](../../packages/ds-codegen/src/ir.ts)
+records the attributes owned by a bound range. An adapter that forwards
+native attributes must preserve these bindings even if a spread includes
+an undefined value. Check zero, an intermediate value and an omitted value
+on the installed component. Compare its accessible name, value, visible
+text and animation with and without the conflicting spread.
 
 Trace three decisions for each observable state.
 
