@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Month date grids
 owner: "@darianrosebrook"
-updated: 2026-12-20
-verified_at_commit: e7a37789c37e43f7c058d8349f11c1e4cf94197f
+updated: 2026-12-25
+verified_at_commit: 471317a45eb547cf3420480bdeb903236bea6090
 governs:
   - packages/ds-codegen/src/date-grid.ts
   - packages/ds-codegen/src/date/date-grid.ts
@@ -18,6 +18,7 @@ caws_specs:
   - CALENDAR-DATE-GRID-01
   - RTL-TABS-ARROW-DIRECTION-01
   - KEYBOARD-DIRECTION-01
+  - NPM-ASSEMBLED-RESET-01
 ---
 
 # Month date grids
@@ -141,12 +142,38 @@ In `range` mode a selection pairs a lone start with the new day into a sorted
 span and otherwise starts a new range. Locale formatting is described in
 [Component message catalogs](localization.md#dates).
 
+## Form submission and reset on the web
+
 On the web, Calendar's `name` identifies submitted dates. The serializer
 uses each selected day's local year, month and day in `YYYY-MM-DD` order.
 It preserves selection order and repeats the same key for both endpoints
 of a complete range. A partial range contributes its start alone. Empty
 selections contribute no dates. The local-day and time-zone checks live in
 `packages/ds-codegen/src/form-submission.test.ts`.
+
+The grid owns date selection. [Data participation](contract-group-axes.md#axis-7-data-participation)
+connects the resulting value to the form. Calendar and OTP both assemble a
+value from several interactive elements. They share the reset rule even
+though the grid submits dates and the segment editor submits a string.
+A named native input already contributes its own value. Giving it a second
+submission path would duplicate the entry.
+
+An accepted reset restores the initial uncontrolled selection or keeps the
+caller’s controlled value, without calling `onChange`. In React, Vue,
+Svelte and Angular a hidden multiple select holds the live entries and the
+reset entries separately. The browser applies `defaultSelected` when the
+reset succeeds. Lit uses `formResetCallback` and `FormAssociation` to
+synchronize the form value through `ElementInternals`. Canceling the reset
+preserves the edit.
+
+To test the boundary, move a mounted range between forms. Reset the old
+owner and check that the edit survives. Cancel a reset on the current
+owner, then allow one. Read `new FormData(form).getAll(name)` immediately
+after each `reset()` returns and again after rendering. Check the visible
+`aria-selected` days and the callback history too. For a range spanning
+three consecutive days in the displayed month, expect two submitted
+endpoints and three selected days. Comparing only their counts would
+miss a shift of the entire range.
 
 ## Per-family bindings
 
