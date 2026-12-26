@@ -46,3 +46,8 @@ contracts:
   - name: 'web-family-guidance'
     type: behavior
     path: 'docs/codegen-authority.md'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "docs/codegen-authority.md and docs/architecture/interaction-substrate.md at 0215ff715. NPM-WEB-FAMILY-DOCTRINE-01/output-paths.py exit 0 matched all 56 sample path sets. stack.mjs exit 0 showed installed Svelte CommandItem, SelectOption and SelectTrigger expose distinct names and one click each in Chromium, NavTreeItem did not forward. Prior Stack in memory lost all three. Integrated families.py exit 0 checks OTP and Calendar serializers across web targets."
+    recorded_at: "2026-12-26T00:54:20.164Z"
