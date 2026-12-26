@@ -1,9 +1,13 @@
 package com.fullstackds.components.calendar
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -15,14 +19,20 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import com.fullstackds.date.FsdsDate
+import com.fullstackds.date.FsdsDateGrid
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Drives the generated Calendar through its semantics tree: the grid is
@@ -53,6 +63,52 @@ class CalendarSemanticsTest {
         onNodeWithContentDescription("Mois précédent").performClick()
         onNodeWithText("February 2031").assertExists()
         assertEquals(listOf(day(2031, 4, 1), day(2031, 3, 1), day(2031, 2, 1)), months)
+    }
+
+    @Test
+    fun localizedWeekdaysFitAndStayOverTheirDayColumns() = runComposeUiTest {
+        val month = day(2031, 3, 1)
+        var tag by mutableStateOf("en-US")
+        var scale by mutableStateOf(1f)
+        setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(1f, scale),
+                LocalLayoutDirection provides if (tag == "ar-EG") LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
+                Calendar(previousMonthLabel = "Back", nextMonthLabel = "Next", month = month, locale = tag)
+            }
+        }
+        for (locale in listOf("ar-EG", "fr-FR", "en-US", "ja-JP")) {
+            for (fontScale in listOf(1f, 1.5f)) {
+                runOnIdle { tag = locale; scale = fontScale }
+                waitForIdle()
+                val grid = FsdsDateGrid.compute(emptyList(), month, false, locale)
+                assertEquals(7, grid.weekdays.size)
+                grid.weekdays.forEachIndexed { column, weekday ->
+                    val cell = onNodeWithContentDescription(weekday.long).fetchSemanticsNode().boundsInRoot
+                    val first = grid.weeks.first().days[column]
+                    val dayBounds = onNodeWithContentDescription(first.fullLabel).fetchSemanticsNode().boundsInRoot
+                    val label = onNodeWithText(weekday.short, useUnmergedTree = true)
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
+                    val layout = layouts.single()
+                    val text = label.fetchSemanticsNode().boundsInRoot
+                    val context = "$locale $fontScale ${weekday.short} $text $cell"
+                    assertEquals(dayBounds.center.x, cell.center.x, 1f, context)
+                    assertTrue(cell.bottom <= dayBounds.top, context)
+                    assertEquals(weekday.short.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true), context)
+                    // Skia rounds individual line positions independently of the measured paragraph.
+                    assertTrue(!layout.didOverflowHeight && !layout.multiParagraph.didExceedMaxLines, context)
+                    assertTrue(layout.multiParagraph.height <= text.height, context)
+                    assertTrue(text.top + layout.getLineBottom(layout.lineCount - 1) <= dayBounds.top, context)
+                    assertTrue(text.left >= cell.left && text.right <= cell.right, context)
+                    for (line in 0 until layout.lineCount) {
+                        assertTrue(layout.getLineLeft(line) >= 0f && layout.getLineRight(line) <= text.width, context)
+                    }
+                    assertTrue(text.top >= cell.top && text.bottom <= cell.bottom, context)
+                }
+            }
+        }
     }
 
     @Test

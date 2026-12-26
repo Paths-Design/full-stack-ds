@@ -1,9 +1,11 @@
 id: NPM-CI-PACKED-CHECK-01
 title: 'Run the packed web package check in CI'
 mode: chore
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Packed web package check runs in CI and passed on its first hosted run 51891457225'
 created_at: '2026-12-26T01:46:35.504Z'
-updated_at: '2026-12-26T02:14:46.196Z'
+updated_at: '2026-12-26T03:57:36.477Z'
 created_by_session: '7447e685-a246-40b0-a6ce-11fc23a046b1'
 blast_radius:
   modules:
@@ -42,10 +44,10 @@ non_functional: {}
 contracts: []
 evidence:
   - criterion_id: A1
-    status: unchecked
-    evidence_ref: "verify.mjs --web exited 0 on macOS arm64, Node 22.19.0, at 520411420 with 7 archives and 10 peer browser reports. The job has not run on a GitHub ubuntu-24.04 runner; the first push of main is owed."
-    recorded_at: "2026-12-26T02:38:48.295Z"
-    commit_sha: "1128289d6e961111dbf3395c38af5b2d1722d684"
+    status: pass
+    evidence_ref: "GitHub Actions run 51891457225, job 160436223851 on ubuntu-24.04 with Node 22.19.0: release tooling 180 of 180, 7 archive inventories verified, 10 registry consumers passed, 'Release checks completed without public publication', 5m18s. The same run is red for an unrelated codegen coverage test."
+    recorded_at: "2026-12-26T03:57:29.946Z"
+    commit_sha: "5d84832facfb45d8a27b793000b4ad3503302935"
   - criterion_id: A2
     status: pass
     evidence_ref: "At 8013190e5 verify.mjs --web --candidate-dir exited 1 with PAYLOAD_INVENTORY: @fsds/vue. The extracted failure step printed list-vue.log with both form-reset files. payload.test.mjs 'listed and hashed inventory failures both name the package' failed before the payload.mjs change and passes after it. The step was run locally, not on a runner."

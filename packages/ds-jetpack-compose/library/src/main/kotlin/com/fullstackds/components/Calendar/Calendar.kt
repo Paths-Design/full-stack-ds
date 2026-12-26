@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSizeIn
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.fullstackds.date.FsdsDateGrid
@@ -201,15 +204,23 @@ fun Calendar(
                 .padding(gridPadding),
             verticalArrangement = Arrangement.spacedBy(gridGap),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(gridGap)) {
+            // Center each heading over its day column and let wrapped labels grow vertically.
+            val weekdayWidth = cellSize + gridGap
+            val headingWidth = weekdayWidth * dateGrid.weekdays.size
+            Row(
+                modifier = Modifier.width(headingWidth - gridGap).requiredWidth(headingWidth),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 dateGrid.weekdays.forEach { weekday ->
                     Box(
-                        Modifier.size(cellSize).semantics { contentDescription = weekday.long },
+                        Modifier.width(weekdayWidth).requiredSizeIn(minHeight = cellSize)
+                            .semantics { contentDescription = weekday.long },
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
                             text = weekday.short,
-                            style = TextStyle(color = gridMuted ?: gridForeground ?: Color.Unspecified, fontSize = daySize),
+                            modifier = Modifier.width(weekdayWidth),
+                            style = TextStyle(color = gridMuted ?: gridForeground ?: Color.Unspecified, fontSize = daySize, textAlign = TextAlign.Center),
                         )
                     }
                 }
