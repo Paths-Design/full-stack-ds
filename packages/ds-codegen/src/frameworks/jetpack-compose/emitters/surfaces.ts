@@ -697,7 +697,9 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`import androidx.compose.foundation.layout.Row`);
   lines.push(`import androidx.compose.foundation.layout.padding`);
   lines.push(`import androidx.compose.foundation.layout.requiredSizeIn`);
+  if (weekdays) lines.push(`import androidx.compose.foundation.layout.requiredWidth`);
   lines.push(`import androidx.compose.foundation.layout.size`);
+  if (weekdays) lines.push(`import androidx.compose.foundation.layout.width`);
   lines.push(`import androidx.compose.foundation.selection.selectable`);
   lines.push(`import androidx.compose.foundation.shape.RoundedCornerShape`);
   lines.push(`import androidx.compose.foundation.text.BasicText`);
@@ -722,6 +724,7 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   if (live) lines.push(`import androidx.compose.ui.semantics.liveRegion`);
   lines.push(`import androidx.compose.ui.semantics.semantics`);
   lines.push(`import androidx.compose.ui.text.TextStyle`);
+  if (weekdays) lines.push(`import androidx.compose.ui.text.style.TextAlign`);
   lines.push(`import androidx.compose.ui.unit.TextUnit`);
   lines.push(`import androidx.compose.ui.unit.dp`);
   lines.push(`import com.fullstackds.date.FsdsDateGrid`);
@@ -907,15 +910,23 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`            verticalArrangement = Arrangement.spacedBy(gridGap),`);
   lines.push(`        ) {`);
   if (weekdays) {
-    lines.push(`            Row(horizontalArrangement = Arrangement.spacedBy(gridGap)) {`);
+    lines.push(`            // Center each heading over its day column and let wrapped labels grow vertically.`);
+    lines.push(`            val weekdayWidth = cellSize + gridGap`);
+    lines.push(`            val headingWidth = weekdayWidth * dateGrid.weekdays.size`);
+    lines.push(`            Row(`);
+    lines.push(`                modifier = Modifier.width(headingWidth - gridGap).requiredWidth(headingWidth),`);
+    lines.push(`                verticalAlignment = Alignment.CenterVertically,`);
+    lines.push(`            ) {`);
     lines.push(`                dateGrid.weekdays.forEach { weekday ->`);
     lines.push(`                    Box(`);
-    lines.push(`                        Modifier.size(cellSize).semantics { contentDescription = weekday.long },`);
+    lines.push(`                        Modifier.width(weekdayWidth).requiredSizeIn(minHeight = cellSize)`);
+    lines.push(`                            .semantics { contentDescription = weekday.long },`);
     lines.push(`                        contentAlignment = Alignment.Center,`);
     lines.push(`                    ) {`);
     lines.push(`                        BasicText(`);
     lines.push(`                            text = weekday.short,`);
-    lines.push(`                            style = TextStyle(color = ${muted} ?: Color.Unspecified, fontSize = daySize),`);
+    lines.push(`                            modifier = Modifier.width(weekdayWidth),`);
+    lines.push(`                            style = TextStyle(color = ${muted} ?: Color.Unspecified, fontSize = daySize, textAlign = TextAlign.Center),`);
     lines.push(`                        )`);
     lines.push(`                    }`);
     lines.push(`                }`);
