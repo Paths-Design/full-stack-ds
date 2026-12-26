@@ -594,6 +594,17 @@ reading vectors coincide. The named subjects differ. A consumer reporting
 the original name needs the corresponding map or another binding to that
 name. An equality check up to renaming has a different obligation.
 
+To test that binding, apply the inverse map from the other declaration
+order. Compare the resulting [canonical judgment](../../packages/ds-codegen/src/analytical/judgment.ts)
+with the named expectation. A stale map can produce a plausible name
+and the correct codes while assigning the error to the wrong result.
+The [historical baseline check](../../packages/ds-codegen/src/analytical/baseline.ts)
+compares only domains in the recorded entry. An entry without
+`derivations` cannot establish that a derivation kept its subject.
+Preserve the historical freeze. Give the [holdout](../../packages/ds-codegen/src/analytical/stage1.test.ts)
+or a dedicated exchange test an independently derived subject for each
+affected result.
+
 These are schema judgments on the declared fixtures. They establish
 neither an execution result over rows nor permission to remove a tag
 from the contract. A replacement must account for the cost of retaining
