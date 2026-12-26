@@ -7,13 +7,25 @@ import assert from "node:assert/strict";
 import {source as disclosureSource,measure as measureDisclosures} from "./disclosures.mjs";
 import {contentCases,measureContent} from "./content.mjs";
 import {interactionSource,measureInteractions} from "./interactions.mjs";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdirSync, realpathSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { scenarios, entries, fallback } from "./scenarios.mjs";
-import { installedInputs, observationDigest, exampleModules, exampleRunIdentity, expectedExamples, observeExample, assertExampleObservations } from "./receipts.mjs";
+import { assertStylesheet, stylesheetInputs, installedInputs, observationDigest, exampleModules, exampleRunIdentity, expectedExamples, observeExample, assertExampleObservations } from "./receipts.mjs";
+
+export function readStylesheet(consumer, installed, specifier) {
+  const resolved = installed.resolve(specifier);
+  const path = realpathSync(resolved);
+  assert.equal(path, resolved, "linked example stylesheet: " + specifier);
+  const file = relative(consumer, path).split(sep).join("/");
+  assertStylesheet(specifier, file);
+  const content = readFileSync(path, "utf8");
+  assert.ok(content.trim(), "empty example stylesheet: " + specifier);
+  const sha256 = createHash("sha256").update(content).digest("hex");
+  return {content, input: {specifier, file, sha256}};
+}
 
 export function source(framework) {
  const suffix={react:"",vue:"",svelte:"",angular:"Component",lit:"Element"}[framework];
@@ -54,11 +66,12 @@ export async function runExamples({repo,consumer,evidence,framework,browser}) {
  report.package=JSON.parse(readFileSync(join(packageRoot,"package.json"),"utf8")).version;
  assert.equal(report.package,locked.version,"installed package version differs from lock");
  browser??=owned=await tools("@playwright/test").chromium.launch();report.browser={engine:browser.browserType().name(),version:browser.version()};page=await browser.newPage({locale:"ar-EG"});page.setDefaultTimeout(10000);page.on("pageerror",e=>errors.push(e.message));
+ const sheets=stylesheetInputs(framework).map(specifier=>readStylesheet(root,installed,specifier));
+ report.styles=sheets.map(sheet=>sheet.input);
  const runIdentity=exampleRunIdentity(report);
  const capture=async(component,phase)=>{writeFileSync(join(evidence,component+"-"+phase+"-DOM.html"),await page.content());const cdp=await page.context().newCDPSession(page);writeFileSync(join(evidence,component+"-"+phase+"-AX.json"),JSON.stringify(await cdp.send("Accessibility.getFullAXTree"),null,2));await cdp.detach();await page.screenshot({path:join(evidence,component+"-"+phase+".png"),fullPage:true})};
  await page.setContent('<html lang="ar" dir="rtl"><main style="width:240px"></main><input id="label-target"><div id="example-destination"></div></html>');
- await page.addStyleTag({path:installed.resolve("@fsds/tokens/tokens.css")});
- if(framework!=="lit")await page.addStyleTag({path:installed.resolve("@fsds/"+framework+"/styles.css")});
+ for (const {content} of sheets) await page.addStyleTag({content});
  if(framework==="lit"){await prepareLiteralTree(page);await capture("NavTree","before-upgrade")}
  await page.addStyleTag({content:"#semantic {height:100px}"});
  await page.evaluate(()=>{

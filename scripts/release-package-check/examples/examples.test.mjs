@@ -2,6 +2,33 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertExample, fallback } from "./scenarios.mjs";
 import { source } from "./verify.mjs";
+import { readStylesheet } from "./verify.mjs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+test("CSS bytes must come from the installed owner even when resolved through a link", () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "fsds-example-css-")));
+  try {
+    const tokens = join(root, "node_modules/@fsds/tokens/generated");
+    mkdirSync(tokens, {recursive: true});
+    const specifier = "@fsds/tokens/tokens.css";
+    const file = join(tokens, "tokens.css");
+    const external = join(root, "workspace.css");
+    writeFileSync(external, "body { width: 123px }");
+    symlinkSync(external, file);
+    assert.throws(() => readStylesheet(root, {resolve: () => file}, specifier), /linked example stylesheet/);
+    assert.throws(() => readStylesheet(root, {resolve: () => external}, specifier), /outside installed package/);
+    const valid = join(tokens, "valid.css");
+    writeFileSync(valid, "body { width: 456px }");
+    const sheet = readStylesheet(root, {resolve: () => valid}, specifier);
+    assert.equal(sheet.content, "body { width: 456px }");
+    assert.equal(sheet.input.file, "node_modules/@fsds/tokens/generated/valid.css");
+    assert.throws(() => readStylesheet(root, {resolve: () => valid}, "@fsds/vue/styles.css"), /outside installed package/);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+});
 const progress=()=>({errors:[],calls:[[50,100],[50,100],[50,100],[50,100],[50,100],[50,100]],items:["linear","circular"].flatMap(variant=>["sm","md","lg"].map((size,i)=>({id:variant+"-"+size,text:"قيمة 50",role:{name:"التقدم",value:"50"},track:{width:variant==="circular"?16*(i+1):240,height:variant==="circular"?16*(i+1):2**(i+1)}})))});
 const valid={
  Progress:progress,
@@ -216,6 +243,10 @@ test("installed examples cannot mix consumers, runs, package bytes or runner rev
     runId: "b8887b46-c7da-4f0a-9ab6-a2e98456b8cf", node: "22.19.0", package: "1.0.0",
     integrity: "sha512-" + "A".repeat(86) + "==", runnerModules, runnerSha256: runnerModules["verify.mjs"],
     inputs: [input], implementation: ["/installed/" + input],
+    styles: [
+      {specifier: "@fsds/tokens/tokens.css", file: "node_modules/@fsds/tokens/generated/tokens.css", sha256: "a".repeat(64)},
+      {specifier: "@fsds/react/styles.css", file: "node_modules/@fsds/react/dist/index.css", sha256: "b".repeat(64)},
+    ],
   };
   const capture = component => {
     const cell = {component, facts: {text: component}, runIdentity: exampleRunIdentity(report)};
@@ -224,6 +255,13 @@ test("installed examples cannot mix consumers, runs, package bytes or runner rev
   const cell = capture("Progress");
   const run = {...report, cells: [cell, capture("Image")]};
   assertExampleRun(JSON.parse(JSON.stringify(run)));
+  const [tokens, framework] = report.styles;
+  for (const styles of [
+    undefined, [tokens], [framework, tokens], [tokens, framework, framework],
+    [{...tokens, file: "/workspace/packages/ds-tokens/generated/tokens.css"}, framework],
+    [tokens, {...framework, file: "node_modules/@fsds/react/dist/../../vue/dist/vue.css"}],
+    [tokens, {...framework, sha256: "c".repeat(64)}],
+  ]) assert.throws(() => assertExampleRun({...run, styles}), /stylesheet|different installation or run/);
   assert.throws(() => installedInputs(report, () => "/workspace/linked.js"), /linked example input/);
   assert.throws(() => assertExampleRun({...run, inputs: [input, "node_modules/react/index.js"]}),
     /different installation or run/);

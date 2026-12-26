@@ -43,6 +43,23 @@ export function installedInputs({consumer, framework, inputs}, realpath) {
   return implementation;
 }
 
+// Styles enter the browser outside esbuild. Apply the same installation
+// boundary and bind the exact CSS passed to the browser to the observations.
+export function stylesheetInputs(framework) {
+  const sheets = ["@fsds/tokens/tokens.css"];
+  if (framework !== "lit") sheets.push("@fsds/" + framework + "/styles.css");
+  return sheets;
+}
+
+export function assertStylesheet(specifier, file) {
+  const owner = specifier.split("/")[1];
+  const folder = owner === "tokens" ? "generated" : "dist";
+  assert.ok(typeof file === "string" && file.startsWith("node_modules/@fsds/" + owner + "/" + folder + "/")
+    && file.endsWith(".css") && !file.includes("\\") && !file.includes("/node_modules/")
+    && !file.split("/").some(part => !part || part === "." || part === ".."),
+    "stylesheet outside installed package: " + specifier);
+}
+
 // This detects misplaced cells and stale runner inputs. The candidate verifier
 // must independently match the installation to approved archive integrities.
 export function exampleRunIdentity(report) {
@@ -58,8 +75,15 @@ export function exampleRunIdentity(report) {
   assert.deepEqual(runnerModules, exampleModules(), "stale example modules");
   assert.equal(report.runnerSha256, runnerModules["verify.mjs"], "stale example runner");
   assert.deepEqual(implementation, installedInputs(report), "example bundle inputs disagree");
+  assert.ok(Array.isArray(report.styles), "missing example stylesheets");
+  assert.deepEqual(report.styles.map(sheet => sheet.specifier), stylesheetInputs(framework),
+    "unexpected example stylesheets");
+  for (const {specifier, file, sha256} of report.styles) {
+    assertStylesheet(specifier, file);
+    assert.match(sha256, /^[a-f0-9]{64}$/, "missing stylesheet digest");
+  }
   return createHash("sha256").update(JSON.stringify([framework, runId, consumer, node, browser,
-    version, integrity, runnerModules, report.inputs, implementation])).digest("hex");
+    version, integrity, runnerModules, report.inputs, implementation, report.styles])).digest("hex");
 }
 
 // Bind each observation to its run before writing either artifact. This
