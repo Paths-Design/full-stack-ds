@@ -193,6 +193,26 @@ patch can replace a synthesized specimen of identical content, and a shared
 patch id alone cannot bind an outcome. These contrasts concern the graph
 operator. They do not establish conservation through a rendered view or peer.
 
+#### When does the input relation matter?
+
+An identical field list and grain do not establish interchangeable sources.
+Keep both inputs in the declaration and change only the operator’s `from`.
+A graph reads the selected relation’s observations. A balanced second input
+cannot repair a leak in the first. An input without observations cannot
+borrow the other input’s evidence. For projection, keeping state while
+dropping country loses membership from a country–state nest. Direct sales
+declares no such nest. Keeping both levels is lawful for either input.
+
+Freeze [graph](../../scripts/analytical-inventory/source-selection/graph.json)
+and [projection](../../scripts/analytical-inventory/source-selection/project.json)
+outcomes independently of the implementation. Run
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/replay.mjs`.
+Check the common erased input through the judgment engine. Its judgment must
+follow the source that survives. Swap the observations and preserve a
+same-outcome control to distinguish input selection from a fixed preference
+for a relation name. These local erasures test necessity. They do not
+authorize removing an operand or settle a constructor comparison.
+
 ### L3.5 — Task
 
 A task is declared, not inferred. Each task names the invariants any projection serving it must preserve:
