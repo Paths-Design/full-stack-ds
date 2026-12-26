@@ -51,3 +51,7 @@ evidence:
     status: pass
     evidence_ref: "docs/codegen-authority.md and docs/architecture/interaction-substrate.md at 0215ff715. NPM-WEB-FAMILY-DOCTRINE-01/output-paths.py exit 0 matched all 56 sample path sets. stack.mjs exit 0 showed installed Svelte CommandItem, SelectOption and SelectTrigger expose distinct names and one click each in Chromium, NavTreeItem did not forward. Prior Stack in memory lost all three. Integrated families.py exit 0 checks OTP and Calendar serializers across web targets."
     recorded_at: "2026-12-26T00:54:20.164Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "docs/architecture/consumer-projection-doctrine.md, docs/CONTRIBUTING.md and docs/release-procedure.md separate declaration, installed behavior and archive identity. table-probe and check-documents.py exit 0. table-observed.json records independent English and Arabic table and region names, omission had no region label. NPM-WEB-EXAMPLES-01/css/readback.log rejects substituted cells. No screen-reader claim."
+    recorded_at: "2026-12-26T00:54:23.668Z"
