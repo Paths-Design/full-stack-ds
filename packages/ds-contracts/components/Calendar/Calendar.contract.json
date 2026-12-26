@@ -55,7 +55,7 @@
       },
       "weekday": {
         "tag": "th",
-        "description": "Column header naming one day of the week in the locale's order.",
+        "description": "Column header naming one day of the week in the locale's order. Use localized short headings when they fit on one line. If any would wrap or clip, use the locale’s narrow weekday forms across the row. Keep all seven columns visible and expose the full weekday names to accessibility services.",
         "role": "label",
         "multiple": true,
         "aria": {

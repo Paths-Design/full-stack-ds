@@ -200,6 +200,12 @@ idiomatic union, so the native components split it by mode:
 | Jetpack Compose | `value: Date?`, `defaultValue`, `onChange` | `values: List<Date>?`, `defaultValues`, `onValuesChange` | `month: Date?`, `defaultMonth`, `onMonthChange` |
 | SwiftUI | `value: Binding<Date?>?`, `defaultValue`, `onChange` | `values: Binding<[Date]>?`, `defaultValues`, `onValuesChange` | `month: Binding<Date?>?`, `defaultMonth`, `onMonthChange` |
 
+The Calendar weekday row uses localized short names when they fit. When
+any short name would wrap or clip, the row uses locale-native narrow forms
+at the requested text scale. Each column retains its full accessible name,
+including when several days share a narrow form. The seven headings stay
+visible and aligned with their day columns.
+
 On Compose an omitted `value` defaults to the `FsdsDateGrid.Uncontrolled`
 marker, compared by identity, so an explicit `null` is a controlled empty
 selection; an omitted `values` or `month` is `null` and uncontrolled, and
