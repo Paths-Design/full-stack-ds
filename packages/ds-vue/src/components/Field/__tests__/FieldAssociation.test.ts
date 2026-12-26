@@ -14,6 +14,54 @@ import Switch from "../../Switch/Switch.vue";
  * and a slotted Input binds them on its root element.
  */
 describe("Field ↔ Input association", () => {
+  it.each([["checkbox", Checkbox], ["switch", Switch]] as const)(
+    "keeps the native %s as the label target when wrapper and field IDs coincide",
+    async (_, Type) => {
+      const id = ref<string | undefined>("consent");
+      const nested = ref(false);
+      const wrapper = mount(Field as Component, {
+        attachTo: document.body,
+        props: { name: "consent", id: "consent" },
+        slots: {
+          label: "الموافقة", help: "التفاصيل",
+          control: () => nested.value
+            ? h(Type as Component, { ...(id.value && { id: id.value }), "data-extra": "kept" })
+            : h(Input as Component),
+        },
+      });
+      try {
+        const label = wrapper.get<HTMLLabelElement>("label.field__label").element;
+        expect(label.control).toBe(wrapper.get("input").element);
+        nested.value = true;
+        await nextTick();
+        const input = wrapper.get("input").element;
+        const host = wrapper.get("[data-extra]").element;
+        for (const supplied of ["consent", "other", undefined, "consent"]) {
+          id.value = supplied;
+          await nextTick();
+          expect(wrapper.get("input").element).toBe(input);
+          expect(host.getAttribute("data-extra")).toBe("kept");
+          expect(host.id).toBe(supplied ?? "");
+          expect(input.id).toBeTruthy();
+          expect(document.getElementById(input.id)).toBe(input);
+          expect(document.querySelectorAll('[id="consent"]')).toHaveLength(1);
+          expect(label.control).toBe(input);
+          expect(input.name).toBe("consent");
+          expect(input.getAttribute("aria-describedby")).toBe(wrapper.get(".field__help").element.id);
+        }
+        label.click();
+        await nextTick();
+        expect(input.checked).toBe(true);
+        nested.value = false;
+        await nextTick();
+        expect(label.control).toBe(wrapper.get("input").element);
+        expect(label.htmlFor).toBe("consent");
+      } finally {
+        wrapper.unmount();
+      }
+    },
+  );
+
   it("delivers identity and updates to the current controlled text", async () => {
     const edits: string[] = [];
     const request = (value: string) => edits.push(value);

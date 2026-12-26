@@ -7,6 +7,7 @@ import {
   provide,
   shallowRef,
   useAttrs,
+  useId,
   type ComputedRef,
   type InjectionKey,
 } from "vue";
@@ -37,7 +38,7 @@ export interface FieldAssociation {
 
 interface FieldContext {
   association: ComputedRef<FieldAssociation>;
-  setChildId(owner: symbol, id: unknown): void;
+  setChildId(owner: symbol, id: unknown, controlIsRoot: boolean): void;
 }
 
 const FIELD_ASSOCIATION_KEY: InjectionKey<FieldContext> =
@@ -46,21 +47,32 @@ const FIELD_ASSOCIATION_KEY: InjectionKey<FieldContext> =
 export function provideFieldAssociation(
   value: ComputedRef<FieldAssociation>,
 ): ComputedRef<string> {
-  const childId = shallowRef<string>();
-  let current: symbol | undefined;
+  const instanceId = useId();
+  const child = shallowRef<{ owner: symbol; id: string; controlIsRoot: boolean }>();
+  // Vue forwards caller attributes to the component root. When that root
+  // wraps the control, its ID is reserved and cannot also label the input.
+  const association = computed(() => {
+    const field = value.value;
+    const host = child.value;
+    if (host && !host.controlIsRoot && host.id === field.controlId) {
+      return { ...field, controlId: host.id + "-" + instanceId + "-control" };
+    }
+    return field;
+  });
   provide(FIELD_ASSOCIATION_KEY, {
-    association: value,
-    setChildId(owner, id) {
+    association,
+    setChildId(owner, id, controlIsRoot) {
+      const current = child.value;
       if (typeof id === "string" && id) {
-        current = owner;
-        childId.value = id;
-      } else if (owner === current) {
-        current = undefined;
-        childId.value = undefined;
+        if (owner !== current?.owner || id !== current.id) {
+          child.value = { owner, id, controlIsRoot };
+        }
+      } else if (owner === current?.owner) {
+        child.value = undefined;
       }
     },
   });
-  return computed(() => childId.value ?? value.value.controlId);
+  return computed(() => child.value?.controlIsRoot ? child.value.id : association.value.controlId);
 }
 
 export function useFieldAssociation(controlIsRoot = true):
@@ -68,14 +80,13 @@ export function useFieldAssociation(controlIsRoot = true):
   | undefined {
   const context = inject(FIELD_ASSOCIATION_KEY, undefined);
   if (!context) return undefined;
-  if (!controlIsRoot) return context.association;
-  // A fallthrough ID overrides the native root binding. Attribute changes
-  // are observable in the update hook even though useAttrs is not a ref.
+  // Attribute changes are observable in the update hook even though
+  // useAttrs is not a ref.
   const attrs = useAttrs();
   const owner = Symbol();
-  const sync = () => context.setChildId(owner, attrs.id);
+  const sync = () => context.setChildId(owner, attrs.id, controlIsRoot);
   onMounted(sync);
   onUpdated(sync);
-  onBeforeUnmount(() => context.setChildId(owner, undefined));
+  onBeforeUnmount(() => context.setChildId(owner, undefined, controlIsRoot));
   return context.association;
 }
