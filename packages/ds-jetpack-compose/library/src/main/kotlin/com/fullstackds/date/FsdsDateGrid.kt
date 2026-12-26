@@ -10,10 +10,7 @@
 // Gregorian (ISO chronology) with the locale's own digits.
 //
 // This file is NOT generated; it is committed substrate, like FsdsDate.kt.
-// It depends on java.time alone, but the skeleton formats use
-// DateTimeFormatter.ofLocalizedPattern, which needs JDK 19 or later (the
-// library builds on a JDK 21 toolchain). Whether an Android lane's API level
-// provides that method is unverified.
+// The JVM and Android expose different public APIs for localized skeletons.
 
 package com.fullstackds.date
 
@@ -105,8 +102,32 @@ object FsdsDateGrid {
         return selection.any { it == day }
     }
 
-    private fun formatter(pattern: String, locale: Locale): DateTimeFormatter =
-        DateTimeFormatter.ofLocalizedPattern(pattern).withLocale(locale).withDecimalStyle(DecimalStyle.of(locale))
+    // Resolve the public platform API once. Neither SDK can compile a direct
+    // reference to the other's skeleton resolver. A literal pattern would
+    // discard locale-specific ordering, separators and day suffixes.
+    private val localizedPattern by lazy {
+        try {
+            DateTimeFormatter::class.java.getMethod("ofLocalizedPattern", String::class.java)
+        } catch (_: NoSuchMethodException) {
+            null
+        }
+    }
+
+    private val bestAndroidPattern by lazy {
+        Class.forName("android.text.format.DateFormat")
+            .getMethod("getBestDateTimePattern", Locale::class.java, String::class.java)
+    }
+
+    private fun formatter(skeleton: String, locale: Locale): DateTimeFormatter {
+        val jvm = localizedPattern
+        val resolved = if (jvm != null) {
+            (jvm.invoke(null, skeleton) as DateTimeFormatter).withLocale(locale)
+        } else {
+            val pattern = bestAndroidPattern.invoke(null, locale, skeleton) as String
+            DateTimeFormatter.ofPattern(pattern, locale)
+        }
+        return resolved.withDecimalStyle(DecimalStyle.of(locale))
+    }
 
     /**
      * Derive the grid. `month` is any date inside the visible month; null
