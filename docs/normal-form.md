@@ -5,7 +5,7 @@ status: active
 title: The Normal Form of Compositional Systems
 owner: "@darianrosebrook"
 updated: 2026-12-25
-verified_at_commit: 73f0bc780d0d3b5f0cf0bda06c5076fadcb954fc
+verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
 governs:
   - fsds.targets.json
   - packages/ds-codegen/src/validation/admission-descriptor.ts
@@ -115,6 +115,8 @@ Progress, Truncate and Image expose different observations for this test. Inspec
 A shared function can have more callers than the change has beneficiaries. Trace the condition inside the function back to each public input. For example, [activation](../packages/ds-codegen/src/interaction-runtime.ts) can cancel a native default and can also suppress a callback. Check those outcomes separately. A disabled link must prevent navigation. A summary whose native toggle is already canceled can use the same function without gaining anything from that cancellation rule. Setting an attribute directly on an internal button can help isolate the condition. To claim a second adopter, show how a caller reaches it through the supported API.
 
 Calendar and OTP share an obligation to serialize an assembled value for a form. The former submits date endpoints for a range. The latter combines segments into a string that must retain leading zeros. In light DOM, a successful native input already contributes its own entry. Adding another carrier would duplicate it. In Lit, a shadow input has no outer form owner. The [host adapter](../packages/ds-lit/src/primitives/form-association.ts) uses `ElementInternals` to submit the entries. Segment editing remains a separate OTP behavior. See [data participation](architecture/contract-group-axes.md#axis-7-data-participation).
+
+A relationship can narrow the family inside one instance. The [Field contract](../packages/ds-contracts/components/Field/Field.contract.json) gives a label to its control. An Input in the control slot and an Input in help have the same type and a common ancestor. Only the former should inherit the field’s submission name. Move the same child between those slots and inspect the label target, the submitted entries and the callbacks after an edit. Repeat with a checked Checkbox. It can share the label and name without acquiring the text channel. This test separates membership in the relationship from the mechanism a framework uses to deliver context.
 
 The same distinction applies to structure. Breadcrumbs, NavList and NavTree have projected list items. Only NavTree also matches the native list-item root rule. A list-shaped option must keep its option semantics. Even an identical tag can mislead. Calendar and Table use header cells, but only Table exposes a header cell for the caller to compose.
 
