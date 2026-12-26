@@ -18,6 +18,8 @@ export interface UseOTPOptions {
 export interface UseOTPResult {
   value: Signal<string>;
   setValue: (next: string) => void;
+  resetValue: () => void;
+  getValueResetTarget: () => string;
 }
 // @generated:end
 
@@ -27,7 +29,7 @@ export interface UseOTPResult {
 
 // @generated:start hook
 export function useOTP(options: UseOTPOptions): UseOTPResult {
-  const { value: value, set: setValue } = createControllableState<string>({
+  const { value: value, set: setValue, reset: resetValue, getResetTarget: getValueResetTarget } = createControllableState<string>({
     controlled: options.value,
     defaultValue: options.defaultValue ?? "",
     onChange: options.onChange,
@@ -36,6 +38,8 @@ export function useOTP(options: UseOTPOptions): UseOTPResult {
   return {
     value,
     setValue,
+    resetValue,
+    getValueResetTarget,
   };
 }
 // @generated:end

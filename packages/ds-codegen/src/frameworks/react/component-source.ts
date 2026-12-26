@@ -1,5 +1,5 @@
 import { segmentEditorSource } from "../../segment-editor.js";
-import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { formSerializerSource, isFormResetChannel, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -256,7 +256,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -391,7 +391,7 @@ export function generateReactComponentSource(
       runtimeHooks.add("useEffect");
       runtimeHooks.add("useState");
     }
-    if (ir.compositeControl?.segmentPolicy) {
+    if (ir.compositeControl?.segmentPolicy || ir.formSubmission) {
       runtimeHooks.add("useRef");
       runtimeHooks.add("useEffect");
     }
@@ -427,6 +427,7 @@ export function generateReactComponentSource(
     (reactDomRootUsesStack(ir) ||
       (!allCompoundPartsNative && (!ir.dom || ir.compoundParts.length > 0)));
   if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { useNativeFormReset } from "../../primitives/useNativeFormReset";`);
+  if (ir.formSubmission) importLines.push(`import { watchFormReset } from "../../primitives/watch-form-reset";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { useNativeTextValue } from "../../primitives/useNativeTextValue";`);
   if (needsStackImport) {
     importLines.push(`import { Stack } from "${stackImportPath}";`);
@@ -2198,7 +2199,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   for (const ch of channels) {
     hookResultParts.push(ch.name);
     hookResultParts.push(`set${capitalize(ch.name)}`);
-    if ((ir.behavior.form?.participates === false ? undefined : ir.formControl)?.channel.name === ch.name || ir.compositeControl?.nativeRadio && ir.compositeControl.channel.name === ch.name) hookResultParts.push(`reset${capitalize(ch.name)}`, `get${capitalize(ch.name)}ResetTarget`);
+    if (isFormResetChannel(ir, ch.name)) hookResultParts.push(`reset${capitalize(ch.name)}`, `get${capitalize(ch.name)}ResetTarget`);
   }
   // FEAT-A11Y-COMPOSITE-KEYBOARD-01: the hook emits one keydown handler per
   // hosting part; the template binds them on the declared nodes.
@@ -2302,6 +2303,16 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
     lines.push(`  const segmentEdit = useRef<FsdsSegmentEdit["current"]>(undefined);`);
     lines.push(`  useEffect(() => { fsdsConfirmSegment(segmentEdit, ${channel}, ${lengthProp}, ${modeProp}, ${completionProp}); }, [${channel}, ${lengthProp}, ${modeProp}, ${completionProp}]);`);
+  }
+  if (ir.formSubmission) {
+    const reset = "reset" + capitalize(ir.formSubmission.value.channel);
+    lines.push(
+      `  const submission = useRef<HTMLSelectElement>(null);`,
+      `  useEffect(() => {`,
+      `    const element = submission.current;`,
+      `    if (element) return fsdsObserveSubmission(element, ${reset}${ir.compositeControl?.segmentPolicy ? ", segmentEdit" : ""});`,
+      `  }, [${reset}]);`,
+    );
   }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  const nativeText${capitalize(channel)} = useNativeTextValue(${channel}, set${capitalize(channel)});`);
@@ -3803,5 +3814,9 @@ const NUMERIC_JSX_ATTRS = new Set([
 
 function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
   const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
-  return `{${values}.map((entry, index) => <input key={index} type="hidden" data-fsds-form-value="" name={${name}} value={entry} disabled={${disabled}} />)}`;
+  const defaults = `fsdsFormValues(get${capitalize(fact.value.channel)}ResetTarget(), '${fact.encoding}', ${fact.omitEmpty})`;
+  const options = `fsdsFormOptions(${values}, ${defaults})`;
+  // Native reset can run in a parent's layout effect before the passive
+  // reset observer is attached. Install defaults before live selectedness.
+  return `<select multiple hidden data-fsds-form-value="" ref={submission} name={${name}} disabled={${disabled}}>{${options}.map((entry, index) => <option key={index} value={entry.value} data-fsds-default={entry.defaultSelected ? "1" : undefined} ref={option => { if (option) { option.defaultSelected = entry.defaultSelected; option.selected = entry.selected; } }} />)}</select>`;
 }
