@@ -24,7 +24,7 @@ export async function readAuthority(repo) {
   const { listComponentContracts } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
   const registry = JSON.parse(read('fsds.targets.json'));
   const registered = registry.targets.map(t => t.id);
-  assert.equal(new Set(registered).size, registered.length, 'duplicate registered targets');
+  indexUnique(registered, 'registered target', id => id, targetIndex);
   const directory = 'packages/ds-codegen/src/validation/frameworks';
   const admitted = readdirSync(join(root, directory)).filter(p => p.endsWith('.ts') && !p.endsWith('.test.ts'))
     .filter(p => /export\s+const\s+[A-Za-z0-9_]*AdmissionDescriptor\b/.test(read(join(directory, p))))
@@ -61,10 +61,28 @@ export async function readAuthority(repo) {
   return { contracts, targets, derivationSha256: digest(readFileSync(fileURLToPath(import.meta.url), 'utf8')), sources: sources.sort((a, b) => a.path.localeCompare(b.path)) };
 }
 
+function indexUnique(values, kind, key, coordinate) {
+  const seen = new Map();
+  for (const [index, value] of values.entries()) {
+    const id = key(value);
+    if (seen.has(id)) {
+      assert.fail(`duplicate ${kind} ${id} at ${coordinate(seen.get(id))} and ${coordinate({value, index})}`);
+    }
+    seen.set(id, {value, index});
+  }
+  return seen;
+}
+
+const targetIndex = ({index}) => `/targets/${index}`;
+const location = row => `${row.source.path}#${row.source.pointer}`;
+const obligationIndex = rows => indexUnique(rows, 'obligation', row => row.id,
+  ({value, index}) => `/obligations/${index} (${location(value)})`);
+
 export function deriveInventory({ contracts, targets, sources = [], derivationSha256 = null }) {
   assert.ok(contracts.length && targets.length, 'inventory requires contracts and targets');
-  assert.equal(new Set(targets).size, targets.length, 'duplicate target');
-  assert.equal(new Set(contracts.map(c => c.contract.name)).size, contracts.length, 'duplicate component');
+  indexUnique(targets, 'target', id => id, targetIndex);
+  indexUnique(contracts, 'component', entry => entry.contract.name,
+    ({value, index}) => `/contracts/${index} (${value.path})`);
   const obligations = [], diagnostics = [];
   const addDiagnostic = (component, pointer, message) => diagnostics.push({ component, pointer, message });
   for (const { contract: c, path } of [...contracts].sort((a, b) => a.contract.name.localeCompare(b.contract.name))) {
@@ -150,8 +168,7 @@ export function deriveInventory({ contracts, targets, sources = [], derivationSh
       for (const row of rows) obligations.push({ id: [target, c.name, row.kind, identityKey(row.key)].join(':'), target, component: c.name, source: { path, pointer: row.pointer }, kind: row.kind, declaration: row.declaration, declarationSha256: row.declarationSha256, verification: 'unverified' });
     }
   }
-  const ids = obligations.map(o => o.id);
-  assert.equal(new Set(ids).size, ids.length, 'duplicate obligation IDs');
+  obligationIndex(obligations);
   obligations.sort((a, b) => a.id.localeCompare(b.id));
     return { schemaVersion: 1, coverageClaim: 'declarations only; runtime coverage unverified', targets: [...targets].sort(), components: contracts.map(c => c.contract.name).sort(), derivationSha256, sources, obligations, diagnostics };
 }
@@ -162,6 +179,11 @@ export function assertCompleteInventory(inventory, authority) {
   assert.deepEqual(inventory.diagnostics, expected.diagnostics, 'omitted or changed diagnostics');
   assert.deepEqual(inventory.targets, expected.targets, 'omitted or orphan target');
   assert.deepEqual(inventory.components, expected.components, 'omitted or orphan component');
+  assert.ok(Array.isArray(inventory.obligations), 'omitted /obligations array');
+  const observed = obligationIndex(inventory.obligations);
+  for (const row of expected.obligations) {
+    if (!observed.has(row.id)) assert.fail(`omitted obligation ${row.id} at ${location(row)}`);
+  }
   assert.deepEqual(inventory.obligations, expected.obligations, 'omitted, duplicate, orphan or changed obligation');
   assert.deepEqual(inventory, expected, 'inventory differs from authoritative derivation');
   return true;
