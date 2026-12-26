@@ -30,3 +30,9 @@ rollback:
   - 'Revert the test commit'
 non_functional: {}
 contracts: []
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Under packages/ds-codegen/vitest.config.ts the test failed with ReferenceError: document is not defined before the jsdom line and passes after it, on the merged content."
+    recorded_at: "2026-12-26T04:41:17.920Z"
+    commit_sha: fc419c6b2b70a0797b40251395524844568dd64f
