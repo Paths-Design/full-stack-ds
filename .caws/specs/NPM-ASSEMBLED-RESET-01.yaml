@@ -3,7 +3,7 @@ title: 'Reset submitted calendar selections and segmented values with native for
 mode: fix
 lifecycle_state: active
 created_at: '2026-12-20T15:24:10.685Z'
-updated_at: '2026-12-25T23:21:03.086Z'
+updated_at: '2026-12-26T01:23:06.709Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -33,6 +33,7 @@ scope:
     - 'packages/ds-svelte/src/components/Calendar'
     - 'packages/ds-svelte/src/components/OTP'
     - packages/ds-lit/src/components/OTP/OTP.ts
+    - docs/architecture/date-grid.md
   out: []
 invariants:
   - 'Canceled resets preserve edits and pending requests. Accepted resets restore defaults silently before native serialization and discard obsolete completions.'
