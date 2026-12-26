@@ -32,6 +32,8 @@
  * Output: docs/internal/gpui-web-consistency/consistency.{json,md} (ignored).
  */
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -90,6 +92,8 @@ const TARGET_CONFIG = {
   svelte: { dir: 'packages/ds-svelte/src/components', handler: /\bon[a-z]+\s*=|on:[a-z]+=/ },
 };
 
+const { parse: parseSvelte } = createRequire(path.join(ROOT, 'packages/ds-svelte/package.json'))('svelte/compiler');
+
 function loadContract(name) {
   const contract = JSON.parse(fs.readFileSync(path.join(componentsDir, name, `${name}.contract.json`), 'utf8'));
   for (const sidecar of ['tokens', 'styles']) {
@@ -123,6 +127,82 @@ function behaviorFacts(ir) {
   const wires = nodes.reduce((sum, node) => sum + Object.keys(node.events ?? {}).length, 0);
   const channels = (ir.behavior?.normalizedChannels ?? []).length;
   return wires + channels + (ir.compositeControl ? 1 : 0) + (ir.surface ? 1 : 0) + (ir.interaction ? 1 : 0);
+}
+
+// For an event delegated to a referenced component the parent emits a callback
+// prop. Match the expression on that component and part, ignoring script text.
+function referencedCallbacks(ir) {
+  return walkNodes(ir).flatMap(node => (node.componentInstance?.events ?? []).flatMap(event =>
+    event.expr.kind === 'prop' && !event.expr.path?.length && event.targetHandlerProp && node.part
+      ? [{ ref: node.componentInstance.ref, part: `${ir.cssPrefix}__${node.part}`, handler: event.targetHandlerProp, prop: event.expr.prop }]
+      : []));
+}
+
+function svelteCallbacksPresent(wires, source) {
+  const { fragment, instance } = parseSvelte(source, { modern: true });
+  // Resolve the generated callback back to the public prop. A local with the
+  // expected spelling can still be bound to a different, type-compatible prop.
+  const declarations = instance?.content.body.flatMap(statement =>
+    statement.type === 'VariableDeclaration' ? statement.declarations : []) ?? [];
+  const props = declarations.filter(({ id, init }) => id.type === 'ObjectPattern' &&
+    init?.type === 'CallExpression' && init.callee.type === 'Identifier' && init.callee.name === '$props');
+  if (props.length !== 1) return false;
+  const bindings = props[0].id.properties;
+  // Only credit generated paths that preserve the instance scope. Count hosts
+  // even in unsupported scopes so a shadowed duplicate cannot disappear.
+  const children = [];
+  const instanceScope = new Set();
+  function visit(node, direct = true) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item, direct);
+      return;
+    }
+    const unbound = direct && ['Fragment', 'RegularElement', 'Component', 'IfBlock'].includes(node.type) &&
+      !node.nodes?.some(item => item.type === 'ConstTag' || item.type === 'SnippetBlock') &&
+      !node.attributes?.some(item => item.type === 'LetDirective');
+    if (node.type === 'Component') {
+      children.push(node);
+      if (unbound) instanceScope.add(node);
+    }
+    for (const value of Object.values(node)) visit(value, unbound);
+  }
+  visit(fragment);
+  function expression(child, name) {
+    const attr = child.attributes.find(item => item.type === 'Attribute' && item.name === name);
+    return attr?.value.type === 'ExpressionTag' ? attr.value.expression : undefined;
+  }
+  return wires.length > 0 && wires.every(({ ref, part, handler, prop }) => {
+    const hosts = children.filter(child => {
+      const classes = expression(child, 'class');
+      return child.name === ref && classes?.type === 'Literal' && classes.value === part;
+    });
+    if (hosts.length !== 1 || !instanceScope.has(hosts[0]) ||
+        hosts[0].attributes.some(item => item.type === 'SpreadAttribute')) return false;
+    const imported = instance.content.body.some(item => item.type === 'ImportDeclaration' &&
+      item.source.value === `../${ref}/${ref}.svelte` &&
+      item.specifiers.some(spec => spec.type === 'ImportDefaultSpecifier' && spec.local.name === ref));
+    if (!imported) return false;
+    const callback = expression(hosts[0], handler);
+    const matches = bindings.filter(binding => binding.type === 'Property' && !binding.computed &&
+      binding.key.type === 'Identifier' && binding.key.name === prop);
+    return callback?.type === 'Identifier' && matches.length === 1 &&
+      matches[0].value.type === 'Identifier' && matches[0].value.name === callback.name;
+  });
+}
+
+function webBehavior(ir, target, config, source) {
+  const count = behaviorFacts(ir);
+  if (count === 0) return 1;
+  if (target === 'svelte') {
+    const wires = referencedCallbacks(ir);
+    if (wires.length) {
+      const component = path.join(ROOT, config.dir, ir.name, `${ir.name}.svelte`);
+      if (!fs.existsSync(component) || !svelteCallbacksPresent(wires, fs.readFileSync(component, 'utf8'))) return 0;
+      if (wires.length === count) return 1;
+    }
+  }
+  return config.handler.test(source) || /use[A-Z][A-Za-z]*\(/.test(source) ? 1 : 0;
 }
 
 /** Declared by-reference children, in anatomy pre-order. */
@@ -189,7 +269,7 @@ function measureComponent(name) {
     row.targets[target] = {
       parts: parts.filter(part => source.includes(part === 'root' ? prefix : `${prefix}__${part}`)).length,
       props: props.filter(prop => new RegExp(`(^|[\\s,{])${prop}\\??\\s*:`).test(propsText)).length,
-      behavior: behavior === 0 ? 1 : config.handler.test(source) || /use[A-Z][A-Za-z]*\(/.test(source) ? 1 : 0,
+      behavior: webBehavior(ir, target, config, source),
       a11y: a11y && /role=|aria-/.test(source) ? 1 : 0,
       refs: renderedRefs,
     };
@@ -322,6 +402,40 @@ function reportMarkdown(document) {
 }
 
 if (MODE === 'self-test') {
+  const callbacks = referencedCallbacks(buildComponentIR(corpus.get('Chip'), { allContracts: corpus }));
+  assert.equal(callbacks.length, 2);
+  const chip = fs.readFileSync(path.join(ROOT, TARGET_CONFIG.svelte.dir, 'Chip/Chip.svelte'), 'utf8');
+  assert.ok(svelteCallbacksPresent(callbacks, chip));
+  const aliased = chip.replace('onDismiss, dismissLabel,', 'onDismiss: close, dismissLabel,')
+    .replace('onClick={onDismiss}', 'onClick={close}');
+  assert.notEqual(aliased, chip);
+  assert.ok(svelteCallbacksPresent(callbacks, aliased));
+  const sibling = chip.replace('{#if icon}', '{#if icon}{@const onDismiss = onClick}');
+  assert.notEqual(sibling, chip);
+  assert.ok(svelteCallbacksPresent(callbacks, sibling));
+  const dismissal = 'onClick={onDismiss}';
+  const broken = chip.replace(dismissal, '');
+  const swapped = chip.replace(/onClick=\{(onClick|onDismiss)\}/g, (_, name) =>
+    name === 'onClick' ? dismissal : 'onClick={onClick}');
+  for (const text of [
+    broken,
+    swapped,
+    chip.replace('onClick, dismissible, onDismiss,', 'onClick: onDismiss, dismissible, onDismiss: onClick,'),
+    chip.replace('onClick, dismissible, onDismiss,', 'onClick, dismissible, onDismiss = onClick,'),
+    chip.replace('{#if dismissible}', '{#if dismissible}{@const onDismiss = onClick}'),
+    aliased.replace('{#if dismissible}', '{#if dismissible}{@const close = onClick}'),
+    chip.replace('{#if dismissible}', '{#if dismissible}{@const { onDismiss } = { onDismiss: onClick }}'),
+    chip.replace('{#if dismissible}', '{#each [onClick] as onDismiss}').replace('</Button>\n  {/if}', '</Button>\n  {/each}'),
+    chip.replace(dismissal, 'onclick={onDismiss}'),
+    chip.replace('../Button/Button.svelte', '../Input/Input.svelte'),
+    chip.replace('chip__dismiss', 'chip__other'),
+    broken + '\n<!-- <Button class={\'chip__dismiss\'} onClick={onDismiss}/> -->\n<button onclick={onDismiss}>{useFsdsMessages()}</button>',
+    chip.replace(dismissal, dismissal + ' {...other}'),
+  ]) {
+    assert.notEqual(text, chip);
+    assert.equal(svelteCallbacksPresent(callbacks, text), false);
+  }
+  console.log('SVELTE_REFERENCE_SELFTEST_PASS: child, part, handler and callback must match together.');
   const current = JSON.parse(JSON.stringify(baselineDocument));
   const baseline = JSON.parse(JSON.stringify(baselineDocument));
   const first = Object.keys(current.components)[0];
