@@ -31,12 +31,19 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
     expect(src).toContain("ReactNode");
   });
 
-  it("Field renames unreferenced props and its unreferenced hook-result bindings", () => {
+  it("Field reads identity and controlled value while leaving the unused setter aliased", () => {
     const src = generateReactComponentSource(corpusIR("Field"), STACK_IMPORT);
 
-    expect(src).toContain("id: _id,");
-    expect(src).toContain("name: _name,");
-    expect(src).toContain("const { value: _value, setValue: _setValue } = useField({");
+    expect(src).toMatch(/^ {2}id,$/m);
+    expect(src).toMatch(/^ {2}name,$/m);
+    expect(src).toContain('const controlId = (typeof childId === "string" && childId) || id;');
+    expect(src).toContain("controlId: controlId ||");
+    expect(src).toContain("name: name,");
+    expect(src).toContain("const { value, setValue: _setValue } = useField({");
+    expect(src).toContain("const fieldValue = controlledValue === undefined ? undefined : value;");
+    expect(src).toContain("value: fieldValue,");
+    expect(src).toContain("onChange: onChange,");
+    expect(src).toContain("defaultValue: defaultValue,");
   });
 
   it("calibration regression: Calendar's date-grid props and hook values are all read and stay plain", () => {
