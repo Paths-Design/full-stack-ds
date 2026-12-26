@@ -31,3 +31,8 @@ contracts:
   - name: 'web-obligations'
     type: contract-test
     path: 'scripts/release-package-check/obligations.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Merge 0094b328c and initial 533922bf4. node --experimental-strip-types scripts/release-package-check/obligations.mjs --output and --check each exited 0 at the merge on the new contract digests. NPM-WEB-OBLIGATIONS-01/combined/merged-corpus.json contains 34910 declarations across 275 pairs with zero runtime credit. The corresponding 58 tests, full generation, drift and suites exited 0 on the reviewed implementation."
+    recorded_at: "2026-12-26T01:16:52.971Z"
