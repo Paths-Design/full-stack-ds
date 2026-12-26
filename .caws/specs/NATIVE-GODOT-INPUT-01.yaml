@@ -35,3 +35,8 @@ contracts:
   - name: 'input'
     type: behavior
     path: 'packages/ds-contracts/components/Input/Input.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Godot --headless --path . --script compare.gd exit 0, installed archive e59c31dd5 identical addon to 58ce9e8e14e1e50e5610c709f2f7f7125ec47d1a. /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NATIVE-OTP-01/godot-input/integrated/compare.log matches committed LineEdit differential including caret, replacement and Unicode."
+    recorded_at: "2026-12-26T19:17:45.802Z"
