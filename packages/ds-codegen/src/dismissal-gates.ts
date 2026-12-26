@@ -35,9 +35,11 @@ export function documentDismissalPlan(behavior: BehaviorIR) {
 }
 
 /** All DOM adapters use the same native key event and focus guard. */
-export function focusedEscapeBody(setter: string): string[] {
+export function focusedEscapeBody(setter: string, nativeEvent: "event" | "event.nativeEvent" = "event"): string[] {
   return [
-    'if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;',
+    `if (event.key !== "Escape" || event.defaultPrevented || ${nativeEvent}.isComposing || event.repeat) return;`,
+    // A synthetic event can cross a portal into an unrelated DOM branch.
+    `if (!event.currentTarget || !${nativeEvent}.composedPath().includes(event.currentTarget)) return;`,
     'const target = event.target;',
     'if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;',
     'event.preventDefault();',

@@ -34,6 +34,7 @@ export function useToast(options: UseToastOptions = {}): UseToastResult {
 
   function handleItemKeydown(event: KeyboardEvent): void {
     if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;
+    if (!event.currentTarget || !event.composedPath().includes(event.currentTarget)) return;
     const target = event.target;
     if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;
     event.preventDefault();

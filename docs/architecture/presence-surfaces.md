@@ -176,7 +176,10 @@ the presence of an Escape handler.
 
 [The IR builder](../../packages/ds-codegen/src/ir.ts) maps an Escape
 trigger with a `targetPart` to a keyboard action on that part. The focused
-descendant owns the key. A repeated, composing or already handled event
+descendant owns the key only when the native event path contains the
+target part. React can deliver a portalled child's key to its logical
+parent. A Dialog opened from a Toast action must receive its own Escape
+and leave the Toast open. A repeated, composing or already handled event
 leaves the surface alone. An Escape dispatched on the document must leave
 other instances open. A conflicting key handler or an ambiguous close
 channel fails generation.

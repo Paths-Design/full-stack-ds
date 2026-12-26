@@ -627,7 +627,7 @@ function emitKeyboardHandlers(
     if (actions.every(a => a.op === "dismiss")) {
       if (!openChannel) throw new Error("Focused dismissal requires a disclosure channel.");
       lines.push(`  const ${ident} = useCallback((event: ReactKeyboardEvent<HTMLElement>): void => {`);
-      lines.push(...focusedEscapeBody(`set${capitalize(openChannel.name)}`).map(line => "    " + line.replace("event.isComposing", "event.nativeEvent.isComposing")));
+      lines.push(...focusedEscapeBody(`set${capitalize(openChannel.name)}`, "event.nativeEvent").map(line => "    " + line));
       lines.push(`  }, [set${capitalize(openChannel.name)}]);`);
       continue;
     }

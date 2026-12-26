@@ -43,6 +43,7 @@ export function useToast(options: UseToastOptions = {}): UseToastResult {
 
   const handleItemKeydown = useCallback((event: ReactKeyboardEvent<HTMLElement>): void => {
     if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || event.repeat) return;
+    if (!event.currentTarget || !event.nativeEvent.composedPath().includes(event.currentTarget)) return;
     const target = event.target;
     if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;
     event.preventDefault();
