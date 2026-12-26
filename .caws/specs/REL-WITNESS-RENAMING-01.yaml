@@ -58,3 +58,11 @@ evidence:
     exit_code: 0
     artifact_path: packages/ds-codegen/src/analytical/necessity.ts
     commit_sha: "2635511c73190234dbbfe9768832d5e16aace3d8"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: merged-freeze.log matches 166 erasures and 130 verdicts. merged-standing.log retains 600 approvals and 16 known refusals across 616 comparisons and rejects 24 controls.
+    recorded_at: "2026-12-26T19:13:17.208Z"
+    command: "pnpm run analytical:freeze:check"
+    exit_code: 0
+    artifact_path: docs/architecture/analytical-relation-doctrine.md
+    commit_sha: "2635511c73190234dbbfe9768832d5e16aace3d8"
