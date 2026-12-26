@@ -47,3 +47,12 @@ non_functional: {}
 contracts:
   - name: 'source-selection'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: Frozen 19dd61e1a. Clean 49c08f753 at /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/source-selection/main-selection.json. Before filing only the two filing assertions failed in red.json. Both orders and source-only changes match. Common images rejudged.
+    recorded_at: "2026-12-26T02:27:48.227Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/source-selection/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/source-selection/replay.mjs
+    commit_sha: "49c08f753d511d2e57313ee59aab9217cc84e618"
