@@ -11,6 +11,26 @@ import Input from "../../Input/Input.svelte";
  * getter over a $derived), and a slotted Input binds them on its root.
  */
 describe("Field ↔ Input association", () => {
+  it("limits submission, label and text ownership to the control snippet", async () => {
+    const edits: string[] = [];
+    const { container } = render(Fixture, {
+      props: { id: "primary", defaultValue: "example", secondary: true, onChange: (value: string) => edits.push(value) },
+    });
+    const primary = container.querySelector<HTMLInputElement>(".field__control input")!;
+    const auxiliary = container.querySelector<HTMLInputElement>(".field__help input")!;
+    expect(container.querySelectorAll('[id="primary"]')).toHaveLength(1);
+    expect(container.querySelector("label")!.control).toBe(primary);
+    expect(primary.name).toBe("email");
+    expect(primary.value).toBe("example");
+    expect(auxiliary.name).toBe("");
+    expect(auxiliary.hasAttribute("aria-describedby")).toBe(false);
+    expect(auxiliary.value).toBe("secondary");
+    await fireEvent.input(auxiliary, { target: { value: "other" } });
+    expect(edits).toEqual([]);
+    await fireEvent.input(primary, { target: { value: "current" } });
+    expect(edits).toEqual(["current"]);
+  });
+
   it("applies the composer default and routes an edit to its owner once", async () => {
     const edits: string[] = [];
     const { container } = render(Fixture, {

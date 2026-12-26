@@ -36,17 +36,29 @@ export interface FieldAssociation {
   describedBy: string | undefined;
 }
 
-interface FieldContext {
+export interface FieldContext {
   association: ComputedRef<FieldAssociation>;
   setChildId(owner: symbol, id: unknown, controlIsRoot: boolean): void;
 }
 
-const FIELD_ASSOCIATION_KEY: InjectionKey<FieldContext> =
+export const FIELD_ASSOCIATION_KEY: InjectionKey<FieldContext | undefined> =
   Symbol("fsds-field-association");
 
 export function provideFieldAssociation(
   value: ComputedRef<FieldAssociation>,
 ): ComputedRef<string> {
+  const { fieldContext, fieldLabelTarget } = createFieldContext(value);
+  provide(FIELD_ASSOCIATION_KEY, fieldContext);
+  return fieldLabelTarget;
+}
+
+/** Keep auxiliary slots independent even when a composer is itself projected. */
+export function createFieldScope(value: ComputedRef<FieldAssociation>) {
+  provide(FIELD_ASSOCIATION_KEY, undefined);
+  return createFieldContext(value);
+}
+
+function createFieldContext(value: ComputedRef<FieldAssociation>) {
   const instanceId = useId();
   const child = shallowRef<{ owner: symbol; id: string; controlIsRoot: boolean }>();
   // Vue forwards caller attributes to the component root. When that root
@@ -59,7 +71,7 @@ export function provideFieldAssociation(
     }
     return field;
   });
-  provide(FIELD_ASSOCIATION_KEY, {
+  const fieldContext: FieldContext = {
     association,
     setChildId(owner, id, controlIsRoot) {
       const current = child.value;
@@ -71,8 +83,9 @@ export function provideFieldAssociation(
         child.value = undefined;
       }
     },
-  });
-  return computed(() => child.value?.controlIsRoot ? child.value.id : association.value.controlId);
+  };
+  const fieldLabelTarget = computed(() => child.value?.controlIsRoot ? child.value.id : association.value.controlId);
+  return { fieldContext, fieldLabelTarget };
 }
 
 export function useFieldAssociation(controlIsRoot = true):

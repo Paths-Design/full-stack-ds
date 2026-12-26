@@ -1384,7 +1384,12 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   if (hasHook) {
     importLines.push(`import { use${ir.name} } from "./use${ir.name}.svelte.js";`);
   }
-  if (assocProvides) {
+  if (assocProvides?.controlSlot) {
+    importLines.push(
+      `import { isolateFieldAssociation } from "../../primitives/behaviors/fieldAssociation.js";`,
+      `import FieldControlScope from "../../primitives/FieldControlScope.svelte";`,
+    );
+  } else if (assocProvides) {
     importLines.push(
       `import { provideFieldAssociation } from "../../primitives/index.js";`,
     );
@@ -1704,7 +1709,9 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
       ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${svelteIdRefListExpr(assocProvides.describedBy, undefined, hookVar)},`,
       `});`,
-      `provideFieldAssociation(() => fieldAssociationValue);`,
+      assocProvides.controlSlot
+        ? `isolateFieldAssociation();`
+        : `provideFieldAssociation(() => fieldAssociationValue);`,
     );
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
@@ -1723,6 +1730,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     cssPrefix: ir.cssPrefix,
     fieldAssociationConsumerPart: assocConsumerPart,
     fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootUsePortal,
     rootSelectorAnchored: selectorAnchor !== null,
@@ -1835,6 +1843,7 @@ interface SvelteRenderContext {
    */
   fieldAssociationConsumerPart?: string;
   fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   formResetPart?: string;
   /** When true, attach auto-dismiss pause listeners to the root element. */
   sequence?: boolean;
@@ -1950,6 +1959,9 @@ function renderSvelteDomNode(
     if (node.slotName) {
       // Svelte 5: named slot maps to a Snippet-typed prop. Consumers pass
       // `<MyComponent {title}>` or via children-with-snippets syntax.
+      if (node.slotName === ctx.fieldAssociationControlSlot) {
+        return `${pad}<FieldControlScope association={() => fieldAssociationValue} content={${node.slotName}} />`;
+      }
       return `${pad}{@render ${node.slotName}?.()}`;
     }
     return `${pad}{@render children?.()}`;

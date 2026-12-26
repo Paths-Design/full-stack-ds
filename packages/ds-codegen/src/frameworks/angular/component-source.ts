@@ -1878,6 +1878,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     contentTransformGetters,
     fieldAssociationConsumerPart: assocConsumerPart,
     fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     idRefGetters,
     rootSelectorAnchored: selectorAnchor !== null,
     keyboardActionsByPart: groupKeyboardActionsByPart(ir.keyboardActions),
@@ -2095,12 +2096,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `  protected fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
       ...adapter.entries.map(entry => "    " + entry),
       `    describedBy: ${angularIdRefListExpr(assocProvides.describedBy, undefined)},`,
-      `  }));`,
+      assocProvides.controlSlot ? `  }), this.instanceId);` : `  }));`,
     );
   }
   if (assocConsumerPart) {
     lines.push(
-      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true });`,
+      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();`,
     );
   }
   // Event handlers (channel onChange) — emit as @Input callbacks. Angular
@@ -2931,6 +2932,7 @@ interface AngularRenderContext {
    */
   fieldAssociationConsumerPart?: string;
   fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   /**
    * Class-getter names for idref attributes that need conditions or
    * joining (FEAT-A11Y-LABEL-ID-ASSOCIATION-01), keyed by node identity
@@ -3204,6 +3206,9 @@ function renderAngularDomNode(
     }
   }
 
+  if (ctx.fieldAssociationControlSlot && ctx.fieldAssociationControlSlug === node.part) {
+    attrs.push('data-fsds-field-control-slot=""');
+  }
   if (
     ctx.fieldAssociationConsumerPart &&
     ctx.fieldAssociationConsumerPart === node.part

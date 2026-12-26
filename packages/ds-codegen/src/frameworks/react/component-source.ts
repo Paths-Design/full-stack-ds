@@ -2053,7 +2053,9 @@ function wrapReactFieldAssociationProvider(
     .map((line) => (line.length > 0 ? `  ${line}` : line))
     .join("\n");
   return [
-    `  <FieldAssociationContext.Provider value={fieldAssociationValue}>`,
+    // A named control slot provides its own value. Mask any ancestor
+    // provider for this composer's other slots, including nested help.
+    `  <FieldAssociationContext.Provider value={${ir.fieldAssociation.provides.controlSlot ? "null" : "fieldAssociationValue"}}>`,
     indented,
     `  </FieldAssociationContext.Provider>`,
   ].join("\n");
@@ -2555,6 +2557,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     iconGlyphIdents,
     fieldAssociationConsumerPart: ir.fieldAssociation?.consumerPart,
     fieldAssociationControlSlug: ir.fieldAssociation?.provides?.controlSlug,
+    fieldAssociationControlSlot: ir.fieldAssociation?.provides?.controlSlot,
     formControlPart: ir.formControl?.part.name,
     formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     formControlEvent: ir.formControl?.event,
@@ -2701,6 +2704,7 @@ interface ReactRenderContext {
    */
   fieldAssociationConsumerPart?: string;
   fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   /**
    * Form-control event identity. React's idiomatic text-entry notification is
    * `onChange` even when the contract's semantic commit is per-input; keeping
@@ -2870,6 +2874,9 @@ function renderReactDomNode(
     if (node.slotName) {
       // Named slots are exposed via the `slots` prop on the React API:
       //   <MyComponent slots={{ title: <h2>Hello</h2> }} />
+      if (node.slotName === ctx.fieldAssociationControlSlot) {
+        return `${pad}<FieldAssociationContext.Provider value={fieldAssociationValue}>{slots?.${node.slotName}}</FieldAssociationContext.Provider>`;
+      }
       return `${pad}{slots?.${node.slotName}}`;
     }
     return `${pad}{children}`;

@@ -33,7 +33,7 @@ let nextInstanceId = 0;
       <ng-content select="[slot=label]" />
     </label>
   </div>
-  <div [ngClass]="'field__control'">
+  <div [ngClass]="'field__control'" data-fsds-field-control-slot="">
     <ng-content select="[slot=control]" />
   </div>
   <div [ngClass]="'field__meta'">
@@ -80,7 +80,7 @@ export class FieldComponent {
     onChange: this.onChange,
     defaultValue: this.defaultValue,
     describedBy: [this.status !== 'invalid' ? `${this.instanceId}-help` : null, this.status === 'invalid' ? `${this.instanceId}-error` : null].filter(Boolean).join(" ") || undefined,
-  }));
+  }), this.instanceId);
 
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);

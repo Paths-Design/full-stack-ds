@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed, useId, useSlots } from "vue";
-import { provideFieldAssociation } from "../../primitives/index.js";
+import { createFieldScope } from "../../primitives/hooks/useFieldAssociation.js";
+import FieldControlScope from "../../primitives/FieldControlScope.vue";
 import { useField } from "./useField.js";
 // @generated:end
 
@@ -72,7 +73,7 @@ const fieldAssociationValue = computed(() => ({
   defaultValue: props.defaultValue,
   describedBy: [slots.help && props.status !== 'invalid' ? `${instanceId}-help` : null, slots.error && props.status === 'invalid' ? `${instanceId}-error` : null].filter(Boolean).join(' ') || undefined,
 }));
-const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);
+const { fieldContext, fieldLabelTarget } = createFieldScope(fieldAssociationValue);
 // @generated:end
 
 // @custom:start trailing
@@ -88,7 +89,7 @@ const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);
       </label>
     </div>
     <div :class="'field__control'">
-      <slot name="control" />
+      <FieldControlScope :context="fieldContext"><slot name="control" /></FieldControlScope>
     </div>
     <div :class="'field__meta'">
       <span :class="'field__help'" :id="`${instanceId}-help`">

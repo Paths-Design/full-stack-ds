@@ -7,7 +7,8 @@ export type FieldStatus = "idle" | "validating" | "valid" | "invalid";
 <script lang="ts">
 // @generated:start imports
 import { useField } from "./useField.svelte.js";
-import { provideFieldAssociation } from "../../primitives/index.js";
+import { isolateFieldAssociation } from "../../primitives/behaviors/fieldAssociation.js";
+import FieldControlScope from "../../primitives/FieldControlScope.svelte";
 // @generated:end
 
 // @custom:start imports
@@ -75,7 +76,7 @@ const fieldAssociationValue = $derived({
   defaultValue: defaultValue,
   describedBy: [help && status !== 'invalid' ? `${instanceId}-help` : null, error && status === 'invalid' ? `${instanceId}-error` : null].filter(Boolean).join(' ') || undefined,
 });
-provideFieldAssociation(() => fieldAssociationValue);
+isolateFieldAssociation();
 // @generated:end
 
 // @custom:start trailing
@@ -90,7 +91,7 @@ provideFieldAssociation(() => fieldAssociationValue);
     </label>
   </div>
   <div class={'field__control'}>
-    {@render control?.()}
+    <FieldControlScope association={() => fieldAssociationValue} content={control} />
   </div>
   <div class={'field__meta'}>
     <span class={'field__help'} id={`${instanceId}-help`}>

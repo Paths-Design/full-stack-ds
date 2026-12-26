@@ -16,6 +16,38 @@ import { Switch } from "../../Switch/Switch";
  * slotted Input binds them on its root element.
  */
 describe("Field label ownership", () => {
+  it("keeps control identity, submission and changes out of auxiliary slots", () => {
+    const change = vi.fn();
+    const scene = (help: React.ReactNode) => (
+      <form>
+        <Field name="email" id="primary" defaultValue="example" onChange={change}
+          slots={{ label: "الحساب", control: <Input />, help }} />
+      </form>
+    );
+    const { container, rerender } = render(scene("معلومات"));
+    const form = container.querySelector("form")!;
+    const control = form.querySelector<HTMLInputElement>(".field__control input")!;
+    for (const extra of [<Checkbox key="check" defaultChecked value="checked" />, <Input key="text" id="extra" defaultValue="secondary" />]) {
+      rerender(scene(extra));
+      const aux = form.querySelector<HTMLInputElement>(".field__help input")!;
+      expect(form.querySelectorAll('[id="primary"]')).toHaveLength(1);
+      expect(form.querySelector<HTMLLabelElement>("label.field__label")!.control).toBe(control);
+      expect([...new FormData(form)]).toEqual([["email", "example"]]);
+      expect(aux.name).toBe("");
+      expect(aux.hasAttribute("aria-describedby")).toBe(false);
+      if (aux.type === "checkbox") fireEvent.click(aux);
+      else fireEvent.change(aux, { target: { value: "other" } });
+      expect(change).not.toHaveBeenCalled();
+    }
+    fireEvent.change(control, { target: { value: "current" } });
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(change).toHaveBeenCalledWith("current");
+    const html = renderToString(scene(<Checkbox defaultChecked value="checked" />));
+    const server = new DOMParser().parseFromString(html, "text/html");
+    expect(server.querySelectorAll('[id="primary"]')).toHaveLength(1);
+    expect(server.querySelectorAll('input[name="email"]')).toHaveLength(1);
+  });
+
   it("follows the real input through memo, nested layout and opaque replacements", () => {
     const MemoInput = memo(Input);
     function Wrapped({ inputId }: { inputId: string }) {

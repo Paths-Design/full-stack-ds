@@ -117,7 +117,7 @@ export function Field({
   );
 
   return (
-  <FieldAssociationContext.Provider value={fieldAssociationValue}>
+  <FieldAssociationContext.Provider value={null}>
     <Stack layout="native" className={`${classNames}`} aria-labelledby={slots?.label ? `${instanceId}-label` : undefined} role="group" data-testid={testId} data-fsds-component="field" data-fsds-box="" {...rest}>
       <div className="field__header">
         <label className="field__label" id={`${instanceId}-label`} htmlFor={mountedControlId ?? fieldAssociationValue.controlId}>
@@ -125,7 +125,7 @@ export function Field({
         </label>
       </div>
       <div className="field__control">
-        {slots?.control}
+        <FieldAssociationContext.Provider value={fieldAssociationValue}>{slots?.control}</FieldAssociationContext.Provider>
       </div>
       <div className="field__meta">
         <span className="field__help" id={`${instanceId}-help`}>

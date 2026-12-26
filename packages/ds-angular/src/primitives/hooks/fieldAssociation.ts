@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { DestroyRef, ElementRef, Injectable, inject, signal } from '@angular/core';
 
 /**
  * Field-association service (FEAT-A11Y-LABEL-ID-ASSOCIATION-01).
@@ -29,13 +29,68 @@ export interface FieldAssociation {
 export class FieldAssociationService {
   private source: (() => FieldAssociation) | undefined;
 
-  /** Connect the composer's id source. Returns `this` for field-initializer chaining. */
-  connect(source: () => FieldAssociation): this {
+  private composer?: HTMLElement;
+  private instanceId?: string;
+  private readonly hosts = new Set<HTMLElement>();
+  private readonly revision = signal(0);
+
+  connect(source: () => FieldAssociation, instanceId?: string): this {
     this.source = source;
+    this.instanceId = instanceId;
+    if (instanceId) {
+      const composer: HTMLElement = inject(ElementRef).nativeElement;
+      this.composer = composer;
+      this.observeId(composer);
+    }
     return this;
   }
 
+  // Angular projects light DOM using the declaration injector. Membership
+  // therefore comes from the rendered control region, not injection alone.
+  forControl(): { readonly current: FieldAssociation | undefined } {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const read = () => !this.composer || this.controlHost() === host ? this.current : undefined;
+    this.hosts.add(host);
+    this.observeId(host);
+    inject(DestroyRef).onDestroy(() => {
+      this.hosts.delete(host);
+      this.revision.update(n => n + 1);
+    });
+    return {
+      get current() {
+        return read();
+      },
+    };
+  }
+
+  private observeId(host: HTMLElement): void {
+    const Observer = host.ownerDocument.defaultView?.MutationObserver;
+    if (!Observer) return;
+    const observer = new Observer(() => this.revision.update(n => n + 1));
+    observer.observe(host, { attributes: true, attributeFilter: ['id'] });
+    inject(DestroyRef).onDestroy(() => observer.disconnect());
+  }
+
+  private controlHost(): HTMLElement | undefined {
+    this.revision();
+    for (const host of this.hosts) {
+      const region = host.closest('[data-fsds-field-control-slot]');
+      if (region && this.composer?.contains(region)) return host;
+    }
+    return undefined;
+  }
+
   get current(): FieldAssociation | undefined {
-    return this.source?.();
+    const field = this.source?.();
+    if (!field || !this.composer) return field;
+    this.revision();
+    // Host IDs belong to the caller. The label and native element must
+    // agree even when the host has the same ID as the requested control.
+    const reserved = (id: string) => this.composer?.id === id ||
+      Array.from(this.hosts).some(host => host.id === id);
+    if (!reserved(field.controlId)) return field;
+    let controlId = this.instanceId + '-control';
+    while (reserved(controlId)) controlId += '-native';
+    return { ...field, controlId };
   }
 }

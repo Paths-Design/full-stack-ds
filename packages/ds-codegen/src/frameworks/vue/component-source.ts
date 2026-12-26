@@ -1594,7 +1594,12 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.styledProps.some(p => p.propType.kind === "node")) {
     importLines.push(`const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;`);
   }
-  if (assocProvides) {
+  if (assocProvides?.controlSlot) {
+    importLines.push(
+      `import { createFieldScope } from "../../primitives/hooks/useFieldAssociation.js";`,
+      `import FieldControlScope from "../../primitives/FieldControlScope.vue";`,
+    );
+  } else if (assocProvides) {
     importLines.push(
       `import { provideFieldAssociation } from "../../primitives/index.js";`,
     );
@@ -1933,7 +1938,9 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
       ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${vueIdRefListExpr(assocProvides.describedBy, undefined, "script")},`,
       `}));`,
-      `const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);`,
+      assocProvides.controlSlot
+        ? `const { fieldContext, fieldLabelTarget } = createFieldScope(fieldAssociationValue);`
+        : `const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);`,
     );
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
@@ -1957,6 +1964,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     iconGlyphIdents,
     fieldAssociationConsumerPart: assocConsumerPart,
     fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootSelectorAnchored: selectorAnchor !== null,
     // FEAT-A11Y-COMPOSITE-KEYBOARD-01: keyboard-action facts for the walker's
@@ -2105,6 +2113,7 @@ interface VueRenderContext {
    */
   fieldAssociationConsumerPart?: string;
   fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   formResetPart?: string;
   /**
    * Selector-anchored root panel: the root element gets the anchored
@@ -2235,6 +2244,9 @@ function renderVueDomNode(
 
   if (node.tag === "slot" || node.tag === "children") {
     if (node.slotName) {
+      if (node.slotName === ctx.fieldAssociationControlSlot) {
+        return `${pad}<FieldControlScope :context="fieldContext"><slot name="${node.slotName}" /></FieldControlScope>`;
+      }
       return `${pad}<slot name="${node.slotName}" />`;
     }
     return `${pad}<slot />`;

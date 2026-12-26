@@ -30,9 +30,26 @@ class HostComponent {
   status?: "idle" | "validating" | "valid" | "invalid";
 }
 
+@Component({
+  standalone: true,
+  imports: [FieldComponent, InputComponent],
+  template: `<form>
+    <fsds-field name="email" id="account" defaultValue="primary" [onChange]="request">
+      <span slot="label">الحساب</span>
+      <div slot="control"><fsds-input [attr.id]="hostId()"></fsds-input></div>
+      <div slot="help"><fsds-input defaultValue="extra"></fsds-input></div>
+    </fsds-field>
+  </form>`,
+})
+class WrappedHost {
+  readonly hostId = signal<string | null>("account");
+  edits: string[] = [];
+  request = (next: string) => this.edits.push(next);
+}
+
 describe("Field ↔ Input association", () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HostComponent, InputComponent] });
+    TestBed.configureTestingModule({ imports: [HostComponent, WrappedHost, InputComponent] });
   });
 
   function renderHost(status?: "invalid") {
@@ -41,6 +58,49 @@ describe("Field ↔ Input association", () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it("keeps identity on the wrapped control, preserving the host ID and independent help", async () => {
+    const fixture = TestBed.createComponent(WrappedHost);
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    const form = host.querySelector("form")!;
+    const input = form.querySelector<HTMLInputElement>(".field__control input")!;
+    const help = form.querySelector<HTMLInputElement>(".field__help input")!;
+    const label = form.querySelector<HTMLLabelElement>(".field__label")!;
+    expect(form.querySelector(".field__control fsds-input")!.id).toBe("account");
+    expect(host.querySelectorAll('[id="account"]')).toHaveLength(1);
+    expect(label.control).toBe(input);
+    expect(input.value).toBe("primary");
+    expect(input.name).toBe("email");
+    expect(help.name).toBe("");
+    expect(help.value).toBe("extra");
+    expect(help.hasAttribute("aria-describedby")).toBe(false);
+    expect(new FormData(form).getAll("email")).toEqual(["primary"]);
+    help.value = "other";
+    help.dispatchEvent(new Event("input", { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.edits).toEqual([]);
+    input.value = "current";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.edits).toEqual(["current"]);
+    for (const id of ["alternate", "account", null]) {
+      fixture.componentInstance.hostId.set(id);
+      fixture.detectChanges();
+      await Promise.resolve();
+      fixture.detectChanges();
+      expect(label.control).toBe(input);
+      expect(input.id).not.toBe(id);
+      if (id !== "account") expect(input.id).toBe("account");
+      expect(new FormData(form).getAll("email")).toEqual(["current"]);
+    }
+    form.reset();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(new FormData(form).getAll("email")).toEqual(["primary"]);
+    expect(fixture.componentInstance.edits).toEqual(["current"]);
+    fixture.destroy();
+  });
 
   it("wires label[for] → projected input id through the service", () => {
     const host = renderHost();

@@ -44,7 +44,7 @@ export class InputComponent {
   @Input() ariaLabel?: string;
   @Input() ariaLabelledby?: string;
   @Input() class?: string;
-  protected fieldAssociation = inject(FieldAssociationService, { optional: true });
+  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();
 
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);

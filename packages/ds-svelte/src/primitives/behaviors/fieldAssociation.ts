@@ -34,6 +34,11 @@ export function provideFieldAssociation(value: () => FieldAssociation): void {
   setContext(FIELD_ASSOCIATION_KEY, value);
 }
 
+/** Keep auxiliary snippets independent inside a nested composer. */
+export function isolateFieldAssociation(): void {
+  setContext(FIELD_ASSOCIATION_KEY, undefined);
+}
+
 export function useFieldAssociation(): (() => FieldAssociation) | undefined {
   return getContext<(() => FieldAssociation) | undefined>(
     FIELD_ASSOCIATION_KEY,

@@ -44,7 +44,7 @@ export class SwitchComponent {
   @Input() name?: string;
   @Input() value?: string;
   @Input() class?: string;
-  protected fieldAssociation = inject(FieldAssociationService, { optional: true });
+  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();
 
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);

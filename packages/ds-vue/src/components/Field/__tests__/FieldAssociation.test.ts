@@ -14,6 +14,41 @@ import Switch from "../../Switch/Switch.vue";
  * and a slotted Input binds them on its root element.
  */
 describe("Field ↔ Input association", () => {
+  it("reserves the Field name and label for the control slot", async () => {
+    const extra = ref("plain");
+    const wrapper = mount(Field as Component, {
+      attachTo: document.body,
+      props: { name: "email", id: "primary", defaultValue: "example" },
+      slots: {
+        label: "الحساب",
+        control: () => h(Input as Component),
+        help: () => extra.value === "text"
+          ? h(Input as Component, { id: "extra", defaultValue: "secondary" })
+          : extra.value === "checkbox"
+            ? h(Checkbox as Component, { defaultChecked: true, value: "checked" })
+            : "معلومات",
+      },
+    });
+    try {
+      const primary = wrapper.get<HTMLInputElement>(".field__control input").element;
+      for (const kind of ["checkbox", "text", "plain"]) {
+        extra.value = kind;
+        await nextTick();
+        expect(wrapper.get<HTMLLabelElement>("label.field__label").element.control).toBe(primary);
+        expect(wrapper.findAll('[id="primary"]')).toHaveLength(1);
+        expect(wrapper.findAll('input[name="email"]')).toHaveLength(1);
+        expect(primary.value).toBe("example");
+        if (kind !== "plain") {
+          const aux = wrapper.get<HTMLInputElement>(".field__help input").element;
+          expect(aux.name).toBe("");
+          expect(aux.hasAttribute("aria-describedby")).toBe(false);
+        }
+      }
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it.each([["checkbox", Checkbox], ["switch", Switch]] as const)(
     "keeps the native %s as the label target when wrapper and field IDs coincide",
     async (_, Type) => {
