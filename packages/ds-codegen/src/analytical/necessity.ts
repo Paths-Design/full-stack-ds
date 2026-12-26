@@ -18,8 +18,8 @@ import { type BoundaryFinding, checkDerivations } from "./derivation.js";
 import { judge } from "./engines.js";
 import { codesOf, termsOf } from "./judgment.js";
 import { type ErasurePlan, resolveSlots, type StructuralLocator } from "./erasure-plan.js";
-import { canonical, collides, declaredNonCommuting, distinctListingImages, erase, eraseAll, planFor } from "./quotient.js";
-import { loadQuotientValidator, markersIn } from "./quotient-image.js";
+import { canonical, canonicalErasure, collides, comparisonInput, declaredNonCommuting, distinctListingImages, erase, eraseAll, nameBlindImage, planFor } from "./quotient.js";
+import { loadQuotientValidator, markersIn, type QuotientImage } from "./quotient-image.js";
 import type { RelationalStructure } from "./relation-model.js";
 import { type Fixture, loadFixtureValidator, parseFixtures } from "./structure.js";
 import { censusById, claimedFootprints, primitiveSupport } from "./support.js";
@@ -396,14 +396,18 @@ export interface WitnessCheck {
  * slots, and each slot holds the SAME multiset of names on both sides — so
  * nothing moved except the positions.
  */
-function arrangementOnlyDifference(aF: Fixture, bF: Fixture, owner: Coordinate): boolean {
+function arrangementOnlyDifference(left: Fixture, right: Fixture, owner: Coordinate): boolean {
+  // The collision comparison ignores aliases. Raw paths and field names
+  // would let an independent rename disguise a pure permutation.
+  const aF = nameBlindImage(left);
+  const bF = nameBlindImage(right);
   const plan = planFor(owner);
   if (!plan) return false;
   const inside = slotPaths(aF, plan.locator);
   const paths = changedPaths(aF, bF).filter((p) => p !== ".id");
   if (paths.length === 0 || inside.length === 0) return false;
   if (!paths.every((p) => inside.some((sl) => p === sl || p.startsWith(`${sl}[`) || p.startsWith(`${sl}.`)))) return false;
-  const listsOf = (f: Fixture) => resolveSlots(f, plan.locator).map((s) => (s.parent as Record<string, unknown>)[s.key as string]);
+  const listsOf = (f: QuotientImage) => resolveSlots(f, plan.locator).map((s) => (s.parent as Record<string, unknown>)[s.key as string]);
   const la = listsOf(aF);
   const lb = listsOf(bF);
   if (la.length !== lb.length) return false;
@@ -475,7 +479,12 @@ export function checkWitness(
   if (coords.length > 1) {
     const plans = coords.map(planFor).filter((p): p is ErasurePlan => p !== undefined);
     for (const [label, side] of [["a", a], ["b", b]] as const) {
-      const images = distinctListingImages(side.fixture, plans);
+      // Keep the source check even when comparing positional names. A lexical
+      // sort can commute with rebinding under just one of the two spellings.
+      const raw = distinctListingImages(side.fixture, plans);
+      const input = comparisonInput(side.fixture, coords);
+      const positional = raw.length === 1 && input !== side.fixture;
+      const images = positional ? distinctListingImages(input, plans) : raw;
       if (images.length > 1) {
         // A declared pair is a known fact and says so; any other refusal is a finding.
         const declared = plans.length === 2 ? declaredNonCommuting(plans[0], plans[1]) : undefined;
@@ -483,14 +492,15 @@ export function checkWitness(
           code: "ERASURE_NOT_CONFLUENT",
           detail:
             `${label}: ${images.length} distinct images across the listings of ${w.coordinates.join(" + ")}; refused as evidence rather than normalized through one order` +
+            (positional ? "; positional comparison" : "") +
             (declared ? `; declared: ${declared}` : ""),
         });
       }
     }
     if (failures.some(f => f.code === "ERASURE_NOT_CONFLUENT")) return { ok: false, failures, isolation, a, b };
   }
-  const leftImage = canonical(eraseAll(a.fixture, coords));
-  const rightImage = canonical(eraseAll(b.fixture, coords));
+  const leftImage = canonicalErasure(a.fixture, coords);
+  const rightImage = canonicalErasure(b.fixture, coords);
   const singlePlan = coords.length === 1 ? planFor(coords[0]!) : undefined;
   if (leftImage !== rightImage) {
     failures.push({ code: "NO_COLLISION", detail: `erasing ${w.coordinates.join(" + ")} does not identify the stimuli` });
@@ -817,8 +827,8 @@ export function changedPaths(before: unknown, after: unknown): string[] {
  * erasure.
  */
 const SENTINEL = "\u0000slot";
-export function slotPaths(fixture: Fixture, locator: StructuralLocator): string[] {
-  const marked = JSON.parse(JSON.stringify(fixture)) as Fixture;
+export function slotPaths(fixture: Fixture | QuotientImage, locator: StructuralLocator): string[] {
+  const marked = JSON.parse(JSON.stringify(fixture)) as QuotientImage;
   for (const s of resolveSlots(marked, locator)) (s.parent as Record<string, unknown>)[s.key as string] = SENTINEL;
   const changed = changedPaths(fixture, marked);
   return changed.filter((p) => !changed.some((q) => q !== p && p.startsWith(`${q}.`)) && !changed.some((q) => q !== p && p.startsWith(`${q}[`)));

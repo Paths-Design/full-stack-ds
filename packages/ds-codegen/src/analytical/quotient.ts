@@ -5,8 +5,8 @@
  * `canonical(fixture)` is a name-blind, key-sorted serialization (identifiers
  * confer no standing, so two fixtures that differ only in spelling are the same
  * representation). A necessity witness for coordinate X is a pair (A, B) whose
- * oracle-required outcomes differ while `canonical(erase(A, X)) ===
- * canonical(erase(B, X))`: no consumer of the quotiented representation can tell
+ * oracle-required outcomes differ while `canonicalErasure(A, [X]) ===
+ * canonicalErasure(B, [X])`: no consumer of the quotiented representation can tell
  * them apart, so X is necessary.
  *
  * This module used to carry a hand-maintained traversal of the fixture shape —
@@ -190,15 +190,35 @@ export function nameBlindMap(fixture: Fixture | QuotientImage): Record<string, s
   return map;
 }
 
+/** Positional names for comparison only. Keep the source fixture for judgment and reporting. */
+export function nameBlindImage(fixture: Fixture | QuotientImage): QuotientImage {
+  return alphaRename(fixture, nameBlindMap(fixture));
+}
+
 /** Name-blind, key-sorted, id-free serialization of a fixture OR of an image. */
 export function canonical(fixture: Fixture | QuotientImage): string {
-  const renamed = alphaRename(fixture, nameBlindMap(fixture));
+  const renamed = nameBlindImage(fixture);
   const { id: _id, ...rest } = renamed as unknown as Json;
   void _id;
   return JSON.stringify(sortKeys(rest));
 }
 
+/**
+ * Order erasure sorts its input. Sorting authored aliases first can put the
+ * same referents in different positions on the two sides of a witness.
+ * Use structural names before that sort and canonicalize the resulting image.
+ */
+export function comparisonInput(fixture: Fixture, coordinates: readonly Coordinate[]): Fixture | QuotientImage {
+  const sortsNames = coordinates.some((c) => c.kind === "reference-topology" && c.facet === "order");
+  return sortsNames ? nameBlindImage(fixture) : fixture;
+}
+
+export function canonicalErasure(fixture: Fixture, coordinates: readonly Coordinate[]): string {
+  const input = comparisonInput(fixture, coordinates);
+  return canonical(coordinates.length === 1 ? erase(input, coordinates[0]!) : eraseAll(input, coordinates));
+}
+
 /** Do A and B become the same representation once `coordinate` is erased? */
 export function collides(a: Fixture, b: Fixture, coordinate: Coordinate): boolean {
-  return canonical(erase(a, coordinate)) === canonical(erase(b, coordinate));
+  return canonicalErasure(a, [coordinate]) === canonicalErasure(b, [coordinate]);
 }

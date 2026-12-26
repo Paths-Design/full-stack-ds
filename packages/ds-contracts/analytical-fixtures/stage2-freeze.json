@@ -5,8 +5,8 @@
   },
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
-    "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-    "witnessAuthorityDigest": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
+    "erasureAuthorityDigest": "10789c3ba9fd7f3941158b15c02a269985f6ff85cc4df5d672e1fd6d200f17f7",
+    "witnessAuthorityDigest": "e2e790862bc59e6c0de715100e39ab240588672f38764049484a61323fb66426",
     "quotientSchemaVersion": 1,
     "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
   },
@@ -913,10 +913,16 @@
   "adjudicated": {},
   "transitions": [
     {
-      "identity": "ruleDigest",
-      "from": "78908f2f017ffe6914538cdecce7176c47536a70ab63ec4ca205c4f869c4abb9",
-      "to": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df",
-      "reason": "REL-FLOW-PRECISION-01 excludes null-tagged endpoints and quantities from conservation evidence. The graph requirement stays unproven for apparent equality and apparent leakage. Holdout outcomes and occurrences are unchanged."
+      "identity": "erasureAuthorityDigest",
+      "from": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
+      "to": "10789c3ba9fd7f3941158b15c02a269985f6ff85cc4df5d672e1fd6d200f17f7",
+      "reason": "Order collisions compare positional references before sorting. Raw plan execution and recorded erasure images are unchanged. The independent alias replay exposes spelling-sensitive collisions."
+    },
+    {
+      "identity": "witnessAuthorityDigest",
+      "from": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
+      "to": "e2e790862bc59e6c0de715100e39ab240588672f38764049484a61323fb66426",
+      "reason": "Use positional paths and multisets to attribute permutations and require a unique image on both source and comparison inputs. Recheck existing witness standing without changing any authored verdict."
     }
   ]
 }

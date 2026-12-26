@@ -258,7 +258,31 @@ function renameExperiment(submittedTrials) {
   return { summary, trials };
 }
 const renaming = renameExperiment(trials);
+
+// A lexically sorted mirror agrees with raw sorting. Its positional names
+// are f3, f1, f2. The comparison would have two possible images.
+const { a, b } = structuredClone(renaming.trials[0]);
+for (const s of [a, b]) {
+  for (const owner of results) s.patch[0].value.relations[owner].grain = spec.mirrors[1];
+}
+const coordinates = ["incidence", "order"].map((f) => "relation.derivedBy.aggregate-to-grain.toGrain#" + f);
+const joint = checkWitness({ coordinates, a, b }, census, oracle);
+check(
+  "positional confluence",
+  joint.failures.map((f) => f.code),
+  ["ERASURE_NOT_CONFLUENT", "ERASURE_NOT_CONFLUENT"],
+);
+check(
+  "positional cause",
+  joint.failures.map((f) => f.detail.includes("positional comparison")),
+  [true, true],
+);
+check("no isolation claim", joint.isolation, []);
 console.log(
-  JSON.stringify({ start, end: identity(), digest, summary, failures, renaming, witnesses, trials }, null, 2),
+  JSON.stringify(
+    { start, end: identity(), digest, summary, failures, renaming, joint, witnesses, trials },
+    null,
+    2,
+  ),
 );
 if (failures.length) process.exitCode = 1;
