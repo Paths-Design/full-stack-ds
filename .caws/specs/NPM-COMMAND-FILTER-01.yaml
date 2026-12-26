@@ -41,3 +41,8 @@ contracts:
   - name: 'command'
     type: behavior
     path: 'packages/ds-contracts/components/Command/Command.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "6c5935fe6, merged 98bb7ee75. .caws/state/release-evidence/NPM-COMMAND-FILTER-01/sync/installed/authorized-{summary.log,checked.json,archive-provenance.json} retain 40 checks per framework in Chromium, Firefox and WebKit. Default, custom and disabled filtering, dynamic result changes, hidden ancestors, cursor selection and pointer/keyboard activation were observed. sync/proof-{rail,drift,root,frameworks}.status all 0. sync/merged-paths.py verified exact incoming files, pnpm exec vitest run packages/ds-codegen/src/result-filter.test.ts and pnpm run generate:check exited 0 after merge. No speech or publication claim."
+    recorded_at: "2026-12-26T05:52:35.728Z"
