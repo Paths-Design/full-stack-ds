@@ -5,7 +5,7 @@ status: active
 title: Month date grids
 owner: "@darianrosebrook"
 updated: 2026-12-25
-verified_at_commit: 471317a45eb547cf3420480bdeb903236bea6090
+verified_at_commit: 4081a4fe97c31d561d3b9fbade12c32752d75763
 governs:
   - packages/ds-codegen/src/date-grid.ts
   - packages/ds-codegen/src/date/date-grid.ts
@@ -19,6 +19,7 @@ caws_specs:
   - RTL-TABS-ARROW-DIRECTION-01
   - KEYBOARD-DIRECTION-01
   - NPM-ASSEMBLED-RESET-01
+  - NATIVE-COMPOSE-DATE-01
 ---
 
 # Month date grids
