@@ -58,6 +58,31 @@ it("checks channel supply independently of ordered comparison membership", () =>
         expect(result.status).toBe("incomplete");
         continue;
       }
+      // Independent product from the frozen universe. The two mixed assignments
+      // have four possible policy pairs, ordered by position then text.
+      const expected = ["position/position", "text/text", "position/text", "text/position"].flatMap(pair => {
+        const policies = pair === "position/position" || pair === "text/text"
+          ? ["shared", "free"] : ["shared/shared", "shared/free", "free/shared", "free/free"];
+        return [pair + "/overlay", ...["warehouse", "product"].flatMap(axis =>
+          ["together", "separate"].flatMap(group => policies.map(policy => [pair, axis, group, policy].join("/"))))];
+      });
+      const observed = search.candidates.map(({ composite: c }) => {
+        if (c.combinator === "embed") throw new Error("No host supplied");
+        const leaves = c.parts.flatMap(part => {
+          if (part.kind === "qualified") return [part];
+          if (part.kind !== "composite" || part.composite.combinator !== "layer") throw new Error("Unexpected grouping");
+          return part.composite.parts;
+        });
+        const pair = leaves.map((leaf, i) => {
+          if (leaf.kind !== "qualified") throw new Error("Unexpected operand");
+          expect(leaf.result.observations[0]?.values.day).toBe(input.days[i]);
+          return leaf.channel;
+        }).join("/");
+        if (c.combinator === "layer") return pair + "/overlay";
+        const policy = [c.policy.position, c.policy.text].filter(Boolean).join("/");
+        return [pair, c.partition, c.parts.length === 1 ? "together" : "separate", policy].join("/");
+      });
+      expect(observed.sort()).toEqual(expected.sort());
       const supported = search.candidates.flatMap(({ composite: c, readback }) => {
         if (c.combinator !== "facet" || c.partition !== "warehouse" || readback.kind !== "selected"
           || c.parts.length !== 1) return [];

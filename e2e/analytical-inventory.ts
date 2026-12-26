@@ -147,6 +147,15 @@ export function testInventory() {
     writeFileSync(info.outputPath("headers.json"), JSON.stringify(headers));
     await table.screenshot({ path: info.outputPath("headers.png") });
     expect(headers.slice(2, 4)).toEqual(['Day "A B"', 'Day "A  B"']);
+    const textMissing = await uploadInventory(page, root, { capability: "readback", comparison: {
+      days: [1, 2], locations, products, locationField: "warehouse",
+      stock: stock.filter(([day,,p]) => day !== 2 || p !== "q"),
+    } });
+    expect(textMissing.response).toMatchObject({ kind: "comparison", result: { status: "unproven" } });
+    await expect(root.locator("[data-inventory-standing]")).toContainText(
+      '[{"field":"product","value":"q"},{"field":"warehouse","value":1}]');
+    await expect(table).toHaveCount(0);
+    writeFileSync(info.outputPath("text-missing.json"), JSON.stringify(textMissing, null, 2));
     const missing = await uploadInventory(page, root, { comparison: { days: [1, 2], locations, products,
       locationField: "warehouse", stock: stock.filter(([day,,p]) => day !== 2 || p !== "q") } });
     const path = info.outputPath("missing.json");
