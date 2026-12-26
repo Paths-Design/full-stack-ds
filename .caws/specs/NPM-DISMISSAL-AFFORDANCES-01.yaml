@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: npm-dismissal-affordances
 created_at: '2026-12-26T07:13:10.088Z'
-updated_at: '2026-12-26T20:06:40.666Z'
+updated_at: '2026-12-26T20:17:34.215Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -67,6 +67,14 @@ scope:
     - packages/ds-vue/src/components/Walkthrough/useWalkthrough.ts
     - packages/ds-swiftui/Tests/DsSwiftUITests/ComponentSmokeTests.swift
     - examples/operations-dashboard/swift/Sources/OperationsDashboard/Overlays.swift
+    - docs/architecture/component-layering.md
+    - docs/architecture/composer-slot-projection.md
+    - docs/architecture/design/box-model-primitive.md
+    - docs/architecture/design/component-design-bindings.md
+    - docs/architecture/unity-target.md
+    - docs/normal-form.md
+    - docs/specifications/states-to-css.md
+    - docs/architecture/design/component-token-naming.md
   out: []
 invariants:
   - 'Preserve required caller text, focus and intentional outside activation, with no component name cases in emitters'
