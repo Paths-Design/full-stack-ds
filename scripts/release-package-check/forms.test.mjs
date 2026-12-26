@@ -63,10 +63,38 @@ test("effective host association permits an unassociated shadow input", () => {
 test("rejects unknown framework", () => assert.throws(() => formSource("native"), /unknown forms framework/));
 
 import { assertInstalledFormModules, assertControlledFormObservations } from "./forms.mjs";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
+
+test("aggregate form checks admit linked package peers but keep FSDS and registry inputs local", async t => {
+  const root = mkdtempSync(join(tmpdir(), "forms-linked-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const consumer = join(root, "consumer");
+  const linkedPeerStore = join(root, "node_modules/.pnpm");
+  const peer = join(linkedPeerStore, "react@19/node_modules/react");
+  const installed = join(consumer, "node_modules/@fsds/react/dist");
+  for (const dir of [peer, installed]) mkdirSync(dir, { recursive: true });
+  writeFileSync(join(peer, "index.js"), "export const peer = 19;");
+  symlinkSync(peer, join(consumer, "node_modules/react"), "dir");
+  writeFileSync(join(installed, "index.js"), "export {peer} from 'react';");
+  const require = createRequire(import.meta.url);
+  const { build } = createRequire(require.resolve("vite"))("esbuild");
+  const { metafile: { inputs } } = await build({
+    absWorkingDir: consumer, bundle: true, write: false, metafile: true, tsconfigRaw: { compilerOptions: {} },
+    stdin: { contents: 'import {peer} from "@fsds/react/dist/index.js"; console.log(peer)', resolveDir: consumer },
+  });
+  const options = { consumer, framework: "react", linkedPeerStore };
+  assert.ok(Object.keys(inputs).some(input => input.includes(".pnpm/react@19/")));
+  assert.throws(() => assertInstalledFormModules(inputs, { consumer, framework: "react" }), /forms bundle inputs/);
+  assert.equal(assertInstalledFormModules(inputs, options).length, 1);
+  for (const outside of ["unrelated", "node_modules/.pnpm/fsds/node_modules/@fsds/lit/dist"]) {
+    mkdirSync(join(root, outside), { recursive: true });
+    writeFileSync(join(root, outside, "index.js"), "");
+    assert.throws(() => assertInstalledFormModules({ ...inputs, ["../" + outside + "/index.js"]: {} }, options), /forms bundle inputs/);
+  }
+});
 
 test("nested consumer ignores parent workspace aliases and rejects contaminated provenance", async t => {
   const root=mkdtempSync(join(tmpdir(),"forms-resolution-"));

@@ -803,15 +803,26 @@ export function formBundleModules(inputs, { consumer, framework }, label) {
   return modules;
 }
 
-export function assertInstalledFormModules(inputs, { consumer, framework }) {
+export function assertInstalledFormModules(inputs, { consumer, framework, linkedPeerStore }) {
   const root = realpathSync(consumer);
   const packageRoot = join(root, "node_modules/@fsds", framework);
   assert.equal(realpathSync(packageRoot), packageRoot, "forms package cannot link outside installed consumer");
   const implementation = [];
+  const localInputs = [];
+  const store = linkedPeerStore && realpathSync(linkedPeerStore);
   for (const input of Object.keys(inputs)) {
-    if (input.startsWith("<")) continue;
+    if (input === "<stdin>") { localInputs.push(input); continue; }
     const path = realpathSync(resolve(consumer, input));
     assert.ok(!/[/\\]packages[/\\]ds-[^/\\]+[/\\]src[/\\]/.test(path), "forms bundle imported workspace implementation: " + path);
+    // Only the aggregate fixture links framework peers. Its external inputs
+    // must resolve into the specified pnpm store and cannot carry FSDS code.
+    if (!path.startsWith(join(root, "node_modules") + "/")) {
+      assert.ok(store && path.startsWith(store + "/") &&
+        !path.includes("/@fsds/") && !input.includes("@fsds/") &&
+        path.slice(store.length + 1).includes("/node_modules/"), "forms bundle inputs: " + input);
+      continue;
+    }
+    localInputs.push(input);
     if (path.includes("/@fsds/" + framework + "/")) {
       const local = relative(join(packageRoot, "dist"), path);
       assert.ok(local && !local.startsWith("..") && !isAbsolute(local), "forms implementation escaped installed dist: " + path);
@@ -819,7 +830,7 @@ export function assertInstalledFormModules(inputs, { consumer, framework }) {
     }
   }
   assert.ok(implementation.length, "form fixture must load installed public package");
-  const recorded = formBundleModules(Object.keys(inputs), { consumer: root, framework }, "forms bundle inputs");
+  const recorded = formBundleModules(localInputs, { consumer: root, framework }, "forms bundle inputs");
   assert.deepEqual(implementation, recorded, "forms bundle must use the recorded installed modules");
   return implementation;
 }
@@ -827,7 +838,7 @@ export function assertInstalledFormModules(inputs, { consumer, framework }) {
 export const verifyInstalledForms = options => runInstalledForms(options, false);
 export const verifyInstalledCompositeForms = options => runInstalledForms(options, true);
 
-async function runInstalledForms({ repo, consumer, evidence, framework, browser }, composite) {
+async function runInstalledForms({ repo, consumer, evidence, framework, browser, linkedPeerStore }, composite) {
   const file = (composite ? "composite-" : "forms-") + framework;
   assert.ok(frameworks.includes(framework), "unknown forms framework");
   const tools = createRequire(join(repo, "package.json"));
@@ -859,7 +870,7 @@ async function runInstalledForms({ repo, consumer, evidence, framework, browser 
   try {
     const bundle = await build({ absWorkingDir: resolve(consumer), tsconfigRaw: { compilerOptions: {} }, stdin: { contents: formSource(framework, composite), resolveDir: consumer }, bundle: true, write: false, metafile: true, plugins, conditions: ["browser", "svelte"], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
     observation.bundleInputs = Object.keys(bundle.metafile.inputs);
-    observation.modules = assertInstalledFormModules(bundle.metafile.inputs, { consumer, framework });
+    observation.modules = assertInstalledFormModules(bundle.metafile.inputs, { consumer, framework, linkedPeerStore });
     browser ??= ownedBrowser = await tools("@playwright/test").chromium.launch();
     observation.browser = { engine: browser.browserType().name(), version: browser.version() };
     page = await browser.newPage({ locale: "ar-EG" });

@@ -1455,7 +1455,8 @@ process.stdout.write(renderToString(React.createElement(Button, null, "Hydrate")
         observation.controls = ["switch", "text-field", "tabs", "dialog"];
         await page.screenshot({ path: join(evidence, `packed-${framework}.png`), fullPage: true });
         assert.deepEqual(failures, [], framework + ": browser failures");
-        const formOptions = { repo, consumer, evidence, framework, browser };
+        const formOptions = { repo, consumer, evidence, framework, browser,
+          linkedPeerStore: selected ? undefined : join(repo, "node_modules/.pnpm") };
         observation.forms = await verifyInstalledForms(formOptions);
         observation.composite = await verifyInstalledCompositeForms(formOptions);
         observation.passed = true;
