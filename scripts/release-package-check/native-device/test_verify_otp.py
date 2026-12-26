@@ -1,12 +1,12 @@
 import unittest
 from xml.etree import ElementTree as ET
 
-from verify_otp import APP, observe, verify_identity, verify_scenario, verify_step
+from verify_otp import APP, observe, verify_identity, verify_scenario, verify_step, verify_initial
 
 
 class StepTest(unittest.TestCase):
     def test_refusal_and_delayed_acceptance(self):
-        state = dict(labels=["refuse"], cells=list("12345") + [""], parent="12345",
+        state = dict(labels=["refuse"], cells=list("12345") + [""], parent="12345", enabled=["true"] * 6, focused=[5],
                      events='change="123456"')
         verify_scenario(state, "refuse-after")
         with self.assertRaisesRegex(ValueError, "visible cells"):
@@ -22,7 +22,7 @@ class StepTest(unittest.TestCase):
         verify_scenario(state, "delayed-after")
 
     def test_delayed_first_requires_focus_only_after_acceptance(self):
-        request = dict(labels=["delayedFirst"], cells=[""] * 6, parent="", focused=[0],
+        request = dict(labels=["delayedFirst"], cells=[""] * 6, parent="", focused=[0], enabled=["true"] * 6,
                        events='change="1"')
         accepted = dict(request, cells=["1"] + [""] * 5, parent="1", focused=[1],
                         events='change="1"|accept="1"')
@@ -34,12 +34,12 @@ class StepTest(unittest.TestCase):
             verify_scenario(dict(accepted, events=accepted["events"] + '|complete="1"'), "delayedFirst-after")
 
     def test_owner_update_cannot_steal_focus_or_attribute_a_silent_edit(self):
-        moved = dict(labels=["delayedMoved"], cells=["1"] + [""] * 5, parent="1", focused=[2],
+        moved = dict(labels=["delayedMoved"], cells=["1"] + [""] * 5, parent="1", focused=[2], enabled=["true"] * 6,
                      events='change="1"|accept="1"')
         verify_scenario(moved, "delayedMoved-after")
         with self.assertRaisesRegex(ValueError, "focus"):
             verify_scenario(dict(moved, focused=[1]), "delayedMoved-after")
-        supplied = dict(labels=["noHandler"], cells=list("123456"), parent="123456", focused=[5],
+        supplied = dict(labels=["noHandler"], cells=list("123456"), parent="123456", focused=[5], enabled=["true"] * 6,
                         events='supply="123456"')
         verify_scenario(supplied, "noHandler-after")
         with self.assertRaisesRegex(ValueError, "callbacks"):
@@ -65,10 +65,12 @@ class StepTest(unittest.TestCase):
     def setUp(self):
         self.root = ET.Element("hierarchy")
         for name in ["accept", 'Parent="123456"', 'Events=change="1"|change="12"|change="123"|change="1234"|change="12345"|change="123456"|complete="123456"']:
-            ET.SubElement(self.root, "node", {"package": APP, "text": name})
+            resource = ["scenario", "parent-value", "event-log"][len(self.root)]
+            ET.SubElement(self.root, "node", {"package": APP, "text": name, "resource-id": resource})
         for i, digit in enumerate("123456"):
             ET.SubElement(self.root, "node", {
                 "package": APP, "class": "android.widget.EditText",
+                "enabled": "true", "focusable": "true", "content-desc": "Code character",
                 "text": digit, "focused": "true" if i == 5 else "false",
             })
 
@@ -77,6 +79,50 @@ class StepTest(unittest.TestCase):
 
     def test_visible_cells_owner_and_one_completion_agree(self):
         self.verify()
+
+    def test_initial_must_be_unfocused_editable_accept_scenario(self):
+        state = dict(labels=["accept"], cells=[""] * 6, enabled=["true"] * 6,
+                     parent="", events="", focused=[])
+        verify_initial(state)
+        for change in (dict(labels=["disabled"]), dict(focused=[0]), dict(enabled=["false"] * 6)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                verify_initial(dict(state, **change))
+
+    def test_fixture_labels_require_their_own_unique_nodes(self):
+        for index in range(3):
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "resource"):
+                root = ET.fromstring(ET.tostring(self.root))
+                root[index].set("resource-id", "unrelated")
+                observe(ET.tostring(root))
+        self.root.append(ET.Element("node", {"package": APP, "resource-id": "scenario", "text": "disabled"}))
+        with self.assertRaisesRegex(ValueError, "resource"):
+            self.verify()
+
+    def test_valid_digits_cannot_hide_invalid_native_cell_state(self):
+        for attribute, value in (("enabled", "false"), ("focused", "unknown"),
+                                 ("content-desc", ""), ("focusable", "false")):
+            root = ET.fromstring(ET.tostring(self.root))
+            root[4].set(attribute, value)
+            with self.subTest(attribute=attribute), self.assertRaises(ValueError):
+                verify_step(observe(ET.tostring(root)), "123456")
+
+    def test_other_editable_scenarios_require_the_intended_focus(self):
+        for label in ("uncontrolled", "refuse", "delayed", "alphanumeric"):
+            state = observe(ET.tostring(self.root))
+            state["labels"] = [label]
+            if label == "uncontrolled":
+                state["parent"] = ""
+            elif label in ("refuse", "delayed"):
+                state.update(parent="12345", cells=list("12345") + [""], events='change="123456"')
+            else:
+                code = "A1b2c3"
+                state.update(parent=code, cells=list(code), events="|".join(
+                    [f'change="{code[:i]}"' for i in range(1, 7)] + [f'complete="{code}"']))
+            frame = label + ("-request" if label == "delayed" else "-after")
+            verify_scenario(state, frame)
+            for focus in ([], [1], [1, 5]):
+                with self.subTest(label=label, focus=focus), self.assertRaisesRegex(ValueError, "focus"):
+                    verify_scenario(dict(state, focused=focus), frame)
 
     def test_wrong_owner(self):
         self.root[1].set("text", 'Parent="6"')

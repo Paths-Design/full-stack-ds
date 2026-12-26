@@ -6,6 +6,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 APP = "com.fsdspackedconsumer"
+SCENARIOS = ("accept", "refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric",
+             "delayed", "delayedFirst", "delayedMoved", "noHandler")
 
 
 def expect(actual, expected, label):
@@ -16,28 +18,52 @@ def expect(actual, expected, label):
 def observe(xml):
     nodes = [n for n in ElementTree.fromstring(xml).iter("node") if n.get("package") == APP]
     fields = [n for n in nodes if n.get("class") == "android.widget.EditText"]
-    labels = [n.get("text", "") for n in nodes if n not in fields]
+    non_fields = [n for n in nodes if n not in fields]
+    labels = [n.get("text", "") for n in non_fields]
 
-    def read(prefix):
-        matches = [label[len(prefix):] for label in labels if label.startswith(prefix)]
-        expect(len(matches), 1, prefix + " label count")
+    def resource(name):
+        matches = [n for n in nodes if n.get("resource-id") == name]
+        expect(len(matches), 1, name + " resource count")
         return matches[0]
+
+    def read(prefix, name):
+        matches = [n for n in non_fields if n.get("text", "").startswith(prefix)]
+        expect(len(matches), 1, prefix + " label count")
+        expect(matches[0] is resource(name), True, prefix + " resource")
+        return matches[0].get("text")[len(prefix):]
+
+    scenario = resource("scenario")
+    expect(scenario in non_fields and scenario.get("text") in SCENARIOS, True, "scenario resource")
+    expect([text for text in labels if text in SCENARIOS], [scenario.get("text")], "scenario labels")
+    for field in fields:
+        expect(field.get("content-desc"), "Code character", "field accessible name")
+        expect(field.get("focusable"), "true", "field focusability")
+        expect(field.get("focused") in ("true", "false"), True, "native focus flag")
 
     return {
         "cells": [f.get("text") for f in fields],
         "enabled": [f.get("enabled") for f in fields],
         "focused": [i for i, f in enumerate(fields) if f.get("focused") == "true"],
-        "parent": json.loads(read("Parent=")),
-        "events": read("Events="),
+        "parent": json.loads(read("Parent=", "parent-value")),
+        "events": read("Events=", "event-log"),
         "labels": labels,
     }
 
 
+def verify_initial(state):
+    expect(state["labels"].count("accept"), 1, "initial scenario")
+    expect(state["cells"], [""] * 6, "initial cells")
+    expect(state["enabled"], ["true"] * 6, "initial editability")
+    expect(state["focused"], [], "initial focus")
+    expect(state["events"], "", "initial events")
+    expect(state["parent"], "", "initial parent")
+
+
 def verify_step(state, digits):
-    if "accept" not in state["labels"]:
-        raise ValueError("Expected accepting owner")
+    expect(state["labels"].count("accept"), 1, "accepting owner")
     expected = list(digits) + [""] * (6 - len(digits))
     expect(state["cells"], expected, "visible digits")
+    expect(state["enabled"], ["true"] * 6, "native editability")
     expect(state["parent"], digits, "accepted value")
     events = [f'change="{digits[:end]}"' for end in range(1, len(digits) + 1)]
     if len(digits) == 6:
@@ -57,6 +83,10 @@ def verify_scenario(state, frame):
     """Compare a single post-action observation with its scripted edit."""
     scenario = frame.split("-")[0]
     expect(state["labels"].count(scenario), 1, "scenario")
+    if scenario not in ("disabled", "readOnly"):
+        expect(state["enabled"], ["true"] * 6, "native editability")
+    if scenario in ("refuse", "delayed", "uncontrolled", "alphanumeric"):
+        expect(state["focused"], [] if frame.endswith("-before") else [5], "native input focus")
     parent = ""
     cells = [""] * 6
     events = []
@@ -127,9 +157,7 @@ def verify(device, captures):
         identities[label] = matches[0]
     initial = observe((captures / "initial.xml").read_bytes())
     verify_identity(initial, identities)
-    expect(initial["cells"], [""] * 6, "initial cells")
-    expect(initial["events"], "", "initial events")
-    expect(initial["parent"], "", "initial parent")
+    verify_initial(initial)
     for i in range(7):
         step = "focused" if i == 0 else f"key{i}"
         raw = (captures / (step + ".xml")).read_bytes()
@@ -138,7 +166,7 @@ def verify(device, captures):
         print(json.dumps({"step": step, "apk": apk_hash, "xml": hashlib.sha256(raw).hexdigest(),
                           **{k: v for k, v in state.items() if k != "labels"}}))
         verify_step(state, "123456"[:i])
-    for scenario in ("refuse", "uncontrolled", "disabled", "readOnly", "alphanumeric", "delayed", "delayedFirst", "delayedMoved", "noHandler"):
+    for scenario in SCENARIOS[1:]:
         phases = ("before", "request", "after") if scenario in ("delayed", "delayedFirst", "noHandler") else ("before", "after")
         if scenario == "delayedMoved":
             phases = ("before", "request", "moved", "after")
