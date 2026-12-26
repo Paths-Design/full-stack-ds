@@ -5,7 +5,7 @@ status: active
 title: Component message catalogs
 owner: "@darianrosebrook"
 updated: 2026-12-25
-verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
+verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
 governs:
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-codegen/src/messages.ts
@@ -72,6 +72,19 @@ check who controls the empty message.
 The preview supplies sample options for RadioGroup
 and Shuttle and sample steps for Walkthrough. Their library defaults are empty
 collections.
+
+### Formatting a numeric value
+
+A formatter receives data directly. In [Progress](../../packages/ds-contracts/components/Progress/Progress.contract.json),
+`format:formatValue(prop:value,literal:100)` calls the supplied function
+with the current number and the maximum. Make locale part of the function
+you pass. Swapping a message catalog alone cannot change this read.
+
+Check a visible value of zero, an absent value and a change of formatter
+on the mounted component. Zero reaches the formatter. An absent value
+supplies no text. Without a formatter, the [web read](../../packages/ds-codegen/src/formatted-prop.ts)
+uses the number's string representation. Inspect the label and the
+progressbar's numeric ARIA attributes separately from its visible text.
 
 ## Gates
 
