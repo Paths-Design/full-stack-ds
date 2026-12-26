@@ -497,7 +497,13 @@ balances on different dates indistinguishable.
 
 The [regional comparison](../../scripts/analytical-inventory/regional/comparison.ts)
 asks for one aligned group per warehouse with a common scale. It checks
-the whole search before selecting a readback. The stock file supplies no
+the whole search before selecting a readback. The default search requests position for both readings. An explicit
+`capability: "readback"` upload searches position and text assignments
+against text-only supply. Its shared text carrier must recover the same
+lots. A search admitting both paired carriers cannot claim uniqueness.
+The [channel controls](../../scripts/analytical-inventory/regional/comparison-capabilities.json)
+distinguish support for an analytical channel from the separate ability
+to render the table. The stock file supplies no
 bounded range for the composite metric. A missing product on either day
 leaves correspondence unproven. An observed zero is still a reading.
 The [shared readback](../../scripts/analytical-inventory/regional/lot-readback.ts) follows

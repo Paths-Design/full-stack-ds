@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 import * as discovery from "../../../packages/ds-codegen/src/analytical/composite-discovery";
+import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { compareLots } from "../../../scripts/analytical-inventory/regional/comparison";
 import { readLots } from "../../../scripts/analytical-inventory/regional/lot-readback";
@@ -39,6 +40,42 @@ const input = {
   products: [["a", "items"], ["b", "items"]],
   stock: [["1", 1, "a", 0], ["1", 1, "b", 7], [1, 1, "b", 0], [1, 1, "a", 3]],
 };
+
+it("checks channel supply independently of ordered comparison membership", () => {
+  const plan = JSON.parse(readFileSync(resolve(import.meta.dirname,
+    "../../../scripts/analytical-inventory/regional/comparison-capabilities.json"), "utf8"));
+  const spy = vi.spyOn(discovery, "discoverComposites");
+  try {
+    for (const [name, supply] of Object.entries({
+      both: ["position", "text"], position: ["position"], text: ["text"], neither: [], cut: ["text"],
+    } as const)) {
+      const result = compareLots(input, name === "cut" ? 51 : 52, supply);
+      const search = spy.mock.results.at(-1)!.value as ReturnType<typeof discovery.discoverComposites>;
+      expect(search.candidates).toHaveLength(plan[name].proposals);
+      expect(search.complete).toBe(name !== "cut");
+      expect(search.candidates.some(c => c.metric.kind === "selected")).toBe(false);
+      if (name === "cut") {
+        expect(result.status).toBe("incomplete");
+        continue;
+      }
+      const supported = search.candidates.flatMap(({ composite: c, readback }) => {
+        if (c.combinator !== "facet" || c.partition !== "warehouse" || readback.kind !== "selected"
+          || c.parts.length !== 1) return [];
+        const part = c.parts[0];
+        if (part?.kind !== "composite" || part.composite.combinator !== "layer") return [];
+        const channels = Object.keys(part.composite.sharing);
+        return channels.filter(ch => c.policy[ch as "position" | "text"] === "shared");
+      });
+      expect(supported.sort()).toEqual(plan[name].singleChannelPairedShared);
+      expect(result.status).toBe(name === "both" ? "unproven" : name === "neither" ? "unsupported" : "selected");
+      if (result.status === "selected") {
+        expect(readLots(result.artifact)?.rows.map(row => row.change)).toEqual([3, -7]);
+      }
+    }
+  } finally {
+    spy.mockRestore();
+  }
+});
 
 it("joins by typed keys and binds dates to readings through the wire", () => {
   const result = compareLots(input);

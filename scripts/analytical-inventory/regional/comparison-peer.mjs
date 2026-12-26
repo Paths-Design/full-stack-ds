@@ -8,16 +8,21 @@ import { projectLots } from "./lot-readback.ts";
 const [source, output, godot] = process.argv.slice(2);
 const load = path => JSON.parse(readFileSync(path, "utf8"));
 const expected = load(new URL("./comparison-peer.json", import.meta.url));
+// Same dated answer under a text-only inventory. Never substitute the default exchange.
+const expectedCases = { ...expected.cases, "text-only": expected.cases["lots-0"] };
 const responses = {};
-for (const id of ["lots-0", "lots-6", "missing"]) {
+for (const id of ["lots-0", "lots-6", "missing", "text-only"]) {
   const file = load(resolve(source, id + ".json"));
   const response = (file.exchange ?? file).response;
   assert.equal(response.kind, "comparison");
+  if (id === "text-only") {
+    assert.deepEqual(response.result.artifact.carrier.composition.policy, { text: "shared" });
+  }
   responses[id] = response.result;
 }
-const cases = Object.keys(expected.cases).map(id => ({
+const cases = Object.keys(expectedCases).map(id => ({
   id, spacing: id === "restored" ? 9 : 2,
-  projection: projectLots(responses[id] ?? responses["lots-0"], id !== "withoutText"),
+  projection: projectLots(responses[id === "withoutText" || id === "restored" ? "lots-0" : id], id !== "withoutText"),
 }));
 mkdirSync(output, { recursive: false });
 const inputs = resolve(output, "inputs.json");
@@ -27,7 +32,7 @@ const log = execFileSync(godot, ["--headless", "--path", "scripts/analytical-inv
   "--script", resolve(import.meta.dirname, "comparison-peer.gd"), "--", inputs, observed], { timeout: 60000 });
 writeFileSync(resolve(output, "engine.log"), log);
 const { version, cases: readings, captions } = load(observed);
-for (const [id, dates] of Object.entries(expected.cases)) {
+for (const [id, dates] of Object.entries(expectedCases)) {
   const cells = readings[id];
   const caption = captions[id];
   if (typeof dates === "string") assert.equal(caption, null, id);

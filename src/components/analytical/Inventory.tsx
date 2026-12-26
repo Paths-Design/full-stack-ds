@@ -159,7 +159,8 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
           <p>For dated stock, supply a <code>snapshot</code> instead. Include <code>day</code>,
             <code> locationField</code> (warehouse or alternate), <code>locations</code> as [id, region],
             <code> products</code> as [id, unit] and <code>stock</code> as [day, warehouse, product, quantity, optional alternate].</p>
-          <p>To compare lots across two days, use <code>comparison</code> with the snapshot fields and replace <code>day</code> with <code>days</code> [first, second]. Both days must cover the same warehouse and product pairs.</p>
+          <p>To compare lots across two days, use <code>comparison</code> with the snapshot fields and replace <code>day</code> with <code>days</code> [first, second]. Both days must cover the same warehouse and product pairs.
+            Set <code>capability</code> to <code>readback</code> alongside <code>comparison</code> to request text only.</p>
           <Stack variant="horizontal" style={{ flexWrap: "wrap", alignItems: "center", gap: ".5rem" }}>
             <label>Inventory JSON <Stack as="input" layout="native" ref={fileInput} type="file" accept="application/json,.json" required onChange={() => {
               activeRequest.current?.abort();

@@ -127,6 +127,16 @@ export function testInventory() {
       await info.attach("lots-" + offset, { contentType: "application/json", path });
       await table.screenshot({ path: info.outputPath("lots-" + offset + ".png") });
     }
+    const textOnly = await uploadInventory(page, root, { capability: "readback",
+      comparison: { days: [1, 2], locations, products, locationField: "warehouse", stock } });
+    expect(textOnly.response).toMatchObject({ kind: "comparison", result: { status: "selected", considered: 52,
+      artifact: { carrier: { composition: { policy: { text: "shared" }, parts: [
+        { composite: { parts: [{ channel: "text" }, { channel: "text" }] } },
+      ] } } } } });
+    await expect(table).toBeVisible();
+    const cells = await table.locator("tbody tr").evaluateAll(trs => trs.map(tr => Array.from(tr.children, c => c.textContent)));
+    expect(cells).toEqual(answer.map(([w, p, a, b]) => [JSON.stringify(w), JSON.stringify(p), String(a), String(b), a < b ? "+" + (b-a) : String(b-a)]));
+    writeFileSync(info.outputPath("text-only.json"), JSON.stringify({ exchange: textOnly, rows: cells }, null, 2));
     const labels = ["A B", "A  B"];
     await uploadInventory(page, root, { comparison: {
       days: labels, locations, products, locationField: "warehouse",

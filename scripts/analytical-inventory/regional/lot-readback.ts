@@ -6,13 +6,18 @@ type Lot = { warehouse: Id; product: Id; quantity: number };
 export function readLots(artifact: CompositeReadbackArtifact) {
   const { composition, datasets } = decodeCompositeReadback(artifact);
   if (composition.combinator !== "facet" || composition.partition !== "warehouse"
-    || composition.policy.position !== "shared" || composition.parts.length !== 1) return;
+    || composition.parts.length !== 1) return;
   const group = composition.parts[0];
   if (group?.kind !== "composite" || group.composite.combinator !== "layer"
     || group.composite.parts.length !== 2 || datasets.length !== 2) return;
+  const firstPart = group.composite.parts[0];
+  if (firstPart?.kind !== "qualified") return;
+  const channel = firstPart.channel;
+  if ((channel !== "position" && channel !== "text") || composition.policy[channel] !== "shared"
+    || group.composite.sharing[channel] !== "shared") return;
   const readings = [];
   for (const part of group.composite.parts) {
-    if (part.kind !== "qualified" || part.field !== "quantity") return;
+    if (part.kind !== "qualified" || part.channel !== channel || part.field !== "quantity") return;
     const dataset = datasets.find(d => d.id === part.dataset);
     const day = dataset?.result.observations[0]?.values.day;
     if (!dataset || day === undefined) return;

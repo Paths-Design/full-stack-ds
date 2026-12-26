@@ -43,8 +43,13 @@ function stockRows(value: unknown): value is Row[] {
 }
 
 function analyzeUpload(input: unknown): InventoryUpload {
-  if (record(input) && "comparison" in input && Object.keys(input).length === 1) {
-    return { kind: "comparison", result: compareLots(input.comparison) };
+  if (record(input) && "comparison" in input) {
+    if (Object.keys(input).some(k => k !== "comparison" && k !== "capability")
+      || (input.capability !== undefined && input.capability !== "readback")) {
+      return { kind: "refused", reason: "Expected a lot comparison with optional readback capability" };
+    }
+    return { kind: "comparison", result: input.capability === "readback"
+      ? compareLots(input.comparison, 128, ["text"]) : compareLots(input.comparison) };
   }
   if (record(input) && Object.prototype.hasOwnProperty.call(input, "hierarchy")) {
     const selection = Object.keys(input).length === 1 && hierarchyUpload(input.hierarchy);

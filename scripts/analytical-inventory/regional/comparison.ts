@@ -10,7 +10,7 @@ export type ComparisonUpload = { kind: "comparison"; result:
   | { status: "refused" | "unproven" | "unsupported" | "empty" | "incomplete"; reason: string }
 };
 
-export function compareLots(file: unknown, limit = 128): ComparisonUpload["result"] {
+export function compareLots(file: unknown, limit = 128, supply?: readonly ("position" | "text")[]): ComparisonUpload["result"] {
   const invalid = { status: "refused", reason: "Expected one regional comparison with two distinct days" } as const;
   if (!file || typeof file !== "object" || !("days" in file) || "day" in file) return invalid;
   const { days, ...source } = file;
@@ -32,17 +32,24 @@ export function compareLots(file: unknown, limit = 128): ComparisonUpload["resul
   const structure = structuredClone(snapshots[0]!.selected.structure);
   structure.relations.stock!.fields.day = regionalSource.relations.stock!.fields.day!;
   const search = discoverComposites({
-    structure, limit, inventory: { id: "regional", spaces: ["cartesian"], channels: ["position", "text"] },
+    structure, limit, inventory: { id: "regional", spaces: ["cartesian"], channels: supply ? [...supply] : ["position", "text"] },
     readings: snapshots.map(({ selected, date }) => ({
       result: qualifyRelation(structure, selected.relation, selected.rows.map(row => ({ ...row, day: date }))),
-      field: "quantity", channels: ["position"],
+      field: "quantity", channels: supply ? ["position", "text"] : ["position"],
     })),
   });
   if (!search.complete) return { status: "incomplete", reason: "Comparison search limit reached" };
   // One aligned comparison per warehouse under a common scale across warehouses.
-  const matches = search.candidates.filter(({ composite: c }) =>
-    c.combinator === "facet" && c.partition === "warehouse" && c.policy.position === "shared"
-    && c.parts.length === 1 && c.parts[0]?.kind === "composite" && c.parts[0].composite.combinator === "layer");
+  const matches = search.candidates.filter(({ composite: c, readback }) => {
+    if (readback.kind === "unsupported" || c.combinator !== "facet" || c.partition !== "warehouse"
+      || c.parts.length !== 1) return false;
+    const group = c.parts[0];
+    if (group?.kind !== "composite" || group.composite.combinator !== "layer") return false;
+    const [left, right] = group.composite.parts;
+    return left?.kind === "qualified" && right?.kind === "qualified" && left.channel === right.channel
+      && c.policy[left.channel] === "shared" && group.composite.sharing[left.channel] === "shared";
+  });
+  if (!matches.length) return { status: "unsupported", reason: "No supported shared warehouse comparison" };
   if (matches.length !== 1) return { status: "unproven", reason: "No unique shared warehouse comparison" };
   const { readback } = matches[0]!;
   if (readback.kind !== "selected") return {
