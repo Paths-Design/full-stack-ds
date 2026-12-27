@@ -9641,6 +9641,13 @@
     width: 100%;
 }
 
+.calendar__weekday {
+    padding-left: 0;
+    padding-right: 0;
+    white-space: nowrap;
+    min-width: 0;
+}
+
 .calendar__day {
     display: flex;
     flex-direction: row;

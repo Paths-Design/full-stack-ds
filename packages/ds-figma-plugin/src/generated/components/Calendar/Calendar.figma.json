@@ -343,6 +343,21 @@
       "selector": ".calendar"
     },
     {
+      "property": "spacing.padding-inline",
+      "group": "spacing",
+      "valueType": "dimension",
+      "slot": "calendar.design.root.spacing.padding-inline",
+      "cssVar": "--fsds-calendar-design-root-spacing-padding-inline",
+      "cssProperty": "padding-inline",
+      "selectorKey": "root",
+      "part": "root",
+      "defaultValue": "clamp(0px, (100% - 7 * max(1.5em, var(--fsds-calendar-design-cell-sizing-min-width, var(--fsds-calendar-size-cell, 32px))) - 6 * var(--fsds-calendar-design-grid-spacing-gap, 2px) - 2 * var(--fsds-calendar-design-root-border-width, 1px)) / 2, var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, 16px)))",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".calendar"
+    },
+    {
       "property": "shape.radius",
       "group": "shape",
       "valueType": "dimension",
@@ -577,6 +592,21 @@
         "web"
       ],
       "selector": ".calendar__grid"
+    },
+    {
+      "property": "spacing.padding-inline",
+      "group": "spacing",
+      "valueType": "dimension",
+      "slot": "calendar.design.weekday.spacing.padding-inline",
+      "cssVar": "--fsds-calendar-design-weekday-spacing-padding-inline",
+      "cssProperty": "padding-inline",
+      "selectorKey": "weekday",
+      "part": "weekday",
+      "defaultValue": "0",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".calendar__weekday"
     },
     {
       "property": "sizing.min-width",
@@ -1050,6 +1080,7 @@
           "height": "var(--fsds-box-model-height)",
           "min-height": "var(--fsds-box-model-min-height)",
           "max-height": "var(--fsds-box-model-max-height)",
+          "max-inline-size": "min(100%, var(--fsds-box-model-max-width, 100%))",
           "display": "inline-block",
           "box-sizing": "border-box",
           "background-color": "var(--fsds-calendar-color-background, #ffffff)",
@@ -1058,6 +1089,7 @@
           "border-width": "1px",
           "border-style": "solid",
           "padding": "var(--fsds-calendar-size-padding, 16px)",
+          "padding-inline": "clamp(0px, (100% - 7 * max(1.5em, var(--fsds-calendar-design-cell-sizing-min-width, var(--fsds-calendar-size-cell, 32px))) - 6 * var(--fsds-calendar-design-grid-spacing-gap, 2px) - 2 * var(--fsds-calendar-design-root-border-width, 1px)) / 2, var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, 16px)))",
           "border-radius": "var(--fsds-calendar-size-radius, 6px)",
           "box-shadow": "var(--fsds-calendar-elevation, 0px 4px 6px #0000000d, 0px 10px 15px #0000001a)"
         }
@@ -1125,6 +1157,24 @@
         "selector": ".calendar__grid > * > *",
         "declarations": {
           "display": "contents"
+        }
+      },
+      {
+        "selector": ".calendar__weekday",
+        "declarations": {
+          "padding-inline": "0",
+          "white-space": "nowrap",
+          "min-width": "0"
+        }
+      },
+      {
+        "selector": ".calendar__weekday::before",
+        "declarations": {
+          "content": "attr(data-fsds-weekday-short)",
+          "display": "block",
+          "height": "0",
+          "overflow": "hidden",
+          "visibility": "hidden"
         }
       },
       {

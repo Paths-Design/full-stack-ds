@@ -1,5 +1,6 @@
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createDateGrid, type DateGridOptions } from "../date/date-grid.js";
+import { createWeekdayFit, displayWeekdays } from "../date/weekday-fit.js";
 
 /**
  * React binding for the date-grid core: derives the grid on every render,
@@ -11,7 +12,12 @@ export function useDateGrid(options: DateGridOptions) {
   if (!controller.current) controller.current = createDateGrid();
   const dateGrid = controller.current;
   useSyncExternalStore(dateGrid.subscribe, () => dateGrid.version, () => dateGrid.version);
-  dateGrid.sync(options);
-  useEffect(() => { dateGrid.afterRender(); });
-  return dateGrid;
+  const [narrow, setNarrow] = useState(false);
+  const [fit] = useState(() => createWeekdayFit(setNarrow));
+  const state = dateGrid.sync(options);
+  useEffect(() => {
+    dateGrid.afterRender();
+    fit.afterRender(state);
+  });
+  return { ...dateGrid, bindGrid: fit.bindGrid, state: displayWeekdays(state, options.locale, narrow) };
 }
