@@ -60,7 +60,7 @@ for (const kind of ["project", "aggregate-to-grain"])
     for (const order of [results, [...results].reverse()])
       for (const [m, mirror] of spec.mirrors.entries())
         for (const row of spec.rows) {
-          const [name, list, p, a, cut, bind] = row;
+          const [name, , p, a, cut, bind] = row;
           const id = [kind, owner, order[0], m, name].join("/");
           const project = kind === "project",
             sibling = results.find((o) => o !== owner),

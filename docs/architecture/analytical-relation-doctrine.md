@@ -486,6 +486,52 @@ Even a total hidden from the final graphic can invalidate an otherwise
 lawful display if computing it overflows. See the
 [binding and total checks](analytical-capability-contract.md#which-operation-reaches-the-consumer).
 
+### What identifies a reading across snapshots?
+
+A warehouse and product identify a lot. The selected day identifies a
+reading of that lot. Keep the day outside the lot key so the two readings
+can align. Carry it through qualification as a declared observation value.
+The lookup returns its slice separately from the selected rows. Passing
+only the rows and their reduced declaration to qualification makes equal
+balances on different dates indistinguishable.
+
+The [regional comparison](../../scripts/analytical-inventory/regional/comparison.ts)
+asks for one aligned group per warehouse with a common scale. It checks
+the whole search before selecting a readback. The default search requests position for both readings. An explicit
+`capability: "readback"` upload searches position and text assignments
+against text-only supply. Its shared text carrier must recover the same
+lots. A search admitting both paired carriers cannot claim uniqueness.
+The [channel controls](../../scripts/analytical-inventory/regional/comparison-capabilities.json)
+distinguish support for an analytical channel from the separate ability
+to render the table. The stock file supplies no
+bounded range for the composite metric. A missing product on either day
+leaves correspondence unproven. An observed zero is still a reading.
+The [shared readback](../../scripts/analytical-inventory/regional/lot-readback.ts) follows
+the ordered dataset references and joins on typed lot keys. It reports
+second minus first in the requested order, without inferring chronology,
+unobserved dates or transfers.
+
+Run `pnpm exec playwright test e2e/analytical-composite.spec.ts -g "dated lot comparison"`.
+Compare the saved exchanges and table images against the
+[frozen lots](../../scripts/analytical-inventory/regional/comparison.json).
+Changing only the dates must change both headers while preserving every
+quantity. Keeping only the totals would miss swapped lots and lost zeros.
+
+The [browser table](../../src/components/analytical/LotComparison.tsx) and
+[Godot controls](../../scripts/analytical-inventory/regional/comparison-peer.gd)
+consume the same projected labels and signed changes. To replay, use
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/comparison-peer.mjs EXCHANGES NEW_DIRECTORY GODOT`.
+Pass the Playwright output directory containing the lot JSON files, a fresh
+output path and the Godot executable. The runner reads only the response
+from each exchange. It compares control text and layout against the
+[frozen peer cases](../../scripts/analytical-inventory/regional/comparison-peer.json).
+The caption carries the unit. Check it separately from every numeric cell.
+Declaring table text unsupported withholds the table. The status label
+still uses engine text. This simulates a target constraint without disabling
+the Godot text renderer.
+Vertical spacing can vary without changing the answer. Headless control
+inspection does not establish pixel visibility or screen reader behavior.
+
 ### Does the declaration matter, and who owns it?
 
 Run the [presence experiment](../../scripts/analytical-inventory/holder-presence/replay.mjs)

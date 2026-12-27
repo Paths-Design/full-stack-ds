@@ -46,6 +46,18 @@ export const otpTokenScopes = {
       ref: "semantic.input.size.medium.min-height",
       fallback: 32,
     },
+    "otp.color.background": {
+      name: "otp.color.background",
+      cssVar: "--fsds-otp-color-background",
+      ref: "semantic.color.background.secondary",
+      fallback: "#f7f7f7",
+    },
+    "otp.color.foreground.primary": {
+      name: "otp.color.foreground.primary",
+      cssVar: "--fsds-otp-color-foreground-primary",
+      ref: "semantic.color.foreground.primary",
+      fallback: "#141414",
+    },
     "otp.color.border": {
       name: "otp.color.border",
       cssVar: "--fsds-otp-color-border",

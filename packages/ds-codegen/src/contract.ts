@@ -91,6 +91,7 @@ export interface ContractTypeDef {
 }
 
 export interface ContractChannel {
+  cardinality?: { prop: string; single: string; multiple: string };
   description?: string;
   value: string;
   defaultValue?: string;

@@ -1,5 +1,5 @@
 import { type ComponentRef, forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import { findNodeHandle, Platform, requireNativeComponent, TextInput, UIManager, type NativeSyntheticEvent, type TextInputProps } from "react-native";
+import { findNodeHandle, Platform, requireNativeComponent, TextInput, UIManager, type NativeSyntheticEvent, type TextInputProps, type ViewProps } from "react-native";
 
 type InputHandle = Pick<TextInput, "focus">;
 type SettledEvent = NativeSyntheticEvent<{ target: number; text: string; eventCount: number }>;
@@ -10,10 +10,9 @@ type NativeProps = TextInputProps & {
 };
 let NativeInput: ReturnType<typeof requireNativeComponent<NativeProps>> | undefined;
 
-/** Android input that delivers text after native composition completes.
- * The iOS realization retains TextInput behavior and requires separate qualification.
- */
+/** Segmented input keeps provisional text inside the platform editor. */
 export const SettledTextInput = forwardRef<InputHandle, TextInputProps>(function SettledTextInput(props, ref) {
+  if (Platform.OS === "ios") return <IOSSettledInput {...props} ref={ref} />;
   if (Platform.OS !== "android") return <StandardInput {...props} ref={ref} />;
   return <AndroidSettledInput {...props} ref={ref} />;
 });
@@ -60,6 +59,44 @@ const AndroidSettledInput = forwardRef<InputHandle, TextInputProps>(function And
       if (value === undefined) setLocal(event.nativeEvent.text);
       // Rerender even when the controlled owner refuses the request.
       setRevision(current => current + 1);
+      onChange?.(event);
+      onChangeText?.(event.nativeEvent.text);
+    }} />;
+});
+
+type IOSProps = Pick<ViewProps, "style" | "testID"> & {
+  owner: { text: string; eventCount: number };
+  focusRequest: number;
+  fieldLabel?: string;
+  numeric: boolean;
+  oneTimeCode: boolean;
+  editable: boolean;
+  selectOnFocus: boolean;
+  onFieldFocus?: TextInputProps["onFocus"];
+  onFieldBlur?: TextInputProps["onBlur"];
+  onFieldKey?: TextInputProps["onKeyPress"];
+  onSettledText: (event: SettledEvent) => void;
+};
+let IOSInput: ReturnType<typeof requireNativeComponent<IOSProps>> | undefined;
+
+const IOSSettledInput = forwardRef<InputHandle, TextInputProps>(function IOSSettledInput(
+  { value, defaultValue, onChangeText, onChange, onKeyPress, inputMode, autoComplete,
+    readOnly, editable, accessibilityLabel, selectTextOnFocus, onFocus, onBlur, style, testID }, ref,
+) {
+  IOSInput ??= requireNativeComponent<IOSProps>("FsdsIOSInput");
+  const Input = IOSInput;
+  const [local, setLocal] = useState(defaultValue ?? "");
+  const [eventCount, setEventCount] = useState(0);
+  const [focusRequest, setFocusRequest] = useState(0);
+  useImperativeHandle(ref, () => ({ focus: () => setFocusRequest(count => count + 1) }), []);
+  return <Input style={style} testID={testID} fieldLabel={accessibilityLabel}
+    numeric={inputMode === "numeric"} oneTimeCode={autoComplete === "one-time-code"}
+    editable={editable !== false && !readOnly} selectOnFocus={!!selectTextOnFocus}
+    owner={{ text: value ?? local, eventCount }} focusRequest={focusRequest}
+    onFieldFocus={onFocus} onFieldBlur={onBlur} onFieldKey={onKeyPress}
+    onSettledText={event => {
+      setEventCount(event.nativeEvent.eventCount);
+      if (value === undefined) setLocal(event.nativeEvent.text);
       onChange?.(event);
       onChangeText?.(event.nativeEvent.text);
     }} />;

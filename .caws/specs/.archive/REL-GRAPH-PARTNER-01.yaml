@@ -1,0 +1,66 @@
+id: REL-GRAPH-PARTNER-01
+title: 'Preserve graph isolates and missing population standing in typed counterexamples'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Integrated typed peers retained the surviving isolate and repeated edges with missing populations unproven'
+created_at: '2026-12-20T09:55:48.085Z'
+updated_at: '2026-12-27T04:16:32.943Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/graph-projection.ts'
+    - 'packages/ds-codegen/src/analytical/graph-projection.test.ts'
+    - 'scripts/analytical-inventory/graph-occurrences'
+    - 'packages/ds-contracts/analytical-fixtures/graph-experiment.json'
+    - docs/architecture/analytical-relation-doctrine.md
+  out: []
+invariants:
+  - 'Preserve binding, ordered incidence and all nonremoved identities. No graph ledger promotion or alteration of the Stage 2 oracle.'
+acceptance:
+  - id: A1
+    given: 'two isolates, parallel edges, typed keys and a loop'
+    when: 'removing one isolate at a time'
+    then: 'both decoded peers preserve each predicted survivor and incidence order'
+  - id: A2
+    given: 'an existing mutation label'
+    when: 'challenging preservation'
+    then: 'choose a fresh identity and preserve cardinality and edges'
+  - id: A3
+    given: 'a declared relation called constructor'
+    when: 'node or edge rows are absent'
+    then: 'unproven with explicit empty and supplied controls and undeclared fields refused'
+non_functional: {}
+contracts:
+  - name: 'graph-partner'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Survivor j in source and both JSON peers with repeated typed endpoints and loop, then no isolates. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/gmain-graph.json and gmain-tests.log"
+    recorded_at: "2026-12-20T11:09:18.353Z"
+    command: "pnpm exec vitest run packages/ds-codegen/src/analytical/{corpus-integrity,graph-projection}.test.ts"
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/graph-projection.test.ts
+    commit_sha: "2558151fb27a2042e9805dc61238a80d70b1e3ec"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Occupied mutation identity yielded a fresh distinct label with unchanged cardinality and incidence. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/gmain-graph.json and gmain-tests.log
+    recorded_at: "2026-12-20T11:09:23.136Z"
+    command: "pnpm exec vitest run packages/ds-codegen/src/analytical/{corpus-integrity,graph-projection}.test.ts"
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/graph-projection.test.ts
+    commit_sha: "2558151fb27a2042e9805dc61238a80d70b1e3ec"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: Missing constructor node and edge rows both unproven. Explicit empty and undeclared controls exercised by graph partner tests. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/gmain-graph.json and gmain-tests.log
+    recorded_at: "2026-12-20T11:09:26.836Z"
+    command: "pnpm exec vitest run packages/ds-codegen/src/analytical/{corpus-integrity,graph-projection}.test.ts"
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/graph-projection.test.ts
+    commit_sha: "2558151fb27a2042e9805dc61238a80d70b1e3ec"

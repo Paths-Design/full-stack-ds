@@ -164,7 +164,8 @@
       "value": "value",
       "defaultValue": "defaultValue",
       "onChange": "onValueChange",
-      "valueType": "string | string[]"
+      "valueType": "string | string[]",
+      "cardinality": { "prop": "type", "single": "single", "multiple": "multiple" }
     }
   },
   "types": {
