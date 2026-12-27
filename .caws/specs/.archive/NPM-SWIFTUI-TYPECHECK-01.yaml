@@ -1,0 +1,38 @@
+id: NPM-SWIFTUI-TYPECHECK-01
+title: 'Keep SwiftUI initializer emission compatible with root type checking'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Root and codegen type checks pass with the existing compiler target and generated initializers remain unchanged.'
+created_at: '2026-12-20T17:40:53.029Z'
+updated_at: '2026-12-27T04:16:23.169Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'SwiftUI code generation used by the root TypeScript graph'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/swift/swiftui/component-source.ts'
+  out: []
+invariants:
+  - 'Keep the root compiler target and every emitted SwiftUI initializer byte unchanged'
+acceptance:
+  - id: A1
+    given: 'the SwiftUI generator reachable from the ES2021 root compilation'
+    when: 'checking the root and generating all targets'
+    then: 'both root and codegen type checks succeed and the generated tree contains no drift'
+non_functional: {}
+contracts:
+  - name: 'swiftui-initializers'
+    type: contract-test
+    path: 'packages/ds-codegen/src/frameworks/swift/swiftui/component-source.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "NPM-SWIFTUI-TYPECHECK-01/main-typecheck.log and main-drift.log exit 0 after 7891e188c. At 9ee3f5225 initializer and emission checks and index-final-{rail,drift,root,frameworks}.log exit 0. Generated SwiftUI output unchanged."
+    recorded_at: "2026-12-20T18:43:32.742Z"
+    command: pnpm run typecheck
+    exit_code: 0
+    commit_sha: bf25ba6c69e0913c9f77bac411517b2beb787964
