@@ -1723,6 +1723,17 @@
           "type": "string",
           "description": "Short type hint for the channel's value (e.g. \"number\", \"string | string[]\"). Use when the prop's TS type alone is not descriptive cross-language."
         },
+        "cardinality": {
+          "description": "Sibling mode prop selecting the scalar or array arm of a value channel.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "single", "multiple"],
+          "properties": {
+            "prop": { "type": "string", "minLength": 1 },
+            "single": { "type": "string", "minLength": 1 },
+            "multiple": { "type": "string", "minLength": 1 }
+          }
+        },
         "callbackKind": {
           "type": "string",
           "enum": [

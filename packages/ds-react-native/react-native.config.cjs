@@ -6,7 +6,6 @@ module.exports = {
         packageImportPath: 'import com.fullstackds.input.FsdsInputPackage;',
         packageInstance: 'new FsdsInputPackage()',
       },
-      ios: null,
     },
   },
 };

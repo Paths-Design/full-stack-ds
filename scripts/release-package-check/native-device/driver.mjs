@@ -277,7 +277,14 @@ function prepare(config, run) {
   // IBM_SEMERU removed in Gradle9. Pin the official compatible resolver using
   // Gradle's plugin-resolution API; installed native dependency bytes stay intact.
   // https://github.com/gradle/foojay-toolchains/blob/main/CHANGELOG.md
-  writeFileSync(join(config.host, "android/fsds-toolchain.init.gradle"), `gradle.beforeSettings { settings ->\n  settings.pluginManagement.resolutionStrategy.eachPlugin { details ->\n    if (details.requested.id.id == "org.gradle.toolchains.foojay-resolver-convention") {\n      println("FSDS toolchain: Foojay " + details.requested.version + " -> 1.0.0")\n      details.useVersion("1.0.0")\n    }\n  }\n}\n`);
+  writeFileSync(join(config.host, "android/fsds-toolchain.init.gradle"), `gradle.beforeSettings { settings ->\n  settings.pluginManagement.resolutionStrategy.eachPlugin { details ->\n    if (details.requested.id.id == "org.gradle.toolchains.foojay-resolver-convention") {\n      println("FSDS toolchain: Foojay " + details.requested.version + " -> 1.0.0")\n      details.useVersion("1.0.0")\n    }\n  }\n}\ngradle.beforeProject { project ->
+  if (project.path == ":fsds_react-native") {
+    // Keep Gradle outputs outside the installed package. Its full inventory
+    // must still match the archive after the release build.
+    project.layout.buildDirectory.set(project.rootProject.layout.buildDirectory.dir("fsds-input"))
+  }
+}
+`);
   run("install", "corepack", ["pnpm", "install", "--ignore-workspace", "--node-linker=hoisted", "--ignore-scripts"]);
   for (const row of rows) {
     assert.deepEqual(files(join(config.host, "node_modules/@fsds", row.short)), files(join(config.evidence, "unpacked-" + row.short, "package")), `Installed ${row.name} differs from its archive`);
@@ -287,6 +294,17 @@ function prepare(config, run) {
   assert.deepEqual(current.source, before, "Source changed during preparation");
   save(join(config.evidence, "prepared.json"), { config, inputs: current, identity: digest(current) });
 }
+export function assertInputAutolink(host, autolink, packageList) {
+  const expected = join(host, "node_modules/@fsds/react-native");
+  const dependency = autolink.dependencies["@fsds/react-native"];
+  assert.equal(dependency?.root, expected, "Unexpected adapter root");
+  const android = dependency.platforms?.android;
+  assert.equal(android?.sourceDir, join(expected, "android"), "Unexpected adapter sources");
+  assert.equal(android.packageInstance, "new FsdsInputPackage()", "Unexpected adapter instance");
+  assert.equal(android.packageImportPath, "import com.fullstackds.input.FsdsInputPackage;", "Unexpected adapter import");
+  assert.equal(packageList.match(/^\s*new com\.fullstackds\.input\.FsdsInputPackage\(\),?\s*$/gm)?.length, 1, "Expected one generated adapter registration");
+}
+
 function build(config, run, prepared) {
   assertBound(prepared, inputs(config, run));
   const tools = androidTools(config);
@@ -307,15 +325,27 @@ function build(config, run, prepared) {
   assert.match(badging, /^native-code: 'arm64-v8a'\s*$/m);
   const autolinkFile = join(config.host, "android/build/generated/autolinking/autolinking.json"), autolink = json(autolinkFile);
   assert.equal(realpathSync(autolink.dependencies["react-native-svg"].root), join(config.host, "node_modules/react-native-svg"));
+  const packageList = join(config.host, "android/app/build/generated/autolinking/src/main/java/com/facebook/react/PackageList.java");
+  assertInputAutolink(config.host, autolink, readFileSync(packageList, "utf8"));
+  copyFileSync(packageList, join(config.evidence, "PackageList.java"));
   copyFileSync(autolinkFile, join(config.evidence, "autolinking.json"));
-  save(join(config.evidence, "built.json"), { inputs: prepared.inputs, identity: prepared.identity, ...retained, tools, applicationId: "com.fsdspackedconsumer", sources, autolinkingSha256: hashFile(join(config.evidence, "autolinking.json")) });
+  save(join(config.evidence, "built.json"), { inputs: prepared.inputs, identity: prepared.identity, ...retained, tools, applicationId: "com.fsdspackedconsumer", sources, packageListSha256: hashFile(join(config.evidence, "PackageList.java")), autolinkingSha256: hashFile(join(config.evidence, "autolinking.json")) });
 }
+export function assertRetainedAutolink(config, built) {
+  const metadata = join(config.evidence, "autolinking.json");
+  const registration = join(config.evidence, "PackageList.java");
+  assertFileHash(metadata, built.autolinkingSha256);
+  assertFileHash(registration, built.packageListSha256);
+  assertInputAutolink(config.host, json(metadata), readFileSync(registration, "utf8"));
+}
+
 function install(config, run, prepared, options) {
   assert.ok(options.serial && options.avd, "Explicit --serial and --avd are required");
   assert.match(options.serial, /^[A-Za-z0-9._:-]+$/);
   const built = json(join(config.evidence, "built.json")), current = inputs(config, run);
   assertBound(prepared, current);
   assertBound(built, current);
+  assertRetainedAutolink(config, built);
   for (const name of ["apk", "bundle", "rawMap", "hermesMap"]) assertFileHash(built[name].path, built[name].sha256);
   const adb = (label, args) => run(label, join(config.sdk, "platform-tools/adb"), ["-s", options.serial, ...args]);
   assert.equal(adb("device-state", ["get-state"]).trim(), "device");

@@ -7,6 +7,7 @@ import { join } from "node:path";
 const paths = [
   "android/build.gradle",
   "android/src/main/AndroidManifest.xml",
+  "android/src/main/java/com/fullstackds/input/DisclosureGroupManager.java",
   "android/src/main/java/com/fullstackds/input/FsdsInputPackage.java",
   "android/src/main/java/com/fullstackds/input/SettledEditText.java",
   "android/src/main/java/com/fullstackds/input/SettledInputManager.java",

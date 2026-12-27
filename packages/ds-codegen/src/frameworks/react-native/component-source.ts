@@ -1,5 +1,6 @@
 import { formattedPropRead } from "../../formatted-prop.js";
 import { canHostFormattedValue } from "../native-formatted-content.js";
+import { emitDisclosure } from "./disclosure.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { projectedCollections } from "../../projected-collection.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
@@ -113,7 +114,9 @@ export function generateReactNativeComponentSource(
 }
 
 function generateReactNativeComponentFile(ir: ComponentIR): string {
-  const component = isCompoundSelectionContainer(ir)
+  const component = isCompoundStateContainer(ir) && isDisclosureContainer(ir)
+    ? emitDisclosure(ir, node => emitNodeChildren(node, ir, 4, "Pressable").join("\n"))
+    : isCompoundSelectionContainer(ir)
     ? emitCompoundSelectionComponent(ir)
     : nativeHighlightTransform(ir)
       ? emitHighlightPresentation(ir, nativeHighlightTransform(ir)!)
@@ -498,6 +501,11 @@ function emitImports(ir: ComponentIR, component: string, usesReactNode: boolean)
   } else {
     collectRnComponents(ir.dom, rnValueImports, ir);
   }
+  if (isCompoundStateContainer(ir) && isDisclosureContainer(ir)) {
+    rnTypeImports.add("ViewProps");
+    rnValueImports.add("Platform");
+    rnValueImports.add("requireNativeComponent");
+  }
   if (usesLinking(ir.dom)) rnValueImports.add("Linking");
   if (isCheckboxControl(ir)) rnValueImports.add("View");
   if (isCheckboxControl(ir)) rnValueImports.add("Pressable");
@@ -536,6 +544,15 @@ function emitImports(ir: ComponentIR, component: string, usesReactNode: boolean)
   else rnValueImports.delete("Text as RNText");
   const reactImports = new Set<string>();
   if (usesReactNode) reactImports.add("ReactNode");
+  if (component.includes("<SettledTextInput") && !/<TextInput(?:\s|\/?>)/.test(component)) {
+    rnValueImports.delete("TextInput");
+    rnTypeImports.add("TextInput");
+  }
+  if (ir.compositeControl?.interactionModel === "segmented-text") {
+    if (ir.compositeControl.segmentPolicy) rnValueImports.add("Platform");
+    reactImports.add("useRef");
+    reactImports.add("useLayoutEffect");
+  }
   if (usage.channelSetters.size > 0) {
     reactImports.add("useCallback");
   }
@@ -571,6 +588,7 @@ function emitImports(ir: ComponentIR, component: string, usesReactNode: boolean)
       .map((name) => (name === "ReactNode" ? "type ReactNode" : name))
       .join(", ")} } from "react";`,
     ir.pagedSet ? `import { usePagedSet } from "../../primitives/hooks/usePaging";` : "",
+    component.includes("<SettledTextInput") ? `import { SettledTextInput } from "../../primitives/settled-text-input";` : "",
     ir.dateGrid ? `import { useDateGrid } from "../../primitives/hooks/useDateGrid";` : "",
     ir.transfer ? `import { useTransferList } from "../../primitives/hooks/useTransferList";` : "",
     nativeMotionImports(component),
@@ -585,7 +603,7 @@ function emitImports(ir: ComponentIR, component: string, usesReactNode: boolean)
     nativeHighlightTransform(ir)
       ? `import { prepareSourceLines } from "../../primitives/highlight/source-model";`
       : "",
-    isCompoundSelectionContainer(ir)
+    isCompoundStateContainer(ir)
       ? `import { createCompoundContext } from "../../primitives/hooks";`
       : "",
     ir.motion.sequence
@@ -754,6 +772,10 @@ function collectRuntimeUsage(ir: ComponentIR): RuntimeUsage {
     channelSetters: new Set(),
     channelValues: new Set(),
   };
+  const policy = ir.compositeControl?.segmentPolicy;
+  if (policy) {
+    for (const prop of [policy.modeProp, policy.completionProp, policy.lengthProp]) usage.props.add(safePropName(ir, prop));
+  }
   if (ir.pagedSet) {
     usage.channels.add(ir.pagedSet.channel);
     usage.channelValues.add(ir.pagedSet.channel);
@@ -1077,6 +1099,59 @@ function emitComponent(ir: ComponentIR): string {
     usage.channels.has(candidate.name),
   )) {
     lines.push(...emitChannelState(ir, channel, usage.channelSetters.has(channel.name), usage.channelValues.has(channel.name)));
+  }
+  if (ir.compositeControl?.interactionModel === "segmented-text") {
+    const value = ir.compositeControl.channel.name;
+    const policy = ir.compositeControl.segmentPolicy;
+    const completion = policy && safePropName(ir, policy.completionProp);
+    const length = policy && safePropName(ir, policy.lengthProp);
+    const mode = policy && safePropName(ir, policy.modeProp);
+    lines.push(
+      ...(policy ? [
+        `  const segmentPattern = useMemo(() => ${mode} === "alphanumeric" ? /^[\\p{L}\\p{Nd}]+$/u : /^\\p{Nd}+$/u, [${mode}]);`,
+      ] : []),
+      "  const segmentFields = useRef(new Map<number, Pick<TextInput, 'focus'>>());",
+      "  const activeSegment = useRef<number | null>(null);",
+      ...(policy ? [
+        "  // iOS may deliver additional keys to the old field before native focus catches up.",
+        "  // Several key presses can precede one native change while focus is moving.",
+        "  const typedKey = useRef<{ index: number; keys: string } | null>(null);",
+        "  const typing = useRef<{ next: string; cursor: number; targets: number[]; length: number; mode: string } | null>(null);",
+      ] : []),
+      "  const [segmentRequest, setSegmentRequest] = useState<{ next: string; focus: number; origin: number; sender: number; previous: string; length?: number; mode?: string } | null>(null);",
+      "  useLayoutEffect(() => {",
+      ...(policy ? [
+        `    if (typing.current && (typing.current.next !== ${value} || typing.current.length !== ${length} || typing.current.mode !== ${mode})) typing.current = null;`,
+      ] : []),
+      "    if (!segmentRequest) return;",
+      `    const samePolicy = ${policy ? `segmentRequest.length === ${length} && segmentRequest.mode === ${mode}` : "true"};`,
+      "    // Retain an unconfirmed edit only while its originating field owns focus.",
+      `    if (samePolicy && segmentRequest.previous !== segmentRequest.next && ${value} === segmentRequest.previous && (activeSegment.current === segmentRequest.origin || activeSegment.current === segmentRequest.sender)) return;`,
+      "    setSegmentRequest(null);",
+      "    if (!samePolicy) return;",
+      `    if (${value} !== segmentRequest.next) return;`,
+      ...(policy ? [
+        "    // Requests can commit before an earlier native focus event is delivered.",
+        "    if (typing.current) typing.current.targets.push(segmentRequest.focus);",
+      ] : []),
+      "    segmentFields.current.get(segmentRequest.focus)?.focus();",
+      `  }, [segmentRequest, ${value}${policy ? `, ${length}, ${mode}` : ""}]);`,
+      ...(policy ? [
+        "  // A parent may validate asynchronously. Only a committed change can confirm an edit.",
+        "  const pendingCompletion = useRef<{ previous: string; next: string; length: number; mode: string } | null>(null);",
+        "  useLayoutEffect(() => {",
+        "    const edit = pendingCompletion.current;",
+        "    if (!edit) return;",
+        `    if (${length} !== edit.length || ${mode} !== edit.mode) {`,
+        "      pendingCompletion.current = null;",
+        "      return;",
+        "    }",
+        `    if (${value} === edit.previous) return;`,
+        "    pendingCompletion.current = null;",
+        `    if (${value} === edit.next) ${completion}?.(${value});`,
+        `  }, [${value}, ${length}, ${mode}, ${completion}]);`,
+      ] : []),
+    );
   }
   if (ir.pagedSet) {
     const page = ir.pagedSet;
@@ -1888,7 +1963,8 @@ function emitNode(
   const pad = INDENT.repeat(depth);
   let rendered: string;
   if (VOID_RN_COMPONENTS.has(component) || childLines.length === 0) {
-    rendered = [`${pad}<${component}`, ...attrs, `${pad}/>`].join("\n");
+    const host = component === "TextInput" && node.segmentPolicy ? "SettledTextInput" : component;
+    rendered = [`${pad}<${host}`, ...attrs, `${pad}/>`].join("\n");
   } else {
     rendered = [`${pad}<${component}`, ...attrs, `${pad}>`, ...childLines, `${pad}</${component}>`].join("\n");
   }
@@ -2140,6 +2216,11 @@ function emitNodeProps(
       if (component === "TextInput") {
         const readOnly = textInputReadOnlyExpr(node, ir);
         props.push(`${pad}editable={!(${expr}${readOnly ? ` || ${readOnly}` : ""})}`);
+        if (node.segmentedText && readOnly) {
+          // Android's accessibilityState.disabled=false re-enables a noneditable field.
+          accessibilityState.push(`disabled: ${expr} ? true : undefined`);
+          continue;
+        }
       }
       else props.push(`${pad}disabled={${expr}}`);
       accessibilityState.push(`disabled: ${expr}`);
@@ -2255,7 +2336,12 @@ function emitNodeProps(
       continue;
     }
     if ((name === "aria-readonly" || name === "readonly") && component === "TextInput") {
-      props.push(`${pad}readOnly={Boolean(${expr})}`);
+      // RN gives readOnly=false precedence over editable=false. Segmented
+      // fields with a disabled binding already combine both in editable.
+      if (!node.segmentedText || !node.bindings.disabled) {
+        const readOnly = `Boolean(${expr})`;
+        props.push(`${pad}readOnly={${readOnly}}`);
+      }
       continue;
     }
     if (name === "href" && component === "Pressable") {
@@ -2267,6 +2353,102 @@ function emitNodeProps(
   for (const [eventName, binding] of Object.entries(node.events)) {
     const eventProp = eventPropFor(component, eventName);
     if (!eventProp) continue;
+    if (node.segmentedText && component === "TextInput" && binding.kind === "channelUpdate" && binding.op === "setCharAt" && eventName === "input") {
+      const index = bindingExpr(binding.operands[0], ir);
+      const current = binding.channel;
+      const setter = `set${capitalize(current)}Value`;
+      const disabled = node.bindings.disabled ? bindingExpr(node.bindings.disabled, ir) : "false";
+      const readOnlyBinding = node.bindings["aria-readonly"] ?? node.bindings.readonly;
+      const readOnly = readOnlyBinding ? bindingExpr(readOnlyBinding, ir) : "false";
+      const channel = ir.behavior.normalizedChannels.find(candidate => candidate.name === current);
+      if (!channel) throw new Error("Missing segmented input channel: " + current);
+      const policy = node.segmentPolicy;
+      const length = policy && safePropName(ir, policy.lengthProp);
+      props.push(
+        ...(policy ? [
+          `${pad}inputMode={${safePropName(ir, policy.modeProp)} === "alphanumeric" ? "text" : "numeric"}`,
+          `${pad}autoCorrect={false}`,
+          `${pad}autoCapitalize="none"`,
+          ...(node.attrs.autocomplete === "one-time-code" ? [`${pad}autoComplete={${index} === 0 ? "one-time-code" : "off"}`] : []),
+        ] : []),
+        `${pad}ref={field => { if (field) segmentFields.current.set(${index}, field); else segmentFields.current.delete(${index}); }}`,
+        `${pad}value={${current}.charAt(${index}).trim()}`,
+        `${pad}selectTextOnFocus`,
+        `${pad}onFocus={() => {`,
+        `${pad}  activeSegment.current = ${index};`,
+        ...(policy ? [
+          `${pad}  typedKey.current = null;`,
+          `${pad}  const acknowledged = typing.current?.targets.indexOf(${index}) ?? -1;`,
+          `${pad}  if (acknowledged < 0 || (typing.current && typing.current.cursor <= ${index})) typing.current = null;`,
+          `${pad}  else typing.current?.targets.splice(0, acknowledged + 1);`,
+        ] : []),
+        `${pad}  setSegmentRequest(edit => edit?.origin === ${index} ? edit : null);`,
+        `${pad}}}`,
+        `${pad}onBlur={() => {`,
+        `${pad}  if (activeSegment.current === ${index}) activeSegment.current = null;`,
+        ...(policy ? [
+          `${pad}  if (typedKey.current?.index === ${index}) typedKey.current = null;`,
+          `${pad}  if (typing.current?.targets.length === 0) typing.current = null;`,
+        ] : []),
+        `${pad}  setSegmentRequest(edit => edit?.origin === ${index} ? null : edit);`,
+        `${pad}}}`,
+        `${pad}onKeyPress={({ nativeEvent: { key } }) => {`,
+        `${pad}  if (${disabled}) return;`,
+        ...(policy ? [
+          `${pad}  const queued = typedKey.current?.index === ${index} ? typedKey.current.keys : "";`,
+          `${pad}  typedKey.current = Platform.OS === "ios" && !(${readOnly}) && key.length === 1 && segmentPattern.test(key)`,
+          `${pad}    ? { index: ${index}, keys: (queued + key).slice(0, ${length} + 1) } : null;`,
+          `${pad}  if (!typedKey.current) typing.current = null;`,
+        ] : []),
+        `${pad}  if (key === "ArrowLeft" || (key === "Backspace" && !(${readOnly}) && !${current}.charAt(${index}).trim())) segmentFields.current.get(${index} - 1)?.focus();`,
+        `${pad}  if (key === "ArrowRight") segmentFields.current.get(${index} + 1)?.focus();`,
+        `${pad}}}`,
+        `${pad}onChangeText={text => {`,
+        `${pad}  if (${disabled} || ${readOnly}) return;`,
+        `${pad}  if (controlled${capitalize(current)} !== undefined && !${channel.changeHandlerProp}) return;`,
+        ...(policy ? [
+          `${pad}  const pressed = typedKey.current;`,
+          `${pad}  typedKey.current = null;`,
+          `${pad}  const keys = pressed?.index === ${index} && activeSegment.current === ${index} ? pressed.keys : "";`,
+          `${pad}  const burst = keys && text.includes(keys.slice(-1)) ? typing.current : null;`,
+          `${pad}  typing.current = null;`,
+          `${pad}  const start = burst?.cursor ?? ${index};`,
+          `${pad}  const previous = burst?.next ?? ${current};`,
+          `${pad}  const payload = burst ? keys : text;`,
+          `${pad}  if (text && (!segmentPattern.test(text) || payload.length > ${length} - start || Array.from(text).length !== text.length)) return;`,
+        ] : [
+          `${pad}  const start = ${index};`,
+          `${pad}  const previous = ${current};`,
+          `${pad}  const payload = text.slice(-1);`,
+        ]),
+        `${pad}  const next = (previous.padEnd(start, " ").slice(0, start) + (payload || " ") + previous.slice(start + (payload.length || 1))).trimEnd();`,
+        `${pad}  const focus = payload ? ${policy ? `Math.min(start + payload.length, ${length} - 1)` : "start + 1"} : start - 1;`,
+        ...(policy ? [
+          `${pad}  if (keys && payload === keys && start + keys.length < ${length}) {`,
+          `${pad}    typing.current = { next, cursor: start + keys.length, targets: burst?.targets ?? [], length: ${length}, mode: ${safePropName(ir, policy.modeProp)} };`,
+          `${pad}  }`,
+        ] : []),
+        `${pad}  setSegmentRequest({ next, focus, origin: ${policy ? "burst?.targets[0] ?? " : ""}${index}, sender: ${index}, previous: ${current}, ${policy ? `length: ${length}, mode: ${safePropName(ir, policy.modeProp)}` : ""} });`,
+        `${pad}  if (next !== previous) {`,
+        ...(policy ? [
+          `${pad}    pendingCompletion.current = next.length === ${length} && segmentPattern.test(next)`,
+          `${pad}      ? { previous: ${current}, next, length: ${length}, mode: ${safePropName(ir, policy.modeProp)} } : null;`,
+        ] : []),
+        ...(policy ? [
+          `${pad}    // Preserve each requested change. Only the owner's committed value can complete.`,
+          `${pad}    let last = previous;`,
+          `${pad}    if (keys === payload) for (let size = 1; size < keys.length; size++) {`,
+          `${pad}      const prefix = next.slice(0, start + size) + previous.slice(start + size);`,
+          `${pad}      if (prefix !== last) ${setter}(prefix);`,
+          `${pad}      last = prefix;`,
+          `${pad}    }`,
+          `${pad}    if (next !== last) ${setter}(next);`,
+        ] : [`${pad}    ${setter}(next);`]),
+        `${pad}  }`,
+        `${pad}}}`,
+      );
+      continue;
+    }
     if (component === "Pressable" && node.tag === "a" && eventProp === "onPress") continue;
     props.push(`${pad}${eventProp}={${eventHandlerExpr(component, eventName, binding, ir, node.activation)}}`);
   }
@@ -3658,6 +3840,20 @@ function styleObjectLiteral(entries: JoinedStyleEntry[]): string {
 
 function nativeStyleForKey(ir: ComponentIR, key: string): string {
   const entries: string[] = [];
+  if (ir.dom && ir.compositeControl?.interactionModel === "segmented-text") {
+    const part = findDomNodeForPart(ir.dom, key);
+    if (part?.children.some(child => child.segmentedText)) {
+      entries.push('flexDirection: "row"');
+      pushStyle(entries, "gap", tokenNumberAccessForStyle(ir, "root", "box-model.gap"));
+    }
+    if (part?.segmentedText) {
+      entries.push('flex: 1', 'minHeight: 44', 'textAlign: "center"', 'borderWidth: 1');
+      pushStyle(entries, "borderColor", tokenStringByName(ir, "root", [".color.border.default", ".color.border"]));
+      pushStyle(entries, "borderRadius", tokenNumberByName(ir, "root", [".size.radius", ".border.radius"]));
+      pushStyle(entries, "color", tokenStringByName(ir, "root", [".color.foreground.primary"]));
+      pushStyle(entries, "backgroundColor", tokenStringByName(ir, "root", [".color.background"]));
+    }
+  }
   if (projectedCollections(ir).some(node => node.part === key)) {
     for (const rule of ir.nativeStyleRules?.rules ?? []) {
       if (rule.part !== key || rule.predicates.length || rule.pseudo) continue;
