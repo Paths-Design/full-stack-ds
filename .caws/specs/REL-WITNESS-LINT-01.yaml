@@ -1,10 +1,11 @@
 id: REL-WITNESS-LINT-01
 title: 'Remove unused replay binding without changing witness observations'
 mode: fix
-lifecycle_state: active
-worktree: witness-lint
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Replay binding and ES2021 own-key repair landed; replay output unchanged'
 created_at: '2026-12-26T19:29:51.416Z'
-updated_at: '2026-12-26T19:29:57.608Z'
+updated_at: '2026-12-27T04:32:08.853Z'
 created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
 blast_radius:
   modules:
@@ -14,6 +15,11 @@ operational_rollback_slo: 5m
 scope:
   in:
     - 'scripts/analytical-inventory/witness-renaming/replay.mjs'
+    - packages/ds-codegen/src/analytical/alpha-rename.ts
+    - packages/ds-codegen/src/analytical/quotient.ts
+    - packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    - packages/ds-contracts/analytical-fixtures/erasure-footprints.json
+    - packages/ds-contracts/analytical-fixtures/closures-stage2.json
   out: []
 invariants:
   - 'The submitted operand still reaches side through the original row'
@@ -26,3 +32,12 @@ non_functional: {}
 contracts:
   - name: 'witness-replay'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "At fda2e46ab: full lint exit 0 with zero warnings; replay.mjs on main and lane byte-identical except the two revision fields (144 trials, 32 rejected, 112 judged, 0 failures); freeze:check exit 0; 1251 analytical tests and typecheck pass"
+    recorded_at: "2026-12-27T04:32:07.742Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/witness-renaming/replay.mjs
+    exit_code: 0
+    artifact_path: tmp/takeover/logs/witness-lint/replay.log
+    commit_sha: fda2e46ab
