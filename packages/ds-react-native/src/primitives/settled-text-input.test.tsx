@@ -6,6 +6,7 @@ import { SettledTextInput } from "./settled-text-input";
 const android = vi.hoisted(() => ({ send: vi.fn(), register: vi.fn(() => "NativeInput") }));
 vi.mock("react-native", () => ({
   Platform: { OS: "android" },
+  TextInput: "StandardInput",
   requireNativeComponent: android.register,
   findNodeHandle: (node: { tag: number } | null) => node?.tag ?? null,
   UIManager: { dispatchViewManagerCommand: android.send },
@@ -41,5 +42,42 @@ it("reconciles refused edits at the delivered event count and focuses without re
     expect(request).toHaveBeenCalledTimes(1);
   } finally {
     act(() => renderer.unmount());
+  }
+});
+
+it("binds iOS ownership, accessibility and focus to settled native edits only", async () => {
+  const { Platform } = await import("react-native");
+  const before = Platform.OS;
+  const ref = createRef<{ focus(): void }>();
+  const request = vi.fn();
+  let renderer: ReactTestRenderer | undefined;
+  const field = (value: string) => (
+    <SettledTextInput ref={ref} value={value} inputMode="numeric" autoComplete="one-time-code"
+      accessibilityLabel="Code character" onChangeText={request} />
+  );
+  try {
+    Platform.OS = "ios";
+    act(() => { renderer = create(field("4")); });
+    expect(android.register).toHaveBeenCalledWith("FsdsIOSInput");
+    const native = renderer!.root.find(node => String(node.type) === "NativeInput");
+    expect(native.props).toMatchObject({
+      owner: { text: "4", eventCount: 0 }, fieldLabel: "Code character",
+      numeric: true, oneTimeCode: true, focusRequest: 0,
+    });
+    expect(native.props.onChange).toBeUndefined();
+    expect(native.props.onChangeText).toBeUndefined();
+    act(() => native.props.onSettledText({ nativeEvent: { text: "5", eventCount: 1 } }));
+    expect(request.mock.calls).toEqual([["5"]]);
+    expect(native.props.owner).toEqual({ text: "4", eventCount: 1 });
+    act(() => renderer!.update(field("5")));
+    expect(native.props.owner).toEqual({ text: "5", eventCount: 1 });
+    act(() => ref.current?.focus());
+    expect(native.props.focusRequest).toBe(1);
+    act(() => renderer!.update(field("")));
+    expect(native.props.owner).toEqual({ text: "", eventCount: 1 });
+    expect(request).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => renderer?.unmount());
+    Platform.OS = before;
   }
 });

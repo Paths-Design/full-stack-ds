@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="probe.otp">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+  <application android:label="OTP device probe" />
+  <instrumentation android:name="probe.otp.OtpProbe" android:targetPackage="com.fsdspackedconsumer" />
+</manifest>
