@@ -86,7 +86,7 @@ describe("Toast — unit", () => {
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Toast aria-label="Test Toast" regionLabel={"placeholder"} dismissLabel={"placeholder"} open={true}><span>content</span></Toast></>);
+    const { baseElement } = render(<><Toast regionLabel="Test Toast" dismissLabel={"placeholder"} open={true}><span>content</span></Toast></>);
     const component = baseElement.querySelector('[data-fsds-component="toast"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };

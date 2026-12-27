@@ -4,8 +4,8 @@ authority: architecture
 status: implemented
 title: Box-Model Primitive Slot Pool
 owner: "@darianrosebrook"
-updated: 2026-12-20
-verified_at_commit: e7a37789c37e43f7c058d8349f11c1e4cf94197f
+updated: 2026-12-25
+verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
 governs:
   - packages/ds-contracts/box-model.primitive.schema.json
   - packages/ds-contracts/primitives/BoxModel.primitive.json
@@ -32,9 +32,34 @@ The shared `primitives/box-model.css` stylesheet is emitted once per Web framewo
 
 Each `[data-fsds-component]` boundary resets the public `--fsds-box-model-*` variables to `initial` using `:where(...)` for zero specificity in light DOM. `initial` here means an unset custom property. It intentionally does **not** assign a universal zero or auto that would mask a component's authored design. Concrete defaults live at the component's consumer sites, including `resolvesTo` fallbacks.
 
-The rendered box carries `data-fsds-box`; shared geometry rules target that marker. React, Vue, and Svelte put both markers on the same root. Angular and Lit have a component host boundary and a separate inner box: overrides set on the host inherit to that box without applying padding twice. Lit emits the boundary reset with `:host(...)` inside its shadow context. Svelte's primitive explicitly forwards both markers. Angular primitive layout uses layered CSS rather than inline host styles, so component and consumer controls can win.
+Shared geometry rules target the element carrying `data-fsds-box`. The
+component boundary and the rendered box can be the same element. React,
+Vue and Svelte place both markers on the root. Svelte’s primitive forwards
+both markers. When an Angular or Lit host wraps an inner box, an override
+on the host reaches the inner box by inheritance. Lit resets the boundary
+with `:host(...)` inside the shadow tree. Angular primitive layout uses
+layered CSS so that component and consumer rules can take precedence.
 
-Generated component token stylesheets no longer redeclare the same root box-model pool. Variant, state, and part defaults also lower to property fallbacks; they no longer populate the public shared override variables. Box overrides stay local to each boundary instead of inheriting into unrelated nested components.
+Check the part’s role before deciding which element owns its geometry.
+[The list ownership rules](../../../packages/ds-codegen/src/list-ownership.ts)
+distinguish a projected item in NavList, Breadcrumbs or NavTree from a
+Shuttle option. Both can use `li`. Moving an option’s role to a generic
+list-item host would break its association with the listbox.
+
+Identify the element that owns the geometry before moving either marker.
+In the [Angular branch example](../../../packages/ds-angular/README.md#navigation-branches),
+`li[fsdsNavTree]` is the list item, host and rendered box. Both markers
+belong on that element. In the [Lit branch example](../../../packages/ds-lit/README.md#navigation-branches),
+the caller supplies the list item. The custom element carries the boundary
+and its shadow root contains the box. Apply `--fsds-box-model-padding-inline-start`
+to each host, then clear it. Check that exactly one box gains the requested
+padding and returns to its initial padding. A marker on a projected child
+cannot establish that the parent owns its geometry. See
+`packages/ds-codegen/src/frameworks/box-boundary.test.ts`.
+
+Variant, state and part defaults lower to property fallbacks. Public shared
+override variables stay local to each boundary so unrelated nested
+components retain their own defaults.
 
 Within the existing `components` cascade layer, the shared order is:
 

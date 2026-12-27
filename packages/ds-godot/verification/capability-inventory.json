@@ -3,12 +3,12 @@
   "limitations": "API presence is not semantic support. A lowered disposition states the family has a lowering; pending and refused leaves block full-parity claims, and a component's emitted flag says whether the planner admits it at all. variance records plan-shape exclusions of target-lowered facts; it is a recorded disagreement, not support. Regenerate with --write; --check fails on drift.",
   "boundary": {
     "schema": "godot-support-boundary.v1",
-    "rules": 174,
+    "rules": 175,
     "corpusComponents": 55,
     "counts": {
-      "lowered": 9016,
+      "lowered": 9021,
       "pending": 16,
-      "refused": 8701
+      "refused": 8708
     },
     "deadRules": []
   },
@@ -680,7 +680,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "4620086da818865cb106941a935bddcf3045452052147406af3d935376286699",
+      "contractSha256": "2bbc08c55c0536a43458301b27903dca0e81a6153d5dd7e726013cb520271316",
       "sidecarSha256": {
         "tokens": "cb02a4ccf6875924a4afd3a62e3446128a5a802e55f6c093e97f25615597f372",
         "styles": "2a062e441ac3651419bf9085295d4bfaed3c6c6d28dc4bced091634729dcf1e0"
@@ -701,7 +701,7 @@
           "filter"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 27
+        "nonClaimCount": 29
       },
       "variance": [
         {
@@ -739,11 +739,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 271,
+          "lowered": 276,
           "pending": 0,
-          "refused": 434
+          "refused": 441
         },
-        "digest": "30542830854683defc67f00a7c944866b6020396a9cfcdf2bf06a28232796f4e"
+        "digest": "45399fe1ba35c6091a53411c353e3d55273ae549ee6eced495b4aa38f4ffb92c"
       }
     },
     {
@@ -1271,7 +1271,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "e404b37646cf859906e5473e4d7af487467a0af5ac3f7f2fecc17387578955ed",
+      "contractSha256": "1c4f62ef709e01d4277cfb563d9169db7d2645304b7b95e38a71518db80542b0",
       "sidecarSha256": {
         "tokens": "27c324f09194c7f08d1886676adef3a86d3a9325e2891d22789b4e1aaa395fc8",
         "styles": "1b31e29d23fe54e9532d4fcd92b70fec0938fc49c8adf2ece544a9b1bfaea926"

@@ -56,6 +56,28 @@ to `false` to allow visible overflow and remove that viewport tab stop.
 Supply the required `contentLabel` to name the surrounding region.
 The optional `ariaLabel` names the native table separately.
 
+## Navigation branches
+
+Give each branch and subpage a native list item. Keep the inner `<ul>` in your HTML so that the browser parses the subpage inside the branch before the custom elements register.
+
+The `label` property supplies the visible heading. If the branch needs a separate accessible name, set `aria-label` on the outer `<li>`. The `fsds-nav-tree` host has no list item role.
+
+```html
+<ul>
+  <li>
+    <fsds-nav-tree label="Guides" href="/guides">
+      <ul>
+        <li>
+          <fsds-nav-tree-item>
+            <a href="/guides/start" aria-current="page">Getting started</a>
+          </fsds-nav-tree-item>
+        </li>
+      </ul>
+    </fsds-nav-tree>
+  </li>
+</ul>
+```
+
 ## License
 
 MIT, copyright DesignPaths, LLC. The bundled THIRD_PARTY_NOTICES preserves upstream Lucide and Feather attribution and license texts. The distributed icon catalog excludes the adapted glyphs identified there.

@@ -482,6 +482,7 @@ describe("C1 — coverage: every kernel coordinate is ratified", () => {
       "assertion.aggregate.nulls:exclude~<absent>",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.from#incidence",
       "relation.derivedBy.graph.requiresConservation",
       "relation.derivedBy.graph.value#incidence",
       "relation.derivedBy.graph.value#present",
@@ -1693,6 +1694,30 @@ describe("C1f — an erasure the boundary REFUSES is not a quotient, and no corp
     expect(canonical(erase(base, incidence))).toBe(canonical(erase(patched, incidence)));
   });
 
+  it.each([
+    ["graph", "routed", "edges", "reserve", "REL_FLOW_NOT_CONSERVED"],
+    ["project", "flat", "hierarchy", "sales", "REL_DERIVATION_DISCARDS_MEMBERSHIP"],
+  ])("isolates the %s input without changing fields or observations", (kind, name, left, right, code) => {
+    const id = "relation.derivedBy." + kind + ".from#incidence";
+    const matches = witnesses.filter(w => w.coordinates.join(" + ") === id);
+    expect(matches).toHaveLength(1);
+    const w = matches[0]!;
+    const a = resolveSide(w.a, oracle);
+    const b = resolveSide(w.b, oracle);
+    expect(a.outcome).toEqual(outcomeFrom("illegal", [code]));
+    expect(b.outcome).toEqual(outcomeFrom("admissible"));
+    const path = ".structure.relations." + name + ".derivedBy.from";
+    expect(changedPaths(a.fixture, b.fixture).filter(p => p !== ".id")).toEqual([path]);
+    const source = (fixture: typeof a.fixture) =>
+      (fixture.structure.relations[name]!.derivedBy as { from: string }).from;
+    expect([source(a.fixture), source(b.fixture)]).toEqual([left, right]);
+    for (const pair of [w, { ...w, a: w.b, b: w.a }]) {
+      const verdict = checkWitness(pair, kernel, oracle);
+      expect(verdict.failures).toEqual([]);
+      expect(verdict.ok).toBe(true);
+    }
+  });
+
   it("isolates graph requirement, value presence and field selection in both directions", () => {
     const prefix = "relation.derivedBy.graph.";
     for (const facet of ["requiresConservation", "value#present", "value#incidence"]) {
@@ -2291,7 +2316,7 @@ describe("C4b — CURRENT evidence standing: what the authority in force now sup
       expect(evidenceStanding(`relation.derivedBy.graph.${endpoint}#incidence`, support, holds))
         .toMatchObject({ state: "holding", via: "primitive" });
     }
-    expect(byClass).toEqual({ primitive: 71, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
+    expect(byClass).toEqual({ primitive: 73, "closure-accounted": 9, "required-derived-vocabulary": 3, suspended: 2 });
     // And the class boundary is real: every closure-accounted coordinate is
     // absent from the primitive set, by construction of `evidenceStanding`.
     for (const id of support.closureAccounted) {
@@ -2445,6 +2470,7 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.from#incidence",
       "relation.derivedBy.graph.requiresConservation",
       "relation.derivedBy.graph.value#incidence",
       "relation.derivedBy.graph.value#present",
@@ -2455,6 +2481,7 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "relation.derivedBy.kind:normalize~project",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
+      "relation.derivedBy.project.from#incidence",
       "structure.peers[]#arity",
     ]);
     expect(r.suspended).toEqual(["assertion.kind", "assertion.kind:aggregate~ratio-comparison"]);
@@ -2500,6 +2527,7 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.from#incidence",
       "relation.derivedBy.graph.requiresConservation",
       "relation.derivedBy.graph.value#incidence",
       "relation.derivedBy.graph.value#present",
@@ -2510,6 +2538,7 @@ describe("C4c — history is an INPUT to reconciliation, not a function of the p
       "relation.derivedBy.kind:normalize~project",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
+      "relation.derivedBy.project.from#incidence",
       "structure.peers[]#arity",
     ]);
     // And the historical dispositions are the same numbers as before.

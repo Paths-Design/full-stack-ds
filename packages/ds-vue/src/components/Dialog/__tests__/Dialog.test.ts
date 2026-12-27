@@ -124,24 +124,24 @@ describe("Dialog — portal (FEAT-PORTAL-MECHANISM-CROSS-FRAMEWORK-01)", () => {
     host.style.overflow = "hidden";
     document.body.appendChild(host);
 
-    mount(Dialog as Component, {
-      props: { open: true },
-      attrs: { "aria-label": "Portaled Dialog" },
+    const wrapper = mount(Dialog as Component, {
+      props: { open: true, dismissible: true, ariaLabel: "تأكيد", closeLabel: "إغلاق" },
       slots: { default: "body content" },
       attachTo: host,
     });
 
-    // Teleport relocates the root out of the wrapper, and fallthrough attrs
-    // (data-testid) do not reach a teleported root, so resolve it by its base
-    // class within document.body.
-    const dialogRoot = document.body.querySelector<HTMLElement>(".dialog");
-    expect(dialogRoot).not.toBeNull();
-    // Load-bearing assertion: the teleported root's parent is document.body,
-    // not the transform ancestor that would otherwise trap it.
-    expect(dialogRoot?.parentElement).toBe(document.body);
-    expect(host.contains(dialogRoot)).toBe(false);
-
-    host.remove();
+    try {
+      const dialogRoot = document.body.querySelector<HTMLElement>(".dialog");
+      expect(dialogRoot).not.toBeNull();
+      expect(dialogRoot?.parentElement).toBe(document.body);
+      expect(host.contains(dialogRoot)).toBe(false);
+      expect(dialogRoot?.querySelector('[role="dialog"]')).toHaveAccessibleName("تأكيد");
+      expect(dialogRoot?.querySelector("button.dialog__closeButton")).toHaveAccessibleName("إغلاق");
+    } finally {
+      wrapper.unmount();
+      host.remove();
+    }
+    expect(document.body.querySelector(".dialog")).toBeNull();
   });
 });
 

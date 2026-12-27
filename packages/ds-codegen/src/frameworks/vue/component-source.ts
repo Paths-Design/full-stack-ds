@@ -1,3 +1,4 @@
+import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
@@ -1657,6 +1658,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.formSubmission) importLines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
   if (ir.pagedSet) importLines.push(`import { usePagedSet } from "../../primitives/hooks/usePaging.js";`);
+  if (ir.resultFilter) importLines.push(`import { watchPostEffect as watchResults, shallowRef as resultInputRef } from "vue";`);
   if (ir.compositeControl?.segmentPolicy) importLines.push(`import { watchPostEffect as watchSegment } from "vue";`);
   if (ir.collectionFilter) importLines.push(`import { ref as collectionRef } from "vue";`);
   if (ir.dateGrid) importLines.push(`import { useDateGrid } from "../../primitives/hooks/useDateGrid.js";`);
@@ -1665,7 +1667,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...vueMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsInterfaceBody = generatePropsInterface(ir);
   const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
 
@@ -1748,6 +1750,10 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   }
   if (ir.dateGrid) {
     hookLines.push(`const dateGrid = useDateGrid(() => (${dateGridOptions(ir.dateGrid, (prop) => `props.${prop}`, (channel) => `behavior.${channel}.value`, (channel) => `behavior.set${capitalize(channel)}`)}));`);
+  }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    hookLines.push(`const resultFilterInput = resultInputRef<HTMLElement | null>(null);`, `watchResults(cleanup => { const query = behavior.${f.queryChannel}.value; const enabled = props.${f.enabledProp}; const predicate = props.${f.predicateProp}; cleanup(fsdsFilterResults(resultFilterInput.value, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => behavior.${f.queryChannel}.value)); });`);
   }
   // source fact: native form-control IR and HTML reset default properties.
   // applies by: participating native carrier; removable when the renderer preserves reset targets.
@@ -2246,6 +2252,7 @@ function renderVueDomNode(
   }
 
   const attrs: string[] = [];
+  if (node.resultFilterInput) attrs.push('ref="resultFilterInput"');
   if (node.collectionQueryInput) attrs.push('v-model="collectionQuery"');
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // action's post-open focus target) both receive the interaction panel ref.

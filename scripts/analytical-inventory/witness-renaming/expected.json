@@ -1,0 +1,28 @@
+{
+  "scope": "A nested input has levels district, ward, block. Two named outputs use the same operator and same declared membership. Edit only one operator operand. The sibling always asks for hierarchy order. Both declaration orders, each owner, both operators and both result mirror orders are crossed. No observed judgment supplies an expected one.",
+  "base": "FX_PROJECT_DROPS_NEST_LEVEL",
+  "levels": ["district","ward","block"],
+  "owners": ["orchard","quay"],
+  "mirrors": [["district","ward","block"], ["block","district","ward"]],
+  "causes": {
+    "ok": null,
+    "type": "REL_DERIVATION_RESULT_NOT_DERIVABLE",
+    "subtotal": "REL_GRAIN_SUBTOTAL_MISMATCH",
+    "reject": "schema"
+  },
+  "rows": [
+    ["absent",null,"reject","reject","reject","reject"],
+    ["empty",[],"reject","reject","reject","reject"],
+    ["correct",["district","ward","block"],"ok","ok","ok","mirror"],
+    ["permutation",["ward","block","district"],"ok","subtotal","same","mirror"],
+    ["short",["district","block"],"type","type","type","type"],
+    ["surplus",["district","ward","block","district"],"type","type","ok","type"],
+    ["extraFirst",["block","district","ward","block"],"type","type","rotated","type"],
+    ["duplicate",["district","ward","ward"],"type","type","type","mirror"],
+    ["substitute",["district","ward","qty"],"type","type","type","mirror"]
+  ],
+  "columns": ["name","submitted","project","aggregate-to-grain","arity","incidence"],
+  "images": "same retains the submitted judgment. rotated is legal for project, subtotal mismatch for aggregate. mirror is legal except for aggregate on the rotated result grain. Incidence rebinds every sibling too, so expect an additional subtotal mismatch on the unchanged sibling for every aggregate case with rotated mirror, including short and surplus. Arity never moves the untouched sibling. Never pass a rejected input to judge.",
+  "witness": "An incompatible submitted list versus a correct one must not earn semantic standing from a typing refusal. Expect OUTCOME_NOT_CORPUS_SUPPLIED on short, surplus and substitution. Only the aggregate permutation should earn a sequence witness. Rebinding incidence cannot isolate the pure permutation. Project permutation changes no outcome.",
+  "expected": {"trials":144,"rejected":32,"judged":112,"collateral":28,"correctToWrong":4,"wrongToCorrect":4}
+}

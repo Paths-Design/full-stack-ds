@@ -1,0 +1,42 @@
+{
+  "coordinate": "relation.derivedBy.project.from#incidence",
+  "design": "CASE_FLATTENING_DISCARDS_NEST_MEMBERSHIP. Both inputs declare the same grain and fields. Only hierarchy nests country then state. Switching flat.from to sales removes the membership obligation without changing keep. Keeping both levels is lawful for either source.",
+  "cases": [
+    {
+      "base": "FX_PROJECT_DROPS_NEST_LEVEL",
+      "keep": [
+        "sale_id",
+        "state",
+        "revenue"
+      ],
+      "expected": [
+        [
+          "illegal",
+          "REL_DERIVATION_DISCARDS_MEMBERSHIP",
+          "flat"
+        ],
+        [
+          "admissible"
+        ]
+      ]
+    },
+    {
+      "base": "FX_N_PROJECT_KEEPS_NEST_LEVELS",
+      "keep": [
+        "sale_id",
+        "country",
+        "state"
+      ],
+      "expected": [
+        [
+          "admissible"
+        ],
+        [
+          "admissible"
+        ]
+      ]
+    }
+  ],
+  "erased": "sales",
+  "control": "SAME_OUTCOME"
+}

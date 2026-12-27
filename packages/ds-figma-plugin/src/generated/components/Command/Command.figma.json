@@ -35,7 +35,7 @@
     {
       "name": "inputWrapper",
       "semanticElement": null,
-      "nativeTag": "div",
+      "nativeTag": "label",
       "isCompound": false,
       "isRootOnly": false,
       "layoutVariant": null
@@ -214,7 +214,7 @@
       "safeName": "searchLabel",
       "type": "string",
       "required": true,
-      "description": "Accessible label for the command search input.",
+      "description": "Accessible label shared by the command search input and results list.",
       "defaultExpr": null,
       "nodeKind": null
     },
@@ -1470,7 +1470,7 @@
       "participates": false
     },
     "focus": {
-      "strategy": "manual",
+      "strategy": "trap",
       "orientation": "vertical",
       "initialFocus": "input",
       "wrap": true,

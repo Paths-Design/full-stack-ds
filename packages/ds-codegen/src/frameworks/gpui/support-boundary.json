@@ -1412,6 +1412,19 @@
       "reason": "data-driven children and their selection/filter behaviour are not realised by the shared runtime yet"
     },
     {
+      "id": "result-filter",
+      "match": [
+        "contract:/resultFilter/enabledProp",
+        "contract:/resultFilter/inputPart",
+        "contract:/resultFilter/itemPart",
+        "contract:/resultFilter/predicateProp",
+        "contract:/resultFilter/queryChannel",
+        "contract:/resultFilter/valueAttribute"
+      ],
+      "disposition": "pending",
+      "reason": "The native content slot has no projected option query, predicate invocation or keyboard filtering consumer."
+    },
+    {
       "id": "prop-structured-data",
       "match": [
         "contract:/props/*/members/*:postId",

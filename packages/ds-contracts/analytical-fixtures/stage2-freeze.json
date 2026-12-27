@@ -5,8 +5,8 @@
   },
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
-    "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-    "witnessAuthorityDigest": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
+    "erasureAuthorityDigest": "b1505cdb8545854734789ab8510ef9e6ade45ad05d93f7458a18addb14f6e015",
+    "witnessAuthorityDigest": "cad4160a7205694bb4cf4f08800f56b7fe4ac9e5b4e1244a67660c5d793c860f",
     "quotientSchemaVersion": 1,
     "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
   },
@@ -132,7 +132,6 @@
       "relation.derivedBy.bin.closure:left-closed~right-closed",
       "relation.derivedBy.bin.closure:right-closed~<absent>",
       "relation.derivedBy.bin.from#incidence",
-      "relation.derivedBy.graph.from#incidence",
       "relation.derivedBy.join.cardinality:many-to-one~many-to-many",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-one",
       "relation.derivedBy.join.cardinality:one-to-one~many-to-many",
@@ -164,7 +163,6 @@
       "relation.derivedBy.nest.levels#arity",
       "relation.derivedBy.nest.levels#incidence",
       "relation.derivedBy.normalize.from#incidence",
-      "relation.derivedBy.project.from#incidence",
       "relation.derivedBy.project.keep#arity",
       "relation.derivedBy.project.keep#incidence",
       "structure.peers#present",
@@ -193,6 +191,7 @@
       "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.from#incidence",
       "relation.derivedBy.graph.requiresConservation",
       "relation.derivedBy.graph.value#incidence",
       "relation.derivedBy.graph.value#present",
@@ -200,6 +199,7 @@
       "relation.derivedBy.kind:bin~normalize",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
+      "relation.derivedBy.project.from#incidence",
       "structure.peers[]#arity"
     ],
     "required-derived-vocabulary": [
@@ -913,10 +913,10 @@
   "adjudicated": {},
   "transitions": [
     {
-      "identity": "ruleDigest",
-      "from": "78908f2f017ffe6914538cdecce7176c47536a70ab63ec4ca205c4f869c4abb9",
-      "to": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df",
-      "reason": "REL-FLOW-PRECISION-01 excludes null-tagged endpoints and quantities from conservation evidence. The graph requirement stays unproven for apparent equality and apparent leakage. Holdout outcomes and occurrences are unchanged."
+      "identity": "erasureAuthorityDigest",
+      "from": "f7d8178e559413d6b33b24c413d373bd333f3a511b4dece5d590c854a9916f8b",
+      "to": "b1505cdb8545854734789ab8510ef9e6ade45ad05d93f7458a18addb14f6e015",
+      "reason": "Use the ES2021 compatible own property predicate for declared field and relation names. The same own keys remain visible and inherited names stay excluded."
     }
   ]
 }

@@ -1,5 +1,5 @@
 // @generated:start imports
-import { createAnchorToggle, createControllableState } from "../../primitives/index.js";
+import { createControllableState, createDismissal, createFocusTrap } from "../../primitives/index.js";
 // @generated:end
 
 // @custom:start imports
@@ -22,7 +22,6 @@ export interface UseCommandResult {
   readonly search: string;
   setSearch(next: string): void;
   panelRef: { el: HTMLElement | null };
-  anchorRef: { el: HTMLElement | null };
   handleInputKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
@@ -33,16 +32,26 @@ export interface UseCommandResult {
 
 // @generated:start hook
 export function useCommand(opts: UseCommandOptions = {}): UseCommandResult {
+  const openState = createControllableState<boolean>({
+    controlled: opts.open,
+    defaultValue: opts.defaultOpen?.() ?? false,
+    onChange: (v) => opts.onOpenChange?.()?.(v),
+  });
+
   const searchState = createControllableState<string>({
     controlled: opts.search,
     defaultValue: opts.defaultSearch?.() ?? "",
     onChange: (v) => opts.onSearchChange?.()?.(v),
   });
 
-  const anchorToggle = createAnchorToggle({
-    open: opts.open,
-    defaultOpen: opts.defaultOpen?.() ?? false,
-    onOpenChange: (v) => opts.onOpenChange?.()?.(v),
+  const panelRef = { el: null as HTMLElement | null };
+  createFocusTrap({ getActive: () => openState.value, containerRef: panelRef,
+  });
+
+  createDismissal({
+    open: () => openState.value,
+    closeOnEscape: () => true,
+    onDismiss: () => { openState.set(false); },
   });
 
   function handleInputKeydown(event: KeyboardEvent): void {
@@ -67,11 +76,14 @@ export function useCommand(opts: UseCommandOptions = {}): UseCommandResult {
         const owner: Node = node.getRootNode();
         node = node.parentElement ?? (owner instanceof ShadowRoot ? owner.host : null);
       }
-      return item.getClientRects().length > 0 || (getComputedStyle(item).display === "contents" && Array.from(item.shadowRoot?.children ?? []).some(child => child.getClientRects().length > 0));
+      const style = getComputedStyle(item);
+      if (style.visibility === "hidden" || style.visibility === "collapse") return false;
+      return item.getClientRects().length > 0 || (style.display === "contents" && Array.from(item.shadowRoot?.children ?? []).some(child => child.getClientRects().length > 0));
     };
     const items = candidates.filter((item, i) => candidates.indexOf(item) === i && enabled(item));
     const oldId = input.getAttribute("aria-activedescendant");
-    const current = items.findIndex(item => item.id === oldId || item === (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement);
+    const reflected = (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement;
+    const current = items.findIndex(item => reflected ? item === reflected : !!oldId && item.id === oldId);
     if (current < 0) { input.fsdsCursorObserver?.disconnect(); input.removeAttribute("aria-activedescendant"); }
     if (!items.length) { input.removeAttribute("aria-activedescendant"); return; }
     let index = current;
@@ -80,7 +92,8 @@ export function useCommand(opts: UseCommandOptions = {}): UseCommandResult {
     const next = items[index];
     if (!next.id) {
       let suffix = candidates.indexOf(next);
-      while (root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
+      const itemRoot = next.getRootNode() as Document | ShadowRoot;
+      while (itemRoot.getElementById?.(list.id + "-option-" + suffix) || root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
       next.id = list.id + "-option-" + suffix;
     }
     input.fsdsCursorObserver?.disconnect();
@@ -103,12 +116,11 @@ export function useCommand(opts: UseCommandOptions = {}): UseCommandResult {
   }
 
   return {
-    get open() { return anchorToggle.open; },
-    setOpen(v) { anchorToggle.setOpen(v); },
+    get open() { return openState.value; },
+    setOpen(v) { openState.set(v); },
     get search() { return searchState.value; },
     setSearch(v) { searchState.set(v); },
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef,
+    panelRef,
     handleInputKeydown,
   };
 }

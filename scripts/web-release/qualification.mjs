@@ -1,5 +1,7 @@
+import { assertFormObservations, assertCompositeObservations, formBundleModules } from "../release-package-check/forms.mjs";
 import { checkPostcard, checkBreadcrumbs } from "./composition.mjs";
 import { crc32, inflateSync } from "node:zlib";
+import { posix } from "node:path";
 import assert from "node:assert/strict";
 
 // Shared with the publisher, which has no workspace install. Qualification
@@ -36,6 +38,38 @@ export function installedIdentity(lock, framework, commit) {
   return { commit, id: peer.id, archives };
 }
 
+function checkForms(report, run, identity, composite) {
+  const { framework, consumer } = run;
+  const label = "CANDIDATE_FORMS: " + identity.id;
+  const name = "@fsds/" + framework;
+  const version = identity.archives[name].version;
+  const peer = framework === "angular" ? "@angular/core" : framework;
+  assert.equal(report?.passed, true, label);
+  assert.equal(report.framework, framework, label);
+  assert.ok(typeof consumer === "string" && posix.isAbsolute(consumer) && posix.resolve(consumer) === consumer, label);
+  assert.equal(report.consumer, consumer, label);
+  assert.match(report.node, /^\d+\.\d+\.\d+$/, label);
+  assert.equal(report.node, run.node, label);
+  assert.deepEqual(report.browser, run.browser, label);
+  assert.ok(!Object.hasOwn(report, "error"), label);
+  assert.deepEqual(report.package, { name, version }, label);
+  assert.deepEqual(report.peer, { name: peer, version: peerCases.find(row => row.id === identity.id).peers[peer] }, label);
+  assert.equal(report.browser?.engine, "chromium", label);
+  assert.match(report.browser.version, /^[0-9]+\./, label);
+  assert.ok(Array.isArray(report.modules) && report.modules.length, label);
+  const prefix = posix.join(consumer, "node_modules", name, "dist") + "/";
+  for (const file of report.modules) {
+    assert.ok(typeof file === "string" && file.startsWith(prefix) && posix.resolve(file) === file, label);
+  }
+  assert.deepEqual(report.modules, formBundleModules(report.bundleInputs, run, label), label);
+  assert.deepEqual(report.forms?.errors, [], label);
+  if (composite) assertCompositeObservations(report.forms);
+  else {
+    assert.ok(report.forms.controlled && Array.isArray(report.forms.stages), label);
+    assertFormObservations(report.forms);
+  }
+}
+
 function checkBrowser(report, framework, identity) {
   const label = "CANDIDATE_BROWSER: " + identity.id;
   assert.deepEqual(report.installation, identity, label + " installation");
@@ -43,6 +77,8 @@ function checkBrowser(report, framework, identity) {
   assert.equal(report.passed, true, label);
   assert.equal(Object.hasOwn(report, "error"), false, label);
   assert.deepEqual(report.failures, [], label);
+  checkForms(report.forms, report, identity, false);
+  checkForms(report.composite, report, identity, true);
   assert.deepEqual(report.controls, ["switch", "text-field", "tabs", "dialog"], label);
   assert.deepEqual(report.activation, { enabledCounts: [0, 1, 2], disabledCount: 1 }, label + " activation");
   assert.deepEqual(report.tabsDisabled?.disabledPositions, ["start", "middle", "end"], label);
@@ -138,6 +174,7 @@ export function verifyQualification(candidate, records) {
   assert.ok(Number.isInteger(missing.status) && missing.status > 0 &&
     missing.requests.some(([name, status]) => name === "@fsds/iconography" && status === 404) &&
     records.get("missing-iconography.log").toString().includes("E404"), "CANDIDATE_INSTALL: missing iconography control");
+  let matrixRoot;
   for (const { framework, peers, id } of peerCases) {
     const prefix = id + "-";
     const label = "CANDIDATE_INSTALL: " + id;
@@ -158,14 +195,19 @@ export function verifyQualification(candidate, records) {
       assert.ok(/^http:\/\/127\.0\.0\.1:\d+\//.test(resolved) && new URL(resolved).pathname === "/" + name + "/archive.tgz", label);
     }
     const types = json(prefix + "peer-types.json");
+    const report = json(prefix + "browser-" + framework + ".json");
+    const directory = posix.dirname(types.Bundler?.[0]?.file ?? "");
+    matrixRoot ??= posix.dirname(directory);
     for (const mode of ["Bundler", "NodeNext"]) {
       assert.deepEqual(types[mode]?.map(({ line, code }) => [line, code]), [[3, 2322]], "CANDIDATE_TYPES: " + id + " " + mode);
       const diagnostic = types[mode][0];
       assert.ok(diagnostic.file.endsWith("/" + id + "/peer.mts") && diagnostic.message.includes("number"), "CANDIDATE_TYPES: " + id);
+      assert.equal(diagnostic.file, posix.join(matrixRoot, id, "peer.mts"), "CANDIDATE_TYPES: " + id + " " + mode);
     }
     if (framework === "react") assert.match(records.get(prefix + "ssr.html").toString(), /<button\b[^>]*>.*Hydrate.*<\/button>/s, label + " SSR");
     const browser = prefix + "browser-" + framework;
     verifyScreenshot(records.get(browser + ".png"), id);
-    checkBrowser(json(browser + ".json"), framework, identity);
+    assert.equal(report.consumer, posix.join(matrixRoot, id), "CANDIDATE_FORMS: " + id + " installation");
+    checkBrowser(report, framework, identity);
   }
 }
