@@ -1,0 +1,35 @@
+id: NPM-REFERENCED-EVENTS-01
+title: 'Require Svelte callback evidence on the referenced part in web consistency checks'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Verify the Svelte referenced handler and part together and reject crossed and shadowed callbacks.'
+created_at: '2026-12-20T15:37:10.921Z'
+updated_at: '2026-12-27T04:16:21.478Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'GPUI web realization audit'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/gpui-web-consistency-audit.mjs'
+  out: []
+invariants:
+  - 'Retain the existing baseline and reject missing or crossed child event bindings even in the presence of unrelated hooks.'
+acceptance:
+  - id: A1
+    given: 'a dismissal or action declared on a referenced Svelte child'
+    when: 'evaluating emitted events'
+    then: 'only the expected handler and callback on the correct referenced part receive credit and the unmodified baseline passes'
+non_functional: {}
+contracts:
+  - name: 'delegated-events'
+    type: contract-test
+    path: 'scripts/gpui-web-consistency-audit.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "79533fd8c includes 523c44c0b script bytes (git diff --exit-code 0). node scripts/gpui-web-consistency-audit.mjs --self-test and --check exit 0 on merged main. In .caws/state/release-evidence/NPM-REFERENCED-EVENTS-01 see shadow-compile.log, shadow-red.log, shadow-test.log and main-{test,audit}.log. Missing, crossed and locally shadowed referenced bindings lose credit. Alert and Chip retain baseline. Static wiring only."
+    recorded_at: "2026-12-26T03:57:03.211Z"

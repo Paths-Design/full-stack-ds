@@ -1,0 +1,56 @@
+id: NPM-PUSH-SNAPSHOT-01
+title: 'Verify and deliver the integrated web release audit from its exact main snapshot'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Delivered the verified web audit and Command follow-up to GitHub main using guarded exact-commit pushes. No npm publication.'
+created_at: '2026-12-18T03:22:18.573Z'
+updated_at: '2026-12-27T04:16:21.152Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Existing main commit and guarded delivery'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/committed-tree-check.mjs'
+    - packages/ds-codegen/src/frameworks/svelte/primitive-source.ts
+    - packages/ds-svelte/src/primitives/Stack.svelte
+    - packages/ds-svelte/src/components/Command/__tests__/Command.keyboard.test.ts
+    - packages/ds-svelte/src/components/Command/__tests__/CommandKeyboardFixture.svelte
+    - packages/ds-vue/src/components/Command/__tests__/Command.keyboard.test.ts
+  out: []
+invariants:
+  - 'Preserve other sessions and all checks. Do not change source or send a feature branch to origin.'
+acceptance:
+  - id: A1
+    given: 'integrated local main commit 4a3f1c415'
+    when: 'checking and pushing from an isolated checkout'
+    then: 'the remote main contains that commit with no later unrelated changes selected by this push'
+  - id: A2
+    given: 'a CI correction integrated into local main with only the reviewed release paths beyond 4a3f1c415'
+    when: 'replaying installed packages and the guarded delivery on that exact revision'
+    then: >-
+      the remote main receives the verified follow-up without publishing other
+      sessions work or creating remote feature refs
+non_functional: {}
+contracts:
+  - name: 'push'
+    type: behavior
+    path: 'scripts/committed-tree-check.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: The scoped hook passed on the isolated checkout. Git ls-remote and the GitHub API returned 4a3f1c415 on main before the correction. Push CI 50223690083 recorded a Vue coverage miss. The temporary push log did not survive the host restart. See .caws/state/release-evidence/NPM-WEB-PARITY-01/assessment.md.
+    recorded_at: "2026-12-18T06:26:40.023Z"
+    command: "git push https://github.com/Paths-Design/full-stack-ds.git 4a3f1c415f78ea15db09561cc890b513563a6049:refs/heads/main"
+    exit_code: 0
+    commit_sha: "4a3f1c415f78ea15db09561cc890b513563a6049"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "The guarded HTTPS push advanced GitHub main from 4a3f1c415 to only its single verified child 54b4af3f3, confirmed by Git ls-remote, GitHub ref API and fetch. Installed Chromium replays passed with two independently installed Svelte peers. See delivery.tgz and merged-command.tgz under .caws/state/release-evidence/NPM-WEB-PARITY-01/."
+    recorded_at: "2026-12-18T06:26:41.910Z"
+    command: "git push https://github.com/Paths-Design/full-stack-ds.git 54b4af3f37add2d74e44eaf26c96d13908c7e0d0:refs/heads/main"
+    exit_code: 0
+    commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"

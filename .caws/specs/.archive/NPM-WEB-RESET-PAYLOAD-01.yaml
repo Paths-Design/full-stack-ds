@@ -1,0 +1,44 @@
+id: NPM-WEB-RESET-PAYLOAD-01
+title: 'Qualify emitted reset primitives in web package inventories'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Account for added reset primitive paths and reject missing, extra and substituted package entries'
+created_at: '2026-12-25T23:33:34.599Z'
+updated_at: '2026-12-27T04:16:26.941Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Packed web reset modules and declaration paths'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/release-package-check/verify.mjs'
+    - 'scripts/release-package-check/payload.test.mjs'
+  out: []
+invariants:
+  - 'Keep exact archive policies, export surface and normalized hash rules. No acceptance of arbitrary new files.'
+acceptance:
+  - id: A1
+    given: 'actual web package listings'
+    when: 'comparing the pinned paths to the new archives'
+    then: 'each changed entry is traced to a shipped reset primitive and all previous entries are accounted for'
+  - id: A2
+    given: 'the reviewed web inventories'
+    when: 'checking genuine and mutated archive path sets'
+    then: 'packed file checks accept the exact web paths and reject additions, omissions and substitutions'
+non_functional: {}
+contracts:
+  - name: 'package-paths'
+    type: contract-test
+    path: 'scripts/release-package-check/payload.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "At 9cd5dc616 the inventory pins in scripts/release-package-check/verify.mjs equal 3c0601a07. NPM-WEB-RESET-PAYLOAD-01/delta.py and delta.json compare all seven archive path sets, retaining every prior entry and adding four Angular, four Svelte and two Vue reset paths. The web-retry run passed the payload checks then failed on a separate Svelte production parse."
+    recorded_at: "2026-12-26T00:59:33.157Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "At 9cd5dc616 node --test scripts/release-package-check/payload.test.mjs exited 0 with 46 tests. NPM-WEB-RESET-PAYLOAD-01/integrated/mutations.mjs exited 0 accepting real payloads and rejecting 30 path additions, deletions and substitutions. Blank non-map modules remain indistinguishable by path alone. Full rail, drift and both suite commands exited 0 at 3c0601a07."
+    recorded_at: "2026-12-26T00:59:36.077Z"
