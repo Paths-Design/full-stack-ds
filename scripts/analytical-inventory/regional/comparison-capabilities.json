@@ -1,0 +1,10 @@
+{
+  "question":"Can the dated comparison be recovered when position support is absent but text is available? Preserve paired warehouse readings, all typed identities and both balances from the frozen answer. Never silently substitute a different task.",
+  "universe":"Nine single-channel candidates per assignment, same shapes as comparison.json. For each mixed assignment overlay plus two axes times two groupings times four policy assignments. 52 in total.",
+  "both":{"proposals":52,"singleChannelPairedShared":["position","text"]},
+  "text":{"proposals":52,"singleChannelPairedShared":["text"]},
+  "position":{"proposals":52,"singleChannelPairedShared":["position"],"textTable":"unsupported"},
+  "neither":{"proposals":52,"singleChannelPairedShared":[]},
+  "cut":{"proposals":51,"complete":false},
+  "metric":"No metric selected for any assignment without bounded ranges. Distinguish upstream channel admission from rendering and complete membership from prefix hits."
+}

@@ -5,7 +5,7 @@ status: active
 title: Unity UI Toolkit pilot
 owner: "@darianrosebrook"
 updated: 2026-12-25
-verified_at_commit: 0ecb2815c7a358023a0e3d5a132ecf42b5b1d67b
+verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
 governs:
   - packages/ds-codegen/src/frameworks/unity/**
   - packages/ds-unity/Runtime/**
@@ -13,6 +13,14 @@ governs:
 ---
 
 # Unity UI Toolkit pilot
+
+A search channel alone says nothing about which results are visible.
+For Command, the [support boundary](../../packages/ds-codegen/src/frameworks/unity/support-boundary.json)
+classifies the palette channels as lowered, the web result filter and
+empty trigger list as refused, and result-surface focus and presence
+as pending. The [boundary test](../../packages/ds-codegen/src/frameworks/unity/boundary.test.ts)
+compares that surface with Dialog. Exercise result selection in the
+target runtime before transferring a keyboard claim between them.
 
 `UNITY-INTERACTIVE-COMPONENTS-01` adds a registered Unity generation target with a bounded component allowlist and a local UPM package. Read [the package README](../../packages/ds-unity/README.md) for installation, supported behavior, commands and limitations.
 

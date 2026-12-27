@@ -486,6 +486,52 @@ Even a total hidden from the final graphic can invalidate an otherwise
 lawful display if computing it overflows. See the
 [binding and total checks](analytical-capability-contract.md#which-operation-reaches-the-consumer).
 
+### What identifies a reading across snapshots?
+
+A warehouse and product identify a lot. The selected day identifies a
+reading of that lot. Keep the day outside the lot key so the two readings
+can align. Carry it through qualification as a declared observation value.
+The lookup returns its slice separately from the selected rows. Passing
+only the rows and their reduced declaration to qualification makes equal
+balances on different dates indistinguishable.
+
+The [regional comparison](../../scripts/analytical-inventory/regional/comparison.ts)
+asks for one aligned group per warehouse with a common scale. It checks
+the whole search before selecting a readback. The default search requests position for both readings. An explicit
+`capability: "readback"` upload searches position and text assignments
+against text-only supply. Its shared text carrier must recover the same
+lots. A search admitting both paired carriers cannot claim uniqueness.
+The [channel controls](../../scripts/analytical-inventory/regional/comparison-capabilities.json)
+distinguish support for an analytical channel from the separate ability
+to render the table. The stock file supplies no
+bounded range for the composite metric. A missing product on either day
+leaves correspondence unproven. An observed zero is still a reading.
+The [shared readback](../../scripts/analytical-inventory/regional/lot-readback.ts) follows
+the ordered dataset references and joins on typed lot keys. It reports
+second minus first in the requested order, without inferring chronology,
+unobserved dates or transfers.
+
+Run `pnpm exec playwright test e2e/analytical-composite.spec.ts -g "dated lot comparison"`.
+Compare the saved exchanges and table images against the
+[frozen lots](../../scripts/analytical-inventory/regional/comparison.json).
+Changing only the dates must change both headers while preserving every
+quantity. Keeping only the totals would miss swapped lots and lost zeros.
+
+The [browser table](../../src/components/analytical/LotComparison.tsx) and
+[Godot controls](../../scripts/analytical-inventory/regional/comparison-peer.gd)
+consume the same projected labels and signed changes. To replay, use
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/comparison-peer.mjs EXCHANGES NEW_DIRECTORY GODOT`.
+Pass the Playwright output directory containing the lot JSON files, a fresh
+output path and the Godot executable. The runner reads only the response
+from each exchange. It compares control text and layout against the
+[frozen peer cases](../../scripts/analytical-inventory/regional/comparison-peer.json).
+The caption carries the unit. Check it separately from every numeric cell.
+Declaring table text unsupported withholds the table. The status label
+still uses engine text. This simulates a target constraint without disabling
+the Godot text renderer.
+Vertical spacing can vary without changing the answer. Headless control
+inspection does not establish pixel visibility or screen reader behavior.
+
 ### Does the declaration matter, and who owns it?
 
 Run the [presence experiment](../../scripts/analytical-inventory/holder-presence/replay.mjs)
@@ -626,6 +672,45 @@ These are schema judgments on the declared fixtures. They establish
 neither an execution result over rows nor permission to remove a tag
 from the contract. A replacement must account for the cost of retaining
 argument roles and preserve associations through its own transport.
+
+### Does the witness survive independent renaming?
+
+Run the [witness replay](../../scripts/analytical-inventory/witness-renaming/replay.mjs)
+from the repository root with
+`node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/witness-renaming/replay.mjs`.
+
+Use two outputs of the same nested relation. Both request district,
+ward and block. Permute the first subtotal to ward, block, district.
+It violates the hierarchy prefix while still naming exactly the result
+grain's members. Change the field and result names on **one side** of
+the comparison, updating their references. The witness must still
+establish order. An incidence erasure that also makes the two sides
+coincide cannot take credit for this permutation.
+
+Read the submitted declaration first. A missing or empty operand fails
+schema validation. A list that disagrees with the output can instead
+reach the typing rule. A typing refusal alone does not establish
+analytical necessity. Inspect the sibling result too. Giving the
+declared grain as block, district, ward preserves its membership but
+rebinding every subtotal to that listing can make both outputs illegal.
+
+The [comparison](../../packages/ds-codegen/src/analytical/quotient.ts)
+uses positional names before sorting away order. The
+[witness checker](../../packages/ds-codegen/src/analytical/necessity.ts)
+compares positional paths and members to identify a pure permutation.
+For a combined erasure, check the possible execution orders on both the
+submitted input and the input used for comparison. If either produces
+multiple images, stop before attributing the collision or claiming
+isolation. Retain the original names for reporting judgments. These
+checks cover consistent renamings with fixed declaration order.
+
+A second edit outside the list does not change which list fact moved.
+In the replay's combined case, changing the assertion from minimum to
+count still leaves the subtotal difference entirely about order. Check
+isolation on the representation used to compare collisions. Sorting
+authored spellings instead can turn a legal sibling subtotal into a
+diagnostic. A passing combined comparison measures the declared pair.
+It does not establish that each edit independently caused the judgment.
 
 ## Judgment conservation across projections
 

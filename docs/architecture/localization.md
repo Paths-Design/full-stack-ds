@@ -4,11 +4,13 @@ authority: architecture
 status: active
 title: Component message catalogs
 owner: "@darianrosebrook"
-updated: 2026-12-20
-verified_at_commit: e7a37789c37e43f7c058d8349f11c1e4cf94197f
+updated: 2026-12-25
+verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
 governs:
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-codegen/src/messages.ts
+  - packages/ds-codegen/src/result-filter.ts
+  - packages/ds-contracts/components/Command/Command.contract.json
   - packages/ds-codegen/src/message-catalog.ts
   - packages/ds-codegen/src/frameworks/native-messages.ts
   - packages/ds-codegen/src/validation/localization.ts
@@ -51,8 +53,23 @@ its own catalog and pass it as a prop.
 Message keys use `<Component>.<key>` and placeholders use `{name}`. A direct
 input bypasses lookup even if a provider contains the same key.
 
-Command takes `emptyMessage` directly. Its caller sets `noResults` when the
-filtered result set is empty. The preview supplies sample options for RadioGroup
+The [Command contract](../../packages/ds-contracts/components/Command/Command.contract.json)
+requires `label`, `searchLabel`, `placeholder` and `emptyMessage` directly.
+Its caller sets `noResults` to display the empty message. The
+[web result filter](../../packages/ds-codegen/src/result-filter.ts)
+controls which items participate. A value such as a command identifier
+can differ from the translated caption. The default comparison lowercases
+the value and trimmed query using the runtime locale. For application-specific
+matching, supply `filter(value, search)` and return a score of at least one
+to include the item. Check keyboard selection with a translated caption
+and a distinct identifier. For example, pair `open-settings` with
+`فتح الإعدادات`. Searching for the identifier should find the item.
+To make the caption searchable, supply a predicate that looks up the
+localized caption by value. Keep the stable identifier for activation.
+Toggle `noResults` separately while holding the results constant to
+check who controls the empty message.
+
+The preview supplies sample options for RadioGroup
 and Shuttle and sample steps for Walkthrough. Their library defaults are empty
 collections.
 
