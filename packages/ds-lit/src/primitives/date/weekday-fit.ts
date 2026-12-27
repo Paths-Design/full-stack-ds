@@ -47,6 +47,15 @@ export function createWeekdayFit(change: (narrow: boolean) => void) {
       if (frame === undefined && grid === next) frame = view!.requestAnimationFrame(measure);
     }
     const observer = view.ResizeObserver ? new view.ResizeObserver(enqueue) : undefined;
+    // A fixed line height can hide inherited font-size changes from both
+    // the grid and its headers. Observe an empty em box in the same font.
+    const fontSize = next.ownerDocument.createElement("span");
+    fontSize.setAttribute("aria-hidden", "true");
+    Object.assign(fontSize.style, {
+      position: "fixed", visibility: "hidden", width: "1em", height: "0",
+      padding: "0", margin: "0", border: "0", inset: "0 auto auto 0",
+    });
+    observer?.observe(fontSize);
     const measure = () => {
       frame = undefined;
       if (!current || grid !== next || !next.isConnected || !next.getBoundingClientRect().width) return;
@@ -65,6 +74,7 @@ export function createWeekdayFit(change: (narrow: boolean) => void) {
         if (header.getAttribute(shortName) !== names[index]) header.setAttribute(shortName, names[index]!);
       });
       headers = row;
+      if (observer && row[0] && fontSize.parentNode !== row[0]) row[0].append(fontSize);
       const probes = row.map((header, index) => {
         const probe = next.ownerDocument.createElement("span");
         probe.setAttribute("aria-hidden", "true");
@@ -100,6 +110,7 @@ export function createWeekdayFit(change: (narrow: boolean) => void) {
     disconnect = () => {
       if (frame !== undefined) view.cancelAnimationFrame(frame);
       observer?.disconnect();
+      fontSize.remove();
       fonts?.removeEventListener("loadingdone", enqueue);
       fonts?.removeEventListener("loadingerror", enqueue);
       view.removeEventListener("resize", enqueue);

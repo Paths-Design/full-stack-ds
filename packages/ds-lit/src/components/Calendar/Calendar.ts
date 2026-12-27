@@ -129,6 +129,7 @@ export class CalendarElement extends LitElement {
       border-width: var(--fsds-calendar-design-root-border-width, 1px);
       border-style: var(--fsds-calendar-design-root-border-style, solid);
       padding: var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, var(--_fsds-calendar-size-padding, 16px)));
+      padding-inline: var(--fsds-calendar-design-root-spacing-padding-inline, clamp(0px, (100% - 7 * max(1.5em, var(--fsds-calendar-design-cell-sizing-min-width, var(--fsds-calendar-size-cell, var(--_fsds-calendar-size-cell, 32px)))) - 6 * var(--fsds-calendar-design-grid-spacing-gap, 2px) - 2 * var(--fsds-calendar-design-root-border-width, 1px)) / 2, var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, var(--_fsds-calendar-size-padding, 16px)))));
       border-radius: var(--fsds-calendar-design-root-shape-radius, var(--fsds-calendar-size-radius, var(--_fsds-calendar-size-radius, 6px)));
       box-shadow: var(--fsds-calendar-design-root-elevation-shadow, var(--fsds-calendar-elevation, var(--_fsds-calendar-elevation, 0px 4px 6px #0000000d, 0px 10px 15px #0000001a)));
     }
@@ -170,7 +171,7 @@ export class CalendarElement extends LitElement {
 
     .calendar__grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(7, 1fr);
       gap: var(--fsds-calendar-design-grid-spacing-gap, 2px);
       width: 100%;
       border-spacing: 0;
@@ -185,6 +186,7 @@ export class CalendarElement extends LitElement {
     }
 
     .calendar__weekday {
+      padding-inline: var(--fsds-calendar-design-weekday-spacing-padding-inline, 0);
       white-space: nowrap;
       min-width: 0;
     }
@@ -426,6 +428,7 @@ export class CalendarHeaderElement extends LitElement {
       border-width: var(--fsds-calendar-design-root-border-width, 1px);
       border-style: var(--fsds-calendar-design-root-border-style, solid);
       padding: var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, var(--_fsds-calendar-size-padding, 16px)));
+      padding-inline: var(--fsds-calendar-design-root-spacing-padding-inline, clamp(0px, (100% - 7 * max(1.5em, var(--fsds-calendar-design-cell-sizing-min-width, var(--fsds-calendar-size-cell, var(--_fsds-calendar-size-cell, 32px)))) - 6 * var(--fsds-calendar-design-grid-spacing-gap, 2px) - 2 * var(--fsds-calendar-design-root-border-width, 1px)) / 2, var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, var(--_fsds-calendar-size-padding, 16px)))));
       border-radius: var(--fsds-calendar-design-root-shape-radius, var(--fsds-calendar-size-radius, var(--_fsds-calendar-size-radius, 6px)));
       box-shadow: var(--fsds-calendar-design-root-elevation-shadow, var(--fsds-calendar-elevation, var(--_fsds-calendar-elevation, 0px 4px 6px #0000000d, 0px 10px 15px #0000001a)));
     }
@@ -467,7 +470,7 @@ export class CalendarHeaderElement extends LitElement {
 
     .calendar__grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(7, 1fr);
       gap: var(--fsds-calendar-design-grid-spacing-gap, 2px);
       width: 100%;
       border-spacing: 0;
@@ -482,6 +485,7 @@ export class CalendarHeaderElement extends LitElement {
     }
 
     .calendar__weekday {
+      padding-inline: var(--fsds-calendar-design-weekday-spacing-padding-inline, 0);
       white-space: nowrap;
       min-width: 0;
     }

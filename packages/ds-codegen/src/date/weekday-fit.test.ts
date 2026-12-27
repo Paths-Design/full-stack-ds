@@ -61,11 +61,16 @@ describe("weekday row fit", () => {
     fit.afterRender(original);
     frame!(0);
     expect(changes).toEqual([true]);
-    expect(headers.every(el => !el.querySelector("span"))).toBe(true);
+    const em = headers[0]!.querySelector("span")!;
+    expect(Array.from(grid.querySelectorAll("span"))).toEqual([em]);
+    expect(em.style.width).toBe("1em");
+    expect(em.getAttribute("aria-hidden")).toBe("true");
+    expect(em.textContent).toBe("");
     headers.forEach(el => { el.textContent = "J"; });
     resize();
     frame!(1);
     expect(changes).toEqual([true]);
+    expect(headers[0]!.querySelector("span")).toBe(em);
     size = 52;
     resize();
     frame!(2);
@@ -75,6 +80,7 @@ describe("weekday row fit", () => {
     expect(disconnect).toHaveBeenCalledOnce();
     expect(cancel).toHaveBeenCalledWith(1);
     expect(grid.querySelector("[data-fsds-weekday-short]")).toBeNull();
+    expect(grid.querySelector("span")).toBeNull();
     window.dispatchEvent(new Event("resize"));
     expect(frame).toBeUndefined();
   });

@@ -14,7 +14,11 @@ export class DateGridController implements ReactiveController {
   bindGrid = this.fit.bindGrid;
   private unsubscribe?: () => void;
   constructor(private host: ReactiveControllerHost, private options: () => DateGridOptions) { host.addController(this); }
-  hostConnected() { this.unsubscribe = this.dateGrid.subscribe(() => this.host.requestUpdate()); }
+  hostConnected() {
+    this.unsubscribe = this.dateGrid.subscribe(() => this.host.requestUpdate());
+    // Rehydrate measurement state after a detach, even without a prop change.
+    this.host.requestUpdate();
+  }
   hostUpdate() { this.dateGrid.sync(this.options()); }
   hostUpdated() { this.dateGrid.afterRender(); this.fit.afterRender(this.dateGrid.state); }
   hostDisconnected() { this.fit.destroy(); this.unsubscribe?.(); }
