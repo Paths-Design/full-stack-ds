@@ -1,0 +1,74 @@
+id: NPM-CONTROL-TITLES-01
+title: 'Deliver public Button and Chip titles and make the packed consumer watch check reliable'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Verified localized action titles and independent dismissals across web packages and complete React and Lit watch recovery on merged main.'
+created_at: '2026-12-17T21:48:43.402Z'
+updated_at: '2026-12-27T04:16:16.358Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Button and Chip public action titles and installed package verification'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/Button'
+    - 'packages/ds-contracts/components/Chip'
+    - 'packages/ds-react/src/components'
+    - 'packages/ds-vue/src/components'
+    - 'packages/ds-svelte/src/components'
+    - 'packages/ds-lit/src/components'
+    - 'packages/ds-angular/src/components'
+    - 'packages/ds-react-native/src/components'
+    - 'scripts/release-package-check'
+    - 'scripts/public-types-consumer'
+    - packages/ds-codegen/src/frameworks/lit
+    - packages/ds-codegen/src/frameworks/unity/support-boundary.json
+    - packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Chip/Chip.kt
+    - packages/ds-codegen/src/frameworks/angular
+    - packages/ds-codegen/src/frameworks/react-native
+    - packages/ds-codegen/src/frameworks/jetpack-compose
+    - packages/ds-codegen/src/frameworks/godot
+    - packages/ds-codegen/src/frameworks/unity/boundary.test.ts
+    - packages/ds-godot/addons/full_stack_ds/components/Chip
+    - packages/ds-gpui/src/components/Chip
+    - packages/ds-codegen/src/frameworks/react/component-source.test.ts
+    - packages/ds-godot/verification/capability-inventory.json
+    - docs/architecture/unity-target.md
+  out: []
+invariants:
+  - 'An action title never names a separate dismiss button. Missing watch outputs never count as successful observations.'
+acceptance:
+  - id: A1
+    given: 'localized Button and Chip titles'
+    when: 'packed web consumers render and change them'
+    then: 'each primary button exposes its current title independently of dismissal'
+  - id: A2
+    given: 'a watch rebuild replacing outputs'
+    when: 'the release verifier samples during replacement'
+    then: 'transient disappearance is retried and incomplete or broken output cannot pass'
+non_functional: {}
+contracts:
+  - name: 'action-title'
+    type: behavior
+    path: 'packages/ds-contracts/components/Chip/Chip.contract.json'
+  - name: 'watch-rebuild'
+    type: contract-test
+    path: 'scripts/release-package-check/watch.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Installed Button exposes the Japanese title. Chip action changes its title from Arabic to Japanese independently of the dismiss button. Lit property, markup and removal and React Native name and hint separation have focused tests. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/main-final/browser-dismissal-*.json, titles-green.log and title-rn.log."
+    recorded_at: "2026-12-17T22:22:26.787Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Initial watch path failed ENOENT during replacement. The release runner now includes the incomplete-sample test, rejecting missing and stale output and propagating EISDIR. React and Lit watch built the changed runtime and both declaration formats and recovered from invalid types in the same process. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/titles-watch-unit.log and main-final/watch-*.json."
+    recorded_at: "2026-12-17T22:22:27.595Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"

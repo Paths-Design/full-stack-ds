@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: native-calendar-legibility
 created_at: '2026-12-26T05:56:48.166Z'
-updated_at: '2026-12-26T05:56:53.887Z'
+updated_at: '2026-12-26T19:16:37.289Z'
 created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
 blast_radius:
   modules:
@@ -18,9 +18,11 @@ scope:
     - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Calendar'
     - 'packages/ds-jetpack-compose/library/src/test/kotlin/com/fullstackds/components/calendar'
     - 'docs/architecture/date-grid.md'
+    - packages/ds-contracts/components/Calendar/Calendar.contract.json
+    - packages/ds-godot/verification/capability-inventory.json
   out: []
 invariants:
-  - 'Preserve authored short labels, full accessible names, localized order, font scaling, controlled values and keyboard focus. No publication.'
+  - 'Use short labels when they fit and locale-native narrow weekday labels when needed. Keep all seven columns visible, full accessible names, localized order, font scaling, controlled values and keyboard focus. No publication.'
 acceptance:
   - id: A1
     given: 'an Arabic calendar on Android'

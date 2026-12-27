@@ -1,0 +1,106 @@
+id: NPM-NAVLIST-PORTABLE-ORIENTATION-01
+title: 'Realize NavList orientation on its rendered list across npm frameworks'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'NavList tip 525a51cf1 landed through the consumer merge with RTL, keyboard and native render coverage. Retain the clean prior chat checkout until a safe saved-directory handoff.'
+created_at: '2026-11-08T14:20:59.085Z'
+updated_at: '2026-12-27T04:16:20.162Z'
+created_by_session: '01a1657d-8f2b-7202-8d26-b1d0cec2342d'
+blast_radius:
+  modules:
+    - 'NavList contract-authored list layout and native named-part variant lowering'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/components/NavList'
+    - 'packages/ds-codegen/src/frameworks/react-native/component-source.ts'
+    - 'packages/ds-codegen/src/frameworks/react-native/part-variant-styles.test.ts'
+    - 'packages/ds-react-native/src'
+    - 'packages/ds-react/src/components/NavList'
+    - 'packages/ds-vue/src/components/NavList'
+    - 'packages/ds-svelte/src/components/NavList'
+    - 'packages/ds-angular/src/components/NavList'
+    - 'packages/ds-lit/src/components/NavList'
+    - 'scripts/release-package-check'
+    - 'e2e/navlist-orientation.spec.ts'
+    - packages/ds-figma-plugin/src/generated/components/NavList
+    - packages/ds-gpui/src/components/NavList
+    - packages/ds-godot/addons/full_stack_ds/components/NavList
+    - packages/ds-swiftui/Sources/DsSwiftUI/Components/NavList
+    - packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/NavList
+    - packages/ds-unity/Runtime/Components/NavList
+    - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.uss
+    - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.unsupported.json
+    - packages/ds-codegen/src/validation/frameworks/react-native.ts
+    - docs/current-implementation-snapshot.md
+    - docs/architecture/design/component-design-bindings.md
+    - docs/architecture/unity-target.md
+    - docs/specifications/admission-rail.md
+    - scripts/variant-style-audit/realization.test.mjs
+    - scripts/variant-style-audit/known-unrealized.json
+    - packages/ds-codegen/src/cli.ts
+    - packages/ds-codegen/src/cli.test.ts
+    - packages/ds-codegen/src/validation/required-mode.test.ts
+    - packages/ds-codegen/src/frameworks/unity/capabilities.test.ts
+    - packages/ds-codegen/src/frameworks/unity/walker.test.ts
+    - packages/ds-godot/verification/capability-inventory.json
+    - docs/architecture/design/box-model-primitive.md
+    - packages/ds-codegen/src/frameworks/unity/uss.ts
+    - packages/ds-codegen/src/frameworks/unity/uss.test.ts
+    - packages/ds-unity/Tests/Editor/InteractionTests.cs
+    - packages/ds-codegen/src/frameworks/angular/component-source.ts
+  out: []
+  support:
+    - packages/ds-codegen/src/frameworks/lit/component-source.ts
+invariants:
+  - 'Portable orientation is declared by contract styles and normalized IR without component or prop name dispatch'
+  - 'Existing root variant state text and compound-selection style behavior remains governed by its current paths'
+acceptance:
+  - id: A1
+    given: 'a composed NavList consumer with two items'
+    when: 'default vertical and explicit horizontal orientation render and update'
+    then: 'all five web frameworks display column and row on the inner list with browser evidence in a narrow RTL container'
+  - id: A2
+    given: 'the real React Native NavList and renamed authored variant-part fixtures'
+    when: 'the same mounted consumer changes orientation and normalized CSS blocks are unavailable to the producer'
+    then: 'inner list styles switch column to row from source-bearing IR while root styles and unsupported rule families are not falsely realized'
+  - id: A3
+    given: 'a clean checked candidate'
+    when: 'installed package consumption full rail root and framework regressions and independent review run'
+    then: 'public orientation props compile and required checks pass with explicit native-pixel AT compound-style and whole-release limits'
+observability:
+  - 'Retain raw tests browser observations and installed-consumer identities outside disposable worktrees'
+rollback:
+  - 'Revert the authored orientation style rules and bounded native named-part variant lowering together'
+non_functional: {}
+contracts:
+  - name: 'navlist-orientation'
+    type: behavior
+    path: 'packages/ds-contracts/components/NavList/NavList.contract.json'
+  - name: 'native-part-variants'
+    type: contract-test
+    path: 'packages/ds-codegen/src/frameworks/react-native/part-variant-styles.test.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Five installed web libraries render Arabic and Japanese links in a 240px RTL viewport. Observed column-row-column-row-column with stable first link and nested column lists. Verified tab order, focus outline, current page, Enter navigation and named landmark. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/main-final/browser-navlist-*.json."
+    recorded_at: "2026-12-17T22:22:23.487Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "React Native NavList behavioral tests cover mounted updates and nested isolation. Root tests at 261ec4eae, with only Unity documentation changed at 7cbb1fff2. Codegen part-variant-styles tests exercise renamed source facts, declaration order and unsupported projection limits. Required rail passed. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/titles-verified-root.log, titles-verified-frameworks.log and titles-verified-rail.log."
+    recorded_at: "2026-12-17T22:22:24.305Z"
+    command: "pnpm run test:frameworks"
+    exit_code: 0
+    commit_sha: "7cbb1fff2566c87b2acc4570d3c8ec341e300e89"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Installed prop orientation and keyboard tests passed. Independent peer reviewed the combined implementation, including Angular item hosts and Lit label replacement. Required regeneration, drift, root and framework checks passed on the integrated source. Evidence excludes live AT, native pixels, general compound selectors and whole-release certification. Local logs in .caws/state/release-evidence/NPM-COMPONENT-CONSUMERS-01/main-final.log and titles-verified-*.log."
+    recorded_at: "2026-12-17T22:22:25.188Z"
+    command: node scripts/release-package-check/verify.mjs
+    exit_code: 0
+    commit_sha: "221ca13e244a24a86a18758676ad066c55b21301"

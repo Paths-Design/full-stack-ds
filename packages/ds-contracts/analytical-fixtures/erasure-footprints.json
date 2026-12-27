@@ -3,12 +3,12 @@
   "digests": {
     "fixtures.jsonl": "317507a6a81a65dedc8c8b1cb8a97ee795e378c4c95773e407993478e7d8c193",
     "witnesses.json": "933d26142c21c3abc8f0ab5a1b9bcb746c103706b1ce7b317877161df8553ae6",
-    "closures-stage2.json": "4c65055c0ac680d8b349b210d6ada75da1c01b99b1a4636a21d8af6b7098c364"
+    "closures-stage2.json": "b41d69b81429cd32ef3f2a0650ffe5cccde517ff8224c554dcc245f4a6c9c29b"
   },
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
-    "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-    "witnessAuthorityDigest": "d163b0db8f07a2c16e60faa9b46ceb240b54b25c0ddb577a6f4361acfa3b2483",
+    "erasureAuthorityDigest": "b1505cdb8545854734789ab8510ef9e6ade45ad05d93f7458a18addb14f6e015",
+    "witnessAuthorityDigest": "cad4160a7205694bb4cf4f08800f56b7fe4ac9e5b4e1244a67660c5d793c860f",
     "quotientSchemaVersion": 1,
     "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
   },

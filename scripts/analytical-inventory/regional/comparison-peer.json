@@ -1,0 +1,18 @@
+{
+  "scope": "Read only the standalone comparison response. Recover typed lots and signed change through one shared projection. Do not infer dates from file names or use the recorded DOM rows as input.",
+  "rows": [
+    ["1", "\"p\"", "4", "5", "+1"],
+    ["1", "\"q\"", "2", "3", "+1"],
+    ["\"number 1\"", "\"p\"", "6", "6", "0"],
+    ["\"B\"", "\"p\"", "0", "0", "0"],
+    ["\"I\"", "\"p\"", "2", "2", "0"]
+  ],
+  "cases": {
+    "lots-0": ["Day 1", "Day 2"],
+    "lots-6": ["Day 7", "Day 8"],
+    "missing": "unproven",
+    "withoutText": "unsupported",
+    "restored": ["Day 1", "Day 2"]
+  },
+  "residue": "Vertical separation may change without changing text or reading order. The controls must be visible and laid out in separate rows. No visible cells for a withheld result. Reuse the same host across transitions."
+}
