@@ -30,3 +30,12 @@ non_functional: {}
 contracts:
   - name: 'witness-replay'
     type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "At fda2e46ab: full lint exit 0 with zero warnings; replay.mjs on main and lane byte-identical except the two revision fields (144 trials, 32 rejected, 112 judged, 0 failures); freeze:check exit 0; 1251 analytical tests and typecheck pass"
+    recorded_at: "2026-12-27T04:32:07.742Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/witness-renaming/replay.mjs
+    exit_code: 0
+    artifact_path: tmp/takeover/logs/witness-lint/replay.log
+    commit_sha: fda2e46ab
