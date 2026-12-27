@@ -1,3 +1,4 @@
+import { resolveCardinality, type ChannelCardinality } from "./channel-cardinality.js";
 import { buildFormSubmission, type FormSubmissionIR } from "./form-submission.js";
 import { buildDesignBindings, type DesignBindingIR } from './design-properties.js';
 import { buildPagedSetIR, PAGED_VALUES, PAGED_ACTIONS, type PagedSetIR, type PagedValue, type PagedAction } from "./paging.js";
@@ -1611,6 +1612,7 @@ export interface A11yObligationIR {
  * Hook generators map each channel to a `useControllableState` call.
  */
 export interface NormalizedChannelIR {
+  cardinality?: ChannelCardinality;
   /** Logical channel name (`value`, `open`, `selected`, …). */
   name: string;
   /** Prop carrying the controlled value. */
@@ -5021,7 +5023,7 @@ function buildBehaviorIR(
   styledProps: ResolvedPropIR[],
 ): BehaviorIR {
   const normalizedChannelsForBuild = buildChannelsIR(
-    contract.channels,
+    contract,
     styledProps,
   );
   return {
@@ -5881,14 +5883,11 @@ export function resolveCallbackKind(
 }
 
 function buildChannelsIR(
-  channels: Record<string, ContractChannel> | undefined,
+  contract: ComponentContract,
   styledProps: ResolvedPropIR[],
 ): NormalizedChannelIR[] {
+  const { channels } = contract;
   if (!channels) return [];
-  // styledProps reserved for future channel-aware prop introspection;
-  // intentionally not consumed today now that callbackKind is
-  // contract-declared rather than handler-type-inferred.
-  void styledProps;
   const out: NormalizedChannelIR[] = [];
   for (const [name, c] of Object.entries(channels)) {
     const callbackKind = resolveCallbackKind(c);
@@ -5906,6 +5905,7 @@ function buildChannelsIR(
       defaultValueProp: c.defaultValue,
       changeHandlerProp: c.onChange,
       valueType: c.valueType,
+      ...(c.cardinality ? { cardinality: resolveCardinality(contract, name, c, styledProps) } : {}),
       enabledByProp: c.enabledBy,
       description: c.description,
       callbackKind,

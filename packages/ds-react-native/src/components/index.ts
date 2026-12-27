@@ -1,4 +1,4 @@
-export { Accordion } from "./Accordion/Accordion";
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./Accordion/Accordion";
 export type { AccordionProps } from "./Accordion/Accordion";
 export type * from "./Accordion/Accordion";
 export { Alert } from "./Alert/Alert";
@@ -139,7 +139,7 @@ export type * from "./Switch/Switch";
 export { Table } from "./Table/Table";
 export type { TableProps } from "./Table/Table";
 export type * from "./Table/Table";
-export { Tabs } from "./Tabs/Tabs";
+export { Tabs, TabsList, TabsTab, TabsPanel } from "./Tabs/Tabs";
 export type { TabsProps } from "./Tabs/Tabs";
 export type * from "./Tabs/Tabs";
 export { Text } from "./Text/Text";

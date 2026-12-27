@@ -947,6 +947,13 @@
         "defaultValueProp": "defaultValue",
         "changeHandlerProp": "onValueChange",
         "valueType": "string | string[]",
+        "cardinality": {
+          "prop": "type",
+          "single": "single",
+          "multiple": "multiple",
+          "defaultMode": "single",
+          "itemType": "string"
+        },
         "description": "Which panel(s) are expanded. String in single mode, string[] in multiple mode.",
         "callbackKind": "value",
         "isDisclosureChannel": false,
