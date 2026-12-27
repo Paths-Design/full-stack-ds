@@ -26,7 +26,7 @@
 import type { AdditivityDecl, Assertion, FieldDecl, Fixture, RelationDecl } from "./relation-model.js";
 import { isMarker, type QuotientImage } from "./quotient-image.js";
 
-const rn = (map: Record<string, string>) => (s: string) => map[s] ?? s;
+const rn = (map: Record<string, string>) => (s: string) => Object.prototype.hasOwnProperty.call(map, s) ? map[s]! : s;
 
 /**
  * Rename relations and fields everywhere they are referenced. Used to prove

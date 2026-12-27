@@ -18,8 +18,8 @@ import { type BoundaryFinding, checkDerivations } from "./derivation.js";
 import { judge } from "./engines.js";
 import { codesOf, termsOf } from "./judgment.js";
 import { type ErasurePlan, resolveSlots, type StructuralLocator } from "./erasure-plan.js";
-import { canonical, collides, declaredNonCommuting, distinctListingImages, erase, eraseAll, planFor } from "./quotient.js";
-import { loadQuotientValidator, markersIn } from "./quotient-image.js";
+import { canonical, canonicalErasure, collides, comparisonInput, declaredNonCommuting, distinctListingImages, erase, eraseAll, nameBlindImage, planFor } from "./quotient.js";
+import { loadQuotientValidator, markersIn, type QuotientImage } from "./quotient-image.js";
 import type { RelationalStructure } from "./relation-model.js";
 import { type Fixture, loadFixtureValidator, parseFixtures } from "./structure.js";
 import { censusById, claimedFootprints, primitiveSupport } from "./support.js";
@@ -391,19 +391,21 @@ export interface WitnessCheck {
  * neither single coordinate suffices (invariant 7).
  */
 /**
- * True when the two stimuli differ ONLY in the arrangement of the lists the
- * owner coordinate locates: every changed path sits inside one of the owner's
- * slots, and each slot holds the SAME multiset of names on both sides — so
- * nothing moved except the positions.
+ * Attribute the difference at the claimed slots. A second coordinate can
+ * change elsewhere without turning a permutation into a membership change.
  */
-function arrangementOnlyDifference(aF: Fixture, bF: Fixture, owner: Coordinate): boolean {
+function arrangementOnlyDifference(left: Fixture, right: Fixture, owner: Coordinate): boolean {
+  // The collision comparison ignores aliases. Raw paths and field names
+  // would let an independent rename disguise a pure permutation.
+  const aF = nameBlindImage(left);
+  const bF = nameBlindImage(right);
   const plan = planFor(owner);
   if (!plan) return false;
   const inside = slotPaths(aF, plan.locator);
   const paths = changedPaths(aF, bF).filter((p) => p !== ".id");
   if (paths.length === 0 || inside.length === 0) return false;
-  if (!paths.every((p) => inside.some((sl) => p === sl || p.startsWith(`${sl}[`) || p.startsWith(`${sl}.`)))) return false;
-  const listsOf = (f: Fixture) => resolveSlots(f, plan.locator).map((s) => (s.parent as Record<string, unknown>)[s.key as string]);
+  if (!paths.some((p) => inside.some((sl) => p === sl || p.startsWith(`${sl}[`) || p.startsWith(`${sl}.`)))) return false;
+  const listsOf = (f: QuotientImage) => resolveSlots(f, plan.locator).map((s) => (s.parent as Record<string, unknown>)[s.key as string]);
   const la = listsOf(aF);
   const lb = listsOf(bF);
   if (la.length !== lb.length) return false;
@@ -475,7 +477,12 @@ export function checkWitness(
   if (coords.length > 1) {
     const plans = coords.map(planFor).filter((p): p is ErasurePlan => p !== undefined);
     for (const [label, side] of [["a", a], ["b", b]] as const) {
-      const images = distinctListingImages(side.fixture, plans);
+      // Keep the source check even when comparing positional names. A lexical
+      // sort can commute with rebinding under just one of the two spellings.
+      const raw = distinctListingImages(side.fixture, plans);
+      const input = comparisonInput(side.fixture, coords);
+      const positional = raw.length === 1 && input !== side.fixture;
+      const images = positional ? distinctListingImages(input, plans) : raw;
       if (images.length > 1) {
         // A declared pair is a known fact and says so; any other refusal is a finding.
         const declared = plans.length === 2 ? declaredNonCommuting(plans[0], plans[1]) : undefined;
@@ -483,14 +490,15 @@ export function checkWitness(
           code: "ERASURE_NOT_CONFLUENT",
           detail:
             `${label}: ${images.length} distinct images across the listings of ${w.coordinates.join(" + ")}; refused as evidence rather than normalized through one order` +
+            (positional ? "; positional comparison" : "") +
             (declared ? `; declared: ${declared}` : ""),
         });
       }
     }
     if (failures.some(f => f.code === "ERASURE_NOT_CONFLUENT")) return { ok: false, failures, isolation, a, b };
   }
-  const leftImage = canonical(eraseAll(a.fixture, coords));
-  const rightImage = canonical(eraseAll(b.fixture, coords));
+  const leftImage = canonicalErasure(a.fixture, coords);
+  const rightImage = canonicalErasure(b.fixture, coords);
   const singlePlan = coords.length === 1 ? planFor(coords[0]!) : undefined;
   if (leftImage !== rightImage) {
     failures.push({ code: "NO_COLLISION", detail: `erasing ${w.coordinates.join(" + ")} does not identify the stimuli` });
@@ -521,7 +529,7 @@ export function checkWitness(
   // A collision is necessary evidence only for the degree of freedom that
   // produced it. A bound incidence erasure lands on ONE arrangement of
   // declared names, so it destroys the arrangement collaterally — and a pair
-  // whose entire difference is the ARRANGEMENT (the same occupant multiset at
+  // whose difference at the cited slots is the ARRANGEMENT (the same occupant multiset at
   // one list slot) is separated by order's degree of freedom, not incidence's.
   // Citing incidence over such a pair credits the coordinate with a
   // distinction its own erasure produced by collateral. Scoped to the
@@ -537,7 +545,7 @@ export function checkWitness(
     if (arrangementOnlyDifference(a.fixture, b.fixture, owner)) {
       failures.push({
         code: "DIFFERENCE_MISATTRIBUTED",
-        detail: `${c.id}: the stimuli differ only in the ARRANGEMENT of one list — ${owner.id}'s degree of freedom, which ${c.id}'s canonical rebinding also destroys — so the collision is over a difference the witness does not name; cite ${owner.id} alone or beside ${c.id}`,
+        detail: `${c.id}: the cited lists differ only in ARRANGEMENT — ${owner.id}'s degree of freedom, which ${c.id}'s canonical rebinding also destroys — so the collision is over a difference the witness does not name; cite ${owner.id} alone or beside ${c.id}`,
       });
     }
   }
@@ -817,8 +825,8 @@ export function changedPaths(before: unknown, after: unknown): string[] {
  * erasure.
  */
 const SENTINEL = "\u0000slot";
-export function slotPaths(fixture: Fixture, locator: StructuralLocator): string[] {
-  const marked = JSON.parse(JSON.stringify(fixture)) as Fixture;
+export function slotPaths(fixture: Fixture | QuotientImage, locator: StructuralLocator): string[] {
+  const marked = JSON.parse(JSON.stringify(fixture)) as QuotientImage;
   for (const s of resolveSlots(marked, locator)) (s.parent as Record<string, unknown>)[s.key as string] = SENTINEL;
   const changed = changedPaths(fixture, marked);
   return changed.filter((p) => !changed.some((q) => q !== p && p.startsWith(`${q}.`)) && !changed.some((q) => q !== p && p.startsWith(`${q}[`)));
@@ -855,8 +863,10 @@ export function checkCombinedIsolation(
   check: DerivationChecker = checkDerivations,
   lookup: PlanLookup = planFor,
 ): IsolationResult {
-  const before = fixture as unknown as Record<string, unknown>;
-  const after = eraseAll(fixture, coords) as unknown as Record<string, unknown>;
+  // Check isolation on the same representation used for collision.
+  const input = comparisonInput(fixture, coords);
+  const before = input as unknown as Record<string, unknown>;
+  const after = eraseAll(input, coords) as unknown as Record<string, unknown>;
   const changed = changedPaths(before, after);
   if (changed.length === 0) return { state: "discharged", by: ["unchanged"] };
 
@@ -897,7 +907,7 @@ export function checkCombinedIsolation(
   if (unplanned.length > 0 && changed.length > 0) {
     return { state: "unevaluated", reason: `${unplanned.map((c) => c.id).join(", ")} has no erasure plan, so the union of locators does not bound the combined change` };
   }
-  const slots = plans.flatMap((p) => (p ? slotPaths(fixture, p.locator) : []));
+  const slots = plans.flatMap((p) => (p ? slotPaths(input, p.locator) : []));
   const within = (p: string) => slots.some((sl) => p === sl || p.startsWith(`${sl}.`) || p.startsWith(`${sl}[`));
   const inside = changed.filter(within);
   const impliedBy = (p: string) => inside.some((q) => q !== p && (q.startsWith(`${p}.`) || q.startsWith(`${p}[`)));
@@ -921,8 +931,10 @@ export function checkIsolation(
   check: DerivationChecker = checkDerivations,
   lookup: PlanLookup = planFor,
 ): IsolationResult {
-  const before = fixture as unknown as Record<string, unknown>;
-  const after = erase(fixture, c) as unknown as Record<string, unknown>;
+  // Check isolation on the same representation used for collision.
+  const input = comparisonInput(fixture, [c]);
+  const before = input as unknown as Record<string, unknown>;
+  const after = erase(input, c) as unknown as Record<string, unknown>;
 
   // Erasure may not manufacture a derivation-boundary defect.
   //
@@ -1071,7 +1083,7 @@ export function checkIsolation(
     // input or an underivable result means the erasure broke the structure, and a collision
     // would be that break. That is the line `codes.ts` draws, and this does not move it.
     const isolationPlan = lookup(c);
-    const isolationSlots = isolationPlan ? slotPaths(fixture, isolationPlan.locator) : [];
+    const isolationSlots = isolationPlan ? slotPaths(input, isolationPlan.locator) : [];
     const withinSlot = (p: string) => isolationSlots.some((sl) => p === sl || p.startsWith(`${sl}.`) || p.startsWith(`${sl}[`));
     // A CONTAINER that holds the slot counts as the slot: `changedPaths` reports the parent
     // object alongside the leaf it lost, and the parent is an ancestor of the slot rather than
@@ -1148,7 +1160,7 @@ export function checkIsolation(
       reason: `${c.id} changed ${changed.length} path(s) and has no erasure plan, so no locator bounds where the change was allowed to reach`,
     };
   }
-  const slots = slotPaths(fixture, plan.locator);
+  const slots = slotPaths(input, plan.locator);
   const within = (p: string) => slots.some((s) => p === s || p.startsWith(`${s}.`) || p.startsWith(`${s}[`));
   const inside = changed.filter(within);
   // A container's ARITY token moves when a child is added or removed, so a
