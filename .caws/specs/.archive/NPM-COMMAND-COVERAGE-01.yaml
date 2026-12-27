@@ -1,0 +1,79 @@
+id: NPM-COMMAND-COVERAGE-01
+title: 'Exercise public Command keyboard behavior in the web coverage suites'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Restored native Svelte host props and verified Command navigation and existing coverage floors in Vue and Svelte. Filtering is a separate open audit finding.'
+created_at: '2026-12-18T05:13:31.584Z'
+updated_at: '2026-12-27T04:16:13.910Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Vue public Command keyboard interaction'
+    - 'Svelte public Command keyboard interaction'
+    - 'Svelte Stack host attribute forwarding'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-vue/src'
+    - packages/ds-svelte/src
+    - packages/ds-codegen/src/frameworks/svelte/primitive-source.ts
+  out: []
+invariants:
+  - 'Preserve coverage floors and all guard checks. Retain Stack layout and owned attributes while passing native attributes to its host.'
+acceptance:
+  - id: A1
+    given: 'a Vue Command with real slotted options'
+    when: 'keyboard navigation and activation are exercised'
+    then: 'active descendant and action delivery skip unavailable options and ignore composition'
+  - id: A2
+    given: 'the web coverage gate'
+    when: 'the Vue suite runs'
+    then: 'behavior tests meet the existing line and statement floors'
+  - id: A3
+    given: 'a Svelte Command with projected options'
+    when: 'navigating and activating options through the public component'
+    then: >-
+      unavailable options are skipped, composing input stays untouched, and the
+      original Svelte coverage thresholds pass
+  - id: A4
+    given: 'a Svelte CommandItem with caller-supplied disabled state, id and click handler'
+    when: 'consuming the installed package'
+    then: >-
+      attributes reach the option and keyboard activation skips disabled items and
+      calls the eligible handler once
+non_functional: {}
+contracts:
+  - name: 'Command'
+    type: behavior
+    path: 'packages/ds-contracts/components/Command/Command.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Three Vue component cases verified eligible results, keyboard action delivery, composition and stale active references. See focused.log in command-coverage.tgz. Local evidence under .caws/state/release-evidence/NPM-WEB-PARITY-01/"
+    recorded_at: "2026-12-18T06:06:39.661Z"
+    command: "pnpm --filter @fsds/vue exec vitest run src/components/Command/__tests__/Command.keyboard.test.ts"
+    exit_code: 0
+    commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Vue measured 87.85 percent lines and statements with existing floors and 858 passing tests. See vue-after.log in command-coverage.tgz. Local evidence under .caws/state/release-evidence/NPM-WEB-PARITY-01/
+    recorded_at: "2026-12-18T06:06:40.941Z"
+    command: "pnpm run test:coverage:vue"
+    exit_code: 0
+    commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Svelte measured 87.77 percent lines and statements with existing floors and 758 passing tests, including the Command case that failed on the delivered baseline. See svelte-after.log and focused-svelte.log in command-coverage.tgz. Local evidence under .caws/state/release-evidence/NPM-WEB-PARITY-01/"
+    recorded_at: "2026-12-18T06:06:42.220Z"
+    command: "pnpm run test:coverage:svelte"
+    exit_code: 0
+    commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "Installed Chromium verified disabled and hidden exclusion, caller ID, one save action, composition and stale result cleanup. Prior tarball failed the disabled attribute check. See repaired-replays.tgz and command-candidate.tgz. Local evidence under .caws/state/release-evidence/NPM-WEB-PARITY-01/"
+    recorded_at: "2026-12-18T06:06:43.669Z"
+    command: node /private/tmp/fsds-release-kit/packed-svelte.cjs /private/tmp/fsds-release-kit/packed/fsds-release-packages-ujhSVk/consumer
+    exit_code: 0
+    commit_sha: "54b4af3f37add2d74e44eaf26c96d13908c7e0d0"

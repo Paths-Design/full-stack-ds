@@ -1,0 +1,66 @@
+id: REL-HIERARCHY-RESULT-01
+title: 'Recover declared hierarchy subtotals and typed leaf membership from the bound source'
+mode: feature
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Derive explicit two-level subtotals from bound base rows and recover immutable typed membership in table and traversal'
+created_at: '2026-12-18T06:43:48.705Z'
+updated_at: '2026-12-27T04:16:34.246Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/hierarchy-result.ts'
+    - 'packages/ds-codegen/src/analytical/hierarchy-result.test.ts'
+    - 'packages/ds-codegen/src/analytical/authority.ts'
+    - 'scripts/analytical-inventory/hierarchy'
+    - 'docs/architecture/analytical-hierarchy.md'
+  out: []
+invariants:
+  - 'Explicit aggregate-to-grain follows nest to its base. No authored subtotal rows or chart names. Flat comparisons stay independently lawful.'
+acceptance:
+  - id: A1
+    given: 'frozen typed two-level inventory and a renamed holdout'
+    when: 'executing declared nested sums from base evidence alone'
+    then: 'obtain the exact ordered level paths and typed leaf membership and preserve zero under row permutation'
+  - id: A2
+    given: 'changes to source, subtotal grain, nesting order, units, duplicates, missing rows and empty evidence'
+    when: 'judging the hierarchy'
+    then: 'source binding controls output and missing, empty, unsupported and refused cases cannot issue a successful hierarchy'
+  - id: A3
+    given: 'lawful subtotals'
+    when: 'recovering table and traversal from the same result'
+    then: 'independent recovery preserves parent and leaf identity and detects changed associations even with equal amounts'
+non_functional: {}
+contracts:
+  - name: 'hierarchy-result'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Frozen 37c09956e. Clean hierarchy/main.json preserves original rows, reversed order, numeric and string identities, zero and equal-amount holdout."
+    recorded_at: "2026-12-18T07:20:52.946Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/hierarchy/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/hierarchy/expected.json
+    commit_sha: b562ccd9347ad25e7b52fd20264ad1229fa7bc8a
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "hierarchy/main-tests.log 32 pass. main-key.log records missing, empty, supplied, undeclared for constructor. Rebound south 5 versus 3. Prefix contradiction refused."
+    recorded_at: "2026-12-18T07:20:54.274Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/hierarchy-result.test.ts packages/ds-codegen/src/analytical/authority.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/hierarchy-result.test.ts
+    commit_sha: b562ccd9347ad25e7b52fd20264ad1229fa7bc8a
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Clean hierarchy/main.json. Traverse issued result, recover typed paths and compare to hand-calculated rows. Changed equal-amount parent and missing zero differ from oracle. No interactive UI claim."
+    recorded_at: "2026-12-18T07:20:55.766Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/hierarchy/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/hierarchy/replay.mjs
+    commit_sha: b562ccd9347ad25e7b52fd20264ad1229fa7bc8a
