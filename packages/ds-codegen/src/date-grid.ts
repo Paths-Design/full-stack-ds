@@ -15,6 +15,12 @@ export type DateGridAction = typeof DATE_GRID_ACTIONS[number];
 /** Runtime item type of each iterable date-grid collection. */
 export const DATE_GRID_ITEM_TYPES = { weekdays: "DateGridWeekday", weeks: "DateGridWeek", days: "DateGridDay" } as const;
 
+/** The element bound to the grid's selection mode owns weekday measurement. */
+export function isDateGridHost(node: DomNodeIR): boolean {
+  const selection = node.bindings["aria-multiselectable"];
+  return node.attrs.role === "grid" && selection?.kind === "dateGrid" && selection.field === "multiselectable";
+}
+
 export interface DateGridIR {
   valueChannel: string;
   monthChannel: string;
