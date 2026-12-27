@@ -3,6 +3,8 @@ import { Hierarchy } from "./Hierarchy";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { InventoryCase } from "../../../packages/ds-codegen/src/analytical/inventory.js";
+import { projectLots } from "../../../scripts/analytical-inventory/regional/lot-readback";
+import { LotComparison } from "./LotComparison";
 import type { InventoryDensity, InventoryUpload } from "../../../scripts/analytical-composite-preview.js";
 
 const rowKey = (row: InventoryCase["rows"][number]) => JSON.stringify([row.region, row.key]);
@@ -108,7 +110,12 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
   useEffect(() => () => activeRequest.current?.abort(), []);
   const result = upload.kind === "selection" ? upload.result : upload.kind === "example" ? (cases[index] ?? cases[0]) : undefined;
   const hierarchy = upload.kind === "hierarchy" ? upload.result : undefined;
-  const standing = hierarchy ? (hierarchy.kind === "selected" ? "selected" : hierarchy.kind + " · " + hierarchy.reason)
+  const comparison = upload.kind === "comparison" ? projectLots(upload.result, true) : undefined;
+  const lots = comparison?.status === "selected" ? comparison.table : undefined;
+  const standing = comparison ? (comparison.status === "selected"
+    ? "selected"
+    : comparison.status + " · " + comparison.reason)
+    : hierarchy ? (hierarchy.kind === "selected" ? "selected" : hierarchy.kind + " · " + hierarchy.reason)
     : result ? `${result.status}${result.reason ? ` · ${result.reason}` : ""}`
     : upload.kind === "refused" ? `refused · ${upload.reason}`
     : upload.kind === "loading" ? "Analyzing stock file" : "Ready to analyze stock file";
@@ -133,7 +140,7 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
       });
       const selection: InventoryUpload = await response.json();
       if (controller.signal.aborted) return;
-      if (response.ok ? selection.kind !== "selection" && selection.kind !== "hierarchy" : selection.kind !== "refused") throw new Error("Unexpected inventory response");
+      if (response.ok ? selection.kind !== "selection" && selection.kind !== "hierarchy" && selection.kind !== "comparison" : selection.kind !== "refused") throw new Error("Unexpected inventory response");
       setUpload(selection);
       if (selection.kind === "selection" && selection.density) setDensity(selection.density);
     } catch {
@@ -152,6 +159,8 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
           <p>For dated stock, supply a <code>snapshot</code> instead. Include <code>day</code>,
             <code> locationField</code> (warehouse or alternate), <code>locations</code> as [id, region],
             <code> products</code> as [id, unit] and <code>stock</code> as [day, warehouse, product, quantity, optional alternate].</p>
+          <p>To compare lots across two days, use <code>comparison</code> with the snapshot fields and replace <code>day</code> with <code>days</code> [first, second]. Both days must cover the same warehouse and product pairs.
+            Set <code>capability</code> to <code>readback</code> alongside <code>comparison</code> to request text only.</p>
           <Stack variant="horizontal" style={{ flexWrap: "wrap", alignItems: "center", gap: ".5rem" }}>
             <label>Inventory JSON <Stack as="input" layout="native" ref={fileInput} type="file" accept="application/json,.json" required onChange={() => {
               activeRequest.current?.abort();
@@ -175,11 +184,12 @@ export function Inventory({ cases }: { cases: InventoryCase[] }) {
       </Stack>
       <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: ".35rem 1rem", marginBlockEnd: 0 }}>
         <dt>Source</dt><dd style={{ margin: 0 }}>{upload.kind === "example" ? "Example snapshot" : "Uploaded stock file"}</dd>
-        <dt>Task</dt><dd style={{ margin: 0 }}>{hierarchy ? "Grouped stock" : result?.task ?? "Pending selection"}</dd>
-        <dt>{hierarchy ? "Available views" : "Lawful choices"}</dt><dd style={{ margin: 0 }}>{hierarchy?.kind === "selected" ? "Table and path traversal" : result?.choices.join(", ") || "None"}</dd>
+        <dt>Task</dt><dd style={{ margin: 0 }}>{comparison ? "Compare stock by lot" : hierarchy ? "Grouped stock" : result?.task ?? "Pending selection"}</dd>
+        <dt>{hierarchy || comparison ? "Available views" : "Lawful choices"}</dt><dd style={{ margin: 0 }}>{lots ? "Dated lot table" : hierarchy?.kind === "selected" ? "Table and path traversal" : result?.choices.join(", ") || "None"}</dd>
         <dt>Standing</dt><dd data-inventory-standing aria-live="polite" style={{ margin: 0 }}>{standing}</dd>
       </dl>
     </div>
+    {lots && <LotComparison comparison={lots} />}
     {hierarchy?.kind === "selected" && <Hierarchy result={hierarchy} density={density} />}
     {result?.status === "selected" && result.rows.length > 0 && <InventoryRows key={result.name} result={result} density={density} />}
   </section>;

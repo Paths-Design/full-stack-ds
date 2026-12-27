@@ -1,0 +1,57 @@
+id: REL-FLOW-PRECISION-01
+title: 'Prevent rounded flow totals from claiming exact conservation'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Integrated exact flow totals and null-tagged observation controls with unchanged holdout and erasure verdicts.'
+created_at: '2026-12-20T17:56:18.703Z'
+updated_at: '2026-12-27T04:16:31.421Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/derivation.ts'
+    - 'packages/ds-codegen/src/analytical/derivation.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/holdout.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'scripts/analytical-inventory/flow-precision'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+  out: []
+invariants:
+  - 'Retain the independently frozen flow predictions, holdout judgments, typed endpoint identities and prior witness decisions'
+acceptance:
+  - id: A1
+    given: 'safe integer flows with large totals'
+    when: 'checking conservation across orders and direction swaps'
+    then: 'expose the one-unit imbalance at the correct internal node and preserve balanced flows'
+  - id: A2
+    given: 'typed, missing and ordinary edge observations'
+    when: 'replaying the graph and authority checks'
+    then: 'preserve evidence standing and verify the holdout and quotient records without changing outcomes'
+non_functional: {}
+contracts:
+  - name: 'flow-conservation'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Integrated main-flow.json, 48 contrasts including the exact 9007199254740993 vs 9007199254740992 diagnostic at routed.b. main-fraction.json matches 1200 exact fraction comparisons."
+    recorded_at: "2026-12-25T23:10:39.999Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/flow-precision/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/flow-precision/replay.mjs
+    commit_sha: "8c17b614fb9d04009110acaf26a02184a83f0de9"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Integrated main-tags.json keeps all 18 tagged inputs unproven. main-typed.json and main-holdout.json preserve typed identities and 17 judgments. Freeze, closure and footprint checks exited 0. Stage 2 gates remain open."
+    recorded_at: "2026-12-25T23:10:45.091Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/flow-precision/observations.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/flow-precision/observations.mjs
+    commit_sha: "8c17b614fb9d04009110acaf26a02184a83f0de9"
