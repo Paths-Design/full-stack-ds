@@ -710,6 +710,7 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`import androidx.compose.ui.draw.clip`);
   lines.push(`import androidx.compose.ui.focus.onFocusChanged`);
   lines.push(`import androidx.compose.ui.graphics.Color`);
+  if (weekdays) lines.push(`import androidx.compose.ui.platform.LocalDensity`);
   lines.push(`import androidx.compose.ui.semantics.CollectionInfo`);
   lines.push(`import androidx.compose.ui.semantics.CollectionItemInfo`);
   if (live) lines.push(`import androidx.compose.ui.semantics.LiveRegionMode`);
@@ -721,6 +722,7 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   if (live) lines.push(`import androidx.compose.ui.semantics.liveRegion`);
   lines.push(`import androidx.compose.ui.semantics.semantics`);
   lines.push(`import androidx.compose.ui.text.TextStyle`);
+  if (weekdays) lines.push(`import androidx.compose.ui.text.rememberTextMeasurer`);
   if (weekdays) lines.push(`import androidx.compose.ui.text.style.TextAlign`);
   lines.push(`import androidx.compose.ui.unit.TextUnit`);
   lines.push(`import androidx.compose.ui.unit.dp`);
@@ -733,6 +735,7 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   }
   lines.push(`import com.fullstackds.tokens.toFsdsDp`);
   if (captionSizeSlot || daySizeSlot) lines.push(`import com.fullstackds.tokens.toFsdsSp`);
+  if (weekdays) lines.push(`import java.time.DayOfWeek`);
   lines.push(`import java.util.Date`);
   lines.push(`// @generated:end`);
   lines.push(``);
@@ -909,9 +912,15 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`            verticalArrangement = Arrangement.spacedBy(gridGap),`);
   lines.push(`        ) {`);
   if (weekdays) {
-    lines.push(`            // Center each heading over its day column and let wrapped labels grow vertically.`);
+    lines.push(`            // Choose one localized width for the whole row at the current text scale.`);
     lines.push(`            val weekdayWidth = cellSize + gridGap`);
     lines.push(`            val headingWidth = weekdayWidth * dateGrid.weekdays.size`);
+    lines.push(`            val headingStyle = TextStyle(color = ${muted} ?: Color.Unspecified, fontSize = daySize, textAlign = TextAlign.Center)`);
+    lines.push(`            val headingMeasurer = rememberTextMeasurer()`);
+    lines.push(`            val columnPixels = with(LocalDensity.current) { weekdayWidth.roundToPx() }`);
+    lines.push(`            val useNarrow = dateGrid.weekdays.any {`);
+    lines.push(`                headingMeasurer.measure(it.short, style = headingStyle, softWrap = false).size.width > columnPixels`);
+    lines.push(`            }`);
     lines.push(`            Row(`);
     lines.push(`                modifier = Modifier.width(headingWidth - gridGap).requiredWidth(headingWidth),`);
     lines.push(`                verticalAlignment = Alignment.CenterVertically,`);
@@ -919,13 +928,17 @@ export function emitDateGridSurface(ir: ComponentIR): string {
     lines.push(`                dateGrid.weekdays.forEach { weekday ->`);
     lines.push(`                    Box(`);
     lines.push(`                        Modifier.width(weekdayWidth).requiredSizeIn(minHeight = cellSize)`);
-    lines.push(`                            .semantics { contentDescription = weekday.long },`);
+    lines.push(`                            .clearAndSetSemantics { contentDescription = weekday.long },`);
     lines.push(`                        contentAlignment = Alignment.Center,`);
     lines.push(`                    ) {`);
     lines.push(`                        BasicText(`);
-    lines.push(`                            text = weekday.short,`);
+    lines.push(`                            text = if (useNarrow) {`);
+    lines.push(`                                DayOfWeek.valueOf(weekday.key).getDisplayName(`);
+    lines.push(`                                    java.time.format.TextStyle.NARROW_STANDALONE, FsdsDateGrid.locale(${localeProp.safeName}),`);
+    lines.push(`                                )`);
+    lines.push(`                            } else weekday.short,`);
     lines.push(`                            modifier = Modifier.width(weekdayWidth),`);
-    lines.push(`                            style = TextStyle(color = ${muted} ?: Color.Unspecified, fontSize = daySize, textAlign = TextAlign.Center),`);
+    lines.push(`                            style = headingStyle,`);
     lines.push(`                        )`);
     lines.push(`                    }`);
     lines.push(`                }`);
