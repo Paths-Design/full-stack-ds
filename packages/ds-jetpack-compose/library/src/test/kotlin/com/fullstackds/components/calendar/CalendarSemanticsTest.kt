@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -27,11 +28,16 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.fullstackds.date.FsdsDate
 import com.fullstackds.date.FsdsDateGrid
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.time.ZoneId
 import java.util.Date
 import kotlin.test.BeforeTest
@@ -116,16 +122,19 @@ class CalendarSemanticsTest {
         val month = day(2031, 3, 1)
         var tag by mutableStateOf("en-US")
         var scale by mutableStateOf(1f)
+        lateinit var measurer: TextMeasurer
+        val seen = mutableSetOf<Boolean>()
         setContent {
             CompositionLocalProvider(
                 LocalDensity provides Density(1f, scale),
                 LocalLayoutDirection provides if (tag == "ar-EG") LayoutDirection.Rtl else LayoutDirection.Ltr,
             ) {
+                measurer = rememberTextMeasurer()
                 Calendar(previousMonthLabel = "Back", nextMonthLabel = "Next", month = month, locale = tag)
             }
         }
         for (locale in listOf("ar-EG", "fr-FR", "en-US", "ja-JP")) {
-            for (fontScale in listOf(1f, 1.5f)) {
+            for (fontScale in listOf(1f, 1.5f, 1f)) {
                 runOnIdle { tag = locale; scale = fontScale }
                 waitForIdle()
                 val grid = FsdsDateGrid.compute(emptyList(), month, false, locale)
@@ -134,15 +143,27 @@ class CalendarSemanticsTest {
                     val cell = onNodeWithContentDescription(weekday.long).fetchSemanticsNode().boundsInRoot
                     val first = grid.weeks.first().days[column]
                     val dayBounds = onNodeWithContentDescription(first.fullLabel).fetchSemanticsNode().boundsInRoot
-                    val label = onNodeWithText(weekday.short, useUnmergedTree = true)
+                    // Narrow names can repeat. Locate the text within its named column.
+                    val label = onNodeWithContentDescription(weekday.long, useUnmergedTree = true).onChild()
                     val layouts = mutableListOf<TextLayoutResult>()
                     label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
                     val layout = layouts.single()
                     val text = label.fetchSemanticsNode().boundsInRoot
+                    val narrow = grid.weekdays.any {
+                        val probe = measurer.measure(it.short, layout.layoutInput.style, constraints = Constraints(maxWidth = cell.width.toInt()))
+                        probe.lineCount != 1 || probe.didOverflowWidth
+                    }
+                    seen += narrow
+                    val expected = if (narrow) {
+                        DateTimeFormatter.ofPattern("ccccc", FsdsDateGrid.locale(locale)).format(DayOfWeek.valueOf(weekday.key))
+                    } else weekday.short
                     val context = "$locale $fontScale ${weekday.short} $text $cell"
                     assertEquals(dayBounds.center.x, cell.center.x, 1f, context)
                     assertTrue(cell.bottom <= dayBounds.top, context)
-                    assertEquals(weekday.short.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true), context)
+                    assertEquals(expected, layout.layoutInput.text.text, context)
+                    assertEquals(1, layout.lineCount, context)
+                    assertEquals(expected.length, layout.getLineEnd(0, visibleEnd = true), context)
+                    assertEquals(fontScale, layout.layoutInput.density.fontScale, context)
                     // Skia rounds individual line positions independently of the measured paragraph.
                     assertTrue(!layout.didOverflowHeight && !layout.multiParagraph.didExceedMaxLines, context)
                     assertTrue(layout.multiParagraph.height <= text.height, context)
@@ -155,6 +176,7 @@ class CalendarSemanticsTest {
                 }
             }
         }
+        assertEquals(setOf(false, true), seen)
     }
 
     @Test
