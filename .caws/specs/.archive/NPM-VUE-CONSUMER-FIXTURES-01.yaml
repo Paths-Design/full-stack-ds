@@ -1,0 +1,54 @@
+id: NPM-VUE-CONSUMER-FIXTURES-01
+title: 'Exercise localized Vue controls through valid mounted consumers'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Verified mounted Vue label and cleanup assertions, invalid fixture refusal and the shared Toast planner on bbe28fbac.'
+created_at: '2026-12-26T03:43:00.466Z'
+updated_at: '2026-12-27T04:16:23.646Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Vue consumer fixture harness and direct localized inputs'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-vue/src/test-setup.ts'
+    - 'packages/ds-vue/src/components/Dialog/__tests__/Dialog.test.ts'
+    - 'packages/ds-vue/src/components/OTP/__tests__/OTP.test.ts'
+    - 'packages/ds-vue/src/primitives/__tests__/shuttle.test.ts'
+    - 'packages/ds-vue/src/primitives/hooks/__tests__/useAnchorToggle.test.ts'
+    - packages/ds-codegen/src/test-plan.ts
+    - packages/ds-codegen/src/test-plan.test.ts
+    - packages/ds-react/src/components/Toast/__tests__/Toast.test.tsx
+    - packages/ds-vue/src/components/Toast/__tests__/Toast.test.ts
+    - packages/ds-svelte/src/components/Toast/__tests__/Toast.test.ts
+    - packages/ds-lit/src/components/Toast/__tests__/Toast.test.ts
+    - packages/ds-angular/src/components/Toast/__tests__/Toast.test.ts
+  out: []
+invariants:
+  - 'Keep all behavioral expectations, production APIs and required caller-supplied text intact. Do not suppress Vue diagnostics.'
+acceptance:
+  - id: A1
+    given: 'Dialog OTP and Shuttle are used by consumer tests'
+    when: 'the public components mount and update'
+    then: 'direct labels reach the corresponding native or accessible elements and the existing interactions pass without missing-prop or fallthrough warnings'
+  - id: A2
+    given: 'a Vue composable with lifecycle cleanup or an invalid consumer fixture'
+    when: 'the tests execute'
+    then: 'hooks run on mounted instances, unmount is observable, and invalid fixtures cannot silently pass on relevant Vue warnings'
+non_functional: {}
+contracts:
+  - name: 'vue-consumers'
+    type: contract-test
+    path: 'packages/ds-vue/src/test-setup.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Merge bbe28fbac8d91f44e4b4d49b550c01fd4c7e2357. .caws/state/release-evidence/NPM-VUE-CONSUMER-FIXTURES-01/merged-source.log and .status confirm the same 12 files as 27666ca12. pnpm --filter @fsds/vue exec vitest run with Dialog OTP Toast Shuttle and useAnchorToggle, merged-vue.log exit 0, exercised Arabic dialog/close, OTP group/segments and Shuttle actions plus updates. owner-vue.log exit 0 and owner-gate-{rail,drift,root,frameworks}.status 0. No browser or screen reader claim."
+    recorded_at: "2026-12-26T06:25:57.421Z"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Mounted useAnchorToggle cleanup detaches both document listeners. The mock-reject.log negative control exits 1 for Missing required prop label after local mock restoration. merged-vue.log exit 0 exercises mounted hooks and the fixture guard, merged-plan.log exit 0 for pnpm exec vitest run packages/ds-codegen/src/test-plan.test.ts including required Toast inputs. Logs under .caws/state/release-evidence/NPM-VUE-CONSUMER-FIXTURES-01/. This checks the scoped warnings and fixtures, not every possible Vue diagnostic."
+    recorded_at: "2026-12-26T06:26:01.252Z"
