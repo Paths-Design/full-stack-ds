@@ -1,0 +1,70 @@
+id: REL-COMPOSITE-DISCOVERY-01
+title: 'Discover qualified analytical composites from fields, channel domains and available hosts'
+mode: feature
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Bounded ordered discovery matches frozen alternatives and transfers the selected pair while interruption withholds output'
+created_at: '2026-12-18T03:59:17.496Z'
+updated_at: '2026-12-27T04:16:29.987Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/analytical-inventory/composite-discovery'
+    - 'packages/ds-codegen/src/analytical/composite-discovery.ts'
+    - 'packages/ds-codegen/src/analytical/composite-discovery.test.ts'
+    - 'packages/ds-codegen/src/analytical/authority.ts'
+    - 'packages/ds-codegen/src/analytical/projection.ts'
+    - docs/architecture/analytical-composite-output.md
+    - scripts/analytical-composite-preview.ts
+    - src/components/analytical/composite-preview.test.ts
+    - e2e/analytical-composite.spec.ts
+  out: []
+invariants:
+  - 'No authored tree or chart identifier selects membership. Judge all generated candidates through existing combinator and selection authorities. Search truncation, unsupported, unproven and contradicted outcomes stay distinct.'
+acceptance:
+  - id: A1
+    given: 'frozen qualified fields and finite channel domains with no composition tree'
+    when: 'discovering ordered layers, panel partitions and available cell placements'
+    then: 'match the exact predicted candidate identities and dispositions including nested combinations and a renamed holdout'
+  - id: A2
+    given: 'changed capability, units, keys, evidence and search budget'
+    when: 'deriving alternatives'
+    then: 'expose unsupported, refused, unproven, empty and incomplete search independently'
+  - id: A3
+    given: 'discovered comparable bounded measures'
+    when: 'selecting metric and readback output from the same candidate'
+    then: 'both recovered peers agree on typed observations and panel membership while inconsistent bounds block the metric'
+non_functional: {}
+contracts:
+  - name: 'composite-discovery'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "16 frozen domains match including 17 holdout candidates and 3 selected metrics. Clean 360532017 discovery/combined/main/composite-discovery.json"
+    recorded_at: "2026-12-18T06:31:09.225Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/composite-discovery/oracle.mjs
+    commit_sha: "360532017ce29372a0caa52e44557142c1e31417"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Interrupted limit 2 visits two without exhaustion. Removing length retains 9 of 26 readbacks. Missing and incompatible units distinguish unproven and refused.
+    recorded_at: "2026-12-18T06:31:11.958Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/composite-discovery/replay.mjs
+    commit_sha: "360532017ce29372a0caa52e44557142c1e31417"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: Shared carrier pair recovers typed keys. Shifted bounds retain nine readbacks and no metric. Chromium isolated.json at identical analytical bytes records restoration with no issues. Default Vite reload reliability separate.
+    recorded_at: "2026-12-18T06:31:15.027Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/replay.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/composite-discovery/replay.mjs
+    commit_sha: "360532017ce29372a0caa52e44557142c1e31417"

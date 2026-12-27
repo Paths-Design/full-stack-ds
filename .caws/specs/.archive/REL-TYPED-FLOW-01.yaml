@@ -1,0 +1,55 @@
+id: REL-TYPED-FLOW-01
+title: 'Preserve typed endpoint identity in analytical conservation judgments'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Integrated typed endpoint conservation replay and unchanged frozen judgments verified'
+created_at: '2026-12-17T18:54:06.122Z'
+updated_at: '2026-12-27T04:16:45.942Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical-derivation'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/derivation.ts'
+    - 'packages/ds-codegen/src/analytical/derivation.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/holdout.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+  out: []
+invariants:
+  - 'Holdout predictions and frozen subtraction verdicts stay independent of production judgments'
+acceptance:
+  - id: A1
+    given: 'distinct scalar nodes with identical stringification'
+    when: 'adjudicating conservation'
+    then: 'independently diagnose both imbalances and avoid fabricated intermediate nodes'
+  - id: A2
+    given: 'balanced, incomplete and ordinary unbalanced flows'
+    when: 'replayed'
+    then: 'preserve correct standings and reverify holdout, baseline, freeze, erasure and closure evidence'
+non_functional: {}
+contracts:
+  - name: 'conservation'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Clean main replay /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/integrated-recheck.json. Frozen counterflow yields numeric 1 in 3 out 2 and string 1 in 2 out 3, disconnected endpoints clear. Old failures in /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/old.json."
+    recorded_at: "2026-12-17T20:29:27.366Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/regional/conservation.mjs
+    exit_code: 0
+    artifact_path: scripts/analytical-inventory/regional/conservation.json
+    commit_sha: bb5d786800430c49dc5dc328d1b0d5d1595e78dd
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "/Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/typed-flow-gates.tar.gz has 1134 analytical tests including holdout, conserved baseline and rechecked authority. Integrated bb5d78680 reports 166 erasures, 130 verdicts, 22 closures and 0 illegal quotient images over 218 specimens. integrated-recheck.json confirms balance, obligation and B leak."
+    recorded_at: "2026-12-17T20:29:33.182Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    commit_sha: bd8033dd8dde6ea9e37abf6519117018857524a5
