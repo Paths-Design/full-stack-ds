@@ -17,7 +17,7 @@ export type ImageLoading = "lazy" | "eager";
 
 export type ImageRadius = "none" | "sm" | "md" | "lg" | "full";
 
-function fsdsImageError(target: EventTarget | null, primary?: string, fallback?: string): void {
+function fsdsImageError(target: EventTarget | null, primary: string | undefined, fallback: string | undefined): void {
   const image = target as HTMLImageElement | null;
   if (!image || !fallback) return;
   // An active candidate set wins over src. Keep src intact so removing
