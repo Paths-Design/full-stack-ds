@@ -4,11 +4,12 @@ authority: architecture
 status: active
 title: Month date grids
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: 4081a4fe97c31d561d3b9fbade12c32752d75763
+updated: 2026-12-28
+verified_at_commit: ea911f06f51518b848a5dba28965fb9a3548d58f
 governs:
   - packages/ds-codegen/src/date-grid.ts
   - packages/ds-codegen/src/date/date-grid.ts
+  - packages/ds-codegen/src/date/weekday-fit.ts
   - packages/ds-codegen/src/form-submission.ts
   - packages/ds-codegen/src/direction/direction.ts
   - packages/ds-contracts/components/Calendar
@@ -183,7 +184,7 @@ miss a shift of the entire range.
 | Family | Core | Binding |
 |---|---|---|
 | React, React Native | `primitives/date/date-grid.ts` | `useDateGrid`; `afterRender` in an effect. React Native renders each gridcell as a `Pressable` with the `button` role (mobile platforms have no gridcell role) and `selected` and `disabled` state |
-| Vue | the same core | `useDateGrid`; `afterRender` in `onUpdated` |
+| Vue | the same core | `useDateGrid`; `afterRender` in `onMounted` and `onUpdated` |
 | Svelte | the same core | `createReactiveDateGrid`; `afterRender` in `$effect` |
 | Angular | the same core | `createReactiveDateGrid` signals; `afterRender` in `ngAfterViewChecked`; iterations track by index |
 | Lit | the same core | `DateGridController`; `afterRender` in `hostUpdated` |
@@ -200,11 +201,12 @@ idiomatic union, so the native components split it by mode:
 | Jetpack Compose | `value: Date?`, `defaultValue`, `onChange` | `values: List<Date>?`, `defaultValues`, `onValuesChange` | `month: Date?`, `defaultMonth`, `onMonthChange` |
 | SwiftUI | `value: Binding<Date?>?`, `defaultValue`, `onChange` | `values: Binding<[Date]>?`, `defaultValues`, `onValuesChange` | `month: Binding<Date?>?`, `defaultMonth`, `onMonthChange` |
 
-The Calendar weekday row uses localized short names when they fit. When
-any short name would wrap or clip, the row uses locale-native narrow forms
-at the requested text scale. Each column retains its full accessible name,
+On the web targets and Compose, the Calendar weekday row uses localized
+short names when they fit. When any short name would wrap or clip, the row
+uses locale-native narrow forms at the requested text scale. SwiftUI and
+React Native always show the short names. Each column retains its full accessible name,
 including when several days share a narrow form. The seven headings stay
-visible and aligned with their day columns.
+aligned with their day columns.
 
 On Compose an omitted `value` defaults to the `FsdsDateGrid.Uncontrolled`
 marker, compared by identity, so an explicit `null` is a controlled empty
@@ -223,7 +225,8 @@ Otherwise the request expires. Enter and Space request selection on key
 down. In controlled mode the owner decides whether to commit each request.
 
 The web core is copied from `packages/ds-codegen/src/date/date-grid.ts` into
-each package by generation and drift-gated. The native cores are separate
+each package by generation and drift-gated. The five web packages also receive
+`weekday-fit.ts` from the same directory, which measures the weekday row. The native cores are separate
 implementations of the same rules over each platform's calendar API. Their
 divergences are ledgered in
 [Native target admission](native-target-admission.md#ledgered-divergences-compose).

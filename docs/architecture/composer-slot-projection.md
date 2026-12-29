@@ -4,8 +4,8 @@ authority: architecture
 status: implemented
 title: Composer slot projection
 owner: "@darianrosebrook"
-updated: 2026-12-26
-verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
+updated: 2026-12-28
+verified_at_commit: ea911f06f51518b848a5dba28965fb9a3548d58f
 governs:
   - packages/ds-codegen/src/ir.ts
   - packages/ds-contracts/components/**/*.contract.json

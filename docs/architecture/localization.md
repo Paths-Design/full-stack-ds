@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Component message catalogs
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
+updated: 2026-12-28
+verified_at_commit: ea911f06f51518b848a5dba28965fb9a3548d58f
 governs:
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-codegen/src/messages.ts
@@ -187,7 +187,8 @@ the following values from the locale.
 
 - the caption (month and year), each day's number, and its full date as the
   day control's accessible name;
-- the weekday headers, short as visible text and long as the accessible name;
+- the weekday headers, short as visible text and long as the accessible name
+  (the web targets and Compose show narrow names when a short name does not fit);
 - the first day of the week, which orders the columns;
 - the locale's digits, so `ar-EG` shows `١٨`.
 
@@ -218,8 +219,8 @@ Compose has none on the JVM and does not announce it.
   properties; `translatable: false`, letterless text and non-string instance
   props are admitted.
 - `packages/ds-codegen/src/frameworks/native-message-reach.test.ts`: every
-  message of an emitted SwiftUI or Compose component has a direct text
-  expression, a catalog lookup or a recorded rendering gap.
+  message of an emitted SwiftUI or Compose component has its prop or catalog
+  key in the native source, or a recorded rendering gap.
   `native-string-literals.test.ts` pins literal escaping in both emitters.
 - `packages/ds-react/src/primitives/hooks/__tests__/messages.contract.ts` runs
   one obligation set against React, Vue, Svelte, Angular and Lit harnesses:
@@ -261,11 +262,13 @@ Compose has none on the JVM and does not announce it.
   native accessibility semantics slice, and `audit:a11y-realization` counts
   those facts as unrealized.
 - SwiftUI and Compose leave some messages unrendered: the native realization
-  has no such part (dismiss and close buttons, a search field), or renders
+  has no such part (Toast's dismiss button on both targets, Sheet's close
+  button on Compose), or renders
   the element without the contract's accessible name
   (OTP fields, Command search, group and region labels). The Compose
   Walkthrough emits no skip control. `native-message-reach.test.ts` ledgers
-  unrendered message bindings. Required props without a message binding,
+  messages whose prop or key never appears in the native source. It does not
+  catch a declared but unused parameter, such as Walkthrough's skip text. Required props without a message binding,
   including Command search and Breadcrumbs navigation, are outside that check.
 - React Native has no role-description equivalent; `roleDescription`
   messages are not rendered there.
