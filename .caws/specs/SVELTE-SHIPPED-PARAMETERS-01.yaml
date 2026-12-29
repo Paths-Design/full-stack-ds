@@ -1,0 +1,39 @@
+id: SVELTE-SHIPPED-PARAMETERS-01
+title: 'Ship Svelte helpers that compile on every supported Svelte install'
+mode: fix
+lifecycle_state: draft
+created_at: '2026-12-29T03:01:10.902Z'
+updated_at: '2026-12-29T03:01:10.902Z'
+created_by_session: '0022966e-dc7b-4c10-8a95-8baaae8687a7'
+blast_radius:
+  modules:
+    - 'Shared image fallback and result filter helpers'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/media-fallback.ts'
+    - 'packages/ds-codegen/src/result-filter.ts'
+    - 'packages/ds-codegen/src/result-filter.test.ts'
+    - 'packages/ds-react/src/components'
+    - 'packages/ds-vue/src/components'
+    - 'packages/ds-svelte/src'
+    - 'packages/ds-angular/src/components'
+    - 'packages/ds-lit/src/components'
+  out: []
+invariants:
+  - 'Helper behavior and generated call sites are unchanged'
+acceptance:
+  - id: A1
+    given: 'every shipped Svelte component'
+    when: 'its script functions are parsed'
+    then: 'none declares an optional parameter marker'
+  - id: A2
+    given: 'the packed Svelte package installed with Svelte 5.55.5 and the newest esrap its range allows'
+    when: 'the consumer app builds and runs'
+    then: 'the build and browser checks pass'
+non_functional: {}
+contracts:
+  - name: 'svelte-package'
+    type: behavior
+    path: 'packages/ds-svelte/package.json'
