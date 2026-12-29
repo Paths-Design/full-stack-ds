@@ -94,3 +94,9 @@ contracts:
   - name: 'Sheet'
     type: behavior
     path: 'packages/ds-contracts/components/Sheet/Sheet.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Installed replay at 5927601b3 (.caws/state/release-evidence/NPM-DISMISSAL-AFFORDANCES-01/archive-takeover1): visible named close controls with one request each, five frameworks"
+    recorded_at: "2026-12-29T02:37:19.126Z"
+    commit_sha: "610893ba4455c22ff926f15fb762ce669dbe61af"
