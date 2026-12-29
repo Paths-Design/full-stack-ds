@@ -49,3 +49,8 @@ evidence:
     evidence_ref: "Same trace: Tab, activation, nested group, disabled trigger and text editor keep their own behavior"
     recorded_at: "2026-12-29T02:37:10.437Z"
     commit_sha: "6a4e2b82dab2c4f4c43a43e3ccd48a627395d553"
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "release-package-check native tests: 8 of 10 failed before the inventory change, 10 of 10 pass after; missing and substituted manager bytes rejected"
+    recorded_at: "2026-12-29T02:37:11.094Z"
+    commit_sha: "6a4e2b82dab2c4f4c43a43e3ccd48a627395d553"
