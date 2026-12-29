@@ -71,7 +71,7 @@
   },
   "--vertical": {
     "width": {
-      "literal": "1px",
+      "literal": "0",
       "platforms": [
         "web"
       ]

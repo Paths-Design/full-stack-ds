@@ -4885,7 +4885,7 @@
 }
 
 .divider.divider--vertical {
-    width: 1px;
+    width: 0;
     height: auto;
     align-self: stretch;
     border-top-width: 0;

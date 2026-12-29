@@ -93,7 +93,13 @@ function checkBrowser(report, framework, identity) {
   ], label + " Select search");
   assert.deepEqual(report.selectSearch.cases[1].queryCalls?.map(call => [call.value, call.term]),
     [["a", "秘密"], ["b", "秘密"], ["c", "秘密"]], label + " Select callback");
-  if (framework === "react") assert.equal(report.hydrated, true, label + " hydration");
+  if (framework === "react") {
+    assert.equal(report.hydrated, true, label + " hydration");
+    assert.deepEqual(report.stackRefs, {
+      mounted: { hosts: ["BUTTON", "BUTTON", "DIV"], matches: [true, true, true] },
+      detached: [true, true, true],
+    }, label + " Stack mount and removal");
+  }
   if (framework === "lit" || framework === "angular") assert.equal(report.contentTemplate, "svg", label + " projected content");
   assert.equal(report.markdown?.stage, "focused-before-navigation", label + " Markdown");
   const keyboard = report.markdown.keyboard;

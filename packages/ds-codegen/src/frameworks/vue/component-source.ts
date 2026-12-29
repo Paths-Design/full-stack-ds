@@ -80,6 +80,9 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
+import { mediaFallbackHelperSource, needsForwardedSrcSet } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -116,6 +119,7 @@ const VUE_SKIP_PROPS = new Set(["class", "style", "children", "className"]);
  * users override entire SFCs rather than splice template fragments).
  */
 export function generateVueComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: compound-state Vue components do not resolve contract messages`);
   }
@@ -1674,7 +1678,8 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...vueMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const entryDirective = hasDelayedEntry(ir) ? "const vAlignEntry = { mounted: fsdsAlignEntry };" : "";
   const propsInterfaceBody = generatePropsInterface(ir);
   const rootControl = assocConsumerPart && ir.dom.part === assocConsumerPart;
   const options = rootControl
@@ -1691,6 +1696,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   // identifier resolution prefers the prop in that case (silently rendering
   // stale data). `behavior.open` is unambiguous.
   const hookLines: string[] = [];
+  if (entryDirective) hookLines.push(entryDirective);
   if (assocConsumerPart) {
     // Vue applies fallthrough attributes to the root, which can be a
     // wrapper around the actual control part.
@@ -1969,6 +1975,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     cssPrefix: ir.cssPrefix,
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(autoDismissPolicy && autoDismissChannel),
     rootRole: ir.root.rootRole,
     rootPolymorphicTag: ir.root.polymorphicTagProp,
@@ -2100,6 +2107,7 @@ interface VueRenderContext {
   componentName?: string;
   channelByName: Map<string, NormalizedChannelIR>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /** Component cssPrefix for the root's data-fsds-component identification attr. */
   cssPrefix?: string;
   /** When true, bind the auto-dismiss pause listeners on the root via v-on. */
@@ -2409,6 +2417,11 @@ function renderVueDomNode(
     attrs.push(rendered);
   }
 
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`@error="fsdsImageError($event.currentTarget, props.${sourceProp}, props.${fallbackProp})"`);
+  }
+
   if (node.disabledActivation && !node.events.click && !node.activation) {
     const disabled = renderVueBindingValue(node.disabledActivation.disabled, ctx);
     attrs.push(`@click="(e: MouseEvent) => { canActivateInteraction(e, false, isActivationDisabled(${disabled})); }"`);
@@ -2445,6 +2458,12 @@ function renderVueDomNode(
   }
 
   if (node.receivesNaming) attrs.push(':id="props.id"', ':aria-labelledby="props.ariaLabelledby"');
+  // Vue appends fallthrough attributes after explicit bindings. Reserve
+  // srcset before src on an image root so changing both cannot request
+  // the previous candidate when the primary is assigned.
+  if (ctx.isRoot && needsForwardedSrcSet(node)) {
+    attrs.push(':srcset="$attrs.srcset as string | undefined"');
+  }
   const fieldBindings = { ...node.bindings };
   if (node.segmentPolicy) {
     attrs.push(`:inputmode="props.${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'"`);
@@ -2659,6 +2678,7 @@ function renderVueDomNode(
       );
     }
     if (ctx.sequence) attrs.push(`:ref="sequence.bindRoot"`);
+    if (ctx.alignEntry) attrs.push(`v-align-entry`);
     if (ctx.autoDismissPause) {
       attrs.push(`v-on="autoDismiss.pauseListeners"`);
     }
@@ -2695,7 +2715,7 @@ function renderVueDomNode(
         ? `behavior.${matchingChannel.name}.value`
         : `props.${propAccess(ifGuard)}`;
     }
-    const finalExpr = node.ifNegated ? `!${expr}` : expr;
+    const finalExpr = defaultIconCondition(node, prop => `props.${propAccess(prop)}`) ?? (node.ifNegated ? `!${expr}` : expr);
     attrs.unshift(`v-if="${finalExpr}"`);
   } else if (iconGlyphEntry) {
     // iconGlyph null-guard: an unknown icon name resolves the computed ref

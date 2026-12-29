@@ -62,6 +62,9 @@ import {
 } from "../../ir.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
+import { mediaFallbackHelperSource, needsForwardedSrcSet } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -246,6 +249,7 @@ export function generateReactComponentSource(
   ir: ComponentIR,
   stackImportPath: string,
 ): string {
+  ir = withDefaultIcons(ir);
   // Presence-surface family path (Tooltip in F-2A; Popover/Menu/... later).
   // Forward-facing replacement for ir.dom + compound-state-container paths
   // for the anchored-surface kinds — no hybrid output.
@@ -259,7 +263,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -2555,6 +2559,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     useStackRoot: reactDomRootUsesStack(ir),
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(autoDismissPolicy && autoDismissChannel),
     overlayClickSetter,
     overlayClickEnabledProp: overlayClickTrigger?.enabledByProp,
@@ -2650,6 +2655,7 @@ interface ReactRenderContext {
   componentName?: string;
   channelByName: Map<string, NormalizedChannelIR>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /**
    * Component cssPrefix (e.g. "button"), carried so the root element can emit
    * `data-fsds-component="<cssPrefix>"` for audit/devtools discoverability.
@@ -3085,6 +3091,8 @@ function renderReactDomNode(
   if (node.receivesNaming) {
     attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   }
+  // Reserve the key before src. The later rest spread preserves its position.
+  if (ctx.isRoot && needsForwardedSrcSet(node)) attrs.push("srcSet={rest.srcSet}");
   const fieldBindings = { ...node.bindings };
   if (node.segmentPolicy) {
     attrs.push(`inputMode={${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
@@ -3304,6 +3312,7 @@ function renderReactDomNode(
       attrs.push(`data-fsds-component="${ctx.cssPrefix}" data-fsds-box=""`);
     }
     if (ctx.sequence) attrs.push(`ref={sequence.bindRoot}`);
+    if (ctx.alignEntry) attrs.push(`ref={fsdsAlignEntry}`);
     if (ctx.autoDismissPause) {
       attrs.push(`{...autoDismissPauseProps}`);
     }
@@ -3329,6 +3338,12 @@ function renderReactDomNode(
     if (rootCssVarStyle) attrs.push(rootCssVarStyle);
   } else if (classParts.length > 0) {
     attrs.unshift(`className=${classPartsExpr(classParts)}`);
+  }
+
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    const native = ctx.isRoot ? "rest.onError?.(event); " : "";
+    attrs.push(`onError={(event) => { ${native}fsdsImageError(event.currentTarget, ${sourceProp}, ${fallbackProp}); }}`);
   }
 
   // IR-DOM-ITERATE-CAPABILITY-01: when this node is iterated, React needs
@@ -3468,7 +3483,7 @@ function renderReactDomNode(
       );
       guard = matchingChannel ? matchingChannel.name : node.ifProp!;
     }
-    const condition = node.ifNegated ? `!${guard}` : guard;
+    const condition = defaultIconCondition(node, prop => prop) ?? (node.ifNegated ? `!${guard}` : guard);
     // A ternary, not `&&`. React renders a falsy NUMBER as text, so
     // `{lines && <div/>}` with `lines={0}` paints a stray "0" — the other four
     // web frameworks' conditionals discard falsy values instead. Skeleton's

@@ -73,7 +73,16 @@ export function nativeLoopVisualPlan(ir: ComponentIR): NativeLoopVisualPlan | un
   const labelProp = label?.kind === "prop" ? label.prop : undefined;
   if (hiddenProp && ir.styledProps.find(prop => prop.name === hiddenProp)?.propType.kind !== "boolean") fail("hidden binding must target a Boolean prop");
   if (labelProp && ir.styledProps.find(prop => prop.name === labelProp)?.propType.kind !== "string") fail("label binding must target a string prop");
-  if (ir.nativeStyleRules?.unsupported.length) fail("unlowered native style selector");
+  // The native plan starts immediately. Keep the web-only entry state in
+  // the target omission inventory and require a matching numeric delay.
+  const entries = ir.cssBlocks.filter(block => block.startingStyle);
+  const delay = root.cssVarBindings[0];
+  const delayedEntry = entries.length === 1 && entries[0]!.selector === `.${ir.cssPrefix}` &&
+    Object.keys(entries[0]!.declarations).length === 1 && entries[0]!.declarations.visibility === "hidden" &&
+    root.cssVarBindings.length === 1 && delay?.value.kind === "prop" && !delay.value.path?.length &&
+    ir.styledProps.some(prop => delay.value.kind === "prop" && prop.name === delay.value.prop && prop.propType.kind === "number");
+  if (ir.nativeStyleRules?.unsupported.some(rule => rule.sourceKey !== "@starting-style" || !delayedEntry))
+    fail("unlowered native style selector");
   const rules = ir.nativeStyleRules?.rules.filter(rule => !["tokens", "structure"].includes(rule.sourceKey)) ?? [];
   const base = rules.find(rule => rule.part === loop.target.name && !rule.predicates.length && !rule.pseudo);
   const declarations = new Map(visible(base ?? { sourceKey: "", part: "", predicates: [], declarations: [] }).map(decl => [decl.property, decl.value]));
@@ -89,7 +98,12 @@ export function nativeLoopVisualPlan(ir: ComponentIR): NativeLoopVisualPlan | un
   const thicknessPixels: Record<string, number> = {};
   for (const rule of rules) {
     if (rule === base) continue;
-    const current = visible(rule).filter(decl => !decl.property.includes("."));
+    const current = visible(rule).filter(decl => {
+      if (decl.property.includes(".")) return false;
+      if (!delayedEntry || rule.sourceKey !== "root" || decl.platforms?.length !== 1 || decl.platforms[0] !== "web") return true;
+      if (decl.property === "transition-property" && decl.value === "visibility") return false;
+      return decl.property !== "transition-delay" || decl.value !== `calc(max(0, var(${delay!.varName}, 0)) * 1ms)`;
+    });
     if (!current.length) continue;
     if (rule.sourceKey === "root" && rule.part === (root.part ?? "root") && !rule.predicates.length && !rule.pseudo &&
         current.length === 1 && current[0]?.property === "transition-duration" && current[0].value === loop.timing.duration.rawValue) continue;

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FrameworkEmitter } from "../../emitter.js";
 import type { ComponentIR, DomNodeIR, PropTypeIR } from "../../ir.js";
-import { isBareRuleLeaf, isStaticContent } from "../native-emission-class.js";
+import { isBareRuleLeaf, isRuleThicknessOverride, isStaticContent } from "../native-emission-class.js";
 import { isPartAnchoredSurface } from "../../semantics.js";
 import { namedMessage, nodeTextSource } from "../native-messages.js";
 import { godotActionPlan } from "./action-plan.js";
@@ -69,8 +69,22 @@ function itemButtonRefs(ir: ComponentIR): ItemButtonRef[] {
   if (ir.dom) visit(ir.dom, false);
   return refs;
 }
-function hasUnloweredStaticNodeFacts(node: DomNodeIR): boolean {
-  return !!(node.activation || node.focusContainer || node.keyboardActions?.length || node.keyboardPanel || node.keyboardAnchor || node.content || node.componentRef || node.iteration || node.ifProp || node.ifSlot || node.cssVarBindings.length || node.iconGlyph || node.generatedIdSlug || node.idRefAttrs.length || Object.keys(node.attrs).length || Object.keys(node.propertyBindings).length || Object.keys(node.events).length);
+// The rule plan reads orientation, title and thickness directly. Decorative
+// accessibility metadata is explicitly excluded in the capability receipt.
+function hasUnknownRuleBindings(root: DomNodeIR): boolean {
+  return Object.entries(root.bindings).some(([name, expr]) => {
+    if (name === "title" || name === "aria-orientation") {
+      return expr.kind !== "prop" || !!expr.path?.length || expr.prop !== (name === "title" ? "title" : "orientation");
+    }
+    if (name !== "role" && name !== "aria-hidden") return true;
+    const [yes, no] = name === "role" ? ["presentation", "separator"] : ["true", "false"];
+    return expr.kind !== "conditional" || expr.condition.kind !== "prop" || expr.condition.prop !== "decorative" ||
+      !!expr.condition.path?.length || expr.whenTrue.kind !== "literal" || expr.whenTrue.value !== yes ||
+      expr.whenFalse.kind !== "literal" || expr.whenFalse.value !== no;
+  });
+}
+function hasUnloweredStaticNodeFacts(node: DomNodeIR, ruleOverride = false): boolean {
+  return !!(node.activation || node.focusContainer || node.keyboardActions?.length || node.keyboardPanel || node.keyboardAnchor || node.content || node.componentRef || node.iteration || node.ifProp || node.ifSlot || (node.cssVarBindings.length && !ruleOverride) || node.iconGlyph || node.generatedIdSlug || node.idRefAttrs.length || Object.keys(node.attrs).length || Object.keys(node.propertyBindings).length || Object.keys(node.events).length);
 }
 function staticPlan(ir: ComponentIR) {
   const isRule = isBareRuleLeaf(ir);
@@ -84,7 +98,7 @@ function staticPlan(ir: ComponentIR) {
   // The narrow static shape is a single text leaf or a bare rule. Anything else
   // declines so the generic anatomy path can lower it with named omissions,
   // rather than refusing a component the corpus declares.
-  if (root.part !== "root" || hasUnloweredStaticNodeFacts(root) || (isText ? (bindingKeys.length !== 1 || !supportedTruncate || !child || hasUnloweredStaticNodeFacts(child) || Object.keys(child.bindings).length || child.children.length) : bindingKeys.length)) return undefined;
+  if (root.part !== "root" || hasUnloweredStaticNodeFacts(root, isRule && isRuleThicknessOverride(ir)) || (isText ? (bindingKeys.length !== 1 || !supportedTruncate || !child || hasUnloweredStaticNodeFacts(child) || Object.keys(child.bindings).length || child.children.length) : hasUnknownRuleBindings(root))) return undefined;
   const allowed = isRule ? ruleProps : staticTextProps;
   const allowedStyles = isRule ? ruleStyleProperties : textStyleProperties;
   for (const prop of ir.styledProps) if (!allowed.has(prop.name)) return undefined;

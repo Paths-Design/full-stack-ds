@@ -1,6 +1,7 @@
 // @generated:start imports
 import { type HTMLAttributes, type ReactNode } from "react";
 import { Stack } from "../../primitives";
+import { Icon } from "../Icon/Icon";
 import "./Badge.css";
 // @generated:end
 
@@ -63,7 +64,7 @@ export function Badge({
   "data-testid": testId,
   children,
   icon,
-  showStatusIcon: _showStatusIcon,
+  showStatusIcon,
   ...rest
 }: BadgeProps) {
   const classNames = [
@@ -78,9 +79,14 @@ export function Badge({
 
   return (
   <Stack layout="native" as="span" className={`${classNames}`} data-testid={testId} data-fsds-component="badge" data-fsds-box="" {...rest}>
-    {icon ? (
+    {icon !== undefined && icon !== null ? (
       <span className="badge__icon" aria-hidden="true">
         {icon}
+      </span>
+    ) : null}
+    {icon === undefined && variant === 'status' && showStatusIcon !== false ? (
+      <span className="badge__icon" aria-hidden="true">
+        <Icon name="star" size="sm" />
       </span>
     ) : null}
     <span className="badge__content">

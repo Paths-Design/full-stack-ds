@@ -273,6 +273,23 @@ describe("Godot bounded lowering", () => {
     const files=createGodotEmitter().emitComponent(ir,{componentsRoot:"",contractsRoot:""});
     expect(files.find(f=>f.relativePath.endsWith("theme.tres"))!.contents).toContain("Color(0.07058823529411765, 0.20392156862745098, 0.33725490196078434, 1)");
   });
+  it("rejects redirected passive rule bindings without dropping orientation, title or width", () => {
+    const rule = () => buildComponentIR(styledFixture("Divider"));
+    expect(godotPlan(rule()).operation).toBe("rule");
+    const title = rule();
+    title.dom!.bindings.title = { kind: "prop", prop: "thickness" };
+    expect(() => godotPlan(title)).toThrow("GODOT_UNSUPPORTED_SHAPE");
+    const width = rule();
+    width.dom!.cssVarBindings[0]!.varName = "--fsds-divider-color";
+    expect(() => godotPlan(width)).toThrow("GODOT_UNSUPPORTED_SHAPE");
+    const orientation = rule();
+    orientation.dom!.bindings["aria-orientation"] = { kind: "prop", prop: "title" };
+    expect(() => godotPlan(orientation)).toThrow("GODOT_UNSUPPORTED_SHAPE");
+    const extra = rule();
+    extra.dom!.bindings.hidden = { kind: "prop", prop: "decorative" };
+    expect(() => godotPlan(extra)).toThrow("GODOT_UNSUPPORTED_SHAPE");
+  });
+
   it("lowers renamed passive text and rule shapes from styled IR", () => {
     const text = buildComponentIR(styledFixture("Text")); text.name = "Prose";
     const divider = buildComponentIR(styledFixture("Divider")); divider.name = "RuleLine";

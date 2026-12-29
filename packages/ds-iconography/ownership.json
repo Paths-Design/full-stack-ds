@@ -194,6 +194,14 @@
       "geometry": "sha256:47af106c5fe48f5300d1aa4c664fd985e07e4e9a5754818f3d9fa47fbf6532a6"
     },
     {
+      "name": "star",
+      "contract": "icons/Star/Star.icon.json",
+      "source": "repo-authored",
+      "license": "repo-owned",
+      "aliases": [],
+      "geometry": "sha256:b997794cbd3a828437103e021738166fcba682373e7341c876664aa32a6e9070"
+    },
+    {
       "name": "triangle-alert",
       "contract": "icons/TriangleAlert/TriangleAlert.icon.json",
       "source": "repo-authored",

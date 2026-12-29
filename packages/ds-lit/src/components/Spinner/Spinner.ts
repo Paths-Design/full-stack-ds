@@ -2,6 +2,7 @@
 import { LitElement, html, css } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { styleMap } from 'lit/directives/style-map.js';
 // @generated:end
 
 // @custom:start imports
@@ -11,6 +12,20 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 // @generated:start types
 export type SpinnerSize = "xs" | "sm" | "md" | "lg";
 export type SpinnerThickness = "hairline" | "regular" | "bold";
+
+function fsdsAlignEntry(root: Element | null): void {
+  const view = root?.ownerDocument.defaultView;
+  if (!view || !root?.isConnected || typeof root.getAnimations !== "function") return;
+  const mounted = view.performance.now();
+  for (const animation of root.getAnimations()) {
+    if ("transitionProperty" in animation && animation.transitionProperty === "visibility" &&
+        animation.timeline === root.ownerDocument.timeline && animation.startTime === null &&
+        animation.pending && animation.playState === "running" &&
+        (animation.effect?.getTiming().delay ?? 0) > 0) {
+      animation.startTime = mounted;
+    }
+  }
+}
 // @generated:end
 
 // @custom:start types
@@ -95,6 +110,8 @@ export class SpinnerElement extends LitElement {
       height: var(--fsds-box-model-height, auto);
       min-height: var(--fsds-box-model-min-height, 0);
       max-height: var(--fsds-box-model-max-height, none);
+      transition-property: visibility;
+      transition-delay: var(--fsds-spinner-design-root-motion-delay, calc(max(0, var(--fsds-spinner-delay, 0)) * 1ms));
       transition-duration: var(--fsds-spinner-design-root-motion-duration, var(--fsds-spinner-anim-duration, var(--_fsds-spinner-anim-duration, 800ms)));
     }
 
@@ -143,6 +160,14 @@ export class SpinnerElement extends LitElement {
     }
     }
 
+    @layer components.defaults {
+    @starting-style {
+      .spinner {
+        visibility: hidden;
+      }
+    }
+    }
+
     @keyframes fsds-spinner-spin {
       0% {
         transform: rotate(0deg);
@@ -170,6 +195,9 @@ export class SpinnerElement extends LitElement {
   @property({ type: String }) label?: string;
   @property({ type: Boolean }) inline?: boolean;
   @property({ type: Number }) showAfterMs?: number;
+  override firstUpdated(): void {
+    fsdsAlignEntry(this.renderRoot.querySelector("[data-fsds-entry-root]"));
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -185,7 +213,7 @@ export class SpinnerElement extends LitElement {
   }
 
   override render() {
-    return html`<div class="${this.computeClasses()}" role="status" aria-label=${ifDefined(this.label)} aria-hidden=${ifDefined(this.ariaHidden == null ? undefined : (String(this.ariaHidden) === 'true' ? 'true' : 'false'))} data-fsds-box="">
+    return html`<div class="${this.computeClasses()}" role="status" aria-label=${ifDefined(this.label)} aria-hidden=${ifDefined(this.ariaHidden == null ? undefined : (String(this.ariaHidden) === 'true' ? 'true' : 'false'))} style=${styleMap({ '--fsds-spinner-delay': this.showAfterMs == null ? undefined : String(this.showAfterMs) })} data-fsds-box="" data-fsds-entry-root="">
   <span class=${'spinner__visual'} aria-hidden="true"></span>
 </div>`;
   }

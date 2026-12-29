@@ -149,6 +149,18 @@ export function isStaticContent(ir: ComponentIR): boolean {
   return false;
 }
 
+/** A direct CSS override of the rule's own border token. Native renderers
+ * account separately for custom thickness and the token-backed default. */
+export function isRuleThicknessOverride(ir: ComponentIR): boolean {
+  if (!isBareRuleLeaf(ir) || ir.dom!.cssVarBindings.length !== 1) return false;
+  const binding = ir.dom!.cssVarBindings[0]!;
+  const { value } = binding;
+  if (binding.format || value.kind !== "prop" || value.path?.length || value.prop !== "thickness") return false;
+  return !!ir.nativeStyleRules?.rules.some(style => style.sourceKey === "root" &&
+    style.declarations.some(decl => decl.property === "border-top-width" && decl.token &&
+      binding.varName === `--fsds-${decl.token.replaceAll(".", "-")}`));
+}
+
 /** A bare rule leaf: an hr root with no children and no channels (Divider). */
 export function isBareRuleLeaf(ir: ComponentIR): boolean {
   return (

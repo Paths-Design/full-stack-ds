@@ -15,6 +15,8 @@
   height: var(--fsds-box-model-height, auto);
   min-height: var(--fsds-box-model-min-height, 0);
   max-height: var(--fsds-box-model-max-height, none);
+  transition-property: visibility;
+  transition-delay: var(--fsds-spinner-design-root-motion-delay, calc(max(0, var(--fsds-spinner-delay, 0)) * 1ms));
   transition-duration: var(--fsds-spinner-design-root-motion-duration, var(--fsds-spinner-anim-duration, 800ms));
 }
 
@@ -70,6 +72,14 @@
   }
   100% {
     transform: rotate(360deg);
+  }
+}
+/* @generated:end */
+
+/* @generated:start starting-style */
+@starting-style {
+  .spinner {
+    visibility: hidden;
   }
 }
 /* @generated:end */

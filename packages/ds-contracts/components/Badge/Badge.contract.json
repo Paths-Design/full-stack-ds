@@ -39,6 +39,13 @@
             "aria-hidden": "true"
           },
           "content": "prop:icon",
+          "defaultIcon": {
+            "name": "star",
+            "size": "sm",
+            "variantProp": "variant",
+            "variant": "status",
+            "enabledProp": "showStatusIcon"
+          },
           "if": "icon"
         },
         {

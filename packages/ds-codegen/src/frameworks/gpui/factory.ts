@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { FrameworkEmitter } from '../../emitter.js';
 import type { ComponentIR, DomNodeIR } from '../../ir.js';
 import { hasChildrenPlaceholder } from '../../ir.js';
-import { collectDomSlots } from '../native-emission-class.js';
+import { collectDomSlots, isRuleThicknessOverride } from '../native-emission-class.js';
 import { canHostFormattedValue } from '../native-formatted-content.js';
 import type { NativeStyleDeclarationIR, NativeStyleRuleIR } from '../../native-style-rules.js';
 import { collectRefs, gpuiAnatomyPlan, gpuiAnatomyStylePlan, type AnatomyState } from './anatomy.js';
@@ -68,7 +68,10 @@ function disclosureControl(ir: ComponentIR): ComponentIR['formControl'] {
 export function gpuiPlan(ir: ComponentIR): GpuiPlan {
  const nodes = nodesOf(ir), disclosure = disclosureControl(ir), control = ir.formControl ?? disclosure;
  if (ir.dom?.tag==='children'||ir.dom?.tag==='slot') throw new Error(`GPUI_UNSUPPORTED_ROOT_INSERTION: ${ir.name}`);
- if (!ir.dom || ir.surface || (ir.interaction && !disclosure) || ir.compositeControl || ir.pagedSet || ir.motion.sequence || nodes.some(node => (node.componentRef && !disclosure) || node.iteration || node.iconGlyph || node.cssVarBindings.length || node.content && 'transform' in node.content)) throw new Error(`GPUI_UNSUPPORTED_SHAPE: ${ir.name}`);
+ // Bounded rules paint the token and exclude its CSS-only override from the Rust API.
+ const unsupportedBinding = (node: DomNodeIR) => node.cssVarBindings.length > 0 &&
+   !(node === ir.dom && isRuleThicknessOverride(ir));
+ if (!ir.dom || ir.surface || (ir.interaction && !disclosure) || ir.compositeControl || ir.pagedSet || ir.motion.sequence || nodes.some(node => (node.componentRef && !disclosure) || node.iteration || node.iconGlyph || unsupportedBinding(node) || node.content && 'transform' in node.content)) throw new Error(`GPUI_UNSUPPORTED_SHAPE: ${ir.name}`);
  if (control && (control.valueModel !== 'boolean' || !['change','activation'].includes(control.commit))) throw new Error(`GPUI_UNSUPPORTED_SHAPE: ${ir.name}`);
  if (control && (control.channel.valueType !== 'boolean' || control.channel.callbackKind !== 'value' || control.channel.enabledByProp || ir.behavior.normalizedChannels.length !== 1)) throw new Error(`GPUI_UNSUPPORTED_CHANNEL: ${ir.name}`);
  if (control && !control.activationKeys?.length) throw new Error(`GPUI_UNSUPPORTED_ACTIVATION_HOST: ${ir.name}`);

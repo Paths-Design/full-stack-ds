@@ -212,6 +212,23 @@ describe("Unity passive anatomy path", () => {
     expect(text).not.toMatch(/public (?:bool|string) (?:As|Align|Transform|Truncate) \{/);
   });
 
+  it("withholds only the DOM title and token thickness bindings of a passive rule", () => {
+    const ir = irFor("Divider", "UnrelatedRule");
+    expect(emit(ir)).not.toMatch(/public (?:string|float) (?:Title|Thickness) /);
+    const root = ir.dom!;
+    const thickness = root.cssVarBindings[0]!;
+    root.bindings.title = { kind: "prop", prop: "thickness" };
+    expect(() => emit(ir)).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+    root.bindings.title = { kind: "prop", prop: "title" };
+    root.cssVarBindings = [{ ...thickness, value: { kind: "prop", prop: "title" } }];
+    expect(() => emit(ir)).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+    root.cssVarBindings = [thickness, { ...thickness, varName: "--fsds-divider-color" }];
+    expect(() => emit(ir)).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+    root.cssVarBindings = [thickness];
+    root.tag = "div";
+    expect(() => emit(ir)).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+  });
+
   it("refuses authored passive anatomy that a native host would silently drop", () => {
     const rootContent = irFor("Divider", "UnrelatedRule");
     rootContent.dom!.content = { kind: "literal", value: "Hidden" };

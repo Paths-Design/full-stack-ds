@@ -42,6 +42,7 @@
         "loading": "prop:loading",
         "sizes": "prop:sizes"
       },
+      "mediaFallback": "prop:fallbackSrc",
       "cssVariableBindings": {
         "--fsds-image-prop-aspect-ratio": {
           "kind": "map",

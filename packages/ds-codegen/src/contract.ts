@@ -371,6 +371,10 @@ export interface ContractDomNode {
    * a literal `style` attribute on the same node.
    */
   cssVariableBindings?: Record<string, string | ContractValueMapBinding>;
+  /** Default decorative content is considered only for an omitted node. */
+  defaultIcon?: { name: string; size: "sm" | "md" | "lg" | "xl"; variantProp: string; variant: string; enabledProp: string };
+  /** Alternate source for an image with a failed primary URL. */
+  mediaFallback?: string;
   /** Decorative text between authored direct children; children retain ownership of navigation and current state. */
   projectedCollection?: { itemPart: string; separatorPart: string; separator: string };
   /**

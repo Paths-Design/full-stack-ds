@@ -917,6 +917,12 @@
       "reason": "Repeated rendering is not lowered; the walker refuses an iterated node (UNITY_UNSUPPORTED_ANATOMY)."
     },
     {
+      "id": "anatomy-media-fallback",
+      "match": ["contract:/anatomy/dom/mediaFallback"],
+      "disposition": "refused",
+      "reason": "ImageControl loads only the primary texture from Resources. It has no browser error handler or alternate URL request."
+    },
+    {
       "id": "anatomy-projected-collection",
       "match": ["contract:/anatomy/dom/projectedCollection/**", "contract:/anatomy/dom/**/children/*/projectedCollection/**"],
       "disposition": "refused",

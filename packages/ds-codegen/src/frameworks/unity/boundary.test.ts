@@ -32,6 +32,14 @@ const boundaryOf = (rules: Record<string, unknown>[]): Boundary => validateBound
 const CORPUS_TIMEOUT_MS = 120_000;
 
 describe("Unity support boundary", () => {
+  it("accounts for the alternate image URL separately from the native primary texture", () => {
+    const leaves = classifyContract(load("Image"));
+    expect(leaves.find(leaf => leaf.pointer === "/anatomy/dom/mediaFallback"))
+      .toMatchObject({ rule: "anatomy-media-fallback", disposition: "refused" });
+    expect(leaves.find(leaf => leaf.pointer === "/anatomy/dom/bindings/src"))
+      .toMatchObject({ rule: "anatomy-media-source-binding-lowered", disposition: "lowered" });
+  });
+
   it("separates externally opened result surfaces from native modal focus and presence", () => {
     const palette = classifyContract(load("Command"));
     const modal = classifyContract(load("Dialog"));

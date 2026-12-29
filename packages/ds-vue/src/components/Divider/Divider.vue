@@ -46,5 +46,5 @@ const classNames = computed(() => [
 </script>
 
 <template>
-  <hr :class="classNames" :data-testid="props.dataTestid" data-fsds-component="divider" data-fsds-box="" />
+  <hr :class="classNames" :role="(props.decorative ? 'presentation' : 'separator')" :aria-hidden="(props.decorative ? 'true' : 'false')" :aria-orientation="props.orientation" :title="props.title" :style="{ '--fsds-divider-size-thickness': props.thickness }" :data-testid="props.dataTestid" data-fsds-component="divider" data-fsds-box="" />
 </template>

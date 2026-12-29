@@ -50,6 +50,7 @@ export declare const panelLeft: IconGlyph;
 export declare const panelRight: IconGlyph;
 export declare const placeholder: IconGlyph;
 export declare const search: IconGlyph;
+export declare const star: IconGlyph;
 export declare const triangleAlert: IconGlyph;
 export declare const user: IconGlyph;
 export declare const x: IconGlyph;

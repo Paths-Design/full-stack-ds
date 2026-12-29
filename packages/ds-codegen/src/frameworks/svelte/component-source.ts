@@ -85,6 +85,9 @@ import { SVELTE_SKIP_PROPS, sveltePublicTypeAliases, emitSveltePublicTypeModule 
 import { resolveComponentRefImports } from "../component-ref-imports.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
+import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -115,6 +118,7 @@ import {
  * (imports/types/props/classes/trailing); template is a simple block.
  */
 export function generateSvelteComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   return emitSveltePublicTypeModule(ir) + generateSvelteInstanceSource(ir);
 }
 
@@ -1467,7 +1471,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
@@ -1742,6 +1746,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     rootSelectorAnchored: selectorAnchor !== null,
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(autoDismissPolicy && autoDismissChannel),
     rootRole: ir.root.rootRole,
     rootPolymorphicTag: ir.root.polymorphicTagProp,
@@ -1769,7 +1774,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -1834,6 +1839,7 @@ interface SvelteRenderContext {
   channelByName: Map<string, NormalizedChannelIR>;
   hookVar: string;
   isRoot: boolean;
+  alignEntry?: boolean;
   /** Component cssPrefix for the root's data-fsds-component identification attr. */
   cssPrefix?: string;
   /** When true, attach `use:portal` to the root so it relocates to body. */
@@ -2143,6 +2149,11 @@ function renderSvelteDomNode(
     attrs.push(rendered);
   }
 
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`onerror={(event) => fsdsImageError(event.currentTarget, ${sourceProp}, ${fallbackProp})}`);
+  }
+
   if (node.disabledActivation && !node.events.click && !node.activation) {
     const disabled = renderSvelteBindingValue(node.disabledActivation.disabled, ctx);
     attrs.push(`onclick={(e) => { canActivateInteraction(e, false, isActivationDisabled(${disabled})); }}`);
@@ -2330,6 +2341,7 @@ function renderSvelteDomNode(
       );
     }
     if (ctx.sequence) attrs.push(`use:sequence.bindRoot`);
+    if (ctx.alignEntry) attrs.push(`use:fsdsAlignEntry`);
     if (ctx.autoDismissPause) {
       attrs.push(
         `onpointerenter={autoDismiss.pauseListeners.onpointerenter}`,
@@ -2469,7 +2481,7 @@ function renderSvelteDomNode(
         ? `${ctx.hookVar}.${matchingChannel.name}`
         : jsAccessorFor(node.ifProp!);
     }
-    const condition = node.ifNegated ? `!${expr}` : expr;
+    const condition = defaultIconCondition(node, jsAccessorFor) ?? (node.ifNegated ? `!${expr}` : expr);
     withIfGuard = [`${pad}{#if ${condition}}`, body, `${pad}{/if}`].join(separator);
   }
 
