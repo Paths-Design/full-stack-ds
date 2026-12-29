@@ -4,7 +4,7 @@ mode: doc
 lifecycle_state: active
 worktree: native-unity-doc
 created_at: '2026-12-26T20:29:32.083Z'
-updated_at: '2026-12-26T20:29:47.953Z'
+updated_at: '2026-12-29T01:36:09.869Z'
 created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
 blast_radius:
   modules:
@@ -15,6 +15,16 @@ scope:
   in:
     - 'docs/architecture/unity-target.md'
   out: []
+  support:
+    - docs/architecture/component-layering.md
+    - docs/architecture/composer-slot-projection.md
+    - docs/architecture/date-grid.md
+    - docs/architecture/design/box-model-primitive.md
+    - docs/architecture/design/component-design-bindings.md
+    - docs/architecture/design/component-token-naming.md
+    - docs/architecture/localization.md
+    - docs/normal-form.md
+    - docs/specifications/states-to-css.md
 invariants:
   - 'Keep existing behavioral claim boundaries, no publication or freshness allowances'
 acceptance:
