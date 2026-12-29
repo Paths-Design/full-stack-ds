@@ -46,6 +46,8 @@ export interface GodotBoundaryRule {
   id: string;
   /** Patterns `<source>:<keyed pointer>`; `*` matches within one segment, a whole `**` segment matches any depth. */
   match: string[];
+  /** Restrict this rule to a string binding on the matched leaf itself. */
+  valuePrefix?: string;
   /** At least one contract leaf must match a condition before this rule applies. */
   requiresAny?: Array<{ match: string[]; valueIn?: unknown[] }>;
   disposition: GodotDisposition;
@@ -207,13 +209,15 @@ export function patternMatches(pattern: string, leaf: Pick<Leaf, "source" | "key
 
 function ruleMatches(rule: GodotBoundaryRule, leaf: Leaf, context?: Leaf[]): boolean {
   if (!rule.match.some(pattern => patternMatches(pattern, leaf))) return false;
+  if (rule.valuePrefix !== undefined &&
+      (typeof leaf.value !== "string" || !leaf.value.startsWith(rule.valuePrefix))) return false;
   if (!rule.requiresAny) return true;
   return !!context && rule.requiresAny.some(condition => context.some(candidate =>
     condition.match.some(pattern => patternMatches(pattern, candidate)) &&
     (!condition.valueIn || condition.valueIn.some(value => Object.is(value, candidate.value)))));
 }
 
-const RULE_KEYS = new Set(["id", "match", "requiresAny", "disposition", "via", "reason", "catchAll"]);
+const RULE_KEYS = new Set(["id", "match", "valuePrefix", "requiresAny", "disposition", "via", "reason", "catchAll"]);
 
 /** Structural validation of a boundary document. Throws on the first defect. */
 export function validateBoundary(doc: unknown): GodotBoundary {
@@ -250,6 +254,8 @@ export function validateBoundary(doc: unknown): GodotBoundary {
         throw new Error(`GODOT_BOUNDARY_INVALID: ${where}: pattern ${pattern} must carry a pointer starting with /`);
       patternMatches(pattern, { source: source as GodotLeafSource, keyed: "/" });
     }
+    if (rule.valuePrefix !== undefined && (typeof rule.valuePrefix !== "string" || !rule.valuePrefix.trim()))
+      throw new Error(`GODOT_BOUNDARY_INVALID: ${where}: valuePrefix must be a non-empty string`);
     if (rule.requiresAny !== undefined) {
       if (!Array.isArray(rule.requiresAny) || rule.requiresAny.length === 0)
         throw new Error(`GODOT_BOUNDARY_INVALID: ${where}: requiresAny must be a non-empty array`);

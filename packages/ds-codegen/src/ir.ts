@@ -362,7 +362,7 @@ export type BindingExpression =
   | { kind: "paged"; field?: PagedValue; action?: PagedAction; arg?: BindingExpression }
   | { kind: "dateGrid"; field?: DateGridValue; action?: DateGridAction; arg?: BindingExpression }
   | { kind: "transfer"; field?: TransferValue; action?: TransferAction; arg?: BindingExpression }
-  | { kind: "prop"; prop: string; path?: string[] }
+  | { kind: "prop"; prop: string; path?: string[]; format?: { valueProp: string; maximum: number } }
   | { kind: "channel"; channel: string; field: "value" | "onChange" | "defaultValue"; path?: string[]; forwardValue?: "channel" | "sequence" | "pagedSet" }
   | { kind: "literal"; value: string }
   | {
@@ -973,6 +973,8 @@ export interface DomNodeIR {
    * Source fact: authored aria-disabled on an HTML anchor; applies by host capability.
    * Realization keeps href absent while disabled and guards activation callbacks. */
   disabledActivation?: { disabled: BindingExpression };
+  /** Bound range semantics take precedence over native host attributes, including undefined. */
+  ownedRangeAttributes?: string[];
   /** Bind the rendered content host to the focus-scope behavior. */
   focusContainer?: boolean;
   /**
@@ -2536,6 +2538,33 @@ function validateDomBindings(
       `per file) assume a single transform.`,
     );
   }
+  const validateFormat = (binding: BindingExpression, content: boolean): void => {
+    if (binding.kind === "prop" && binding.format) {
+      if (!content) throw new Error("FORMAT_BINDING_INVALID: formatting is content-only");
+      const callback = styledProps.find(prop => prop.name === binding.prop)?.propType;
+      const value = styledProps.find(prop => prop.name === binding.format!.valueProp)?.propType;
+      if (value?.kind !== "number" || callback?.kind !== "callback" || callback.params.length !== 2 || callback.params.some(param => param.type.kind !== "number") || callback.returns.kind !== "string") {
+        throw new Error("FORMAT_BINDING_INVALID: content requires a numeric source and (number, number) => string callback");
+      }
+    }
+    // Formatting is admitted only as a direct content read. Composite bindings
+    // cannot smuggle an unchecked invocation into an attribute or action.
+    const nested: BindingExpression[] = binding.kind === "conditional" ? [binding.condition, binding.whenTrue, binding.whenFalse]
+      : binding.kind === "predicate" ? [binding.left, binding.right]
+      : binding.kind === "projection" ? [binding.source, binding.selection, binding.fallback]
+      : binding.kind === "valueMap" ? [binding.source]
+      : binding.kind === "channelCall" ? [binding.arg]
+      : binding.kind === "channelUpdate" ? binding.operands
+      : binding.kind === "message" ? binding.params.map(param => param.value)
+      : (binding.kind === "paged" || binding.kind === "transfer" || binding.kind === "dateGrid") && binding.arg ? [binding.arg] : [];
+    nested.forEach(operand => validateFormat(operand, false));
+  };
+  const validateFormats = (current: DomNodeIR): void => {
+    if (current.content && "kind" in current.content) validateFormat(current.content, true);
+    for (const binding of [...Object.values(current.bindings), ...Object.values(current.propertyBindings), ...Object.values(current.events), ...current.cssVarBindings.map(item => item.value)]) validateFormat(binding, false);
+    current.children.forEach(validateFormats);
+  };
+  validateFormats(node);
   const knownChannels = new Set(channels.map((c) => c.name));
   const channelValueProps = new Set(channels.map((c) => c.valueProp));
   const knownProps = new Set(styledProps.map((p) => p.name));
@@ -4011,6 +4040,10 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
     attrs,
     bindings,
     disabledActivation,
+    ...(!componentRef && bindings["aria-valuenow"] && bindings["aria-valuemin"] && bindings["aria-valuemax"]
+      ? { ownedRangeAttributes: ["role", "aria-valuenow", "aria-valuemin", "aria-valuemax", "aria-label", "aria-labelledby"]
+          .filter(name => bindings[name] !== undefined || attrs[name] !== undefined) }
+      : {}),
     propertyBindings,
     events,
     content,
@@ -4450,6 +4483,13 @@ function subtreeHasNamedSlot(node: DomNodeIR, name: string): boolean {
  * in `validateDomNode`, not here, because this function is context-free.
  */
 export function parseBindingExpression(expr: string): BindingExpression {
+  // source fact: contract formatting binding; applies by: numeric callback content.
+  // Closed grammar: one numeric prop and one finite positive maximum, no expressions.
+  if (expr.startsWith("format:")) {
+    const match = expr.match(/^format:([A-Za-z_$][\w$]*)\(prop:([A-Za-z_$][\w$]*),literal:(\d+(?:\.\d+)?)\)$/);
+    if (!match || !Number.isFinite(Number(match[3])) || Number(match[3]) <= 0) throw new Error("FORMAT_BINDING_INVALID: expected callback(prop:value,literal:positiveMaximum)");
+    return { kind: "prop", prop: match[1], format: { valueProp: match[2], maximum: Number(match[3]) } };
+  }
   if (expr.startsWith("dateGrid:")) return parseDateGridBinding(expr, parseBindingExpression);
   if (expr.startsWith("transfer:")) return parseTransferBinding(expr, parseBindingExpression);
   if (expr.startsWith("paged:")) {

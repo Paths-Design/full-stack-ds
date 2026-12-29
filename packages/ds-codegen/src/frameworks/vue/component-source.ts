@@ -1,3 +1,4 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
@@ -1669,7 +1670,7 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
 
   const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsInterfaceBody = generatePropsInterface(ir);
-  const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
+  const definePropsBody = (ir.dom?.disabledActivation || ir.dom?.ownedRangeAttributes ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
 
   // Build the hook call. Vue's primitives expect getter-shaped controlled
   // values (`() => boolean | undefined`), and value-shaped onChange.
@@ -2581,7 +2582,7 @@ function renderVueDomNode(
   }
 
   if (ctx.isRoot) {
-    if (node.disabledActivation) attrs.unshift(`v-bind="$attrs"`);
+    if (node.disabledActivation || node.ownedRangeAttributes) attrs.unshift(`v-bind="$attrs"`);
     if (classParts.length > 0) {
       // The root node's BEM class is included in `classNames` (computed).
       // The dom-tree's root part class is the same as classRecipe.base, so
@@ -2880,7 +2881,7 @@ function renderVueTextContent(
     case "dateGrid": return `{{ ${dateGridBindingExpression(expr, "dateGrid")} }}`;
     case "transfer": return `{{ ${transferBindingExpression(expr, "transfer")} }}`;
     case "prop":
-      return `{{ ${appendPath(vuePropAccessor(expr.prop, ctx), expr.path)} }}`;
+      return `{{ ${formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx))} }}`;
     case "literal":
       return escapeAttrString(expr.value);
     case "message": {
@@ -2974,7 +2975,7 @@ function renderVueBinding(
     case "dateGrid": return `:${attr}="${dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}"`;
     case "transfer": return `:${attr}="${transferBindingExpression(expr, "transfer", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}"`;
     case "prop":
-      return `:${attr}="${appendPath(vuePropAccessor(expr.prop, ctx), expr.path)}"`;
+      return `:${attr}="${formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx))}"`;
     case "literal":
       return `${attr}="${escapeAttrString(expr.value)}"`;
     case "message": {
@@ -3139,7 +3140,7 @@ function renderVueBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "prop":
-      return appendPath(vuePropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx));
     case "literal":
       return singleQuotedJsString(expr.value);
     case "message":

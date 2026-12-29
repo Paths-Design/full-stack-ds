@@ -1,3 +1,4 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, isFormResetChannel, type FormSubmissionIR } from "../../form-submission.js";
@@ -834,6 +835,7 @@ function buildHostAttrsExtendsClause(
   // match — but omit it anyway for consistency, so the interface body
   // is the single source of truth for that field.
   omit.add("children");
+  for (const attr of ir.dom?.ownedRangeAttributes ?? []) omit.add(attr);
   if (ir.dom?.disabledActivation) {
     // The contract owns disabled discovery and semantics; inherited host
     // props must not advertise overrides the generated host cannot honor.
@@ -3277,7 +3279,7 @@ function renderReactDomNode(
         `style={{ position: "fixed", top: \`\${anchoredPosition.top}px\`, left: \`\${anchoredPosition.left}px\`, visibility: anchoredPosition.ready ? "visible" : "hidden" }}`,
       );
     }
-    if (node.disabledActivation) attrs.unshift(`{...rest}`);
+    if (node.disabledActivation || node.ownedRangeAttributes) attrs.unshift(`{...rest}`);
     else attrs.push(`{...rest}`);
     if (rootCssVarStyle) attrs.push(rootCssVarStyle);
   } else if (classParts.length > 0) {
@@ -3602,7 +3604,7 @@ function renderReactBinding(
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderReactBinding(attr, expr.arg, ctx) ?? "undefined" : undefined);
     case "prop": {
       const base = expr.prop.includes("-") ? toCamelCase(expr.prop) : expr.prop;
-      return appendPath(base, expr.path);
+      return formattedPropRead(expr, appendPath(base, expr.path), name => name);
     }
     case "literal":
       return numericLiterals && /^-?\d+$/.test(expr.value)

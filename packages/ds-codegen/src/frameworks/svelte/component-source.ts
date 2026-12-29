@@ -1,3 +1,4 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
@@ -2611,7 +2612,7 @@ function renderSvelteTextChildExpression(
     case "dateGrid": return `{${dateGridBindingExpression(expr, "dateGrid")}}`;
     case "transfer": return `{${transferBindingExpression(expr, "transfer")}}`;
     case "prop":
-      return `{${appendPath(sveltePropAccessor(expr.prop, ctx), expr.path)}}`;
+      return `{${formattedPropRead(expr, appendPath(sveltePropAccessor(expr.prop, ctx), expr.path), name => sveltePropAccessor(name, ctx))}}`;
     case "literal":
       return escapeAttrValue(expr.value);
     case "message": {
@@ -2687,7 +2688,7 @@ function renderSvelteBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderSvelteBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderSvelteBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "prop":
-      return appendPath(sveltePropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(sveltePropAccessor(expr.prop, ctx), expr.path), name => sveltePropAccessor(name, ctx));
     case "literal":
       return numericLiterals && /^-?\d+$/.test(expr.value)
         ? String(Number(expr.value))
@@ -2777,7 +2778,7 @@ function renderSvelteBinding(
     case "dateGrid": return `${attr}={${dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderSvelteBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}}`;
     case "transfer": return `${attr}={${transferBindingExpression(expr, "transfer", expr.arg ? renderSvelteBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}}`;
     case "prop":
-      return `${attr}={${appendPath(sveltePropAccessor(expr.prop, ctx), expr.path)}}`;
+      return `${attr}={${formattedPropRead(expr, appendPath(sveltePropAccessor(expr.prop, ctx), expr.path), name => sveltePropAccessor(name, ctx))}}`;
     case "literal":
       return `${attr}="${escapeAttrValue(expr.value)}"`;
     case "message": {

@@ -25,74 +25,74 @@ const componentAxeOptions = {
 
 describe("Progress — unit", () => {
   it("renders with default props", () => {
-    render(<Progress data-testid="progress"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} />);
     expect(screen.getByTestId("progress")).toBeInTheDocument();
   });
 
   it("applies the base CSS class", () => {
-    render(<Progress data-testid="progress"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} />);
     expect(screen.getByTestId("progress")).toHaveClass("progress");
   });
 
   it("merges custom className", () => {
-    render(<Progress data-testid="progress" className="custom"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} className="custom" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress", "custom");
   });
 
   it("has the correct ARIA role", () => {
-    render(<Progress data-testid="progress"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} />);
     expect(screen.getByTestId("progress")).toHaveAttribute("role", "progressbar");
   });
 
   it("applies variant=linear variant class", () => {
-    render(<Progress data-testid="progress" variant="linear"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} variant="linear" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--linear");
   });
 
   it("applies variant=circular variant class", () => {
-    render(<Progress data-testid="progress" variant="circular"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} variant="circular" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--circular");
   });
 
   it("applies size=sm variant class", () => {
-    render(<Progress data-testid="progress" size="sm"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} size="sm" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--sm");
   });
 
   it("applies size=md variant class", () => {
-    render(<Progress data-testid="progress" size="md"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} size="md" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--md");
   });
 
   it("applies size=lg variant class", () => {
-    render(<Progress data-testid="progress" size="lg"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} size="lg" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--lg");
   });
 
   it("applies intent=info variant class", () => {
-    render(<Progress data-testid="progress" intent="info"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} intent="info" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--info");
   });
 
   it("applies intent=success variant class", () => {
-    render(<Progress data-testid="progress" intent="success"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} intent="success" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--success");
   });
 
   it("applies intent=warning variant class", () => {
-    render(<Progress data-testid="progress" intent="warning"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} intent="warning" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--warning");
   });
 
   it("applies intent=danger variant class", () => {
-    render(<Progress data-testid="progress" intent="danger"><span>content</span></Progress>);
+    render(<Progress data-testid="progress" label={"placeholder"} intent="danger" />);
     expect(screen.getByTestId("progress")).toHaveClass("progress--danger");
   });
 });
 
 describe("Progress — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { baseElement } = render(<><Progress label="Test Progress"><span>content</span></Progress></>);
+    const { baseElement } = render(<><Progress label="Test Progress" /></>);
     const component = baseElement.querySelector('[data-fsds-component="progress"]');
     expect(component).not.toBeNull();
     const results = await axe(component!, componentAxeOptions) as unknown as { violations: Array<{ id: string }> };

@@ -1,3 +1,5 @@
+import { formattedPropRead } from "../../formatted-prop.js";
+import { canHostFormattedValue } from "../native-formatted-content.js";
 import { emitDisclosure } from "./disclosure.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { projectedCollections } from "../../projected-collection.js";
@@ -119,11 +121,9 @@ function generateReactNativeComponentFile(ir: ComponentIR): string {
     : nativeHighlightTransform(ir)
       ? emitHighlightPresentation(ir, nativeHighlightTransform(ir)!)
       : emitComponent(ir);
-  const sections: string[] = [];
-  sections.push(emitImports(ir, component));
-  sections.push(emitTypes(ir));
-  sections.push(emitProps(ir));
-  sections.push(component);
+  const sections = [emitTypes(ir), emitProps(ir), component];
+  const usesReactNode = sections.some(section => /\bReactNode\b/.test(section));
+  sections.unshift(emitImports(ir, component, usesReactNode));
   return sections.filter(Boolean).join("\n\n") + "\n";
 }
 
@@ -492,7 +492,7 @@ function emitCompoundSelectionComponent(ir: ComponentIR): string {
   return lines.join("\n");
 }
 
-function emitImports(ir: ComponentIR, component: string): string {
+function emitImports(ir: ComponentIR, component: string, usesReactNode: boolean): string {
   const usage = collectRuntimeUsage(ir);
   const rnValueImports = new Set<string>();
   const rnTypeImports = new Set<string>(["StyleProp", rootStyleType(ir)]);
@@ -542,7 +542,8 @@ function emitImports(ir: ComponentIR, component: string): string {
   // sequence controls), beyond the anatomy walk. Import the host actually used.
   if (component.includes("<RNText")) rnValueImports.add("Text as RNText");
   else rnValueImports.delete("Text as RNText");
-  const reactImports = new Set(["ReactNode"]);
+  const reactImports = new Set<string>();
+  if (usesReactNode) reactImports.add("ReactNode");
   if (component.includes("<SettledTextInput") && !/<TextInput(?:\s|\/?>)/.test(component)) {
     rnValueImports.delete("TextInput");
     rnTypeImports.add("TextInput");
@@ -738,7 +739,13 @@ function emitProps(ir: ComponentIR): string {
     );
     emitted.add(modifier.safeName);
   }
-  if (!emitted.has("children")) lines.push(`${INDENT}children?: ReactNode;`);
+  // The numeric formatter supplies its own text. Only expose children
+  // beside it if another part actually projects caller content.
+  const root = ir.dom;
+  const formattedValue = root?.children.some(child => canHostFormattedValue(root, child));
+  if (!emitted.has("children") && (!formattedValue || collectRuntimeUsage(ir).props.has("children"))) {
+    lines.push(`${INDENT}children?: ReactNode;`);
+  }
   if (rootPressableAcceptsOnPress(ir)) {
     lines.push(`${INDENT}onPress?: (event: GestureResponderEvent) => void;`);
   }
@@ -985,6 +992,7 @@ function collectBindingRuntimeUsage(
   if (binding.kind === "prop") {
     const safeName = safePropName(ir, binding.prop);
     usage.props.add(safeName);
+    if (binding.format) usage.props.add(safePropName(ir, binding.format.valueProp));
     return;
   }
   if (binding.kind === "channel") {
@@ -2814,7 +2822,7 @@ function bindingExpr(binding: BindingExpression, ir: ComponentIR): string {
   if (binding.kind === "transfer") return transferBindingExpression(binding, "transfer", binding.arg ? bindingExpr(binding.arg, ir) : undefined);
   if (binding.kind === "prop") {
     const propName = safePropName(ir, binding.prop);
-    return pathExpr(propName, binding.path);
+    return formattedPropRead(binding, pathExpr(propName, binding.path), name => safePropName(ir, name));
   }
   if (binding.kind === "channel") {
     if (binding.forwardValue === "sequence") return "sequence.select";

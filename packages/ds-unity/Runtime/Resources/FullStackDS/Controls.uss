@@ -7036,6 +7036,11 @@
 .progress {
     color: var(--fsds-progress-color-text, #474647);
     --fsds-gap: var(--fsds-progress-spacing-gap, 2px);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    --fsds-progress-thickness: 8px;
+    --fsds-progress-diameter: 40px;
 }
 
 .progress__track {
@@ -7043,8 +7048,9 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100%;
+    height: var(--fsds-progress-thickness);
     overflow: hidden;
+    border-radius: 999px;
 }
 
 .progress__fill {
@@ -7075,6 +7081,31 @@
 
 .progress--danger .progress__fill {
     background-color: var(--fsds-progress-color-fill-danger, #d92d2e);
+}
+
+.progress.progress--sm {
+    --fsds-progress-thickness: 4px;
+    --fsds-progress-diameter: 24px;
+}
+
+.progress.progress--md {
+    --fsds-progress-thickness: 8px;
+    --fsds-progress-diameter: 40px;
+}
+
+.progress.progress--lg {
+    --fsds-progress-thickness: 12px;
+    --fsds-progress-diameter: 64px;
+}
+
+.progress--circular .progress__track {
+    width: var(--fsds-progress-diameter);
+    height: var(--fsds-progress-diameter);
+    border-radius: 50%;
+}
+
+.progress--circular .progress__fill {
+    width: 100%;
 }
 
 /* Chip (.chip) */

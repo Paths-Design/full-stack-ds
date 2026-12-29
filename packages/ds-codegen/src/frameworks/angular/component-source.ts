@@ -1,3 +1,4 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { resultFilterSource } from "../../result-filter.js";
 import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { segmentEditorSource } from "../../segment-editor.js";
@@ -2968,7 +2969,10 @@ function renderAngularDomNode(
 ): string {
   // HTML preformatted context must carry only authored content. Suppress
   // generator whitespace while leaving interpolated source values untouched.
-  const compact = ctx.preformatted || node.tag === "pre";
+  // Angular retains spaces next to an interpolation, even if its result is empty.
+  const textSource = node.content && contentBindingOrTransformSource(node.content);
+  const compact = ctx.preformatted || node.tag === "pre" ||
+    (textSource?.kind === "prop" && textSource.format !== undefined);
   if (compact) indent = 0;
   const childIndent = compact ? 0 : indent + 2;
   const separator = compact ? "" : "\n";
@@ -3836,7 +3840,7 @@ function renderAngularBinding(
     case "dateGrid": return `${angularAttrBinding(attr, tag, refBinding)}="${dateGridBindingExpression(expr, "dateGrid")}"`;
     case "transfer": return `${angularAttrBinding(attr, tag, refBinding)}="${transferBindingExpression(expr, "transfer")}"`;
     case "prop":
-      return `${angularAttrBinding(attr, tag, refBinding)}="${appendPath(angularPropAccessor(expr.prop, ctx), expr.path)}"`;
+      return `${angularAttrBinding(attr, tag, refBinding)}="${formattedPropRead(expr, appendPath(angularPropAccessor(expr.prop, ctx), expr.path), name => angularPropAccessor(name, ctx))}"`;
     case "literal":
       return `${attr}="${escapeAngularAttr(expr.value)}"`;
     case "message": {
@@ -3956,7 +3960,7 @@ function renderAngularBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid");
     case "transfer": return transferBindingExpression(expr, "transfer");
     case "prop":
-      return appendPath(angularPropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(angularPropAccessor(expr.prop, ctx), expr.path), name => angularPropAccessor(name, ctx));
     case "literal":
       return angularExpressionString(expr.value);
     case "message":

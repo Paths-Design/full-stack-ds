@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: The Normal Form of Compositional Systems
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
+updated: 2026-12-26
+verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
 governs:
   - fsds.targets.json
   - packages/ds-codegen/src/validation/admission-descriptor.ts
@@ -123,6 +123,14 @@ The same distinction applies to structure. Breadcrumbs, NavList and NavTree have
 A runtime version can change which consumers reach a shared operation. Consider the React [Stack primitive](../packages/ds-codegen/src/frameworks/react/primitive-source.ts). Carousel needs its root element to manage the slide sequence. Walkthrough needs its root element to position the tour. On each supported React peer, compare a native button with a Stack rendered as a button. Check the ref on mount and on removal. Then click Next and observe the visible slide and callback. Place the tour against a known anchor and measure its bounds. Identical markup can survive a lost ref, so markup equality alone would miss both failures.
 
 Use the [implementation guide](codegen-authority.md#find-the-smallest-shared-fix) to locate the owner, [consumer projection doctrine](architecture/consumer-projection-doctrine.md#prove-a-promise-at-the-point-of-use) to design the observation and [release procedure](release-procedure.md#qualifying-consumer-evidence) to bind it to installed archives.
+
+One contract can exercise two rules with different reach. The web
+[numeric formatter](architecture/localization.md#formatting-a-numeric-value)
+reads Progress content. The Lit style binding also affects Image and
+Truncate. Test the formatter with zero and an absent value. Test the
+style binding by removing an attribute from a mounted element and
+comparing the result with fresh omission. These checks isolate the
+callback contract from the adapter's handling of missing values.
 
 ## The seven properties
 

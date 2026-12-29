@@ -9,6 +9,23 @@
   --fsds-progress-color-fill-success: var(--fsds-semantic-color-status-success, #497f21);
   --fsds-progress-color-fill-warning: var(--fsds-semantic-color-status-warning, #ae5d00);
   --fsds-progress-color-fill-danger: var(--fsds-semantic-color-status-danger, #d92d2e);
+  --fsds-progress-thickness: 8px;
+  --fsds-progress-diameter: 40px;
+}
+
+.progress--sm {
+  --fsds-progress-thickness: 4px;
+  --fsds-progress-diameter: 24px;
+}
+
+.progress--md {
+  --fsds-progress-thickness: 8px;
+  --fsds-progress-diameter: 40px;
+}
+
+.progress--lg {
+  --fsds-progress-thickness: 12px;
+  --fsds-progress-diameter: 64px;
 }
 /* @generated:end */
 
