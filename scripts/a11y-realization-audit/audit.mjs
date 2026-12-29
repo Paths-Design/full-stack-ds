@@ -1418,6 +1418,15 @@ function forwardsRelationshipAttribute(source, attribute) {
 }
 
 function boundAttributeReferencesTarget(carrier, attribute, targetToken, source) {
+  // Vue binds a named `computed` when the field primitive resolves the ID.
+  // Follow only that declaration, for the same reason as the getter below.
+  const named = new RegExp(`\\s:${escapeRegExp(attribute)}="([A-Za-z_$][A-Za-z0-9_$]*)"`).exec(carrier);
+  if (named) {
+    const computed = new RegExp(
+      `const\\s+${escapeRegExp(named[1])}\\s*=\\s*computed\\(([\\s\\S]*?)\\);\\n`,
+    ).exec(source);
+    return Boolean(computed?.[1].includes(targetToken));
+  }
   const binding = new RegExp(
     `\\[attr\\.${escapeRegExp(attribute)}\\]\\s*=\\s*["']([^"']+)["']`,
   ).exec(carrier);

@@ -1,0 +1,34 @@
+id: INTEGRATED-AUDIT-LEDGERS-01
+title: 'Reconcile the realization audits with the integrated web and native lanes'
+mode: chore
+lifecycle_state: active
+created_at: '2026-12-29T01:57:17.838Z'
+updated_at: '2026-12-29T01:58:02.024Z'
+created_by_session: '0022966e-dc7b-4c10-8a95-8baaae8687a7'
+blast_radius:
+  modules:
+    - 'Realization audits and their ledgers'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/a11y-realization-audit'
+    - 'scripts/custom-region-audit'
+    - 'scripts/variant-style-audit'
+    - 'scripts/compose-parity-diff.mjs'
+    - 'scripts/compose-parity-diff.test.mjs'
+    - 'docs/architecture/native-target-admission.md'
+  out: []
+invariants:
+  - 'A ledger entry names a gap that still reproduces, and an audit credits only a relationship it can trace'
+acceptance:
+  - id: A1
+    given: 'the integrated main'
+    when: 'the realization, custom-region, variant and Compose parity audits run'
+    then: 'every finding is realized or ledgered and no ledger entry is stale'
+  - id: A2
+    given: 'a Vue label bound to a computed value that never reads the control ID'
+    when: 'the a11y audit classifies it'
+    then: 'the relationship is still reported as unrealized'
+non_functional: {}
+contracts: []
