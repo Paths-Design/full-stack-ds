@@ -2,7 +2,6 @@ id: NPM-WEB-EXAMPLES-01
 title: 'Replay public web presentation behavior from installed archives'
 mode: fix
 lifecycle_state: active
-worktree: npm-web-examples
 created_at: '2026-12-19T23:33:45.111Z'
 updated_at: '2026-12-19T23:33:49.639Z'
 created_by_session: '01a29075-148a-79c0-9e17-5a94cf61b44d'
