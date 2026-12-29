@@ -44,3 +44,8 @@ evidence:
     evidence_ref: "OTP.behavior.test.tsx 32/32 through the native field, and paced simulator entry passes, but very fast entry on the iOS simulator can still drop a digit (InstalledOTP: 12456)"
     recorded_at: "2026-12-29T02:37:35.125Z"
     commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "OTP.behavior.test.tsx: refused, disabled and read-only edits show and complete nothing; three deliberate adapter breaks failed 3, 9 and 22 tests"
+    recorded_at: "2026-12-29T02:37:36.519Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
