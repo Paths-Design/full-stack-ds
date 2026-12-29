@@ -26,3 +26,9 @@ contracts:
   - name: 'examples'
     type: contract-test
     path: 'scripts/release-package-check/examples/examples.test.mjs'
+evidence:
+  - criterion_id: A1
+    status: unchecked
+    evidence_ref: "All 275 installed examples pass at 49e317f06 and 213 rejection tests pass, but the Spinner check takes two samples and the Progress check reads text without visibility, so some wrong outcomes would not be rejected"
+    recorded_at: "2026-12-29T02:37:48.576Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
