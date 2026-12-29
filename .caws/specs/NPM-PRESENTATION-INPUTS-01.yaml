@@ -2,7 +2,6 @@ id: NPM-PRESENTATION-INPUTS-01
 title: 'Realize image fallback, divider semantics, spinner delay and status badge inputs in installed web packages'
 mode: fix
 lifecycle_state: active
-worktree: npm-presentation-inputs
 created_at: '2026-12-20T11:31:20.981Z'
 updated_at: '2026-12-26T05:47:21.552Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
