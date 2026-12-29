@@ -16,6 +16,7 @@ import {
   buildComponentTestPlan,
   findIndeterminateAriaCheckedFact,
   runtimeRequiredPropExpression,
+  focusedEscapeChecks,
 } from "../../test-plan.js";
 import { isCompoundStateContainer, isDisclosureContainer } from "../react/hook-source.js";
 
@@ -469,6 +470,7 @@ export function generateLitTest(ir: ComponentIR): string {
       lines.push(
         `    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));`,
       );
+      lines.push(...focusedEscapeChecks(testCase, plan.cssPrefix, "(element.shadowRoot ?? element)").map(line => "    " + line));
       lines.push(
         `    expect(${testCase.spyName}).toHaveBeenCalledWith(false);`,
       );

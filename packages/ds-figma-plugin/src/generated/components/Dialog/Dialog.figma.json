@@ -431,6 +431,22 @@
       "selector": ".dialog__header"
     },
     {
+      "property": "spacing.gap",
+      "group": "spacing",
+      "valueType": "dimension",
+      "slot": "dialog.design.header.spacing.gap",
+      "cssVar": "--fsds-dialog-design-header-spacing-gap",
+      "cssProperty": "gap",
+      "selectorKey": "header",
+      "part": "header",
+      "defaultValue": "8px",
+      "resolvesTo": "dialog.spacing.header.gap",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".dialog__header"
+    },
+    {
       "property": "typography.size",
       "group": "typography",
       "valueType": "dimension",
@@ -967,6 +983,7 @@
           "--fsds-dialog-size-full-height": "100vh",
           "--fsds-dialog-size-close-button-size": "var(--fsds-core-spacing-size-08, 32px)",
           "--fsds-dialog-elevation": "var(--fsds-semantic-elevation-surface-dialog, 0px 12px 16px #0000000f, 0px 25px 50px #00000026)",
+          "--fsds-dialog-spacing-header-gap": "var(--fsds-core-spacing-size-04, 8px)",
           "--fsds-dialog-spacing-header-padding-top": "var(--fsds-core-spacing-size-06, 16px)",
           "--fsds-dialog-spacing-body-padding-right": "var(--fsds-core-spacing-size-07, 24px)",
           "--fsds-dialog-spacing-footer-gap": "var(--fsds-core-spacing-size-03, 4px)",
@@ -1036,7 +1053,8 @@
           "border-bottom-color": "var(--fsds-dialog-color-border, #d0d0d0)",
           "border-bottom-style": "solid",
           "border-bottom-width": "1px",
-          "flex-shrink": "0"
+          "flex-shrink": "0",
+          "gap": "var(--fsds-dialog-spacing-header-gap, 8px)"
         }
       },
       {
@@ -1046,7 +1064,9 @@
           "font-size": "var(--fsds-dialog-typography-title-font-size, 18px)",
           "font-weight": "var(--fsds-dialog-typography-title-font-weight, 700)",
           "line-height": "var(--fsds-dialog-typography-title-line-height, 1)",
-          "color": "var(--fsds-dialog-color-foreground, #141414)"
+          "color": "var(--fsds-dialog-color-foreground, #141414)",
+          "flex": "1 1 auto",
+          "overflow-wrap": "anywhere"
         }
       },
       {
@@ -1084,9 +1104,6 @@
       {
         "selector": ".dialog__closeButton",
         "declarations": {
-          "position": "absolute",
-          "top": "var(--fsds-dialog-spacing-header-padding-top, 16px)",
-          "inset-inline-end": "var(--fsds-dialog-spacing-body-padding-right, 24px)",
           "width": "var(--fsds-dialog-size-close-button-size, 32px)",
           "height": "var(--fsds-dialog-size-close-button-size, 32px)",
           "display": "inline-flex",
@@ -1096,7 +1113,8 @@
           "border": "0",
           "border-radius": "9999px",
           "cursor": "pointer",
-          "--fsds-dialog-color-foreground": "var(--fsds-semantic-color-foreground-secondary, #474647)"
+          "--fsds-dialog-color-foreground": "var(--fsds-semantic-color-foreground-secondary, #474647)",
+          "flex-shrink": "0"
         }
       },
       {

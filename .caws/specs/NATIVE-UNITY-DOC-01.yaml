@@ -1,0 +1,29 @@
+id: NATIVE-UNITY-DOC-01
+title: 'Verify Unity architecture claims against imported UPM asset identities'
+mode: doc
+lifecycle_state: active
+worktree: native-unity-doc
+created_at: '2026-12-26T20:29:32.083Z'
+updated_at: '2026-12-26T20:29:47.953Z'
+created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
+blast_radius:
+  modules:
+    - 'Unity architecture'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'docs/architecture/unity-target.md'
+  out: []
+invariants:
+  - 'Keep existing behavioral claim boundaries, no publication or freshness allowances'
+acceptance:
+  - id: A1
+    given: 'the merged Unity metadata'
+    when: 'checking governed paths and import evidence'
+    then: 'the verified stamp refers to the checked package and documentation claims and links pass'
+non_functional: {}
+contracts:
+  - name: 'unity'
+    type: behavior
+    path: 'packages/ds-unity/package.json'

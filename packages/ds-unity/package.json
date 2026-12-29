@@ -1,6 +1,7 @@
 {
   "name": "com.fullstackds.ui",
   "version": "0.1.0",
+  "license": "MIT",
   "displayName": "Full Stack DS \u2014 UI Toolkit",
   "description": "Contract-generated interactive UI Toolkit controls.",
   "unity": "6000.0",

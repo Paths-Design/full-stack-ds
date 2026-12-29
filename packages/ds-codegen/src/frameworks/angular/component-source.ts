@@ -1,11 +1,14 @@
+import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
 import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -153,7 +156,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) + (ir.resultFilter ? '\nimport { afterEveryRender } from "@angular/core";\n' : "");
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -1210,6 +1213,9 @@ function generateCompoundPartComponent(
     `  selector: "fsds-${selector}",`,
     `  standalone: true,`,
     `  imports: [NgClass, StackComponent],`,
+    ...(ir.resultFilter?.itemPart === part.name
+      ? [`  host: { "data-fsds-part": ${JSON.stringify(ir.cssPrefix + "." + part.name)} },`]
+      : []),
     `  template: \`${escapeAngularTemplateLiteral(template)}\`,`,
     `  changeDetection: ChangeDetectionStrategy.OnPush,`,
     `})`,
@@ -1881,6 +1887,8 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     iconGlyphIdents,
     contentTransformGetters,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     idRefGetters,
     rootSelectorAnchored: selectorAnchor !== null,
     keyboardActionsByPart: groupKeyboardActionsByPart(ir.keyboardActions),
@@ -1966,12 +1974,15 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     // service instance.
     lines.push(`  providers: [FieldAssociationService],`);
   }
+  // A static Angular id input also creates a host attribute. Only the
+  // associated native control should own that id for label activation.
+  const hostId = assocProvides?.controlIdProp ? ', "[attr.id]": "null"' : "";
   const hostAttributes = nativeItemHost
     ? Object.entries(ir.dom.attrs)
       .filter(([name]) => name !== "role")
       .map(([name, value]) => `, ${JSON.stringify(name)}: ${JSON.stringify(value)}`).join("")
     : "";
-  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes} },`);
+  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes}${hostId} },`);
   lines.push(`  template: \`${escapeAngularTemplateLiteral(template)}\`,`);
   lines.push(`  changeDetection: ChangeDetectionStrategy.OnPush,`);
   lines.push(`})`);
@@ -2005,6 +2016,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined${nullableSuffix}): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
       `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined${nullableSuffix}): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
     );
+  }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    const itemHost = JSON.stringify('[data-fsds-part="' + ir.cssPrefix + '.' + f.itemPart + '"]');
+    lines.push(`  private resultFilterDispose?: () => void;`,
+      `  protected readonly resultFilterObserver = (() => { const destroy = inject(DestroyRef), host = inject(ElementRef<HTMLElement>); destroy.onDestroy(() => this.resultFilterDispose?.()); return afterEveryRender(() => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults((host.nativeElement as HTMLElement).querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}(), this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => this.behavior.${f.queryChannel}(), item => item.closest(${itemHost})?.getAttribute(${JSON.stringify(f.valueAttribute)}) ?? null, ${itemHost}); }); })();`);
   }
   if (ir.compositeControl?.segmentPolicy) {
     const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
@@ -2055,14 +2072,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       ir.transfer?.optionsProp === p.name;
     const sequenceText = ir.motion.sequence && ir.messages.some(message =>
       message.sourceProp === p.name && Object.values(ir.motion.sequence!.labels).includes(message.key));
-    if (sequenceText) {
+    if (sequenceText || p.name === assocProvides?.controlNameProp) {
       // The sequence effect must observe live text input changes even when slide state is unchanged.
       const signalName = `input${capitalizeAngular(p.safeName)}`;
       lines.push(`  private readonly ${signalName} = signal<string>("");`);
       lines.push(`  @Input({ required: true }) get ${p.safeName}(): string { return this.${signalName}(); }`);
       lines.push(`  set ${p.safeName}(value: string) { this.${signalName}.set(value); }`);
       declaredProps.add(p.name);
-    } else if (dateGridProp) {
+    } else if (dateGridProp || p.name === assocProvides?.controlIdProp ||
+        assocProvides?.describedBy.some(ref => ref.when?.prop === p.name)) {
+      // A projected OnPush control reads description guards through the
+      // provider. Invalidate that read even when its own inputs are stable.
       const type = lowerAngularPropType(p.propType);
       const fallback = p.defaultExpr !== undefined ? ` ?? ${p.defaultExpr}` : "";
       lines.push(`  private readonly input${capitalizeAngular(p.safeName)} = signal<${type} | undefined>(undefined);`);
@@ -2107,16 +2127,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     );
   }
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, prop => "this." + prop, `\`\${this.instanceId}-${assocProvides.controlSlug}\``);
     lines.push(
-      `  private fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
-      `    controlId: \`\${this.instanceId}-${assocProvides.controlSlug}\`,`,
+      `  protected fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
+      ...adapter.entries.map(entry => "    " + entry),
       `    describedBy: ${angularIdRefListExpr(assocProvides.describedBy, undefined)},`,
-      `  }));`,
+      assocProvides.controlSlot ? `  }), this.instanceId);` : `  }));`,
     );
   }
   if (assocConsumerPart) {
     lines.push(
-      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true });`,
+      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();`,
     );
   }
   // Event handlers (channel onChange) — emit as @Input callbacks. Angular
@@ -2176,6 +2197,13 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       }
     }
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "this." + prop, "this.fieldAssociation?.current");
+        lines.push(`    ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) lines.push(`    ${ch.defaultValueProp}: ${adapter.initial},`);
+        lines.push(`    ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       lines.push(`    ${ch.valueProp}: () => this.${ch.valueProp},`);
       if (ch.defaultValueProp) {
         lines.push(`    ${ch.defaultValueProp}: this.${ch.defaultValueProp},`);
@@ -2329,7 +2357,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     const safe = (name: string) => ir.styledProps.find((prop) => prop.name === name)?.safeName ?? name;
     lines.push(`  protected dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, (prop) => `this.${safe(prop)}`,
       (channel) => `this.behavior.${channel}()`, (channel) => `(next) => this.behavior.set${capitalizeAngular(channel)}(next)`)}));`,
-      `  private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());`);
+      `  private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());`,
+      `  @ViewChild("dateGridElement") set dateGridElement(element: ElementRef<HTMLElement> | undefined) {`,
+      `    this.dateGrid.bindGrid(element?.nativeElement);`,
+      `  }`);
   }
   if (ir.transfer) {
     const safe = (name: string) => ir.styledProps.find((prop) => prop.name === name)?.safeName ?? name;
@@ -2940,6 +2971,8 @@ interface AngularRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   /**
    * Class-getter names for idref attributes that need conditions or
    * joining (FEAT-A11Y-LABEL-ID-ASSOCIATION-01), keyed by node identity
@@ -2978,7 +3011,10 @@ function renderAngularDomNode(
 ): string {
   // HTML preformatted context must carry only authored content. Suppress
   // generator whitespace while leaving interpolated source values untouched.
-  const compact = ctx.preformatted || node.tag === "pre";
+  // Angular retains spaces next to an interpolation, even if its result is empty.
+  const textSource = node.content && contentBindingOrTransformSource(node.content);
+  const compact = ctx.preformatted || node.tag === "pre" ||
+    (textSource?.kind === "prop" && textSource.format !== undefined);
   if (compact) indent = 0;
   const childIndent = compact ? 0 : indent + 2;
   const separator = compact ? "" : "\n";
@@ -3016,6 +3052,7 @@ function renderAngularDomNode(
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // action's post-open focus target) both receive the interaction panel ref.
   if (node.focusContainer || node.keyboardPanel) attrs.push(`#interactionPanel`);
+  if (isDateGridHost(node)) attrs.push(`#dateGridElement`);
   if (node.keyboardAnchor) attrs.push(`#interactionAnchor`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -3145,6 +3182,10 @@ function renderAngularDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`[attr.name]="${renderAngularBindingValue(expr, ctx)} ?? fieldAssociation?.current?.name ?? null"`);
+      continue;
+    }
     const rendered = renderAngularBinding(
       key,
       expr,
@@ -3199,6 +3240,11 @@ function renderAngularDomNode(
     attrs.push(`[attr.id]="instanceId + '-${node.generatedIdSlug}'"`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`[attr.for]="fieldAssociation.current?.controlId"`);
+      continue;
+    }
     const getter = ctx.idRefGetters?.get(node)?.get(refAttr.attribute);
     if (getter) {
       attrs.push(`[attr.${refAttr.attribute}]="${getter}"`);
@@ -3209,6 +3255,9 @@ function renderAngularDomNode(
     }
   }
 
+  if (ctx.fieldAssociationControlSlot && ctx.fieldAssociationControlSlug === node.part) {
+    attrs.push('data-fsds-field-control-slot=""');
+  }
   if (
     ctx.fieldAssociationConsumerPart &&
     ctx.fieldAssociationConsumerPart === node.part
@@ -3851,7 +3900,7 @@ function renderAngularBinding(
     case "dateGrid": return `${angularAttrBinding(attr, tag, refBinding)}="${dateGridBindingExpression(expr, "dateGrid")}"`;
     case "transfer": return `${angularAttrBinding(attr, tag, refBinding)}="${transferBindingExpression(expr, "transfer")}"`;
     case "prop":
-      return `${angularAttrBinding(attr, tag, refBinding)}="${appendPath(angularPropAccessor(expr.prop, ctx), expr.path)}"`;
+      return `${angularAttrBinding(attr, tag, refBinding)}="${formattedPropRead(expr, appendPath(angularPropAccessor(expr.prop, ctx), expr.path), name => angularPropAccessor(name, ctx))}"`;
     case "literal":
       return `${attr}="${escapeAngularAttr(expr.value)}"`;
     case "message": {
@@ -3971,7 +4020,7 @@ function renderAngularBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid");
     case "transfer": return transferBindingExpression(expr, "transfer");
     case "prop":
-      return appendPath(angularPropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(angularPropAccessor(expr.prop, ctx), expr.path), name => angularPropAccessor(name, ctx));
     case "literal":
       return angularExpressionString(expr.value);
     case "message":

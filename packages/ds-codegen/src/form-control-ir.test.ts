@@ -99,9 +99,10 @@ describe("form-control emitter consumption", () => {
     expect(lit).not.toMatch(/@change=/);
   });
 
-  it("binds Field association to a nested control part, not its wrapper", () => {
-    const ir = irFor("Checkbox");
+  it.each(["Checkbox", "Switch"])("binds the Field to the native %s control inside its wrapper", name => {
+    const ir = irFor(name);
     expect(ir.fieldAssociation?.consumerPart).toBe("input");
+    expect(ir.fieldAssociation?.consumerTextChannel).toBeUndefined();
 
     const sources = [
       generateReactComponentSource(ir, "../../primitives"),
@@ -110,15 +111,24 @@ describe("form-control emitter consumption", () => {
       generateAngularComponentSource(ir),
     ];
     for (const source of sources) {
-      const label = source.match(/<label\b[^>]*>/)?.[0] ?? "";
+      const label = source.match(/<(?:label\b|Stack\b(?=[^>]*\bas="label"))[^>]*>/)?.[0];
+      expect(label).toBeDefined();
       expect(label).not.toContain("controlId");
-      expect(source.lastIndexOf("controlId")).toBeGreaterThan(
-        source.indexOf("<input"),
-      );
+      const input = source.match(/<input\b[^\n]*/)?.[0];
+      expect(input).toMatch(/\bid\]?=[^\n]*?fieldAssociation[^\n]*?controlId/);
+      expect(input).toContain("aria-describedby");
     }
 
-    // Lit intentionally does not bridge light/shadow-root idrefs.
-    expect(generateLitComponentSource(ir)).not.toContain("controlId");
+    // The native shadow control owns its ID. Cross-root descriptions use
+    // element references, never a string pointing into another tree.
+    const lit = generateLitComponentSource(ir);
+    const label = lit.match(/<label\b[^>]*>/)?.[0];
+    expect(label).toBeDefined();
+    expect(label).not.toContain("controlId");
+    const input = lit.match(/<input\b[^\n]*/)?.[0];
+    expect(input).toContain("data-fsds-field-control id=${ifDefined(this.fieldAssociation.current?.controlId)}");
+    expect(input).not.toContain("aria-describedby=");
+    expect(input).not.toContain("aria-labelledby=${ifDefined(this.fieldAssociation");
   });
 
   it("does not bind association to unnamed parts when no consumer exists", () => {

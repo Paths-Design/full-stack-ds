@@ -4,11 +4,13 @@ authority: architecture
 status: active
 title: Component message catalogs
 owner: "@darianrosebrook"
-updated: 2026-12-20
-verified_at_commit: e7a37789c37e43f7c058d8349f11c1e4cf94197f
+updated: 2026-12-25
+verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
 governs:
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-codegen/src/messages.ts
+  - packages/ds-codegen/src/result-filter.ts
+  - packages/ds-contracts/components/Command/Command.contract.json
   - packages/ds-codegen/src/message-catalog.ts
   - packages/ds-codegen/src/frameworks/native-messages.ts
   - packages/ds-codegen/src/validation/localization.ts
@@ -51,10 +53,48 @@ its own catalog and pass it as a prop.
 Message keys use `<Component>.<key>` and placeholders use `{name}`. A direct
 input bypasses lookup even if a provider contains the same key.
 
-Command takes `emptyMessage` directly. Its caller sets `noResults` when the
-filtered result set is empty. The preview supplies sample options for RadioGroup
+The [Command contract](../../packages/ds-contracts/components/Command/Command.contract.json)
+requires `label`, `searchLabel`, `placeholder` and `emptyMessage` directly.
+Its caller sets `noResults` to display the empty message. The
+[web result filter](../../packages/ds-codegen/src/result-filter.ts)
+controls which items participate. A value such as a command identifier
+can differ from the translated caption. The default comparison lowercases
+the value and trimmed query using the runtime locale. For application-specific
+matching, supply `filter(value, search)` and return a score of at least one
+to include the item. Check keyboard selection with a translated caption
+and a distinct identifier. For example, pair `open-settings` with
+`فتح الإعدادات`. Searching for the identifier should find the item.
+To make the caption searchable, supply a predicate that looks up the
+localized caption by value. Keep the stable identifier for activation.
+Toggle `noResults` separately while holding the results constant to
+check who controls the empty message.
+
+The preview supplies sample options for RadioGroup
 and Shuttle and sample steps for Walkthrough. Their library defaults are empty
 collections.
+
+### Formatting a numeric value
+
+A formatter receives data directly. In [Progress](../../packages/ds-contracts/components/Progress/Progress.contract.json),
+`format:formatValue(prop:value,literal:100)` calls the supplied function
+with the current number and the maximum. Make locale part of the function
+you pass. Swapping a message catalog alone cannot change this read.
+
+Check a visible value of zero, an absent value and a change of formatter
+on the mounted component. Zero reaches the formatter. An absent value
+supplies no text. Without a formatter, the [web read](../../packages/ds-codegen/src/formatted-prop.ts)
+uses the number's string representation. Inspect the label and the
+progressbar's numeric ARIA attributes separately from its visible text.
+
+A bound range has one source for its name, current value and limits.
+Forward native attributes before those bindings in adapters that permit
+host attributes. A caller spreading an optional `aria-valuenow` with value
+`undefined` must leave a determinate bar determinate. Exercise that case
+alongside an omitted `value`, a caller-provided description and a localized
+label. Inspect the accessible value, visible fraction and motion together.
+[The range fixture](../../packages/ds-codegen/src/formatted-prop.test.ts)
+checks ownership and attribute order on a renamed contract. Browser
+measurements still have to establish the resulting layout and motion.
 
 ## Gates
 

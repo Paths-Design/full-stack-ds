@@ -25,7 +25,7 @@ export type SwitchSize = "sm" | "md" | "lg";
   imports: [NgClass],
   host: { "data-fsds-component": "switch" },
   template: `<label [ngClass]="classes()" data-fsds-box="">
-  <input [ngClass]="'switch__input'" type="checkbox" role="switch" (change)="handleCheckedChange($event)" [checked]="behavior.checked()" [disabled]="disabled" [attr.name]="name" [attr.value]="value" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" />
+  <input [ngClass]="'switch__input'" type="checkbox" role="switch" (change)="handleCheckedChange($event)" [checked]="behavior.checked()" [disabled]="disabled" [attr.name]="name ?? fieldAssociation?.current?.name ?? null" [attr.value]="value" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" />
   <span [ngClass]="'switch__track'" aria-hidden="true">
     <span [ngClass]="'switch__thumb'"></span>
   </span>
@@ -44,7 +44,7 @@ export class SwitchComponent {
   @Input() name?: string;
   @Input() value?: string;
   @Input() class?: string;
-  protected fieldAssociation = inject(FieldAssociationService, { optional: true });
+  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();
 
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);

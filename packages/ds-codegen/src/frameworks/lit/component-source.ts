@@ -1,12 +1,15 @@
+import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
 import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { externalLabelProjection } from "./label-association.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -376,7 +379,7 @@ function applyLitAliasRename(
 
 function generateTypes(ir: ComponentIR): string {
   const aliases = emitNonReactTypeAliases(ir).join("\n");
-  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir);
+  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir);
 }
 
 // ---------------------------------------------------------------------------
@@ -1997,6 +2000,10 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    lines.push(`  private resultFilterDispose?: () => void;`, `  protected readonly resultFilterObserver = (() => { this.addController({hostUpdated: () => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults(this.renderRoot.querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}, this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => this.behavior.${f.queryChannel}); }, hostDisconnected: () => this.resultFilterDispose?.()}); return true; })();`);
+  }
   const assignedList = nativeItem?.list;
   lines.push(...litStaticStylesLine(ir, undefined, "", assignedList?.part
     ? { listClass: ir.cssPrefix + "__" + assignedList.part } : undefined));
@@ -2016,6 +2023,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     );
   }
   if (ir.fieldAssociation) {
+    if (ir.fieldAssociation.consumerPart) lines.push("  private readonly fieldAssociation: ReturnType<typeof consumeField>;");
     lines.push("  constructor() {", "    super();");
     const provider = ir.fieldAssociation.provides;
     if (provider && ir.dom) {
@@ -2024,16 +2032,18 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
       collect(ir.dom);
       const slot = (part?: DomNodeIR) => part?.children.find(n => n.slotName)?.slotName;
       const label = slot(parts.find(n => n.idRefAttrs.some(a => a.attribute === "for" && a.refs.some(r => r.slug === provider.controlSlug))));
-      const control = slot(parts.find(n => n.part === provider.controlSlug));
+      const control = provider.controlSlot;
       if (!control || !label) throw new Error(`Missing field association slots in ${ir.name}`);
       const descriptions = provider.describedBy.map(ref => {
         const guard = litIdRefGuardExpr({ ...ref, slotGate: undefined });
         const name = JSON.stringify(ref.slotGate ?? ref.slug);
         return guard ? `...(${guard} ? [${name}] : [])` : name;
       });
-      lines.push(`    provideField(this, ${JSON.stringify(control)}, ${JSON.stringify(label)}, () => [${descriptions.join(", ")}]);`);
+      const adapter = fieldProviderAdapter(provider, prop => "this." + prop, JSON.stringify(provider.controlSlug));
+      lines.push(`    provideField(this, ${JSON.stringify(control)}, ${JSON.stringify(label)}, () => [${descriptions.join(", ")}], () => ({`,
+        ...adapter.entries.map(entry => "      " + entry), "    }));");
     }
-    if (ir.fieldAssociation.consumerPart) lines.push("    consumeField(this);");
+    if (ir.fieldAssociation.consumerPart) lines.push("    this.fieldAssociation = consumeField(this);");
     lines.push("  }", "");
   }
   // Resolved messages: the controller re-renders the host when the global
@@ -2127,12 +2137,35 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   if (hasBehavior) {
     lines.push(``);
     lines.push(`  private initializedBehavior?: ${ir.name}Behavior;`);
+    const fieldText = channels.find(ch => ch.name === ir.fieldAssociation?.consumerTextChannel);
+    if (fieldText) lines.push("  private fieldOwner?: Element;");
     lines.push(`  private get behavior(): ${ir.name}Behavior {`);
+    if (fieldText) {
+      // A field default belongs to its provider. Do not retain its edit or
+      // reset target when the same control moves to another field.
+      lines.push(
+        "    const owner = this.fieldAssociation.current?.owner;",
+        "    if (owner !== this.fieldOwner) {",
+        "      this.fieldOwner = owner;",
+        `      if (this.initializedBehavior${fieldText.defaultValueProp ? " && this." + fieldText.defaultValueProp + " === undefined" : ""}) {`,
+        `        this.removeController(this.initializedBehavior.${fieldText.name}State);`,
+        "        this.initializedBehavior = undefined;",
+        "      }",
+        "    }",
+      );
+    }
     if (ir.interaction?.focusContainer || domHasKeyboardPanel(ir) || ir.behavior.normalizedDismissalTriggers.some(trigger => dismissalGateProps(trigger).length)) lines.push(`    const host = this;`);
     lines.push(`    return this.initializedBehavior ??= new ${ir.name}Behavior(this, {`);
     if (ir.interaction?.focusContainer || domHasKeyboardPanel(ir)) lines.push(`    get containerEl() { return host.interactionPanel; },`);
     if (domHasKeyboardPanel(ir)) lines.push(`    get anchorEl() { return host.interactionAnchor; },`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "this." + prop, "this.fieldAssociation.current");
+        lines.push(`    ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) lines.push(`    ${ch.defaultValueProp}: ${adapter.initial},`);
+        lines.push(`    ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       lines.push(`    ${ch.valueProp}: () => this.${ch.valueProp},`);
       if (ch.defaultValueProp) {
         lines.push(`    ${ch.defaultValueProp}: this.${ch.defaultValueProp},`);
@@ -2874,6 +2907,7 @@ function renderLitDomNode(
   const attrs: string[] = [];
   if (node.collectionQueryInput) attrs.push('.value=${this.collectionQuery} @input=${(event: Event) => { this.collectionQuery = (event.currentTarget as HTMLInputElement).value; this.requestUpdate(); }}');
   if (node.focusContainer || node.keyboardPanel) attrs.push(`\${ref(element => { this.interactionPanel = element instanceof HTMLElement ? element : undefined; })}`);
+  if (isDateGridHost(node)) attrs.push(`\${ref(this.dateGrid.bindGrid)}`);
   if (node.keyboardAnchor) attrs.push(`\${ref(element => { this.interactionAnchor = element instanceof HTMLElement ? element : undefined; })}`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -3029,6 +3063,10 @@ function renderLitDomNode(
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
   }
   for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "name" && node.part && node.part === ctx.fieldConsumerPart) {
+      attrs.push(`name=\${ifDefined(${renderLitBindingValue(expr, ctx)} ?? this.fieldAssociation.current?.name)}`);
+      continue;
+    }
     if (key === "value" && node.segmentedText) {
       const update = node.events.input;
       if (update?.kind === "channelUpdate") {
@@ -3079,7 +3117,9 @@ function renderLitDomNode(
   // targets and lowered idref attributes on sources. Lit ids are
   // shadow-root-scoped, so plain literals suffice (no instance
   // namespace). Slotted controls use the field controller across roots.
-  if (node.part && node.part === ctx.fieldConsumerPart) attrs.push("data-fsds-field-control");
+  if (node.part && node.part === ctx.fieldConsumerPart) {
+    attrs.push("data-fsds-field-control", "id=${ifDefined(this.fieldAssociation.current?.controlId)}");
+  }
   if (node.generatedIdSlug !== undefined) {
     attrs.push(`id="${ctx.classRecipe}-${node.generatedIdSlug}"`);
   }
@@ -3115,41 +3155,18 @@ function renderLitDomNode(
       const { varName, value } = binding;
       const valueExpr = cssVariableValue(renderLitBindingValue(value, ctx), binding);
       if (valueExpr === null) continue;
-      // styleMap value slots are typed `string | undefined`. Prop and
-      // channel sources may carry non-string types (number/boolean),
-      // so coerce with String(). But a literal `String(undefined)`
-      // serializes to the string "undefined", which styleMap then sets
-      // as `--fsds-foo: undefined;` — a parseable but semantically
-      // wrong CSS declaration that overrides the var() rule's
-      // fallback. The runtime rail caught this on Progress (default
-      // props have no `value`, so the inline emit produced
-      // `--fsds-progress-fill-width: undefined`, blocking the CSS
-      // rule's `var(..., 0)` fallback from resolving).
-      //
-      // Lowering becomes:
-      //   <expr> === undefined ? undefined : String(<expr>)
-      // — preserves styleMap's "omit when undefined" semantics while
-      // satisfying lit-analyzer's `string | undefined` typing for
-      // arbitrary custom-property slots. Iteration aliases (loop
-      // locals) can't be undefined in the iterated scope, but using
-      // a uniform expression keeps the emit branch-free.
-      //
-      // EXCEPT when a contract default already absorbs undefined: a
-      // `prop:`-kind source with a default renders as `(this.x ?? d)` —
-      // never undefined — so the guard's `=== undefined` branch is
-      // statically dead (eslint no-constant-binary-expression on generated
-      // ShowMore) and evaluates the coalesced accessor twice. Emit
-      // `String(...)` directly for that shape; every other source (bare
-      // prop, path'd prop, channel, projection, iteration local) can still
-      // observe undefined and keeps the guard.
-      const defaultAbsorbsUndefined =
+      // Lit initializes optional properties to undefined and converts a
+      // removed Number or String attribute to null. Omit both from
+      // styleMap so CSS var() fallbacks apply. Zero is an explicit value.
+      // A direct defaulted prop already coalesces both.
+      const hasDefault =
         value.kind === "prop" &&
         (value.path === undefined || value.path.length === 0) &&
         ctx.styledByName.get(value.prop)?.defaultExpr !== undefined;
       entries.push(
-        defaultAbsorbsUndefined
+        hasDefault
           ? `'${varName}': String(${valueExpr})`
-          : `'${varName}': ${valueExpr} === undefined ? undefined : String(${valueExpr})`,
+          : `'${varName}': ${valueExpr} == null ? undefined : String(${valueExpr})`,
       );
     }
     if (entries.length > 0) {
@@ -3831,7 +3848,7 @@ function renderLitContent(
     case "dateGrid": return `\${${dateGridBindingExpression(expr, "this.dateGrid")}}`;
     case "transfer": return `\${${transferBindingExpression(expr, "this.transfer")}}`;
     case "prop":
-      return `\${${appendPath(litPropAccessor(expr.prop, ctx), expr.path)}}`;
+      return `\${${formattedPropRead(expr, appendPath(litPropAccessor(expr.prop, ctx), expr.path), name => litPropAccessor(name, ctx))}}`;
     case "literal":
       return expr.value.replace(/[<>&]/g, (c) =>
         c === "<" ? "&lt;" : c === ">" ? "&gt;" : "&amp;",
@@ -3923,7 +3940,7 @@ function renderLitBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "this.dateGrid", expr.arg ? renderLitBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "transfer": return transferBindingExpression(expr, "this.transfer", expr.arg ? renderLitBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "prop":
-      return appendPath(litPropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(litPropAccessor(expr.prop, ctx), expr.path), name => litPropAccessor(name, ctx));
     case "literal":
       return JSON.stringify(expr.value);
     case "message":

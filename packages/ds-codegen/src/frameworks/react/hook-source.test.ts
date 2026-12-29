@@ -34,8 +34,39 @@ describe("hook-source: useAnchorToggle channel selection", () => {
     expect(source).not.toMatch(/open: options\.value/);
   });
 
-  it("literal defaultOpen when channel has no defaultValueProp", () => {
+  it.each([
+    ["react", generateReactHookSource],
+    ["vue", generateVueHookSource],
+    ["svelte", generateSvelteHookSource],
+    ["angular", generateAngularHookSource],
+    ["lit", generateLitHookSource],
+  ] as const)("%s requires an outside trigger before binding an anchor", (_target, generate) => {
     const contract = makeToastShapedContract();
+    for (const overlay of [false, true]) {
+      if (overlay) {
+        contract.anatomy = {
+          parts: ["root", "backdrop"],
+          dom: { tag: "div", part: "root", children: [{ tag: "div", part: "backdrop" }] },
+        };
+        contract.dismissal!.triggers!.push({ event: "overlayClick", targetPart: "backdrop" });
+      }
+      const source = generate(buildComponentIR(contract));
+      expect(source).toMatch(/(?:useDismissal|createDismissal|new DismissalController)\(/);
+      expect(source).not.toMatch(/AnchorToggle|closeOnOutsideClick/);
+    }
+    contract.dismissal = { triggers: [{ event: "escape" }, { event: "outsideClick" }] };
+    const both = generate(buildComponentIR(contract));
+    expect(both).toMatch(/(?:useAnchorToggle|createAnchorToggle|new AnchorToggleController)\(/);
+    expect(both).not.toContain("closeOnEscape: false");
+    contract.dismissal = { triggers: [{ event: "outsideClick" }] };
+    const outside = generate(buildComponentIR(contract));
+    expect(outside).toMatch(/(?:useAnchorToggle|createAnchorToggle|new AnchorToggleController)\(/);
+    expect(outside).toContain("closeOnEscape: false");
+  });
+
+  it("literal defaultOpen when the anchor channel has no defaultValueProp", () => {
+    const contract = makeToastShapedContract();
+    contract.dismissal!.triggers!.push({ event: "outsideClick" });
     const source = generateReactHookSource(buildComponentIR(contract))!;
     // Toast's `open` channel has no defaultValue field. The body must NOT
     // reference `options.defaultOpen` (which the interface never declared).

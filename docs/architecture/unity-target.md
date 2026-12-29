@@ -5,7 +5,7 @@ status: active
 title: Unity UI Toolkit pilot
 owner: "@darianrosebrook"
 updated: 2026-12-25
-verified_at_commit: 0ecb2815c7a358023a0e3d5a132ecf42b5b1d67b
+verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
 governs:
   - packages/ds-codegen/src/frameworks/unity/**
   - packages/ds-unity/Runtime/**
@@ -13,6 +13,14 @@ governs:
 ---
 
 # Unity UI Toolkit pilot
+
+A search channel alone says nothing about which results are visible.
+For Command, the [support boundary](../../packages/ds-codegen/src/frameworks/unity/support-boundary.json)
+classifies the palette channels as lowered, the web result filter and
+empty trigger list as refused, and result-surface focus and presence
+as pending. The [boundary test](../../packages/ds-codegen/src/frameworks/unity/boundary.test.ts)
+compares that surface with Dialog. Exercise result selection in the
+target runtime before transferring a keyboard claim between them.
 
 `UNITY-INTERACTIVE-COMPONENTS-01` adds a registered Unity generation target with a bounded component allowlist and a local UPM package. Read [the package README](../../packages/ds-unity/README.md) for installation, supported behavior, commands and limitations.
 
@@ -167,6 +175,15 @@ Spinner is a decorative motion loop whose generated target has explicit `Size`, 
 `UNITY-MARKDOWN-01` admits Markdown as the documented source-prop text degradation. At source c97182700a20e40b1527be8c74784e01c6453484, `pnpm run test:unity` on Unity 6000.5.3f1 passed 98/98 EditMode cases (test-run start `2026-10-31 21:04:06Z`, zero failed or skipped); the added case asserts the raw source text painting and the absent block/mark/link API. The dispatcher selects `TextSource` from a content-transform host with no channels and no DOM children, and the walker emits a native text-element class painting the declared source prop; the same degradation is what the Jetpack Compose target documents. The block/mark transform structure, links and transform styling are not realised.
 
 ## Anatomy walker
+
+The [walker](../../packages/ds-codegen/src/frameworks/unity/walker.ts)
+can expose an insertion point for a formatted progress value. It checks
+the value part, numeric source and maximum against the selected lowering
+before exposing the element as the content container. A Unity caller
+supplies the content. To check this boundary, exercise the
+[walker tests](../../packages/ds-codegen/src/frameworks/unity/walker.test.ts)
+and try a mismatched maximum. A generated container by itself provides
+no evidence that a web formatting callback ran or that text was visible.
 
 `UNITY-ANATOMY-WALKER-01` replaces the per-shape wrapper emission with a generic walk. The rules, each read from IR facts:
 

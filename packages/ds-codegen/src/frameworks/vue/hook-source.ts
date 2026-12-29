@@ -1,7 +1,7 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
 import { acceptedChannelType, hasOptionalSelection, isFormResetChannel } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
-import { dismissalGateProps } from "../../dismissal-gates.js";
+import { dismissalGateProps, documentDismissalPlan, focusedEscapeBody } from "../../dismissal-gates.js";
 /**
  * Vue 3 composable emitter — the framework-equivalent of
  * `frameworks/react/hook-source.ts`. Produces a `useX.ts` file that
@@ -42,7 +42,8 @@ interface PrimitiveBindings {
   useScrollLock: boolean;
   usePortal: boolean;
   useAnchorToggle: boolean;
-  /** Standalone Escape dismissal for trap-focus components (Modal). */
+  hasEscapeTrigger: boolean;
+  /** Document Escape without an anchor. This listener needs no element ref. */
   useDismissal: boolean;
   /** Prop name that gates Escape dismissal (e.g. closeOnEscape). */
   escapeEnabledByProp: string | undefined;
@@ -53,7 +54,7 @@ interface PrimitiveBindings {
 function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   const channels = ir.behavior.normalizedChannels;
   const focus = ir.behavior.focus;
-  const triggers = ir.behavior.normalizedDismissalTriggers;
+  const { useAnchor, useDismissal, hasEscapeTrigger, escapeEnabledByProp } = documentDismissalPlan(ir.behavior);
 
   const hasFocusTrap = focus?.strategy === "trap";
   const hasScrollLock = focus?.scrollLock === true;
@@ -65,23 +66,6 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   // emitter; the cross-framework <Teleport> path (and the anchored
   // coordinate machinery it needs) is an explicit successor feature.
   const hasPortal = false;
-  const escapeTrigger = triggers.find((t) => t.event === "escape");
-  const hasEscape = escapeTrigger !== undefined;
-  const hasOutsideClick = triggers.some(
-    (t) => t.event === "outsideClick" || t.event === "overlayClick",
-  );
-  // AnchorToggle needs a boolean "open" state to bind. Non-boolean channels
-  // (Walkthrough's step index) fall through to standalone Dismissal.
-  const hasBooleanOpenChannel = channels.some(
-    (c) => c.isDisclosureChannel,
-  );
-  const useAnchor =
-    !hasFocusTrap && (hasEscape || hasOutsideClick) && hasBooleanOpenChannel;
-  // Standalone dismissal: when the anchor-toggle pattern doesn't apply but
-  // the contract still declares Escape (e.g. Modal with focus.strategy=trap).
-  // Outside-click for trap-focus components is handled at the template layer
-  // (overlay onClick), not document-level, so we only wire Escape here.
-  const useDismissal = !useAnchor && hasEscape;
   // Disclosure containers (Accordion) do not use tab-hook machinery.
   const compoundContainer =
     isCompoundStateContainer(ir) && !isDisclosureContainer(ir);
@@ -105,8 +89,9 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
     useScrollLock: hasScrollLock,
     usePortal: hasPortal,
     useAnchorToggle: useAnchor,
+    hasEscapeTrigger,
     useDismissal,
-    escapeEnabledByProp: escapeTrigger?.enabledByProp,
+    escapeEnabledByProp,
     isCompoundStateContainer: compoundContainer,
   };
 }
@@ -236,12 +221,7 @@ function generateResultInterface(
     if (isFormResetChannel(ir, ch.name)) lines.push(`  reset${capitalize(ch.name)}: () => ${acceptedChannelType(ir, ch.name, t)};`, `  get${capitalize(ch.name)}ResetTarget: () => ${acceptedChannelType(ir, ch.name, t)};`);
   }
 
-  if (
-    bindings.useFocusTrap ||
-    bindings.usePortal ||
-    bindings.useAnchorToggle ||
-    bindings.useDismissal
-  ) {
+  if (bindings.useFocusTrap || bindings.usePortal || bindings.useAnchorToggle) {
     lines.push(`  panelRef: Ref<HTMLElement | null>;`);
   }
   if (bindings.useAnchorToggle) {
@@ -314,7 +294,7 @@ function emitVueOpenKeydownBody(
     : `set${capitalize(openChannel.name)}`;
   const panelRef = bindings.useAnchorToggle
     ? "anchorToggle.panelRef.value"
-    : bindings.useFocusTrap || bindings.usePortal || bindings.useDismissal
+    : bindings.useFocusTrap || bindings.usePortal
       ? "panelRef.value"
       : undefined;
   if (!panelRef) {
@@ -461,7 +441,10 @@ function emitVueKeyboardHandlerFunctions(
       ? `event: KeyboardEvent, value: string`
       : `event: KeyboardEvent`;
     lines.push(`  function ${ident}(${param}): void {`);
-    if (actions.every(a => a.op.startsWith("active-"))) {
+    if (actions.every(a => a.op === "dismiss")) {
+      if (!openChannel) throw new Error("Focused dismissal requires a disclosure channel.");
+      lines.push(...focusedEscapeBody(`set${capitalize(openChannel.name)}`).map(line => "    " + line));
+    } else if (actions.every(a => a.op.startsWith("active-"))) {
       lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line));
     } else if (actions.some((a) => a.op === "select")) {
       emitVueSelectKeydownBody(lines, ir, bindings, part);
@@ -534,12 +517,13 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     lines.push(``);
   }
 
-  if (bindings.useFocusTrap || bindings.usePortal || bindings.useDismissal) {
+  if (bindings.useFocusTrap || bindings.usePortal) {
     lines.push(`  const panelRef = ref<HTMLElement | null>(null);`);
   }
 
   if (bindings.useAnchorToggle) {
     lines.push(`  const anchorToggle = useAnchorToggle({`);
+    if (!bindings.hasEscapeTrigger) lines.push("    closeOnEscape: false,");
     if (openChannel && openChannel.valueType === "boolean") {
       lines.push(`    open: options.${openChannel.valueProp},`);
       if (openChannel.defaultValueProp) {
@@ -652,11 +636,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
   if (bindings.useAnchorToggle) {
     lines.push(`    anchorRef: anchorToggle.anchorRef,`);
     lines.push(`    panelRef: anchorToggle.panelRef,`);
-  } else if (
-    bindings.useFocusTrap ||
-    bindings.usePortal ||
-    bindings.useDismissal
-  ) {
+  } else if (bindings.useFocusTrap || bindings.usePortal) {
     lines.push(`    panelRef,`);
   }
   if (bindings.usePortal) {

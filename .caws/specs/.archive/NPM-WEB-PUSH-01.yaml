@@ -1,0 +1,45 @@
+id: NPM-WEB-PUSH-01
+title: 'Verify and push the committed web release snapshot from a clean checkout'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Verified guarded main delivery and isolated Git test fixtures from inherited repository settings.'
+created_at: '2026-12-17T23:49:29.175Z'
+updated_at: '2026-12-27T04:16:26.482Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Guarded delivery of main to origin'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'scripts/prepush-scope.mjs'
+    - scripts/committed-tree-check.test.mjs
+    - scripts/attribution-guard.test.mjs
+    - scripts/isolate-git-fixture.mjs
+    - scripts/docs-claims-freshness.selftest.mjs
+    - scripts/docs-claims-remainder.selftest.mjs
+    - scripts/docs-metadata-check.test.mjs
+    - scripts/web-release/candidate.test.mjs
+  out: []
+invariants:
+  - 'Preserve all uncommitted example edits and all push checks'
+acceptance:
+  - id: A1
+    given: 'a committed main snapshot containing the verified release changes'
+    when: 'running the normal guarded push with isolated dependencies'
+    then: 'origin main contains that snapshot and the shared example edit is excluded'
+non_functional: {}
+contracts:
+  - name: 'prepush'
+    type: behavior
+    path: 'scripts/prepush-scope.mjs'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: Normal hook passed and pushed a82259db7..0f9d5470b. Remote main read back at the full commit. Ancestor b8de16b50 and no example-page diff confirmed. Fixture isolation verified on d45cea2c4. Logs in .caws/state/release-evidence/NPM-WEB-PUSH-01/push.tgz and suites.tgz.
+    recorded_at: "2026-12-18T01:01:49.809Z"
+    command: git push origin main
+    exit_code: 0
+    commit_sha: "0f9d5470b47e7bef28dbc0d77811ebf8aaa1f61a"

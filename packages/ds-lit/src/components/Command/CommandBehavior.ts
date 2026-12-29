@@ -1,6 +1,6 @@
 // @generated:start imports
 import type { ReactiveControllerHost } from 'lit';
-import { AnchorToggleController, ControllableStateController } from '../../primitives/index.js';
+import { ControllableStateController, DismissalController, FocusTrapController } from '../../primitives/index.js';
 // @generated:end
 
 // @custom:start imports
@@ -15,6 +15,7 @@ export interface CommandBehaviorOptions {
   search?: () => string | undefined;
   defaultSearch?: string;
   onSearchChange?: (value: string) => void;
+  containerEl?: HTMLElement;
 }
 // @generated:end
 
@@ -24,27 +25,35 @@ export interface CommandBehaviorOptions {
 
 // @generated:start hook
 export class CommandBehavior {
+  readonly openState: ControllableStateController<boolean>;
   readonly searchState: ControllableStateController<string>;
-  readonly anchorToggle: AnchorToggleController;
+  readonly focusTrap: FocusTrapController;
+  readonly dismissal: DismissalController;
 
   constructor(host: ReactiveControllerHost, private opts: CommandBehaviorOptions = {}) {
+    this.openState = new ControllableStateController<boolean>(host, {
+      controlled: opts.open,
+      defaultValue: opts.defaultOpen ?? false,
+      onChange: opts.onOpenChange,
+    });
     this.searchState = new ControllableStateController<string>(host, {
       controlled: opts.search,
       defaultValue: opts.defaultSearch ?? "",
       onChange: opts.onSearchChange,
     });
-    this.anchorToggle = new AnchorToggleController(
-      host as ReactiveControllerHost & EventTarget,
-      {
-        open: opts.open,
-        defaultOpen: opts.defaultOpen ?? false,
-        onOpenChange: opts.onOpenChange,
-      },
-    );
+    this.focusTrap = new FocusTrapController(host, {
+      getActive: () => this.openState.value,
+      getContainer: () => opts.containerEl ?? null,
+    });
+    this.dismissal = new DismissalController(host, {
+      open: () => this.openState.value,
+      closeOnEscape: () => true,
+      onDismiss: () => { this.openState.set(false); },
+    });
   }
 
-  get open(): boolean { return this.anchorToggle.open; }
-  setOpen(value: boolean) { this.anchorToggle.setOpen(value); }
+  get open(): boolean { return this.openState.value; }
+  setOpen(value: boolean) { this.openState.set(value); }
 
   get search(): string { return this.searchState.value; }
   setSearch(value: string) { this.searchState.set(value); }
@@ -71,11 +80,14 @@ export class CommandBehavior {
         const owner: Node = node.getRootNode();
         node = node.parentElement ?? (owner instanceof ShadowRoot ? owner.host : null);
       }
-      return item.getClientRects().length > 0 || (getComputedStyle(item).display === "contents" && Array.from(item.shadowRoot?.children ?? []).some(child => child.getClientRects().length > 0));
+      const style = getComputedStyle(item);
+      if (style.visibility === "hidden" || style.visibility === "collapse") return false;
+      return item.getClientRects().length > 0 || (style.display === "contents" && Array.from(item.shadowRoot?.children ?? []).some(child => child.getClientRects().length > 0));
     };
     const items = candidates.filter((item, i) => candidates.indexOf(item) === i && enabled(item));
     const oldId = input.getAttribute("aria-activedescendant");
-    const current = items.findIndex(item => item.id === oldId || item === (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement);
+    const reflected = (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement;
+    const current = items.findIndex(item => reflected ? item === reflected : !!oldId && item.id === oldId);
     if (current < 0) { input.fsdsCursorObserver?.disconnect(); input.removeAttribute("aria-activedescendant"); }
     if (!items.length) { input.removeAttribute("aria-activedescendant"); return; }
     let index = current;
@@ -84,7 +96,8 @@ export class CommandBehavior {
     const next = items[index];
     if (!next.id) {
       let suffix = candidates.indexOf(next);
-      while (root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
+      const itemRoot = next.getRootNode() as Document | ShadowRoot;
+      while (itemRoot.getElementById?.(list.id + "-option-" + suffix) || root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
       next.id = list.id + "-option-" + suffix;
     }
     input.fsdsCursorObserver?.disconnect();

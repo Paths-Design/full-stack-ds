@@ -6,6 +6,7 @@ import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createToastStyles } from "./Toast.styles";
 import { resolveToastTokens } from "./Toast.tokens";
+import { Icon } from "../Icon/Icon";
 // @generated:end
 
 // @generated:start types
@@ -106,7 +107,12 @@ export function Toast({
             accessibilityLabel={dismissLabel}
             onPress={() => setOpenValue(!open)}
             accessibilityRole="button"
-          />
+          >
+            <Icon
+              name="x"
+              size="sm"
+            />
+          </Pressable>
         </View>
       </View>
       ) : null}

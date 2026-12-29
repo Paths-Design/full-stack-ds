@@ -1,5 +1,5 @@
 // @generated:start imports
-import { ref, type Ref } from "vue";
+import { type Ref } from "vue";
 import { useControllableState, useDismissal } from "../../primitives/index.js";
 // @generated:end
 
@@ -18,7 +18,6 @@ export interface UseWalkthroughOptions {
 export interface UseWalkthroughResult {
   step: Ref<number>;
   setStep: (next: number) => void;
-  panelRef: Ref<HTMLElement | null>;
 }
 // @generated:end
 
@@ -34,7 +33,6 @@ export function useWalkthrough(options: UseWalkthroughOptions = {}): UseWalkthro
     onChange: options.onStepChange,
   });
 
-  const panelRef = ref<HTMLElement | null>(null);
   useDismissal({
     open: () => true,
     closeOnEscape: () => true,
@@ -44,7 +42,6 @@ export function useWalkthrough(options: UseWalkthroughOptions = {}): UseWalkthro
   return {
     step,
     setStep,
-    panelRef,
   };
 }
 // @generated:end

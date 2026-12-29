@@ -56,3 +56,43 @@ it("clears an unavailable active option before another key is pressed", async ()
   expect(view.input.hasAttribute("aria-activedescendant")).toBe(false);
   view.host.remove();
 });
+
+it("prefers a reflected element over unnamed siblings when the serialized ARIA reference is empty", () => {
+  const view = fixture("reflection");
+  const clicks: string[] = [];
+  try {
+    view.items.forEach(item => item.addEventListener("click", () => clicks.push(item.textContent!)));
+    view.items[2].id = "reflected";
+    view.input.setAttribute("aria-activedescendant", "");
+    Object.defineProperty(view.input, "ariaActiveDescendantElement", {value: view.items[2], configurable: true});
+    view.key("Enter");
+    expect(clicks).toEqual(["two"]);
+    Object.defineProperty(view.input, "ariaActiveDescendantElement", {value: null});
+    view.key("Enter");
+    expect(clicks).toEqual(["two"]);
+  } finally {
+    view.host.remove();
+  }
+});
+
+it.each(["hidden", "collapse"])("drops an active option with CSS visibility %s despite its layout box", async visibility => {
+  const view = fixture("visibility-" + visibility);
+  const item = view.items[0]!;
+  let clicks = 0;
+  item.addEventListener("click", () => clicks++);
+  view.key("Home");
+  expect(view.input.getAttribute("aria-activedescendant")).toBe(item.id);
+  item.style.visibility = visibility;
+  await Promise.resolve();
+  expect(item.getClientRects().length).toBe(1);
+  expect(view.input.hasAttribute("aria-activedescendant")).toBe(false);
+  view.key("Enter");
+  expect(clicks).toBe(0);
+  view.key("Home");
+  expect(view.input.getAttribute("aria-activedescendant")).toBe(view.items[2]!.id);
+  item.style.visibility = "visible";
+  view.key("Home");
+  view.key("Enter");
+  expect(clicks).toBe(1);
+  view.host.remove();
+});

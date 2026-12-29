@@ -1,0 +1,64 @@
+id: NPM-WEB-WEEKDAY-FIT-01
+title: 'Keep localized weekday rows legible during container and text resizing'
+mode: fix
+lifecycle_state: active
+created_at: '2026-12-26T19:53:06.630Z'
+updated_at: '2026-12-27T05:15:54.258Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Web date-grid geometry and lifecycle for localized Calendar consumers'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/date/weekday-fit.ts'
+    - 'packages/ds-codegen/src/date/weekday-fit.test.ts'
+    - 'packages/ds-codegen/src/date-grid.ts'
+    - 'packages/ds-codegen/src/date-grid.test.ts'
+    - 'packages/ds-codegen/src/cli.ts'
+    - 'packages/ds-contracts/components/Calendar/Calendar.styles.json'
+    - 'packages/ds-codegen/src/frameworks/react/component-source.ts'
+    - 'packages/ds-react/src/components/Calendar'
+    - 'packages/ds-react/src/primitives/date/weekday-fit.ts'
+    - 'packages/ds-react/src/primitives/hooks/useDateGrid.ts'
+    - 'packages/ds-codegen/src/frameworks/vue/component-source.ts'
+    - 'packages/ds-vue/src/components/Calendar'
+    - 'packages/ds-vue/src/primitives/date/weekday-fit.ts'
+    - 'packages/ds-vue/src/primitives/hooks/useDateGrid.ts'
+    - 'packages/ds-codegen/src/frameworks/svelte/component-source.ts'
+    - 'packages/ds-svelte/src/components/Calendar'
+    - 'packages/ds-svelte/src/primitives/date/weekday-fit.ts'
+    - 'packages/ds-svelte/src/primitives/date-grid.svelte.ts'
+    - 'packages/ds-codegen/src/frameworks/lit/component-source.ts'
+    - 'packages/ds-lit/src/components/Calendar'
+    - 'packages/ds-lit/src/primitives/date/weekday-fit.ts'
+    - 'packages/ds-lit/src/primitives/controllers/DateGridController.ts'
+    - 'packages/ds-codegen/src/frameworks/angular/component-source.ts'
+    - 'packages/ds-angular/src/components/Calendar'
+    - 'packages/ds-angular/src/primitives/date/weekday-fit.ts'
+    - 'packages/ds-angular/src/primitives/date-grid-signal.ts'
+  out: []
+  support:
+    - packages/ds-figma-plugin/src/generated/components/Calendar
+    - packages/ds-godot/addons/full_stack_ds/components/Calendar
+    - packages/ds-gpui/src/components/Calendar
+    - packages/ds-unity/Runtime/Resources/FullStackDS
+    - packages/ds-godot/verification/capability-inventory.json
+    - packages/ds-codegen/src/frameworks/godot/support-boundary.json
+invariants:
+  - 'The date grid owns weekday order, full localized accessible names, selection and roving focus. Select a whole row through shared layout behavior. No component-name forks, English fallback, native changes or publication.'
+acceptance:
+  - id: A1
+    given: 'installed Calendar instances with enough room for short names or only narrow names'
+    when: 'each web adapter renders the localized grid'
+    then: 'a whole row of the longest fitting locale form stays visible and aligned with its days and each accessible name stays full'
+  - id: A2
+    given: 'a focused selected day in a mounted web date grid'
+    when: 'the container narrows or text enlarges and then room returns'
+    then: 'all weekday names adapt and restore together without changing focus or selection or leaking observations on disconnection'
+non_functional: {}
+contracts:
+  - name: 'Calendar'
+    type: behavior
+    path: 'packages/ds-contracts/components/Calendar/Calendar.contract.json'

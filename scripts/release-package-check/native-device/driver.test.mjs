@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { androidTools, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, hostFiles, inspectMap, installedBasePath, peerFiles, unpack } from "./driver.mjs";
+import { androidTools, assertInputAutolink, assertRetainedAutolink, assertBound, assertDevice, assertFileHash, assertPackedSource, assertSourceIdentity, assertSuccess, digest, files, hostFiles, inspectMap, installedBasePath, peerFiles, unpack } from "./driver.mjs";
 
 test("command success requires uninterrupted zero exit", () => {
   assert.doesNotThrow(() => assertSuccess({ status: 0, signal: null, error: undefined }, "good"));
@@ -141,4 +141,42 @@ test("build refuses missing declared SDK prerequisites before Gradle", () => {
     }
     assert.deepEqual(androidTools(config).versions, { buildToolsVersion: "36.0.0", ndkVersion: "27.1.12297006", compileSdkVersion: "36" });
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("packed adapter registration binds the installed sources and generated package list", () => {
+  const root = "/host/node_modules/@fsds/react-native";
+  const android = {
+    sourceDir: join(root, "android"),
+    packageImportPath: "import com.fullstackds.input.FsdsInputPackage;",
+    packageInstance: "new FsdsInputPackage()",
+  };
+  const registration = "      new com.fullstackds.input.FsdsInputPackage()";
+  const check = (entry, list = registration) => assertInputAutolink("/host", { dependencies: { "@fsds/react-native": entry } }, list);
+  const entry = { root, platforms: { android } };
+  const evidence = mkdtempSync(join(tmpdir(), "fsds-registered-"));
+  try {
+    const config = { evidence, host: "/host" };
+    const metadata = JSON.stringify({ dependencies: { "@fsds/react-native": entry } });
+    const built = { autolinkingSha256: digest(metadata), packageListSha256: digest(registration) };
+    writeFileSync(join(evidence, "autolinking.json"), metadata);
+    writeFileSync(join(evidence, "PackageList.java"), registration);
+    assertRetainedAutolink(config, built);
+    for (const [file, bytes] of [["autolinking.json", metadata], ["PackageList.java", registration]]) {
+      writeFileSync(join(evidence, file), bytes + " ");
+      assert.throws(() => assertRetainedAutolink(config, built), /Artifact changed/);
+      writeFileSync(join(evidence, file), bytes);
+    }
+  } finally {
+    rmSync(evidence, { recursive: true, force: true });
+  }
+  check(entry);
+  check(entry, registration + ",");
+  assert.throws(() => check(undefined), /adapter root/);
+  assert.throws(() => check({ ...entry, root: "/workspace" }), /adapter root/);
+  for (const key of Object.keys(android)) {
+    assert.throws(() => check({ root, platforms: { android: { ...android, [key]: "other" } } }), /Unexpected adapter/);
+  }
+  for (const list of ["", "// " + registration, registration + ",\n" + registration]) {
+    assert.throws(() => check(entry, list), /adapter registration/);
+  }
 });

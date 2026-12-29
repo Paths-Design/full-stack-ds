@@ -91,6 +91,7 @@ export interface ContractTypeDef {
 }
 
 export interface ContractChannel {
+  cardinality?: { prop: string; single: string; multiple: string };
   description?: string;
   value: string;
   defaultValue?: string;
@@ -1050,6 +1051,7 @@ export interface ComponentContract {
   };
   form?: ContractForm;
   interaction?: ContractInteraction;
+  resultFilter?: { inputPart: string; itemPart: string; queryChannel: string; enabledProp: string; predicateProp: string; valueAttribute: string };
   formControl?: ContractFormControl;
   compositeControl?: ContractCompositeControl;
   /** Finite ordered-set selection; controls compose its values and requests. */

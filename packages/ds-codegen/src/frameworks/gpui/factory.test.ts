@@ -25,6 +25,23 @@ const emitter = createGpuiEmitter();
 const options = { componentsRoot: "", contractsRoot };
 
 describe("GPUI native style and control lowering", () => {
+  it("preserves the guarded caller content API for a passive formatted meter value", () => {
+    const ir = buildComponentIR(fixture("Progress"));
+    const projection = gpuiAnatomyPlan(ir);
+    expect(projection.plan.childContent).toBe(true);
+    expect(projection.omissions).toContainEqual(expect.objectContaining({
+      kind: "content", source: "value", boundary: "anatomy-formatted-content", disposition: "pending",
+    }));
+    const source = emitter.emitComponent(ir, options)[0]!.contents;
+    for(const name of ["content","set_content","clear_content","has_content"]) expect(source).toContain("pub fn " + name + "(");
+    expect(source).toMatch(/when\(self\.show_value,.*"progress-value".*self\.render_content\(/);
+    expect(source).toContain("Some(content)=>content.render(window,cx)");
+    expect(source).toContain("child(self.label.clone())");
+    const value = ir.dom!.children.find(n => n.part === "value")!;
+    expect(value.content).toMatchObject({kind:"prop",format:{valueProp:"value",maximum:100}});
+    value.tag = "button";
+    expect(gpuiAnatomyPlan(ir).plan.childContent).toBe(false);
+  });
   it("withholds cancellable anchor callbacks and activation without narrowing their payload", () => {
     const ir = buildComponentIR(fixture("Links"));
     ir.name = "DestinationControl";

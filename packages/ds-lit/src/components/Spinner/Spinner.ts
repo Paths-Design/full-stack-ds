@@ -213,7 +213,7 @@ export class SpinnerElement extends LitElement {
   }
 
   override render() {
-    return html`<div class="${this.computeClasses()}" role="status" aria-label=${ifDefined(this.label)} aria-hidden=${ifDefined(this.ariaHidden == null ? undefined : (String(this.ariaHidden) === 'true' ? 'true' : 'false'))} style=${styleMap({ '--fsds-spinner-delay': this.showAfterMs === undefined ? undefined : String(this.showAfterMs) })} data-fsds-box="" data-fsds-entry-root="">
+    return html`<div class="${this.computeClasses()}" role="status" aria-label=${ifDefined(this.label)} aria-hidden=${ifDefined(this.ariaHidden == null ? undefined : (String(this.ariaHidden) === 'true' ? 'true' : 'false'))} style=${styleMap({ '--fsds-spinner-delay': this.showAfterMs == null ? undefined : String(this.showAfterMs) })} data-fsds-box="" data-fsds-entry-root="">
   <span class=${'spinner__visual'} aria-hidden="true"></span>
 </div>`;
   }

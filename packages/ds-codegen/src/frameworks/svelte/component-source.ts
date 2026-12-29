@@ -1,10 +1,13 @@
+import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -1387,7 +1390,12 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   if (hasHook) {
     importLines.push(`import { use${ir.name} } from "./use${ir.name}.svelte.js";`);
   }
-  if (assocProvides) {
+  if (assocProvides?.controlSlot) {
+    importLines.push(
+      `import { isolateFieldAssociation } from "../../primitives/behaviors/fieldAssociation.js";`,
+      `import FieldControlScope from "../../primitives/FieldControlScope.svelte";`,
+    );
+  } else if (assocProvides) {
     importLines.push(
       `import { provideFieldAssociation } from "../../primitives/index.js";`,
     );
@@ -1463,13 +1471,21 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...svelteMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypeAliases(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
+  if (assocConsumerPart) hookLines.push(`const fieldAssociation = useFieldAssociation();`);
   if (hasHook) {
     hookLines.push(`const ${hookVar} = use${ir.name}({`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, jsAccessorFor, "fieldAssociation?.()");
+        hookLines.push(`  ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) hookLines.push(`  ${ch.defaultValueProp}: () => ${adapter.initial},`);
+        hookLines.push(`  ${ch.changeHandlerProp}: () => ${adapter.request},`);
+        continue;
+      }
       const accessor = jsAccessorFor(ch.valueProp);
       hookLines.push(`  ${ch.valueProp}: () => ${accessor},`);
       if (ch.defaultValueProp) {
@@ -1593,6 +1609,10 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.dateGrid) {
     hookLines.push(`const dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, jsAccessorFor, (channel) => `${hookVar}.${channel}`, (channel) => `${hookVar}.set${capitalizeSvelte(channel)}`)}));`);
   }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    hookLines.push(`let resultFilterInput = $state<HTMLElement | null>(null);`, `$effect(() => { const query = ${hookVar}.${f.queryChannel}; const enabled = ${f.enabledProp}; const predicate = ${f.predicateProp}; return fsdsFilterResults(resultFilterInput, query, enabled, predicate, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => ${hookVar}.${f.queryChannel}); });`);
+  }
   // source fact: native form-control IR and HTML reset default properties.
   // applies by: participating native carrier; removable when the renderer preserves reset targets.
   const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
@@ -1693,16 +1713,16 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     fieldAssocLines.push(`const instanceId = $props.id();`);
   }
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, jsAccessorFor, svelteGeneratedIdExpr(assocProvides.controlSlug));
     fieldAssocLines.push(
       `const fieldAssociationValue = $derived({`,
-      `  controlId: ${svelteGeneratedIdExpr(assocProvides.controlSlug)},`,
+      ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${svelteIdRefListExpr(assocProvides.describedBy, undefined, hookVar)},`,
       `});`,
-      `provideFieldAssociation(() => fieldAssociationValue);`,
+      assocProvides.controlSlot
+        ? `isolateFieldAssociation();`
+        : `provideFieldAssociation(() => fieldAssociationValue);`,
     );
-  }
-  if (assocConsumerPart) {
-    fieldAssocLines.push(`const fieldAssociation = useFieldAssociation();`);
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
 
@@ -1719,6 +1739,8 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     isRoot: true,
     cssPrefix: ir.cssPrefix,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootUsePortal,
     rootSelectorAnchored: selectorAnchor !== null,
@@ -1752,7 +1774,7 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     blank(),
     ...(typesBody
       ? [
-          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
+          { kind: "generated" as const, id: "types", body: decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) },
           blank(),
           { kind: "custom" as const, id: "types", body: "" },
           blank(),
@@ -1832,6 +1854,8 @@ interface SvelteRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   formResetPart?: string;
   /** When true, attach auto-dismiss pause listeners to the root element. */
   sequence?: boolean;
@@ -1947,6 +1971,9 @@ function renderSvelteDomNode(
     if (node.slotName) {
       // Svelte 5: named slot maps to a Snippet-typed prop. Consumers pass
       // `<MyComponent {title}>` or via children-with-snippets syntax.
+      if (node.slotName === ctx.fieldAssociationControlSlot) {
+        return `${pad}<FieldControlScope association={() => fieldAssociationValue} content={${node.slotName}} />`;
+      }
       return `${pad}{@render ${node.slotName}?.()}`;
     }
     return `${pad}{@render children?.()}`;
@@ -1972,12 +1999,14 @@ function renderSvelteDomNode(
   }
 
   const attrs: string[] = [];
+  if (node.resultFilterInput) attrs.push("bind:this={resultFilterInput}");
   if (node.collectionQueryInput) attrs.push('bind:value={collectionQuery}');
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // realization's panel, FEAT-A11Y-COMPOSITE-KEYBOARD-01) both bind the
   // hook's panelRef so script-side focus can enter the revealed surface.
   if (ctx.formResetPart && node.part === ctx.formResetPart) attrs.push("use:nativeFormReset");
   if (node.focusContainer || node.keyboardPanel) attrs.push(`bind:this={${ctx.hookVar}.panelRef.el}`);
+  if (isDateGridHost(node)) attrs.push(`use:dateGrid.attachGrid`);
   if (node.keyboardAnchor) attrs.push(`bind:this={${ctx.hookVar}.anchorRef.el}`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -2201,6 +2230,10 @@ function renderSvelteDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`name={${renderSvelteBindingValue(expr, ctx)} ?? fieldAssociation?.().name}`);
+      continue;
+    }
     const rendered = renderSvelteBinding(svelteAttrName(key), expr, ctx, node.tag);
     if (rendered === null) continue;
     attrs.push(rendered);
@@ -2212,6 +2245,11 @@ function renderSvelteDomNode(
     attrs.push(`id={${svelteGeneratedIdExpr(node.generatedIdSlug)}}`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`for={fieldAssociationValue.controlId}`);
+      continue;
+    }
     attrs.push(
       `${refAttr.attribute}={${svelteIdRefListExpr(refAttr.refs, refAttr.passthroughProp, ctx.hookVar)}}`,
     );
@@ -2616,7 +2654,7 @@ function renderSvelteTextChildExpression(
     case "dateGrid": return `{${dateGridBindingExpression(expr, "dateGrid")}}`;
     case "transfer": return `{${transferBindingExpression(expr, "transfer")}}`;
     case "prop":
-      return `{${appendPath(sveltePropAccessor(expr.prop, ctx), expr.path)}}`;
+      return `{${formattedPropRead(expr, appendPath(sveltePropAccessor(expr.prop, ctx), expr.path), name => sveltePropAccessor(name, ctx))}}`;
     case "literal":
       return escapeAttrValue(expr.value);
     case "message": {
@@ -2692,7 +2730,7 @@ function renderSvelteBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderSvelteBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderSvelteBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "prop":
-      return appendPath(sveltePropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(sveltePropAccessor(expr.prop, ctx), expr.path), name => sveltePropAccessor(name, ctx));
     case "literal":
       return numericLiterals && /^-?\d+$/.test(expr.value)
         ? String(Number(expr.value))
@@ -2782,7 +2820,7 @@ function renderSvelteBinding(
     case "dateGrid": return `${attr}={${dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderSvelteBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}}`;
     case "transfer": return `${attr}={${transferBindingExpression(expr, "transfer", expr.arg ? renderSvelteBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}}`;
     case "prop":
-      return `${attr}={${appendPath(sveltePropAccessor(expr.prop, ctx), expr.path)}}`;
+      return `${attr}={${formattedPropRead(expr, appendPath(sveltePropAccessor(expr.prop, ctx), expr.path), name => sveltePropAccessor(name, ctx))}}`;
     case "literal":
       return `${attr}="${escapeAttrValue(expr.value)}"`;
     case "message": {

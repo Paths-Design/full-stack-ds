@@ -135,7 +135,7 @@ export class DividerElement extends LitElement {
   }
 
   override render() {
-    return html`<hr class="${this.computeClasses()}" .role=${(this.decorative ? "presentation" : "separator")} aria-hidden=${(this.decorative ? "true" : "false")} aria-orientation=${ifDefined(this.orientation)} title=${ifDefined(this.title || undefined)} style=${styleMap({ '--fsds-divider-size-thickness': this.thickness === undefined ? undefined : String(this.thickness) })} data-fsds-box="" />`;
+    return html`<hr class="${this.computeClasses()}" .role=${(this.decorative ? "presentation" : "separator")} aria-hidden=${(this.decorative ? "true" : "false")} aria-orientation=${ifDefined(this.orientation)} title=${ifDefined(this.title || undefined)} style=${styleMap({ '--fsds-divider-size-thickness': this.thickness == null ? undefined : String(this.thickness) })} data-fsds-box="" />`;
   }
 }
 

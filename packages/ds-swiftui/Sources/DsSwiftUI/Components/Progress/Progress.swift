@@ -24,11 +24,11 @@ public enum ProgressIntent: String, CaseIterable {
 /// Emitted through the progressbar path: the contract's 0-100 value prop drives a native progress indicator; nil renders indeterminate.
 public struct Progress: View {
     private let value: Double?
-    private let label: String?
+    private let label: String
 
     public init(
         value: Double? = nil,
-        label: String? = nil
+        label: String
     ) {
         self.value = value
         self.label = label

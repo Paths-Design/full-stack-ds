@@ -2,9 +2,8 @@ id: NPM-WEB-PROGRESS-01
 title: 'Realize web Progress geometry and localized values'
 mode: fix
 lifecycle_state: active
-worktree: npm-web-progress
 created_at: '2026-12-20T03:47:22.758Z'
-updated_at: '2026-12-20T10:01:45.955Z'
+updated_at: '2026-12-26T19:19:32.400Z'
 created_by_session: '01a29188-d0eb-7fb3-93b8-aa7c42e887e1'
 blast_radius:
   modules:
@@ -32,6 +31,16 @@ scope:
     - packages/ds-figma-plugin/src/generated/components/Progress
     - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.unsupported.json
     - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.uss
+    - packages/ds-lit/src/components/Image/Image.ts
+    - packages/ds-lit/src/components/Truncate/Truncate.ts
+    - docs/architecture/component-layering.md
+    - docs/architecture/composer-slot-projection.md
+    - docs/architecture/design/box-model-primitive.md
+    - docs/architecture/design/component-design-bindings.md
+    - docs/architecture/localization.md
+    - docs/architecture/unity-target.md
+    - docs/normal-form.md
+    - docs/specifications/states-to-css.md
   out: []
 invariants:
   - 'Component semantics remain contract driven without component identity branches'

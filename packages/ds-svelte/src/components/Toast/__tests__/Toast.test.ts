@@ -94,13 +94,24 @@ describe("Toast — unit", () => {
     const onOpenChangeSpy = vi.fn();
     render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy } });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    const owner = document.querySelector<HTMLElement>(".toast__item");
+    expect(owner).not.toBeNull();
+    const control = owner!.querySelector<HTMLElement>("button, input, [tabindex]") ?? owner!;
+    control.focus();
+    expect((control.getRootNode() as Document | ShadowRoot).activeElement).toBe(control);
+    control.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).toHaveBeenCalledTimes(1);
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 });
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "aria-label": "Test Toast", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
+    render(Toast as unknown as Component<Record<string, unknown>>, { props: { "regionLabel": "Test Toast", "dismissLabel": "placeholder", "children": createRawSnippet(() => ({ render: () => "<span>content</span>" })), "open": true } });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);

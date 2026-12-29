@@ -76,8 +76,8 @@
     "literal": "300px"
   },
   "sheet.size.close": {
-    "resolvesTo": "core.spacing.size.06",
-    "fallback": "16px",
+    "resolvesTo": "core.spacing.size.08",
+    "fallback": "32px",
     "layer": "core"
   },
   "sheet.spacing.padding": {

@@ -158,7 +158,10 @@ function walk(value: unknown, source: GpuiLeafSource, pointer: string, keyed: st
       // Preserve the raw source pointer while classifying the host capability.
       const anchorEvent = keyed === "/anatomy/dom/events" && key === "click" && typeof child === "string"
         && child.startsWith("prop:") && roles.get(child.slice(5)) === "anchor-activation";
-      walk(child, source, `${pointer}/${escape(key)}`, `${keyed}/${escape(anchorEvent ? "anchor-activation" : key)}`, roles, out);
+      const formatted = source === "contract" && (keyed === "/anatomy/dom" || keyed.startsWith("/anatomy/dom/"))
+        && key === "content" && typeof child === "string" && child.startsWith("format:");
+      const capability = formatted ? "formatted-content" : anchorEvent ? "anchor-activation" : key;
+      walk(child, source, `${pointer}/${escape(key)}`, `${keyed}/${escape(capability)}`, roles, out);
     }
     return;
   }

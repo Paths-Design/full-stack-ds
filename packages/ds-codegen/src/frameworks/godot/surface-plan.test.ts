@@ -100,10 +100,17 @@ describe("Godot wider surface plan", () => {
       "interaction: search string channel and onSearchChange handler unlowered",
       "form: the text value model and input handling on part input unlowered",
       "form: native text readback (search) unlowered",
-      "focus: declared manual focus strategy has no native focus policy",
+      "focus: focus trapping and containment unlowered",
       "focus: initial focus on part input unlowered",
       "positioning: centered placement unlowered",
     ]));
+    const manual = "focus: declared manual focus strategy has no native focus policy";
+    expect(plan.omissions).not.toContain(manual);
+    const ir = fixture("Command");
+    ir.behavior.focus!.strategy = "manual";
+    const fallback = godotSurfacePlan(ir)!;
+    expect(fallback.omissions).toContain(manual);
+    expect(fallback.omissions).not.toContain("focus: focus trapping and containment unlowered");
   });
 
   it("plans a part-anchored tooltip the narrow click gate does not own and receipts its anchoring gaps", () => {

@@ -98,13 +98,24 @@ describe("Toast — unit", () => {
     const onOpenChangeSpy = vi.fn();
     mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true, "onOpenChange": onOpenChangeSpy }, attrs: { "data-testid": "toast" }, slots: { "default": "content" }, attachTo: document.body });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    const owner = document.querySelector<HTMLElement>(".toast__item");
+    expect(owner).not.toBeNull();
+    const control = owner!.querySelector<HTMLElement>("button, input, [tabindex]") ?? owner!;
+    control.focus();
+    expect((control.getRootNode() as Document | ShadowRoot).activeElement).toBe(control);
+    control.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).toHaveBeenCalledTimes(1);
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 });
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    mount(Toast as Component, { props: { "regionLabel": "placeholder", "dismissLabel": "placeholder", "open": true }, attrs: { "data-testid": "toast", "aria-label": "Test Toast" }, slots: { "default": "<span>content</span>" }, attachTo: document.body });
+    mount(Toast as Component, { props: { "regionLabel": "Test Toast", "dismissLabel": "placeholder", "open": true }, attrs: { "data-testid": "toast" }, slots: { "default": "<span>content</span>" }, attachTo: document.body });
     const root = document.body.querySelector<HTMLElement>(".toast");
     expect(root).not.toBeNull();
     const results = await axe(root as Element, componentAxeOptions);
@@ -118,6 +129,17 @@ import ToastDescription from "../ToastDescription.vue";
 import ToastItem from "../ToastItem.vue";
 import ToastTitle from "../ToastTitle.vue";
 
+
+it("names the teleported region from the current caller label", async () => {
+  const wrapper = mount(Toast as Component, {
+    props: { regionLabel: "الإشعارات", dismissLabel: "إغلاق", open: true },
+    attachTo: document.body,
+  });
+  const region = document.body.querySelector('.toast[role="region"]');
+  expect(region).toHaveAccessibleName("الإشعارات");
+  await wrapper.setProps({ regionLabel: "تنبيهات" });
+  expect(region).toHaveAccessibleName("تنبيهات");
+});
 
 describe("Toast — compound parts", () => {
   it("mounts ToastDescription with tag, base class, and slot content", () => {

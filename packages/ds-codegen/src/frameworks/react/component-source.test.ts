@@ -31,12 +31,30 @@ describe("CODEGEN-EMIT-LINT-HYGIENE-01: react root destructure + import hygiene"
     expect(src).toContain("ReactNode");
   });
 
-  it("Field renames unreferenced props and its unreferenced hook-result bindings", () => {
+  it("Field reads identity and controlled value while leaving the unused setter aliased", () => {
     const src = generateReactComponentSource(corpusIR("Field"), STACK_IMPORT);
 
-    expect(src).toContain("id: _id,");
-    expect(src).toContain("name: _name,");
-    expect(src).toContain("const { value: _value, setValue: _setValue } = useField({");
+    expect(src).toMatch(/^ {2}id,$/m);
+    expect(src).toMatch(/^ {2}name,$/m);
+    expect(src).toContain('const controlId = slottedControlId(slots?.["control"], id);');
+    expect(src).toContain("controlId: controlId ||");
+    expect(src).toContain("htmlFor={mountedControlId ?? fieldAssociationValue.controlId}");
+    expect(src).toContain("name: name,");
+    expect(src).toContain("const { value, setValue: _setValue } = useField({");
+    expect(src).toContain("const fieldValue = controlledValue === undefined ? undefined : value;");
+    expect(src).toContain("value: fieldValue,");
+    expect(src).toContain("onChange: onChange,");
+    expect(src).toContain("defaultValue: defaultValue,");
+  });
+
+  it("exposes the slot ID only for root controls", () => {
+    const text = generateReactComponentSource(corpusIR("Input"), STACK_IMPORT);
+    expect(text).toContain("Object.defineProperty(Input, fieldControlRoot, { value: true })");
+    expect(text).toContain("useFieldAssociation(rest.id)");
+    expect(text).toContain("{...rest} id={rest.id || fieldAssociation?.controlId}");
+    for (const name of ["Checkbox", "Switch", "TextField"]) {
+      expect(generateReactComponentSource(corpusIR(name), STACK_IMPORT)).not.toContain("fieldControlRoot");
+    }
   });
 
   it("calibration regression: Calendar's date-grid props and hook values are all read and stay plain", () => {
