@@ -71,7 +71,7 @@
       "safeName": "ariaLabel",
       "type": "string",
       "required": true,
-      "description": "Accessible label for the nav landmark. Defaults to \"Breadcrumb\".",
+      "description": "Localized accessible name for the navigation landmark.",
       "defaultExpr": null,
       "nodeKind": null
     },

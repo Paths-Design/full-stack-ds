@@ -72,6 +72,17 @@ class FsdsDateGridTest {
     }
 
     @Test
+    fun localeChangesResolveSkeletonOrderAndLiteralsForEachGrid() {
+        val japanese = grid("ja-JP")
+        assertEquals("2031年3月", japanese.caption)
+        assertEquals("10日", japanese.find("2031-03-10").label)
+        assertEquals("marzo de 2031", grid("es-ES").caption)
+        assertEquals("مارس ٢٠٣١", grid("ar-EG").caption)
+        assertEquals("March 2031", grid("en-US").caption)
+        assertEquals("指定", grid("ja-JP", caption = "指定").caption)
+    }
+
+    @Test
     fun anExplicitCaptionReplacesTheFormattedMonth() {
         assertEquals("Billing period", grid(caption = "Billing period").caption)
     }

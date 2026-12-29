@@ -34,4 +34,4 @@ const classes = $derived(
 // @custom:end
 </script>
 
-<hr class={classes} data-fsds-component="divider" data-fsds-box="" />
+<hr class={classes} role={(decorative ? "presentation" : "separator")} aria-hidden={(decorative ? "true" : "false")} aria-orientation={orientation} title={title} style:--fsds-divider-size-thickness={thickness} data-fsds-component="divider" data-fsds-box="" />

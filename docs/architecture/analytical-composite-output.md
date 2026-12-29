@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Bounded analytical composite output
 owner: "@darianrosebrook"
-updated: 2026-12-17
+updated: 2026-12-20
 governs:
   - packages/ds-codegen/src/analytical/composite-discovery.ts
   - packages/ds-codegen/src/analytical/projection.ts
@@ -57,6 +57,36 @@ to lower the paired selections. The interruption control clears both
 outputs even when the prefix contains one eligible metric. The adapter
 also constructs explicit control trees to exercise mutations, refusals
 and placements beyond the discovery domain.
+
+### Compare readings without a summary host
+
+The **Period comparison** task asks for one shared positional group per
+period. The [preview producer](../../scripts/analytical-composite-preview.ts)
+supplies open and close from independently ordered populations. It does
+not ask for a sum. Adding a host would introduce a separate aggregation
+claim. Discovery enumerates the alternatives before the adapter filters
+by the requested partition, grouping and scale. For this task, eligibility
+means a structural match. Inspect each matched output's standing separately.
+
+Run `node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs scripts/analytical-inventory/composite-discovery/interval.mjs`
+from the repository root. Compare the emitted alternatives with the
+[frozen expectations](../../scripts/analytical-inventory/composite-discovery/interval.json).
+An interrupted search can contain a usable layer. It cannot establish
+that the requested grouping has a unique answer.
+
+In the analytical fixtures preview, switch from **Period comparison** to
+**Reassigned closes**. The close at `["x/y","q1"]` moves from 6 to 5.
+Totals by symbol and by period stay fixed, so checking both totals still
+misses a stale assignment. Follow the view binding to the correct dataset
+and compare the full key, bounds and mark there. A field with the same
+name can also appear in the other snapshot.
+
+**Different upper limits** retains the tables and withholds the common
+metric. **Missing upper limit** leaves a premise unresolved. **Outside
+interval** contradicts it. The [browser check](../../e2e/analytical-interval.ts)
+changes inputs in one mounted preview and checks recovery. These examples
+exercise supplied readings. They establish neither automatic choice of
+fields nor a temporal trend.
 
 ## Boundary repair (`REL-COMPOSITE-OUTPUT-01`)
 

@@ -8,7 +8,7 @@ export type BadgeSize = "sm" | "md" | "lg";
 
 <script lang="ts">
 // @generated:start imports
-
+import Icon from "../Icon/Icon.svelte";
 // @generated:end
 
 // @custom:start imports
@@ -55,8 +55,13 @@ const classes = $derived(
 </script>
 
 <span class={classes} data-fsds-component="badge" data-fsds-box="">
-  {#if icon}
+  {#if icon !== undefined && icon !== null}
   <span class={'badge__icon'} aria-hidden="true">{#if typeof icon === "function"}{@render icon()}{:else}{icon}{/if}</span>
+  {/if}
+  {#if icon === undefined && variant === 'status' && showStatusIcon !== false}
+  <span class={'badge__icon'} aria-hidden="true">
+    <Icon name="star" size="sm" />
+  </span>
   {/if}
   <span class={'badge__content'}>
     {@render children?.()}

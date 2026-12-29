@@ -1,6 +1,7 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
+import { acceptedChannelType, hasOptionalSelection, isFormResetChannel } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
-import { dismissalGateProps } from "../../dismissal-gates.js";
+import { dismissalGateProps, documentDismissalPlan, focusedEscapeBody } from "../../dismissal-gates.js";
 /**
  * Svelte 5 behavior file emitter — the framework-equivalent of
  * `frameworks/vue/hook-source.ts`. Produces a `use<Name>.svelte.ts` file
@@ -30,6 +31,7 @@ interface PrimitiveBindings {
   useScrollLock: boolean;
   usePortal: boolean;
   useAnchorToggle: boolean;
+  hasEscapeTrigger: boolean;
   /** Standalone Escape dismissal for trap-focus components (Modal). */
   useDismissal: boolean;
   /** Prop name that gates Escape dismissal (e.g. closeOnEscape). */
@@ -57,7 +59,7 @@ function blockingGetter(ir: ComponentIR, openExpr: string): string {
 function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   const channels = ir.behavior.normalizedChannels;
   const focus = ir.behavior.focus;
-  const triggers = ir.behavior.normalizedDismissalTriggers;
+  const { useAnchor, useDismissal, hasEscapeTrigger, escapeEnabledByProp } = documentDismissalPlan(ir.behavior);
 
   const hasFocusTrap = focus?.strategy === "trap";
   const hasScrollLock = focus?.scrollLock === true;
@@ -67,22 +69,6 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   // components. React (the only framework with a consumer) gates on
   // portalsRootToBody; the cross-framework portal path is a successor feature.
   const hasPortal = false;
-  const escapeTrigger = triggers.find((t) => t.event === "escape");
-  const hasEscape = escapeTrigger !== undefined;
-  const hasOutsideClick = triggers.some(
-    (t) => t.event === "outsideClick" || t.event === "overlayClick",
-  );
-  // AnchorToggle requires a boolean "open" channel. Components like
-  // Walkthrough that have only a numeric step-index channel fall through
-  // to standalone Dismissal.
-  const hasBooleanOpenChannel = channels.some(
-    (c) => c.isDisclosureChannel,
-  );
-  const useAnchor =
-    !hasFocusTrap && (hasEscape || hasOutsideClick) && hasBooleanOpenChannel;
-  // Standalone dismissal for trap-focus components: outside-click is handled
-  // template-side (overlay onClick), so only Escape needs a document listener.
-  const useDismissal = !useAnchor && hasEscape;
   const compoundContainer =
     isCompoundStateContainer(ir) && !isDisclosureContainer(ir);
 
@@ -104,8 +90,9 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
     useScrollLock: hasScrollLock,
     usePortal: hasPortal,
     useAnchorToggle: useAnchor,
+    hasEscapeTrigger,
     useDismissal,
-    escapeEnabledByProp: escapeTrigger?.enabledByProp,
+    escapeEnabledByProp,
     isCompoundStateContainer: compoundContainer,
   };
 }
@@ -113,8 +100,7 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
 /**
  * Import assembly derives from emitted-body usage: every specifier must be
  * referenced by the generated types+hook text (same discipline as the vue
- * hook emitter) — e.g. Toast delegates its state to createAnchorToggle and
- * never mentions `createControllableState(`, so it must not import it.
+ * hook emitter).
  */
 function generateImports(emitted: string): string {
   const primitives = [
@@ -219,8 +205,9 @@ function generateResultInterface(
     const t = ch.valueType ?? "unknown";
     const setter = `set${capitalize(ch.name)}`;
     // Svelte 5: expose as readonly getter (plain value, not Ref)
-    lines.push(`  readonly ${ch.name}: ${t};`);
+    lines.push(`  readonly ${ch.name}: ${acceptedChannelType(ir, ch.name, t)};`);
     lines.push(`  ${setter}(next: ${t}): void;`);
+    if (isFormResetChannel(ir, ch.name)) lines.push(`  reset${capitalize(ch.name)}(): ${acceptedChannelType(ir, ch.name, t)};`, `  get${capitalize(ch.name)}ResetTarget(): ${acceptedChannelType(ir, ch.name, t)};`);
   }
 
   if (
@@ -472,7 +459,10 @@ function emitSvelteKeyboardHandlerFunctions(
       ? `event: KeyboardEvent, value: string`
       : `event: KeyboardEvent`;
     lines.push(`  function ${ident}(${param}): void {`);
-    if (actions.every(a => a.op.startsWith("active-"))) {
+    if (actions.every(a => a.op === "dismiss")) {
+      if (!openChannel) throw new Error("Focused dismissal requires a disclosure channel.");
+      lines.push(...focusedEscapeBody(`${openChannel.name}State.set`).map(line => "    " + line));
+    } else if (actions.every(a => a.op.startsWith("active-"))) {
       lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line));
     } else if (actions.some((a) => a.op === "select")) {
       emitSvelteSelectKeydownBody(lines, ir, bindings, part);
@@ -523,16 +513,21 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     const varName = `${ch.name}State`;
     const t = ch.valueType ?? "unknown";
     const def = defaultExprFor(ch.defaultValueProp, t);
+    const optional = hasOptionalSelection(ir, ch.name);
+    const stateType = acceptedChannelType(ir, ch.name, t);
     const defaultExpr = ch.defaultValueProp
-      ? `opts.${ch.defaultValueProp}?.() ?? ${def}`
-      : def;
-    lines.push(`  const ${varName} = createControllableState<${t}>({`);
+      ? `opts.${ch.defaultValueProp}?.()${optional ? "" : ` ?? ${def}`}`
+      : optional ? "undefined" : def;
+    lines.push(`  const ${varName} = createControllableState<${stateType}>({`);
     // opts.<valueProp> is itself a getter; pass it directly.
     lines.push(`    controlled: opts.${ch.valueProp},`);
     lines.push(`    defaultValue: ${defaultExpr},`);
     // opts.<changeHandlerProp> is a getter — invoke per-change to read latest fn.
     const selectionHandler = bindings.useAnchorToggle ? selectionChangeHandler(ir, ch.name, `opts.${ch.changeHandlerProp}?.()?.`, name => `opts.${name}?.()`, "anchorToggle.setOpen(false)", "anchorToggle.anchorRef.el?.focus()") : undefined;
-    lines.push(`    onChange: ${selectionHandler ?? `(v) => opts.${ch.changeHandlerProp}?.()?.(v)`},`);
+    const radioHandler = optional
+      ? `(next) => { if (next !== undefined) opts.${ch.changeHandlerProp}?.()?.(next); }`
+      : undefined;
+    lines.push(`    onChange: ${radioHandler ?? selectionHandler ?? `(v) => opts.${ch.changeHandlerProp}?.()?.(v)`},`);
     lines.push(`  });`);
     lines.push(``);
   }
@@ -542,13 +537,13 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     // defaultValueProp on the channel. The previous fallback to
     // `opts.defaultOpen?.()` referenced a field that wasn't in the
     // generated UseXOptions interface, producing svelte-check
-    // admission errors (Toast: "Property 'defaultOpen' does not
-    // exist on type 'UseToastOptions'.").
+    // admission errors.
     const defaultOpenLine = openChannel.defaultValueProp
       ? `    defaultOpen: opts.${openChannel.defaultValueProp}?.() ?? false,\n`
       : "";
     lines.push(
       `  const anchorToggle = createAnchorToggle({`,
+      ...(!bindings.hasEscapeTrigger ? ["    closeOnEscape: false,"] : []),
       `    open: opts.${openChannel.valueProp},`,
       ...(defaultOpenLine ? [defaultOpenLine.replace(/\n$/, "")] : []),
       `    onOpenChange: (v) => opts.${openChannel.changeHandlerProp}?.()?.(v),`,
@@ -659,6 +654,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
       const varName = `${ch.name}State`;
       lines.push(`    get ${ch.name}() { return ${varName}.value; },`);
       lines.push(`    ${setter}(v) { ${varName}.set(v); },`);
+      if (isFormResetChannel(ir, ch.name)) lines.push(`    reset${capitalize(ch.name)}() { return ${varName}.reset(); },`, `    get${capitalize(ch.name)}ResetTarget() { return ${varName}.getResetTarget(); },`);
     }
   }
   if (bindings.useAnchorToggle) {

@@ -5,10 +5,10 @@
   },
   "authority": {
     "coordinateBasisDigest": "5c6db290d8300363373c21c95d8708eeb48918fd8889f5214f2f92d795d0ea3c",
-    "erasureAuthorityDigest": "21e764b1189909830e5ee31b7c4879259440ae7daa195b6ce02931eda2a467c1",
-    "witnessAuthorityDigest": "b4db74bcd549f332a5ec5efe4bf067ceae39834758d95b37a49b27a106d2dfa1",
+    "erasureAuthorityDigest": "b1505cdb8545854734789ab8510ef9e6ade45ad05d93f7458a18addb14f6e015",
+    "witnessAuthorityDigest": "cad4160a7205694bb4cf4f08800f56b7fe4ac9e5b4e1244a67660c5d793c860f",
     "quotientSchemaVersion": 1,
-    "ruleDigest": "081603e0ba49ef8c7c696716b99c2db11ef72ebe53686bfcc44b1d4fe5c6cb91"
+    "ruleDigest": "9fa4faf7192f36a11d28be9b56b1526aa8bb0a83b188ff6d443361de07c4e5df"
   },
   "fixtures": [
     "FX_SURVEY_MEAN_SATISFACTION",
@@ -114,8 +114,6 @@
       "assertion.ratio-comparison.field#incidence",
       "assertion.ratio-comparison.relation#incidence",
       "evidence.grainWitness#incidence",
-      "evidence.rows.*#present",
-      "field.additivity#present",
       "field.additivity.kind:additive~semi-additive",
       "field.additivity.kind:semi-additive~non-additive",
       "field.additivity.kind:semi-additive~ratio-measure",
@@ -129,16 +127,11 @@
       "observation.null:absent~suppressed",
       "observation.null:censored~<absent>",
       "observation.null:suppressed~<absent>",
-      "relation.derivedBy#present",
       "relation.derivedBy.aggregate-to-grain.toGrain#arity",
       "relation.derivedBy.aggregate-to-grain.toGrain#incidence",
       "relation.derivedBy.bin.closure:left-closed~right-closed",
       "relation.derivedBy.bin.closure:right-closed~<absent>",
       "relation.derivedBy.bin.from#incidence",
-      "relation.derivedBy.graph.from#incidence",
-      "relation.derivedBy.graph.requiresConservation",
-      "relation.derivedBy.graph.value#incidence",
-      "relation.derivedBy.graph.value#present",
       "relation.derivedBy.join.cardinality:many-to-one~many-to-many",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-one",
       "relation.derivedBy.join.cardinality:one-to-one~many-to-many",
@@ -170,7 +163,6 @@
       "relation.derivedBy.nest.levels#arity",
       "relation.derivedBy.nest.levels#incidence",
       "relation.derivedBy.normalize.from#incidence",
-      "relation.derivedBy.project.from#incidence",
       "relation.derivedBy.project.keep#arity",
       "relation.derivedBy.project.keep#incidence",
       "structure.peers#present",
@@ -182,6 +174,8 @@
       "assertion.aggregate.field#incidence",
       "assertion.aggregate.nulls:exclude~<absent>",
       "evidence.grainWitness#arity",
+      "evidence.rows.*#present",
+      "field.additivity#present",
       "field.additivity.kind:additive~non-additive",
       "field.additivity.kind:non-additive~ratio-measure",
       "field.additivity.semi-additive.nonAdditiveAlong#arity",
@@ -189,6 +183,7 @@
       "field.temporality.grain",
       "field.temporality.grain:day~month",
       "observation.null:censored~suppressed",
+      "relation.derivedBy#present",
       "relation.derivedBy.aggregate-to-grain.from#incidence",
       "relation.derivedBy.aggregate-to-grain.toGrain#order",
       "relation.derivedBy.bin.closure",
@@ -196,10 +191,15 @@
       "relation.derivedBy.bin.field#incidence",
       "relation.derivedBy.graph.edgeFrom#incidence",
       "relation.derivedBy.graph.edgeTo#incidence",
+      "relation.derivedBy.graph.from#incidence",
+      "relation.derivedBy.graph.requiresConservation",
+      "relation.derivedBy.graph.value#incidence",
+      "relation.derivedBy.graph.value#present",
       "relation.derivedBy.join.cardinality:one-to-many~many-to-many",
       "relation.derivedBy.kind:bin~normalize",
       "relation.derivedBy.nest.levels#order",
       "relation.derivedBy.normalize.field#incidence",
+      "relation.derivedBy.project.from#incidence",
       "structure.peers[]#arity"
     ],
     "required-derived-vocabulary": [
@@ -913,10 +913,10 @@
   "adjudicated": {},
   "transitions": [
     {
-      "identity": "witnessAuthorityDigest",
-      "from": "0e439a4d09eec5d9ec50f7e868b6926fe9684b540ace972f7e232dd194ca4eb7",
-      "to": "b4db74bcd549f332a5ec5efe4bf067ceae39834758d95b37a49b27a106d2dfa1",
-      "reason": "REL-ENUM-RECOVERY-01 checks reconstruction of each derived enum from joint retained member readings. A lone contrast can leave several members indistinguishable. The shared scalar reader preserves the existing from, into and other tokens. No rule, specimen, coordinate, erasure or primitive verdict changes."
+      "identity": "erasureAuthorityDigest",
+      "from": "f7d8178e559413d6b33b24c413d373bd333f3a511b4dece5d590c854a9916f8b",
+      "to": "b1505cdb8545854734789ab8510ef9e6ade45ad05d93f7458a18addb14f6e015",
+      "reason": "Use the ES2021 compatible own property predicate for declared field and relation names. The same own keys remain visible and inherited names stay excluded."
     }
   ]
 }

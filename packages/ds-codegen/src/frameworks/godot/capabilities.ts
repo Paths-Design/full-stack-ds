@@ -193,8 +193,7 @@ function accountDetailed(
       proof: receipt.proof,
       nonClaimCount: receipt.nonClaims.length,
     },
-    variance: receipt ? receiptAccount(name, receipt, boundary,
-      receipt.operation === "text-input" || receipt.operation === "associated-label" ? classified : undefined)
+    variance: receipt ? receiptAccount(name, receipt, boundary, receiptLeaves(receipt, classified))
       .variance.map(({ prop, rule }) => ({ prop, rule })) : [],
     boundary: {
       counts,
@@ -251,6 +250,13 @@ function accountAll(root: string, boundary: GodotBoundary, emitter: GodotEmitter
 /** A named non-claim line mentions a prop as a word (e.g. `size: ...`). */
 const namesProp = (line: string, prop: string): boolean =>
   new RegExp(`(^|[^A-Za-z0-9_$])${prop.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z0-9_$]|$)`).test(line);
+
+// Submission keys can live on any shape. Resolve them from their owner before
+// consulting the bare prop table, where a name can instead mean a glyph lookup.
+function receiptLeaves(receipt: GodotReceipt, leaves: ClassifiedLeaf[]): ClassifiedLeaf[] {
+  if (receipt.operation === "text-input" || receipt.operation === "associated-label") return leaves;
+  return leaves.filter(leaf => leaf.keyed.includes("/members/form-field:") || leaf.keyed.endsWith(":name/name"));
+}
 
 export interface ReceiptAccount {
   /** Fatal receipt defects: an excluded prop no adjudicated rule names, or a
@@ -416,9 +422,8 @@ export function auditGodotTarget(root: string, options: { boundary?: GodotBounda
       result.violations.push(`unemitted ${record.component}: ${message}`);
       continue;
     }
-    const nativeForm = receipt.operation === "text-input" || receipt.operation === "associated-label";
-    const account = receiptAccount(record.component, receipt, boundary,
-      nativeForm ? classifyLeaves(loadContractWithSidecars(root, record.component), boundary) : undefined);
+    const leaves = classifyLeaves(loadContractWithSidecars(root, record.component), boundary);
+    const account = receiptAccount(record.component, receipt, boundary, receiptLeaves(receipt, leaves));
     result.receiptViolations.push(...account.violations);
     result.violations.push(...account.violations);
     result.variance.push(...account.variance);

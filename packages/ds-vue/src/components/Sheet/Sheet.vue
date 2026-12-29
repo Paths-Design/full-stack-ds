@@ -2,6 +2,7 @@
 // @generated:start imports
 import { computed, useId } from "vue";
 import { useSheet } from "./useSheet.js";
+import Icon from "../Icon/Icon.vue";
 import { canActivateInteraction } from "../../primitives/interaction.js";
 // @generated:end
 
@@ -82,7 +83,9 @@ const instanceId = useId();
           <p :class="'sheet__description'" :id="`${instanceId}-description`">
             <slot name="description" />
           </p>
-          <button :class="'sheet__close'" type="button" @click="(e: MouseEvent) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }" :aria-label="props.closeLabel"></button>
+          <button :class="'sheet__close'" type="button" @click="(e: MouseEvent) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }" :aria-label="props.closeLabel">
+            <Icon name="x" size="sm" />
+          </button>
         </div>
         <div :class="'sheet__body'">
           <slot />

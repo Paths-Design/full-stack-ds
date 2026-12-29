@@ -28,6 +28,7 @@ export interface TabsContextValue {
   registeredTabs: string[];
   idBase: string;
   orientation: "horizontal" | "vertical";
+  rootModifierClasses?: string;
   activationMode: "automatic" | "manual";
   loop: boolean;
   unmountInactive: boolean;
@@ -316,20 +317,26 @@ export class TabsElement extends LitElement {
       registeredTabs: this.behavior.registeredTabs,
       idBase: this.resolvedIdBase,
       orientation: this.orientation ?? "horizontal",
+      rootModifierClasses: Object.entries(this._rootClasses)
+        .filter(([key, enabled]) => key !== "tabs" && enabled)
+        .map(([key]) => key).join(" "),
       activationMode: this.activationMode ?? "automatic",
       loop: this.loop ?? true,
       unmountInactive: this.unmountInactive ?? true,
     });
   }
 
-  override render() {
-    const classes = {
+  private get _rootClasses() {
+    return {
       'tabs': true,
       [`tabs--${(this.orientation ?? "horizontal")}`]: !!(this.orientation ?? "horizontal"),
       [`tabs--${(this.appearance ?? "underline")}`]: !!(this.appearance ?? "underline"),
       [`tabs--${(this.activationMode ?? "automatic")}`]: !!(this.activationMode ?? "automatic"),
     };
-    return html`<div data-fsds-box="" class=${classMap(classes)}><slot></slot></div>`;
+  }
+
+  override render() {
+    return html`<div data-fsds-box="" class=${classMap(this._rootClasses)}><slot></slot></div>`;
   }
 }
 
@@ -547,6 +554,30 @@ export class TabsListElement extends LitElement {
 
   private _ctx = new ContextConsumerController(this, TABS_CTX);
 
+  // Selection owns entry into the list. While focus is inside, the focused
+  // tab is the sole tab stop even when manual activation defers selection.
+  private _syncTabStops = (): void => {
+    const all = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"]'))
+      .filter(tab => tab.closest('[role="tablist"]') === this);
+    const enabled = all.filter(tab => !tab.matches(':disabled, [disabled], [aria-disabled="true"]') &&
+      !this.contains(tab.closest('[hidden], [inert]')));
+    const focused = all.find(tab => tab.matches(":focus"));
+    const target = focused && enabled.includes(focused) ? focused :
+      enabled.find(tab => tab.getAttribute("aria-selected") === "true") ?? enabled[0];
+    for (const tab of all) {
+      const index = tab === target ? 0 : -1;
+      if (tab.tabIndex !== index) tab.tabIndex = index;
+    }
+    if (focused && focused !== target) target?.focus();
+  };
+  override focus(options?: FocusOptions): void {
+    this._syncTabStops();
+    const target = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"][tabindex="0"]'))
+      .find(tab => tab.closest('[role="tablist"]') === this);
+    target?.focus(options);
+  }
+  private _tabObserver?: MutationObserver;
+  private _afterBlur = (): void => { queueMicrotask(() => { if (this.isConnected) this._syncTabStops(); }); };
   private _handleKeyDown = (e: KeyboardEvent): void => {
     let ctx: TabsContextValue;
     try { ctx = this._ctx.value; } catch { return; }
@@ -603,20 +634,32 @@ export class TabsListElement extends LitElement {
     super.connectedCallback();
     this.setAttribute("data-fsds-component", "tabs");
     this.addEventListener("keydown", this._handleKeyDown);
+    this.addEventListener("focusin", this._syncTabStops);
+    this.addEventListener("focusout", this._afterBlur);
+    this._tabObserver = new MutationObserver(this._syncTabStops);
+    this._tabObserver.observe(this, { subtree: true, childList: true, attributes: true,
+      attributeFilter: ["role", "aria-disabled", "disabled", "aria-selected", "inert", "hidden"] });
+    void this.updateComplete.then(() => { if (this.isConnected) this._syncTabStops(); });
   }
 
   override disconnectedCallback(): void {
+    this.removeEventListener("focusin", this._syncTabStops);
+    this.removeEventListener("focusout", this._afterBlur);
+    this._tabObserver?.disconnect();
     this.removeEventListener("keydown", this._handleKeyDown);
     super.disconnectedCallback();
   }
 
   override render() {
     let orientation = "horizontal";
-    try { orientation = this._ctx.value.orientation; } catch { /* no context yet */ }
+    let modifiers = "";
+    try {
+      orientation = this._ctx.value.orientation;
+      modifiers = this._ctx.value.rootModifierClasses ?? "";
+    } catch { /* no context yet */ }
     this.setAttribute("role", "tablist");
-    this.setAttribute("tabindex", "-1");
     this.setAttribute("aria-orientation", orientation);
-    return html`<div class="tabs__list"><slot></slot><span class="tabs__indicator" aria-hidden="true"></span></div>`;
+    return html`<div style="display: contents" class=${modifiers}><div class="tabs__list"><slot></slot><span class="tabs__indicator" aria-hidden="true"></span></div></div>`;
   }
 }
 
@@ -1100,18 +1143,12 @@ export class TabsPanelElement extends LitElement {
 
   private _ctx = new ContextConsumerController(this, TABS_CTX);
 
-  private _updateHostAttrs(isActive: boolean, unmountInactive: boolean, idBase: string): void {
+  private _updateHostAttrs(isActive: boolean, idBase: string): void {
     this.setAttribute("role", "tabpanel");
     this.setAttribute("id", `${idBase}-panel-${this.value}`);
     this.setAttribute("aria-labelledby", `${idBase}-tab-${this.value}`);
-    this.setAttribute("tabindex", "0");
-    if (!unmountInactive) {
-      // Keep all panels in the DOM; toggle hidden attribute.
-      if (isActive) this.removeAttribute("hidden");
-      else this.setAttribute("hidden", "");
-    } else {
-      this.removeAttribute("hidden");
-    }
+    this.setAttribute("tabindex", isActive ? "0" : "-1");
+    this.toggleAttribute("hidden", !isActive);
   }
 
   override render() {
@@ -1124,7 +1161,7 @@ export class TabsPanelElement extends LitElement {
       unmountInactive = ctx.unmountInactive;
       idBase = ctx.idBase;
     } catch { /* no context yet */ }
-    this._updateHostAttrs(isActive, unmountInactive, idBase);
+    this._updateHostAttrs(isActive, idBase);
     if (unmountInactive && !isActive) return html``;
     return html`<div class="tabs__panel"><slot></slot></div>`;
   }

@@ -37,6 +37,7 @@ public struct RadioGroup: View {
         self.orientation = orientation
     }
 
+#if os(macOS)
     private var choices: some View {
         SwiftUI.Picker(ariaLabel, selection: selection.binding()) {
             ForEach(options, id: \.value) { item in
@@ -55,5 +56,31 @@ public struct RadioGroup: View {
             choices
         }
     }
+#else
+    private var nativeOptions: some View {
+        ForEach(options, id: \.value) { item in
+            SwiftUI.Button {
+                selection.binding().wrappedValue = item.value
+            } label: {
+                HStack {
+                    SwiftUI.Image(systemName: selection.value == item.value ? "largecircle.fill.circle" : "circle")
+                    SwiftUI.Text(verbatim: item.label)
+                }
+            }
+            .disabled(item.disabled ?? false)
+            .accessibilityLabel(item.label)
+            .accessibilityHint(item.description ?? "")
+            .accessibilityAddTraits(selection.value == item.value ? .isSelected : [])
+        }
+    }
+    public var body: some View {
+        Group {
+            if orientation == .horizontal { HStack { nativeOptions } }
+            else { VStack(alignment: .leading) { nativeOptions } }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(ariaLabel)
+    }
+#endif
 }
 // @generated:end

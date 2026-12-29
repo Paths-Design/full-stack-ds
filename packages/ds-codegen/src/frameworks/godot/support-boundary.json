@@ -190,6 +190,16 @@
       "reason": "Content transforms (markdown rendering, syntax highlighting) have no transformer on this target; the source text is rendered as given."
     },
     {
+      "id": "anatomy-formatted-numeric-content",
+      "match": [
+        "contract:/anatomy/dom/content",
+        "contract:/anatomy/dom/**/children/*/content"
+      ],
+      "valuePrefix": "format:",
+      "disposition": "refused",
+      "reason": "Numeric callback formatting has no Godot runtime. The anatomy receipt names the omitted callback, numeric source and maximum."
+    },
+    {
       "id": "anatomy-content",
       "match": [
         "contract:/anatomy/dom/content",
@@ -207,6 +217,18 @@
       ],
       "disposition": "lowered",
       "via": "glyph name and size facts project into the emitted glyph catalog mount"
+    },
+    {
+      "id": "anatomy-default-icon",
+      "match": ["contract:/anatomy/dom/**/children/*/defaultIcon/name", "contract:/anatomy/dom/**/children/*/defaultIcon/size", "contract:/anatomy/dom/**/children/*/defaultIcon/variantProp", "contract:/anatomy/dom/**/children/*/defaultIcon/variant", "contract:/anatomy/dom/**/children/*/defaultIcon/enabledProp"],
+      "disposition": "pending",
+      "reason": "The native decoration host does not select a default glyph from omitted content, variant and visibility inputs."
+    },
+    {
+      "id": "anatomy-media-fallback",
+      "match": ["contract:/anatomy/dom/mediaFallback"],
+      "disposition": "pending",
+      "reason": "The native media projection has no handler for browser image errors or alternate URL loading."
     },
     {
       "id": "anatomy-projected-collection",
@@ -735,6 +757,19 @@
       ],
       "disposition": "lowered",
       "via": "declared interaction triggers and their parts project onto the generated control operation"
+    },
+    {
+      "id": "web-result-filter-refused",
+      "match": [
+        "contract:/resultFilter/inputPart",
+        "contract:/resultFilter/itemPart",
+        "contract:/resultFilter/queryChannel",
+        "contract:/resultFilter/enabledProp",
+        "contract:/resultFilter/predicateProp",
+        "contract:/resultFilter/valueAttribute"
+      ],
+      "disposition": "refused",
+      "reason": "The surface configuration excludes the search and filter props. It has no DOM option projection or callback for item scores."
     },
     {
       "id": "channels",
@@ -1838,6 +1873,21 @@
       "via": "token-slot re-pointing is consumed as a painted token fact"
     },
     {
+      "id": "styles-custom-dimensions",
+      "match": [
+        "styles:/*/--fsds-*-diameter/literal",
+        "styles:/*/--fsds-*-thickness/literal"
+      ],
+      "disposition": "refused",
+      "reason": "Web custom properties for thickness and diameter depend on the CSS cascade. The native control does not evaluate these declarations."
+    },
+    {
+      "id": "styles-mask-image",
+      "match": ["styles:/*/mask-image/**"],
+      "disposition": "refused",
+      "reason": "The Control projection has no CSS image mask for painted regions."
+    },
+    {
       "id": "styles-motion",
       "match": [
         "styles:/**/transition/**",
@@ -2136,6 +2186,7 @@
         "styles:/**/margin/**",
         "styles:/**/margin-*/**",
         "styles:/**/max-width/**",
+        "styles:/**/max-inline-size/**",
         "styles:/**/max-height/**",
         "styles:/**/width/**",
         "styles:/**/height/**",

@@ -23,12 +23,14 @@ enum SheetTokens {
             "sheet.color.background": FsdsComponentTokenDefinition(cssVar: "--fsds-sheet-color-background", name: "sheet.color.background", ref: "semantic.color.background.primary", fallback: .adaptive(light: "#ffffff", dark: "#000000")),
             "sheet.color.border": FsdsComponentTokenDefinition(cssVar: "--fsds-sheet-color-border", name: "sheet.color.border", ref: "semantic.surface.border.subtle", fallback: .adaptive(light: "#d0d0d0", dark: "#474647")),
             "sheet.border.radius": FsdsComponentTokenDefinition(cssVar: "--fsds-sheet-border-radius", name: "sheet.border.radius", ref: "semantic.shape.control.radius.default", fallback: .string("6px")),
+            "sheet.size.close": FsdsComponentTokenDefinition(cssVar: "--fsds-sheet-size-close", name: "sheet.size.close", ref: "core.spacing.size.08", fallback: .string("32px")),
         ],
     ]
 }
 
 /// Emitted through the centered-modal surface path: presented as a sheet whose native dismissal drives the openness channel through onOpenChange. Independent platform-dismissal policy flags are omitted.
 public struct Sheet<Content: View, Header: View, Title: View, Description: View, BodyContent: View, Footer: View>: View {
+    private let `closeLabel`: String
     private var fsdsScopes: FsdsComponentTokenScopes {
         SheetTokens.scopes
     }
@@ -42,6 +44,7 @@ public struct Sheet<Content: View, Header: View, Title: View, Description: View,
     @Environment(\.fsdsTheme) private var fsdsTheme
 
     public init(
+        `closeLabel`: String,
         open: Binding<Bool>? = nil,
         defaultOpen: Bool = false,
         onOpenChange: ((Bool) -> Void)? = nil,
@@ -52,6 +55,7 @@ public struct Sheet<Content: View, Header: View, Title: View, Description: View,
         @ViewBuilder bodyContent: () -> BodyContent = { EmptyView() },
         @ViewBuilder footer: () -> Footer = { EmptyView() }
     ) {
+        self.`closeLabel` = `closeLabel`
         self._open = ControllableState(controlled: open, defaultValue: defaultOpen, onChange: onOpenChange)
         self.content = content()
         self.header = header()
@@ -95,6 +99,13 @@ public struct Sheet<Content: View, Header: View, Title: View, Description: View,
             description
             bodyContent
             footer
+            SwiftUI.Button(action: { open.set(false) }) {
+                DsSwiftUI.Icon(name: "x", size: .sm).accessibilityHidden(true)
+                .frame(width: fsdsTheme.tokens["sheet.design.close.sizing.width"]?.px ?? pxSlot("sheet.size.close") ?? 32, height: fsdsTheme.tokens["sheet.design.close.sizing.height"]?.px ?? pxSlot("sheet.size.close") ?? 32)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(SwiftUI.Text(`closeLabel`))
         }
             .padding(.vertical, blockPadding)
             .padding(.horizontal, inlinePadding)

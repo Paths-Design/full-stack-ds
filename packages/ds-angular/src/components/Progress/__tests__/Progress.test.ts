@@ -7,71 +7,77 @@ import { ProgressComponent } from "../Progress.component";
 // @generated:end
 
 // @generated:start tests
+function createFixture() {
+  const fixture = TestBed.createComponent(ProgressComponent);
+  fixture.componentInstance["label"] = "placeholder" as never;
+  return fixture;
+}
+
 describe("Progress — unit", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [ProgressComponent] });
   });
 
   it("creates the component", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     expect(fixture.componentInstance).toBeInstanceOf(ProgressComponent);
   });
 
   it("applies the base CSS class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     expect(classTokens(fixture.componentInstance)).toContain("progress");
   });
 
   it("applies variant=linear variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.variant = "linear";
     expect(classTokens(fixture.componentInstance)).toContain("progress--linear");
   });
 
   it("applies variant=circular variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.variant = "circular";
     expect(classTokens(fixture.componentInstance)).toContain("progress--circular");
   });
 
   it("applies size=sm variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "sm";
     expect(classTokens(fixture.componentInstance)).toContain("progress--sm");
   });
 
   it("applies size=md variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "md";
     expect(classTokens(fixture.componentInstance)).toContain("progress--md");
   });
 
   it("applies size=lg variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.size = "lg";
     expect(classTokens(fixture.componentInstance)).toContain("progress--lg");
   });
 
   it("applies intent=info variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.intent = "info";
     expect(classTokens(fixture.componentInstance)).toContain("progress--info");
   });
 
   it("applies intent=success variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.intent = "success";
     expect(classTokens(fixture.componentInstance)).toContain("progress--success");
   });
 
   it("applies intent=warning variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.intent = "warning";
     expect(classTokens(fixture.componentInstance)).toContain("progress--warning");
   });
 
   it("applies intent=danger variant class", () => {
-    const fixture = TestBed.createComponent(ProgressComponent);
+    const fixture = createFixture();
     fixture.componentInstance.intent = "danger";
     expect(classTokens(fixture.componentInstance)).toContain("progress--danger");
   });
@@ -84,7 +90,7 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [ProgressComponent],
-  template: "<fsds-progress [label]=\"label\"><span>content</span></fsds-progress>",
+  template: "<fsds-progress [label]=\"label\"></fsds-progress>",
 })
 class ProgressAxeHost {
   readonly label = "Test Progress";

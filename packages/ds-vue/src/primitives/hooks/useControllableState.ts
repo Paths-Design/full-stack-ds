@@ -13,6 +13,8 @@ export interface UseControllableStateResult<T> {
   value: ComputedRef<T>;
   /** Setter that updates internal state (when uncontrolled) and fires onChange. */
   set: (next: T | ((prev: T) => T)) => void;
+  reset(): T;
+  getResetTarget(): T;
 }
 
 /**
@@ -42,5 +44,14 @@ export function useControllableState<T>(
     requestInteractionChange(options.controlled?.(), resolved, value => { internal.value = value; }, options.onChange);
   }
 
-  return { value, set };
+  const initial = options.defaultValue;
+  function reset(): T {
+    if (options.controlled?.() === undefined) internal.value = initial;
+    return value.value;
+  }
+  const getResetTarget = () => {
+    const controlled = options.controlled?.();
+    return controlled === undefined ? initial : controlled;
+  };
+  return { value, set, reset, getResetTarget };
 }

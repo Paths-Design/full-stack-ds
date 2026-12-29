@@ -1,4 +1,5 @@
 import { createDateGrid, type DateGridOptions } from "./date/date-grid.js";
+import { createWeekdayFit, displayWeekdays } from "./date/weekday-fit.js";
 
 /**
  * Svelte binding for the date-grid core: the grid is derived from the
@@ -13,13 +14,20 @@ export function createReactiveDateGrid(options: () => DateGridOptions) {
     void version;
     return dateGrid.sync(options());
   });
+  let narrow = $state(false);
+  const fit = createWeekdayFit(next => { narrow = next; });
+  const displayed = $derived(displayWeekdays(state, options().locale, narrow));
   $effect(() => {
-    void state;
     dateGrid.afterRender();
+    fit.afterRender(state);
   });
-  $effect(() => unsubscribe);
+  $effect(() => () => { fit.destroy(); unsubscribe(); });
   return {
-    get state() { return state; },
+    attachGrid(element: HTMLElement) {
+      fit.bindGrid(element);
+      return { destroy: () => fit.bindGrid(undefined) };
+    },
+    get state() { return displayed; },
     previous: dateGrid.previous,
     next: dateGrid.next,
     select: dateGrid.select,

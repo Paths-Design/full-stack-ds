@@ -1,3 +1,4 @@
+import { verifyQualification } from "./qualification.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
@@ -83,8 +84,17 @@ export function validateCandidate(candidate, root) {
     }
     const proof = row.qualification;
     requireThat(proof?.passed === true && proof.commit === candidate.commit && proof.integrity === row.integrity && proof.evidence?.length > 0, "CANDIDATE_QUALIFICATION", `qualification not bound to ${row.name} archive`);
-    for (const evidence of proof.evidence) requireThat(integrity(readFileSync(checkedFile(root, evidence.path))) === evidence.integrity, "CANDIDATE_EVIDENCE", `qualification evidence changed for ${row.name}`);
+    assert.deepEqual(proof.evidence, candidate.packages[0].qualification.evidence,
+      "CANDIDATE_EVIDENCE: all packages must reference the same cohort results");
   }
+  const records = new Map();
+  for (const { path, integrity: expected } of candidate.packages[0].qualification.evidence) {
+    requireThat(!records.has(path), "CANDIDATE_EVIDENCE", "duplicate record " + path);
+    const bytes = readFileSync(checkedFile(root, path));
+    requireThat(integrity(bytes) === expected, "CANDIDATE_EVIDENCE", "changed record " + path);
+    records.set(path, bytes);
+  }
+  verifyQualification(candidate, records);
   return candidate;
 }
 export function readCandidate(path) {

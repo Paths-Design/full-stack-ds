@@ -10,11 +10,13 @@
  * by the hand-authored @custom:start tests block in the component's test file.
  */
 import type { ComponentIR, NormalizedChannelIR, DomNodeIR } from "../../ir.js";
+import { nativeListItemRoot } from "../../list-ownership.js";
 import { renderSections, type Section } from "../../preserve.js";
 import {
   buildComponentTestPlan,
   findIndeterminateAriaCheckedFact,
   runtimeRequiredPropExpression,
+  focusedEscapeChecks,
 } from "../../test-plan.js";
 import { isCompoundStateContainer, isDisclosureContainer } from "../react/hook-source.js";
 
@@ -468,6 +470,7 @@ export function generateLitTest(ir: ComponentIR): string {
       lines.push(
         `    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));`,
       );
+      lines.push(...focusedEscapeChecks(testCase, plan.cssPrefix, "(element.shadowRoot ?? element)").map(line => "    " + line));
       lines.push(
         `    expect(${testCase.spyName}).toHaveBeenCalledWith(false);`,
       );
@@ -702,14 +705,20 @@ export function generateLitTest(ir: ComponentIR): string {
   for (const prop of plan.accessibility.props) {
     axeProps[prop.name] = prop.value;
   }
-  if (plan.accessibility.labelInput) {
+  // A neutral custom element inside a native list item does not own the
+  // item's name. Match the light DOM that the browser parses before upgrade.
+  const nativeItem = nativeListItemRoot(ir);
+  const assignedList = nativeItem?.list;
+  const itemLabel = nativeItem && plan.accessibility.labelInput?.name === "aria-label"
+    ? plan.accessibility.labelInput.value : undefined;
+  if (plan.accessibility.labelInput && itemLabel === undefined) {
     axeProps[plan.accessibility.labelInput.name] =
       plan.accessibility.labelInput.value;
   }
   if (plan.renderOpenProp) axeProps[plan.renderOpenProp] = true;
   const axeContent = plan.accessibility.content.map((fixture) => ({
     slotName: fixture.slotName,
-    html: fixture.html,
+    html: assignedList && !fixture.slotName ? `<ul>${fixture.html}</ul>` : fixture.html,
   }));
   const axeArgs = [
     Object.keys(axeProps).length > 0 || axeContent.length > 0
@@ -722,7 +731,19 @@ export function generateLitTest(ir: ComponentIR): string {
   );
   if (plan.accessibility.needsListParent) {
     lines.push(`    const list = document.createElement("ul");`);
-    lines.push(`    list.append(element);`);
+    if (nativeItem) {
+      lines.push(`    const item = document.createElement("li");`);
+      if (itemLabel !== undefined) lines.push(`    item.setAttribute("aria-label", ${JSON.stringify(itemLabel)});`);
+      lines.push(`    element.replaceWith(list);`);
+      lines.push(`    list.append(item);`);
+      lines.push(`    item.append(element);`);
+      lines.push(`    await (element as LitTestElement).updateComplete;`);
+      lines.push(`    expect(element.isConnected).toBe(true);`);
+      lines.push(`    expect(list.querySelector(":scope > li > ${elementName}")).toBe(element);`);
+      if (assignedList) lines.push(`    expect(element.querySelector(":scope > ul > li")).not.toBeNull();`);
+    } else {
+      lines.push(`    list.append(element);`);
+    }
     lines.push(`    const results = await axe(list, componentAxeOptions);`);
   } else {
     lines.push(`    const results = await axe(element, componentAxeOptions);`);

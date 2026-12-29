@@ -1,7 +1,8 @@
 // @generated:start imports
-import { type HTMLAttributes, type ReactNode, useId, useMemo } from "react";
+import { type HTMLAttributes, type ReactNode, useId, useMemo, useState } from "react";
 import { Stack } from "../../primitives";
 import { useField } from "./useField";
+import { slottedControlId } from "../../primitives/hooks/useFieldAssociation";
 import { FieldAssociationContext } from "../../primitives/hooks";
 import "./Field.css";
 // @generated:end
@@ -73,8 +74,8 @@ export function Field({
   disabled,
   className,
   "data-testid": testId,
-  name: _name,
-  id: _id,
+  name,
+  id,
   required: _required,
   readOnly: _readOnly,
   validate: _validate,
@@ -82,7 +83,7 @@ export function Field({
   slots,
   ...rest
 }: FieldProps) {
-  const { value: _value, setValue: _setValue } = useField({
+  const { value, setValue: _setValue } = useField({
     value: controlledValue,
     defaultValue,
     onChange,
@@ -99,24 +100,32 @@ export function Field({
 
   const instanceId = useId();
 
+  const [mountedControlId, registerControlId] = useState<string>();
+  const controlId = slottedControlId(slots?.["control"], id);
+  const fieldValue = controlledValue === undefined ? undefined : value;
   const fieldAssociationValue = useMemo(
     () => ({
-      controlId: `${instanceId}-control`,
+      controlId: controlId || (name ? name.replace(/\s+/g, "-") + "-" : "") + `${instanceId}-control`,
+      name: name,
+      value: fieldValue,
+      onChange: onChange,
+      defaultValue: defaultValue,
+      registerControlId,
       describedBy: [slots?.help && status !== "invalid" ? `${instanceId}-help` : null, slots?.error && status === "invalid" ? `${instanceId}-error` : null].filter(Boolean).join(" ") || undefined,
     }),
-    [instanceId, slots?.help, status, slots?.error],
+    [instanceId, slots?.help, status, slots?.error, name, controlId, fieldValue, onChange, defaultValue],
   );
 
   return (
-  <FieldAssociationContext.Provider value={fieldAssociationValue}>
+  <FieldAssociationContext.Provider value={null}>
     <Stack layout="native" className={`${classNames}`} aria-labelledby={slots?.label ? `${instanceId}-label` : undefined} role="group" data-testid={testId} data-fsds-component="field" data-fsds-box="" {...rest}>
       <div className="field__header">
-        <label className="field__label" id={`${instanceId}-label`} htmlFor={`${instanceId}-control`}>
+        <label className="field__label" id={`${instanceId}-label`} htmlFor={mountedControlId ?? fieldAssociationValue.controlId}>
           {slots?.label}
         </label>
       </div>
       <div className="field__control">
-        {slots?.control}
+        <FieldAssociationContext.Provider value={fieldAssociationValue}>{slots?.control}</FieldAssociationContext.Provider>
       </div>
       <div className="field__meta">
         <span className="field__help" id={`${instanceId}-help`}>

@@ -37,14 +37,16 @@
   "constructors": {},
   "verdicts": {
     "field.additivity#present": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "FX_N_SHARE_SUM_WITHIN_MARKET is lawful. Declaring company non-additive on share forbids the requested sum along company under CASE_INVENTORY_SUMMED_OVER_TIME. Removing the holder returns exactly the admitted neighbour."
     },
     "field.temporality#present": {
       "disposition": "witnessed",
       "reason": "The FX_TEMP_SUM / FX_EVENT_AT_SUM pair separates whether a temporality is declared at all, which is this coordinate's question and not the leaf's. The witness was filed under `field.temporality.kind` until the codomain change made the misattribution measurable; re-pointed here, checkWitness holds with no failure, and the leaf it was taken from is accounted as required derived vocabulary by subtraction-stage2-enum-leaf.json."
     },
     "relation.derivedBy#present": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "FX_READINGS_BINNED_NO_CLOSURE requires a boundary convention under CASE_WHICH_BIN_GETS_TEN. Without derivedBy there is no bin declaration. The minimum request reads only the independent input. Erasure leaves that side unchanged."
     }
   }
 }

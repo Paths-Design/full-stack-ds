@@ -3,16 +3,16 @@
   "limitations": "API presence is not semantic support. A lowered disposition states the family has a lowering; pending and refused leaves block full-parity claims, and a component's emitted flag says whether the planner admits it at all. variance records plan-shape exclusions of target-lowered facts; it is a recorded disagreement, not support. Regenerate with --write; --check fails on drift.",
   "boundary": {
     "schema": "godot-support-boundary.v1",
-    "rules": 174,
+    "rules": 180,
     "corpusComponents": 55,
     "counts": {
-      "lowered": 9016,
-      "pending": 16,
-      "refused": 8682
+      "lowered": 9051,
+      "pending": 22,
+      "refused": 8827
     },
     "deadRules": []
   },
-  "variances": 196,
+  "variances": 190,
   "components": [
     {
       "component": "Accordion",
@@ -20,7 +20,7 @@
       "emitted": true,
       "operation": "toggle-item",
       "diagnostic": null,
-      "contractSha256": "ba64a3dcad3f1c84f5a3db5ef3a35f86121e73dc1f467a0962009de49d6af5da",
+      "contractSha256": "009272c9138043725d0b904d1572843505a4cf301e193ca664d02a800cc67abe",
       "sidecarSha256": {
         "tokens": "e6230f43d49a43f7fa0a68fd2fdb4b8f105d6ec4816426399d1d59dbdeb29427",
         "styles": "7baa7c4c95bbb69f6b649ac76dd34027b355be2cebee56a053b1594abd4bc8c8"
@@ -42,11 +42,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 206,
+          "lowered": 209,
           "pending": 0,
           "refused": 231
         },
-        "digest": "66b4e4d64f3a46c8af73dc07cf98615c02a20ee0c3f01c971222cdec191e0ffa"
+        "digest": "d8063c9fefd30c99ebe9a3565c57245a93025ec7c4e3c76bf6e0aed5b56c9eef"
       }
     },
     {
@@ -176,7 +176,7 @@
         },
         {
           "prop": "name",
-          "rule": "prop-glyph-name"
+          "rule": "prop-content-string"
         },
         {
           "prop": "initials",
@@ -198,7 +198,7 @@
       "emitted": true,
       "operation": "composite",
       "diagnostic": null,
-      "contractSha256": "0dc294c28bd1eccd3753620104fd8c0852555836aed0cb6041a6bdaf9389b2fa",
+      "contractSha256": "986fea539a1d32588e3fc07f70e2ff1e137caf4117828a777a6489c41b92c977",
       "sidecarSha256": {
         "tokens": "579f7a55e23de91cc3f99495dea305e2e2222e5d47d07f712fcb8aec40dc2cdc",
         "styles": "b7a49cc40a0e917f7206fd783b20558ef0c8dcb7173427c321788acb039ca252"
@@ -215,10 +215,10 @@
       "boundary": {
         "counts": {
           "lowered": 193,
-          "pending": 0,
+          "pending": 5,
           "refused": 90
         },
-        "digest": "47c5feb71932ed28e1a239010cc4099aa679eb84f2437851fc88688044812a3b"
+        "digest": "2c2ee27b9d8b53d11b137434716820ffebc988ef7013d525a15492497da3a9f0"
       }
     },
     {
@@ -256,7 +256,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "72cfdffc09279f3584b9fe9482288ddddde21a054a7a16172918c1732d64572e",
+      "contractSha256": "372ba8df3080ed74e7da495876b3740952f8f12041d9d164a8986c91d4aab242",
       "sidecarSha256": {
         "tokens": "70e9876dc7658d8fec28c120409dc48b68f24703b5c1dd1a284bf8ca89ef259d",
         "styles": "f850a6065d615ce946a0a3dc5f2955bd1a774e99d19ed83cbfd754d86aa8d97d"
@@ -326,10 +326,10 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "831d5472214b7121fabfaa6eea09d2b5031531b8dead5164014a8ce6155e96f9",
+      "contractSha256": "b01e5698f95e2d7a9b462cf0d6e94fa67dbb4f293fe5d1dc3430f468fb34c4b3",
       "sidecarSha256": {
         "tokens": "51532280a8b8b5a5da1952dc0174f49eb08aa8f21fc08b3bb75ad05d06b909f5",
-        "styles": "b4ea922ccdc8e0cca691b3d6d7a07867dfc1b61d4759258bbcc7cd16a3dc36b6"
+        "styles": "11f699a6a0120d7df5777292886f6b8e9c9e9143134b6e643139a8e4a7d7ac5d"
       },
       "receipt": {
         "operation": "anatomy",
@@ -340,6 +340,7 @@
           "month",
           "defaultMonth",
           "onMonthChange",
+          "name",
           "value",
           "defaultValue",
           "onChange",
@@ -353,7 +354,7 @@
           "nextMonthLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 96
+        "nonClaimCount": 103
       },
       "variance": [
         {
@@ -403,11 +404,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 292,
+          "lowered": 295,
           "pending": 3,
-          "refused": 320
+          "refused": 346
         },
-        "digest": "f5be531376b164c953d14b978bc970fca6ac0af94ab8a84cae0bd5bd1e98cc2f"
+        "digest": "b121e7144a3855e50891cdc545ae7ee1f16afb765b2814cd7956a767fec37d24"
       }
     },
     {
@@ -514,14 +515,6 @@
         {
           "prop": "defaultChecked",
           "rule": "prop-channel-default"
-        },
-        {
-          "prop": "name",
-          "rule": "prop-glyph-name"
-        },
-        {
-          "prop": "value",
-          "rule": "prop-channel-value"
         },
         {
           "prop": "ariaLabel",
@@ -687,7 +680,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "4620086da818865cb106941a935bddcf3045452052147406af3d935376286699",
+      "contractSha256": "2bbc08c55c0536a43458301b27903dca0e81a6153d5dd7e726013cb520271316",
       "sidecarSha256": {
         "tokens": "cb02a4ccf6875924a4afd3a62e3446128a5a802e55f6c093e97f25615597f372",
         "styles": "2a062e441ac3651419bf9085295d4bfaed3c6c6d28dc4bced091634729dcf1e0"
@@ -708,7 +701,7 @@
           "filter"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 27
+        "nonClaimCount": 29
       },
       "variance": [
         {
@@ -746,11 +739,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 271,
+          "lowered": 276,
           "pending": 0,
-          "refused": 434
+          "refused": 441
         },
-        "digest": "30542830854683defc67f00a7c944866b6020396a9cfcdf2bf06a28232796f4e"
+        "digest": "45399fe1ba35c6091a53411c353e3d55273ae549ee6eced495b4aa38f4ffb92c"
       }
     },
     {
@@ -820,8 +813,8 @@
       "diagnostic": null,
       "contractSha256": "10198d43da74a7500c70e903beb7351400b9f88790bf8ced1d4290ab1f6649cf",
       "sidecarSha256": {
-        "tokens": "0fb3f5913378510c1418715fbd876503b4e9b26c7de394c27bba2215aa4282c9",
-        "styles": "8aca0ad5d8d49b2f7831d68e69d96b8b352f536c2625d5f0b3611ec612831705"
+        "tokens": "45f610c10ce836b299993c0052695281fd5f73cb60dace5118bde3d6ba697a82",
+        "styles": "35788a5c365390b9df765bd495f383d41c8942471afab1277c718dd671a9197a"
       },
       "receipt": {
         "operation": "surface",
@@ -878,11 +871,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 284,
+          "lowered": 289,
           "pending": 0,
-          "refused": 339
+          "refused": 341
         },
-        "digest": "f709a481eb8fa10ff5ddf818ddc1e78db13b7e22b2bff031d19a3f057585156a"
+        "digest": "acf1072b9484968aa6737262cff07c05f961bad0a1d3e9550c23ac57200805ca"
       }
     },
     {
@@ -891,10 +884,10 @@
       "emitted": true,
       "operation": "rule",
       "diagnostic": null,
-      "contractSha256": "b2f4b505e435b089d2ba611cd4156e714d4277645ba646c8a20d478c0cda4f36",
+      "contractSha256": "7df3ed6cd8d5c15b6a579ffebf8242ebe9b49f66a75ffe553dcdc225f607ab84",
       "sidecarSha256": {
         "tokens": "1c7ceabfe95189a3f914ba9f05eade6ffedde5147e2539bb5d5c1246dcf7cc98",
-        "styles": "88afbea17e3c82da3c21fc9dbf455abe56c2a4f673751b1e6a181efe7387279e"
+        "styles": "eb2da287ca893fb52996535c0d4c034acff61acee668586a75b1b4bb6c076ddf"
       },
       "receipt": {
         "operation": "rule",
@@ -907,11 +900,11 @@
       "variance": [],
       "boundary": {
         "counts": {
-          "lowered": 42,
+          "lowered": 44,
           "pending": 0,
-          "refused": 66
+          "refused": 69
         },
-        "digest": "ec85062b55c7a66c50f11d53bb451b0355ecbf4ceeebbad8709032ec01291d0a"
+        "digest": "b34267e0f6320cf28eec09852f7e53696b83b81d2c844e90a5b5363eb09c4842"
       }
     },
     {
@@ -945,7 +938,7 @@
       "variance": [
         {
           "prop": "name",
-          "rule": "prop-glyph-name"
+          "rule": "prop-content-string"
         },
         {
           "prop": "required",
@@ -1010,7 +1003,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "5bd4cd84abacf5e3a4226d4fcae893bbb8a195c6a397906f00f3d0d8ff96c818",
+      "contractSha256": "9acd40200b843c59316e820b84fd1ad446b5076df57491615282762b6eb4828c",
       "sidecarSha256": {
         "tokens": "4f74aeb6a22f64c9c9aa4b8cb12e591ab6fa8e1aeb65e9765dc85e30acccd9ed",
         "styles": "001d7785579f1ea0c756106f8392425ad7d5c4c45b67850d111d775a58e8818a"
@@ -1051,10 +1044,10 @@
       "boundary": {
         "counts": {
           "lowered": 114,
-          "pending": 0,
+          "pending": 1,
           "refused": 148
         },
-        "digest": "19d3f4ded008b71a5ccbc72eb5c535c8403d521d585e9ed1dbebdcd68df3d69c"
+        "digest": "54b0fe5baa6b750b0109be2367bf4c5071b7b9d1fc810446647de5b123013d7b"
       }
     },
     {
@@ -1278,7 +1271,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "e404b37646cf859906e5473e4d7af487467a0af5ac3f7f2fecc17387578955ed",
+      "contractSha256": "1c4f62ef709e01d4277cfb563d9169db7d2645304b7b95e38a71518db80542b0",
       "sidecarSha256": {
         "tokens": "27c324f09194c7f08d1886676adef3a86d3a9325e2891d22789b4e1aaa395fc8",
         "styles": "1b31e29d23fe54e9532d4fcd92b70fec0938fc49c8adf2ece544a9b1bfaea926"
@@ -1323,7 +1316,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "3f32b4b9823aea0deb4f509c7cc2137400bd5ac821d6515d76efe3ba2f4b4782",
+      "contractSha256": "71372531fe7f2cd65618238640ccf464efd1b278b4bbc057d1b7fa52b64df172",
       "sidecarSha256": {
         "tokens": "1e78d70fbfdcb9740d67ec9d05d4fb568f5399c53e654d61610ecbb688422dd7",
         "styles": "a1f26237f0b002d203bfb4dae056ddfcc5eca027032bc50ef0e5290aea4fad58"
@@ -1332,6 +1325,7 @@
         "operation": "anatomy",
         "excluded": [
           "length",
+          "name",
           "value",
           "defaultValue",
           "onChange",
@@ -1344,7 +1338,7 @@
           "ariaDescribedby"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 45
+        "nonClaimCount": 46
       },
       "variance": [
         {
@@ -1374,11 +1368,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 143,
+          "lowered": 146,
           "pending": 0,
-          "refused": 147
+          "refused": 150
         },
-        "digest": "4ad7194d71e98d54b2335ad37704df83fde55a1bc4b3f763529811a581968549"
+        "digest": "75db4719e7883ebf605629fa9970f54213712fe3f78e6b9bbcabd165fb323f3b"
       }
     },
     {
@@ -1663,10 +1657,10 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "ca7823b6d1676709e07bd1fb6dde6c9e73aaa58c3730289dfc62b2486f982937",
+      "contractSha256": "38223cf28879990229271a7e333614cea6e296b81ae9b9a32d393dec7713165e",
       "sidecarSha256": {
         "tokens": "f37902f05189d9f00354d3d8bd298b6483cee4d4ba1fbc2a692832f599429e4d",
-        "styles": "64f9f162b8255f07e507f493af78972351da45570124623abdbb121e2b3723ca"
+        "styles": "b753b0728872763884df52dabd6624e4719b3b88e50d93c457537ffbd74d2835"
       },
       "receipt": {
         "operation": "anatomy",
@@ -1679,7 +1673,7 @@
           "formatValue"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 30
+        "nonClaimCount": 53
       },
       "variance": [
         {
@@ -1701,11 +1695,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 112,
+          "lowered": 117,
           "pending": 0,
-          "refused": 94
+          "refused": 160
         },
-        "digest": "1ec2ceca425749f842adfbc831873cda6ca95a6001ce985ef76da8f473af3913"
+        "digest": "b9631d3d2a8a27ac3509a3b1af212676376a9c570337e152abdd978c2c0f22af"
       }
     },
     {
@@ -1714,7 +1708,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "51ea068b1f7a28a6785bb59af215bc7979db0af21d3b69f0d01e076ab24570df",
+      "contractSha256": "4cecd5c384dcd7d46499da1932c471e4770db57999ae6f1d8cd948b1c979c7c9",
       "sidecarSha256": {
         "tokens": "fd3bc5bd7b670fd3d701046c13dfcdb63822aabc83a52180bb7c43ef8b13266b",
         "styles": "4d2a88d481f37de9135412d90a02f84b0ed6b32c21119ba1a82844cbb5e2efc6"
@@ -1734,10 +1728,6 @@
         "nonClaimCount": 44
       },
       "variance": [
-        {
-          "prop": "name",
-          "rule": "prop-glyph-name"
-        },
         {
           "prop": "value",
           "rule": "prop-channel-value"
@@ -1761,11 +1751,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 88,
+          "lowered": 85,
           "pending": 0,
-          "refused": 113
+          "refused": 123
         },
-        "digest": "031585b98d4dc35076304afee3a3180da72a89858692906d953089e63e30b95e"
+        "digest": "3d369233c7a14b37ff53363a9c38920e35d51b548ad2e4d3508645bf6b7f32bb"
       }
     },
     {
@@ -1854,10 +1844,10 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "4e9be70fceed25d56599dee9c6fc9946ad32490381339be3fe7eaf9abd64bfc6",
+      "contractSha256": "895589538dbc0ba2a7957c23574f0f1cbf920297a8403b26ab6f6b62dc52e83f",
       "sidecarSha256": {
-        "tokens": "d2f481459ae44f40e0789118db193146a01847707c054f37aa87c8367d8d7950",
-        "styles": "b452252e4b7f3a73a07387d6df2bcd01ba5d71323d8b0d71dda03f124cf84532"
+        "tokens": "f8be2783c89a829a5cb5d8e412658db6207b5beeb1f076b87d1997ab7487c1c3",
+        "styles": "0d2bba462154daa51d3c4e4f26c7eaf024bef43deb280dac3a109adcfbaec516"
       },
       "receipt": {
         "operation": "surface",
@@ -1889,11 +1879,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 258,
+          "lowered": 262,
           "pending": 0,
-          "refused": 361
+          "refused": 364
         },
-        "digest": "9a7d2a15abfc5765e9d19735d2ec5867b294d6d928dceb0e91be24fa812a141d"
+        "digest": "1f973340ff1aee0f9d8700025349006bad472a3529b19c658c68299dc9853bda"
       }
     },
     {
@@ -2065,10 +2055,10 @@
       "emitted": true,
       "operation": "loop-visual",
       "diagnostic": null,
-      "contractSha256": "5c706790bd51a8f464f5cf579567e6b46353d5473025793fe0196aa8db42a272",
+      "contractSha256": "00d2ec15242935ff2e8117383e3a990c6cc6ae2773d1c4575d2c5ef14fe320f2",
       "sidecarSha256": {
         "tokens": "0fe3cb69f049502248b5c1cbcb50a9c8dd8b6ec66605db596f39b290a19d9083",
-        "styles": "651c682f4566332d6563a843b298f969dbc811b468febcfafa2ad58a52996529"
+        "styles": "c4ea5c6c45424f7041bc436dcc8267e3693aaae31010b5ae5de0c380e2c2cde6"
       },
       "receipt": {
         "operation": "loop-visual",
@@ -2084,9 +2074,9 @@
         "counts": {
           "lowered": 85,
           "pending": 0,
-          "refused": 90
+          "refused": 99
         },
-        "digest": "253556e359f3e74c5fd98d02d0bcb504d9df6d74d019948daf787bea1f6795f2"
+        "digest": "47264341fdceb92b8d062d4d3bc2b8efcab826505ca18c5cde6f51ab94f4099c"
       }
     },
     {
@@ -2149,7 +2139,7 @@
       "emitted": true,
       "operation": "boolean",
       "diagnostic": null,
-      "contractSha256": "e1f90775f9224e333d633cf880ab8fcbc31d40a33eff76c788ee5f0ab1c37973",
+      "contractSha256": "22ee82c7ad08977380e0b1d85a4a25fd47211dde5cd97ffa8c6ac3d297577777",
       "sidecarSha256": {
         "tokens": "69630f8530135f4cddac9ee8951e796c61f82398cb113f01702fa8cfcbb17394",
         "styles": "a73e34f85b3d00d41fa2bf579d1ace45eedb94853f122031591b6393734a4c3f"
@@ -2173,23 +2163,15 @@
         {
           "prop": "size",
           "rule": "prop-variant-axis"
-        },
-        {
-          "prop": "name",
-          "rule": "prop-glyph-name"
-        },
-        {
-          "prop": "value",
-          "rule": "prop-channel-value"
         }
       ],
       "boundary": {
         "counts": {
           "lowered": 272,
           "pending": 0,
-          "refused": 227
+          "refused": 228
         },
-        "digest": "b09b183b3dfd61b9406171404b1632234fd736fba5b2ef29fff0b4c279d7dd7b"
+        "digest": "0438567ad0d1d7af6b31709ecd932aa5096fb53e6dec768a21710f5d3c24928f"
       }
     },
     {
@@ -2198,7 +2180,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "c7f9ebb64dc4452aa82452e111212b4f79370d3f5d49d570620a44f61bc98237",
+      "contractSha256": "4f327002392d30d4f24e1ad9935651eae004344eb5393e21e481436283e7be5d",
       "sidecarSha256": {
         "tokens": "a29ec4fe479bff29db03fd30627d2ef8369e778d17d433e644285f4adefc5d4c",
         "styles": "39488aacbd7158f7d81f1e6e0aac786be92dc95974bde1706239df0eba21e392"
@@ -2315,7 +2297,7 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "eb905a6e3592bf26cc2225c7268d5edfab29a5598c90b6a79aa2335b845f75a4",
+      "contractSha256": "6d541f4c3d95c31f20fb09ce40bd9ebca6431fea22487609d5f83e08990bbc3e",
       "sidecarSha256": {
         "tokens": "b84e949867a14533b2ae5a95b4e676d3a87a7d5b9f9859741889794ac08b3cd0",
         "styles": "a2631dad2ae7d942ec0a251045818205d180044e64ea8cfd984e046d63e244ce"
@@ -2360,10 +2342,6 @@
         {
           "prop": "required",
           "rule": "prop-validation-state"
-        },
-        {
-          "prop": "name",
-          "rule": "prop-glyph-name"
         }
       ],
       "boundary": {
@@ -2381,10 +2359,10 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "cebd2ccd3665f07929411bbb2a9c7ad619c30392b692f7d241f2568189f57dd7",
+      "contractSha256": "5bba95fe7dbab0d85b3b9a19023a30c7289f36dc4a87cba74d84f33df6147f85",
       "sidecarSha256": {
-        "tokens": "5ef9f3d1d7b745bcda5f0eba8230f6449b4fa696313d79c658d2580ef8ecb44f",
-        "styles": "be952401c87a0d247a16b99f417758f0c5a35fd4848fb3e2d7c3ed4be8951018"
+        "tokens": "f885b3f4ed3d0007690e1f6201c7bbfe558122fad33992ed7043bc4160a07cc5",
+        "styles": "84dedf6ac008a7e6fc203d26f9bc9ee6495d99447e9c211306b5302fccd43a90"
       },
       "receipt": {
         "operation": "surface",
@@ -2423,11 +2401,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 238,
+          "lowered": 246,
           "pending": 0,
-          "refused": 239
+          "refused": 254
         },
-        "digest": "cc7a9e79ab745c1f52cf16e27d1e7cc1d1dbdbfaf8d33a4981eab2b44eb6b551"
+        "digest": "6b23f7f9a1226586636fc3b8503bbadbf289afb8be1313ac24f8c80705399242"
       }
     },
     {
@@ -2436,7 +2414,7 @@
       "emitted": true,
       "operation": "boolean",
       "diagnostic": null,
-      "contractSha256": "310bacc6e86d13528057574741f125aa3ba1b165eb3c6f2138662c4e55c9cc65",
+      "contractSha256": "3a1b562455e4fc74a382d9183fa2d6c7e044b8d555800a02f0cd8f69cdfe4407",
       "sidecarSha256": {
         "tokens": "bcbca00b3722f4c6be6c1d4d4531df82e7d47ebb21c347321e728d9a6daac5d5",
         "styles": "91d4c97892998242db8204a7741a8270bbe188c596a42dfa69531ca0a0cac7b0"

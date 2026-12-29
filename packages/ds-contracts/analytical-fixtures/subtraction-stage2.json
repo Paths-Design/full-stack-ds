@@ -360,7 +360,7 @@
     },
     "assertion.aggregate.along#present": {
       "disposition": "witnessed",
-      "reason": "WITNESSED by a single-coordinate witness the corpus already licenses: FX_STOCK_SUM_ALONG_DATE against FX_N_STOCK_SUM_ALONG_PRODUCT require different outcomes, and erasing this coordinate identifies them. Establishes the distinction is necessary to separate those two cases; it does NOT by itself establish the coordinate as a primitive analytical axis."
+      "reason": "FX_N_STOCK_SUM_ALONG_PRODUCT. The product sum preserves date. Removing the dimension list gives an unrestricted sum of balances across dates. The date versus product contrast varies content and cannot witness presence."
     },
     "assertion.aggregate.field#incidence": {
       "disposition": "witnessed",
@@ -538,20 +538,24 @@
       "reason": "REQUIRED-CHILD PRESENCE CROSS-TERM. For a property required by branch k of an optional discriminated holder H, present(p) = present(H) AND branch(H) = k; for one required by every branch, present(p) = present(H). There is no valid state in which the holder exists as branch k while its required property is absent, so this proposition is a derived conjunction of two facts the kernel already carries separately — holder existence in `relation#present`, alternative identity in the `relation.kind:A~B` pairs — and never an independent degree of freedom. It arose because the census propagated holder optionality into required children and emitted a presence facet whenever `optional.self OR optional.holder` held. The census now emits one only when the reference is optional IN its holder, or when nothing else carries that holder's existence. SECOND INSTANCE of the cross-term class the discriminator normal form found: there, 13 member-absence coordinates were 3 holder-presence facts. NOT REMOVED by this verdict: the field's value and topology coordinates (#arity, #order, #incidence), which are what the branch payload actually carries and are adjudicated on their own merits."
     },
     "relation.derivedBy.graph.from#incidence": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "CASE_LEAKING_FLOW. With both inputs declared and both observed, selecting edges exposes 10 in and 7 out at b. Selecting reserve exposes 4 in and 4 out. The minimum assertion stays on edges."
     },
     "relation.derivedBy.graph.from#present": {
       "disposition": "representation-artifact",
       "reason": "REQUIRED-CHILD PRESENCE CROSS-TERM. For a property required by branch k of an optional discriminated holder H, present(p) = present(H) AND branch(H) = k; for one required by every branch, present(p) = present(H). There is no valid state in which the holder exists as branch k while its required property is absent, so this proposition is a derived conjunction of two facts the kernel already carries separately — holder existence in `relation#present`, alternative identity in the `relation.kind:A~B` pairs — and never an independent degree of freedom. It arose because the census propagated holder optionality into required children and emitted a presence facet whenever `optional.self OR optional.holder` held. The census now emits one only when the reference is optional IN its holder, or when nothing else carries that holder's existence. SECOND INSTANCE of the cross-term class the discriminator normal form found: there, 13 member-absence coordinates were 3 holder-presence facts. NOT REMOVED by this verdict: the field's value and topology coordinates (#arity, #order, #incidence), which are what the branch payload actually carries and are adjudicated on their own merits."
     },
     "relation.derivedBy.graph.requiresConservation": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "CASE_LEAKING_FLOW. Removing the conservation requirement leaves the same edges and amount binding. The graph makes no claim of balance. The independent minimum remains admissible."
     },
     "relation.derivedBy.graph.value#incidence": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "CASE_LEAKING_FLOW. The same two quantitative columns travel with the same edges. Binding amount gives 10 in and 7 out at b. Binding other gives 4 in and 4 out. Both sides require conservation and name a value."
     },
     "relation.derivedBy.graph.value#present": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "CASE_LEAKING_FLOW and CASE_FLOW_CONSERVATION_EDGE_VALUES_UNSEEN. Removing the value operand leaves conservation required but supplies no quantity to check. An unbound amount column cannot establish the invariant. Presence subsumes which field is selected."
     },
     "relation.derivedBy.join.cardinality": {
       "disposition": "required-derived-vocabulary",
@@ -728,7 +732,8 @@
       "reason": "REQUIRED-CHILD PRESENCE CROSS-TERM. For a property required by branch k of an optional discriminated holder H, present(p) = present(H) AND branch(H) = k; for one required by every branch, present(p) = present(H). There is no valid state in which the holder exists as branch k while its required property is absent, so this proposition is a derived conjunction of two facts the kernel already carries separately — holder existence in `relation#present`, alternative identity in the `relation.kind:A~B` pairs — and never an independent degree of freedom. It arose because the census propagated holder optionality into required children and emitted a presence facet whenever `optional.self OR optional.holder` held. The census now emits one only when the reference is optional IN its holder, or when nothing else carries that holder's existence. SECOND INSTANCE of the cross-term class the discriminator normal form found: there, 13 member-absence coordinates were 3 holder-presence facts. NOT REMOVED by this verdict: the field's value and topology coordinates (#arity, #order, #incidence), which are what the branch payload actually carries and are adjudicated on their own merits."
     },
     "relation.derivedBy.project.from#incidence": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "CASE_FLATTENING_DISCARDS_NEST_MEMBERSHIP. The same keep list drops country from a nested input. Direct sales has identical fields and grain but no declared nest membership to lose."
     },
     "relation.derivedBy.project.from#present": {
       "disposition": "representation-artifact",
@@ -766,7 +771,8 @@
       "disposition": "unresolved"
     },
     "evidence.rows.*#present": {
-      "disposition": "unresolved"
+      "disposition": "witnessed",
+      "reason": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS. The declared order_id witness needs observations. Removing the rows holder leaves the grain unproven. Unique versus duplicate rows changes content while both holders remain present."
     },
     "field.bounds.lower#incidence": {
       "disposition": "unresolved",

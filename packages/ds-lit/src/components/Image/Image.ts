@@ -14,6 +14,22 @@ export type ImageAspectRatio = "square" | "video" | "photo" | "wide" | "portrait
 export type ImageObjectFit = "cover" | "contain" | "fill" | "scale-down" | "none";
 export type ImageLoading = "lazy" | "eager";
 export type ImageRadius = "none" | "sm" | "md" | "lg" | "full";
+
+function fsdsImageError(target: EventTarget | null, primary?: string, fallback?: string): void {
+  const image = target as HTMLImageElement | null;
+  if (!image || !fallback) return;
+  // An active candidate set wins over src. Keep src intact so removing
+  // the set restores the original source, including after a failed retry.
+  if (image.srcset.trim()) {
+    let url: string;
+    try { url = new URL(fallback, image.baseURI).href; } catch { return; }
+    const candidate = url + " 1x";
+    if (image.currentSrc !== url && image.srcset !== candidate) image.srcset = candidate;
+    return;
+  }
+  if (!primary || primary === fallback || image.getAttribute("src") !== primary) return;
+  image.setAttribute("src", fallback);
+}
 // @generated:end
 
 // @custom:start types
@@ -188,7 +204,7 @@ export class ImageElement extends LitElement {
   }
 
   override render() {
-    return html`<img class="${this.computeClasses()}" src=${ifDefined(this.src)} alt=${ifDefined(this.alt)} width=${ifDefined(this.width)} height=${ifDefined(this.height)} loading=${ifDefined(this.loading)} sizes=${ifDefined(this.sizes)} style=${styleMap({ '--fsds-image-prop-aspect-ratio': (this.aspectRatio === "square" ? "1 / 1" : (this.aspectRatio === "video" ? "16 / 9" : (this.aspectRatio === "photo" ? "4 / 3" : (this.aspectRatio === "wide" ? "21 / 9" : (this.aspectRatio === "portrait" ? "2 / 3" : "auto"))))) === undefined ? undefined : String((this.aspectRatio === "square" ? "1 / 1" : (this.aspectRatio === "video" ? "16 / 9" : (this.aspectRatio === "photo" ? "4 / 3" : (this.aspectRatio === "wide" ? "21 / 9" : (this.aspectRatio === "portrait" ? "2 / 3" : "auto")))))), '--fsds-image-prop-object-fit': this.objectFit === undefined ? undefined : String(this.objectFit), '--fsds-image-prop-object-position': this.objectPosition === undefined ? undefined : String(this.objectPosition) })} data-fsds-box="" />`;
+    return html`<img class="${this.computeClasses()}" @error=${(event: Event) => fsdsImageError(event.currentTarget, this.src, this.fallbackSrc)} src=${ifDefined(this.src)} alt=${ifDefined(this.alt)} width=${ifDefined(this.width)} height=${ifDefined(this.height)} loading=${ifDefined(this.loading)} sizes=${ifDefined(this.sizes)} style=${styleMap({ '--fsds-image-prop-aspect-ratio': (this.aspectRatio === "square" ? "1 / 1" : (this.aspectRatio === "video" ? "16 / 9" : (this.aspectRatio === "photo" ? "4 / 3" : (this.aspectRatio === "wide" ? "21 / 9" : (this.aspectRatio === "portrait" ? "2 / 3" : "auto"))))) == null ? undefined : String((this.aspectRatio === "square" ? "1 / 1" : (this.aspectRatio === "video" ? "16 / 9" : (this.aspectRatio === "photo" ? "4 / 3" : (this.aspectRatio === "wide" ? "21 / 9" : (this.aspectRatio === "portrait" ? "2 / 3" : "auto")))))), '--fsds-image-prop-object-fit': this.objectFit == null ? undefined : String(this.objectFit), '--fsds-image-prop-object-position': this.objectPosition == null ? undefined : String(this.objectPosition) })} data-fsds-box="" />`;
   }
 }
 

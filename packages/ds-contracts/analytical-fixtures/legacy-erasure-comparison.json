@@ -7,10 +7,10 @@
  },
  "population": {
   "corpus": 91,
-  "stimuli": 42,
-  "synthesized": 90,
-  "total": 223,
-  "membershipDigest": "0a16dd75c36b053f312b73993023d295e89f0a77a3cc63ba64941089664225da"
+  "stimuli": 53,
+  "synthesized": 87,
+  "total": 231,
+  "membershipDigest": "1ac6ef9850c65f22b2702d1bcfdb8cf24396821d3eae058ae0b318e76e58b08e"
  },
  "coordinates": {
   "legacy": 171,
@@ -25,14 +25,14 @@
   ],
   "onlyNew": []
  },
- "pairs": 38133,
+ "pairs": 39501,
  "agree": {
-  "count": 26821,
-  "digest": "b8427130a7c7fff9b2b4290cad6a7d040587ecc3f8acb0e9081ce6ffd943780d"
+  "count": 27773,
+  "digest": "afb6ae7e6b5f70d9a5aa27ceca7f13aa5f52836b94be76d61f65a2f6017a0f74"
  },
  "classes": {
   "new-no-plan": {
-   "count": 6021,
+   "count": 6237,
    "plans": [
     "assertion.aggregate.along",
     "assertion.aggregate.field",
@@ -71,7 +71,7 @@
    }
   },
   "only-legacy-coordinate": {
-   "count": 1115,
+   "count": 1155,
    "plans": [
     "assertion.aggregate.along#order",
     "evidence.grainWitness#order",
@@ -88,7 +88,7 @@
    }
   },
   "merge-enum-members:scalar>class:legacy-valid": {
-   "count": 2549,
+   "count": 2627,
    "plans": [
     "assertion.aggregate.nulls:as-zero~as-observed",
     "assertion.aggregate.nulls:exclude~as-observed",
@@ -157,7 +157,7 @@
    }
   },
   "forget-value:absent>hole:legacy-invalid": {
-   "count": 990,
+   "count": 1028,
    "plans": [
     "assertion.aggregate.op",
     "assertion.kind",
@@ -179,7 +179,7 @@
    }
   },
   "merge-enum-members:scalar>class:legacy-invalid": {
-   "count": 290,
+   "count": 316,
    "plans": [
     "assertion.kind:aggregate~ratio-comparison",
     "field.additivity.kind:additive~semi-additive",
@@ -216,8 +216,23 @@
     ]
    }
   },
+  "delete-holder:absent>empty-evidence:legacy-valid": {
+   "count": 1,
+   "plans": [
+    "evidence.grainWitness#present"
+   ],
+   "law": "a whole optional declaration is forgotten by deletion; a required declaration cannot be forgotten by deletion",
+   "disposition": "Deleting grainWitness leaves its parent evidence container intact. The pinned walker also prunes the empty parent. Both images are legal and differ only in parent presence.",
+   "sample": {
+    "plan": "evidence.grainWitness#present",
+    "specimen": "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+    "diff": [
+     "evidence: (absent) -> {}"
+    ]
+   }
+  },
   "forget-value:absent>hole:legacy-valid": {
-   "count": 53,
+   "count": 54,
    "plans": [
     "field.additivity.kind",
     "field.temporality.kind"
@@ -250,7 +265,7 @@
    }
   },
   "forget-reference-incidence:scalar>scalar:legacy-valid": {
-   "count": 240,
+   "count": 256,
    "plans": [
     "relation.derivedBy.aggregate-to-grain.from#incidence",
     "relation.derivedBy.aggregate-to-grain.toGrain#incidence",
@@ -953,6 +968,13 @@
   ],
   [
    "assertion.aggregate.along",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -1207,6 +1229,76 @@
    "assertion.aggregate.along",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.along",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -1605,13 +1697,6 @@
   [
    "assertion.aggregate.along",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.along",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -1661,13 +1746,6 @@
   [
    "assertion.aggregate.along",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.along",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -1676,13 +1754,6 @@
    "assertion.aggregate.along",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.along",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -2514,6 +2585,13 @@
   ],
   [
    "assertion.aggregate.along#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -2768,6 +2846,76 @@
    "assertion.aggregate.along#order",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "assertion.aggregate.along#order",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "only-legacy-coordinate"
   ],
@@ -3166,13 +3314,6 @@
   [
    "assertion.aggregate.along#order",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "assertion.aggregate.along#order",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "only-legacy-coordinate"
@@ -3222,13 +3363,6 @@
   [
    "assertion.aggregate.along#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "assertion.aggregate.along#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "only-legacy-coordinate"
@@ -3237,13 +3371,6 @@
    "assertion.aggregate.along#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "assertion.aggregate.along#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "only-legacy-coordinate"
   ],
@@ -4075,6 +4202,13 @@
   ],
   [
    "assertion.aggregate.field",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -4329,6 +4463,76 @@
    "assertion.aggregate.field",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.field",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -4727,13 +4931,6 @@
   [
    "assertion.aggregate.field",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.field",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -4783,13 +4980,6 @@
   [
    "assertion.aggregate.field",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.field",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -4798,13 +4988,6 @@
    "assertion.aggregate.field",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.field",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -5818,6 +6001,13 @@
   ],
   [
    "assertion.aggregate.op",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "f1a9e7b0fa88",
+   "0b469133230a",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "0e30bfccc3a8",
    "061110f007b1",
@@ -6073,6 +6263,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "2cd795290df2",
    "7a64c4bd11c3",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "1bbb250e613a",
+   "47c4d08881b1",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "d56443055f01",
+   "3ccb7f309114",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d12606348539",
+   "1d9d5ca2b7af",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "eb66e09dfdc2",
+   "545c53383fef",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "fe0b61288050",
+   "afe7578fa68d",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "781e90a428b0",
+   "3b4e4850325b",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "339bbf6615a7",
+   "5c3a7f988f3a",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "307f45dd464f",
+   "4100f0b4009e",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "c2768529bf54",
+   "7dbee4f03f1e",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.aggregate.op",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "ca2fc9553d88",
+   "a230ee7bf5b8",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -6470,13 +6730,6 @@
   [
    "assertion.aggregate.op",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "5dd693ac44df",
-   "f1024e31e4f2",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "assertion.aggregate.op",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "9b8e537716cf",
    "9c7cf036c83a",
    "forget-value:absent>hole:legacy-invalid"
@@ -6526,13 +6779,6 @@
   [
    "assertion.aggregate.op",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "8fcbb09f1d2b",
-   "89af9969fcbd",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "assertion.aggregate.op",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "fc34bd8ba1d7",
    "1fc164bda595",
    "forget-value:absent>hole:legacy-invalid"
@@ -6542,13 +6788,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f1934efc326d",
    "d8e522407d5f",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "assertion.aggregate.op",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "55c6910472d9",
-   "d6bd6d3545c6",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -7106,6 +7345,62 @@
   ],
   [
    "assertion.aggregate.op:count~min",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "3748a578e9f2",
+   "e9b572afd6aa",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "657afd8e0294",
+   "63737fba96a8",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "cf3d09dd813f",
+   "1ecd83f23400",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "a21d40744460",
+   "99243a6e2fde",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "254049e592e4",
+   "77c160cdafb9",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "78b9e1475751",
+   "099d6c026858",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "eb8e9a7e3a8f",
+   "1bc92bada8d0",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "b6df82b54d0c",
+   "1afddb929bbb",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:count~min",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "bf0b465aaca8",
    "2dd27a14ca42",
@@ -7240,13 +7535,6 @@
   [
    "assertion.aggregate.op:count~min",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "c4c7f4bd49f1",
-   "91bdcf515041",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:count~min",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "6fea1617a410",
    "eda931765f0e",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -7296,13 +7584,6 @@
   [
    "assertion.aggregate.op:count~min",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "08d5d32257e8",
-   "5e36c3bb73bd",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:count~min",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "bbf40fa0108e",
    "e91d51f1886a",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -7312,13 +7593,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "df88620f2954",
    "16ed2946ca8a",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:count~min",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "5d66cbc44112",
-   "4bcde2dcc527",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -8317,6 +8591,62 @@
   ],
   [
    "assertion.aggregate.op:mean~min",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "50917fedffc7",
+   "4f26055c4e68",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "02a42cee1a1d",
+   "b14befe24731",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "43335998caa4",
+   "bab8c3e3d629",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "c64f8f404b12",
+   "44f5d114f5da",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "8545bbad54ca",
+   "6b7a36c6e62c",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "64d89db8c8c1",
+   "6d6904ec1e0d",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "0815b7df268b",
+   "fc065c5a1a28",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "4e1156c0cad9",
+   "2be7973437e9",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:mean~min",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "b45f126af788",
    "eb749bd52c10",
@@ -8577,13 +8907,6 @@
   [
    "assertion.aggregate.op:mean~min",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "53ecb8b45889",
-   "571823a1f362",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:mean~min",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "52898e416f8c",
    "88ace7bbfc7b",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -8633,13 +8956,6 @@
   [
    "assertion.aggregate.op:mean~min",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "fd85bef1999e",
-   "438ffa3f911b",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:mean~min",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "019e449fbe83",
    "fa75b68d2301",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -8649,13 +8965,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "55ac6eab3fb0",
    "e47fec405669",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:mean~min",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "834d374483cd",
-   "3ec0c2ea4387",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -9094,6 +9403,13 @@
   ],
   [
    "assertion.aggregate.op:sum~count",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "7999199c3a7e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~count",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "dd1d3fe61581",
@@ -9188,6 +9504,20 @@
    "FX_ORDERS_ROLLUP_UNKNOWN_GRAIN_PATCHED",
    "2ff2ff8aeb13",
    "39c414de5ac2",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~count",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "d6239ef3d7e2",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~count",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "62575d8fac98",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -9759,6 +10089,13 @@
   ],
   [
    "assertion.aggregate.op:sum~mean",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "22a9226bf59b",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~mean",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "9e2875bf82cf",
@@ -9902,6 +10239,20 @@
    "FX_ORDERS_ROLLUP_UNKNOWN_GRAIN_PATCHED",
    "2ff2ff8aeb13",
    "4b1aba6b1bdf",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~mean",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "e1f5d3fa7d94",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~mean",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "b7ea08abab1f",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -10802,6 +11153,13 @@
   ],
   [
    "assertion.aggregate.op:sum~min",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "d9bd8c4a9326",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "7c237e48956c",
@@ -11008,6 +11366,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "dd3b48eaf91f",
    "848f6e747608",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "e039e1e1fc35",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "faf63d1354a2",
+   "8db6708e0313",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "84a88308f203",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "187184044037",
+   "548774237718",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "5f8f2116e8a8",
+   "36ac7b821d97",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b8d81e31d059",
+   "6ea076a2a6a1",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "e1a37bf1e314",
+   "bc24d23ec286",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "9773468bd0d4",
+   "00a838b6fbf8",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "8dac57e86b33",
+   "b0f7f4d3828d",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.aggregate.op:sum~min",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "5a178383b028",
+   "fc6b82f40384",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -11279,13 +11707,6 @@
   [
    "assertion.aggregate.op:sum~min",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e499dd14f290",
-   "ac08e3d7bffa",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:sum~min",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "b79030d1e47b",
    "fd69cc032bdb",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -11335,13 +11756,6 @@
   [
    "assertion.aggregate.op:sum~min",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "de01dbec88d4",
-   "1a49d51b6373",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:sum~min",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "3961b80d66b5",
    "e9a1e12078e0",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -11351,13 +11765,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "fe4f57f8fa10",
    "5379198963c0",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.aggregate.op:sum~min",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "c2815c21b585",
-   "b59ec5a00406",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -12055,6 +12462,13 @@
   ],
   [
    "assertion.aggregate.relation",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -12309,6 +12723,76 @@
    "assertion.aggregate.relation",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.aggregate.relation",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -12707,13 +13191,6 @@
   [
    "assertion.aggregate.relation",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.relation",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -12763,13 +13240,6 @@
   [
    "assertion.aggregate.relation",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.relation",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -12778,13 +13248,6 @@
    "assertion.aggregate.relation",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.aggregate.relation",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -13616,6 +14079,13 @@
   ],
   [
    "assertion.kind",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "fba9152d1f26",
+   "859f18d96998",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "6784412627f1",
    "463fa1bf972e",
@@ -13871,6 +14341,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "a1b1e18f712e",
    "73c1c414e557",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b3afb8f2415c",
+   "66321b8f87b6",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "5d76839e8b31",
+   "7cd3e3160684",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "ce97beaa03d3",
+   "ab6f2ff5f842",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bd98b1e84479",
+   "5ddadfb8d863",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "a869e39f6d79",
+   "628112b0bb1c",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "eac17a8d1d12",
+   "7a563e944cc9",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "e5ab343b57b5",
+   "d27fe1362f28",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "8a4b28f33d2a",
+   "10f382bbb4ff",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bc793b6c0d73",
+   "bbe257e53833",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "assertion.kind",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "e9bd1a823899",
+   "eac068de89bd",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -14268,13 +14808,6 @@
   [
    "assertion.kind",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "32aa7fc7583d",
-   "aef15e317073",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "assertion.kind",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "8e6dd5a47177",
    "3e9d82698130",
    "forget-value:absent>hole:legacy-invalid"
@@ -14324,13 +14857,6 @@
   [
    "assertion.kind",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "ceafb1312878",
-   "2703208f75f7",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "assertion.kind",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "42ae9021c0ae",
    "b71f850b87a4",
    "forget-value:absent>hole:legacy-invalid"
@@ -14340,13 +14866,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "df8e2f4b1849",
    "e34b1e8b5c60",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "assertion.kind",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "3ef07c8132b3",
-   "653526d798a9",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -15177,6 +15696,13 @@
   ],
   [
    "assertion.kind:aggregate~ratio-comparison",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "b76d51cdc143",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "26c717799d22",
@@ -15432,6 +15958,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
    "ecba75d6c555",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "e8db6a01a818",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "ff755c58bdc4",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "8e7dd4beb5cb",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "5d1700c8cc6c",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "ac0d98148b88",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "7403583c9074",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "563bf7313fdb",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "4efa84c79209",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "9a93e822712c",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "assertion.kind:aggregate~ratio-comparison",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
+   "380d33421414",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -15829,13 +16425,6 @@
   [
    "assertion.kind:aggregate~ratio-comparison",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "f66fc3c1c338",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.kind:aggregate~ratio-comparison",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "1cd1ee354259",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -15885,13 +16474,6 @@
   [
    "assertion.kind:aggregate~ratio-comparison",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "d478ef762ffe",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.kind:aggregate~ratio-comparison",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "c9f351aa87ae",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -15901,13 +16483,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
    "ee99d5bebb99",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "assertion.kind:aggregate~ratio-comparison",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
-   "52ee31fbf440",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -16738,6 +17313,13 @@
   ],
   [
    "assertion.ratio-comparison.field",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -16992,6 +17574,76 @@
    "assertion.ratio-comparison.field",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.field",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -17390,13 +18042,6 @@
   [
    "assertion.ratio-comparison.field",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.ratio-comparison.field",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -17446,13 +18091,6 @@
   [
    "assertion.ratio-comparison.field",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.ratio-comparison.field",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -17461,13 +18099,6 @@
    "assertion.ratio-comparison.field",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.ratio-comparison.field",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -18299,6 +18930,13 @@
   ],
   [
    "assertion.ratio-comparison.relation",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -18553,6 +19191,76 @@
    "assertion.ratio-comparison.relation",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "assertion.ratio-comparison.relation",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -18951,13 +19659,6 @@
   [
    "assertion.ratio-comparison.relation",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.ratio-comparison.relation",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -19007,13 +19708,6 @@
   [
    "assertion.ratio-comparison.relation",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.ratio-comparison.relation",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -19022,13 +19716,6 @@
    "assertion.ratio-comparison.relation",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "assertion.ratio-comparison.relation",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -19860,6 +20547,13 @@
   ],
   [
    "evidence.grainWitness",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -20114,6 +20808,76 @@
    "evidence.grainWitness",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "evidence.grainWitness",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -20512,13 +21276,6 @@
   [
    "evidence.grainWitness",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "evidence.grainWitness",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -20568,13 +21325,6 @@
   [
    "evidence.grainWitness",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "evidence.grainWitness",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -20583,13 +21333,6 @@
    "evidence.grainWitness",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "evidence.grainWitness",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -21416,6 +22159,13 @@
    "evidence.grainWitness#order",
    "FX_P_OHLC",
    "d22efbf3bb86",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
    "-",
    "only-legacy-coordinate"
   ],
@@ -21680,6 +22430,76 @@
   ],
   [
    "evidence.grainWitness#order",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "evidence.grainWitness#order",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "0e978e44c688",
    "-",
@@ -22073,13 +22893,6 @@
   [
    "evidence.grainWitness#order",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "evidence.grainWitness#order",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "only-legacy-coordinate"
@@ -22129,13 +22942,6 @@
   [
    "evidence.grainWitness#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "evidence.grainWitness#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "only-legacy-coordinate"
@@ -22144,13 +22950,6 @@
    "evidence.grainWitness#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "evidence.grainWitness#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "only-legacy-coordinate"
   ],
@@ -22344,6 +23143,13 @@
    "only-legacy-coordinate"
   ],
   [
+   "evidence.grainWitness#present",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "155182860468",
+   "a58062062c02",
+   "delete-holder:absent>empty-evidence:legacy-valid"
+  ],
+  [
    "field.additivity.kind",
    "FX_STOCK_SUM_ALONG_DATE",
    "ec06d3f0c2c6",
@@ -22401,6 +23207,13 @@
   ],
   [
    "field.additivity.kind",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "327f99e4e329",
+   "e8d69936853c",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.additivity.kind",
    "FX_GDP_PER_CAPITA_ROLLUP_MEAN_PATCHED",
    "1334dd82fcec",
    "baee54abbe97",
@@ -22433,6 +23246,13 @@
    "21e98ac9033f",
    "a3aca4cf3876",
    "forget-value:absent>hole:legacy-valid"
+  ],
+  [
+   "field.additivity.kind",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "7165fd8c3534",
+   "c3900c212d0f",
+   "forget-value:absent>hole:legacy-invalid"
   ],
   [
    "field.additivity.kind",
@@ -22625,6 +23445,13 @@
   ],
   [
    "field.additivity.kind:additive~semi-additive",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "e5296bc009e7",
+   "02e6941b6ab6",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "field.additivity.kind:additive~semi-additive",
    "FX_GDP_PER_CAPITA_ROLLUP_MEAN_PATCHED",
    "ab3fe73867b0",
    "43cbe07d5038",
@@ -22642,6 +23469,13 @@
    "FX_STOCK_SUM_ALONG_DATE_PATCHED",
    "ae84487a6314",
    "b52258216370",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "field.additivity.kind:additive~semi-additive",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "859a38e82370",
+   "724c3fca22f9",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -22772,6 +23606,13 @@
   ],
   [
    "field.additivity.kind:semi-additive~non-additive",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "a2d8dc874175",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.additivity.kind:semi-additive~non-additive",
    "FX_GDP_PER_CAPITA_ROLLUP_MEAN_PATCHED",
    "9fc88a50e198",
    "34f25896118a",
@@ -22797,6 +23638,13 @@
    "cd5d7df93a87",
    "f9830457b2a4",
    "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "field.additivity.kind:semi-additive~non-additive",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "5b0b120f4749",
+   "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
    "field.additivity.kind:semi-additive~non-additive",
@@ -22892,6 +23740,13 @@
   [
    "field.additivity.kind:semi-additive~ratio-measure",
    "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "e261db4bf59a",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.additivity.kind:semi-additive~ratio-measure",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
    "2b76d0f7fc89",
    "de5eaee907d2",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -22901,6 +23756,13 @@
    "FX_STOCK_SUM_ALONG_DATE_PATCHED",
    "7a05f8515792",
    "561a6c12590d",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.additivity.kind:semi-additive~ratio-measure",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "c00bc877e8ec",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -23570,6 +24432,13 @@
   ],
   [
    "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -23824,6 +24693,76 @@
    "field.additivity.semi-additive.nonAdditiveAlong",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -24222,13 +25161,6 @@
   [
    "field.additivity.semi-additive.nonAdditiveAlong",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.additivity.semi-additive.nonAdditiveAlong",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -24278,13 +25210,6 @@
   [
    "field.additivity.semi-additive.nonAdditiveAlong",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.additivity.semi-additive.nonAdditiveAlong",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -24293,13 +25218,6 @@
    "field.additivity.semi-additive.nonAdditiveAlong",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.additivity.semi-additive.nonAdditiveAlong",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -25131,6 +26049,13 @@
   ],
   [
    "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -25385,6 +26310,76 @@
    "field.additivity.semi-additive.nonAdditiveAlong#order",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "field.additivity.semi-additive.nonAdditiveAlong#order",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "only-legacy-coordinate"
   ],
@@ -25783,13 +26778,6 @@
   [
    "field.additivity.semi-additive.nonAdditiveAlong#order",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "field.additivity.semi-additive.nonAdditiveAlong#order",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "only-legacy-coordinate"
@@ -25839,13 +26827,6 @@
   [
    "field.additivity.semi-additive.nonAdditiveAlong#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "field.additivity.semi-additive.nonAdditiveAlong#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "only-legacy-coordinate"
@@ -25854,13 +26835,6 @@
    "field.additivity.semi-additive.nonAdditiveAlong#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "field.additivity.semi-additive.nonAdditiveAlong#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "only-legacy-coordinate"
   ],
@@ -26692,6 +27666,13 @@
   ],
   [
    "field.bounds.lower",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -26946,6 +27927,76 @@
    "field.bounds.lower",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.lower",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -27344,13 +28395,6 @@
   [
    "field.bounds.lower",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.bounds.lower",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -27400,13 +28444,6 @@
   [
    "field.bounds.lower",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.bounds.lower",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -27415,13 +28452,6 @@
    "field.bounds.lower",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.bounds.lower",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -28295,6 +29325,13 @@
   ],
   [
    "field.bounds.upper",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -28549,6 +29586,76 @@
    "field.bounds.upper",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.bounds.upper",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -28947,13 +30054,6 @@
   [
    "field.bounds.upper",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.bounds.upper",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -29003,13 +30103,6 @@
   [
    "field.bounds.upper",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.bounds.upper",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -29018,13 +30111,6 @@
    "field.bounds.upper",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.bounds.upper",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -29436,6 +30522,13 @@
   ],
   [
    "field.temporality.kind",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "169f14b917f4",
+   "bb02a54e4d66",
+   "forget-value:absent>hole:legacy-valid"
+  ],
+  [
+   "field.temporality.kind",
    "FX_N_SURVIVAL_MEAN_EXCLUDE_CENSORED_PATCHED",
    "f34fad997ef1",
    "ef61d6d8ef26",
@@ -29761,6 +30854,13 @@
    "FX_P_OHLC",
    "a9940454161d",
    "cc9211026f15",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.temporality.kind:instant~interval",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "ee100aed6022",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -30598,6 +31698,13 @@
   ],
   [
    "field.transformation",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "f18fd1261c0b",
+   "319bf1ad3afb",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "c07f81b598f5",
    "27105267ec74",
@@ -30853,6 +31960,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "360434edefe2",
    "1de821433616",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "3c10ec6a8252",
+   "9d9856a2c137",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "6b5defba1733",
+   "2ce54b7f95b4",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "0a80b896565d",
+   "762280a8086b",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "2a0f142ec681",
+   "e985b5c73611",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "9d31c32d66fa",
+   "df3014f05b7b",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "f530a6c7b31c",
+   "0bd65748977a",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "056e5ee36d7a",
+   "0ca872a1fcbd",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "ffbaebdf5852",
+   "4f7fbd9bf98a",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "a933e756c7c4",
+   "a70baf419f00",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "field.transformation",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "f2be668621f4",
+   "2a6710bff879",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -31250,13 +32427,6 @@
   [
    "field.transformation",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "ae14b9e79c7e",
-   "21c05b6bba1a",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "field.transformation",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "dfd73874be6c",
    "186756236852",
    "forget-value:absent>hole:legacy-invalid"
@@ -31306,13 +32476,6 @@
   [
    "field.transformation",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "b140f9b53e9e",
-   "67b12ba71b86",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "field.transformation",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "4678051ebbc1",
    "f46a1b33f06d",
    "forget-value:absent>hole:legacy-invalid"
@@ -31322,13 +32485,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "d6e6382efd17",
    "71ea6a7ba61c",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "field.transformation",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "1c092506a9df",
-   "b8c74abb0135",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -32103,6 +33259,13 @@
   ],
   [
    "field.transformation:interval~ratio",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "0cdc1ee63f49",
+   "93e2acf4081e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "b49731f60f60",
    "cb3517f6d723",
@@ -32351,6 +33514,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "f8236bdf9d6e",
    "47e5030fc48c",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "1a345af282c8",
+   "a52685829e27",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "7881c8196e1c",
+   "30174cef1cb0",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "7df7a86cbda7",
+   "97a9538f08b9",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "f0f7f74bf929",
+   "f646b8253fee",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "0e126c47f125",
+   "ca873b0f01df",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b5b14b2971f4",
+   "a5f105d9c54c",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "031e3f75ba38",
+   "a7d8be1dfd31",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "689592bc7b61",
+   "ba78c4bb2ac3",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "679413cef36a",
+   "1546aad5a7fa",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:interval~ratio",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "3a23bf38e5f2",
+   "c55dcbb19509",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -32650,13 +33883,6 @@
   [
    "field.transformation:interval~ratio",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "59c4ba0c3955",
-   "ac26e3bf7f75",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:interval~ratio",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "a2dbbe9a3ee7",
    "4ca507607e14",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -32706,13 +33932,6 @@
   [
    "field.transformation:interval~ratio",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "a212604d6fd9",
-   "e466192fe9de",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:interval~ratio",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "e987bb09bea4",
    "607c6eccd47c",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -32722,13 +33941,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "1acfede1e725",
    "8b92a16dcfc8",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:interval~ratio",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "d6c2d089dd9d",
-   "5f41cf329c3b",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -33454,6 +34666,13 @@
   ],
   [
    "field.transformation:nominal~interval",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "aeb66ac9669a",
+   "11cb35631fca",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "50e3647cb5ab",
@@ -33709,6 +34928,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
    "cb1c339afaf5",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "b861b2363bc2",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "395faff08169",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "432a8ce02531",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "2375626f7e47",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "ab47b2a366a7",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "c4e12d98631e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "05044ace0ad7",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "277667922441",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "9e059f5a7cec",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~interval",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
+   "13fad15b2624",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -34092,13 +35381,6 @@
   [
    "field.transformation:nominal~interval",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "52d9c73180c5",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~interval",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "9ab3306688ef",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -34148,13 +35430,6 @@
   [
    "field.transformation:nominal~interval",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "bceda5c04e87",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~interval",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "8bb01c4acd3c",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -34164,13 +35439,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
    "6ead2b229e98",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~interval",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
-   "da54da355776",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -34994,6 +36262,13 @@
   ],
   [
    "field.transformation:nominal~ordinal",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "83de308fc3fc",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "c4b667faeb90",
@@ -35235,6 +36510,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
    "7e1bba4ab198",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "e9d70fb5f288",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "2b6c368db57a",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "5ef368cfffe4",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "f3c8ca3ba026",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "b895263adda7",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "fcbebc44659d",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "eef05239674c",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "d194622beb20",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "aeb442d5c958",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ordinal",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
+   "89373412c37e",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -35618,13 +36963,6 @@
   [
    "field.transformation:nominal~ordinal",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "3c2672e09df5",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~ordinal",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "ee8c99d0cdcd",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -35674,13 +37012,6 @@
   [
    "field.transformation:nominal~ordinal",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "79645b7f83c4",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~ordinal",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "613d05958aa2",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -35690,13 +37021,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
    "7b8bea182dbd",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~ordinal",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
-   "770be4231838",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -36527,6 +37851,13 @@
   ],
   [
    "field.transformation:nominal~ratio",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "347edb6d352d",
+   "aba31662ad3f",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "3053ff4c6ac6",
    "ef953deeebcf",
@@ -36782,6 +38113,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "d557ced9cbfe",
    "95f7348b14c7",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "3e1fe5048022",
+   "6b175a7ffd55",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "d2c106e8d888",
+   "d5614ba7645e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "2be209c23a57",
+   "9c815dfb3c14",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "07db30b59277",
+   "dfdb5b2607ec",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "4ea7a86415d6",
+   "bd43f2da5000",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "8472df4f64e7",
+   "f2aa3483c207",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "59b7eb244947",
+   "e55ebbf950fc",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "adb9121a653e",
+   "15cef1d44d6a",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "17a445ac1cd4",
+   "92396bfc3974",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:nominal~ratio",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "30155ed7fd6a",
+   "c67d8830ee6a",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -37165,13 +38566,6 @@
   [
    "field.transformation:nominal~ratio",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "6e6fb9df5805",
-   "78fee1f87094",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~ratio",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "b3c76621d57e",
    "9f5caa3d56f4",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -37221,13 +38615,6 @@
   [
    "field.transformation:nominal~ratio",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "77f2dbeb7689",
-   "1dd2d29e83d2",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~ratio",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "d0be153f6626",
    "fd4aae120860",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -37237,13 +38624,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "530be45014ba",
    "8a12df8fd785",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:nominal~ratio",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "dd3c108d0dcb",
-   "5f4c4357813f",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -37636,6 +39016,13 @@
    "FX_P_OHLC",
    "74a81f186238",
    "0d52d269a33e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~interval",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "57f610abedff",
+   "978b31b7770d",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -38564,6 +39951,13 @@
   ],
   [
    "field.transformation:ordinal~ratio",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "bb648cc507ab",
+   "25e0b88e5a2b",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "51026530fee1",
    "32618e0f91be",
@@ -38805,6 +40199,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "899610dbdac5",
    "b7869e264448",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "bc482bc42776",
+   "df0f2aec1a9f",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "98f47dd7eff8",
+   "c8dc6cee8ae9",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "6c7be9c7fd1f",
+   "a908e185671d",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "681e21a074c9",
+   "0682d36d4370",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "c1da8d6b3384",
+   "83e3fec2835e",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "dc19176b419e",
+   "56dad6dadb60",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bdbbc57dc900",
+   "170889783afd",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "3c71adf95293",
+   "4181d2c6efab",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "8962e18ad467",
+   "c6f99abf2ec3",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "field.transformation:ordinal~ratio",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "7a4e0303291b",
+   "b71287307662",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -39167,13 +40631,6 @@
   [
    "field.transformation:ordinal~ratio",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "b516921792bf",
-   "2f9bdc854012",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:ordinal~ratio",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "30bebfd49f1e",
    "4161e06dc32b",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -39223,13 +40680,6 @@
   [
    "field.transformation:ordinal~ratio",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "2808fde4efe4",
-   "ae1452138edc",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:ordinal~ratio",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "2542144e81ae",
    "4506a6299e76",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -39239,13 +40689,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "8460a29acbeb",
    "e45508633c64",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "field.transformation:ordinal~ratio",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "9d63d991d93d",
-   "7804d65e8b7c",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -40055,6 +41498,13 @@
   ],
   [
    "field.whole.perRow",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -40309,6 +41759,76 @@
    "field.whole.perRow",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "field.whole.perRow",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -40707,13 +42227,6 @@
   [
    "field.whole.perRow",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.whole.perRow",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -40763,13 +42276,6 @@
   [
    "field.whole.perRow",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.whole.perRow",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -40778,13 +42284,6 @@
    "field.whole.perRow",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "field.whole.perRow",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -41924,6 +43423,13 @@
   ],
   [
    "relation.derivedBy.aggregate-to-grain.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -42178,6 +43684,76 @@
    "relation.derivedBy.aggregate-to-grain.from",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.from",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -42576,13 +44152,6 @@
   [
    "relation.derivedBy.aggregate-to-grain.from",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.aggregate-to-grain.from",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -42632,13 +44201,6 @@
   [
    "relation.derivedBy.aggregate-to-grain.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.aggregate-to-grain.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -42647,13 +44209,6 @@
    "relation.derivedBy.aggregate-to-grain.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.aggregate-to-grain.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -43632,6 +45187,13 @@
   ],
   [
    "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -43886,6 +45448,76 @@
    "relation.derivedBy.aggregate-to-grain.toGrain",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.aggregate-to-grain.toGrain",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -44284,13 +45916,6 @@
   [
    "relation.derivedBy.aggregate-to-grain.toGrain",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.aggregate-to-grain.toGrain",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -44340,13 +45965,6 @@
   [
    "relation.derivedBy.aggregate-to-grain.toGrain",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.aggregate-to-grain.toGrain",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -44355,13 +45973,6 @@
    "relation.derivedBy.aggregate-to-grain.toGrain",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.aggregate-to-grain.toGrain",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -45396,6 +47007,13 @@
   ],
   [
    "relation.derivedBy.bin.field",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -45650,6 +47268,76 @@
    "relation.derivedBy.bin.field",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.field",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -46048,13 +47736,6 @@
   [
    "relation.derivedBy.bin.field",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.bin.field",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -46104,13 +47785,6 @@
   [
    "relation.derivedBy.bin.field",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.bin.field",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -46119,13 +47793,6 @@
    "relation.derivedBy.bin.field",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.bin.field",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -47034,6 +48701,13 @@
   ],
   [
    "relation.derivedBy.bin.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -47288,6 +48962,76 @@
    "relation.derivedBy.bin.from",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.bin.from",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -47686,13 +49430,6 @@
   [
    "relation.derivedBy.bin.from",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.bin.from",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -47742,13 +49479,6 @@
   [
    "relation.derivedBy.bin.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.bin.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -47757,13 +49487,6 @@
    "relation.derivedBy.bin.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.bin.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -48679,6 +50402,13 @@
   ],
   [
    "relation.derivedBy.graph.edgeFrom",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -48933,6 +50663,76 @@
    "relation.derivedBy.graph.edgeFrom",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -49331,13 +51131,6 @@
   [
    "relation.derivedBy.graph.edgeFrom",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.edgeFrom",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -49387,13 +51180,6 @@
   [
    "relation.derivedBy.graph.edgeFrom",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.edgeFrom",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -49402,13 +51188,6 @@
    "relation.derivedBy.graph.edgeFrom",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.edgeFrom",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -49666,6 +51445,48 @@
   ],
   [
    "relation.derivedBy.graph.edgeFrom#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "e1252c9b1f1e",
+   "b69ffb6e8a6f",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "5cbd01607dbf",
+   "478f542c8bb0",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1d79a3734a6f",
+   "261c9de51602",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "f31fa893c6c9",
+   "1e94188308cb",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "eab60d8a1bf9",
+   "b55d097d8093",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b9a552b35f32",
+   "bf99ab61122c",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeFrom#incidence",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "5e0987000e40",
    "3e125c3e87dc",
@@ -49688,13 +51509,6 @@
   [
    "relation.derivedBy.graph.edgeFrom#incidence",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "e1137c01b95d",
-   "10822c536d4d",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.graph.edgeFrom#incidence",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "c83974fb4510",
    "62d338c96918",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
@@ -49704,13 +51518,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "7ed7c3e61bf3",
    "f2237aae2f0f",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.graph.edgeFrom#incidence",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "12397b04bd59",
-   "6a88c96b0f34",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -50352,6 +52159,13 @@
   ],
   [
    "relation.derivedBy.graph.edgeTo",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -50606,6 +52420,76 @@
    "relation.derivedBy.graph.edgeTo",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -51004,13 +52888,6 @@
   [
    "relation.derivedBy.graph.edgeTo",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.edgeTo",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -51060,13 +52937,6 @@
   [
    "relation.derivedBy.graph.edgeTo",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.edgeTo",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -51075,13 +52945,6 @@
    "relation.derivedBy.graph.edgeTo",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.edgeTo",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -51339,6 +53202,48 @@
   ],
   [
    "relation.derivedBy.graph.edgeTo#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "cbbae8571b49",
+   "b69ffb6e8a6f",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "46f6025146da",
+   "478f542c8bb0",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "0ae9011b77ce",
+   "261c9de51602",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "ad48a59a5942",
+   "1e94188308cb",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "a3f19363f7ef",
+   "b55d097d8093",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "103d9123dc6b",
+   "bf99ab61122c",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.edgeTo#incidence",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "4e7117cf0a2e",
    "d0dddcaa2868",
@@ -51361,13 +53266,6 @@
   [
    "relation.derivedBy.graph.edgeTo#incidence",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "3e98a38f4851",
-   "10822c536d4d",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.graph.edgeTo#incidence",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "29fb3e1ef136",
    "62d338c96918",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
@@ -51377,13 +53275,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "ed91f9804d2d",
    "f2237aae2f0f",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.graph.edgeTo#incidence",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "bcdfde436305",
-   "6a88c96b0f34",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -52025,6 +53916,13 @@
   ],
   [
    "relation.derivedBy.graph.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -52279,6 +54177,76 @@
    "relation.derivedBy.graph.from",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.from",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -52677,13 +54645,6 @@
   [
    "relation.derivedBy.graph.from",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.from",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -52733,13 +54694,6 @@
   [
    "relation.derivedBy.graph.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -52748,13 +54702,6 @@
    "relation.derivedBy.graph.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -53012,6 +54959,48 @@
   ],
   [
    "relation.derivedBy.graph.from#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "549d82a1b95c",
+   "b69ffb6e8a6f",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.from#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "954836a4ce81",
+   "478f542c8bb0",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.from#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "8a87c67856b2",
+   "261c9de51602",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.from#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "0af8658887e8",
+   "1e94188308cb",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.from#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "c7009d072c5d",
+   "b55d097d8093",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.from#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "c7009d072c5d",
+   "b55d097d8093",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.from#incidence",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "43d9b183c358",
    "3e125c3e87dc",
@@ -53041,13 +55030,6 @@
   [
    "relation.derivedBy.graph.from#incidence",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "90fbd4ae1ff3",
-   "10822c536d4d",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.graph.from#incidence",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "5f3f51c69fb8",
    "62d338c96918",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
@@ -53057,13 +55039,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "281f69c3157c",
    "f2237aae2f0f",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.graph.from#incidence",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "b4918084710f",
-   "6a88c96b0f34",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -53705,6 +55680,13 @@
   ],
   [
    "relation.derivedBy.graph.value",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -53959,6 +55941,76 @@
    "relation.derivedBy.graph.value",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.graph.value",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -54357,13 +56409,6 @@
   [
    "relation.derivedBy.graph.value",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.value",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -54413,13 +56458,6 @@
   [
    "relation.derivedBy.graph.value",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.value",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -54428,13 +56466,6 @@
    "relation.derivedBy.graph.value",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.graph.value",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -54692,6 +56723,41 @@
   ],
   [
    "relation.derivedBy.graph.value#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "50ecf444b22b",
+   "89de6d2985c8",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.value#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "509f74fc93fc",
+   "30ed4cc0fadd",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.value#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "509f74fc93fc",
+   "30ed4cc0fadd",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.value#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "fdb7f5a01caf",
+   "ea501dd12f7d",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.value#incidence",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "de946ca85e8b",
+   "07a6d7f01f8f",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.graph.value#incidence",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "719b62352346",
    "cf693c7acbad",
@@ -54723,13 +56789,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "e7ebaae6154b",
    "f2237aae2f0f",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.graph.value#incidence",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "a56b599aad76",
-   "f4c24c2cc944",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -55651,6 +57710,13 @@
   ],
   [
    "relation.derivedBy.join.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -55905,6 +57971,76 @@
    "relation.derivedBy.join.from",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.from",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -56303,13 +58439,6 @@
   [
    "relation.derivedBy.join.from",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.join.from",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -56359,13 +58488,6 @@
   [
    "relation.derivedBy.join.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.join.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -56374,13 +58496,6 @@
    "relation.derivedBy.join.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.join.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -57282,6 +59397,13 @@
   ],
   [
    "relation.derivedBy.join.with",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -57536,6 +59658,76 @@
    "relation.derivedBy.join.with",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.join.with",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -57934,13 +60126,6 @@
   [
    "relation.derivedBy.join.with",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.join.with",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -57990,13 +60175,6 @@
   [
    "relation.derivedBy.join.with",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.join.with",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -58005,13 +60183,6 @@
    "relation.derivedBy.join.with",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.join.with",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -58563,6 +60734,55 @@
   ],
   [
    "relation.derivedBy.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "e9f800924425",
+   "30e21f08aaec",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "043aa84d7ebd",
+   "177d23afc146",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "cd58c84191b2",
+   "25267fc1ad26",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "e3fc06112340",
+   "539f8e0cc194",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "aaeaf21332ad",
+   "9b97ee0f8416",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "96663c7016f2",
+   "65899cfc243f",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "b87e53351c46",
+   "37c18b2390d0",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "0dfc28af1ea1",
    "df0c30ca38d9",
@@ -58739,13 +60959,6 @@
   [
    "relation.derivedBy.kind",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "b88e5e220e63",
-   "1814eb6e8d52",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "0abcc8041f20",
    "04d0c99bfa0b",
    "forget-value:absent>hole:legacy-invalid"
@@ -58795,13 +61008,6 @@
   [
    "relation.derivedBy.kind",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "830b273a1bc8",
-   "d58907f46faa",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "c8d32bc0c314",
    "dfdb6a5c21d6",
    "forget-value:absent>hole:legacy-invalid"
@@ -58811,13 +61017,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "2755da9515a9",
    "b38408ad1192",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "576a8491cfb4",
-   "ab685efb1a4a",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -59193,6 +61392,48 @@
   ],
   [
    "relation.derivedBy.kind:aggregate-to-grain~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "32240673f9d2",
+   "dd4faacee2c2",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "3ae979b50624",
+   "b44ba2e9d347",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "38c6e7505546",
+   "32f01c15362c",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "f661c333e39b",
+   "10572c00e37e",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "c0d0f8ce896c",
+   "eb37f7681983",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "9cafcacb0086",
+   "04e9be862347",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~graph",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "0e978e44c688",
    "85b18dfe999f",
@@ -59292,13 +61533,6 @@
   [
    "relation.derivedBy.kind:aggregate-to-grain~graph",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "f9da54e4a59a",
-   "8f80c033b290",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:aggregate-to-grain~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "c1a97ac90c86",
    "e1f17cb58b1e",
    "merge-enum-members:scalar>class:legacy-invalid"
@@ -59308,13 +61542,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "162a8cca6d20",
    "be5b4ce46ad2",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:aggregate-to-grain~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "fd98a5d3e1b5",
-   "af3cb39944c0",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -59635,6 +61862,13 @@
   [
    "relation.derivedBy.kind:aggregate-to-grain~nest",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "a46236a349d0",
+   "46e4da9ea317",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~nest",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "a19d8f920049",
    "6587426d5d94",
    "merge-enum-members:scalar>class:legacy-invalid"
@@ -59714,13 +61948,6 @@
    "FX_NESTED_SUBTOTAL_OFF_HIERARCHY",
    "9f073306eb8f",
    "6e523cdbbdde",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:aggregate-to-grain~nest",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "5d80d4dd47c7",
-   "c66114b8f3ed",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -60062,6 +62289,13 @@
   [
    "relation.derivedBy.kind:aggregate-to-grain~project",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "1167cd730a7e",
+   "3cb9d2965afb",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:aggregate-to-grain~project",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "0e978e44c688",
    "2b1dd8f02df1",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -60128,13 +62362,6 @@
    "47c1b3b25b7e",
    "f7ac172a1e5b",
    "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.kind:aggregate-to-grain~project",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "116cdf1ce84b",
-   "d7cc233777c9",
-   "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
    "relation.derivedBy.kind:aggregate-to-grain~project",
@@ -60264,6 +62491,48 @@
   ],
   [
    "relation.derivedBy.kind:bin~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "3ea109be8659",
+   "e9b7582bd235",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "5dd8c8547c30",
+   "9f78e17e8eb0",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "f6cbe0d41da3",
+   "11020552b14a",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "33ff69a6e81e",
+   "eea1ffc9a007",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "5a3d53eb7be9",
+   "95aa35424bc5",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "310bb5fbcd82",
+   "3c96d646ee3a",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~graph",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "a1e25454c9f9",
    "318d2cb745ba",
@@ -60335,13 +62604,6 @@
   [
    "relation.derivedBy.kind:bin~graph",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "3eb9aad1e769",
-   "9a7521a1baf9",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:bin~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "50fec62c348d",
    "a8676cf6d786",
    "merge-enum-members:scalar>class:legacy-invalid"
@@ -60351,13 +62613,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "d5669e63dda0",
    "33ccebc0503e",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:bin~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "dd045ea29ca7",
-   "447efec7fbef",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -60580,6 +62835,13 @@
   [
    "relation.derivedBy.kind:bin~project",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "544ddfba337c",
+   "8ee29dccf0b5",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:bin~project",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "a1e25454c9f9",
    "33ca76d47ed6",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -60618,13 +62880,6 @@
    "c05416e98c08",
    "765a1625c5ca",
    "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.kind:bin~project",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "5654e3fd8f13",
-   "e983a31f96db",
-   "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
    "relation.derivedBy.kind:bin~project",
@@ -60901,6 +63156,48 @@
   ],
   [
    "relation.derivedBy.kind:join~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "4269889809e4",
+   "1a5e64a5c51b",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "42af05bdc15e",
+   "7d8d24e8fa2e",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "aeaf671d0fa1",
+   "2b3ceda11e60",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "7ce88224d8b1",
+   "93b3e1e2b7b7",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "9b91d2599956",
+   "919d064ac9f4",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "832be11c6c97",
+   "393361648053",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~graph",
    "FX_ORDER_REVENUE_SUMMED_AFTER_LINE_JOIN",
    "f7d93d2c3af9",
    "705d0423277b",
@@ -60965,13 +63262,6 @@
   [
    "relation.derivedBy.kind:join~graph",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "ee61a7b7fec3",
-   "ca8f89fb4608",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:join~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "2d326b22161c",
    "d5a76a3d7818",
    "merge-enum-members:scalar>class:legacy-invalid"
@@ -60981,13 +63271,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "0f8ee05ca725",
    "dcfa9007a8ac",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:join~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "dbb222cd71bb",
-   "61fb86c2ce57",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -61093,6 +63376,13 @@
    "FX_N_NESTED_SUBTOTAL_AT_PREFIX_PATCHED",
    "a9e04a34daf0",
    "04368209cc1f",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~nest",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "d2fbd4bf625a",
+   "cc11a9fd7ed6",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -61212,13 +63502,6 @@
    "FX_NESTED_SUBTOTAL_OFF_HIERARCHY",
    "14c3d1c71df4",
    "c11022edbdcb",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:join~nest",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "96d21a9de824",
-   "a7a2369317cb",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -61440,6 +63723,13 @@
   ],
   [
    "relation.derivedBy.kind:join~project",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "722747ef4752",
+   "cb4b82fa228a",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:join~project",
    "FX_ORDER_REVENUE_SUMMED_AFTER_LINE_JOIN",
    "f7d93d2c3af9",
    "b165c784c8b4",
@@ -61472,13 +63762,6 @@
    "4c6125a89284",
    "a352cd6f7bd9",
    "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.kind:join~project",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "3c3a167bdf56",
-   "085da55374b8",
-   "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
    "relation.derivedBy.kind:join~project",
@@ -61616,6 +63899,13 @@
   [
    "relation.derivedBy.kind:nest~bin",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
+   "9d18a62f9911",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~bin",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "0e978e44c688",
    "94de5a4e010e",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -61731,13 +64021,6 @@
    "d60907c98efd",
    "b4130f8ccef9",
    "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:nest~bin",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "310f1bf90ed1",
-   "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
    "relation.derivedBy.kind:nest~bin",
@@ -61895,6 +64178,55 @@
   ],
   [
    "relation.derivedBy.kind:nest~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "01890dbd7a06",
+   "7b8565b76a79",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "9772e33a5ccc",
+   "bbee9e7d145d",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b9d7d7242364",
+   "d8a9a19b6de3",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "28c643617d5b",
+   "3e58f2119803",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "eb1fa8ab7a8e",
+   "970f350b6e0d",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "ea6f0bcd15f2",
+   "81475d148f3a",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~graph",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
+   "8d9d929c4dac",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~graph",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "0e978e44c688",
    "5e3a6f215db5",
@@ -61980,13 +64312,6 @@
   [
    "relation.derivedBy.kind:nest~graph",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "eaae0ce51ae9",
-   "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.kind:nest~graph",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "20930aa75caa",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -62036,13 +64361,6 @@
   [
    "relation.derivedBy.kind:nest~graph",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "00a24ae5e56b",
-   "d81589fca04c",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:nest~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "65d81301116a",
    "0f526318860e",
    "merge-enum-members:scalar>class:legacy-invalid"
@@ -62052,13 +64370,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "7a9274564440",
    "2ff55249d9d9",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:nest~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "8701adfa3c53",
-   "b4b627abf4af",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -62169,6 +64480,13 @@
   [
    "relation.derivedBy.kind:nest~normalize",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
+   "74003af85327",
+   "merge-enum-members:scalar>class:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~normalize",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "0e978e44c688",
    "54a67ec70018",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -62270,13 +64588,6 @@
    "0f62b9f249c5",
    "c28522301ba1",
    "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:nest~normalize",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "30f7bb55365b",
-   "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
    "relation.derivedBy.kind:nest~normalize",
@@ -62386,6 +64697,13 @@
   [
    "relation.derivedBy.kind:nest~project",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "53b1fd002ae4",
+   "fb19c4841053",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:nest~project",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "0e978e44c688",
    "ee9163c32947",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -62466,13 +64784,6 @@
    "47c1b3b25b7e",
    "55cc67120df3",
    "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.kind:nest~project",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "a9617c6fe5af",
-   "bd244d01fde4",
-   "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
    "relation.derivedBy.kind:nest~project",
@@ -62595,6 +64906,48 @@
   ],
   [
    "relation.derivedBy.kind:normalize~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "9b00dfb834d9",
+   "a2006be03bed",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:normalize~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "8fa0d2b8d48f",
+   "eb4ad0444dd4",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:normalize~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "dd31d9883429",
+   "9f8c649bbb0b",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:normalize~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "37640b78fff8",
+   "8fdea1bdf844",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:normalize~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "adc8315edffa",
+   "66c4d450942b",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:normalize~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "f3efe1e78233",
+   "42c8826de5f0",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:normalize~graph",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "1a0cde1901ab",
    "dcdcbc013fd0",
@@ -62652,13 +65005,6 @@
   [
    "relation.derivedBy.kind:normalize~graph",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "eaa747963271",
-   "1b64152e620b",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:normalize~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "95b4c07a5a7b",
    "9df4635dd35d",
    "merge-enum-members:scalar>class:legacy-invalid"
@@ -62668,13 +65014,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "0968611dc917",
    "76c91c698046",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:normalize~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "bafda9fb3aed",
-   "96a2410ddba5",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -62743,6 +65082,13 @@
   [
    "relation.derivedBy.kind:normalize~project",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "1cc6f5adf0b4",
+   "565cdc160ac7",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:normalize~project",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "1a0cde1901ab",
    "cc3352a218be",
    "merge-enum-members:scalar>class:legacy-valid"
@@ -62767,13 +65113,6 @@
    "17b9ed4d4bbf",
    "9e8b046ed95e",
    "merge-enum-members:scalar>class:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.kind:normalize~project",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "055c7c19dd8f",
-   "3d2261327b54",
-   "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
    "relation.derivedBy.kind:normalize~project",
@@ -62889,9 +65228,51 @@
   ],
   [
    "relation.derivedBy.kind:project~graph",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "53d5972bc92c",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "25761e899a09",
+   "c9b0b77ff102",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:project~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "081dd9a531a7",
+   "cc287c3c77ca",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:project~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "85a4e1686a62",
+   "d92266a47a01",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:project~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "ec4db5628750",
+   "ed0f596e35e2",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:project~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b271eda4074d",
+   "5e4fb8e97dac",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:project~graph",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "424aa31936df",
+   "859416e49dd8",
+   "merge-enum-members:scalar>class:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.kind:project~graph",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
+   "69fc8a224a5f",
    "merge-enum-members:scalar>class:legacy-valid"
   ],
   [
@@ -62946,13 +65327,6 @@
   [
    "relation.derivedBy.kind:project~graph",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "a2bd68e22ae4",
-   "9bf0d030a50c",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:project~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "e7e81b632dbd",
    "e804fc0c9340",
    "merge-enum-members:scalar>class:legacy-invalid"
@@ -62962,13 +65336,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "0b086ef2d1dd",
    "79090aa1db32",
-   "merge-enum-members:scalar>class:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.kind:project~graph",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "511eb0cc2cf2",
-   "a686722d625d",
    "merge-enum-members:scalar>class:legacy-invalid"
   ],
   [
@@ -63610,6 +65977,13 @@
   ],
   [
    "relation.derivedBy.nest.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -63864,6 +66238,76 @@
    "relation.derivedBy.nest.from",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.from",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -64262,13 +66706,6 @@
   [
    "relation.derivedBy.nest.from",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.nest.from",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -64318,13 +66755,6 @@
   [
    "relation.derivedBy.nest.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.nest.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -64333,13 +66763,6 @@
    "relation.derivedBy.nest.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.nest.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -64605,6 +67028,13 @@
   [
    "relation.derivedBy.nest.from#incidence",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "230c375b89c7",
+   "15b4b3064813",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.nest.from#incidence",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "2b6c2ecc0361",
    "0e978e44c688",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
@@ -64684,13 +67114,6 @@
    "FX_NESTED_SUBTOTAL_OFF_HIERARCHY",
    "16ce220292ac",
    "47c1b3b25b7e",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.nest.from#incidence",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "d6a8f60db43d",
-   "e1e5c00eb44f",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -65353,6 +67776,13 @@
   ],
   [
    "relation.derivedBy.nest.levels",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -65607,6 +68037,76 @@
    "relation.derivedBy.nest.levels",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.nest.levels",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -66005,13 +68505,6 @@
   [
    "relation.derivedBy.nest.levels",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.nest.levels",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -66061,13 +68554,6 @@
   [
    "relation.derivedBy.nest.levels",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.nest.levels",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -66076,13 +68562,6 @@
    "relation.derivedBy.nest.levels",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.nest.levels",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -66348,6 +68827,13 @@
   [
    "relation.derivedBy.nest.levels#arity",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "ec10d7432fcd",
+   "15b4b3064813",
+   "forget-reference-arity:absent>scalar:legacy-invalid"
+  ],
+  [
+   "relation.derivedBy.nest.levels#arity",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "2f476d878b61",
    "0e978e44c688",
    "forget-reference-arity:absent>scalar:legacy-invalid"
@@ -66427,13 +68913,6 @@
    "FX_NESTED_SUBTOTAL_OFF_HIERARCHY",
    "80470e5245aa",
    "47c1b3b25b7e",
-   "forget-reference-arity:absent>scalar:legacy-invalid"
-  ],
-  [
-   "relation.derivedBy.nest.levels#arity",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "3f3296ba9d5e",
-   "e1e5c00eb44f",
    "forget-reference-arity:absent>scalar:legacy-invalid"
   ],
   [
@@ -66530,6 +69009,13 @@
   [
    "relation.derivedBy.nest.levels#incidence",
    "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "7848c8371e16",
+   "a94445d9c9a8",
+   "forget-reference-incidence:scalar>scalar:legacy-valid"
+  ],
+  [
+   "relation.derivedBy.nest.levels#incidence",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
    "3898a4233807",
    "80f1ba47c640",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
@@ -66602,13 +69088,6 @@
    "FX_NESTED_SUBTOTAL_OFF_HIERARCHY",
    "b40ae249ebf9",
    "c81acef3588b",
-   "forget-reference-incidence:scalar>scalar:legacy-valid"
-  ],
-  [
-   "relation.derivedBy.nest.levels#incidence",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e24441765eba",
-   "c9a727d731ae",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -67271,6 +69750,13 @@
   ],
   [
    "relation.derivedBy.normalize.field",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -67525,6 +70011,76 @@
    "relation.derivedBy.normalize.field",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.field",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -67923,13 +70479,6 @@
   [
    "relation.derivedBy.normalize.field",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.normalize.field",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -67979,13 +70528,6 @@
   [
    "relation.derivedBy.normalize.field",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.normalize.field",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -67994,13 +70536,6 @@
    "relation.derivedBy.normalize.field",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.normalize.field",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -68881,6 +71416,13 @@
   ],
   [
    "relation.derivedBy.normalize.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -69135,6 +71677,76 @@
    "relation.derivedBy.normalize.from",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.normalize.from",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -69533,13 +72145,6 @@
   [
    "relation.derivedBy.normalize.from",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.normalize.from",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -69589,13 +72194,6 @@
   [
    "relation.derivedBy.normalize.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.normalize.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -69604,13 +72202,6 @@
    "relation.derivedBy.normalize.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.normalize.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -70505,6 +73096,13 @@
   ],
   [
    "relation.derivedBy.project.from",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -70759,6 +73357,76 @@
    "relation.derivedBy.project.from",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.from",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -71157,13 +73825,6 @@
   [
    "relation.derivedBy.project.from",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.project.from",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -71213,13 +73874,6 @@
   [
    "relation.derivedBy.project.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.project.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -71228,13 +73882,6 @@
    "relation.derivedBy.project.from",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.project.from",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -71457,9 +74104,9 @@
   ],
   [
    "relation.derivedBy.project.from#incidence",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "a122bc6fcd25",
-   "e1e5c00eb44f",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "8953b7682b4b",
+   "15b4b3064813",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -72122,6 +74769,13 @@
   ],
   [
    "relation.derivedBy.project.keep",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -72376,6 +75030,76 @@
    "relation.derivedBy.project.keep",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "relation.derivedBy.project.keep",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -72774,13 +75498,6 @@
   [
    "relation.derivedBy.project.keep",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.project.keep",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -72830,13 +75547,6 @@
   [
    "relation.derivedBy.project.keep",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.project.keep",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -72845,13 +75555,6 @@
    "relation.derivedBy.project.keep",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "relation.derivedBy.project.keep",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -73074,9 +75777,9 @@
   ],
   [
    "relation.derivedBy.project.keep#arity",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "131b910c116c",
-   "e1e5c00eb44f",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "850407991d4e",
+   "15b4b3064813",
    "forget-reference-arity:absent>scalar:legacy-valid"
   ],
   [
@@ -73116,9 +75819,9 @@
   ],
   [
    "relation.derivedBy.project.keep#incidence",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
-   "2148f6761295",
-   "e1e5c00eb44f",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "07d9b1e981ab",
+   "15b4b3064813",
    "forget-reference-incidence:scalar>scalar:legacy-valid"
   ],
   [
@@ -73781,6 +76484,13 @@
   ],
   [
    "relation.derivedBy.project.keep#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -74035,6 +76745,76 @@
    "relation.derivedBy.project.keep#order",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "relation.derivedBy.project.keep#order",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "9436ed6816ee",
    "-",
    "only-legacy-coordinate"
   ],
@@ -74433,13 +77213,6 @@
   [
    "relation.derivedBy.project.keep#order",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "ef849e360558",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "relation.derivedBy.project.keep#order",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "27efefccbc2c",
    "-",
    "only-legacy-coordinate"
@@ -74489,13 +77262,6 @@
   [
    "relation.derivedBy.project.keep#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "relation.derivedBy.project.keep#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "only-legacy-coordinate"
@@ -74504,13 +77270,6 @@
    "relation.derivedBy.project.keep#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "relation.derivedBy.project.keep#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "only-legacy-coordinate"
   ],
@@ -75342,6 +78101,13 @@
   ],
   [
    "relation.grain",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "5ca2238314a7",
+   "87fd0ce5033f",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "8737fecb4544",
    "47868b9751c0",
@@ -75597,6 +78363,76 @@
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "1d71561967eb",
    "b21841e87e6c",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "a503ff52d8ae",
+   "612819b06c82",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "eab99b464be3",
+   "fa1f62b3efe4",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "6b1935073e80",
+   "389203e0c6d7",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b0fc24d219cc",
+   "cf937f72ac92",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "8b0c57d81565",
+   "04fd1b3cabf7",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "94bdb0c9f69e",
+   "59173131df7c",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "fa6f593300a5",
+   "d11658743e91",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "e6e8136fab53",
+   "0bf1977130c3",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bbea3f11fa4f",
+   "a11e7e80e155",
+   "forget-value:absent>hole:legacy-invalid"
+  ],
+  [
+   "relation.grain",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "c90f6326bcda",
+   "f3a2db525e2e",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -75994,13 +78830,6 @@
   [
    "relation.grain",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "27edcb8bc0e2",
-   "a413c9e7cad8",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "relation.grain",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "397fcabc7462",
    "0cf21bc88a49",
    "forget-value:absent>hole:legacy-invalid"
@@ -76050,13 +78879,6 @@
   [
    "relation.grain",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "98ac06e26c5a",
-   "a29212085719",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "relation.grain",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "b28f75bcb546",
    "0f04019d29bf",
    "forget-value:absent>hole:legacy-invalid"
@@ -76066,13 +78888,6 @@
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "e0afc9c3cbac",
    "2d5833309de1",
-   "forget-value:absent>hole:legacy-invalid"
-  ],
-  [
-   "relation.grain",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "9804efd6ead7",
-   "e016437ccea3",
    "forget-value:absent>hole:legacy-invalid"
   ],
   [
@@ -76903,6 +79718,13 @@
   ],
   [
    "structure.peers[]",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -77157,6 +79979,76 @@
    "structure.peers[]",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "new-no-plan"
+  ],
+  [
+   "structure.peers[]",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "new-no-plan"
   ],
@@ -77555,13 +80447,6 @@
   [
    "structure.peers[]",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "structure.peers[]",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "new-no-plan"
@@ -77611,13 +80496,6 @@
   [
    "structure.peers[]",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "structure.peers[]",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "new-no-plan"
@@ -77626,13 +80504,6 @@
    "structure.peers[]",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "new-no-plan"
-  ],
-  [
-   "structure.peers[]",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "new-no-plan"
   ],
@@ -78576,6 +81447,13 @@
   ],
   [
    "structure.peers[]#order",
+   "FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED",
+   "2f546ffb7dcd",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
    "FX_CELLS_SUM_PERMITS_SUPPRESSED_NO_ROWS_PATCHED",
    "812a71a2e309",
    "-",
@@ -78830,6 +81708,76 @@
    "structure.peers[]#order",
    "FX_PEERS_AGGREGATE_TO_DIFFERENT_TARGETS_PATCHED",
    "521a8c49b3d1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED",
+   "b0ef2435dcc1",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_READINGS_BINNED_NO_CLOSURE_PATCHED",
+   "b1e8e304f518",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED",
+   "d28ab8d8cf3c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b69ffb6e8a6f",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "478f542c8bb0",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "261c9de51602",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "1e94188308cb",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "b55d097d8093",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED",
+   "bf99ab61122c",
+   "-",
+   "only-legacy-coordinate"
+  ],
+  [
+   "structure.peers[]#order",
+   "FX_PROJECT_DROPS_NEST_LEVEL_PATCHED",
+   "15b4b3064813",
    "-",
    "only-legacy-coordinate"
   ],
@@ -79228,13 +82176,6 @@
   [
    "structure.peers[]#order",
    "FX_PROJECT_DROPS_NEST_LEVEL",
-   "e1e5c00eb44f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "structure.peers[]#order",
-   "FX_PROJECT_DROPS_NEST_LEVEL",
    "09bfb625b470",
    "-",
    "only-legacy-coordinate"
@@ -79284,13 +82225,6 @@
   [
    "structure.peers[]#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "10822c536d4d",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "structure.peers[]#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "62d338c96918",
    "-",
    "only-legacy-coordinate"
@@ -79299,13 +82233,6 @@
    "structure.peers[]#order",
    "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
    "f2237aae2f0f",
-   "-",
-   "only-legacy-coordinate"
-  ],
-  [
-   "structure.peers[]#order",
-   "FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE",
-   "6a88c96b0f34",
    "-",
    "only-legacy-coordinate"
   ],

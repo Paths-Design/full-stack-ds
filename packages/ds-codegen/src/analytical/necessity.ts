@@ -1,19 +1,10 @@
 /**
  * Necessity-witness harness (REL-FIELD-ALGEBRA-02 Phase B, invariants 5-8).
  *
- * External to the engine by construction: nothing here imports `engines.ts`
- * or `judgment.ts`. A witness's required outcomes come from the frozen oracle
- * (corpus cases, their admissible neighbours, obligation triads), from the
- * pre-harness holdout expectations, or from a hand adjudication that cites its
- * cause; never from engine output. What the harness proves is a property of
- * the REPRESENTATION: two structures the oracle must tell apart become
- * indistinguishable once a coordinate is erased.
- *
- * Coordinate states are exactly two (invariant 4): `ratified` (a witness in
- * `witnesses.json` holds for it) or `not-yet-admitted` (an entry in
- * `removals.json`). Stage-1 coordinates the kernel carries under another name
- * (the D6 factorization, merged enum members) are mapped to the kernel
- * coordinate that witnesses them; the map is data in `removals.json`.
+ * Expected outcomes come from corpus cases, their neighbours, triads,
+ * holdouts or a hand adjudication. The engine checks authored patches
+ * against those expectations. A collision must be attributable to the
+ * named distinction. Primitive standing also requires a support check.
  */
 import * as fs from "node:fs";
 import { Ajv } from "ajv";
@@ -27,8 +18,8 @@ import { type BoundaryFinding, checkDerivations } from "./derivation.js";
 import { judge } from "./engines.js";
 import { codesOf, termsOf } from "./judgment.js";
 import { type ErasurePlan, resolveSlots, type StructuralLocator } from "./erasure-plan.js";
-import { canonical, collides, declaredNonCommuting, distinctListingImages, erase, eraseAll, planFor } from "./quotient.js";
-import { loadQuotientValidator, markersIn } from "./quotient-image.js";
+import { canonical, canonicalErasure, collides, comparisonInput, declaredNonCommuting, distinctListingImages, erase, eraseAll, nameBlindImage, planFor } from "./quotient.js";
+import { loadQuotientValidator, markersIn, type QuotientImage } from "./quotient-image.js";
 import type { RelationalStructure } from "./relation-model.js";
 import { type Fixture, loadFixtureValidator, parseFixtures } from "./structure.js";
 import { censusById, claimedFootprints, primitiveSupport } from "./support.js";
@@ -186,7 +177,7 @@ export function corpusSupplied(oracle: Oracle): { codes: Set<string>; terms: Set
  * `admissible` is always in the pool — it is the absence of a finding, which is
  * what a legal near-neighbour supplies. The two refusals are the interesting
  * ones: an `illegal` that names no diagnostic (the shape a boundary refusal takes
- * at the engine, which sees no corpus cause) and any `REL_DERIVATION_*` code
+ * at the engine, which sees no corpus cause) and any `DERIVATION_DIAG` code
  * named explicitly. Both say the declaration does not type, not that the
  * coordinate carries a distinction the corpus can decide.
  */
@@ -194,7 +185,8 @@ export function outsidePool(outcome: Outcome, pool: { codes: Set<string>; terms:
   if (outcome.status === "admissible") return undefined;
   if (outcome.status === "illegal") {
     if (outcome.codes.length === 0) return "illegal names no diagnostic, so no cause is cited";
-    const boundary = outcome.codes.filter((c) => c.startsWith("REL_DERIVATION_"));
+    const refusals = new Set<string>(Object.values(DERIVATION_DIAG));
+    const boundary = outcome.codes.filter((c) => refusals.has(c));
     if (boundary.length > 0) return `${boundary.join(", ")} is a well-formedness refusal, which carries no corpus case`;
     const unknown = outcome.codes.filter((c) => !pool.codes.has(c));
     if (unknown.length > 0) return `${unknown.join(", ")} is not a diagnostic the corpus asserts`;
@@ -229,12 +221,17 @@ export function loadOracle(contractsDir = CONTRACTS_DIR, doctrinePath = DOCTRINE
     table.set(t.hostile, { outcome: outcomeFrom("illegal", [t.hostileDiagnostic]), source: `triad:${term}:hostile` });
   }
   for (const item of holdout.items) {
+    // Read both occurrence domains directly from the hand adjudication.
+    // Eligibility as a witness is a separate decision in outsidePool.
+    const codes = item.expected.diagnostics.map(([code]) => code);
+    const terms = item.expected.obligations.map(([term]) => term);
+    for (const [kind, cause] of item.expected.derivations ?? []) {
+      if (kind === "diagnostic") codes.push(cause);
+      else if (kind === "obligation") terms.push(cause);
+      else throw new Error(`${item.fixture}: unknown derivation occurrence ${kind}`);
+    }
     table.set(item.fixture, {
-      outcome: outcomeFrom(
-        item.expected.status,
-        item.expected.diagnostics.map((d) => d[0]),
-        item.expected.obligations.map((o) => o[0]),
-      ),
+      outcome: outcomeFrom(item.expected.status, codes, terms),
       source: `holdout:${item.fixture}`,
     });
   }
@@ -323,7 +320,8 @@ export type WitnessFailure =
   /**
    * The collision is over a difference the witness does not name.
    *
-   * The measured instance: a bound incidence erasure lands on ONE arrangement
+   * Deleting two occupied holders can conflate different contents.
+   * Likewise, a bound incidence erasure lands on ONE arrangement
    * of declared names, so it destroys the arrangement collaterally — and a
    * pair whose sides hold the SAME occupant multiset at one list slot differs
    * in nothing but the arrangement, which is `#order`'s degree of freedom. A
@@ -334,13 +332,13 @@ export type WitnessFailure =
    */
   | "DIFFERENCE_MISATTRIBUTED"
   /**
-   * The authored side's required outcome is not one the corpus supplies.
+   * The resolved outcome is ineligible as semantic evidence.
    *
    * A witness side may be AUTHORED — a `{base, patch}` pair — but the judgment
    * it is required to produce must be one the corpus already licenses: a
    * diagnostic from the catalogue, an obligation term the triads carry, or
    * `admissible`, which is the ABSENCE of a finding. The boundary's own
-   * well-formedness refusals (`REL_DERIVATION_*`) are deliberately not in that
+   * well-formedness refusals (`DERIVATION_DIAG`) are deliberately not in that
    * pool, and neither is an `illegal` that names no code at all: a pair whose
    * whole distinction IS a refusal is evidence that one of the two declarations
    * does not type, not evidence about the coordinate it cites.
@@ -393,19 +391,21 @@ export interface WitnessCheck {
  * neither single coordinate suffices (invariant 7).
  */
 /**
- * True when the two stimuli differ ONLY in the arrangement of the lists the
- * owner coordinate locates: every changed path sits inside one of the owner's
- * slots, and each slot holds the SAME multiset of names on both sides — so
- * nothing moved except the positions.
+ * Attribute the difference at the claimed slots. A second coordinate can
+ * change elsewhere without turning a permutation into a membership change.
  */
-function arrangementOnlyDifference(aF: Fixture, bF: Fixture, owner: Coordinate): boolean {
+function arrangementOnlyDifference(left: Fixture, right: Fixture, owner: Coordinate): boolean {
+  // The collision comparison ignores aliases. Raw paths and field names
+  // would let an independent rename disguise a pure permutation.
+  const aF = nameBlindImage(left);
+  const bF = nameBlindImage(right);
   const plan = planFor(owner);
   if (!plan) return false;
   const inside = slotPaths(aF, plan.locator);
   const paths = changedPaths(aF, bF).filter((p) => p !== ".id");
   if (paths.length === 0 || inside.length === 0) return false;
-  if (!paths.every((p) => inside.some((sl) => p === sl || p.startsWith(`${sl}[`) || p.startsWith(`${sl}.`)))) return false;
-  const listsOf = (f: Fixture) => resolveSlots(f, plan.locator).map((s) => (s.parent as Record<string, unknown>)[s.key as string]);
+  if (!paths.some((p) => inside.some((sl) => p === sl || p.startsWith(`${sl}[`) || p.startsWith(`${sl}.`)))) return false;
+  const listsOf = (f: QuotientImage) => resolveSlots(f, plan.locator).map((s) => (s.parent as Record<string, unknown>)[s.key as string]);
   const la = listsOf(aF);
   const lb = listsOf(bF);
   if (la.length !== lb.length) return false;
@@ -442,13 +442,10 @@ export function checkWitness(
     failures.push({ code: "IDENTICAL_STIMULI", detail: "the two stimuli are the same representation" });
   }
   if (sameOutcome(a.outcome, b.outcome)) failures.push({ code: "SAME_OUTCOME", detail: JSON.stringify(a.outcome) });
-  // THE EVIDENCE POOL, ENFORCED. An authored side names its own judgment; this
-  // is what keeps that freedom from laundering a well-formedness refusal into a
-  // cause. Oracle-resolved sides need no check — the corpus supplied them by
-  // construction, which is why only the `base` variant is examined.
+  // A holdout can document a typing refusal. Resolving it by fixture id
+  // does not make that refusal evidence for a semantic distinction.
   const pool = corpusSupplied(oracle);
-  for (const [label, side] of [["a", w.a], ["b", w.b]] as const) {
-    if (!("base" in side)) continue;
+  for (const [label, side] of [["a", a], ["b", b]] as const) {
     const outside = outsidePool(side.outcome, pool);
     if (outside) failures.push({ code: "OUTCOME_NOT_CORPUS_SUPPLIED", detail: `${label}: ${outside}` });
   }
@@ -468,7 +465,11 @@ export function checkWitness(
       failures.push({ code: "OUTCOME_NOT_OBSERVED", detail: `${label}: the engine threw on this stimulus (${(e as Error).message.slice(0, 80)})` });
     }
   }
-  if (failures.length > 0 || coords.length !== w.coordinates.length) return { ok: false, failures, isolation, a, b };
+  // An ineligible outcome precludes admission, but a structurally valid
+  // stimulus can still expose an independent isolation failure.
+  if (failures.some(f => f.code !== "OUTCOME_NOT_CORPUS_SUPPLIED") || coords.length !== w.coordinates.length) {
+    return { ok: false, failures, isolation, a, b };
+  }
   // CONFLUENCE BEFORE COLLISION. A 2-set's collision is read off ONE composed
   // image per stimulus. If the composition depends on the order the two plans
   // are listed in, there is no such image, and the set is refused as evidence
@@ -476,7 +477,12 @@ export function checkWitness(
   if (coords.length > 1) {
     const plans = coords.map(planFor).filter((p): p is ErasurePlan => p !== undefined);
     for (const [label, side] of [["a", a], ["b", b]] as const) {
-      const images = distinctListingImages(side.fixture, plans);
+      // Keep the source check even when comparing positional names. A lexical
+      // sort can commute with rebinding under just one of the two spellings.
+      const raw = distinctListingImages(side.fixture, plans);
+      const input = comparisonInput(side.fixture, coords);
+      const positional = raw.length === 1 && input !== side.fixture;
+      const images = positional ? distinctListingImages(input, plans) : raw;
       if (images.length > 1) {
         // A declared pair is a known fact and says so; any other refusal is a finding.
         const declared = plans.length === 2 ? declaredNonCommuting(plans[0], plans[1]) : undefined;
@@ -484,14 +490,35 @@ export function checkWitness(
           code: "ERASURE_NOT_CONFLUENT",
           detail:
             `${label}: ${images.length} distinct images across the listings of ${w.coordinates.join(" + ")}; refused as evidence rather than normalized through one order` +
+            (positional ? "; positional comparison" : "") +
             (declared ? `; declared: ${declared}` : ""),
         });
       }
     }
-    if (failures.length > 0) return { ok: false, failures, isolation, a, b };
+    if (failures.some(f => f.code === "ERASURE_NOT_CONFLUENT")) return { ok: false, failures, isolation, a, b };
   }
-  if (canonical(eraseAll(a.fixture, coords)) !== canonical(eraseAll(b.fixture, coords))) {
+  const leftImage = canonicalErasure(a.fixture, coords);
+  const rightImage = canonicalErasure(b.fixture, coords);
+  const singlePlan = coords.length === 1 ? planFor(coords[0]!) : undefined;
+  if (leftImage !== rightImage) {
     failures.push({ code: "NO_COLLISION", detail: `erasing ${w.coordinates.join(" + ")} does not identify the stimuli` });
+  } else if (singlePlan?.operation.kind === "delete-holder") {
+    // A primitive presence witness needs a literal absent neighbour in the
+    // canonical representation. A pair of occupied holders can collide just
+    // because deletion discards their contents. Joint witnesses use the
+    // separate minimality and combined isolation checks below.
+    const leftChanged = canonical(a.fixture) !== leftImage;
+    const rightChanged = canonical(b.fixture) !== rightImage;
+    // A locator visits every matching assertion or relation, including
+    // undeclared properties. Count occupied slots, not visits or inputs.
+    const occupied = (fixture: Fixture) => resolveSlots(fixture, singlePlan.locator)
+      .filter(({ parent, key }) => Object.prototype.hasOwnProperty.call(parent, key)).length;
+    if (leftChanged === rightChanged || occupied(a.fixture) !== Number(leftChanged) || occupied(b.fixture) !== Number(rightChanged)) {
+      failures.push({
+        code: "DIFFERENCE_MISATTRIBUTED",
+        detail: `${coords[0]!.id}: presence erasure must delete exactly one holder and leave the other side unchanged`,
+      });
+    }
   }
   if (coords.length === 2) {
     for (const c of coords) {
@@ -502,7 +529,7 @@ export function checkWitness(
   // A collision is necessary evidence only for the degree of freedom that
   // produced it. A bound incidence erasure lands on ONE arrangement of
   // declared names, so it destroys the arrangement collaterally — and a pair
-  // whose entire difference is the ARRANGEMENT (the same occupant multiset at
+  // whose difference at the cited slots is the ARRANGEMENT (the same occupant multiset at
   // one list slot) is separated by order's degree of freedom, not incidence's.
   // Citing incidence over such a pair credits the coordinate with a
   // distinction its own erasure produced by collateral. Scoped to the
@@ -518,7 +545,7 @@ export function checkWitness(
     if (arrangementOnlyDifference(a.fixture, b.fixture, owner)) {
       failures.push({
         code: "DIFFERENCE_MISATTRIBUTED",
-        detail: `${c.id}: the stimuli differ only in the ARRANGEMENT of one list — ${owner.id}'s degree of freedom, which ${c.id}'s canonical rebinding also destroys — so the collision is over a difference the witness does not name; cite ${owner.id} alone or beside ${c.id}`,
+        detail: `${c.id}: the cited lists differ only in ARRANGEMENT — ${owner.id}'s degree of freedom, which ${c.id}'s canonical rebinding also destroys — so the collision is over a difference the witness does not name; cite ${owner.id} alone or beside ${c.id}`,
       });
     }
   }
@@ -798,8 +825,8 @@ export function changedPaths(before: unknown, after: unknown): string[] {
  * erasure.
  */
 const SENTINEL = "\u0000slot";
-export function slotPaths(fixture: Fixture, locator: StructuralLocator): string[] {
-  const marked = JSON.parse(JSON.stringify(fixture)) as Fixture;
+export function slotPaths(fixture: Fixture | QuotientImage, locator: StructuralLocator): string[] {
+  const marked = JSON.parse(JSON.stringify(fixture)) as QuotientImage;
   for (const s of resolveSlots(marked, locator)) (s.parent as Record<string, unknown>)[s.key as string] = SENTINEL;
   const changed = changedPaths(fixture, marked);
   return changed.filter((p) => !changed.some((q) => q !== p && p.startsWith(`${q}.`)) && !changed.some((q) => q !== p && p.startsWith(`${q}[`)));
@@ -836,8 +863,10 @@ export function checkCombinedIsolation(
   check: DerivationChecker = checkDerivations,
   lookup: PlanLookup = planFor,
 ): IsolationResult {
-  const before = fixture as unknown as Record<string, unknown>;
-  const after = eraseAll(fixture, coords) as unknown as Record<string, unknown>;
+  // Check isolation on the same representation used for collision.
+  const input = comparisonInput(fixture, coords);
+  const before = input as unknown as Record<string, unknown>;
+  const after = eraseAll(input, coords) as unknown as Record<string, unknown>;
   const changed = changedPaths(before, after);
   if (changed.length === 0) return { state: "discharged", by: ["unchanged"] };
 
@@ -878,7 +907,7 @@ export function checkCombinedIsolation(
   if (unplanned.length > 0 && changed.length > 0) {
     return { state: "unevaluated", reason: `${unplanned.map((c) => c.id).join(", ")} has no erasure plan, so the union of locators does not bound the combined change` };
   }
-  const slots = plans.flatMap((p) => (p ? slotPaths(fixture, p.locator) : []));
+  const slots = plans.flatMap((p) => (p ? slotPaths(input, p.locator) : []));
   const within = (p: string) => slots.some((sl) => p === sl || p.startsWith(`${sl}.`) || p.startsWith(`${sl}[`));
   const inside = changed.filter(within);
   const impliedBy = (p: string) => inside.some((q) => q !== p && (q.startsWith(`${p}.`) || q.startsWith(`${p}[`)));
@@ -902,8 +931,10 @@ export function checkIsolation(
   check: DerivationChecker = checkDerivations,
   lookup: PlanLookup = planFor,
 ): IsolationResult {
-  const before = fixture as unknown as Record<string, unknown>;
-  const after = erase(fixture, c) as unknown as Record<string, unknown>;
+  // Check isolation on the same representation used for collision.
+  const input = comparisonInput(fixture, [c]);
+  const before = input as unknown as Record<string, unknown>;
+  const after = erase(input, c) as unknown as Record<string, unknown>;
 
   // Erasure may not manufacture a derivation-boundary defect.
   //
@@ -1052,7 +1083,7 @@ export function checkIsolation(
     // input or an underivable result means the erasure broke the structure, and a collision
     // would be that break. That is the line `codes.ts` draws, and this does not move it.
     const isolationPlan = lookup(c);
-    const isolationSlots = isolationPlan ? slotPaths(fixture, isolationPlan.locator) : [];
+    const isolationSlots = isolationPlan ? slotPaths(input, isolationPlan.locator) : [];
     const withinSlot = (p: string) => isolationSlots.some((sl) => p === sl || p.startsWith(`${sl}.`) || p.startsWith(`${sl}[`));
     // A CONTAINER that holds the slot counts as the slot: `changedPaths` reports the parent
     // object alongside the leaf it lost, and the parent is an ancestor of the slot rather than
@@ -1129,7 +1160,7 @@ export function checkIsolation(
       reason: `${c.id} changed ${changed.length} path(s) and has no erasure plan, so no locator bounds where the change was allowed to reach`,
     };
   }
-  const slots = slotPaths(fixture, plan.locator);
+  const slots = slotPaths(input, plan.locator);
   const within = (p: string) => slots.some((s) => p === s || p.startsWith(`${s}.`) || p.startsWith(`${s}[`));
   const inside = changed.filter(within);
   // A container's ARITY token moves when a child is added or removed, so a

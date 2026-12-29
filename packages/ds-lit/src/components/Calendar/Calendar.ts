@@ -1,5 +1,7 @@
 // @generated:start imports
 import { LitElement, html, css } from 'lit';
+import { ref } from 'lit/directives/ref.js';
+import { FormAssociation } from "../../primitives/form-association.js";
 import { DateGridController } from "../../primitives/controllers/DateGridController.js";
 import { property } from 'lit/decorators.js';
 import { CalendarBehavior } from './CalendarBehavior.js';
@@ -12,6 +14,19 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 // @generated:start types
 export type CalendarMode = "single" | "range";
+function fsdsFormValues(value: unknown, encoding: "date" | "string", omitEmpty: boolean): string[] {
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  return values.flatMap((item: unknown) => {
+    if (encoding === "date") {
+      if (!(item instanceof Date) || !Number.isFinite(item.getTime())) return [];
+      const year = String(item.getFullYear()).padStart(4, "0");
+      return [year + "-" + String(item.getMonth() + 1).padStart(2, "0") + "-" + String(item.getDate()).padStart(2, "0")];
+    }
+    if (typeof item !== "string" || (omitEmpty && item === "")) return [];
+    return [item];
+  });
+}
+
 // @generated:end
 
 // @custom:start types
@@ -105,6 +120,7 @@ export class CalendarElement extends LitElement {
       height: var(--fsds-box-model-height, auto);
       min-height: var(--fsds-box-model-min-height, 0);
       max-height: var(--fsds-box-model-max-height, none);
+      max-inline-size: min(100%, var(--fsds-box-model-max-width, 100%));
       display: inline-block;
       box-sizing: border-box;
       background-color: var(--fsds-calendar-design-root-background-fill, var(--fsds-calendar-color-background, var(--_fsds-calendar-color-background, #ffffff)));
@@ -113,6 +129,7 @@ export class CalendarElement extends LitElement {
       border-width: var(--fsds-calendar-design-root-border-width, 1px);
       border-style: var(--fsds-calendar-design-root-border-style, solid);
       padding: var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, var(--_fsds-calendar-size-padding, 16px)));
+      padding-inline: var(--fsds-calendar-design-root-spacing-padding-inline, clamp(0px, (100% - 7 * max(1.5em, var(--fsds-calendar-design-cell-sizing-min-width, var(--fsds-calendar-size-cell, var(--_fsds-calendar-size-cell, 32px)))) - 6 * var(--fsds-calendar-design-grid-spacing-gap, 2px) - 2 * var(--fsds-calendar-design-root-border-width, 1px)) / 2, var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, var(--_fsds-calendar-size-padding, 16px)))));
       border-radius: var(--fsds-calendar-design-root-shape-radius, var(--fsds-calendar-size-radius, var(--_fsds-calendar-size-radius, 6px)));
       box-shadow: var(--fsds-calendar-design-root-elevation-shadow, var(--fsds-calendar-elevation, var(--_fsds-calendar-elevation, 0px 4px 6px #0000000d, 0px 10px 15px #0000001a)));
     }
@@ -168,6 +185,20 @@ export class CalendarElement extends LitElement {
       display: contents;
     }
 
+    .calendar__weekday {
+      padding-inline: var(--fsds-calendar-design-weekday-spacing-padding-inline, 0);
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .calendar__weekday::before {
+      content: attr(data-fsds-weekday-short);
+      display: block;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+
     .calendar__day {
       display: flex;
       align-items: center;
@@ -208,6 +239,11 @@ export class CalendarElement extends LitElement {
     }
   `;
 
+  static readonly formAssociated = true;
+  private readonly formAssociation = new FormAssociation(this, () => this.behavior.valueState, () => ({ name: this.name, disabled: this.disabled, values: fsdsFormValues(this.behavior.value, 'date', true) }));
+  formResetCallback() { this.formAssociation.reset(); }
+  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
+
   @property({ type: String }) caption?: string;
   @property({ attribute: 'aria-label', reflect: true, converter: { toAttribute: () => null } })
   override ariaLabel: string | null = null;
@@ -215,6 +251,7 @@ export class CalendarElement extends LitElement {
   @property({ attribute: false }) month?: Date;
   @property({ attribute: false }) defaultMonth?: Date;
   @property({ attribute: false }) onMonthChange?: (month: Date) => void;
+  @property({ type: String }) name?: string;
   @property({ attribute: false }) value?: Date | Date[] | null;
   @property({ attribute: false }) defaultValue?: Date | Date[] | null;
   @property({ attribute: false }) onChange?: (value: Date | Date[] | null) => void;
@@ -233,14 +270,14 @@ export class CalendarElement extends LitElement {
     return this.initializedBehavior ??= new CalendarBehavior(this, {
     value: () => this.value,
     defaultValue: this.defaultValue,
-    onChange: (v) => this.onChange?.(v),
+    onChange: (v) => { this.formAssociation.sync(); this.onChange?.(v); },
     month: () => this.month,
     defaultMonth: this.defaultMonth,
     onMonthChange: (v) => this.onMonthChange?.(v),
     get shouldCloseOnSelect() { return host.shouldCloseOnSelect; },
   });
   }
-  private dateGrid = new DateGridController(this, () => ({ value: this.behavior.value, month: this.behavior.month, mode: (this.mode ?? "single"), locale: this.locale, minDate: this.minDate, maxDate: this.maxDate, disabled: this.disabled, caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
+  private dateGrid = new DateGridController(this, () => ({ value: this.behavior.value, month: this.behavior.month, mode: (this.mode ?? "single"), locale: this.locale, minDate: this.minDate, maxDate: this.maxDate, disabled: (this.formAssociation.disabledByForm || this.disabled), caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -266,7 +303,7 @@ export class CalendarElement extends LitElement {
       <span aria-hidden="true">›</span>
     </button>
   </div>
-  <table class=${'calendar__grid'} role="grid" @keydown=${this.dateGrid.keydown} aria-label=${this.dateGrid.state.caption} aria-multiselectable=${this.dateGrid.state.multiselectable}>
+  <table class=${'calendar__grid'} ${ref(this.dateGrid.bindGrid)} role="grid" @keydown=${this.dateGrid.keydown} aria-label=${this.dateGrid.state.caption} aria-multiselectable=${this.dateGrid.state.multiselectable}>
     <thead>
       <tr role="row">
         ${(this.dateGrid.state.weekdays ?? []).map((item) => html`
@@ -288,6 +325,7 @@ export class CalendarElement extends LitElement {
       `)}
     </tbody>
   </table>
+  ${fsdsFormValues(this.behavior.value, 'date', true).map(entry => html`<input type="hidden" data-fsds-form-value="" name=${ifDefined(this.name)} .value=${entry} ?disabled=${this.disabled} />`)}
 </div>`;
   }
 }
@@ -381,6 +419,7 @@ export class CalendarHeaderElement extends LitElement {
       height: var(--fsds-box-model-height, auto);
       min-height: var(--fsds-box-model-min-height, 0);
       max-height: var(--fsds-box-model-max-height, none);
+      max-inline-size: min(100%, var(--fsds-box-model-max-width, 100%));
       display: inline-block;
       box-sizing: border-box;
       background-color: var(--fsds-calendar-design-root-background-fill, var(--fsds-calendar-color-background, var(--_fsds-calendar-color-background, #ffffff)));
@@ -389,6 +428,7 @@ export class CalendarHeaderElement extends LitElement {
       border-width: var(--fsds-calendar-design-root-border-width, 1px);
       border-style: var(--fsds-calendar-design-root-border-style, solid);
       padding: var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, var(--_fsds-calendar-size-padding, 16px)));
+      padding-inline: var(--fsds-calendar-design-root-spacing-padding-inline, clamp(0px, (100% - 7 * max(1.5em, var(--fsds-calendar-design-cell-sizing-min-width, var(--fsds-calendar-size-cell, var(--_fsds-calendar-size-cell, 32px)))) - 6 * var(--fsds-calendar-design-grid-spacing-gap, 2px) - 2 * var(--fsds-calendar-design-root-border-width, 1px)) / 2, var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, var(--_fsds-calendar-size-padding, 16px)))));
       border-radius: var(--fsds-calendar-design-root-shape-radius, var(--fsds-calendar-size-radius, var(--_fsds-calendar-size-radius, 6px)));
       box-shadow: var(--fsds-calendar-design-root-elevation-shadow, var(--fsds-calendar-elevation, var(--_fsds-calendar-elevation, 0px 4px 6px #0000000d, 0px 10px 15px #0000001a)));
     }
@@ -442,6 +482,20 @@ export class CalendarHeaderElement extends LitElement {
 
     .calendar__grid > * > * {
       display: contents;
+    }
+
+    .calendar__weekday {
+      padding-inline: var(--fsds-calendar-design-weekday-spacing-padding-inline, 0);
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .calendar__weekday::before {
+      content: attr(data-fsds-weekday-short);
+      display: block;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
     }
 
     .calendar__day {

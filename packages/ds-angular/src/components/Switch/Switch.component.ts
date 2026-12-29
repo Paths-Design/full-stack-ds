@@ -1,6 +1,7 @@
 // @generated:start imports
-import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
+import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass } from "@angular/common";
+import { watchFormReset } from "../../primitives/watch-form-reset.js";
 import { useSwitch } from "./useSwitch.js";
 import { FieldAssociationService } from "../../primitives/index.js";
 // @generated:end
@@ -24,7 +25,7 @@ export type SwitchSize = "sm" | "md" | "lg";
   imports: [NgClass],
   host: { "data-fsds-component": "switch" },
   template: `<label [ngClass]="classes()" data-fsds-box="">
-  <input [ngClass]="'switch__input'" type="checkbox" role="switch" (change)="handleCheckedChange($event)" [checked]="behavior.checked()" [disabled]="disabled" [name]="name" [value]="value" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" />
+  <input [ngClass]="'switch__input'" type="checkbox" role="switch" (change)="handleCheckedChange($event)" [checked]="behavior.checked()" [disabled]="disabled" [attr.name]="name ?? fieldAssociation?.current?.name ?? null" [attr.value]="value" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" />
   <span [ngClass]="'switch__track'" aria-hidden="true">
     <span [ngClass]="'switch__thumb'"></span>
   </span>
@@ -43,7 +44,7 @@ export class SwitchComponent {
   @Input() name?: string;
   @Input() value?: string;
   @Input() class?: string;
-  protected fieldAssociation = inject(FieldAssociationService, { optional: true });
+  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();
 
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
@@ -56,6 +57,36 @@ export class SwitchComponent {
     destroyRef: this.destroyRef,
   })));
   }
+  protected readonly nativeFormReset = (() => {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const destroy = inject(DestroyRef);
+    const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".switch__input"));
+    const reset = (event: Event) => {
+      const owner = event.target;
+      if (!controls().some(input => input.form === owner)) return;
+      const target = this.behavior.getCheckedResetTarget();
+      for (const input of controls()) {
+        if (input.form !== owner) continue;
+        input.defaultChecked = Boolean(target);
+      }
+      const finish = () => {
+        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;
+        this.behavior.resetChecked();
+        for (const input of controls()) { if (input.form === owner) { input.checked = this.behavior.checked(); } }
+      };
+      // A trusted click can reach this microtask while reset is still in capture.
+      queueMicrotask(() => {
+        if (event.eventPhase === Event.NONE) finish();
+        else setTimeout(finish, 0);
+      });
+    };
+    return () => {
+      if (typeof host.getRootNode !== "function") return;
+      const subscription = watchFormReset(controls, reset, host);
+      destroy.onDestroy(subscription.dispose);
+    };
+  })();
+  ngAfterViewInit(): void { this.nativeFormReset(); }
 
   classes(): string {
     return [
@@ -69,6 +100,8 @@ export class SwitchComponent {
 
   protected handleCheckedChange(event: Event): void {
     this.behavior.setChecked((event.target as HTMLInputElement).checked);
+    const target = event.target as HTMLInputElement;
+    queueMicrotask(() => { if (target.isConnected) target.checked = this.behavior.checked(); });
   }
 }
 // @generated:end

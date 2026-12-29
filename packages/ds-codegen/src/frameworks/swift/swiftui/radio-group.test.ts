@@ -22,11 +22,22 @@ describe("SwiftUI native radio collection", () => {
     expect(emitted).toContain("public struct ShippingChoice: View");
     expect(emitted).toContain("choices: [ShippingChoiceOption]");
     expect(emitted).toContain("controlled: value, defaultValue: initialChoice, onChange: onChoice");
-    expect(emitted).toContain("SwiftUI.Picker(caption, selection: selection.binding())");
-    expect(emitted).toContain("ForEach(choices, id: \\.key)");
-    expect(emitted).toContain("SwiftUI.Text(verbatim: item.label).tag(item.key)");
-    expect(emitted).toContain(".disabled(item.disabled ?? false)");
-    expect(emitted).toContain(".horizontalRadioGroupLayout()");
+    const branches = emitted.match(/^#if os\(macOS\)\n([\s\S]*?)^#else\n([\s\S]*?)^#endif$/m);
+    expect(branches).not.toBeNull();
+    const [, macOS, iOS] = branches!;
+    for (const branch of [macOS, iOS]) {
+      expect(branch).toContain("ForEach(choices, id: \\.key)");
+      expect(branch).toContain("SwiftUI.Text(verbatim: item.label)");
+      expect(branch).toContain(".disabled(item.disabled ?? false)");
+    }
+    expect(macOS).toContain("SwiftUI.Picker(caption, selection: selection.binding())");
+    expect(macOS).toContain("SwiftUI.Text(verbatim: item.label).tag(item.key)");
+    expect(macOS).toContain(".horizontalRadioGroupLayout()");
+    expect(iOS).toContain("selection.binding().wrappedValue = item.key");
+    expect(iOS).toContain(".accessibilityLabel(item.label)");
+    expect(iOS).toContain(".accessibilityLabel(caption)");
+    expect(iOS).toContain("selection.value == item.key ? .isSelected : []");
+    expect(iOS).toContain("if orientation == .horizontal { HStack { nativeOptions } }");
     expect(emitted).not.toContain("public struct RadioGroup");
     expect(emitted).not.toContain("[RadioGroupOption]");
   });

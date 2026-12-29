@@ -1,6 +1,7 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
+import { acceptedChannelType, hasOptionalSelection, isFormResetChannel } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
-import { dismissalGateProps } from "../../dismissal-gates.js";
+import { dismissalGateProps, documentDismissalPlan, focusedEscapeBody } from "../../dismissal-gates.js";
 /**
  * Angular behavior hook emitter — the framework-equivalent of
  * `frameworks/vue/hook-source.ts`. Produces a `useX.ts` file that
@@ -43,6 +44,7 @@ interface PrimitiveBindings {
   useScrollLock: boolean;
   usePortal: boolean;
   useAnchorToggle: boolean;
+  hasEscapeTrigger: boolean;
   /** Standalone Escape dismissal for trap-focus components (Modal). */
   useDismissal: boolean;
   /** Prop name that gates Escape dismissal (e.g. closeOnEscape). */
@@ -58,7 +60,7 @@ interface PrimitiveBindings {
 function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   const channels = ir.behavior.normalizedChannels;
   const focus = ir.behavior.focus;
-  const triggers = ir.behavior.normalizedDismissalTriggers;
+  const { useAnchor, useDismissal, hasEscapeTrigger, escapeEnabledByProp } = documentDismissalPlan(ir.behavior);
 
   const hasFocusTrap = focus?.strategy === "trap";
   const hasScrollLock = focus?.scrollLock === true;
@@ -68,23 +70,6 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   // Angular components. React (the only framework with a consumer) gates on
   // portalsRootToBody; the cross-framework portal path is a successor feature.
   const hasPortal = false;
-  const escapeTrigger = triggers.find((t) => t.event === "escape");
-  const hasEscape = escapeTrigger !== undefined;
-  const hasOutsideClick = triggers.some(
-    (t) => t.event === "outsideClick" || t.event === "overlayClick",
-  );
-  // AnchorToggle needs a boolean "open" state. Components without a boolean
-  // channel (e.g. Walkthrough's `step: number`) get standalone Dismissal
-  // instead — avoids handing AnchorToggle a number-typed value where it
-  // expects a boolean.
-  const hasBooleanOpenChannel = channels.some(
-    (c) => c.isDisclosureChannel,
-  );
-  const useAnchor =
-    !hasFocusTrap && (hasEscape || hasOutsideClick) && hasBooleanOpenChannel;
-  // Standalone dismissal for trap-focus components: outside-click is handled
-  // template-side (overlay onClick), so only Escape needs a document listener.
-  const useDismissal = !useAnchor && hasEscape;
   const compoundContainer =
     isCompoundStateContainer(ir) && !isDisclosureContainer(ir);
 
@@ -107,8 +92,9 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
     useScrollLock: hasScrollLock,
     usePortal: hasPortal,
     useAnchorToggle: useAnchor,
+    hasEscapeTrigger,
     useDismissal,
-    escapeEnabledByProp: escapeTrigger?.enabledByProp,
+    escapeEnabledByProp,
     isCompoundStateContainer: compoundContainer,
   };
 }
@@ -272,8 +258,11 @@ function generateResultInterface(
   for (const ch of bindings.useControllableState) {
     const t = ch.valueType ?? "unknown";
     const setter = `set${capitalize(ch.name)}`;
-    lines.push(`  ${ch.name}: Signal<${t}>;`);
+    lines.push(`  ${ch.name}: Signal<${acceptedChannelType(ir, ch.name, t)}>;`);
     lines.push(`  ${setter}: (next: ${t}) => void;`);
+    if (isFormResetChannel(ir, ch.name)) {
+      lines.push(`  reset${capitalize(ch.name)}: () => void;`, `  get${capitalize(ch.name)}ResetTarget: () => ${acceptedChannelType(ir, ch.name, t)};`);
+    }
   }
 
   if (
@@ -497,7 +486,10 @@ function emitAngularKeyboardHandlerFunctions(
       ? `event: KeyboardEvent, value: string`
       : `event: KeyboardEvent`;
     lines.push(`  function ${ident}(${param}): void {`);
-    if (actions.every(a => a.op.startsWith("active-"))) {
+    if (actions.every(a => a.op === "dismiss")) {
+      if (!openChannel) throw new Error("Focused dismissal requires a disclosure channel.");
+      lines.push(...focusedEscapeBody(`set${capitalize(openChannel.name)}`).map(line => "    " + line));
+    } else if (actions.every(a => a.op.startsWith("active-"))) {
       lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line));
     } else if (actions.some((a) => a.op === "select")) {
       emitAngularSelectKeydownBody(lines, ir, bindings, part);
@@ -558,17 +550,22 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     const setter = `set${capitalize(ch.name)}`;
     const t = ch.valueType ?? "unknown";
     const def = defaultExprFor(ch.defaultValueProp, t);
+    const optional = hasOptionalSelection(ir, ch.name);
+    const stateType = acceptedChannelType(ir, ch.name, t);
     const defaultExpr = ch.defaultValueProp
-      ? `options.${ch.defaultValueProp} ?? ${def}`
-      : def;
+      ? `options.${ch.defaultValueProp}${optional ? "" : ` ?? ${def}`}`
+      : optional ? "undefined" : def;
     lines.push(
-      `  const { value: ${ch.name}, set: ${setter} } = createControllableState<${t}>({`,
+      `  const { value: ${ch.name}, set: ${setter}${isFormResetChannel(ir, ch.name) ? `, reset: reset${capitalize(ch.name)}, getResetTarget: get${capitalize(ch.name)}ResetTarget` : ""} } = createControllableState<${stateType}>({`,
     );
     // options.<valueProp> is itself a getter; pass it directly.
     lines.push(`    controlled: options.${ch.valueProp},`);
     lines.push(`    defaultValue: ${defaultExpr},`);
     const selectionHandler = bindings.useAnchorToggle ? selectionChangeHandler(ir, ch.name, `options.${ch.changeHandlerProp}?.`, name => `options.${name}?.()`, "anchorToggle.setOpen(false)", "anchorToggle.anchorRef.nativeElement?.focus()", name => `options.${name}`) : undefined;
-    lines.push(`    onChange: ${selectionHandler ?? `options.${ch.changeHandlerProp}`},`);
+    const radioHandler = optional
+      ? `(next) => { if (next !== undefined) options.${ch.changeHandlerProp}?.(next); }`
+      : undefined;
+    lines.push(`    onChange: ${radioHandler ?? selectionHandler ?? `options.${ch.changeHandlerProp}`},`);
     lines.push(`  });`);
     lines.push(``);
   }
@@ -579,12 +576,13 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
 
   if (bindings.useAnchorToggle && openChannel) {
     // Only emit defaultOpen when the contract declares one for the open
-    // channel — components like Toast omit it (external state controller).
+    // channel.
     const defaultOpenLine = openChannel.defaultValueProp
       ? `    defaultOpen: options.${openChannel.defaultValueProp} ?? false,`
       : `    defaultOpen: false,`;
     lines.push(
       `  const anchorToggle = createAnchorToggle({`,
+      ...(!bindings.hasEscapeTrigger ? ["    closeOnEscape: false,"] : []),
       `    open: options.${openChannel.valueProp},`,
       defaultOpenLine,
       `    onOpenChange: options.${openChannel.changeHandlerProp},`,
@@ -686,6 +684,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     } else {
       lines.push(`    ${ch.name},`);
       lines.push(`    ${setter},`);
+      if (isFormResetChannel(ir, ch.name)) lines.push(`    reset${capitalize(ch.name)},`, `    get${capitalize(ch.name)}ResetTarget,`);
     }
   }
   if (bindings.useAnchorToggle) {

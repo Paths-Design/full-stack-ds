@@ -2,6 +2,7 @@
 import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, effect, signal, ViewChild, ElementRef, Injector, runInInjectionContext, untracked, type OnInit, type OnDestroy } from "@angular/core";
 import { NgClass, NgIf } from "@angular/common";
 import { StackComponent } from "../../primitives/index.js";
+import { IconComponent } from "../Icon/Icon.component.js";
 import { useToast } from "./useToast.js";
 import { createAutoDismiss } from "../../primitives/index.js";
 // @generated:end
@@ -25,11 +26,11 @@ let nextInstanceId = 0;
 @Component({
   selector: "fsds-toast",
   standalone: true,
-  imports: [NgClass, NgIf],
+  imports: [NgClass, NgIf, IconComponent],
   host: { "data-fsds-component": "toast" },
   template: `<div [ngClass]="classes()" [attr.aria-label]="regionLabel" [attr.aria-live]="(politeness ?? 'polite')" data-fsds-box="" role="region" (pointerenter)="autoDismiss.pauseListeners.pointerenter()" (pointerleave)="autoDismiss.pauseListeners.pointerleave()" (focusin)="autoDismiss.pauseListeners.focusin()" (focusout)="autoDismiss.pauseListeners.focusout($event)">
   <ng-container *ngIf="behavior.open()">
-    <div [ngClass]="'toast__item'" role="status" [attr.aria-labelledby]="itemAriaLabelledby">
+    <div [ngClass]="'toast__item'" role="status" (keydown)="behavior.handleItemKeydown($event)" tabindex="-1" [attr.aria-labelledby]="itemAriaLabelledby">
       <div [ngClass]="'toast__row'">
         <ng-container *ngIf="title">
           <div [ngClass]="'toast__title'" [attr.id]="instanceId + '-title'">
@@ -42,7 +43,9 @@ let nextInstanceId = 0;
         <div [ngClass]="'toast__action'">
           <ng-content select="[slot=action]" />
         </div>
-        <button [ngClass]="'toast__close'" type="button" (click)="behavior.setOpen(!behavior.open())" [attr.aria-label]="dismissLabel"></button>
+        <button [ngClass]="'toast__close'" type="button" (click)="behavior.setOpen(!behavior.open())" [attr.aria-label]="dismissLabel">
+          <fsds-icon name="x" size="sm"></fsds-icon>
+        </button>
       </div>
       <div [ngClass]="'toast__progress'" hidden #countdownProgress aria-hidden="true"></div>
     </div>

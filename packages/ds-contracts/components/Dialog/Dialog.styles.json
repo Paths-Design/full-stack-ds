@@ -271,6 +271,14 @@
       "platforms": [
         "web"
       ]
+    },
+    "gap": {
+      "resolvesTo": "dialog.spacing.header.gap",
+      "fallback": "8px",
+      "design": {
+        "property": "spacing.gap",
+        "slot": "dialog.design.header.spacing.gap"
+      }
     }
   },
   "title": {
@@ -311,6 +319,18 @@
         "property": "foreground.color",
         "slot": "dialog.design.title.foreground.color"
       }
+    },
+    "flex": {
+      "literal": "1 1 auto",
+      "platforms": [
+        "web"
+      ]
+    },
+    "overflow-wrap": {
+      "literal": "anywhere",
+      "platforms": [
+        "web"
+      ]
     }
   },
   "body": {
@@ -454,20 +474,6 @@
     }
   },
   "closeButton": {
-    "position": {
-      "literal": "absolute",
-      "platforms": [
-        "web"
-      ]
-    },
-    "top": {
-      "resolvesTo": "dialog.spacing.header.paddingTop",
-      "fallback": "16px"
-    },
-    "inset-inline-end": {
-      "resolvesTo": "dialog.spacing.body.paddingRight",
-      "fallback": "24px"
-    },
     "width": {
       "resolvesTo": "dialog.size.closeButton.size",
       "fallback": "32px",
@@ -537,6 +543,12 @@
     "dialog.color.foreground": {
       "resolvesTo": "semantic.color.foreground.secondary",
       "fallback": "#474647"
+    },
+    "flex-shrink": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ]
     }
   },
   ".dialog__closeButton:hover": {

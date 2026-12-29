@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.94.1"
 publish = false
+license = "MIT"
 
 [dependencies]
 # Includes upstream device-pixel snapping (#54728) and macOS glyph dilation (#54886).

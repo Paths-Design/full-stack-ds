@@ -1,5 +1,9 @@
 {
   "root": {
+    "max-inline-size": {
+      "literal": "min(100%, var(--fsds-box-model-max-width, 100%))",
+      "platforms": ["web"]
+    },
     "display": {
       "literal": "inline-block",
       "platforms": [
@@ -62,6 +66,14 @@
       "design": {
         "property": "spacing.padding",
         "slot": "calendar.design.root.spacing.padding"
+      }
+    },
+    "padding-inline": {
+      "literal": "clamp(0px, (100% - 7 * max(1.5em, var(--fsds-calendar-design-cell-sizing-min-width, var(--fsds-calendar-size-cell, 32px))) - 6 * var(--fsds-calendar-design-grid-spacing-gap, 2px) - 2 * var(--fsds-calendar-design-root-border-width, 1px)) / 2, var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, 16px)))",
+      "platforms": ["web"],
+      "design": {
+        "property": "spacing.padding-inline",
+        "slot": "calendar.design.root.spacing.padding-inline"
       }
     },
     "border-radius": {
@@ -302,6 +314,60 @@
   ".calendar__grid > * > *": {
     "display": {
       "literal": "contents",
+      "platforms": [
+        "web"
+      ]
+    }
+  },
+  "weekday": {
+    "padding-inline": {
+      "literal": "0",
+      "platforms": ["web"],
+      "design": {
+        "property": "spacing.padding-inline",
+        "slot": "calendar.design.weekday.spacing.padding-inline"
+      }
+    },
+    "white-space": {
+      "literal": "nowrap",
+      "platforms": [
+        "web"
+      ]
+    },
+    "min-width": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ]
+    }
+  },
+  ".calendar__weekday::before": {
+    "content": {
+      "literal": "attr(data-fsds-weekday-short)",
+      "platforms": [
+        "web"
+      ]
+    },
+    "display": {
+      "literal": "block",
+      "platforms": [
+        "web"
+      ]
+    },
+    "height": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ]
+    },
+    "overflow": {
+      "literal": "hidden",
+      "platforms": [
+        "web"
+      ]
+    },
+    "visibility": {
+      "literal": "hidden",
       "platforms": [
         "web"
       ]

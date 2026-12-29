@@ -1,7 +1,8 @@
 // @generated:start imports
-import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
+import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgFor } from "@angular/common";
 import { requestNativeRadioChange } from "../../primitives/interaction.js";
+import { watchFormReset } from "../../primitives/watch-form-reset.js";
 import { useRadioGroup } from "./useRadioGroup.js";
 // @generated:end
 
@@ -27,7 +28,7 @@ export type RadioGroupOrientation = "vertical" | "horizontal";
   template: `<fieldset [ngClass]="classes()" role="radiogroup" [attr.aria-label]="ariaLabel" data-fsds-box="">
   <ng-container *ngFor="let item of ((options ?? [])); let index = index; trackBy: trackByIndex">
     <label [ngClass]="'radio-group__item'" [attr.data-checked]="(item.value === behavior.selection())" [attr.data-disabled]="item.disabled" [attr.title]="item.description">
-      <input [ngClass]="'radio-group__option'" type="radio" (change)="requestNativeRadioSelection($event, item.value)" [name]="name" [value]="item.value" [checked]="(item.value === behavior.selection())" [disabled]="item.disabled" [attr.aria-label]="item.label" [attr.aria-checked]="(item.value === behavior.selection())" />
+      <input [ngClass]="'radio-group__option'" type="radio" (change)="requestNativeRadioSelection($event, item.value)" [attr.name]="name" [value]="item.value" [checked]="(item.value === behavior.selection())" [disabled]="item.disabled" [attr.aria-label]="item.label" [attr.aria-checked]="(item.value === behavior.selection())" />
       <span [ngClass]="'radio-group__label'">
         {{ item.label }}
       </span>
@@ -59,6 +60,36 @@ export class RadioGroupComponent {
     destroyRef: this.destroyRef,
   })));
   }
+  protected readonly nativeFormReset = (() => {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const destroy = inject(DestroyRef);
+    const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".radio-group__option"));
+    const reset = (event: Event) => {
+      const owner = event.target;
+      if (!controls().some(input => input.form === owner)) return;
+      const target = this.behavior.getSelectionResetTarget();
+      for (const input of controls()) {
+        if (input.form !== owner) continue;
+        input.defaultChecked = input.value === target;
+      }
+      const finish = () => {
+        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;
+        this.behavior.resetSelection();
+        for (const input of controls()) { if (input.form === owner) { input.checked = input.value === this.behavior.selection(); } }
+      };
+      // A trusted click can reach this microtask while reset is still in capture.
+      queueMicrotask(() => {
+        if (event.eventPhase === Event.NONE) finish();
+        else setTimeout(finish, 0);
+      });
+    };
+    return () => {
+      if (typeof host.getRootNode !== "function") return;
+      const subscription = watchFormReset(controls, reset, host);
+      destroy.onDestroy(subscription.dispose);
+    };
+  })();
+  ngAfterViewInit(): void { this.nativeFormReset(); }
   protected requestNativeRadioSelection(event: Event, value: string): void {
     requestNativeRadioChange(event, () => this.behavior.setSelection(value), () => this.behavior.selection());
   }

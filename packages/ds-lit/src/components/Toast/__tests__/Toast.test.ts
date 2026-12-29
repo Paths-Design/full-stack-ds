@@ -74,6 +74,17 @@ describe("Toast — unit", () => {
     const { element } = await renderElement("fsds-toast", { "open": true });
     (element as unknown as Record<string, unknown>)["onOpenChange"] = onOpenChangeSpy;
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    const owner = (element.shadowRoot ?? element).querySelector<HTMLElement>(".toast__item");
+    expect(owner).not.toBeNull();
+    const control = owner!.querySelector<HTMLElement>("button, input, [tabindex]") ?? owner!;
+    control.focus();
+    expect((control.getRootNode() as Document | ShadowRoot).activeElement).toBe(control);
+    control.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).toHaveBeenCalledTimes(1);
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 
@@ -109,7 +120,7 @@ describe("Toast — unit", () => {
 
 describe("Toast — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-toast", { "regionLabel": "placeholder", "dismissLabel": "placeholder", "aria-label": "Test Toast", "open": true }, [{"html":"<span>content</span>"}]);
+    const { element } = await renderElement("fsds-toast", { "regionLabel": "Test Toast", "dismissLabel": "placeholder", "open": true }, [{"html":"<span>content</span>"}]);
     const results = await axe(element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

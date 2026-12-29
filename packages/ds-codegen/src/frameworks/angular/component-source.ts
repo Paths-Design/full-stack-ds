@@ -1,8 +1,14 @@
+import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
+import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -39,6 +45,7 @@ import type {
   BindingExpression,
   BindingPredicateOp,
   ComponentIR,
+  PartIR,
   DomNodeIR,
   IdRefIR,
   IterationIR,
@@ -72,6 +79,9 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
+import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -130,6 +140,7 @@ function angularCoreImportLine(candidates: readonly string[], body: string): str
  * custom regions over.
  */
 export function generateAngularComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: only dom-tree Angular components resolve contract messages`);
   }
@@ -145,7 +156,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) + (ir.resultFilter ? '\nimport { afterEveryRender } from "@angular/core";\n' : "");
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -195,7 +206,7 @@ function generateAngularCompoundStateRootSource(ir: ComponentIR): string {
   const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
   const setterName = `set${capitalize(channelName)}`;
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   // Build @Input declarations
   const propLines: string[] = [];
@@ -452,7 +463,7 @@ function generateAngularDisclosureStateRootSource(ir: ComponentIR): string {
   const hasCollapsible = ir.styledProps.some((p) => p.name === "collapsible");
   const hasDisabled = ir.styledProps.some((p) => p.name === "disabled");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n");
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + formSerializerSource(ir) + segmentEditorSource(ir);
 
   const propLines: string[] = [];
   const declaredProps = new Set<string>();
@@ -1122,15 +1133,7 @@ export function generateAngularCompoundStateParts(
  */
 function generateCompoundPartComponent(
   ir: ComponentIR,
-  part: {
-    details?: import("../../ir.js").PartIR["details"];
-    name: string;
-    semanticElement?: string;
-    isExplicitSubcomponent?: true;
-    layoutVariant?: string;
-    nativeTag?: string;
-    isProjectedCollectionItem?: true;
-  },
+  part: PartIR,
 ): string {
   const subName = `${ir.name}${part.name[0].toUpperCase()}${part.name.slice(1)}`;
   const className = `${subName}Component`;
@@ -1139,10 +1142,7 @@ function generateCompoundPartComponent(
   // A projected list item must be the immediate child of its list. Angular
   // keeps the component host, so putting the role on a nested Stack leaves
   // the list with a generic child and puts item semantics one level too deep.
-  const explicitListItem = part.isExplicitSubcomponent &&
-    (part.nativeTag ?? part.semanticElement) === "li" &&
-    part.details?.aria?.role === "listitem";
-  if (explicitListItem || (part.isProjectedCollectionItem && part.nativeTag === "li")) {
+  if (isProjectedListItem(part)) {
     return [
       `@Component({`,
       `  selector: "li[fsds${subName}], fsds-${toKebab(subName)}",`,
@@ -1213,6 +1213,9 @@ function generateCompoundPartComponent(
     `  selector: "fsds-${selector}",`,
     `  standalone: true,`,
     `  imports: [NgClass, StackComponent],`,
+    ...(ir.resultFilter?.itemPart === part.name
+      ? [`  host: { "data-fsds-part": ${JSON.stringify(ir.cssPrefix + "." + part.name)} },`]
+      : []),
     `  template: \`${escapeAngularTemplateLiteral(template)}\`,`,
     `  changeDetection: ChangeDetectionStrategy.OnPush,`,
     `})`,
@@ -1313,8 +1316,8 @@ function generateComponent(ir: ComponentIR): string {
   return lines.join("\n");
 }
 
-function generateInputProp(p: ResolvedPropIR): string | null {
-  const type = lowerAngularPropType(p.propType);
+function generateInputProp(p: ResolvedPropIR, nullable = false): string | null {
+  const type = lowerAngularPropType(p.propType) + (nullable ? ' | null' : '');
   // A message-defaulted prop has no static default; template and class
   // accessors resolve `explicit ?? fsdsMessages().<key>` at each read.
   const defaultPart = p.defaultExpr !== undefined && !p.defaultMessage ? ` = ${p.defaultExpr}` : "";
@@ -1606,6 +1609,10 @@ function generateDomTreeImports(ir: ComponentIR, componentBody: string): string 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`import { canActivateInteraction${hasDisabledActivation(ir.dom) ? ", isActivationDisabled" : ""} } from "../../primitives/interaction.js";`);
   if (ir.compositeControl?.nativeRadio) lines.push(`import { requestNativeRadioChange } from "../../primitives/interaction.js";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { requestNativeTextChange } from "../../primitives/interaction.js";`);
+  if (ir.formSubmission || ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) {
+    lines.push(`import { watchFormReset } from "../../primitives/watch-form-reset.js";`);
+  }
+  if (ir.compositeControl?.segmentPolicy) lines.push(`import { afterEveryRender } from "@angular/core";`);
   if (ir.nativeTextChannels?.length) lines.push(`import { afterNextRender } from "@angular/core";`);
   // CODEGEN-EMIT-LINT-HYGIENE-01: compound parts usually host on <fsds-stack>,
   // but native-table composition (Table) renders raw table elements — import
@@ -1874,11 +1881,14 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     rootRole: ir.root.rootRole,
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: autoDismissActive,
     rootPolymorphicTag: ir.root.polymorphicTagProp,
     iconGlyphIdents,
     contentTransformGetters,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     idRefGetters,
     rootSelectorAnchored: selectorAnchor !== null,
     keyboardActionsByPart: groupKeyboardActionsByPart(ir.keyboardActions),
@@ -1893,7 +1903,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
         }
       : {}),
   };
-  const rawTemplate = renderAngularDomNode(ir.dom, ctx, 0);
+  const nativeItemHost = nativeListItemRoot(ir) !== undefined;
+  const rawTemplate = nativeItemHost
+    ? ir.dom.children.map(child => renderAngularDomNode(child, { ...ctx, isRoot: false }, 0)).join("\n")
+    : renderAngularDomNode(ir.dom, ctx, 0);
   const hasChildrenGuard = treeHasChildrenGuard(ir.dom);
   const usesProjectionProbe = Boolean(highlight && hasChildrenGuard);
   const template = usesProjectionProbe
@@ -1952,7 +1965,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(``);
   }
   lines.push(`@Component({`);
-  lines.push(`  selector: "fsds-${selector}",`);
+  lines.push(`  selector: "${nativeItemHost ? `li[fsds${ir.name}], ` : ""}fsds-${selector}",`);
   lines.push(`  standalone: true,`);
   lines.push(`  imports: [${decoratorImports.join(", ")}],`);
   if (assocProvides) {
@@ -1961,7 +1974,15 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     // service instance.
     lines.push(`  providers: [FieldAssociationService],`);
   }
-  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}" },`);
+  // A static Angular id input also creates a host attribute. Only the
+  // associated native control should own that id for label activation.
+  const hostId = assocProvides?.controlIdProp ? ', "[attr.id]": "null"' : "";
+  const hostAttributes = nativeItemHost
+    ? Object.entries(ir.dom.attrs)
+      .filter(([name]) => name !== "role")
+      .map(([name, value]) => `, ${JSON.stringify(name)}: ${JSON.stringify(value)}`).join("")
+    : "";
+  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes}${hostId} },`);
   lines.push(`  template: \`${escapeAngularTemplateLiteral(template)}\`,`);
   lines.push(`  changeDetection: ChangeDetectionStrategy.OnPush,`);
   lines.push(`})`);
@@ -1983,13 +2004,54 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   } else {
     lines.push(`export class ${className} {`);
   }
+  const nullableContent = new Set<string>();
+  const collectNullable = (node: DomNodeIR) => {
+    if (node.defaultIcon && node.ifProp) nullableContent.add(node.ifProp);
+    node.children.forEach(collectNullable);
+  };
+  if (ir.dom) collectNullable(ir.dom);
+  const nullableSuffix = nullableContent.size ? " | null" : "";
   if (ir.styledProps.some(p => p.propType.kind === "node")) {
     lines.push(
-      `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
-      `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
+      `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined${nullableSuffix}): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
+      `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined${nullableSuffix}): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
+    );
+  }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    const itemHost = JSON.stringify('[data-fsds-part="' + ir.cssPrefix + '.' + f.itemPart + '"]');
+    lines.push(`  private resultFilterDispose?: () => void;`,
+      `  protected readonly resultFilterObserver = (() => { const destroy = inject(DestroyRef), host = inject(ElementRef<HTMLElement>); destroy.onDestroy(() => this.resultFilterDispose?.()); return afterEveryRender(() => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults((host.nativeElement as HTMLElement).querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}(), this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => this.behavior.${f.queryChannel}(), item => item.closest(${itemHost})?.getAttribute(${JSON.stringify(f.valueAttribute)}) ?? null, ${itemHost}); }); })();`);
+  }
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  private readonly segmentEdit: FsdsSegmentEdit = {};`,
+      `  protected readonly segmentObserver = afterEveryRender(() => fsdsConfirmSegment(this.segmentEdit, this.behavior.${ir.compositeControl.channel.name}(), this.${lengthProp}, this.${modeProp}, this.${completionProp}));`);
+  }
+  if (ir.formSubmission) {
+    const reset = "this.behavior.reset" + capitalizeAngular(ir.formSubmission.value.channel);
+    lines.push(
+      `  protected readonly fsdsFormValues = fsdsFormValues;`,
+      `  protected readonly fsdsFormOptions = fsdsFormOptions;`,
+      `  private readonly submissionHost: HTMLElement = inject(ElementRef).nativeElement;`,
+      `  private readonly submissionLifetime = inject(DestroyRef);`,
+      `  ngAfterViewInit(): void {`,
+      `    const control = this.submissionHost.querySelector<HTMLSelectElement>("select[data-fsds-form-value]");`,
+      `    if (control) this.submissionLifetime.onDestroy(fsdsObserveSubmission(control, ${reset}${ir.compositeControl?.segmentPolicy ? ", this.segmentEdit" : ""}));`,
+      `  }`,
     );
   }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
+  if (mediaFallbackHelperSource(ir)) lines.push(`  protected readonly fsdsImageError = fsdsImageError;`);
+  if (hasDelayedEntry(ir)) {
+    lines.push(
+      // A programmatic consumer can run local detection before the next
+      // application render. Align the transition while it is still pending.
+      `  @ViewChild("entryRoot") private set entryRoot(root: ElementRef<Element> | undefined) {`,
+      `    fsdsAlignEntry(root?.nativeElement ?? null);`,
+      `  }`,
+    );
+  }
   // Resolved messages: a computed signal over the injected catalog, read by
   // template (`fsdsMessages().key`) and class (`this.fsdsMessages().key`).
   if (needsCatalog(ir)) {
@@ -2001,7 +2063,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   const declaredProps = new Set<string>();
   for (const p of ir.styledProps) {
     if (ANGULAR_RESERVED.has(p.name)) continue;
-    const propLine = generateInputProp(p);
+    const propLine = generateInputProp(p, nullableContent.has(p.name));
     const sequencePresentationProp = ir.motion.sequence?.progress.some(binding => binding.when?.axis === p.name);
     // Inputs a date-grid or transfer-list computed reads are signal-backed so
     // the runtime recomputes when they change, and keep their contract defaults.
@@ -2010,14 +2072,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       ir.transfer?.optionsProp === p.name;
     const sequenceText = ir.motion.sequence && ir.messages.some(message =>
       message.sourceProp === p.name && Object.values(ir.motion.sequence!.labels).includes(message.key));
-    if (sequenceText) {
+    if (sequenceText || p.name === assocProvides?.controlNameProp) {
       // The sequence effect must observe live text input changes even when slide state is unchanged.
       const signalName = `input${capitalizeAngular(p.safeName)}`;
       lines.push(`  private readonly ${signalName} = signal<string>("");`);
       lines.push(`  @Input({ required: true }) get ${p.safeName}(): string { return this.${signalName}(); }`);
       lines.push(`  set ${p.safeName}(value: string) { this.${signalName}.set(value); }`);
       declaredProps.add(p.name);
-    } else if (dateGridProp) {
+    } else if (dateGridProp || p.name === assocProvides?.controlIdProp ||
+        assocProvides?.describedBy.some(ref => ref.when?.prop === p.name)) {
+      // A projected OnPush control reads description guards through the
+      // provider. Invalidate that read even when its own inputs are stable.
       const type = lowerAngularPropType(p.propType);
       const fallback = p.defaultExpr !== undefined ? ` ?? ${p.defaultExpr}` : "";
       lines.push(`  private readonly input${capitalizeAngular(p.safeName)} = signal<${type} | undefined>(undefined);`);
@@ -2062,16 +2127,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     );
   }
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, prop => "this." + prop, `\`\${this.instanceId}-${assocProvides.controlSlug}\``);
     lines.push(
-      `  private fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
-      `    controlId: \`\${this.instanceId}-${assocProvides.controlSlug}\`,`,
+      `  protected fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
+      ...adapter.entries.map(entry => "    " + entry),
       `    describedBy: ${angularIdRefListExpr(assocProvides.describedBy, undefined)},`,
-      `  }));`,
+      assocProvides.controlSlot ? `  }), this.instanceId);` : `  }));`,
     );
   }
   if (assocConsumerPart) {
     lines.push(
-      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true });`,
+      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();`,
     );
   }
   // Event handlers (channel onChange) — emit as @Input callbacks. Angular
@@ -2131,6 +2197,13 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       }
     }
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "this." + prop, "this.fieldAssociation?.current");
+        lines.push(`    ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) lines.push(`    ${ch.defaultValueProp}: ${adapter.initial},`);
+        lines.push(`    ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       lines.push(`    ${ch.valueProp}: () => this.${ch.valueProp},`);
       if (ch.defaultValueProp) {
         lines.push(`    ${ch.defaultValueProp}: this.${ch.defaultValueProp},`);
@@ -2196,6 +2269,54 @@ function generateDomTreeComponent(ir: ComponentIR): string {
 
   if (hasDisabledActivation(ir.dom) || ir.interaction && ir.dom && ir.interaction.triggers.some(t => t.operation !== "select" && t.operation !== "toggle-item")) lines.push(`  protected canActivateInteraction = canActivateInteraction;`);
   if (hasDisabledActivation(ir.dom)) lines.push(`  protected isActivationDisabled = isActivationDisabled;`);
+  const resetControl = ir.behavior.form?.participates === false ? undefined : ir.formControl;
+  const resetRadio = ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined;
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
+  const resetChannel = resetControl?.channel ?? resetRadio?.channel;
+  if (resetChannel) {
+    const channel = resetChannel.name;
+    const controlPart = (resetControl ?? resetRadio)!.part.name;
+    const controlClass = controlPart === "root" ? ir.cssPrefix : `${ir.cssPrefix}__${controlPart}`;
+    const read = `this.behavior.${channel}()`;
+    const restore = resetRadio
+      ? `input.checked = input.value === ${read};`
+      : resetControl?.valueModel === "boolean"
+        ? `input.checked = ${read};`
+        : `input.value = ${read} ?? "";`;
+    lines.push(
+      `  protected readonly nativeFormReset = (() => {`,
+      `    const host: HTMLElement = inject(ElementRef).nativeElement;`,
+      `    const destroy = inject(DestroyRef);`,
+      `    const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".${controlClass}"));`,
+      `    const reset = (event: Event) => {`,
+      `      const owner = event.target;`,
+      `      if (!controls().some(input => input.form === owner)) return;`,
+      `      const target = this.behavior.get${capitalizeAngular(channel)}ResetTarget();`,
+      `      for (const input of controls()) {`,
+      `        if (input.form !== owner) continue;`,
+      `        ${resetRadio ? 'input.defaultChecked = input.value === target;' : resetControl?.valueModel === "boolean" ? 'input.defaultChecked = Boolean(target);' : 'input.defaultValue = String(target ?? "");'}`,
+      `      }`,
+      `      const finish = () => {`,
+      `        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;`,
+      `        this.behavior.reset${capitalizeAngular(channel)}();`,
+      `        for (const input of controls()) { if (input.form === owner) { ${restore} } }`,
+      `      };`,
+      `      // A trusted click can reach this microtask while reset is still in capture.`,
+      `      queueMicrotask(() => {`,
+      `        if (event.eventPhase === Event.NONE) finish();`,
+      `        else setTimeout(finish, 0);`,
+      `      });`,
+      `    };`,
+      `    return () => {`,
+      `      if (typeof host.getRootNode !== "function") return;`,
+      `      const subscription = watchFormReset(controls, reset, host);`,
+      `      destroy.onDestroy(subscription.dispose);`,
+      `    };`,
+      `  })();`,
+      `  ngAfterViewInit(): void { this.nativeFormReset(); }`,
+    );
+  }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  protected requestNativeText${capitalizeAngular(channel)}(event: Event): void {`,
       `    requestNativeTextChange(event, () => this.behavior.set${capitalizeAngular(channel)}((event.currentTarget as HTMLInputElement).value), () => this.behavior.${channel}(), restore => { if (!this.destroyRef.destroyed) afterNextRender(restore, { injector: this.injector }); });`,
@@ -2236,7 +2357,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     const safe = (name: string) => ir.styledProps.find((prop) => prop.name === name)?.safeName ?? name;
     lines.push(`  protected dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, (prop) => `this.${safe(prop)}`,
       (channel) => `this.behavior.${channel}()`, (channel) => `(next) => this.behavior.set${capitalizeAngular(channel)}(next)`)}));`,
-      `  private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());`);
+      `  private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());`,
+      `  @ViewChild("dateGridElement") set dateGridElement(element: ElementRef<HTMLElement> | undefined) {`,
+      `    this.dateGrid.bindGrid(element?.nativeElement);`,
+      `  }`);
   }
   if (ir.transfer) {
     const safe = (name: string) => ir.styledProps.find((prop) => prop.name === name)?.safeName ?? name;
@@ -2289,6 +2413,12 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     lines.push(``);
     lines.push(`  protected ${handlerName}(event: Event): void {`);
     lines.push(`    this.behavior.${setter}(${valueExpr});`);
+    if (ch.valueType === "boolean" && ir.formControl?.channel.name === ch.name) {
+      lines.push(
+        `    const target = event.target as HTMLInputElement;`,
+        `    queueMicrotask(() => { if (target.isConnected) target.checked = this.behavior.${ch.name}(); });`,
+      );
+    }
     lines.push(`  }`);
   }
 
@@ -2374,7 +2504,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     if (upd.op === "setCharAt") {
       // params: ($event, index). Body sets the char at `index` from the
       // native input payload's last character.
-      const body = composeChannelUpdateExpression("setCharAt", {
+      const policy = upd.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(event, index, this.${policy.lengthProp} ?? 0, this.${policy.modeProp}, () => ${current}, next => ${setter}(next), this.segmentEdit)`
+        : composeChannelUpdateExpression("setCharAt", {
         current,
         setter,
         event: "event",
@@ -2383,7 +2516,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
         operands: ["index"],
       });
       lines.push(
-        `  // Set the character at \`index\` to the last char of the input payload.`,
+        `  // Request the edited channel value for the selected segment.`,
       );
       lines.push(`  protected ${method}(event: Event, index: number): void {`);
       lines.push(`    ${body};`);
@@ -2772,6 +2905,7 @@ interface AngularRenderContext {
   /** Prop-name → resolved styled-prop lookup, mirroring the lit emitter's `styledByName`. Populated at root construction and carried into nested contexts via the `{ ...ctx }` spread. */
   styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string }>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /**
    * Role synthesized on the rendered DOM root from `a11y.role` when the
    * authored tree does not already assign it. Parity with the React, Vue,
@@ -2837,6 +2971,8 @@ interface AngularRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   /**
    * Class-getter names for idref attributes that need conditions or
    * joining (FEAT-A11Y-LABEL-ID-ASSOCIATION-01), keyed by node identity
@@ -2875,7 +3011,10 @@ function renderAngularDomNode(
 ): string {
   // HTML preformatted context must carry only authored content. Suppress
   // generator whitespace while leaving interpolated source values untouched.
-  const compact = ctx.preformatted || node.tag === "pre";
+  // Angular retains spaces next to an interpolation, even if its result is empty.
+  const textSource = node.content && contentBindingOrTransformSource(node.content);
+  const compact = ctx.preformatted || node.tag === "pre" ||
+    (textSource?.kind === "prop" && textSource.format !== undefined);
   if (compact) indent = 0;
   const childIndent = compact ? 0 : indent + 2;
   const separator = compact ? "" : "\n";
@@ -2913,6 +3052,7 @@ function renderAngularDomNode(
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // action's post-open focus target) both receive the interaction panel ref.
   if (node.focusContainer || node.keyboardPanel) attrs.push(`#interactionPanel`);
+  if (isDateGridHost(node)) attrs.push(`#dateGridElement`);
   if (node.keyboardAnchor) attrs.push(`#interactionAnchor`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -2965,6 +3105,11 @@ function renderAngularDomNode(
     attrs.push(rendered);
   }
 
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`(error)="fsdsImageError($event.currentTarget, ${sourceProp}, ${fallbackProp})"`);
+  }
+
   if (node.disabledActivation && !node.events.click && !node.activation) {
     const disabled = renderAngularBindingValue(node.disabledActivation.disabled, ctx);
     attrs.push(`(click)="canActivateInteraction($event, false, isActivationDisabled(${disabled}))"`);
@@ -3007,6 +3152,9 @@ function renderAngularDomNode(
     (node.componentInstance?.bindings ?? []).map((b) => [b.sourceAttr, b]),
   );
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`[attr.inputmode]="${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'"`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -3034,6 +3182,10 @@ function renderAngularDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`[attr.name]="${renderAngularBindingValue(expr, ctx)} ?? fieldAssociation?.current?.name ?? null"`);
+      continue;
+    }
     const rendered = renderAngularBinding(
       key,
       expr,
@@ -3042,7 +3194,13 @@ function renderAngularDomNode(
       refBindingByAttr.get(key),
     );
     if (rendered === null) continue;
-    attrs.push(rendered);
+    // Unset checkbox/radio values retain the native default "on".
+    // Channel-bound text values remain live property bindings.
+    if (node.tag === "input" && key === "value" && expr.kind === "prop") {
+      attrs.push(rendered.replace("[value]", "[attr.value]"));
+    } else {
+      attrs.push(rendered);
+    }
   }
 
   // IR-DOM-CSS-VAR-BINDING-01: lower `cssVarBindings` to Angular's
@@ -3082,6 +3240,11 @@ function renderAngularDomNode(
     attrs.push(`[attr.id]="instanceId + '-${node.generatedIdSlug}'"`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`[attr.for]="fieldAssociation.current?.controlId"`);
+      continue;
+    }
     const getter = ctx.idRefGetters?.get(node)?.get(refAttr.attribute);
     if (getter) {
       attrs.push(`[attr.${refAttr.attribute}]="${getter}"`);
@@ -3092,6 +3255,9 @@ function renderAngularDomNode(
     }
   }
 
+  if (ctx.fieldAssociationControlSlot && ctx.fieldAssociationControlSlug === node.part) {
+    attrs.push('data-fsds-field-control-slot=""');
+  }
   if (
     ctx.fieldAssociationConsumerPart &&
     ctx.fieldAssociationConsumerPart === node.part
@@ -3109,6 +3275,7 @@ function renderAngularDomNode(
       attrs.push(`role="${ctx.rootRole}"`);
     }
     if (ctx.sequence) attrs.push(`#sequenceRoot`);
+    if (ctx.alignEntry) attrs.push(`#entryRoot`);
     if (ctx.autoDismissPause) {
       attrs.push(
         `(pointerenter)="autoDismiss.pauseListeners.pointerenter()"`,
@@ -3179,6 +3346,14 @@ function renderAngularDomNode(
   const renderedChildren = node.children.map((c) =>
     renderAngularDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderAngularBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderAngularBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderAngularBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // IR-DOM-BINDING-CAPABILITY-01: content binding lowers to Angular's
   // `{{ expr }}` interpolation as the element's text content. Mutually
@@ -3364,7 +3539,7 @@ function renderAngularDomNode(
       const expr = matchingChannel
         ? `behavior.${matchingChannel.name}()`
         : ifWrap;
-      const condition = node.ifNegated ? `!${expr}` : expr;
+      const condition = defaultIconCondition(node, prop => prop) ?? (node.ifNegated ? `!${expr}` : expr);
       withIfGuard = [
         `${pad}<ng-container *ngIf="${condition}">`,
         (compact ? body : body.replace(/^/gm, "  ")),
@@ -3482,6 +3657,8 @@ const ANGULAR_ATTR_BINDING_OVERRIDES_BY_TAG: Record<string, ReadonlySet<string>>
   // DOMString navigation setters stringify undefined. Optional metadata must
   // remove its attribute so the document's ordinary navigation policy applies.
   a: new Set(["target", "rel"]),
+  input: new Set(["name", "type", "placeholder", "form"]),
+  textarea: new Set(["name", "placeholder", "form"]),
   // Quote URL setters stringify undefined; unset source metadata stays absent.
   blockquote: new Set(["cite"]),
   q: new Set(["cite"]),
@@ -3723,7 +3900,7 @@ function renderAngularBinding(
     case "dateGrid": return `${angularAttrBinding(attr, tag, refBinding)}="${dateGridBindingExpression(expr, "dateGrid")}"`;
     case "transfer": return `${angularAttrBinding(attr, tag, refBinding)}="${transferBindingExpression(expr, "transfer")}"`;
     case "prop":
-      return `${angularAttrBinding(attr, tag, refBinding)}="${appendPath(angularPropAccessor(expr.prop, ctx), expr.path)}"`;
+      return `${angularAttrBinding(attr, tag, refBinding)}="${formattedPropRead(expr, appendPath(angularPropAccessor(expr.prop, ctx), expr.path), name => angularPropAccessor(name, ctx))}"`;
     case "literal":
       return `${attr}="${escapeAngularAttr(expr.value)}"`;
     case "message": {
@@ -3843,7 +4020,7 @@ function renderAngularBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid");
     case "transfer": return transferBindingExpression(expr, "transfer");
     case "prop":
-      return appendPath(angularPropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(angularPropAccessor(expr.prop, ctx), expr.path), name => angularPropAccessor(name, ctx));
     case "literal":
       return angularExpressionString(expr.value);
     case "message":
@@ -4057,3 +4234,10 @@ const VOID_HTML_ELEMENTS_ANGULAR = new Set([
   "track",
   "wbr",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  const defaults = `fsdsFormValues(behavior.get${capitalizeAngular(fact.value.channel)}ResetTarget(), '${fact.encoding}', ${fact.omitEmpty})`;
+  const options = `fsdsFormOptions(${values}, ${defaults})`;
+  return `<select multiple hidden data-fsds-form-value="" [attr.name]="${name}" [disabled]="${disabled}">@for (entry of ${options}; track $index) { <option [value]="entry.value" [selected]="entry.selected" [attr.data-fsds-default]="entry.defaultSelected ? '1' : null"></option> }</select>`;
+}

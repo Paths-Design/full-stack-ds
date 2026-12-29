@@ -27,6 +27,7 @@ preserve table semantics and attach the component's part styles.
 import { TableElement, tableCaption, tableHead, tableBody, tableRow, tableHeaderCell, tableCell } from '@fsds/lit';
 
 const table = new TableElement();
+table.contentLabel = 'Order history';
 table.ariaLabel = 'Orders';
 table.renderContent = () => [
   tableCaption('Orders'),
@@ -52,8 +53,30 @@ sorting, selection or pagination behavior.
 `responsive` defaults to `true`: wide content scrolls horizontally, and the
 content viewport is in the tab order for native arrow-key scrolling. Set it
 to `false` to allow visible overflow and remove that viewport tab stop.
-`contentLabel` names the surrounding region and defaults to the localized
-“Table content” message. `ariaLabel` separately names the native table.
+Supply the required `contentLabel` to name the surrounding region.
+The optional `ariaLabel` names the native table separately.
+
+## Navigation branches
+
+Give each branch and subpage a native list item. Keep the inner `<ul>` in your HTML so that the browser parses the subpage inside the branch before the custom elements register.
+
+The `label` property supplies the visible heading. If the branch needs a separate accessible name, set `aria-label` on the outer `<li>`. The `fsds-nav-tree` host has no list item role.
+
+```html
+<ul>
+  <li>
+    <fsds-nav-tree label="Guides" href="/guides">
+      <ul>
+        <li>
+          <fsds-nav-tree-item>
+            <a href="/guides/start" aria-current="page">Getting started</a>
+          </fsds-nav-tree-item>
+        </li>
+      </ul>
+    </fsds-nav-tree>
+  </li>
+</ul>
+```
 
 ## License
 

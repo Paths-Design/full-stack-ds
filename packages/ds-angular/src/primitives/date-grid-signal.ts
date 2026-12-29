@@ -1,5 +1,6 @@
 import { computed, signal } from "@angular/core";
 import { createDateGrid, type DateGridOptions } from "./date/date-grid.js";
+import { createWeekdayFit, displayWeekdays } from "./date/weekday-fit.js";
 
 /**
  * Angular binding for the date-grid core: the grid is a computed over the
@@ -15,13 +16,17 @@ export function createReactiveDateGrid(options: () => DateGridOptions) {
     version();
     return dateGrid.sync(options());
   });
+  const narrow = signal(false);
+  const fit = createWeekdayFit(next => narrow.set(next));
+  const displayed = computed(() => displayWeekdays(state(), options().locale, narrow()));
   return {
-    get state() { return state(); },
+    bindGrid: fit.bindGrid,
+    get state() { return displayed(); },
     previous: dateGrid.previous,
     next: dateGrid.next,
     select: dateGrid.select,
     keydown: dateGrid.keydown,
-    afterRender: dateGrid.afterRender,
-    destroy: unsubscribe,
+    afterRender() { dateGrid.afterRender(); fit.afterRender(state()); },
+    destroy() { fit.destroy(); unsubscribe(); },
   };
 }

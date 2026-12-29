@@ -177,6 +177,13 @@
       "note": "Authored oracle coverage fixes the accessibility policy that an unlabeled Icon defaults to decorative presentation semantics, alongside exact catalog-glyph geometry and fallback behavior. These facts intentionally do not derive their expected values from the component contract."
     },
     {
+      "file": "packages/ds-lit/src/components/OTP/__tests__/OTP.test.ts",
+      "label": "tests",
+      "kind": "test",
+      "spec": "NPM-FORM-CONTRACT-01",
+      "note": "Controlled OTP edits must survive canceled resets and discard pending completion on a successful reset before a later owner assignment."
+    },
+    {
       "file": "packages/ds-react/src/components/OTP/__tests__/OTP.test.tsx",
       "label": "tests",
       "kind": "test",

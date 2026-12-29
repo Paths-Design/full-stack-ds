@@ -4,11 +4,12 @@ authority: architecture
 status: active
 title: Month date grids
 owner: "@darianrosebrook"
-updated: 2026-12-17
-verified_at_commit: 801f030ec0c6eab26a27276ce38fac743d078d48
+updated: 2026-12-25
+verified_at_commit: 4081a4fe97c31d561d3b9fbade12c32752d75763
 governs:
   - packages/ds-codegen/src/date-grid.ts
   - packages/ds-codegen/src/date/date-grid.ts
+  - packages/ds-codegen/src/form-submission.ts
   - packages/ds-codegen/src/direction/direction.ts
   - packages/ds-contracts/components/Calendar
   - packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/date/FsdsDateGrid.kt
@@ -17,6 +18,8 @@ caws_specs:
   - CALENDAR-DATE-GRID-01
   - RTL-TABS-ARROW-DIRECTION-01
   - KEYBOARD-DIRECTION-01
+  - NPM-ASSEMBLED-RESET-01
+  - NATIVE-COMPOSE-DATE-01
 ---
 
 # Month date grids
@@ -140,6 +143,41 @@ In `range` mode a selection pairs a lone start with the new day into a sorted
 span and otherwise starts a new range. Locale formatting is described in
 [Component message catalogs](localization.md#dates).
 
+## Form submission and reset on the web
+
+On the web, Calendar's `name` identifies submitted dates. The serializer
+uses each selected day's local year, month and day in `YYYY-MM-DD` order.
+It preserves selection order and repeats the same key for both endpoints
+of a complete range. A partial range contributes its start alone. Empty
+selections contribute no dates. The local-day and time-zone checks live in
+`packages/ds-codegen/src/form-submission.test.ts`.
+
+The grid owns date selection. [Data participation](contract-group-axes.md#axis-7-data-participation)
+connects the resulting value to the form. Calendar and OTP both assemble a
+value from several interactive elements. They share the reset rule even
+though the grid submits dates and the segment editor submits a string.
+If a native control already contributes an entry to the same form, adding
+another submission path duplicates it. Check the form owner first. A named
+input inside a Lit shadow root relies on its host to submit eligible values
+to the outer form.
+
+An accepted reset restores the initial uncontrolled selection or keeps the
+caller’s controlled value, without calling `onChange`. In React, Vue,
+Svelte and Angular a hidden multiple select holds the live entries and the
+reset entries separately. The browser applies `defaultSelected` when the
+reset succeeds. Lit uses `formResetCallback` and `FormAssociation` to
+synchronize the form value through `ElementInternals`. Canceling the reset
+preserves the edit.
+
+To test the boundary, move a mounted range between forms. Reset the old
+owner and check that the edit survives. Cancel a reset on the current
+owner, then allow one. Read `new FormData(form).getAll(name)` immediately
+after each `reset()` returns and again after rendering. Check the visible
+`aria-selected` days and the callback history too. For a range spanning
+three consecutive days in the displayed month, expect two submitted
+endpoints and three selected days. Comparing only their counts would
+miss a shift of the entire range.
+
 ## Per-family bindings
 
 | Family | Core | Binding |
@@ -162,11 +200,27 @@ idiomatic union, so the native components split it by mode:
 | Jetpack Compose | `value: Date?`, `defaultValue`, `onChange` | `values: List<Date>?`, `defaultValues`, `onValuesChange` | `month: Date?`, `defaultMonth`, `onMonthChange` |
 | SwiftUI | `value: Binding<Date?>?`, `defaultValue`, `onChange` | `values: Binding<[Date]>?`, `defaultValues`, `onValuesChange` | `month: Binding<Date?>?`, `defaultMonth`, `onMonthChange` |
 
+The Calendar weekday row uses localized short names when they fit. When
+any short name would wrap or clip, the row uses locale-native narrow forms
+at the requested text scale. Each column retains its full accessible name,
+including when several days share a narrow form. The seven headings stay
+visible and aligned with their day columns.
+
 On Compose an omitted `value` defaults to the `FsdsDateGrid.Uncontrolled`
 marker, compared by identity, so an explicit `null` is a controlled empty
 selection; an omitted `values` or `month` is `null` and uncontrolled, and
 `emptyList()` clears a range. On SwiftUI a binding makes the value
 controlled, and a binding holding `nil` is an empty selection.
+
+Compose attaches `rememberDateGridFocus` from `DateGridFocus.kt` to the
+selectable day cells. One enabled day in the displayed month takes keyboard
+focus. The arrow keys move by day or week, with left and right mirrored in
+RTL. Home and End use the locale's week boundaries. Page Up and Page Down
+move by month, or by year with Shift. Moves respect the date bounds. A move
+into another month requests that month. The first committed grid after the
+request receives focus on the destination if it is present and enabled.
+Otherwise the request expires. Enter and Space request selection on key
+down. In controlled mode the owner decides whether to commit each request.
 
 The web core is copied from `packages/ds-codegen/src/date/date-grid.ts` into
 each package by generation and drift-gated. The native cores are separate
@@ -235,8 +289,8 @@ divergences are ledgered in
 ## Non-claims
 
 - The grid is Gregorian. Hijri and Persian locales see Gregorian months.
-- Native targets do not lower roving focus or the grid's keys: every enabled
-  day is a focus stop. Compose does not announce today.
+- The Compose keyboard behavior described above does not establish keyboard
+  support on SwiftUI or React Native. Compose does not announce today.
 - Only the web targets declare multiple selection on the grid. The React
   Native, SwiftUI and Compose emitters do not lower `aria-multiselectable`;
   each day there still exposes its own selected state.

@@ -1,5 +1,5 @@
 // @generated:start imports
-import { ref, type Ref } from "vue";
+import { type Ref } from "vue";
 import { useControllableState, useDismissal } from "../../primitives/index.js";
 // @generated:end
 
@@ -21,9 +21,10 @@ export interface UseCalendarOptions {
 export interface UseCalendarResult {
   value: Ref<Date | Date[] | null>;
   setValue: (next: Date | Date[] | null) => void;
+  resetValue: () => Date | Date[] | null;
+  getValueResetTarget: () => Date | Date[] | null;
   month: Ref<Date>;
   setMonth: (next: Date) => void;
-  panelRef: Ref<HTMLElement | null>;
 }
 // @generated:end
 
@@ -33,7 +34,7 @@ export interface UseCalendarResult {
 
 // @generated:start hook
 export function useCalendar(options: UseCalendarOptions = {}): UseCalendarResult {
-  const { value: value, set: setValue } = useControllableState<Date | Date[] | null>({
+  const { value: value, set: setValue, reset: resetValue, getResetTarget: getValueResetTarget } = useControllableState<Date | Date[] | null>({
     controlled: options.value,
     defaultValue: options.defaultValue ?? undefined as never,
     onChange: options.onChange,
@@ -45,7 +46,6 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarResult
     onChange: options.onMonthChange,
   });
 
-  const panelRef = ref<HTMLElement | null>(null);
   useDismissal({
     open: () => true,
     closeOnEscape: () => true,
@@ -55,9 +55,10 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarResult
   return {
     value,
     setValue,
+    resetValue,
+    getValueResetTarget,
     month,
     setMonth,
-    panelRef,
   };
 }
 // @generated:end

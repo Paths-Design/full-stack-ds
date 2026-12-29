@@ -91,6 +91,7 @@ export interface ContractTypeDef {
 }
 
 export interface ContractChannel {
+  cardinality?: { prop: string; single: string; multiple: string };
   description?: string;
   value: string;
   defaultValue?: string;
@@ -370,6 +371,10 @@ export interface ContractDomNode {
    * a literal `style` attribute on the same node.
    */
   cssVariableBindings?: Record<string, string | ContractValueMapBinding>;
+  /** Default decorative content is considered only for an omitted node. */
+  defaultIcon?: { name: string; size: "sm" | "md" | "lg" | "xl"; variantProp: string; variant: string; enabledProp: string };
+  /** Alternate source for an image with a failed primary URL. */
+  mediaFallback?: string;
   /** Decorative text between authored direct children; children retain ownership of navigation and current state. */
   projectedCollection?: { itemPart: string; separatorPart: string; separator: string };
   /**
@@ -871,6 +876,7 @@ export interface ContractSurface {
 }
 
 export interface ContractFormSerialization {
+  encoding?: "date";
   valueType: string;
   valueSource: string;
   omitWhen?: 'unchecked' | 'empty' | 'disabled' | 'never';
@@ -935,6 +941,8 @@ export interface ContractFormControl {
  * an item/index payload from that iteration.
  */
 export interface ContractCompositeControl {
+  /** Counted string editing policy and owner callback references. */
+  segmentPolicy?: { modeProp: string; completionProp: string; lengthProp: string };
   part: string;
   channel: string;
   interactionModel: 'collection-selection' | 'segmented-text';
@@ -1043,6 +1051,7 @@ export interface ComponentContract {
   };
   form?: ContractForm;
   interaction?: ContractInteraction;
+  resultFilter?: { inputPart: string; itemPart: string; queryChannel: string; enabledProp: string; predicateProp: string; valueAttribute: string };
   formControl?: ContractFormControl;
   compositeControl?: ContractCompositeControl;
   /** Finite ordered-set selection; controls compose its values and requests. */

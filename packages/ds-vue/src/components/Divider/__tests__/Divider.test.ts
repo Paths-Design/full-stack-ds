@@ -50,7 +50,7 @@ describe("Divider — unit", () => {
 
 describe("Divider — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const wrapper = mount(Divider as Component, { props: {}, attrs: { "data-testid": "divider" }, slots: { "default": "content" } });
+    const wrapper = mount(Divider as Component, { props: { "decorative": false }, attrs: { "data-testid": "divider" }, slots: { "default": "content" } });
     const results = await axe(wrapper.element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type HTMLAttributes } from "react";
+import { type CSSProperties, type HTMLAttributes } from "react";
 import { Stack } from "../../primitives";
 import "./Spinner.css";
 // @generated:end
@@ -12,6 +12,20 @@ import "./Spinner.css";
 export type SpinnerSize = "xs" | "sm" | "md" | "lg";
 
 export type SpinnerThickness = "hairline" | "regular" | "bold";
+
+function fsdsAlignEntry(root: Element | null): void {
+  const view = root?.ownerDocument.defaultView;
+  if (!view || !root?.isConnected || typeof root.getAnimations !== "function") return;
+  const mounted = view.performance.now();
+  for (const animation of root.getAnimations()) {
+    if ("transitionProperty" in animation && animation.transitionProperty === "visibility" &&
+        animation.timeline === root.ownerDocument.timeline && animation.startTime === null &&
+        animation.pending && animation.playState === "running" &&
+        (animation.effect?.getTiming().delay ?? 0) > 0) {
+      animation.startTime = mounted;
+    }
+  }
+}
 // @generated:end
 
 // @custom:start types
@@ -44,7 +58,7 @@ export function Spinner({
   ariaHidden,
   label,
   inline: _inline,
-  showAfterMs: _showAfterMs,
+  showAfterMs,
   ...rest
 }: SpinnerProps) {
   const classNames = [
@@ -57,7 +71,7 @@ export function Spinner({
     .join(" ");
 
   return (
-  <Stack layout="native" className={`${classNames}`} aria-label={label} aria-hidden={ariaHidden} role="status" data-testid={testId} data-fsds-component="spinner" data-fsds-box="" {...rest}>
+  <Stack layout="native" className={`${classNames}`} aria-label={label} aria-hidden={ariaHidden} role="status" data-testid={testId} data-fsds-component="spinner" data-fsds-box="" ref={fsdsAlignEntry} {...rest} style={{ "--fsds-spinner-delay": showAfterMs, ...rest.style } as CSSProperties}>
     <span className="spinner__visual" aria-hidden="true" />
   </Stack>
   );

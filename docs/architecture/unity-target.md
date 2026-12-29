@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: Unity UI Toolkit pilot
 owner: "@darianrosebrook"
-updated: 2026-12-17
-verified_at_commit: ddb57ae6093019c002dbe7d89d197ca62f304759
+updated: 2026-12-25
+verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
 governs:
   - packages/ds-codegen/src/frameworks/unity/**
   - packages/ds-unity/Runtime/**
@@ -13,6 +13,14 @@ governs:
 ---
 
 # Unity UI Toolkit pilot
+
+A search channel alone says nothing about which results are visible.
+For Command, the [support boundary](../../packages/ds-codegen/src/frameworks/unity/support-boundary.json)
+classifies the palette channels as lowered, the web result filter and
+empty trigger list as refused, and result-surface focus and presence
+as pending. The [boundary test](../../packages/ds-codegen/src/frameworks/unity/boundary.test.ts)
+compares that surface with Dialog. Exercise result selection in the
+target runtime before transferring a keyboard claim between them.
 
 `UNITY-INTERACTIVE-COMPONENTS-01` adds a registered Unity generation target with a bounded component allowlist and a local UPM package. Read [the package README](../../packages/ds-unity/README.md) for installation, supported behavior, commands and limitations.
 
@@ -116,7 +124,7 @@ Table's DOM viewport tab order and content-region label are outside the Unity re
 
 `UNITY-CODESNIPPET-01` admits CodeSnippet as a passive text-content host. At source `83805a28a`, `pnpm run test:unity` on Unity 6000.5.3f1 passed 70/70 EditMode cases (test-run start `2026-10-31 12:54:28Z`, zero failed or skipped); the added case paints the text attribute, switches the carried `as` modifier and asserts the `TextElement` base. A passive root whose only content is a declared string prop now selects the passive lowering with a generated text attribute on `this.text`; a polymorphic element axis with a styled carrier emits a modifier attribute while the tag switch itself stays refused.
 
-`UNITY-DIALOG-01` admits Dialog as the blocking modal form. At source `926add411`, `pnpm run test:unity` on Unity 6000.5.3f1 passed 71/71 EditMode cases (test-run start `2026-10-31 13:11:25Z`, zero failed or skipped); the added case opens and closes through Escape, backdrop and close-button dismissal, checks both dismissal knobs, the guarded close button, controlled requests and the absent ARIA/focus-id API. The dispatcher selects `Modal` from centered persistent viewport-attached blocking dialog facts with a single close trigger; the walker renders the modal content panel and its sub-parts inline (behavior-owned), allows the behavior-owned backdrop and dismissible-trigger guards, and the generated knobs default from the declared dismissal policy. The runtime portals the host, owns the blocking geometry, traps focus and returns it, and ModalSurface hides presence rather than unmounting; modal/non-modal mode, DOM focus ids, scroll lock and ARIA are refused/pending.
+`UNITY-DIALOG-01` admits Dialog as the blocking modal form. At source `926add411`, `pnpm run test:unity` on Unity 6000.5.3f1 passed 71/71 EditMode cases (test-run start `2026-10-31 13:11:25Z`, zero failed or skipped); the added case opens and closes through Escape, backdrop and close-button dismissal, checks both dismissal knobs, the guarded close button, controlled requests and the absent ARIA/focus-id API. The dispatcher selects `Modal` from centered persistent viewport-attached blocking dialog facts with a single close trigger; the walker renders the modal content panel and its sub-parts inline (behavior-owned), allows the behavior-owned backdrop and dismissible-trigger guards, and the generated knobs default from the declared dismissal policy. The runtime portals the host, owns the blocking geometry, traps Tab and Shift+Tab and returns focus, and ModalSurface hides presence rather than unmounting. The trap acts on the navigation event, because a panel sends that event separately from the Tab key event; the open host can hold focus itself, so a press on blank space keeps the keyboard inside. `InteractionTests` and `ModalRuntimePanelTests` pin this. Directional navigation on a Player panel follows the panel's own geometry and can leave the open modal, and a popover opened from a modal portals to the panel root, outside the trap; modal/non-modal mode, DOM focus ids, scroll lock and ARIA are refused/pending.
 
 `UNITY-SHEET-01` admits Sheet through the same modal family. At source `c0fc82225`, `pnpm run test:unity` on Unity 6000.5.3f1 passed 72/72 EditMode cases (test-run start `2026-10-31 13:21:04Z`, zero failed or skipped); the added case reuses the modal surface, checks the default `Side` and its runtime `Placement` edge alignment, Escape/backdrop/close-button dismissal, and the absent ARIA/modal API. The dispatcher accepts a viewport-edge blocking sheet from its surface facts; the generated `Side` attribute both sets the modifier class and drives `ModalSurface.Placement`, which switches the host's flex direction/justification for the declared edge. The sheet keeps the close button ungated, exposes no dismissal-gate/ARIA props, and its data-side/viewport-unit styles remain refused/ledgered.
 
@@ -168,6 +176,15 @@ Spinner is a decorative motion loop whose generated target has explicit `Size`, 
 
 ## Anatomy walker
 
+The [walker](../../packages/ds-codegen/src/frameworks/unity/walker.ts)
+can expose an insertion point for a formatted progress value. It checks
+the value part, numeric source and maximum against the selected lowering
+before exposing the element as the content container. A Unity caller
+supplies the content. To check this boundary, exercise the
+[walker tests](../../packages/ds-codegen/src/frameworks/unity/walker.test.ts)
+and try a mismatched maximum. A generated container by itself provides
+no evidence that a web formatting callback ran or that text was visible.
+
 `UNITY-ANATOMY-WALKER-01` replaces the per-shape wrapper emission with a generic walk. The rules, each read from IR facts:
 
 - **Classes.** A passive text root with a single content insertion derives `TextElement` so its string `text` paints; a projected-children action root derives `UnityEngine.UIElements.Button`; a boolean form control whose form-control part is its button root derives the same native button and exposes `Trigger => this`; other component roots derive `VisualElement`, plus `INotifyValueChanged<bool>` when the selected channel is boolean. Each `ir.compoundParts` entry becomes `<Name><Part>` with a base chosen by fact: `UnityEngine.UIElements.Button` for a trigger part (the form-control part, an interaction trigger or the surface anchor) or a `button` tag, `ScrollView` for interactive surface content, otherwise `VisualElement`. Compound nodes emit nothing inline in their parent; the consumer composes them, as on the web.
@@ -210,6 +227,11 @@ Within one `classifyContract` call, each rule's contract-wide prerequisite resul
 - `refused`: the target explicitly withholds the family, and `reason` states why. Examples: HTML form submission fields have no form element to serialise into, USS has no `@keyframes`, and ARIA roles and relationships have no assistive-technology consumer.
 
 The validator rejects a `lowered` rule without `via`, a `pending` rule without a phase and reason, and a `refused` rule without a reason. Only `pending` rules may be catch-alls.
+
+An HTML submission name is classified as `form-field:name` and refused
+by `prop-form-field`. The boundary tests in
+`packages/ds-codegen/src/frameworks/unity/boundary.test.ts` distinguish
+this submission key from a component's display name.
 
 Leaves are identity-keyed JSON pointers. An array element that carries a `name` or `part` is keyed by that identity rather than by its index. A prop member is keyed `<role>:<name>`, where the role comes from the contract's own `channels` and `form` blocks: `channel-value`, `channel-default`, `channel-change`, `form-field`, or `plain` for every other prop. Tabs' `value` is therefore keyed `channel-value:value`, while Switch's `name` and `value` are form fields because Switch participates in forms. Rules classify pointer families and never name a component. A `lowered` disposition says the family has a lowering; the component's inventory `status` says whether the dispatcher applies it to that component.
 

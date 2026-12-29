@@ -1,6 +1,7 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
+import { acceptedChannelType, hasOptionalSelection, isFormResetChannel } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
-import { dismissalGateProps } from "../../dismissal-gates.js";
+import { dismissalGateProps, documentDismissalPlan, focusedEscapeBody } from "../../dismissal-gates.js";
 /**
  * React behavior hook emitter.
  *
@@ -239,6 +240,7 @@ interface PrimitiveBindings {
   useAnchorToggle: boolean;
   useDismissal: boolean;
   hasEscapeTrigger: boolean;
+  escapeEnabledByProp: string | undefined;
   hasOutsideClickTrigger: boolean;
   /** True when the IR matches the compound-state-container (Tabs-shaped) pattern. */
   isCompoundStateContainer: boolean;
@@ -265,7 +267,9 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   const channels = ir.behavior.normalizedChannels;
   const focus = ir.behavior.focus;
   const portal = ir.behavior.portal;
-  const triggers = ir.behavior.normalizedDismissalTriggers;
+  const {
+    hasEscapeTrigger, escapeEnabledByProp, hasOutsideClickTrigger, useAnchor, useDismissal: useDismissalHook,
+  } = documentDismissalPlan(ir.behavior);
 
   const hasFocusTrap = focus?.strategy === "trap";
   const hasScrollLock = focus?.scrollLock === true;
@@ -281,25 +285,6 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
     portalsRootToBody({ behavior: { portal }, surface: ir.surface }) ||
     selectorAnchoredRootPortal({ behavior: { portal }, surface: ir.surface }) !==
       null;
-  const hasEscapeTrigger = triggers.some((t) => t.event === "escape");
-  const hasOutsideClickTrigger = triggers.some(
-    (t) => t.event === "outsideClick" || t.event === "overlayClick",
-  );
-  // Prefer useAnchorToggle when there's no focus trap (overlay-style components).
-  // Focus-trap components (Modal) use useDismissal directly for escape handling.
-  // useAnchorToggle requires a boolean "open" channel — components with only
-  // non-boolean channels (e.g. Walkthrough's step index) fall through to
-  // standalone useDismissal instead.
-  const hasBooleanOpenChannel = channels.some((c) => c.isDisclosureChannel);
-  const useAnchor =
-    !hasFocusTrap &&
-    (hasEscapeTrigger || hasOutsideClickTrigger) &&
-    hasBooleanOpenChannel;
-  // Modal-pattern: useFocusTrap + escape trigger → useDismissal for escape key.
-  // Also used as the fallback when AnchorToggle can't be wired (no boolean channel).
-  const useDismissalHook =
-    (hasFocusTrap && hasEscapeTrigger) ||
-    (!useAnchor && hasEscapeTrigger);
 
   // A repeated-disclosure container (Accordion) does NOT use the
   // tab-style hook machinery (register/unregister/idBase); its root owns a
@@ -327,6 +312,7 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
     useAnchorToggle: useAnchor,
     useDismissal: useDismissalHook,
     hasEscapeTrigger,
+    escapeEnabledByProp,
     hasOutsideClickTrigger,
     isCompoundStateContainer: compoundContainer,
   };
@@ -429,8 +415,9 @@ function generateResultInterface(
   for (const ch of bindings.useControllableState) {
     const t = ch.valueType ?? "unknown";
     const setter = `set${capitalize(ch.name)}`;
-    lines.push(`  ${ch.name}: ${t};`);
+    lines.push(`  ${ch.name}: ${acceptedChannelType(ir, ch.name, t)};`);
     lines.push(`  ${setter}: (next: ${t}) => void;`);
+    if (isFormResetChannel(ir, ch.name)) lines.push(`  reset${capitalize(ch.name)}: () => ${acceptedChannelType(ir, ch.name, t)};`, `  get${capitalize(ch.name)}ResetTarget: () => ${acceptedChannelType(ir, ch.name, t)};`);
   }
 
   if (bindings.useFocusTrap || bindings.usePortal || bindings.useAnchorToggle) {
@@ -509,8 +496,7 @@ function generateImports(ir: ComponentIR, bindings: PrimitiveBindings): string {
   const primitives: string[] = [];
   // CODEGEN-EMIT-LINT-HYGIENE-01: import conditions mirror emission
   // conditions. A `useControllableState` call is only emitted for channels
-  // anchor-toggle does not own (Toast's boolean open channel is owned by
-  // the anchor), and the `useDismissal` call is gated on a boolean channel
+  // anchor-toggle does not own, and the `useDismissal` call is gated on a boolean channel
   // existing to host it — importing what is never called is an unused
   // import in the emitted hook file.
   const openChannel = pickOpenChannel(bindings.useControllableState);
@@ -638,6 +624,13 @@ function emitKeyboardHandlers(
     const keyGuard = (keys: string[]): string =>
       keys.map((k) => `event.key === ${JSON.stringify(k)}`).join(" || ");
 
+    if (actions.every(a => a.op === "dismiss")) {
+      if (!openChannel) throw new Error("Focused dismissal requires a disclosure channel.");
+      lines.push(`  const ${ident} = useCallback((event: ReactKeyboardEvent<HTMLElement>): void => {`);
+      lines.push(...focusedEscapeBody(`set${capitalize(openChannel.name)}`, "event.nativeEvent").map(line => "    " + line));
+      lines.push(`  }, [set${capitalize(openChannel.name)}]);`);
+      continue;
+    }
     if (actions.every(a => a.op.startsWith("active-"))) {
       lines.push(`  const ${ident} = (event: ReactKeyboardEvent<HTMLElement>): void => {`);
       lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line.replace("event.isComposing", "event.nativeEvent.isComposing")));
@@ -874,16 +867,21 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     const setter = `set${capitalize(ch.name)}`;
     const t = ch.valueType ?? "unknown";
     const def = defaultExprFor(ir, ch.defaultValueProp, t);
+    const optional = hasOptionalSelection(ir, ch.name);
+    const stateType = acceptedChannelType(ir, ch.name, t);
     const defaultExpr = ch.defaultValueProp
-      ? `options.${ch.defaultValueProp} ?? ${def}`
-      : def;
+      ? `options.${ch.defaultValueProp}${optional ? "" : ` ?? ${def}`}`
+      : optional ? "undefined" : def;
     lines.push(
-      `  const [${ch.name}, ${setter}] = useControllableState<${t}>({`,
+      `  const [${ch.name}, ${setter}${isFormResetChannel(ir, ch.name) ? `, reset${capitalize(ch.name)}, get${capitalize(ch.name)}ResetTarget` : ""}] = useControllableState<${stateType}>({`,
     );
     lines.push(`    controlled: options.${ch.valueProp},`);
     lines.push(`    defaultValue: ${defaultExpr},`);
     const selectionHandler = bindings.useAnchorToggle ? selectionChangeHandler(ir, ch.name, `options.${ch.changeHandlerProp}?.`, name => `options.${name}`, "anchorToggle.setOpen(false)", "anchorToggle.anchorRef.current?.focus()") : undefined;
-    lines.push(`    onChange: ${selectionHandler ?? `options.${ch.changeHandlerProp}`},`);
+    const radioHandler = optional
+      ? `(next) => { if (next !== undefined) options.${ch.changeHandlerProp}?.(next); }`
+      : undefined;
+    lines.push(`    onChange: ${radioHandler ?? selectionHandler ?? `options.${ch.changeHandlerProp}`},`);
     lines.push(`  });`);
     lines.push(``);
   }
@@ -891,7 +889,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
   // Refs (panel/anchor)
   // CODEGEN-EMIT-LINT-HYGIENE-01: only declared when this hook itself
   // returns it — when anchor-toggle is active its refs come from
-  // `anchorToggle` and a local here would be dead (Command, Toast).
+  // `anchorToggle` and a local here would be dead.
   if ((bindings.useFocusTrap || bindings.usePortal) && !bindings.useAnchorToggle) {
     lines.push(`  const panelRef = useRef<HTMLDivElement>(null);`);
   }
@@ -904,9 +902,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     const openChannel = bindings.useControllableState.find(
       (c) => c.valueType === "boolean",
     );
-    const escapeProp = ir.behavior.normalizedDismissalTriggers.find(
-      (t) => t.event === "escape",
-    )?.enabledByProp;
+    const escapeProp = bindings.escapeEnabledByProp;
     if (openChannel) {
       const setter = `set${capitalize(openChannel.name)}`;
       lines.push(`  useDismissal({`);
@@ -925,13 +921,12 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
   // the contract has dismissal/portal but no boolean channel (rare), the
   // anchor-toggle runs with an internal default-false open state.
   if (bindings.useAnchorToggle) {
-    const escapeProp = ir.behavior.normalizedDismissalTriggers.find(
-      (t) => t.event === "escape",
-    )?.enabledByProp;
+    const escapeProp = bindings.escapeEnabledByProp;
     const outsideProp = ir.behavior.normalizedDismissalTriggers.find(
-      (t) => t.event === "outsideClick" || t.event === "overlayClick",
+      (t) => t.event === "outsideClick",
     )?.enabledByProp;
     lines.push(`  const anchorToggle = useAnchorToggle({`);
+    if (!bindings.hasEscapeTrigger) lines.push("    closeOnEscape: false,");
     if (openChannel && openChannel.valueType === "boolean") {
       lines.push(`    open: options.${openChannel.valueProp},`);
       // Only reference options.<defaultValueProp> when the channel declared one;
@@ -1030,6 +1025,7 @@ function generateBody(ir: ComponentIR, bindings: PrimitiveBindings): string {
     } else {
       lines.push(`    ${ch.name},`);
       lines.push(`    ${setter},`);
+      if (isFormResetChannel(ir, ch.name)) lines.push(`    reset${capitalize(ch.name)},`, `    get${capitalize(ch.name)}ResetTarget,`);
     }
   }
   if (bindings.useAnchorToggle) {

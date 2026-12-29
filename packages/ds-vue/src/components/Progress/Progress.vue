@@ -23,7 +23,7 @@ interface Props {
   variant?: ProgressVariant;
   size?: ProgressSize;
   intent?: ProgressIntent;
-  label?: string;
+  label: string;
   showValue?: boolean;
   formatValue?: (value: number, max: number) => string;
   class?: string;
@@ -32,8 +32,13 @@ interface Props {
 // @generated:end
 
 // @generated:start defineProps
+defineOptions({ inheritAttrs: false });
+
 const props = withDefaults(defineProps<Props>(), {
-  showValue: undefined,
+  variant: "linear",
+  size: "md",
+  intent: "info",
+  showValue: false,
 });
 // @generated:end
 
@@ -53,12 +58,12 @@ const classNames = computed(() => [
 </script>
 
 <template>
-  <div :class="classNames" role="progressbar" :aria-valuenow="props.value" aria-valuemin="0" aria-valuemax="100" :aria-label="props.label" :data-testid="props.dataTestid" data-fsds-component="progress" data-fsds-box="">
+  <div :class="classNames" v-bind="$attrs" role="progressbar" :aria-valuenow="props.value" aria-valuemin="0" aria-valuemax="100" :aria-label="props.label" :data-testid="props.dataTestid" data-fsds-component="progress" data-fsds-box="">
     <span :class="'progress__track'" aria-hidden="true">
       <span :class="'progress__fill'" :style="{ '--fsds-progress-fill-width': props.value }"></span>
     </span>
     <span v-if="props.showValue" :class="'progress__value'">
-      <slot />
+      {{ (props.value == null ? '' : (props.formatValue ? props.formatValue(props.value, 100) : '' + props.value)) }}
     </span>
   </div>
 </template>

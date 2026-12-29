@@ -1,11 +1,37 @@
 {
   "root": {
+    "transition-property": {
+      "literal": "visibility",
+      "platforms": [
+        "web"
+      ]
+    },
+    "transition-delay": {
+      "literal": "calc(max(0, var(--fsds-spinner-delay, 0)) * 1ms)",
+      "platforms": [
+        "web"
+      ],
+      "design": {
+        "property": "motion.delay",
+        "slot": "spinner.design.root.motion.delay"
+      }
+    },
     "transition-duration": {
       "resolvesTo": "spinner.anim.duration",
       "fallback": "800ms",
       "design": {
         "property": "motion.duration",
         "slot": "spinner.design.root.motion.duration"
+      }
+    }
+  },
+  "@starting-style": {
+    ".spinner": {
+      "visibility": {
+        "literal": "hidden",
+        "platforms": [
+          "web"
+        ]
       }
     }
   },

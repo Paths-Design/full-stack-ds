@@ -2,6 +2,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { property } from 'lit/decorators.js';
+import '../Icon/Icon.js';
 import { ToastBehavior } from './ToastBehavior.js';
 import { AutoDismissController } from '../../primitives/index.js';
 import { SlotPresenceController } from '../../primitives/index.js';
@@ -85,6 +86,7 @@ export class ToastElement extends LitElement {
       --_fsds-toast-size-max-width: 400px;
       --_fsds-toast-progress-color: var(--fsds-semantic-color-foreground-primary, #141414);
       --_fsds-toast-progress-height: var(--fsds-core-spacing-size-02, 2px);
+      --_fsds-toast-size-close: var(--fsds-core-spacing-size-08, 32px);
     }
 
     .toast--info {
@@ -164,12 +166,14 @@ export class ToastElement extends LitElement {
       margin: 0;
       font-weight: var(--fsds-toast-design-title-typography-weight, 600);
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .toast__description {
       flex: 1 1 auto;
       color: var(--fsds-toast-design-description-foreground-color, var(--fsds-toast-color, var(--_fsds-toast-color, #141414)));
       font-size: var(--fsds-toast-design-description-typography-size, inherit);
+      overflow-wrap: anywhere;
     }
 
     .toast__action {
@@ -191,6 +195,9 @@ export class ToastElement extends LitElement {
       cursor: pointer;
       color: var(--fsds-toast-design-close-foreground-color, var(--fsds-toast-color, var(--_fsds-toast-color, #141414)));
       flex-shrink: 0;
+      width: var(--fsds-toast-design-close-sizing-width, var(--fsds-toast-size-close, var(--_fsds-toast-size-close, 32px)));
+      height: var(--fsds-toast-design-close-sizing-height, var(--fsds-toast-size-close, var(--_fsds-toast-size-close, 32px)));
+      padding: var(--fsds-toast-design-close-spacing-padding, 0);
     }
 
     .toast__action:empty {
@@ -281,7 +288,7 @@ export class ToastElement extends LitElement {
   override render() {
     return html`<div class="${this.computeClasses()}" role="region" aria-label=${this.regionLabel} aria-live=${ifDefined((this.politeness ?? "polite"))} data-fsds-box="" @pointerenter=${this.autoDismiss.pauseListeners.pointerenter} @pointerleave=${this.autoDismiss.pauseListeners.pointerleave} @focusin=${this.autoDismiss.pauseListeners.focusin} @focusout=${this.autoDismiss.pauseListeners.focusout}>
   ${this.behavior.open ? html`
-  <div class=${'toast__item'} role="status" aria-labelledby=${ifDefined([this.title ? 'toast-title' : null].filter(Boolean).join(' ') || undefined)} data-fsds-channel-renders="open">
+  <div class=${'toast__item'} role="status" @keydown=${(e: KeyboardEvent) => this.behavior.handleItemKeydown(e)} tabindex="-1" aria-labelledby=${ifDefined([this.title ? 'toast-title' : null].filter(Boolean).join(' ') || undefined)} data-fsds-channel-renders="open">
     <div class=${'toast__row'}>
       ${this.title ? html`
       <div class=${'toast__title'} id="toast-title">${this.title}</div>
@@ -294,7 +301,9 @@ export class ToastElement extends LitElement {
         <slot name="action"></slot>
       </div>
       ` : nothing}
-      <button class=${'toast__close'} type="button" @click=${() => this.behavior.setOpen(!this.behavior.open)} aria-label=${this.dismissLabel}></button>
+      <button class=${'toast__close'} type="button" @click=${() => this.behavior.setOpen(!this.behavior.open)} aria-label=${this.dismissLabel}>
+        <fsds-icon .name=${"x"} .size=${"sm"}></fsds-icon>
+      </button>
     </div>
     <div class=${'toast__progress'} hidden ${ref(this.autoDismiss.bindProgress)} aria-hidden="true"></div>
   </div>
@@ -369,6 +378,7 @@ export class ToastItemElement extends LitElement {
       --_fsds-toast-size-max-width: 400px;
       --_fsds-toast-progress-color: var(--fsds-semantic-color-foreground-primary, #141414);
       --_fsds-toast-progress-height: var(--fsds-core-spacing-size-02, 2px);
+      --_fsds-toast-size-close: var(--fsds-core-spacing-size-08, 32px);
     }
 
     .toast--info {
@@ -448,12 +458,14 @@ export class ToastItemElement extends LitElement {
       margin: 0;
       font-weight: var(--fsds-toast-design-title-typography-weight, 600);
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .toast__description {
       flex: 1 1 auto;
       color: var(--fsds-toast-design-description-foreground-color, var(--fsds-toast-color, var(--_fsds-toast-color, #141414)));
       font-size: var(--fsds-toast-design-description-typography-size, inherit);
+      overflow-wrap: anywhere;
     }
 
     .toast__action {
@@ -475,6 +487,9 @@ export class ToastItemElement extends LitElement {
       cursor: pointer;
       color: var(--fsds-toast-design-close-foreground-color, var(--fsds-toast-color, var(--_fsds-toast-color, #141414)));
       flex-shrink: 0;
+      width: var(--fsds-toast-design-close-sizing-width, var(--fsds-toast-size-close, var(--_fsds-toast-size-close, 32px)));
+      height: var(--fsds-toast-design-close-sizing-height, var(--fsds-toast-size-close, var(--_fsds-toast-size-close, 32px)));
+      padding: var(--fsds-toast-design-close-spacing-padding, 0);
     }
 
     .toast__action:empty {
@@ -505,7 +520,7 @@ export class ToastItemElement extends LitElement {
   }
 
   override render() {
-    return html`<fsds-stack as="li" role="status" class="toast__item"><slot></slot></fsds-stack>`;
+    return html`<fsds-stack as="li" class="toast__item"><slot></slot></fsds-stack>`;
   }
 }
 
@@ -574,6 +589,7 @@ export class ToastTitleElement extends LitElement {
       --_fsds-toast-size-max-width: 400px;
       --_fsds-toast-progress-color: var(--fsds-semantic-color-foreground-primary, #141414);
       --_fsds-toast-progress-height: var(--fsds-core-spacing-size-02, 2px);
+      --_fsds-toast-size-close: var(--fsds-core-spacing-size-08, 32px);
     }
 
     .toast--info {
@@ -653,12 +669,14 @@ export class ToastTitleElement extends LitElement {
       margin: 0;
       font-weight: var(--fsds-toast-design-title-typography-weight, 600);
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .toast__description {
       flex: 1 1 auto;
       color: var(--fsds-toast-design-description-foreground-color, var(--fsds-toast-color, var(--_fsds-toast-color, #141414)));
       font-size: var(--fsds-toast-design-description-typography-size, inherit);
+      overflow-wrap: anywhere;
     }
 
     .toast__action {
@@ -680,6 +698,9 @@ export class ToastTitleElement extends LitElement {
       cursor: pointer;
       color: var(--fsds-toast-design-close-foreground-color, var(--fsds-toast-color, var(--_fsds-toast-color, #141414)));
       flex-shrink: 0;
+      width: var(--fsds-toast-design-close-sizing-width, var(--fsds-toast-size-close, var(--_fsds-toast-size-close, 32px)));
+      height: var(--fsds-toast-design-close-sizing-height, var(--fsds-toast-size-close, var(--_fsds-toast-size-close, 32px)));
+      padding: var(--fsds-toast-design-close-spacing-padding, 0);
     }
 
     .toast__action:empty {
@@ -774,6 +795,7 @@ export class ToastDescriptionElement extends LitElement {
       --_fsds-toast-size-max-width: 400px;
       --_fsds-toast-progress-color: var(--fsds-semantic-color-foreground-primary, #141414);
       --_fsds-toast-progress-height: var(--fsds-core-spacing-size-02, 2px);
+      --_fsds-toast-size-close: var(--fsds-core-spacing-size-08, 32px);
     }
 
     .toast--info {
@@ -853,12 +875,14 @@ export class ToastDescriptionElement extends LitElement {
       margin: 0;
       font-weight: var(--fsds-toast-design-title-typography-weight, 600);
       flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .toast__description {
       flex: 1 1 auto;
       color: var(--fsds-toast-design-description-foreground-color, var(--fsds-toast-color, var(--_fsds-toast-color, #141414)));
       font-size: var(--fsds-toast-design-description-typography-size, inherit);
+      overflow-wrap: anywhere;
     }
 
     .toast__action {
@@ -880,6 +904,9 @@ export class ToastDescriptionElement extends LitElement {
       cursor: pointer;
       color: var(--fsds-toast-design-close-foreground-color, var(--fsds-toast-color, var(--_fsds-toast-color, #141414)));
       flex-shrink: 0;
+      width: var(--fsds-toast-design-close-sizing-width, var(--fsds-toast-size-close, var(--_fsds-toast-size-close, 32px)));
+      height: var(--fsds-toast-design-close-sizing-height, var(--fsds-toast-size-close, var(--_fsds-toast-size-close, 32px)));
+      padding: var(--fsds-toast-design-close-spacing-padding, 0);
     }
 
     .toast__action:empty {

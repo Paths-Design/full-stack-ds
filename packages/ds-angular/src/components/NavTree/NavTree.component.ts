@@ -21,38 +21,36 @@ export type NavTreeIconSize = "sm" | "md";
 const ICON_GLYPH_SIZE_HINTS: Record<string, number> = { "sm": 16, "md": 20 };
 
 @Component({
-  selector: "fsds-nav-tree",
+  selector: "li[fsdsNavTree], fsds-nav-tree",
   standalone: true,
   imports: [NgClass, NgIf, NgFor],
-  host: { "data-fsds-component": "nav-tree" },
-  template: `<li [ngClass]="classes()" data-fsds-box="" role="listitem">
-  <div [ngClass]="'nav-tree__heading'">
-    <ng-container *ngIf="icon">
-      <span [ngClass]="'nav-tree__icon'" aria-hidden="true">
-        <ng-container *ngIf="iconGlyph as glyph">
-          <svg fill="none" xmlns="http://www.w3.org/2000/svg" [attr.data-fsds-icon]="glyph.name" [attr.viewBox]="glyph.viewBox" [attr.width]="(this.iconGlyphPx ?? glyph.size)" [attr.height]="(this.iconGlyphPx ?? glyph.size)">
-            <ng-container *ngFor="let glyphPath of glyph.paths">
-              <path [attr.d]="glyphPath.d" [attr.fill]="glyphPath.fill" [attr.stroke]="glyphPath.stroke" [attr.stroke-width]="glyphPath.strokeWidth" [attr.stroke-linecap]="glyphPath.strokeLineCap" [attr.stroke-linejoin]="glyphPath.strokeLineJoin" [attr.stroke-dasharray]="glyphPath.strokeDasharray" [attr.fill-rule]="glyphPath.fillRule" [attr.clip-rule]="glyphPath.clipRule" />
-            </ng-container>
-          </svg>
-        </ng-container>
-      </span>
-    </ng-container>
-    <ng-container *ngIf="href">
-      <a [ngClass]="'nav-tree__headingLink'" [href]="href">
-        {{ label }}
-      </a>
-    </ng-container>
-    <ng-container *ngIf="!href">
-      <span [ngClass]="'nav-tree__headingLabel'">
-        {{ label }}
-      </span>
-    </ng-container>
-  </div>
-  <ul [ngClass]="'nav-tree__list'">
-    <ng-content />
-  </ul>
-</li>`,
+  host: { "data-fsds-component": "nav-tree", "[class]": "classes()", "role": "listitem", "data-fsds-box": "" },
+  template: `<div [ngClass]="'nav-tree__heading'">
+  <ng-container *ngIf="icon">
+    <span [ngClass]="'nav-tree__icon'" aria-hidden="true">
+      <ng-container *ngIf="iconGlyph as glyph">
+        <svg fill="none" xmlns="http://www.w3.org/2000/svg" [attr.data-fsds-icon]="glyph.name" [attr.viewBox]="glyph.viewBox" [attr.width]="(this.iconGlyphPx ?? glyph.size)" [attr.height]="(this.iconGlyphPx ?? glyph.size)">
+          <ng-container *ngFor="let glyphPath of glyph.paths">
+            <path [attr.d]="glyphPath.d" [attr.fill]="glyphPath.fill" [attr.stroke]="glyphPath.stroke" [attr.stroke-width]="glyphPath.strokeWidth" [attr.stroke-linecap]="glyphPath.strokeLineCap" [attr.stroke-linejoin]="glyphPath.strokeLineJoin" [attr.stroke-dasharray]="glyphPath.strokeDasharray" [attr.fill-rule]="glyphPath.fillRule" [attr.clip-rule]="glyphPath.clipRule" />
+          </ng-container>
+        </svg>
+      </ng-container>
+    </span>
+  </ng-container>
+  <ng-container *ngIf="href">
+    <a [ngClass]="'nav-tree__headingLink'" [href]="href">
+      {{ label }}
+    </a>
+  </ng-container>
+  <ng-container *ngIf="!href">
+    <span [ngClass]="'nav-tree__headingLabel'">
+      {{ label }}
+    </span>
+  </ng-container>
+</div>
+<ul [ngClass]="'nav-tree__list'">
+  <ng-content />
+</ul>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavTreeComponent {
@@ -96,19 +94,16 @@ export class NavTreeListComponent {
 }
 
 @Component({
-  selector: "fsds-nav-tree-item",
+  selector: "li[fsdsNavTreeItem], fsds-nav-tree-item",
   standalone: true,
-  imports: [NgClass, StackComponent],
-  template: `<fsds-stack as="li" [ngClass]="classes()"><ng-content /></fsds-stack>`,
+  template: `<ng-content />`,
+  host: { "[class]": "classes()", "role": "listitem", "[attr.data-testid]": "dataTestid" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavTreeItemComponent {
   @Input() class?: string;
   @Input() dataTestid?: string;
-
-  classes(): string {
-    return ["nav-tree__item", this.class].filter(Boolean).join(" ");
-  }
+  classes(): string { return ["nav-tree__item", this.class].filter(Boolean).join(" "); }
 }
 // @generated:end
 

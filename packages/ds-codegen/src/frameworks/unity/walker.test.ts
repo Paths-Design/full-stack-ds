@@ -212,6 +212,23 @@ describe("Unity passive anatomy path", () => {
     expect(text).not.toMatch(/public (?:bool|string) (?:As|Align|Transform|Truncate) \{/);
   });
 
+  it("withholds only the DOM title and token thickness bindings of a passive rule", () => {
+    const ir = irFor("Divider", "UnrelatedRule");
+    expect(emit(ir)).not.toMatch(/public (?:string|float) (?:Title|Thickness) /);
+    const root = ir.dom!;
+    const thickness = root.cssVarBindings[0]!;
+    root.bindings.title = { kind: "prop", prop: "thickness" };
+    expect(() => emit(ir)).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+    root.bindings.title = { kind: "prop", prop: "title" };
+    root.cssVarBindings = [{ ...thickness, value: { kind: "prop", prop: "title" } }];
+    expect(() => emit(ir)).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+    root.cssVarBindings = [thickness, { ...thickness, varName: "--fsds-divider-color" }];
+    expect(() => emit(ir)).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+    root.cssVarBindings = [thickness];
+    root.tag = "div";
+    expect(() => emit(ir)).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+  });
+
   it("refuses authored passive anatomy that a native host would silently drop", () => {
     const rootContent = irFor("Divider", "UnrelatedRule");
     rootContent.dom!.content = { kind: "literal", value: "Hidden" };
@@ -394,7 +411,19 @@ describe("Unity passive anatomy path", () => {
     expect(source).toContain("public float Value { get => (float)ValueFill.Value; set => ValueFill.Value = value; }");
     expect(source).toContain("public bool ShowValue { get => ValueFill.ShowValue; set => ValueFill.ShowValue = value; }");
     expect(source).toContain('Variants.Get(this, "progress", "info", "success", "warning", "danger")');
+    expect(source).toContain("public VisualElement ValueControl { get; } = new VisualElement();");
+    expect(source).toContain("hierarchy.Add(ValueControl);");
     expect(source).toContain("public override VisualElement contentContainer => ValueControl;");
+    const value = progressIr.dom!.children.find(n => n.part === "value")!;
+    if (!value.content || !("kind" in value.content) || value.content.kind !== "prop" || !value.content.format) {
+      throw new Error("fixture requires a formatted numeric value");
+    }
+    const tag = value.tag;
+    value.tag = "button";
+    expect(() => emit(progressIr)).toThrow(/UNITY_UNSUPPORTED_ANATOMY.*formatted value/);
+    value.tag = tag;
+    value.content.format.valueProp = "unrelated";
+    expect(() => emit(progressIr)).toThrow(/UNITY_UNSUPPORTED_ANATOMY.*formatted value/);
     expect(source).not.toMatch(/FormatValue|public string Label/);
   });
 
@@ -457,6 +486,8 @@ describe("Unity passive anatomy path", () => {
     expect(source).toContain("public string DefaultValue { get => Control.DefaultValue; set => Control.DefaultValue = value; }");
     expect(source).toContain('EnableInClassList("input--invalid", value)');
     expect(source).toContain("Control = TextControl.Attach(this);");
+    // The root is the native field, so its silent setter hides the inherited one without overriding it.
+    expect(source).toContain("public new void SetValueWithoutNotify(string next) => Control.SetValueWithoutNotify(next);");
     expect(source).not.toMatch(/AriaLabel|public bool Required|public string Name /);
   });
 
@@ -470,6 +501,8 @@ describe("Unity passive anatomy path", () => {
     expect(source).toContain('LabelSlot.AddToClassList("text-field__label");');
     expect(source).toContain("public TextControl Control { get; }");
     expect(source).toContain("Control = TextControl.Attach(Field);");
+    // The root only holds the native field, so there is no inherited setter to hide.
+    expect(source).toContain("public void SetValueWithoutNotify(string next) => Control.SetValueWithoutNotify(next);");
     expect(source).toContain("public string Value { get => Control.Value; set => Control.Value = value; }");
     expect(source).not.toMatch(/AriaLabel|public bool Required|public string Name /);
   });

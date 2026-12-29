@@ -1,8 +1,15 @@
+import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
+import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
+import { externalLabelProjection } from "./label-association.js";
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -36,6 +43,7 @@ import type {
   BindingExpression,
   BindingPredicateOp,
   ComponentIR,
+  PartIR,
   DomNodeIR,
   IdRefIR,
   IterationIR,
@@ -67,6 +75,9 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
+import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -113,8 +124,25 @@ function litStaticStylesLine(
   ir: ComponentIR,
   hostRule = ":host { display: contents; }",
   extraHostRules = "",
+  projection?: { listClass?: string; itemClass?: string },
 ): string[] {
-  const componentCss = emitLitInlineCss(ir);
+  const componentCss = emitLitInlineCss(ir, selector => {
+    // Consumers supply the native list and item wrappers across the slot.
+    if (projection?.listClass && selector === "." + projection.listClass) {
+      return selector + " > slot::slotted(ul)";
+    }
+    if (projection?.itemClass) {
+      const item = "." + projection.itemClass;
+      const last = item + ":last-child";
+      if (selector === last || selector.startsWith(last + "::")) {
+        return ":host([data-fsds-last-sibling]) " + item + selector.slice(last.length);
+      }
+      if (selector.startsWith(item + " > *")) {
+        return item + " > slot::slotted(" + selector.slice((item + " > ").length) + ")";
+      }
+    }
+    return selector;
+  });
   const hostBody = [hostRule, extraHostRules].filter((s) => s.trim()).join(" ");
   if (!componentCss) {
     return [`  static override styles = css\`${hostBody}\`;`];
@@ -351,7 +379,7 @@ function applyLitAliasRename(
 
 function generateTypes(ir: ComponentIR): string {
   const aliases = emitNonReactTypeAliases(ir).join("\n");
-  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir);
+  return applyLitAliasRename(aliases, litAliasRename(ir)) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir);
 }
 
 // ---------------------------------------------------------------------------
@@ -384,8 +412,8 @@ const LIT_SKIP_PROPS = new Set([
 // boolean-shaped ARIA attrs like `aria-pressed` accept `"true"`/`"false"`/
 // `"mixed"` strings at the DOM level). Declaring `@property() ariaLabel?:
 // string` produces TS2416 because `string | undefined` isn't assignable to
-// `string | null`. Emit ARIA props through the `override` path with
-// `string | null`. Reflect host-owned ARIA state. A forwarded accessible
+// `string | null`. Required string inputs narrow that inherited type.
+// Optional names remain nullable. Reflect host-owned ARIA state. A forwarded accessible
 // name belongs to the rendered control alone.
 const ARIA_MIXIN_NAMES = new Set([
   "ariaActiveDescendant",
@@ -642,20 +670,14 @@ function generateClassMapObject(ir: ComponentIR): string {
  */
 function generateCompoundPartClass(
   ir: ComponentIR,
-  part: {
-    details?: import("../../ir.js").PartIR["details"];
-    name: string;
-    semanticElement?: string;
-    isExplicitSubcomponent?: true;
-    layoutVariant?: string;
-    nativeTag?: string;
-  },
+  part: PartIR,
 ): string {
   const subName = `${ir.name}${part.name[0].toUpperCase()}${part.name.slice(1)}`;
   const className = `${subName}Element`;
   const elementName = `fsds-${toKebabCase(subName)}`;
   const cssClass = `${ir.cssPrefix}__${part.name}`;
-  const renderedTag = part.isExplicitSubcomponent
+  const nativeItemWrapper = nativeListItemRoot(ir) !== undefined && isProjectedListItem(part);
+  const renderedTag = nativeItemWrapper ? "div" : part.isExplicitSubcomponent
     ? part.nativeTag ?? part.semanticElement
     : part.semanticElement;
   const asAttr =
@@ -664,17 +686,16 @@ function generateCompoundPartClass(
       : "";
   const variantAttr =
     part.layoutVariant === "horizontal" ? ` variant="horizontal"` : "";
-  // LIT-HOST-LISTITEM-ROLE (see generateDomTreeClassBody): a compound part
-  // whose semantic element is `li` has its host standing in for the list
-  // item inside the consumer's list — same host-role compensation. Stamped
-  // in connectedCallback, not the constructor (custom-elements spec).
-  const hostOwnsItemRole = renderedTag === "li" && part.details?.aria?.role === "listitem";
-  const hostRoleLines =
-    renderedTag === "li" || part.details?.interactive && part.details.aria?.role
+  // A projected part inside a caller-owned li leaves its role on that item.
+  // Other compound hosts expose their role when the element connects.
+  const hostRole = renderedTag === "li"
+    ? part.details?.aria?.role ?? "listitem"
+    : part.details?.interactive ? part.details.aria?.role : undefined;
+  const hostRoleLines = hostRole
       ? [
           `  override connectedCallback(): void {`,
           `    super.connectedCallback();`,
-          `    this.setAttribute("role", "${part.details?.aria?.role ?? "listitem"}");`,
+          `    this.setAttribute("role", ${JSON.stringify(hostRole)});`,
           ...(part.details?.interactive ? [`    this.classList.add("${cssClass}");`] : []),
           `  }`,
           ``,
@@ -683,11 +704,30 @@ function generateCompoundPartClass(
 
   return [
     `export class ${className} extends LitElement {`,
-    ...litStaticStylesLine(ir),
+    ...litStaticStylesLine(ir, undefined, "", nativeItemWrapper ? { itemClass: cssClass } : undefined),
     ``,
     ...hostRoleLines,
+    ...(nativeItemWrapper ? [
+      `  private _siblings?: MutationObserver;`,
+      `  override connectedCallback(): void {`,
+      `    super.connectedCallback();`,
+      `    const item = this.parentElement;`,
+      `    const sync = () => { this.toggleAttribute("data-fsds-last-sibling", item?.matches("li:last-child") ?? false); };`,
+      `    sync();`,
+      `    if (item?.parentElement) {`,
+      `      this._siblings = new MutationObserver(sync);`,
+      `      this._siblings.observe(item.parentElement, { childList: true });`,
+      `    }`,
+      `  }`,
+      `  override disconnectedCallback(): void {`,
+      `    this._siblings?.disconnect();`,
+      `    this._siblings = undefined;`,
+      `    super.disconnectedCallback();`,
+      `  }`,
+      ``,
+    ] : []),
     `  override render() {`,
-    `    return html\`<fsds-stack${asAttr}${variantAttr}${!hostOwnsItemRole && !part.details?.interactive && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
+    `    return html\`<fsds-stack${asAttr}${variantAttr}${!nativeItemWrapper && !hostRole && part.details?.aria?.role ? ' role="' + part.details?.aria?.role + '"' : ""} class="${cssClass}"><slot></slot></fsds-stack>\`;`,
     `  }`,
     `}`,
     ``,
@@ -801,6 +841,7 @@ function generateCompoundStateTypes(ir: ComponentIR): string {
   lines.push(`  registeredTabs: string[];`);
   lines.push(`  idBase: string;`);
   lines.push(`  orientation: "horizontal" | "vertical";`);
+  lines.push(`  rootModifierClasses?: string;`);
   lines.push(`  activationMode: "automatic" | "manual";`);
   lines.push(`  loop: boolean;`);
   lines.push(`  unmountInactive: boolean;`);
@@ -900,6 +941,9 @@ function generateCompoundStateRootClass(ir: ComponentIR): string {
   lines.push(`      registeredTabs: this.behavior.registeredTabs,`);
   lines.push(`      idBase: this.resolvedIdBase,`);
   lines.push(`      orientation: this.orientation ?? "horizontal",`);
+  lines.push(`      rootModifierClasses: Object.entries(this._rootClasses)`);
+  lines.push(`        .filter(([key, enabled]) => key !== "${ir.classRecipe.base}" && enabled)`);
+  lines.push(`        .map(([key]) => key).join(" "),`);
   lines.push(`      activationMode: this.activationMode ?? "automatic",`);
   lines.push(`      loop: this.loop ?? true,`);
   lines.push(`      unmountInactive: this.unmountInactive ?? true,`);
@@ -913,13 +957,16 @@ function generateCompoundStateRootClass(ir: ComponentIR): string {
     ir.classRecipe.valueModifiers.length > 0 ||
     ir.classRecipe.booleanModifiers.length > 0;
 
+  lines.push(`  private get _rootClasses() {`);
+  lines.push(`    return {`);
+  lines.push(generateClassMapObject(ir));
+  lines.push(`    };`);
+  lines.push(`  }`);
+  lines.push(``);
   lines.push(`  override render() {`);
   if (hasClassMap) {
-    lines.push(`    const classes = {`);
-    lines.push(generateClassMapObject(ir));
-    lines.push(`    };`);
     lines.push(
-      `    return html\`<div data-fsds-box="" class=\${classMap(classes)}><slot></slot></div>\`;`,
+      `    return html\`<div data-fsds-box="" class=\${classMap(this._rootClasses)}><slot></slot></div>\`;`,
     );
   } else {
     lines.push(
@@ -946,6 +993,30 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(``);
   lines.push(`  private _ctx = new ContextConsumerController(this, TABS_CTX);`);
   lines.push(``);
+  lines.push(`  // Selection owns entry into the list. While focus is inside, the focused`);
+  lines.push(`  // tab is the sole tab stop even when manual activation defers selection.`);
+  lines.push(`  private _syncTabStops = (): void => {`);
+  lines.push(`    const all = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"]'))`);
+  lines.push(`      .filter(tab => tab.closest('[role="tablist"]') === this);`);
+  lines.push(`    const enabled = all.filter(tab => !tab.matches(':disabled, [disabled], [aria-disabled="true"]') &&`);
+  lines.push(`      !this.contains(tab.closest('[hidden], [inert]')));`);
+  lines.push(`    const focused = all.find(tab => tab.matches(":focus"));`);
+  lines.push(`    const target = focused && enabled.includes(focused) ? focused :`);
+  lines.push(`      enabled.find(tab => tab.getAttribute("aria-selected") === "true") ?? enabled[0];`);
+  lines.push(`    for (const tab of all) {`);
+  lines.push(`      const index = tab === target ? 0 : -1;`);
+  lines.push(`      if (tab.tabIndex !== index) tab.tabIndex = index;`);
+  lines.push(`    }`);
+  lines.push(`    if (focused && focused !== target) target?.focus();`);
+  lines.push(`  };`);
+  lines.push(`  override focus(options?: FocusOptions): void {`);
+  lines.push(`    this._syncTabStops();`);
+  lines.push(`    const target = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"][tabindex="0"]'))`);
+  lines.push(`      .find(tab => tab.closest('[role="tablist"]') === this);`);
+  lines.push(`    target?.focus(options);`);
+  lines.push(`  }`);
+  lines.push(`  private _tabObserver?: MutationObserver;`);
+  lines.push(`  private _afterBlur = (): void => { queueMicrotask(() => { if (this.isConnected) this._syncTabStops(); }); };`);
   lines.push(`  private _handleKeyDown = (e: KeyboardEvent): void => {`);
   lines.push(`    let ctx: ${ir.name}ContextValue;`);
   lines.push(`    try { ctx = this._ctx.value; } catch { return; }`);
@@ -987,9 +1058,18 @@ function generateTabsListClass(ir: ComponentIR): string {
   lines.push(`    super.connectedCallback();`);
   lines.push(`    this.setAttribute("data-fsds-component", "${ir.cssPrefix}");`);
   lines.push(`    this.addEventListener("keydown", this._handleKeyDown);`);
+  lines.push(`    this.addEventListener("focusin", this._syncTabStops);`);
+  lines.push(`    this.addEventListener("focusout", this._afterBlur);`);
+  lines.push(`    this._tabObserver = new MutationObserver(this._syncTabStops);`);
+  lines.push(`    this._tabObserver.observe(this, { subtree: true, childList: true, attributes: true,`);
+  lines.push(`      attributeFilter: ["role", "aria-disabled", "disabled", "aria-selected", "inert", "hidden"] });`);
+  lines.push(`    void this.updateComplete.then(() => { if (this.isConnected) this._syncTabStops(); });`);
   lines.push(`  }`);
   lines.push(``);
   lines.push(`  override disconnectedCallback(): void {`);
+  lines.push(`    this.removeEventListener("focusin", this._syncTabStops);`);
+  lines.push(`    this.removeEventListener("focusout", this._afterBlur);`);
+  lines.push(`    this._tabObserver?.disconnect();`);
   lines.push(`    this.removeEventListener("keydown", this._handleKeyDown);`);
   lines.push(`    super.disconnectedCallback();`);
   lines.push(`  }`);
@@ -1006,14 +1086,18 @@ function generateTabsListClass(ir: ComponentIR): string {
 
   lines.push(`  override render() {`);
   lines.push(`    let orientation = "horizontal";`);
-  lines.push(`    try { orientation = this._ctx.value.orientation; } catch { /* no context yet */ }`);
-  // The tablist is an interactive role hosting the delegated roving keydown
-  // (connectedCallback addEventListener); it must be programmatically
-  // focusable (APG) but stays out of tab order.
+  lines.push(`    let modifiers = "";`);
+  lines.push(`    try {`);
+  lines.push(`      orientation = this._ctx.value.orientation;`);
+  lines.push(`      modifiers = this._ctx.value.rootModifierClasses ?? "";`);
+  lines.push(`    } catch { /* no context yet */ }`);
+  // Focus belongs to the roving tab. A negative tabindex on a shadow host
+  // also excludes its assigned tabs from sequential entry in some engines.
   lines.push(`    this.setAttribute("role", "tablist");`);
-  lines.push(`    this.setAttribute("tabindex", "-1");`);
   lines.push(`    this.setAttribute("aria-orientation", orientation);`);
-  lines.push(`    return html\`<div class="${cssClass}"><slot></slot>${ornamentMarkup}</div>\`;`);
+  // A descendant selector cannot cross from the root's shadow into the list's.
+  // Recreate just the selector ancestry without another root box or token scope.
+  lines.push(`    return html\`<div style="display: contents" class=\${modifiers}><div class="${cssClass}"><slot></slot>${ornamentMarkup}</div></div>\`;`);
   lines.push(`  }`);
   lines.push(`}`);
   lines.push(``);
@@ -1124,18 +1208,13 @@ function generateTabsPanelClass(ir: ComponentIR): string {
   lines.push(``);
   lines.push(`  private _ctx = new ContextConsumerController(this, TABS_CTX);`);
   lines.push(``);
-  lines.push(`  private _updateHostAttrs(isActive: boolean, unmountInactive: boolean, idBase: string): void {`);
+  lines.push(`  private _updateHostAttrs(isActive: boolean, idBase: string): void {`);
   lines.push(`    this.setAttribute("role", "tabpanel");`);
   lines.push(`    this.setAttribute("id", \`\${idBase}-panel-\${this.value}\`);`);
   lines.push(`    this.setAttribute("aria-labelledby", \`\${idBase}-tab-\${this.value}\`);`);
-  lines.push(`    this.setAttribute("tabindex", "0");`);
-  lines.push(`    if (!unmountInactive) {`);
-  lines.push(`      // Keep all panels in the DOM; toggle hidden attribute.`);
-  lines.push(`      if (isActive) this.removeAttribute("hidden");`);
-  lines.push(`      else this.setAttribute("hidden", "");`);
-  lines.push(`    } else {`);
-  lines.push(`      this.removeAttribute("hidden");`);
-  lines.push(`    }`);
+  // Omitting inactive slot content still leaves its custom-element host in the tab order.
+  lines.push(`    this.setAttribute("tabindex", isActive ? "0" : "-1");`);
+  lines.push(`    this.toggleAttribute("hidden", !isActive);`);
   lines.push(`  }`);
   lines.push(``);
   lines.push(`  override render() {`);
@@ -1148,7 +1227,7 @@ function generateTabsPanelClass(ir: ComponentIR): string {
   lines.push(`      unmountInactive = ctx.unmountInactive;`);
   lines.push(`      idBase = ctx.idBase;`);
   lines.push(`    } catch { /* no context yet */ }`);
-  lines.push(`    this._updateHostAttrs(isActive, unmountInactive, idBase);`);
+  lines.push(`    this._updateHostAttrs(isActive, idBase);`);
   lines.push(`    if (unmountInactive && !isActive) return html\`\`;`);
   lines.push(`    return html\`<div class="${cssClass}"><slot></slot></div>\`;`);
   lines.push(`  }`);
@@ -1487,7 +1566,7 @@ function generateDisclosureStateSource(ir: ComponentIR): string {
   const multiplePart = getMultipleItemPart(ir);
   let importsBody = generateCompoundStateImports(ir);
   importsBody += `\nimport { toggleInteractionItem } from "../../primitives/interaction.js";`;
-  const typesBody = generateDisclosureContextTypesLit(ir);
+  const typesBody = generateDisclosureContextTypesLit(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
 
   const itemNode = ir.dom && itemPart ? litFindDomNode(ir.dom, itemPart.name) : undefined;
   const chevronNode = itemNode?.children?.find(
@@ -1532,7 +1611,7 @@ function generateDisclosureStateSource(ir: ComponentIR): string {
 function generateCompoundStateSource(ir: ComponentIR): string {
   // The tab list's keyboard handler reads the inline direction.
   const importsBody = `${generateCompoundStateImports(ir)}\nimport { isRtl } from '../../primitives/direction/direction.js';`;
-  const typesBody = generateCompoundStateTypes(ir);
+  const typesBody = generateCompoundStateTypes(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   const componentBody = [
     generateCompoundStateRootClass(ir),
     "",
@@ -1571,6 +1650,7 @@ function generateCompoundStateSource(ir: ComponentIR): string {
  * regeneration.
  */
 export function generateLitComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: only dom-tree Lit components resolve contract messages`);
   }
@@ -1583,7 +1663,7 @@ export function generateLitComponentSource(ir: ComponentIR): string {
     return generateCompoundStateSource(ir);
   }
 
-  const typesBody = generateTypes(ir);
+  const typesBody = generateTypes(ir) + formSerializerSource(ir) + segmentEditorSource(ir);
   // Lit framework boundary: parts whose native realization is in the
   // HTML table content model set (TABLE_COMPOSITION_TAGS) CANNOT be
   // exported as autonomous custom elements. Autonomous custom elements
@@ -1664,6 +1744,14 @@ export function generateLitComponentSource(ir: ComponentIR): string {
 // DOM-tree-driven component (B.2c)
 // ---------------------------------------------------------------------------
 
+function nativeSubmissionChannel(ir: ComponentIR) {
+  if (ir.compositeControl?.nativeRadio) return ir.compositeControl.channel;
+  const binding = ir.formSubmission?.value;
+  if (binding?.kind === "channel") return ir.behavior.normalizedChannels.find(ch => ch.name === binding.channel);
+  if (ir.behavior.form?.participates) return ir.formControl?.channel;
+  return undefined;
+}
+
 function generateDomTreeImports(ir: ComponentIR, usesNothing: boolean, usesRef: boolean, usesNativeTemplates = false): string {
   // Import sets derive from emitted-body facts, never per-component lore:
   // `nothing` is referenced only by conditional-hole emissions
@@ -1691,6 +1779,7 @@ function generateDomTreeImports(ir: ComponentIR, usesNothing: boolean, usesRef: 
   // pagedSet whose panel wiring resolves elsewhere), and an unemitted use
   // leaves an unused import behind.
   if (usesRef) lines.push(`import { ref } from 'lit/directives/ref.js';`);
+  if (nativeSubmissionChannel(ir)) lines.push(`import { FormAssociation } from "../../primitives/form-association.js";`);
   if (ir.fieldAssociation?.provides) lines.push(`import { provideField } from "../../primitives/field-association.js";`);
   if (ir.fieldAssociation?.consumerPart) lines.push(`import { consumeField } from "../../primitives/field-association.js";`);
   if (ir.pagedSet) lines.push(`import { PagedSetController } from "../../primitives/controllers/PagingController.js";`);
@@ -1858,11 +1947,13 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     channelByName,
     styledByName,
     isRoot: true,
+    hasFormAssociation: Boolean(nativeSubmissionChannel(ir)),
     fieldAssociationControlSlug: ir.fieldAssociation?.provides?.controlSlug,
     fieldConsumerPart: ir.fieldAssociation?.consumerPart,
     idRefGatedSlots: collectLitIdRefGatedSlots(ir),
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(
       resolveSurfaceAutoDismiss(ir) &&
         channels.some((c) => c.valueType === "boolean"),
@@ -1881,14 +1972,21 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   // that declare `a11y.role: "switch"` (ToggleSwitch) keep the implicit
   // `<button>` role, which makes `aria-checked` an axe-illegal attribute.
   // Mirrors how React's emitter spreads `role="switch"` onto the element.
+  const nativeItem = nativeListItemRoot(ir);
   const rootForRender: DomNodeIR =
+    nativeItem ? {
+      ...ir.dom, tag: "div", attrs: { ...ir.dom.attrs, role: "presentation" },
+      children: ir.dom.children.map(node =>
+        node === nativeItem.list ? { ...node, tag: "div" } : node),
+    } :
     ir.root.rootRole && !ir.dom.attrs["role"] && !ir.dom.bindings["role"]
       ? {
           ...ir.dom,
           attrs: { ...ir.dom.attrs, role: ir.root.rootRole },
         }
       : ir.dom;
-  const template = renderLitDomNode(rootForRender, ctx, 0);
+  const label = externalLabelProjection(rootForRender, binding => renderLitBindingValue(binding, ctx));
+  const template = renderLitDomNode(label?.surface ?? rootForRender, ctx, 0);
   const hasChildrenGuard = treeHasChildrenGuard(ir.dom);
 
   const lines: string[] = [];
@@ -1902,9 +2000,30 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`const ${messageDefaultsName(ir.name)} = ${messageDefaultsLiteral(ir.messages)};`, ``);
   }
   lines.push(`export class ${className} extends LitElement {`);
-  lines.push(...litStaticStylesLine(ir));
+  if (ir.resultFilter) {
+    const f = ir.resultFilter, selector = f.selector;
+    lines.push(`  private resultFilterDispose?: () => void;`, `  protected readonly resultFilterObserver = (() => { this.addController({hostUpdated: () => { this.resultFilterDispose?.(); this.resultFilterDispose = fsdsFilterResults(this.renderRoot.querySelector<HTMLElement>('.${ir.cssPrefix}__${f.inputPart}'), this.behavior.${f.queryChannel}, this.${f.enabledProp}, this.${f.predicateProp}, ${JSON.stringify(selector)}, ${JSON.stringify(f.valueAttribute)}, () => this.behavior.${f.queryChannel}); }, hostDisconnected: () => this.resultFilterDispose?.()}); return true; })();`);
+  }
+  const assignedList = nativeItem?.list;
+  lines.push(...litStaticStylesLine(ir, undefined, "", assignedList?.part
+    ? { listClass: ir.cssPrefix + "__" + assignedList.part } : undefined));
   lines.push(``);
+  const formChannel = nativeSubmissionChannel(ir);
+  if (formChannel) {
+    const form = ir.formSubmission;
+    const assemble = form
+      ? `, () => ({ name: this.${form.nameProp}, disabled: ${form.disabledProp ? "this." + form.disabledProp : "false"}, values: fsdsFormValues(this.behavior.${formChannel.name}, '${form.encoding}', ${form.omitEmpty}) })`
+      : "";
+    lines.push(
+      "  static readonly formAssociated = true;",
+      `  private readonly formAssociation = new FormAssociation(this, () => this.behavior.${formChannel.name}State${assemble});`,
+      `  formResetCallback() { ${ir.compositeControl?.segmentPolicy ? "this.segmentEdit.current = undefined; " : ""}this.formAssociation.reset(); }`,
+      "  formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }",
+      "",
+    );
+  }
   if (ir.fieldAssociation) {
+    if (ir.fieldAssociation.consumerPart) lines.push("  private readonly fieldAssociation: ReturnType<typeof consumeField>;");
     lines.push("  constructor() {", "    super();");
     const provider = ir.fieldAssociation.provides;
     if (provider && ir.dom) {
@@ -1913,16 +2032,18 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
       collect(ir.dom);
       const slot = (part?: DomNodeIR) => part?.children.find(n => n.slotName)?.slotName;
       const label = slot(parts.find(n => n.idRefAttrs.some(a => a.attribute === "for" && a.refs.some(r => r.slug === provider.controlSlug))));
-      const control = slot(parts.find(n => n.part === provider.controlSlug));
+      const control = provider.controlSlot;
       if (!control || !label) throw new Error(`Missing field association slots in ${ir.name}`);
       const descriptions = provider.describedBy.map(ref => {
         const guard = litIdRefGuardExpr({ ...ref, slotGate: undefined });
         const name = JSON.stringify(ref.slotGate ?? ref.slug);
         return guard ? `...(${guard} ? [${name}] : [])` : name;
       });
-      lines.push(`    provideField(this, ${JSON.stringify(control)}, ${JSON.stringify(label)}, () => [${descriptions.join(", ")}]);`);
+      const adapter = fieldProviderAdapter(provider, prop => "this." + prop, JSON.stringify(provider.controlSlug));
+      lines.push(`    provideField(this, ${JSON.stringify(control)}, ${JSON.stringify(label)}, () => [${descriptions.join(", ")}], () => ({`,
+        ...adapter.entries.map(entry => "      " + entry), "    }));");
     }
-    if (ir.fieldAssociation.consumerPart) lines.push("    consumeField(this);");
+    if (ir.fieldAssociation.consumerPart) lines.push("    this.fieldAssociation = consumeField(this);");
     lines.push("  }", "");
   }
   // Resolved messages: the controller re-renders the host when the global
@@ -1992,17 +2113,22 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     );
     lines.push(`  @state() private _hasChildren = false;`);
     lines.push(``);
+  }
+  if (hasChildrenGuard || hasDelayedEntry(ir)) {
     lines.push(`  override firstUpdated(): void {`);
-    lines.push(
-      `    const slot = this.shadowRoot?.querySelector('slot:not([name])') as HTMLSlotElement | null;`,
-    );
-    lines.push(`    if (slot) {`);
-    lines.push(
-      `      const update = () => { this._hasChildren = slot.assignedNodes({ flatten: true }).some(node => node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent !== "")); };`,
-    );
-    lines.push(`      slot.addEventListener('slotchange', update);`);
-    lines.push(`      update();`);
-    lines.push(`    }`);
+    if (hasDelayedEntry(ir)) lines.push(`    fsdsAlignEntry(this.renderRoot.querySelector("[data-fsds-entry-root]"));`);
+    if (hasChildrenGuard) {
+      lines.push(
+        `    const slot = this.shadowRoot?.querySelector('slot:not([name])') as HTMLSlotElement | null;`,
+      );
+      lines.push(`    if (slot) {`);
+      lines.push(
+        `      const update = () => { this._hasChildren = slot.assignedNodes({ flatten: true }).some(node => node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent !== "")); };`,
+      );
+      lines.push(`      slot.addEventListener('slotchange', update);`);
+      lines.push(`      update();`);
+      lines.push(`    }`);
+    }
     lines.push(`  }`);
   }
 
@@ -2011,18 +2137,43 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   if (hasBehavior) {
     lines.push(``);
     lines.push(`  private initializedBehavior?: ${ir.name}Behavior;`);
+    const fieldText = channels.find(ch => ch.name === ir.fieldAssociation?.consumerTextChannel);
+    if (fieldText) lines.push("  private fieldOwner?: Element;");
     lines.push(`  private get behavior(): ${ir.name}Behavior {`);
+    if (fieldText) {
+      // A field default belongs to its provider. Do not retain its edit or
+      // reset target when the same control moves to another field.
+      lines.push(
+        "    const owner = this.fieldAssociation.current?.owner;",
+        "    if (owner !== this.fieldOwner) {",
+        "      this.fieldOwner = owner;",
+        `      if (this.initializedBehavior${fieldText.defaultValueProp ? " && this." + fieldText.defaultValueProp + " === undefined" : ""}) {`,
+        `        this.removeController(this.initializedBehavior.${fieldText.name}State);`,
+        "        this.initializedBehavior = undefined;",
+        "      }",
+        "    }",
+      );
+    }
     if (ir.interaction?.focusContainer || domHasKeyboardPanel(ir) || ir.behavior.normalizedDismissalTriggers.some(trigger => dismissalGateProps(trigger).length)) lines.push(`    const host = this;`);
     lines.push(`    return this.initializedBehavior ??= new ${ir.name}Behavior(this, {`);
     if (ir.interaction?.focusContainer || domHasKeyboardPanel(ir)) lines.push(`    get containerEl() { return host.interactionPanel; },`);
     if (domHasKeyboardPanel(ir)) lines.push(`    get anchorEl() { return host.interactionAnchor; },`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "this." + prop, "this.fieldAssociation.current");
+        lines.push(`    ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) lines.push(`    ${ch.defaultValueProp}: ${adapter.initial},`);
+        lines.push(`    ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       lines.push(`    ${ch.valueProp}: () => this.${ch.valueProp},`);
       if (ch.defaultValueProp) {
         lines.push(`    ${ch.defaultValueProp}: this.${ch.defaultValueProp},`);
       }
       lines.push(
-        `    ${ch.changeHandlerProp}: (v) => this.${ch.changeHandlerProp}?.(v),`,
+        ir.formSubmission && ch.name === formChannel?.name
+          ? `    ${ch.changeHandlerProp}: (v) => { this.formAssociation.sync(); this.${ch.changeHandlerProp}?.(v); },`
+          : `    ${ch.changeHandlerProp}: (v) => this.${ch.changeHandlerProp}?.(v),`,
       );
     }
     // Forward dismissal-trigger enabledBy props.
@@ -2067,7 +2218,9 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     }
     if (ir.dateGrid) {
       lines.push(`  private dateGrid = new DateGridController(this, () => (${dateGridOptions(ir.dateGrid,
-        (prop) => defaultAwareLitPropAccessor(prop, styledByName), (channel) => `this.behavior.${channel}`,
+        (prop) => ir.formSubmission?.disabledProp === prop
+          ? `(this.formAssociation.disabledByForm || ${defaultAwareLitPropAccessor(prop, styledByName)})`
+          : defaultAwareLitPropAccessor(prop, styledByName), (channel) => `this.behavior.${channel}`,
         (channel) => `(next) => this.behavior.set${capitalizeLit(channel)}(next)`)}));`);
     }
     if (ir.transfer) {
@@ -2126,6 +2279,11 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(``);
     lines.push(`  private ${handlerName}(event: Event): void {`);
     lines.push(`    this.behavior.${setter}(${valueExpr});`);
+    if (formChannel?.name === ch.name && ir.formControl?.valueModel === "boolean") {
+      // A parent can decline a change. Lit does not patch a binding whose
+      // accepted value is unchanged, even though the native click toggled it.
+      lines.push(`    (event.target as HTMLInputElement).checked = this.behavior.${ch.name};`);
+    }
     lines.push(`  }`);
   }
 
@@ -2143,15 +2301,7 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
   const selectorAnchor = selectorAnchoredRootPortal(ir);
   const rootPortal = portalsRootToBody(ir) || selectorAnchor !== null;
   const needsLifecycle = (hasOverlayClick && booleanChannel) || rootPortal;
-  // LIT-HOST-LISTITEM-ROLE: an `li`-rooted component renders its list item
-  // inside the shadow root, so the HOST element is what sits inside the
-  // consumer's <ul> — and a custom element is not a valid list child. Stamp
-  // role="listitem" on the host so the flattened tree reads ul > listitem
-  // for assistive tech and axe's `list` rule. This is the structural fix the
-  // scaffold-violation policy demands instead of suppressing the rule.
-  // Light-DOM emitters render the native <li> directly and need no host
-  // compensation.
-  const needsHostListItemRole = ir.dom.tag === "li";
+
 
   if (hasOverlayClick && booleanChannel) {
     const setter = `set${capitalizeLit(booleanChannel.name)}`;
@@ -2230,9 +2380,6 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`    super.connectedCallback();`);
     // Host attribute for audit/devtools (ICONOGRAPHY-TOKEN-DISCIPLINE-02 Phase 5).
     lines.push(`    this.setAttribute("data-fsds-component", "${ir.cssPrefix}");`);
-    if (needsHostListItemRole) {
-      lines.push(`    this.setAttribute("role", "listitem");`);
-    }
     if (hasOverlayClick && booleanChannel) {
       lines.push(`    this.addEventListener('click', this._handleOverlayClick);`);
     }
@@ -2279,10 +2426,16 @@ function generateDomTreeClassBody(ir: ComponentIR): string {
     lines.push(`  override connectedCallback(): void {`);
     lines.push(`    super.connectedCallback();`);
     lines.push(`    this.setAttribute("data-fsds-component", "${ir.cssPrefix}");`);
-    if (needsHostListItemRole) {
-      lines.push(`    this.setAttribute("role", "listitem");`);
-    }
     lines.push(`  }`);
+  }
+
+  if (label) lines.push(...label.methods);
+  if (ir.compositeControl?.segmentPolicy) {
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  private readonly segmentEdit: FsdsSegmentEdit = {};`,
+      `  protected readonly segmentObserver = this.addController({ hostUpdated: () => {`,
+      `    if (this.isConnected) fsdsConfirmSegment(this.segmentEdit, this.behavior.${ir.compositeControl.channel.name}, this.${lengthProp}, this.${modeProp}, this.${completionProp});`,
+      `  } });`);
   }
 
   if (selectorAnchor && selectorIdxChannel && selectorPropAcc) {
@@ -2506,7 +2659,9 @@ function generateLitDomTreePropertyDecl(
       // suppresses the attribute callback during its own reflection, so
       // clearing the stale host attribute keeps the new control name intact.
       `  @property({ attribute: '${ariaCamelToKebab(p.name)}', reflect: true${forwardedLabel ? ", converter: { toAttribute: () => null }" : ""} })`,
-      `  override ${p.name}: string | null = null;`,
+      p.required && !p.defaultExpr && lowerLitPropType(p.propType) === "string"
+        ? `  override ${p.name}!: string;`
+        : `  override ${p.name}: string | null = null;`,
     ].join("\n");
   }
   if (LIT_ELEMENT_METHOD_NAMES.has(p.name)) {
@@ -2563,8 +2718,10 @@ interface LitRenderContext {
   channelByName: Map<string, NormalizedChannelIR>;
   styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string; required: boolean }>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /** Slotted controls receive element references instead of shadow-scoped ids. */
   fieldConsumerPart?: string;
+  hasFormAssociation?: boolean;
   fieldAssociationControlSlug?: string;
   /**
    * Named slots whose presence gates a generated idref
@@ -2750,6 +2907,7 @@ function renderLitDomNode(
   const attrs: string[] = [];
   if (node.collectionQueryInput) attrs.push('.value=${this.collectionQuery} @input=${(event: Event) => { this.collectionQuery = (event.currentTarget as HTMLInputElement).value; this.requestUpdate(); }}');
   if (node.focusContainer || node.keyboardPanel) attrs.push(`\${ref(element => { this.interactionPanel = element instanceof HTMLElement ? element : undefined; })}`);
+  if (isDateGridHost(node)) attrs.push(`\${ref(this.dateGrid.bindGrid)}`);
   if (node.keyboardAnchor) attrs.push(`\${ref(element => { this.interactionAnchor = element instanceof HTMLElement ? element : undefined; })}`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -2851,6 +3009,11 @@ function renderLitDomNode(
     attrs.push(rendered);
   }
 
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`@error=\${(event: Event) => fsdsImageError(event.currentTarget, this.${sourceProp}, this.${fallbackProp})}`);
+  }
+
   if (node.disabledActivation && !node.events.click && !node.activation) {
     const disabled = renderLitBindingValue(node.disabledActivation.disabled, ctx);
     attrs.push(`@click=\${(e: MouseEvent) => { canActivateInteraction(e, false, isActivationDisabled(${disabled})); }}`);
@@ -2892,20 +3055,41 @@ function renderLitDomNode(
     (node.componentInstance?.bindings ?? []).map((b) => [b.sourceAttr, b]),
   );
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`inputmode=\${this.${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
   }
   for (const [key, expr] of Object.entries(fieldBindings)) {
+    if (key === "name" && node.part && node.part === ctx.fieldConsumerPart) {
+      attrs.push(`name=\${ifDefined(${renderLitBindingValue(expr, ctx)} ?? this.fieldAssociation.current?.name)}`);
+      continue;
+    }
     if (key === "value" && node.segmentedText) {
       const update = node.events.input;
       if (update?.kind === "channelUpdate") {
         const index = renderLitBindingValue(update.operands[0]!, ctx);
         const current = renderLitBindingValue(expr, ctx);
         const segment = `(${current} ?? '').charAt(${index}).trim()`;
+        if (ctx.hasFormAssociation) attrs.push(`data-fsds-segment=\${${index}}`);
         attrs.push(`.value=\${${segment}}`);
         continue;
       }
+    }
+    if (ctx.hasFormAssociation && node.tag === "input" && key === "value" && node.bindings.type && expr.kind === "channel") {
+      // Browsers forbid replaying a selected file's path. A stable empty
+      // binding leaves the user's FileList intact on subsequent Lit updates.
+      const type = renderLitBindingValue(node.bindings.type, ctx);
+      const value = renderLitBindingValue(expr, ctx);
+      attrs.push(`.value=\${${type}?.toLowerCase() === "file" ? "" : ${value}}`);
+      continue;
+    }
+    if (ctx.hasFormAssociation && node.tag === "input" && key === "disabled") {
+      const ownDisabled = renderLitBindingValue(expr, ctx);
+      attrs.push(`?disabled=\${this.formAssociation.disabledByForm || (${ownDisabled} ?? false)}`);
+      continue;
     }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderLitBindingValue(node.disabledActivation.disabled, ctx);
@@ -2933,7 +3117,9 @@ function renderLitDomNode(
   // targets and lowered idref attributes on sources. Lit ids are
   // shadow-root-scoped, so plain literals suffice (no instance
   // namespace). Slotted controls use the field controller across roots.
-  if (node.part && node.part === ctx.fieldConsumerPart) attrs.push("data-fsds-field-control");
+  if (node.part && node.part === ctx.fieldConsumerPart) {
+    attrs.push("data-fsds-field-control", "id=${ifDefined(this.fieldAssociation.current?.controlId)}");
+  }
   if (node.generatedIdSlug !== undefined) {
     attrs.push(`id="${ctx.classRecipe}-${node.generatedIdSlug}"`);
   }
@@ -2969,41 +3155,18 @@ function renderLitDomNode(
       const { varName, value } = binding;
       const valueExpr = cssVariableValue(renderLitBindingValue(value, ctx), binding);
       if (valueExpr === null) continue;
-      // styleMap value slots are typed `string | undefined`. Prop and
-      // channel sources may carry non-string types (number/boolean),
-      // so coerce with String(). But a literal `String(undefined)`
-      // serializes to the string "undefined", which styleMap then sets
-      // as `--fsds-foo: undefined;` — a parseable but semantically
-      // wrong CSS declaration that overrides the var() rule's
-      // fallback. The runtime rail caught this on Progress (default
-      // props have no `value`, so the inline emit produced
-      // `--fsds-progress-fill-width: undefined`, blocking the CSS
-      // rule's `var(..., 0)` fallback from resolving).
-      //
-      // Lowering becomes:
-      //   <expr> === undefined ? undefined : String(<expr>)
-      // — preserves styleMap's "omit when undefined" semantics while
-      // satisfying lit-analyzer's `string | undefined` typing for
-      // arbitrary custom-property slots. Iteration aliases (loop
-      // locals) can't be undefined in the iterated scope, but using
-      // a uniform expression keeps the emit branch-free.
-      //
-      // EXCEPT when a contract default already absorbs undefined: a
-      // `prop:`-kind source with a default renders as `(this.x ?? d)` —
-      // never undefined — so the guard's `=== undefined` branch is
-      // statically dead (eslint no-constant-binary-expression on generated
-      // ShowMore) and evaluates the coalesced accessor twice. Emit
-      // `String(...)` directly for that shape; every other source (bare
-      // prop, path'd prop, channel, projection, iteration local) can still
-      // observe undefined and keeps the guard.
-      const defaultAbsorbsUndefined =
+      // Lit initializes optional properties to undefined and converts a
+      // removed Number or String attribute to null. Omit both from
+      // styleMap so CSS var() fallbacks apply. Zero is an explicit value.
+      // A direct defaulted prop already coalesces both.
+      const hasDefault =
         value.kind === "prop" &&
         (value.path === undefined || value.path.length === 0) &&
         ctx.styledByName.get(value.prop)?.defaultExpr !== undefined;
       entries.push(
-        defaultAbsorbsUndefined
+        hasDefault
           ? `'${varName}': String(${valueExpr})`
-          : `'${varName}': ${valueExpr} === undefined ? undefined : String(${valueExpr})`,
+          : `'${varName}': ${valueExpr} == null ? undefined : String(${valueExpr})`,
       );
     }
     if (entries.length > 0) {
@@ -3047,6 +3210,7 @@ function renderLitDomNode(
     attrs.push(`data-fsds-box=""`);
     attrs.unshift(`class="\${this.computeClasses()}"`);
     if (ctx.sequence) attrs.push(`\${ref(this.sequence.bindRoot)}`);
+    if (ctx.alignEntry) attrs.push(`data-fsds-entry-root=""`);
     if (ctx.autoDismissPause) {
       attrs.push(
         `@pointerenter=\${this.autoDismiss.pauseListeners.pointerenter}`,
@@ -3071,6 +3235,14 @@ function renderLitDomNode(
   const renderedChildren = node.children.map((c) =>
     renderLitDomNode(c, childCtx, childIndent),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderLitBindingValue(fact.value, ctx) ?? "undefined";
+    const name = renderLitBindingValue({ kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderLitBindingValue({ kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // IR-DOM-BINDING-CAPABILITY-01: content binding lowers to a `${...}`
   // interpolation as the element's child content. Lit's html`` tagged
@@ -3208,7 +3380,7 @@ function renderLitDomNode(
         : matchingChannel
           ? `this.behavior.${matchingChannel.name}`
           : `this.${node.ifProp}`;
-      let condition = node.ifNegated ? `!${expr}` : expr;
+      let condition = defaultIconCondition(node, prop => `this.${prop}`) ?? (node.ifNegated ? `!${expr}` : expr);
       // A raw custom element can upgrade before its required properties are set.
       // Keep conditional actions out of the tab order until they have a name.
       const label = node.bindings["aria-label"] ?? node.bindings.ariaLabel;
@@ -3458,6 +3630,13 @@ function renderLitBinding(
       // guard-free form is emitted.
       // ARIAMixin properties carry nullable strings, including the string
       // "false". Preserve that three-way state through component references.
+      if (isBoolean && !isAriaMixin && refBinding?.kind === "prop" &&
+          refBinding.targetProp && ARIA_MIXIN_NAMES.has(refBinding.targetProp)) {
+        // A referenced element receives its ARIAMixin field as string | null.
+        // Presence syntax would create a different attribute (e.g. ariahidden).
+        const text = `(${rawAcc} ? 'true' : 'false')`;
+        return `.${refBinding.targetProp}=\${${hasDefault ? text : `${rawAcc} == null ? null : ${text}`}}`;
+      }
       if (isAriaMixin && isBoolean && refBinding?.kind === "prop") {
         return `.${refBinding.targetProp}=\${${rawAcc}}`;
       }
@@ -3548,6 +3727,11 @@ function renderLitBinding(
         // type-checker on the consumer side handles shape.
         const hasPath = expr.path !== undefined && expr.path.length > 0;
         const channelAcc = appendPath(`this.behavior.${ch.name}`, expr.path);
+        // Native activation dirties checkedness. Subsequent controlled
+        // updates must target the live property, not the default attribute.
+        if (attr === "checked" && ctx.hasFormAssociation && !hasPath) {
+          return `.checked=\${${channelAcc}}`;
+        }
         // ARIA attrs are always string-typed at the DOM. For boolean channels
         // (`aria-checked`, `aria-pressed`, `aria-selected`), serialize the
         // value as the explicit `"true"`/`"false"` string the ARIA spec
@@ -3606,7 +3790,10 @@ function renderLitBinding(
       const setter = `this.behavior.set${capitalizeLit(ch.name)}`;
       const operands = expr.operands.map((o) => renderLitBindingValue(o, ctx));
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e, ${operands[0]}, this.${policy.lengthProp} ?? 0, this.${policy.modeProp}, () => this.behavior.${ch.name}, next => ${setter}(next), this.segmentEdit)`
+        : composeChannelUpdateExpression(expr.op, {
         current: `this.behavior.${ch.name}`,
         setter,
         event: "e",
@@ -3661,7 +3848,7 @@ function renderLitContent(
     case "dateGrid": return `\${${dateGridBindingExpression(expr, "this.dateGrid")}}`;
     case "transfer": return `\${${transferBindingExpression(expr, "this.transfer")}}`;
     case "prop":
-      return `\${${appendPath(litPropAccessor(expr.prop, ctx), expr.path)}}`;
+      return `\${${formattedPropRead(expr, appendPath(litPropAccessor(expr.prop, ctx), expr.path), name => litPropAccessor(name, ctx))}}`;
     case "literal":
       return expr.value.replace(/[<>&]/g, (c) =>
         c === "<" ? "&lt;" : c === ">" ? "&gt;" : "&amp;",
@@ -3753,7 +3940,7 @@ function renderLitBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "this.dateGrid", expr.arg ? renderLitBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "transfer": return transferBindingExpression(expr, "this.transfer", expr.arg ? renderLitBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "prop":
-      return appendPath(litPropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(litPropAccessor(expr.prop, ctx), expr.path), name => litPropAccessor(name, ctx));
     case "literal":
       return JSON.stringify(expr.value);
     case "message":
@@ -3968,3 +4155,8 @@ const VOID_HTML_ELEMENTS_LIT = new Set([
   "track",
   "wbr",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  return `\${${values}.map(entry => html\`<input type="hidden" data-fsds-form-value="" name=\${ifDefined(${name})} .value=\${entry} ?disabled=\${${disabled}} />\`)}`;
+}

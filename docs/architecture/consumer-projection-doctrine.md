@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Consumer Projection Doctrine
 owner: "@darianrosebrook"
-updated: 2026-06-11
+updated: 2026-12-25
 governs:
   - docs/normal-form.md
   - docs/architecture/component-layering.md
@@ -93,17 +93,23 @@ A design system should maximize local creative freedom while minimizing global s
 
 ## Mold and material
 
-The generated CSS split is the clearest instance of this doctrine.
+For ordinary rules the CSS split applies to each declaration. `<Name>.css`
+sets ordinary properties, including layout and state-dependent reads.
+`<Name>.tokens.css` defines custom properties for the relevant scopes.
+A selector can occur in both files. Button’s small modifier supplies
+both size-specific property reads and slot values.
 
-`<Name>.css` is the mold: durable structure, layout, affordance rules, state reaction sites, and one consumer site per CSS property.
+Prefer one shared state rule when variants change only the values it
+reads. Keep the conditions together when they determine the result jointly.
+Switch’s thumb travel depends on both size and checked state. Test the
+displacement at each size before merging those rules. Checkbox also
+selects on a checked input but has a different indicator.
 
-`<Name>.tokens.css` is the material map: root slot declarations, variant/state slot resolution, and scoped values that flow through brand, density, theme, and component-local overrides.
-
-The mold is not wet clay. Consumers should not need to carve new internal selectors for ordinary variation. But the mold is also not a sealed appliance. It exposes governed channels into which different material can be injected.
-
-More precisely: `.css` defines the admissible degrees of freedom; `.tokens.css` supplies values for those degrees of freedom.
-
-If a desired customization requires adding a new selector, the component may be missing an admitted degree of freedom. If it can be achieved by changing a slot, semantic token, density, or brand value, the mold is sufficiently expressive.
+Consumers should be able to make an admitted change without recreating
+an internal selector. Follow the [layering guide](./component-layering.md)
+from a public choice to the property it changes. If a value on an ancestor
+has no effect, inspect the consuming element and its local defaults before
+adding a new override.
 
 ## Prop buckets and token layers are admitted openness
 
@@ -129,6 +135,28 @@ Documentation may add guidance, caveats, examples, and composition advice. It sh
 A2UI should expose only the surface an agent is allowed to depend on: designed props, valid value kinds, enum domains, events/channels, form participation, usage hints, and children policy. Renderer seams such as `className`, `style`, refs, raw HTML attributes, and function-valued callbacks are not agent capability; they are implementation detail.
 
 Framework previews should boot the real generated packages, not examples that merely resemble them. The preview is evidence that realization still works; it is not product documentation by assertion.
+
+## Prove a promise at the point of use
+
+A consumer promise names an input, its destination and an observable effect.
+For a localized control, supply distinctive text and read the accessible name
+of the element a keyboard user reaches. An attribute on a wrapper can contain
+the right words while the control remains unnamed. For actions, activate the
+intended control and check the payload, call count and absence of a sibling
+callback. A Chip’s primary action and dismissal are separate promises.
+
+The contract decides who supplies [localized text](localization.md).
+A required label remains a direct input under a provider. Compile both a
+valid use and one missing that label against the public package. Check the
+diagnostic identifies the missing input. For raw custom-element markup,
+exercise the actual element before and after its input changes. HTML alone
+cannot enforce a TypeScript requirement.
+
+Record which contracts use the [same rule](../codegen-authority.md#find-the-smallest-shared-fix),
+which targets emit it and which installed consumers exhibited the effect.
+A generated declaration, an accepted build and a successful interaction
+answer different questions. Report the narrowest claim supported by the
+observations.
 
 ## Review test
 

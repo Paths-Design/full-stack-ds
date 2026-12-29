@@ -1,0 +1,56 @@
+id: REL-HOLDOUT-CAUSES-01
+title: 'Preserve hand-adjudicated derivation causes in the necessity oracle'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Integrated oracle retains derivation findings, refuses malformed evidence in either ordering and matches the independently predicted separation change.'
+created_at: '2026-12-20T12:31:57.833Z'
+updated_at: '2026-12-27T04:16:36.902Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/necessity.ts'
+    - 'packages/ds-codegen/src/analytical/necessity.test.ts'
+    - 'packages/ds-contracts/analytical-fixtures/evidence-map.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'docs/architecture/analytical-capability-contract.md'
+  out: []
+invariants:
+  - 'Do not change hand-authored expectations, rules, witness admissions or disposition ledgers to match the instrument'
+acceptance:
+  - id: A1
+    given: 'hand-derived holdouts'
+    when: 'projecting outcomes'
+    then: 'carry both domains of causes and reject boundary refusals as evidence'
+  - id: A2
+    given: 'frozen predictions'
+    when: 'replaying on the corrected authority'
+    then: 'verify the exact changed pair and all grounded outcomes and check derived artifacts'
+non_functional: {}
+contracts:
+  - name: 'holdout-projection'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: The malformed flattened orders pair fails OUTCOME_NOT_CORPUS_SUPPLIED on either side. Catalogued loss of membership remains eligible. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/joined-witness.jsonl and joined-filed.json
+    recorded_at: "2026-12-20T14:35:05.898Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/direct-witness.mjs
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/necessity.test.ts
+    commit_sha: a4ab95e1c5cc34c101d3907580a53d8bdab3cd5f
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "All 17 holdouts and 125 grounded outcomes agree. Exactly one conservation comparison changes, 6088 differing pairs with zero collapses. /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/joined-direct.json plus pairs.json and joined-analytical-freeze-check.log"
+    recorded_at: "2026-12-20T14:35:08.662Z"
+    command: node --import ./packages/ds-tokens/node_modules/tsx/dist/loader.mjs /Users/darianrosebrook/.codex/visualizations/2026/12/17/01a284d4-3255-7c70-a3e8-812f003341c4/discovery/combined/hierarchy/verify-holdout.mjs
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/necessity.ts
+    commit_sha: a4ab95e1c5cc34c101d3907580a53d8bdab3cd5f

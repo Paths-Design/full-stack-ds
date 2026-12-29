@@ -1,7 +1,8 @@
 // @generated:start imports
-import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, Injector, runInInjectionContext, untracked } from "@angular/core";
+import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass } from "@angular/common";
 import { requestNativeTextChange } from "../../primitives/interaction.js";
+import { watchFormReset } from "../../primitives/watch-form-reset.js";
 import { afterNextRender } from "@angular/core";
 import { useInput } from "./useInput.js";
 import { FieldAssociationService } from "../../primitives/index.js";
@@ -25,7 +26,7 @@ import { FieldAssociationService } from "../../primitives/index.js";
   standalone: true,
   imports: [NgClass],
   host: { "data-fsds-component": "input" },
-  template: `<input [ngClass]="classes()" (input)="requestNativeTextValue($event)" [type]="type" [value]="behavior.value()" [disabled]="disabled" [attr.aria-invalid]="invalid" [placeholder]="placeholder" [name]="name" [required]="required" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" data-fsds-box="" />`,
+  template: `<input [ngClass]="classes()" (input)="requestNativeTextValue($event)" [attr.type]="type" [value]="behavior.value()" [disabled]="disabled" [attr.aria-invalid]="invalid" [attr.placeholder]="placeholder" [attr.name]="name ?? fieldAssociation?.current?.name ?? null" [required]="required" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" data-fsds-box="" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputComponent {
@@ -43,19 +44,49 @@ export class InputComponent {
   @Input() ariaLabel?: string;
   @Input() ariaLabelledby?: string;
   @Input() class?: string;
-  protected fieldAssociation = inject(FieldAssociationService, { optional: true });
+  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();
 
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
   private initializedBehavior?: ReturnType<typeof useInput>;
   protected get behavior(): ReturnType<typeof useInput> {
     return this.initializedBehavior ??= untracked(() => runInInjectionContext(this.injector, () => useInput({
-    value: () => this.value,
-    defaultValue: this.defaultValue,
-    onChange: (v) => this.onChange?.(v),
+    value: () => this.value ?? (this.defaultValue === undefined ? this.fieldAssociation?.current?.value : undefined),
+    defaultValue: this.defaultValue ?? this.fieldAssociation?.current?.defaultValue,
+    onChange: next => { const child = this.onChange; const owner = this.fieldAssociation?.current?.onChange; child?.(next); if (owner !== child) owner?.(next); },
     destroyRef: this.destroyRef,
   })));
   }
+  protected readonly nativeFormReset = (() => {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const destroy = inject(DestroyRef);
+    const controls = () => Array.from(host.querySelectorAll<HTMLInputElement>(".input"));
+    const reset = (event: Event) => {
+      const owner = event.target;
+      if (!controls().some(input => input.form === owner)) return;
+      const target = this.behavior.getValueResetTarget();
+      for (const input of controls()) {
+        if (input.form !== owner) continue;
+        input.defaultValue = String(target ?? "");
+      }
+      const finish = () => {
+        if (event.defaultPrevented || destroy.destroyed || !controls().some(input => input.isConnected && input.form === owner)) return;
+        this.behavior.resetValue();
+        for (const input of controls()) { if (input.form === owner) { input.value = this.behavior.value() ?? ""; } }
+      };
+      // A trusted click can reach this microtask while reset is still in capture.
+      queueMicrotask(() => {
+        if (event.eventPhase === Event.NONE) finish();
+        else setTimeout(finish, 0);
+      });
+    };
+    return () => {
+      if (typeof host.getRootNode !== "function") return;
+      const subscription = watchFormReset(controls, reset, host);
+      destroy.onDestroy(subscription.dispose);
+    };
+  })();
+  ngAfterViewInit(): void { this.nativeFormReset(); }
   protected requestNativeTextValue(event: Event): void {
     requestNativeTextChange(event, () => this.behavior.setValue((event.currentTarget as HTMLInputElement).value), () => this.behavior.value(), restore => { if (!this.destroyRef.destroyed) afterNextRender(restore, { injector: this.injector }); });
   }

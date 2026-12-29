@@ -21,7 +21,7 @@ import { NgClass } from "@angular/common";
   standalone: true,
   imports: [NgClass],
   host: { "data-fsds-component": "divider" },
-  template: `<hr [ngClass]="classes()" data-fsds-box="" />`,
+  template: `<hr [ngClass]="classes()" [attr.role]="(decorative ? 'presentation' : 'separator')" [attr.aria-hidden]="(decorative ? 'true' : 'false')" [attr.aria-orientation]="orientation" [attr.title]="title" [style.--fsds-divider-size-thickness]="thickness" data-fsds-box="" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DividerComponent {

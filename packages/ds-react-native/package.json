@@ -66,6 +66,11 @@
     "access": "public"
   },
   "files": [
+    "FsdsInput.podspec",
+    "ios/FsdsIOSInput.m",
+    "android/src/main",
+    "android/build.gradle",
+    "react-native.config.cjs",
     "dist",
     "LICENSE",
     "README.md",

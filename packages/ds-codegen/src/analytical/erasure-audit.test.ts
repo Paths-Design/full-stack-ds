@@ -278,42 +278,18 @@ describe("containment is structural, never a string prefix", () => {
 describe("the witness audit", () => {
   const byVerdict = (v: string) => live.witnesses.filter((w) => w.verdict === v);
 
-  it("classifies all 69 witnesses and leaves none with an unresolved plan", () => {
+  it("classifies the filed witnesses and leaves none with an unresolved plan", () => {
     // 47 at stage 1.5, plus the stage-2 necessities added by later adjudications.
-    expect(live.witnesses.length).toBe(69);
+    expect(live.witnesses.length).toBe(77);
     expect(byVerdict("unresolved-plan")).toEqual([]);
   });
 
-  it("finds exactly one witness reaching outside the leaves it names, and it is the holder-presence family", () => {
-    // The headline result used to be that there were NONE: twelve witnesses
-    // destroy more than they declare, but every excess was a REFINEMENT of a leaf
-    // they already name. Re-pointing the misattributed temporality witness at
-    // `field.temporality#present` — the coordinate it actually measures — puts a
-    // holder-presence witness into the population, and its erasure takes the
-    // WHOLE holder subtree: `field.temporality.grain`, `field.temporality.kind`
-    // and their pairs. Those are neighbouring declarations, not refinements of
-    // the one it names.
-    //
-    // THE CARRIER TEST ANSWERED THIS, and the answer moved the pin. Erasing a
-    // holder's existence deletes the holder, so the declarations inside it are
-    // CONDITIONAL on the erased proposition — sub-declarations of it, exactly as
-    // a leaf's member pairs are sub-distinctions of the leaf. The earlier
-    // reading classified by LEAF, which put a deleted holder's contents in the
-    // `over-erasing` bucket and left "should the presence family be carried by
-    // closures?" open. It is not open: the collateral is inside what the
-    // erasure removes, so nothing was destroyed OUTSIDE the witness's own
-    // proposition, and the bucket is empty.
+  it("keeps collateral inside each named proposition", () => {
     expect(byVerdict("over-erasing").map((w) => w.witness)).toEqual([]);
     expect(live.witnesses.filter((w) => w.outside.length > 0).map((w) => w.witness)).toEqual([]);
   });
 
-  it("records the thirteen whose excess is a sub-declaration, which is a weaker claim than primitive but not a foreign one", () => {
-    // Thirteen: the member-refinement family, plus `field.temporality#present`,
-    // whose holder-deletion takes the declarations inside the holder it names.
-    // (`assertion.aggregate.along#incidence` and
-    // `field.additivity.semi-additive.nonAdditiveAlong#incidence` are NOT here:
-    // they lose their `#order` neighbours when those lists are declared sets,
-    // so they classify as atomic.)
+  it("identifies conditional declarations erased along with their holder", () => {
     expect(byVerdict("subsumes-refinements").map((w) => w.witness).sort()).toEqual([
       "assertion.aggregate.along#present",
       "assertion.aggregate.nulls",
@@ -322,12 +298,16 @@ describe("the witness audit", () => {
       "assertion.kind + assertion.aggregate.op",
       "assertion.kind:aggregate~ratio-comparison + assertion.aggregate.op",
       "evidence.grainWitness#present",
+      "evidence.rows.*#present",
+      "field.additivity#present",
       "field.additivity.kind",
       "field.temporality#present",
       "field.temporality.grain",
       "field.transformation",
       "observation.null",
+      "relation.derivedBy#present",
       "relation.derivedBy.bin.closure",
+      "relation.derivedBy.graph.value#present",
     ]);
   });
 
@@ -394,8 +374,8 @@ describe("the witness audit", () => {
     for (const id of two.declared) expect(ledgeredCoordinates.has(id), `${id} is named by a lapsed witness that no adjudication covers`).toBe(true);
   });
 
-  it("leaves the remaining fifty-five atomic, so the correction is bounded", () => {
-    expect(byVerdict("atomic").length).toBe(55);
+  it("leaves the remaining witnesses atomic, so the correction is bounded", () => {
+    expect(byVerdict("atomic").length).toBe(59);
     for (const w of byVerdict("atomic")) {
       expect(w.declared.length).toBe(1);
       expect(w.actual).toEqual(w.declared);
@@ -462,7 +442,7 @@ describe("the terminal invariant is measured over the population the report name
       expect(bend((x) => { x.scopes.quotientLanguageInvalid.specimens = 112; }), `${side}: wrong scope count`).toEqual([
         // The scope check fires FIRST and names the population it did not check,
         // so the mutation surfaces as the terminal-invariant scope complaint.
-        expect.stringContaining("measured over 112 of 223 specimens"),
+        expect.stringContaining("measured over 112 of 231 specimens"),
       ]);
       // No named population at all: coverage could only be compared by count.
       expect(bend((x) => { delete (x.specimens as unknown as Record<string, unknown>).populationDigest; }), `${side}: no named population`).toEqual([
@@ -627,7 +607,7 @@ describe("the terminal invariant is measured over the population the report name
     // A null recorded scope must not suppress detection of a changed current one.
     const suppressed = run((r, l) => { r.scopes.sourceLanguageDeparture = null; l.scopes.sourceLanguageDeparture.populationDigest = "0".repeat(64); });
     expectProblem(suppressed, "RECORDED", "sourceLanguageDeparture scope is not a scope", "null scope beside a changed current digest");
-    expectProblem(run((r) => { r.scopes.sourceLanguageDeparture.specimens = 999; }), "RECORDED", "sourceLanguageDeparture scope covers 999 specimens, not the 133 authored", "source count 999");
+    expectProblem(run((r) => { r.scopes.sourceLanguageDeparture.specimens = 999; }), "RECORDED", "sourceLanguageDeparture scope covers 999 specimens, not the 144 authored", "source count 999");
     expectProblem(run((r) => { r.specimens.total = 0; r.scopes.quotientLanguageInvalid.specimens = 0; }), "RECORDED", "specimens.total 0 is not corpus + stimuli + synthesized", "total 0 beside unchanged components");
 
     // BOTH-SIDES corruptions of the fields that only had equality comparisons.
@@ -857,7 +837,7 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
   /** An outcome that is genuinely about THIS fixture's content: both halves are required. */
   const isBound = (f: { id: string }, oracle: ReturnType<typeof loadOracle>) => hasOutcome(f, oracle) && contentMatches(f, oracle);
 
-  it("holds 29 ids more than once, every one of them with distinct contents", () => {
+  it("distinguishes payloads under repeated ids, every one of them with distinct contents", () => {
     const s = specimens();
     const byId = new Map<string, Set<string>>();
     for (const f of s.fixtures) {
@@ -866,37 +846,36 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
       byId.set(f.id, set);
     }
     const shared = [...byId].filter(([, cs]) => cs.size > 1);
-    expect(s.fixtures.length).toBe(223);
+    expect(s.fixtures.length).toBe(231);
     // Both quantitative bin operands have the same patched id and distinct declarations.
     expect(byId.get("FX_H_READINGS_BINNED_DROPS_TEMP_PATCHED")?.size).toBe(2);
-    expect(byId.get("FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED")?.size).toBe(3);
+    expect(byId.get("FX_FLOW_EDGES_LEAK_AT_MIDDLE_NODE_PATCHED")?.size).toBe(9);
     expect(byId.size).toBe(115);
-    expect(shared.length).toBe(29);
+    expect(byId.get("FX_N_STOCK_SUM_ALONG_PRODUCT_PATCHED")?.size).toBe(2);
+    expect(byId.get("FX_T_GRAIN_WITNESS_UNIQUE_ROWS_PATCHED")?.size).toBe(4);
+    expect(byId.get("FX_N_SHARE_SUM_WITHIN_MARKET_PATCHED")?.size).toBe(2);
+    expect(byId.get("FX_READINGS_BINNED_NO_CLOSURE_PATCHED")?.size).toBe(2);
+    expect(shared.length).toBe(32);
     // Not one of them is a benign repeat: every shared id carries two or more DIFFERENT fixtures.
     expect(shared.every(([, cs]) => cs.size > 1)).toBe(true);
     expect(Math.max(...shared.map(([, cs]) => cs.size))).toBe(31);
     expect(shared.map(([id]) => id)).toContain("FX_SURVEY_MEAN_SATISFACTION");
   });
 
-  it("and an id-resolving sweep claims 165 bound specimens where content says 79", () => {
+  it("and an id-resolving sweep claims 162 bound specimens where content says 79", () => {
     const s = specimens();
     const oracle = loadOracle();
-    expect(s.fixtures.filter((f) => hasOutcome(f, oracle)).length).toBe(165);
+    expect(s.fixtures.filter((f) => hasOutcome(f, oracle)).length).toBe(162);
     expect(s.fixtures.filter((f) => contentMatches(f, oracle)).length).toBe(91);
     expect(s.fixtures.filter((f) => isBound(f, oracle)).length).toBe(79);
-    // The difference is the mis-attribution: 85 specimens have an outcome BY ID that is not
-    // about their content, and a witnessability sweep counts those as discriminating pairs.
-    // The gap runs the other way too: 11 specimens match their oracle fixture byte-for-byte
-    // under an id the oracle does not know, so 164 = 79 + 85 and 91 = 79 + 12 (the pair fixture MATCHES CONTENT under a known id but carries no corpus outcome, so it counts in the 12 and in neither 164 nor 79).
-    expect(s.fixtures.filter((f) => hasOutcome(f, oracle) && !contentMatches(f, oracle)).length).toBe(86);
+    // An outcome retrieved by id can belong to different content.
+    expect(s.fixtures.filter((f) => hasOutcome(f, oracle) && !contentMatches(f, oracle)).length).toBe(83);
   });
 
-  it("reduces the discriminating set to ONE, and that one is not a witness for presence either", () => {
-    // Restricting to content-bound specimens can only REMOVE pairs, never add one, so this is
-    // the corrected reading rather than a narrower window. The id-resolving version reported two.
+  it("finds no discriminating unresolved pair among content-bound specimens", () => {
     const doc = loadSubtraction();
     const unresolved = doc.basis.candidates.filter((id) => (doc.verdicts[id]?.disposition ?? "unresolved") === "unresolved");
-    expect(unresolved.length).toBe(65);
+    expect(unresolved.length).toBe(59);
 
     const s = specimens();
     const oracle = loadOracle();
@@ -930,10 +909,8 @@ describe("the specimen population shares ids, so a sweep must bind outcomes by C
       const carries = (i: number) => JSON.stringify(s.fixtures[i]).includes(`"${holder}"`);
       if (hits.some(([i, j]) => carries(i) !== carries(j))) varying.push(id);
     }
-    expect(witnessable).toEqual(["evidence.rows.*#present"]);
-    // ...and it fails the presence test, so NO unresolved candidate is blocked by the instrument
-    // or by a badly chosen pair. The remaining work is corpus coverage, and a new case that makes
-    // one of these discriminating will fail this assertion rather than pass quietly.
+    expect(witnessable).toEqual([]);
+    expect(doc.verdicts["evidence.rows.*#present"]?.disposition).toBe("witnessed");
     expect(varying).toEqual([]);
   }, 120_000);
 });

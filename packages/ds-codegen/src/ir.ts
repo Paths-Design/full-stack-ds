@@ -1,3 +1,5 @@
+import { resolveCardinality, type ChannelCardinality } from "./channel-cardinality.js";
+import { buildFormSubmission, type FormSubmissionIR } from "./form-submission.js";
 import { buildDesignBindings, type DesignBindingIR } from './design-properties.js';
 import { buildPagedSetIR, PAGED_VALUES, PAGED_ACTIONS, type PagedSetIR, type PagedValue, type PagedAction } from "./paging.js";
 import { buildDateGridIR, parseDateGridBinding, type DateGridIR, type DateGridValue, type DateGridAction } from "./date-grid.js";
@@ -360,7 +362,7 @@ export type BindingExpression =
   | { kind: "paged"; field?: PagedValue; action?: PagedAction; arg?: BindingExpression }
   | { kind: "dateGrid"; field?: DateGridValue; action?: DateGridAction; arg?: BindingExpression }
   | { kind: "transfer"; field?: TransferValue; action?: TransferAction; arg?: BindingExpression }
-  | { kind: "prop"; prop: string; path?: string[] }
+  | { kind: "prop"; prop: string; path?: string[]; format?: { valueProp: string; maximum: number } }
   | { kind: "channel"; channel: string; field: "value" | "onChange" | "defaultValue"; path?: string[]; forwardValue?: "channel" | "sequence" | "pagedSet" }
   | { kind: "literal"; value: string }
   | {
@@ -422,6 +424,7 @@ export type BindingExpression =
        * payload / iteration local. Event-position only.
        */
       kind: "channelUpdate";
+      segmentPolicy?: SegmentPolicyIR;
       channel: string;
       op: BindingUpdateOp;
       /**
@@ -856,6 +859,13 @@ export interface IdRefAttrIR {
  * references to the assigned light DOM nodes across shadow boundaries.
  */
 export interface FieldAssociationProviderIR {
+  /** Named slot that supplies the semantic control, independent of the part name. */
+  controlSlot?: string;
+  /** Native identity inputs on the composer, separate from its own root. */
+  controlIdProp?: string;
+  controlNameProp?: string;
+  /** Accepted text, reset default and change request for a slotted text control. */
+  textChannel?: NormalizedChannelIR;
   /** Slug of the slotted control's generated id (used by the label's `for`). */
   controlSlug: string;
   /** Ids delivered to the control's aria-describedby, each optionally gated. */
@@ -864,6 +874,8 @@ export interface FieldAssociationProviderIR {
 
 export interface FieldAssociationIR {
   provides?: FieldAssociationProviderIR;
+  /** The text channel can inherit field inputs. Boolean controls keep their own state. */
+  consumerTextChannel?: string;
   /** Target part when this control consumes ambient field association. */
   consumerPart: string | undefined;
 }
@@ -881,7 +893,14 @@ export interface FormControlIR {
   activationKeys?: readonly ("Space" | "Enter")[];
 }
 
+export interface SegmentPolicyIR {
+  modeProp: string;
+  completionProp: string;
+  lengthProp: string;
+}
+
 export interface CompositeControlIR {
+  segmentPolicy?: SegmentPolicyIR;
   /** Repeated anatomy part instantiated by an enclosing iteration. */
   part: PartIR;
   channel: NormalizedChannelIR;
@@ -895,9 +914,10 @@ export interface CompositeControlIR {
 
 /**
  * Closed keyboard-realization vocabulary (FEAT-A11Y-COMPOSITE-KEYBOARD-01) —
- * mirrors `ContractKeyboardBehavior` from contract.ts.
+ * Includes part-owned dismissal alongside the declared keyboard behaviors.
  */
 export type KeyboardActionOp =
+  | "dismiss"
   | "open"
   | "select"
   | "roving-next"
@@ -944,6 +964,8 @@ export interface KeyboardActionIR {
  * its idiomatic representation.
  */
 export interface DomNodeIR {
+  resultFilterInput?: boolean;
+  formSubmission?: FormSubmissionIR;
   /** This input owns the local query for a filtered array iteration. */
   collectionQueryInput?: boolean;
   /** Native identity and ARIA naming attributes target this node. */
@@ -953,12 +975,15 @@ export interface DomNodeIR {
   /** Accepted string selection for a native radio change request. */
   nativeRadioChannel?: string;
   segmentedText?: boolean;
+  segmentPolicy?: SegmentPolicyIR;
   /** Normalized host activation; emitters only lower framework syntax. */
   activation?: ActivationIR;
   /** An ARIA-disabled anchor retains discovery while suppressing native navigation.
    * Source fact: authored aria-disabled on an HTML anchor; applies by host capability.
    * Realization keeps href absent while disabled and guards activation callbacks. */
   disabledActivation?: { disabled: BindingExpression };
+  /** Bound range semantics take precedence over native host attributes, including undefined. */
+  ownedRangeAttributes?: string[];
   /** Bind the rendered content host to the focus-scope behavior. */
   focusContainer?: boolean;
   /**
@@ -1084,6 +1109,11 @@ export interface DomNodeIR {
    * the bound name/size props. `undefined` for every non-icon node.
    */
   iconGlyph: IconGlyphIR | undefined;
+  defaultIcon?: ContractDomNode["defaultIcon"];
+  /** Resolved alongside authored references, projected only for web templates. */
+  defaultIconRef?: DomNodeIR;
+  /** Bare string inputs for a single primary-to-alternate substitution. */
+  mediaFallback?: { sourceProp: string; fallbackProp: string };
   /**
    * When set, this element carries a generated per-instance id
    * (`${instanceId}-${slug}`; shadow-root-scoped literal in Lit) because it
@@ -1598,6 +1628,7 @@ export interface A11yObligationIR {
  * Hook generators map each channel to a `useControllableState` call.
  */
 export interface NormalizedChannelIR {
+  cardinality?: ChannelCardinality;
   /** Logical channel name (`value`, `open`, `selected`, …). */
   name: string;
   /** Prop carrying the controlled value. */
@@ -1823,6 +1854,7 @@ export interface TextOverflowIR {
 }
 
 export interface ComponentIR {
+  formSubmission?: FormSubmissionIR;
   /** Identity */
   name: string;
   cssPrefix: string;
@@ -1876,6 +1908,7 @@ export interface ComponentIR {
   pagedSet?: PagedSetIR;
   /** Month-grid date selection owned by a date-grid runtime (see date-grid.ts). */
   dateGrid?: DateGridIR;
+  resultFilter?: NonNullable<ComponentContract["resultFilter"]> & { selector: string };
   collectionFilter?: CollectionFilterIR;
   /** Dual-listbox transfer owned by a transfer-list runtime (see transfer.ts). */
   transfer?: TransferIR;
@@ -2182,6 +2215,30 @@ export function buildComponentIR(
     compositeControl,
     behavior.focus,
   );
+  // A part-owned Escape uses the keyboard carrier. Document dismissal would
+  // close unrelated instances and an anchor would also listen to pointers.
+  const triggers = behavior.normalizedDismissalTriggers;
+  const targeted = triggers.find(t => t.event === "escape" && t.targetPart);
+  if (targeted?.targetPart) {
+    const part = targeted.targetPart;
+    if (triggers.some(t => t !== targeted && (t.event === "escape" || t.event === "outsideClick"))) {
+      throw new Error(`Contract "${contract.name}": a focused Escape cannot share the anchor primitive's document dismissal.`);
+    }
+    if (targeted.enabledByProp || !targeted.defaultEnabled) {
+      throw new Error(`Contract "${contract.name}": focused Escape requires an unconditional trigger.`);
+    }
+    if (behavior.normalizedChannels.filter(c => c.valueType === "boolean").length !== 1) {
+      throw new Error(`Contract "${contract.name}": focused Escape requires exactly one boolean channel.`);
+    }
+    const node = findDomNodeByPart(dom, part);
+    if (!node || node.tag === "slot" || node.tag === "children" || node.componentRef) {
+      throw new Error(`Contract "${contract.name}": target "${part}" has no node to receive Escape.`);
+    }
+    if (node.events?.keydown || keyboardActions.some(action => action.part === part)) {
+      throw new Error(`Contract "${contract.name}": focused Escape conflicts with keyboard handling on "${part}".`);
+    }
+    keyboardActions.push({ part, key: "Escape", op: "dismiss" });
+  }
   attachKeyboardActions(dom, keyboardActions, contract.name);
   const interaction = buildInteractionIR(contract, parts, behavior.normalizedChannels, dom);
   if (interaction?.presence === "hidden") {
@@ -2223,8 +2280,29 @@ export function buildComponentIR(
     validateSlotPropNamespaces(dom, styledProps, contract.name);
   }
   // Domain checks run on a DOM whose bindings and iteration scopes are valid.
+  const resultFilter = contract.resultFilter ? { ...contract.resultFilter, selector: "." + cssPrefix + "__" + contract.resultFilter.itemPart + '[role="' + (parts.find(p => p.name === contract.resultFilter!.itemPart)?.details?.aria?.role ?? "") + '"]' } : undefined;
+  if (resultFilter) {
+    const nodes: DomNodeIR[] = dom ? [dom] : [];
+    for (const node of nodes) nodes.push(...node.children);
+    const inputs = nodes.filter(node => node.part === resultFilter.inputPart);
+    if (inputs.length !== 1 || inputs[0].tag !== "input") throw new Error("resultFilter requires one rendered input part");
+    inputs[0].resultFilterInput = true;
+    if (!parts.find(p => p.name === resultFilter.itemPart)?.details?.aria?.role) throw new Error("resultFilter requires an item role");
+    for (const part of [resultFilter.inputPart, resultFilter.itemPart]) if (!parts.some(p => p.name === part)) throw new Error("Unknown resultFilter part: " + part);
+    if (contract.channels?.[resultFilter.queryChannel]?.valueType !== "string") throw new Error("resultFilter requires a string query channel");
+    if (!styledProps.some(p => p.name === resultFilter.enabledProp && (p.type === "boolean" || p.propType.kind === "boolean"))) throw new Error("resultFilter requires a boolean enabled prop");
+    const predicate = styledProps.find(p => p.name === resultFilter.predicateProp)?.propType;
+    const numericPredicate = predicate?.kind === "callback" && predicate.params.length === 2 && predicate.params.every(p => p.type.kind === "string") && predicate.returns.kind === "number";
+    // Legacy styled signatures retain their explicit undefined union in public declarations.
+    const legacySignature = predicate?.kind === "fallback" ? predicate.raw.replace(/\s/g, "") : "";
+    const parameters = String.raw`\([A-Za-z_$][\w$]*:string,[A-Za-z_$][\w$]*:string\)=>number`;
+    const legacyPredicate = new RegExp("^(?:" + parameters + "|\\(" + parameters + "\\)(?:\\|undefined)?)$").test(legacySignature);
+    if (!numericPredicate && !legacyPredicate) throw new Error("resultFilter requires a (value: string, search: string) => number predicate");
+  }
   const collectionFilter = resolveCollectionFilter(dom, styledProps);
   const dateGrid = buildDateGridIR(contract, behavior.normalizedChannels, dom);
+  const formSubmission = buildFormSubmission(contract, dom);
+  if (dom && formSubmission) dom.formSubmission = formSubmission;
   const transfer = buildTransferIR(contract, behavior.normalizedChannels, dom);
 
   // CODEGEN-RECURSIVE-COMPOSITION-01: resolve componentRef nodes into typed
@@ -2259,6 +2337,27 @@ export function buildComponentIR(
     }
     if (provides || consumerPart) {
       fieldAssociation = { provides, consumerPart };
+      if (provides) {
+        const slotOf = (node: DomNodeIR): string | undefined => {
+          if (node.part === provides.controlSlug) {
+            return node.slotName ?? node.children.find(child => child.slotName)?.slotName;
+          }
+          for (const child of node.children) {
+            const name = slotOf(child);
+            if (name) return name;
+          }
+          return undefined;
+        };
+        if (dom) provides.controlSlot = slotOf(dom);
+        if (propNames.has("id")) provides.controlIdProp = "id";
+        if (propNames.has("name")) provides.controlNameProp = "name";
+        provides.textChannel = behavior.normalizedChannels.find(channel =>
+          channel.valueProp === "value" && channel.valueType === "string" && channel.callbackKind === "value");
+      }
+      if (consumerPart && formControl?.valueModel === "text" && formControl.channel.valueType === "string" &&
+          formControl.channel.callbackKind === "value") {
+        fieldAssociation.consumerTextChannel = formControl.channel.name;
+      }
     }
   }
 
@@ -2326,6 +2425,8 @@ export function buildComponentIR(
     motion,
     pagedSet,
     dateGrid,
+    resultFilter,
+    ...(formSubmission ? { formSubmission } : {}),
     collectionFilter,    ...(transfer ? { transfer } : {}),
     tokenFacts,
     designBindings,
@@ -2472,6 +2573,33 @@ function validateDomBindings(
       `per file) assume a single transform.`,
     );
   }
+  const validateFormat = (binding: BindingExpression, content: boolean): void => {
+    if (binding.kind === "prop" && binding.format) {
+      if (!content) throw new Error("FORMAT_BINDING_INVALID: formatting is content-only");
+      const callback = styledProps.find(prop => prop.name === binding.prop)?.propType;
+      const value = styledProps.find(prop => prop.name === binding.format!.valueProp)?.propType;
+      if (value?.kind !== "number" || callback?.kind !== "callback" || callback.params.length !== 2 || callback.params.some(param => param.type.kind !== "number") || callback.returns.kind !== "string") {
+        throw new Error("FORMAT_BINDING_INVALID: content requires a numeric source and (number, number) => string callback");
+      }
+    }
+    // Formatting is admitted only as a direct content read. Composite bindings
+    // cannot smuggle an unchecked invocation into an attribute or action.
+    const nested: BindingExpression[] = binding.kind === "conditional" ? [binding.condition, binding.whenTrue, binding.whenFalse]
+      : binding.kind === "predicate" ? [binding.left, binding.right]
+      : binding.kind === "projection" ? [binding.source, binding.selection, binding.fallback]
+      : binding.kind === "valueMap" ? [binding.source]
+      : binding.kind === "channelCall" ? [binding.arg]
+      : binding.kind === "channelUpdate" ? binding.operands
+      : binding.kind === "message" ? binding.params.map(param => param.value)
+      : (binding.kind === "paged" || binding.kind === "transfer" || binding.kind === "dateGrid") && binding.arg ? [binding.arg] : [];
+    nested.forEach(operand => validateFormat(operand, false));
+  };
+  const validateFormats = (current: DomNodeIR): void => {
+    if (current.content && "kind" in current.content) validateFormat(current.content, true);
+    for (const binding of [...Object.values(current.bindings), ...Object.values(current.propertyBindings), ...Object.values(current.events), ...current.cssVarBindings.map(item => item.value)]) validateFormat(binding, false);
+    current.children.forEach(validateFormats);
+  };
+  validateFormats(node);
   const knownChannels = new Set(channels.map((c) => c.name));
   const channelValueProps = new Set(channels.map((c) => c.valueProp));
   const knownProps = new Set(styledProps.map((p) => p.name));
@@ -2566,6 +2694,32 @@ function validateDomNode(
   anatomyDetails: Record<string, ContractPartDetails> = {},
   componentTypes: Record<string, ContractTypeDef> = {},
 ): void {
+  if (node.defaultIcon) {
+    const { variantProp, enabledProp, variant, name, size } = node.defaultIcon;
+    const value = node.content;
+    if (!node.ifProp || node.ifNegated || node.iteration || enclosingIterations.length ||
+        !value || !("kind" in value) || value.kind !== "prop" || value.path?.length ||
+        value.prop !== node.ifProp || propTypeIR.get(value.prop)?.kind !== "node" ||
+        node.attrs["aria-hidden"] !== "true" || node.bindings["aria-hidden"] ||
+        !node.part || anatomyDetails[node.part]?.role !== "decoration" ||
+        node.componentRef || node.tag !== "span" ||
+        ![node.ifProp, variantProp, enabledProp].every(key => /^[a-zA-Z_][a-zA-Z_0-9]*$/.test(key)) ||
+        !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(variant) || !/^[a-z][a-z0-9-]*$/.test(name) ||
+        !["sm", "md", "lg", "xl"].includes(size) ||
+        !literalDomainForProp(propTypeIR.get(variantProp), componentTypes)?.includes(variant) ||
+        propTypeIR.get(enabledProp)?.kind !== "boolean") {
+      throw new Error(`[${componentName}] defaultIcon requires guarded decorative node content, a variant value and a boolean input`);
+    }
+  }
+
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    for (const prop of [sourceProp, fallbackProp]) {
+      if (propTypes.get(prop) !== "string") {
+        throw new Error(`[${componentName}] mediaFallback requires a declared string prop for '${prop}'`);
+      }
+    }
+  }
   // Iteration source must resolve in the OUTER scope (the iteration
   // variables it defines are not yet visible to itself). Validate it
   // before extending the in-scope name set for the rest of the node.
@@ -3678,6 +3832,7 @@ function resolveComponentInstances(
       events,
     };
   }
+  if (node.defaultIconRef) resolveComponentInstances(node.defaultIconRef, host, allContracts);
   for (const child of node.children) {
     resolveComponentInstances(child, host, allContracts);
   }
@@ -3904,6 +4059,17 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
       );
     }
   }
+  let mediaFallback: DomNodeIR["mediaFallback"];
+  if (node.mediaFallback !== undefined) {
+    const primary = bindings.src;
+    const alternate = parseBindingExpression(node.mediaFallback);
+    if (node.tag !== "img" || componentRef || primary?.kind !== "prop" || primary.path?.length ||
+        alternate.kind !== "prop" || alternate.path?.length || alternate.prop === primary.prop ||
+        node.attrs?.src !== undefined || events.error || bindings.onError || propertyBindings.src) {
+      throw new Error("mediaFallback requires an img with distinct direct src and fallback props and exclusive error handling");
+    }
+    mediaFallback = { sourceProp: primary.prop, fallbackProp: alternate.prop };
+  }
   const cssVarBindings = parseCssVarBindings(node);
   const projectedCollection = node.projectedCollection ? {
     ...node.projectedCollection,
@@ -3947,6 +4113,10 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
     attrs,
     bindings,
     disabledActivation,
+    ...(!componentRef && bindings["aria-valuenow"] && bindings["aria-valuemin"] && bindings["aria-valuemax"]
+      ? { ownedRangeAttributes: ["role", "aria-valuenow", "aria-valuemin", "aria-valuemax", "aria-label", "aria-labelledby"]
+          .filter(name => bindings[name] !== undefined || attrs[name] !== undefined) }
+      : {}),
     propertyBindings,
     events,
     content,
@@ -3954,11 +4124,49 @@ function parseDomNode(node: ContractDomNode, cssPrefix = ""): DomNodeIR {
     ...parseIfGuard(node.if),
     iteration,
     cssVarBindings,
+    ...(node.defaultIcon ? {
+      defaultIcon: { ...node.defaultIcon },
+      defaultIconRef: parseDomNode({
+        componentRef: "fsds.Icon",
+        attrs: { name: node.defaultIcon.name, size: node.defaultIcon.size },
+      }, cssPrefix),
+    } : {}),
+    ...(mediaFallback ? { mediaFallback } : {}),
     ...(projectedCollection ? { projectedCollection } : {}),
     iconGlyph,
     generatedIdSlug: undefined,
     idRefAttrs: [],
   };
+}
+
+/** Expand optional node defaults for web templates without mutating the
+ * authoring tree used for reference, slot and native capability checks. */
+export function withDefaultIcons(ir: ComponentIR): ComponentIR {
+  const expand = (node: DomNodeIR): DomNodeIR => {
+    if (!node.children.length) return node;
+    const children = node.children.flatMap(child => {
+      const glyph = child.defaultIconRef;
+      if (!glyph) return [expand(child)];
+      return [child, { ...child, content: undefined, children: [glyph] }];
+    });
+    return children.every((child, i) => node.children[i] === child)
+      ? node : { ...node, children };
+  };
+  const dom = ir.dom && expand(ir.dom);
+  return dom === ir.dom ? ir : { ...ir, dom };
+}
+
+/** Preserve zero as explicit content. Null suppresses the default. */
+export function defaultIconCondition(
+  node: DomNodeIR,
+  read: (prop: string) => string,
+): string | undefined {
+  const rule = node.defaultIcon;
+  if (!rule || !node.ifProp) return undefined;
+  const value = read(node.ifProp);
+  if (node.content) return value + " !== undefined && " + value + " !== null";
+  return value + " === undefined && " + read(rule.variantProp) + " === '" +
+    rule.variant + "' && " + read(rule.enabledProp) + " !== false";
 }
 
 export function hasDisabledActivation(node: DomNodeIR | undefined): boolean {
@@ -4386,6 +4594,13 @@ function subtreeHasNamedSlot(node: DomNodeIR, name: string): boolean {
  * in `validateDomNode`, not here, because this function is context-free.
  */
 export function parseBindingExpression(expr: string): BindingExpression {
+  // source fact: contract formatting binding; applies by: numeric callback content.
+  // Closed grammar: one numeric prop and one finite positive maximum, no expressions.
+  if (expr.startsWith("format:")) {
+    const match = expr.match(/^format:([A-Za-z_$][\w$]*)\(prop:([A-Za-z_$][\w$]*),literal:(\d+(?:\.\d+)?)\)$/);
+    if (!match || !Number.isFinite(Number(match[3])) || Number(match[3]) <= 0) throw new Error("FORMAT_BINDING_INVALID: expected callback(prop:value,literal:positiveMaximum)");
+    return { kind: "prop", prop: match[1], format: { valueProp: match[2], maximum: Number(match[3]) } };
+  }
   if (expr.startsWith("dateGrid:")) return parseDateGridBinding(expr, parseBindingExpression);
   if (expr.startsWith("transfer:")) return parseTransferBinding(expr, parseBindingExpression);
   if (expr.startsWith("paged:")) {
@@ -4959,7 +5174,7 @@ function buildBehaviorIR(
   styledProps: ResolvedPropIR[],
 ): BehaviorIR {
   const normalizedChannelsForBuild = buildChannelsIR(
-    contract.channels,
+    contract,
     styledProps,
   );
   return {
@@ -5358,6 +5573,24 @@ export function buildCompositeControlIR(
       `Contract "${contract.name}": compositeControl owns the ${control.channel} commit; remove authored anatomy.dom events from part "${control.part}".`,
     );
   }
+  const policy = control.segmentPolicy;
+  if (policy) {
+    const props = resolveProps(contract);
+    const mode = props.find((prop) => prop.name === policy.modeProp);
+    const completion = props.find((prop) => prop.name === policy.completionProp)?.propType;
+    const domain = literalDomainForProp(mode?.propType, contract.types ?? {});
+    if (control.interactionModel !== "segmented-text" || target.node.tag !== "input" ||
+        update.kind !== "channelUpdate" || update.op !== "setCharAt" ||
+        target.node.iteration?.kind !== "count" || target.node.iteration.sourceProp !== policy.lengthProp ||
+        !domain || domain.length !== 2 || !domain.includes("numeric") || !domain.includes("alphanumeric") ||
+        completion?.kind !== "callback" || completion.params.length !== 1 ||
+        completion.params[0]?.type.kind !== "string" || completion.returns.kind !== "void" ||
+        policy.completionProp === channel.changeHandlerProp) {
+      throw new Error(`Contract "${contract.name}": segmentPolicy requires a counted text input, a numeric/alphanumeric mode and a distinct (value: string) => void completion callback.`);
+    }
+    target.node.segmentPolicy = update.segmentPolicy = { ...policy };
+    target.node.events.paste = update;
+  }
   target.node.events[event] = update;
   if (control.interactionModel === "segmented-text") {
     target.node.segmentedText = true;
@@ -5382,6 +5615,7 @@ export function buildCompositeControlIR(
     commit: control.commit,
     event,
     update,
+    segmentPolicy: target.node.segmentPolicy,
     nativeRadio,
   };
 }
@@ -5800,14 +6034,11 @@ export function resolveCallbackKind(
 }
 
 function buildChannelsIR(
-  channels: Record<string, ContractChannel> | undefined,
+  contract: ComponentContract,
   styledProps: ResolvedPropIR[],
 ): NormalizedChannelIR[] {
+  const { channels } = contract;
   if (!channels) return [];
-  // styledProps reserved for future channel-aware prop introspection;
-  // intentionally not consumed today now that callbackKind is
-  // contract-declared rather than handler-type-inferred.
-  void styledProps;
   const out: NormalizedChannelIR[] = [];
   for (const [name, c] of Object.entries(channels)) {
     const callbackKind = resolveCallbackKind(c);
@@ -5825,6 +6056,7 @@ function buildChannelsIR(
       defaultValueProp: c.defaultValue,
       changeHandlerProp: c.onChange,
       valueType: c.valueType,
+      ...(c.cardinality ? { cardinality: resolveCardinality(contract, name, c, styledProps) } : {}),
       enabledByProp: c.enabledBy,
       description: c.description,
       callbackKind,

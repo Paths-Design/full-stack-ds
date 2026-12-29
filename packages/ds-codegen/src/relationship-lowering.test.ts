@@ -506,6 +506,7 @@ describe("field-association routing (consumer-slotted targets)", () => {
     expect(ir.fieldAssociation).toEqual({
       provides: undefined,
       consumerPart: "root",
+      consumerTextChannel: "value",
     });
   });
 

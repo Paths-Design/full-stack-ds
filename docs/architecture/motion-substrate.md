@@ -4,14 +4,16 @@ authority: architecture
 status: draft
 title: Compositional motion — guiding principles
 owner: "@darianrosebrook"
-updated: 2026-09-27
+updated: 2026-12-25
 governs:
   - packages/ds-codegen/src/ir.ts
+  - packages/ds-codegen/src/entry-alignment.ts
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-tokens/src/motion/
 caws_specs:
   - MOTION-PRINCIPLES-01
   - MOTION-LOADING-LOOPS-01
+  - NPM-PRESENTATION-INPUTS-01
 ---
 
 # Compositional motion
@@ -213,6 +215,26 @@ For suitable DOM surfaces, discrete `display` transitions and top-layer
 node that a framework has removed. A backend must coordinate the renderer's
 removal policy and preserve the presence policy's interaction/focus obligations.
 Entry support alone is not an exit-lifecycle implementation.
+
+Treat the delay before something becomes visible separately from the motion
+that follows. A loading indicator can be useful after a short wait even if
+the user requests reduced motion. Check the first visible frame and the
+indicator’s exposed name in each mode. Stopping rotation must leave the delayed
+status available.
+
+For a root that enters from hidden through a delayed visibility transition,
+measure time from the consumer’s mount request. The document timeline can
+still point at the start of the frame when the renderer inserts the node.
+Compare a late insertion with a native element using the same CSS. Record
+the resolved delay, animation start time and the first frame with visible
+geometry. A correct computed delay alone can coexist with an early reveal.
+
+The [web entry adapter](../../packages/ds-codegen/src/entry-alignment.ts)
+aligns a pending visibility transition on an eligible root to its document’s
+clock at mount. CSS supplies the delay, including a design override. The
+adapter leaves zero delay, other properties and transitions already running
+during hydration alone. Test cancellation by unmounting within the delay.
+An exiting surface and a repeated loading animation have different owners.
 
 Validate cascade layers, first render and re-entry, interrupted close/reopen,
 top-layer behavior, reduced motion, and the supported browser baseline before

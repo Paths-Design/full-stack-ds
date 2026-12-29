@@ -201,6 +201,12 @@
       "platforms": [
         "web"
       ]
+    },
+    "overflow-wrap": {
+      "literal": "anywhere",
+      "platforms": [
+        "web"
+      ]
     }
   },
   "description": {
@@ -227,6 +233,12 @@
         "property": "typography.size",
         "slot": "toast.design.description.typography.size"
       }
+    },
+    "overflow-wrap": {
+      "literal": "anywhere",
+      "platforms": [
+        "web"
+      ]
     }
   },
   "action": {
@@ -329,6 +341,32 @@
       "platforms": [
         "web"
       ]
+    },
+    "width": {
+      "resolvesTo": "toast.size.close",
+      "fallback": "32px",
+      "design": {
+        "property": "sizing.width",
+        "slot": "toast.design.close.sizing.width"
+      }
+    },
+    "height": {
+      "resolvesTo": "toast.size.close",
+      "fallback": "32px",
+      "design": {
+        "property": "sizing.height",
+        "slot": "toast.design.close.sizing.height"
+      }
+    },
+    "padding": {
+      "literal": "0",
+      "platforms": [
+        "web"
+      ],
+      "design": {
+        "property": "spacing.padding",
+        "slot": "toast.design.close.spacing.padding"
+      }
     }
   },
   "--info": {

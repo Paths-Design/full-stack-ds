@@ -34,6 +34,30 @@ describe("interval grain and complete bound populations", () => {
     f.binds.source.at = 1;
     expect(run(f)).toMatchObject({ kind:"qualified", total:14, groups:expect.arrayContaining([{key:1,parent:"West",value:6}]) });
   });
+  it("removes only the selected snapshot from the restrictions on a distribution total", () => {
+    for (const axes of [["warehouse"], ["day", "warehouse"]]) {
+      const f = fixture();
+      f.structure.relations.stock.fields.quantity.additivity = { kind: "semi-additive", nonAdditiveAlong: axes };
+      expect(run(f)).toMatchObject({ kind: "refused", reason: expect.stringContaining("REL_ADDITIVITY_SUM_SEMIADDITIVE") });
+    }
+  });
+  it("carries measurement bounds through snapshot selection and total qualification", () => {
+    const f = fixture();
+    const fields = f.structure.relations.stock.fields;
+    fields.quantity.bounds = { lower: "lo", upper: "hi" };
+    fields.lo = { transformation: "ratio" };
+    fields.hi = { transformation: "ratio" };
+    for (const row of f.rows.stock) {
+      row.lo = 0;
+      row.hi = 100;
+    }
+    expect(run(f)).toEqual(run(fixture()));
+    const observed = f.rows.stock.find(row => row.day === 2 && Number(row.quantity) > 0)!;
+    delete observed.hi;
+    expect(run(f)).toMatchObject({ kind: "unproven", reason: expect.stringContaining("Incomplete observation") });
+    observed.hi = 0;
+    expect(run(f)).toMatchObject({ kind: "refused", reason: "Contradicted bounds" });
+  });
   it("separates missing evidence, explicit empty populations, and a dropped lot", () => {
     const f = fixture();
     f.rows.stock.splice(6,1);

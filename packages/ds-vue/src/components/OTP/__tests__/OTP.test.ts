@@ -71,25 +71,29 @@ import OTPGroup from "../OTPGroup.vue";
 // `input` wire. Pins the A2 behavioral claim for Vue (the second framework
 // alongside React).
 describe("OTP — set-char-at-index (channelUpdate setCharAt)", () => {
-  it("typing in field N sets character N without overwriting the rest", async () => {
+  function mountCode(defaultValue: string) {
     const onChange = vi.fn();
     const wrapper = mount(OTP as Component, {
-      props: { length: 4, defaultValue: "12", onChange },
+      props: { length: 4, defaultValue, label: "رمز التحقق", fieldLabel: "رقم", onChange },
     });
+    expect(wrapper.element).toHaveAccessibleName("رمز التحقق");
     const fields = wrapper.findAll("input[data-otp-index]");
+    expect(fields).toHaveLength(4);
+    for (const field of fields) expect(field.element).toHaveAccessibleName("رقم");
+    return { fields, onChange };
+  }
+
+  it("typing in field N sets character N without overwriting the rest", async () => {
+    const { fields, onChange } = mountCode("12");
     // Field index 2 receives "9": slice(0,2)="12" + "9" + slice(3)="" → "129".
     await fields[2].setValue("9");
-    expect(onChange).toHaveBeenLastCalledWith("129");
+    expect(onChange.mock.calls).toEqual([["129"]]);
   });
 
   it("replacing an existing character preserves surrounding positions", async () => {
-    const onChange = vi.fn();
-    const wrapper = mount(OTP as Component, {
-      props: { length: 4, defaultValue: "1234", onChange },
-    });
-    const fields = wrapper.findAll("input[data-otp-index]");
+    const { fields, onChange } = mountCode("1234");
     await fields[1].setValue("0"); // → "1034"
-    expect(onChange).toHaveBeenLastCalledWith("1034");
+    expect(onChange.mock.calls).toEqual([["1034"]]);
   });
 });
 

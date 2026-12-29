@@ -22,6 +22,8 @@ export interface UseCalendarOptions {
 export interface UseCalendarResult {
   value: Signal<Date | Date[] | null>;
   setValue: (next: Date | Date[] | null) => void;
+  resetValue: () => void;
+  getValueResetTarget: () => Date | Date[] | null;
   month: Signal<Date>;
   setMonth: (next: Date) => void;
   panelRef: { nativeElement: HTMLElement | null };
@@ -34,7 +36,7 @@ export interface UseCalendarResult {
 
 // @generated:start hook
 export function useCalendar(options: UseCalendarOptions): UseCalendarResult {
-  const { value: value, set: setValue } = createControllableState<Date | Date[] | null>({
+  const { value: value, set: setValue, reset: resetValue, getResetTarget: getValueResetTarget } = createControllableState<Date | Date[] | null>({
     controlled: options.value,
     defaultValue: options.defaultValue ?? undefined as never,
     onChange: options.onChange,
@@ -57,6 +59,8 @@ export function useCalendar(options: UseCalendarOptions): UseCalendarResult {
   return {
     value,
     setValue,
+    resetValue,
+    getValueResetTarget,
     month,
     setMonth,
     panelRef,

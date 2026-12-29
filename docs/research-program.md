@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: "The Research Program: Normal Form Across Domains"
 owner: "@darianrosebrook"
-updated: 2026-11-05
+updated: 2026-12-20
 governs:
   - src/views/Home.tsx
   - src/views/ArchitectureView.tsx
@@ -84,7 +84,7 @@ domain.
   metric and require opposite governance. Doctrine:
   [tokens architecture](architecture/tokens-architecture.md),
   [component token consumption](architecture/design/component-token-consumption.md).
-- **Iconography.** `<!-- icon-count -->23` icons are ingested like a token and
+- **Iconography.** `<!-- icon-count -->24` icons are ingested like a token and
   delivered like a component, then projected to SVG, React, Svelte, React
   Native, Android vector XML, Swift, and Kotlin. The center of gravity is the
   **emission ledger**: generated output is gitignored scratch, and the committed
@@ -104,12 +104,15 @@ domain.
   derivation algebra: a derivation is a typed operator whose result is itself a
   relation, stated by one locus (`OPERATOR_LAWS`) and re-earning its coordinates
   by quotient and subtraction rather than by inspection. That slice's close
-  condition is open. A bounded stage-three experiment now enumerates projection
-  programs for one admitted analytical authority and lowers exactly two declared
-  topologies into readback and metric representations. That experiment does not
-  ratify a stage-two coordinate, establish a general projection system, measure
-  realization-level residue, or close the stage-two subtraction. Doctrine:
-  [analytical relation doctrine](architecture/analytical-relation-doctrine.md).
+  condition is open. The [operator exchange](architecture/analytical-relation-doctrine.md#a-distinction-must-survive-at-the-result-that-uses-it)
+  illustrates why. A reduced representation can distinguish every differently
+  judged pair in the corpus while missing which result licenses a subtotal.
+  The same question reaches the consumer when values trade places under
+  an unchanged total. Follow a typed key through the
+  [hierarchy](architecture/analytical-hierarchy.md) and compare a regional
+  [lookup](architecture/analytical-bound-lookup.md) with its received values
+  and rendered controls. The [evidence contract](architecture/analytical-capability-contract.md)
+  separates these bounded results from general projection completeness.
 - **Documentation/showcase.** Component evidence pages derive anatomy, props,
   states, accessibility, usage, A2UI, token information, preview state, and
   source/evidence surfaces from the contracts rather than restating them in
@@ -179,9 +182,8 @@ authoritative for all of it. In one line each: components are the only family
 proven end-to-end (emit → rail → runtime); tokens are CI-gated through build,
 validation, contrast, and resolvability; iconography is drift-gated through
 build and ledger; analytical relations have a ratified L0–L2 kernel, a built L3
-derivation algebra under an open close condition, and a bounded stage-three
-enumeration/lowering experiment whose two representations do not raise the
-ratification boundary; the documentation/showcase surfaces are implemented and
+derivation algebra under an open close condition, and bounded enumeration,
+composition and consumer evidence. The documentation/showcase surfaces are implemented and
 consumption-guarded; the evidence machinery is CI-gated; target packs are a
 metadata-only extension seam. Experimental machinery is named without being
 promoted to general realization evidence.

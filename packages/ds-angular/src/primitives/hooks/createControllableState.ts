@@ -13,6 +13,8 @@ export interface ControllableStateResult<T> {
   value: Signal<T>;
   /** Setter that updates internal state (when uncontrolled) and fires onChange. */
   set(next: T): void;
+  reset(): void;
+  getResetTarget(): T;
 }
 
 /**
@@ -25,11 +27,22 @@ export function createControllableState<T>(
   opts: ControllableStateOptions<T>,
 ): ControllableStateResult<T> {
   const internal = signal<T>(opts.defaultValue);
-  const value = computed(() => opts.controlled?.() ?? internal());
+  const value = computed(() => {
+    const controlled = opts.controlled?.();
+    return controlled === undefined ? internal() : controlled;
+  });
 
   function set(next: T): void {
     requestInteractionChange(opts.controlled?.(), next, internal.set, opts.onChange);
   }
 
-  return { value, set };
+  function reset(): void {
+    if (opts.controlled?.() === undefined) internal.set(opts.defaultValue);
+  }
+
+  const getResetTarget = () => {
+    const controlled = opts.controlled?.();
+    return controlled === undefined ? opts.defaultValue : controlled;
+  };
+  return { value, set, reset, getResetTarget };
 }

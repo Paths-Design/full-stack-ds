@@ -39,6 +39,7 @@ export function generateReactStackPrimitiveSource(ir: PrimitiveIR): string {
   return `${BANNER}
 import {
   createElement,
+  forwardRef,
   type ElementType,
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -60,14 +61,13 @@ type StackOwnProps<T extends ElementType = "div"> = {
 export type StackProps<T extends ElementType = "div"> = StackOwnProps<T> &
   Omit<ComponentPropsWithoutRef<T>, keyof StackOwnProps<T>>;
 
-export function ${ir.name}<T extends ElementType = "div">({
+function ${ir.name}Root<T extends ElementType = "div">({
   as,
   variant = "${defaultVariant}",
   layout = "${defaultMode}",
   className,
-  ref,
   ...rest
-}: StackProps<T>) {
+}: StackProps<T>, ref: Ref<Element>) {
   const Component = as || "div";
   const classNames = ["${prefix}", \`${prefix}--layout-\${layout}\`, \`${prefix}--\${variant}\`, className]
     .filter(Boolean)
@@ -75,6 +75,11 @@ export function ${ir.name}<T extends ElementType = "div">({
 
   return createElement(Component, { ref, className: classNames, ...rest });
 }
+
+// React 18 supplies refs outside props. Keep the public call signature
+// polymorphic so the chosen host still determines its allowed attributes.
+export const ${ir.name} = forwardRef<Element, StackProps>(${ir.name}Root) as
+  <T extends ElementType = "div">(props: StackProps<T>) => ReturnType<typeof ${ir.name}Root>;
 `;
 }
 

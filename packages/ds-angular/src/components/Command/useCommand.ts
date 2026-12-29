@@ -1,6 +1,6 @@
 // @generated:start imports
 import { type DestroyRef, type Signal } from "@angular/core";
-import { createAnchorToggle, createControllableState } from "../../primitives/index.js";
+import { createControllableState, createDismissal, createFocusTrap } from "../../primitives/index.js";
 // @generated:end
 
 // @custom:start imports
@@ -24,7 +24,6 @@ export interface UseCommandResult {
   search: Signal<string>;
   setSearch: (next: string) => void;
   panelRef: { nativeElement: HTMLElement | null };
-  anchorRef: { nativeElement: HTMLElement | null };
   handleInputKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
@@ -35,16 +34,26 @@ export interface UseCommandResult {
 
 // @generated:start hook
 export function useCommand(options: UseCommandOptions): UseCommandResult {
+  const { value: open, set: setOpen } = createControllableState<boolean>({
+    controlled: options.open,
+    defaultValue: options.defaultOpen ?? false,
+    onChange: options.onOpenChange,
+  });
+
   const { value: search, set: setSearch } = createControllableState<string>({
     controlled: options.search,
     defaultValue: options.defaultSearch ?? "",
     onChange: options.onSearchChange,
   });
 
-  const anchorToggle = createAnchorToggle({
-    open: options.open,
-    defaultOpen: options.defaultOpen ?? false,
-    onOpenChange: options.onOpenChange,
+  const panelRef: { nativeElement: HTMLElement | null } = { nativeElement: null };
+  createFocusTrap(panelRef, { active: open, destroyRef: options.destroyRef,
+  });
+
+  createDismissal({
+    open: () => open(),
+    closeOnEscape: () => true,
+    onDismiss: () => { setOpen(false); },
     destroyRef: options.destroyRef,
   });
 
@@ -70,11 +79,14 @@ export function useCommand(options: UseCommandOptions): UseCommandResult {
         const owner: Node = node.getRootNode();
         node = node.parentElement ?? (owner instanceof ShadowRoot ? owner.host : null);
       }
-      return item.getClientRects().length > 0 || (getComputedStyle(item).display === "contents" && Array.from(item.shadowRoot?.children ?? []).some(child => child.getClientRects().length > 0));
+      const style = getComputedStyle(item);
+      if (style.visibility === "hidden" || style.visibility === "collapse") return false;
+      return item.getClientRects().length > 0 || (style.display === "contents" && Array.from(item.shadowRoot?.children ?? []).some(child => child.getClientRects().length > 0));
     };
     const items = candidates.filter((item, i) => candidates.indexOf(item) === i && enabled(item));
     const oldId = input.getAttribute("aria-activedescendant");
-    const current = items.findIndex(item => item.id === oldId || item === (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement);
+    const reflected = (input as HTMLElement & { ariaActiveDescendantElement?: Element | null }).ariaActiveDescendantElement;
+    const current = items.findIndex(item => reflected ? item === reflected : !!oldId && item.id === oldId);
     if (current < 0) { input.fsdsCursorObserver?.disconnect(); input.removeAttribute("aria-activedescendant"); }
     if (!items.length) { input.removeAttribute("aria-activedescendant"); return; }
     let index = current;
@@ -83,7 +95,8 @@ export function useCommand(options: UseCommandOptions): UseCommandResult {
     const next = items[index];
     if (!next.id) {
       let suffix = candidates.indexOf(next);
-      while (root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
+      const itemRoot = next.getRootNode() as Document | ShadowRoot;
+      while (itemRoot.getElementById?.(list.id + "-option-" + suffix) || root.getElementById(list.id + "-option-" + suffix) || candidates.some(item => item.id === list.id + "-option-" + suffix)) suffix++;
       next.id = list.id + "-option-" + suffix;
     }
     input.fsdsCursorObserver?.disconnect();
@@ -106,12 +119,11 @@ export function useCommand(options: UseCommandOptions): UseCommandResult {
   }
 
   return {
-    open: anchorToggle.open,
-    setOpen: anchorToggle.setOpen,
+    open,
+    setOpen,
     search,
     setSearch,
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef,
+    panelRef,
     handleInputKeydown,
   };
 }

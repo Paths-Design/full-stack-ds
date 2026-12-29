@@ -78,6 +78,17 @@ describe("Toast — Escape dismissal", () => {
     fixture.componentInstance.onOpenChange = onOpenChangeSpy;
     fixture.detectChanges();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    const owner = document.querySelector<HTMLElement>(".toast__item");
+    expect(owner).not.toBeNull();
+    const control = owner!.querySelector<HTMLElement>("button, input, [tabindex]") ?? owner!;
+    control.focus();
+    expect((control.getRootNode() as Document | ShadowRoot).activeElement).toBe(control);
+    control.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).not.toHaveBeenCalled();
+    control.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    expect(onOpenChangeSpy).toHaveBeenCalledTimes(1);
     expect(onOpenChangeSpy).toHaveBeenCalledWith(false);
   });
 });
@@ -89,10 +100,10 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [ToastComponent],
-  template: "<fsds-toast [regionLabel]=\"regionLabel\" [dismissLabel]=\"dismissLabel\" [open]=\"open\" aria-label=\"Test Toast\"><span>content</span></fsds-toast>",
+  template: "<fsds-toast [regionLabel]=\"regionLabel\" [dismissLabel]=\"dismissLabel\" [open]=\"open\"><span>content</span></fsds-toast>",
 })
 class ToastAxeHost {
-  readonly regionLabel = "placeholder";
+  readonly regionLabel = "Test Toast";
   readonly dismissLabel = "placeholder";
   readonly open = true;
 }

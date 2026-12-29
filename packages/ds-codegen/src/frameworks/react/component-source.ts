@@ -1,8 +1,13 @@
+import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
+import { segmentEditorSource } from "../../segment-editor.js";
+import { formSerializerSource, isFormResetChannel, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions, dateGridValueType } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions, dateGridValueType } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName } from "../../messages.js";
@@ -57,6 +62,9 @@ import {
 } from "../../ir.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
+import { mediaFallbackHelperSource, needsForwardedSrcSet } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -241,6 +249,7 @@ export function generateReactComponentSource(
   ir: ComponentIR,
   stackImportPath: string,
 ): string {
+  ir = withDefaultIcons(ir);
   // Presence-surface family path (Tooltip in F-2A; Popover/Menu/... later).
   // Forward-facing replacement for ir.dom + compound-state-container paths
   // for the anchored-surface kinds — no hybrid output.
@@ -254,7 +263,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -383,11 +392,16 @@ export function generateReactComponentSource(
       runtimeHooks.add("useRef");
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
-    if (ir.collectionFilter) runtimeHooks.add("useState");
+    if (ir.collectionFilter || ir.fieldAssociation?.provides) runtimeHooks.add("useState");
+    if (ir.resultFilter) { runtimeHooks.add("useEffect"); runtimeHooks.add("useState"); }
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
       runtimeHooks.add("useEffect");
       runtimeHooks.add("useState");
+    }
+    if (ir.compositeControl?.segmentPolicy || ir.formSubmission) {
+      runtimeHooks.add("useRef");
+      runtimeHooks.add("useEffect");
     }
     if (runtimeHooks.size === 0) {
       // CODEGEN-EMIT-LINT-HYGIENE-01: an empty specifier set emits no
@@ -420,6 +434,8 @@ export function generateReactComponentSource(
     !isCompound &&
     (reactDomRootUsesStack(ir) ||
       (!allCompoundPartsNative && (!ir.dom || ir.compoundParts.length > 0)));
+  if (ir.formControl && ir.behavior.form?.participates !== false || ir.compositeControl?.nativeRadio) importLines.push(`import { useNativeFormReset } from "../../primitives/useNativeFormReset";`);
+  if (ir.formSubmission) importLines.push(`import { watchFormReset } from "../../primitives/watch-form-reset";`);
   if (ir.nativeTextChannels?.length) importLines.push(`import { useNativeTextValue } from "../../primitives/useNativeTextValue";`);
   if (needsStackImport) {
     importLines.push(`import { Stack } from "${stackImportPath}";`);
@@ -474,6 +490,10 @@ export function generateReactComponentSource(
   }
   if (/\buseFieldAssociation\(/.test(bodyHaystack)) {
     fieldAssocImports.push("useFieldAssociation");
+  }
+  const identityImports = ["fieldControlRoot", "slottedControlId"].filter(name => bodyHaystack.includes(name));
+  if (identityImports.length) {
+    importLines.push(`import { ${identityImports.join(", ")} } from "../../primitives/hooks/useFieldAssociation";`);
   }
   if (fieldAssocImports.length > 0) {
     importLines.push(
@@ -824,6 +844,7 @@ function buildHostAttrsExtendsClause(
   // match — but omit it anyway for consistency, so the interface body
   // is the single source of truth for that field.
   omit.add("children");
+  for (const attr of ir.dom?.ownedRangeAttributes ?? []) omit.add(attr);
   if (ir.dom?.disabledActivation) {
     // The contract owns disabled discovery and semantics; inherited host
     // props must not advertise overrides the generated host cannot honor.
@@ -2040,7 +2061,9 @@ function wrapReactFieldAssociationProvider(
     .map((line) => (line.length > 0 ? `  ${line}` : line))
     .join("\n");
   return [
-    `  <FieldAssociationContext.Provider value={fieldAssociationValue}>`,
+    // A named control slot provides its own value. Mask any ancestor
+    // provider for this composer's other slots, including nested help.
+    `  <FieldAssociationContext.Provider value={${ir.fieldAssociation.provides.controlSlot ? "null" : "fieldAssociationValue"}}>`,
     indented,
     `  </FieldAssociationContext.Provider>`,
   ].join("\n");
@@ -2049,9 +2072,8 @@ function wrapReactFieldAssociationProvider(
 /**
  * Generate a React component that renders the contract's `dom` tree. Native
  * HTML elements with attribute and event bindings; consumer-provided children
- * land at the `tag: "slot"` / `tag: "children"` region. Unlike the
- * legacy path, this does not wrap in `<Stack>` — `dom.tag` is the rendered
- * root, matching the contract's intent.
+ * land at the `tag: "slot"` / `tag: "children"` region. A native-layout
+ * Stack can render the declared root tag without adding a wrapper.
  *
  * Relies on the generated `useX` hook for channel state (the channel hook
  * composes `useControllableState` and any other primitives).
@@ -2191,6 +2213,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   for (const ch of channels) {
     hookResultParts.push(ch.name);
     hookResultParts.push(`set${capitalize(ch.name)}`);
+    if (isFormResetChannel(ir, ch.name)) hookResultParts.push(`reset${capitalize(ch.name)}`, `get${capitalize(ch.name)}ResetTarget`);
   }
   // FEAT-A11Y-COMPOSITE-KEYBOARD-01: the hook emits one keydown handler per
   // hosting part; the template binds them on the declared nodes.
@@ -2217,6 +2240,13 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   const hookOptionsLines: string[] = [];
   for (const ch of channels) {
     const controlledAlias = controlledAliasFor(ch.valueProp);
+    if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+      const adapter = fieldTextAdapter(ch, prop => prop === ch.valueProp ? controlledAlias : prop, "fieldAssociation");
+      hookOptionsLines.push(`    ${ch.valueProp}: ${adapter.value}`);
+      if (ch.defaultValueProp) hookOptionsLines.push(`    ${ch.defaultValueProp}: ${adapter.initial}`);
+      hookOptionsLines.push(`    ${ch.changeHandlerProp}: ${adapter.request}`);
+      continue;
+    }
     hookOptionsLines.push(`    ${ch.valueProp}: ${controlledAlias}`);
     if (ch.defaultValueProp) {
       hookOptionsLines.push(`    ${ch.defaultValueProp}`);
@@ -2279,11 +2309,40 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
   lines.push(`  ${destructured.join(",\n  ")}`);
   lines.push(`}: ${name}Props) {`);
   lines.push(...reactMessagePrologue(ir));
+  if (ir.fieldAssociation?.consumerPart) {
+    const explicit = ir.fieldAssociation.consumerPart === ir.dom.part ? "rest.id" : "";
+    lines.push(`  const fieldAssociation = useFieldAssociation(${explicit});`);
+  }
   if (channels.length > 0) {
     lines.push(`  const { ${hookResultParts.join(", ")} } = use${name}({`);
     lines.push(hookOptionsLines.join(",\n") + ",");
     lines.push(`  });`);
     lines.push(``);
+  }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter;
+    lines.push(`  const [resultFilterInput, setResultFilterInput] = useState<HTMLElement | null>(null);`,
+      `  useEffect(() => fsdsFilterResults(resultFilterInput, ${f.queryChannel}, ${f.enabledProp}, ${f.predicateProp}, ${JSON.stringify(f.selector)}, ${JSON.stringify(f.valueAttribute)}, () => ${f.queryChannel}));`);
+  }
+  // source fact: native form-control IR and HTML reset default properties.
+  // applies by: participating native carrier; removable when the renderer preserves reset targets.
+  const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
+  if (resetChannel) lines.push(`  const observeNativeForm = useNativeFormReset(reset${capitalize(resetChannel.name)}, get${capitalize(resetChannel.name)}ResetTarget);`);
+  if (ir.compositeControl?.segmentPolicy) {
+    const channel = ir.compositeControl.channel.name;
+    const { lengthProp, modeProp, completionProp } = ir.compositeControl.segmentPolicy;
+    lines.push(`  const segmentEdit = useRef<FsdsSegmentEdit["current"]>(undefined);`);
+    lines.push(`  useEffect(() => { fsdsConfirmSegment(segmentEdit, ${channel}, ${lengthProp}, ${modeProp}, ${completionProp}); }, [${channel}, ${lengthProp}, ${modeProp}, ${completionProp}]);`);
+  }
+  if (ir.formSubmission) {
+    const reset = "reset" + capitalize(ir.formSubmission.value.channel);
+    lines.push(
+      `  const submission = useRef<HTMLSelectElement>(null);`,
+      `  useEffect(() => {`,
+      `    const element = submission.current;`,
+      `    if (element) return fsdsObserveSubmission(element, ${reset}${ir.compositeControl?.segmentPolicy ? ", segmentEdit" : ""});`,
+      `  }, [${reset}]);`,
+    );
   }
   for (const channel of ir.nativeTextChannels ?? []) {
     lines.push(`  const nativeText${capitalize(channel)} = useNativeTextValue(${channel}, set${capitalize(channel)});`);
@@ -2404,10 +2463,6 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  const instanceId = useId();`);
     lines.push(``);
   }
-  if (ir.fieldAssociation?.consumerPart) {
-    lines.push(`  const fieldAssociation = useFieldAssociation();`);
-    lines.push(``);
-  }
   if (ir.fieldAssociation?.provides) {
     const provides = ir.fieldAssociation.provides;
     // Memoized so the context value is referentially stable across
@@ -2418,11 +2473,21 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
       if (ref.slotGate) deps.push(`slots?.${ref.slotGate}`);
       if (ref.when) deps.push(ref.when.prop);
     }
+    const { controlSlot, controlIdProp, textChannel } = provides;
+    lines.push(`  const [mountedControlId, registerControlId] = useState<string>();`);
+    if (controlSlot) {
+      lines.push(`  const controlId = slottedControlId(slots?.[${JSON.stringify(controlSlot)}], ${controlIdProp ?? "undefined"});`);
+    }
+    if (textChannel) {
+      lines.push(`  const fieldValue = ${controlledAliasFor(textChannel.valueProp)} === undefined ? undefined : ${textChannel.name};`);
+    }
+    const adapter = fieldProviderAdapter(controlSlot ? { ...provides, controlIdProp: "controlId" } : provides,
+      prop => prop === textChannel?.valueProp ? "fieldValue" : prop, reactGeneratedIdExpr(provides.controlSlug));
+    deps.push(...adapter.dependencies);
     lines.push(`  const fieldAssociationValue = useMemo(`);
     lines.push(`    () => ({`);
-    lines.push(
-      `      controlId: ${reactGeneratedIdExpr(provides.controlSlug)},`,
-    );
+    lines.push(...adapter.entries.map(entry => "      " + entry));
+    lines.push(`      registerControlId,`);
     lines.push(
       `      describedBy: ${reactIdRefListExpr(provides.describedBy, undefined)},`,
     );
@@ -2494,6 +2559,7 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     useStackRoot: reactDomRootUsesStack(ir),
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(autoDismissPolicy && autoDismissChannel),
     overlayClickSetter,
     overlayClickEnabledProp: overlayClickTrigger?.enabledByProp,
@@ -2504,7 +2570,10 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     propertyBindingRefs,
     iconGlyphIdents,
     fieldAssociationConsumerPart: ir.fieldAssociation?.consumerPart,
+    fieldAssociationControlSlug: ir.fieldAssociation?.provides?.controlSlug,
+    fieldAssociationControlSlot: ir.fieldAssociation?.provides?.controlSlot,
     formControlPart: ir.formControl?.part.name,
+    formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     formControlEvent: ir.formControl?.event,
     formControlCommit: ir.formControl?.commit,
     rootSelectorAnchored: selectorAnchor !== null,
@@ -2575,6 +2644,9 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  );`);
   }
   lines.push(`}`);
+  if (ir.fieldAssociation?.consumerPart && ir.fieldAssociation.consumerPart === ir.dom.part) {
+    lines.push(`Object.defineProperty(${name}, fieldControlRoot, { value: true });`);
+  }
   return lines.join("\n");
 }
 
@@ -2583,6 +2655,7 @@ interface ReactRenderContext {
   componentName?: string;
   channelByName: Map<string, NormalizedChannelIR>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /**
    * Component cssPrefix (e.g. "button"), carried so the root element can emit
    * `data-fsds-component="<cssPrefix>"` for audit/devtools discoverability.
@@ -2645,6 +2718,8 @@ interface ReactRenderContext {
    * non-labelable wrapper root.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   /**
    * Form-control event identity. React's idiomatic text-entry notification is
    * `onChange` even when the contract's semantic commit is per-input; keeping
@@ -2653,6 +2728,7 @@ interface ReactRenderContext {
    * events.
    */
   formControlPart?: string;
+  formResetPart?: string;
   formControlEvent?: "input" | "change" | "click";
   formControlCommit?: "input" | "change" | "activation";
   /**
@@ -2813,6 +2889,9 @@ function renderReactDomNode(
     if (node.slotName) {
       // Named slots are exposed via the `slots` prop on the React API:
       //   <MyComponent slots={{ title: <h2>Hello</h2> }} />
+      if (node.slotName === ctx.fieldAssociationControlSlot) {
+        return `${pad}<FieldAssociationContext.Provider value={fieldAssociationValue}>{slots?.${node.slotName}}</FieldAssociationContext.Provider>`;
+      }
       return `${pad}{slots?.${node.slotName}}`;
     }
     return `${pad}{children}`;
@@ -2832,6 +2911,7 @@ function renderReactDomNode(
 
   // Build attribute list. Order: static attrs, then bound attrs, then class, then root-only data-testid + ...rest.
   const attrs: string[] = [];
+  if (node.resultFilterInput) attrs.push("ref={setResultFilterInput}");
   if (node.collectionQueryInput) attrs.push('value={collectionQuery} onChange={event => setCollectionQuery(event.currentTarget.value)}');
   const classParts: string[] = [];
 
@@ -2964,7 +3044,9 @@ function renderReactDomNode(
       ? `nativeText${capitalize(node.nativeTextChannel)}.onChange`
       : renderReactBinding(jsxEventProp, expr, ctx);
     if (valueExpr === null) continue;
-    attrs.push(`${jsxEventProp}={${valueExpr}}`);
+    if (ctx.formResetPart && node.part === ctx.formResetPart && (reactEventName === "change" || reactEventName === "input")) {
+      attrs.push(`${jsxEventProp}={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = ${valueExpr}; request(event); }}`);
+    } else attrs.push(`${jsxEventProp}={${valueExpr}}`);
   }
 
   if (node.disabledActivation && !node.events.click && !node.activation) {
@@ -3009,7 +3091,12 @@ function renderReactDomNode(
   if (node.receivesNaming) {
     attrs.push("id={controlId}", "aria-labelledby={controlLabelledBy}");
   }
+  // Reserve the key before src. The later rest spread preserves its position.
+  if (ctx.isRoot && needsForwardedSrcSet(node)) attrs.push("srcSet={rest.srcSet}");
   const fieldBindings = { ...node.bindings };
+  if (node.segmentPolicy) {
+    attrs.push(`inputMode={${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'}`);
+  }
   if (node.segmentedText && node.events.input?.kind === "channelUpdate") {
     fieldBindings.value = { kind: "channel", channel: node.events.input.channel, field: "value" };
     if (node.bindings["aria-readonly"]) fieldBindings.readonly = node.bindings["aria-readonly"]!;
@@ -3024,6 +3111,11 @@ function renderReactDomNode(
         attrs.push(`value={${segment}}`);
         continue;
       }
+    }
+    if (node.tag === "input" && key === "value" && expr.kind === "prop" &&
+      (node.attrs.type === "checkbox" || node.attrs.type === "radio")) {
+      attrs.push(`value={${renderReactBinding(key, expr, ctx)} ?? "on"}`);
+      continue;
     }
     if (key === "href" && node.disabledActivation) {
       const disabled = renderReactBinding("aria-disabled", node.disabledActivation.disabled, ctx);
@@ -3051,6 +3143,10 @@ function renderReactDomNode(
       continue;
     }
     const jsxKey = jsxAttrName(key);
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`name={${valueExpr} ?? fieldAssociation?.name}`);
+      continue;
+    }
     if (node.receivesNaming && (key === "aria-label" || key === "aria-describedby")) {
       const native = key === "aria-label" ? "controlLabel" : "controlDescribedBy";
       attrs.push(`${key}={${native} ?? ${valueExpr}}`);
@@ -3116,6 +3212,7 @@ function renderReactDomNode(
   }
 
   if (node.focusContainer || node.keyboardPanel) attrs.push(`ref={panelRef}`);
+  if (isDateGridHost(node)) attrs.push(`ref={dateGrid.bindGrid}`);
   if (node.keyboardAnchor) attrs.push(`ref={element => { anchorRef.current = element; }}`);
 
   // FEAT-A11Y-LABEL-ID-ASSOCIATION-01: generated per-instance id on
@@ -3124,6 +3221,11 @@ function renderReactDomNode(
     attrs.push(`id={${reactGeneratedIdExpr(node.generatedIdSlug)}}`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push("htmlFor={mountedControlId ?? fieldAssociationValue.controlId}");
+      continue;
+    }
     attrs.push(
       `${jsxAttrName(refAttr.attribute)}={${reactIdRefListExpr(refAttr.refs, refAttr.passthroughProp)}}`,
     );
@@ -3187,7 +3289,7 @@ function renderReactDomNode(
     ctx.fieldAssociationConsumerPart &&
     ctx.fieldAssociationConsumerPart === node.part
   ) {
-    attrs.push(`id={fieldAssociation?.controlId}`);
+    if (!ctx.isRoot) attrs.push(`id={fieldAssociation?.controlId}`);
     attrs.push(`aria-describedby={fieldAssociation?.describedBy}`);
   }
 
@@ -3210,6 +3312,7 @@ function renderReactDomNode(
       attrs.push(`data-fsds-component="${ctx.cssPrefix}" data-fsds-box=""`);
     }
     if (ctx.sequence) attrs.push(`ref={sequence.bindRoot}`);
+    if (ctx.alignEntry) attrs.push(`ref={fsdsAlignEntry}`);
     if (ctx.autoDismissPause) {
       attrs.push(`{...autoDismissPauseProps}`);
     }
@@ -3227,11 +3330,20 @@ function renderReactDomNode(
         `style={{ position: "fixed", top: \`\${anchoredPosition.top}px\`, left: \`\${anchoredPosition.left}px\`, visibility: anchoredPosition.ready ? "visible" : "hidden" }}`,
       );
     }
-    if (node.disabledActivation) attrs.unshift(`{...rest}`);
+    if (node.disabledActivation || node.ownedRangeAttributes) attrs.unshift(`{...rest}`);
     else attrs.push(`{...rest}`);
+    if (ctx.fieldAssociationConsumerPart && ctx.fieldAssociationConsumerPart === node.part) {
+      attrs.push(`id={rest.id || fieldAssociation?.controlId}`);
+    }
     if (rootCssVarStyle) attrs.push(rootCssVarStyle);
   } else if (classParts.length > 0) {
     attrs.unshift(`className=${classPartsExpr(classParts)}`);
+  }
+
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    const native = ctx.isRoot ? "rest.onError?.(event); " : "";
+    attrs.push(`onError={(event) => { ${native}fsdsImageError(event.currentTarget, ${sourceProp}, ${fallbackProp}); }}`);
   }
 
   // IR-DOM-ITERATE-CAPABILITY-01: when this node is iterated, React needs
@@ -3258,6 +3370,14 @@ function renderReactDomNode(
   const renderedChildren = node.children.map((c) =>
     renderReactDomNode(c, childCtx, indent + 2),
   );
+  if (ctx.isRoot && node.formSubmission) {
+    const fact = node.formSubmission;
+    const value = renderReactBinding("value", fact.value, ctx) ?? "undefined";
+    const name = renderReactBinding("value", { kind: "prop", prop: fact.nameProp }, ctx) ?? "undefined";
+    const disabled = fact.disabledProp ? renderReactBinding("value", { kind: "prop", prop: fact.disabledProp }, ctx) ?? "false" : "false";
+    renderedChildren.push(" ".repeat(indent + 2) + renderFormSubmission(fact, value, name, disabled));
+  }
+
 
   // ICON-CATALOG-RUNTIME-DELIVERY-01: a glyph node's svg surface comes from
   // the resolved catalog record — data-fsds-icon + viewBox + width/height
@@ -3363,7 +3483,7 @@ function renderReactDomNode(
       );
       guard = matchingChannel ? matchingChannel.name : node.ifProp!;
     }
-    const condition = node.ifNegated ? `!${guard}` : guard;
+    const condition = defaultIconCondition(node, prop => prop) ?? (node.ifNegated ? `!${guard}` : guard);
     // A ternary, not `&&`. React renders a falsy NUMBER as text, so
     // `{lines && <div/>}` with `lines={0}` paints a stray "0" — the other four
     // web frameworks' conditionals discard falsy values instead. Skeleton's
@@ -3544,7 +3664,7 @@ function renderReactBinding(
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderReactBinding(attr, expr.arg, ctx) ?? "undefined" : undefined);
     case "prop": {
       const base = expr.prop.includes("-") ? toCamelCase(expr.prop) : expr.prop;
-      return appendPath(base, expr.path);
+      return formattedPropRead(expr, appendPath(base, expr.path), name => name);
     }
     case "literal":
       return numericLiterals && /^-?\d+$/.test(expr.value)
@@ -3641,7 +3761,10 @@ function renderReactBinding(
         renderReactBinding("__channel_update_operand__", o, ctx),
       );
       if (operands.some((o) => o === null)) return null;
-      const body = composeChannelUpdateExpression(expr.op, {
+      const policy = expr.segmentPolicy;
+      const body = policy
+        ? `fsdsEditSegment(e.nativeEvent, ${operands[0]}, ${policy.lengthProp} ?? 0, ${policy.modeProp}, () => ${ch.name}, next => ${setter}(next), segmentEdit)`
+        : composeChannelUpdateExpression(expr.op, {
         current: ch.name,
         setter,
         // `onInput`'s SyntheticEvent types `target` as the loose `EventTarget`
@@ -3759,3 +3882,12 @@ const NUMERIC_JSX_ATTRS = new Set([
   "aria-colcount", "aria-colindex", "aria-colspan",
   "aria-rowcount", "aria-rowindex", "aria-rowspan",
 ]);
+
+function renderFormSubmission(fact: FormSubmissionIR, value: string, name: string, disabled: string): string {
+  const values = `fsdsFormValues(${value}, '${fact.encoding}', ${fact.omitEmpty})`;
+  const defaults = `fsdsFormValues(get${capitalize(fact.value.channel)}ResetTarget(), '${fact.encoding}', ${fact.omitEmpty})`;
+  const options = `fsdsFormOptions(${values}, ${defaults})`;
+  // Native reset can run in a parent's layout effect before the passive
+  // reset observer is attached. Install defaults before live selectedness.
+  return `<select multiple hidden data-fsds-form-value="" ref={submission} name={${name}} disabled={${disabled}}>{${options}.map((entry, index) => <option key={index} value={entry.value} data-fsds-default={entry.defaultSelected ? "1" : undefined} ref={option => { if (option) { option.defaultSelected = entry.defaultSelected; option.selected = entry.selected; } }} />)}</select>`;
+}

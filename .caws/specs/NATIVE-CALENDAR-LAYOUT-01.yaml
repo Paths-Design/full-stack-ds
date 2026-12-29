@@ -1,0 +1,35 @@
+id: NATIVE-CALENDAR-LAYOUT-01
+title: 'Keep localized Compose calendar labels within their measured cells'
+mode: fix
+lifecycle_state: active
+created_at: '2026-12-26T01:50:32.086Z'
+updated_at: '2026-12-26T01:50:38.948Z'
+created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
+blast_radius:
+  modules:
+    - 'Compose date-grid layout and runtime tests'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/jetpack-compose/emitters/surfaces.ts'
+    - 'packages/ds-codegen/src/frameworks/jetpack-compose/component-source.test.ts'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Calendar'
+    - 'packages/ds-jetpack-compose/library/src/test/kotlin/com/fullstackds/components/calendar'
+  out: []
+invariants:
+  - 'Preserve all localized labels, font scaling, weekday and day alignment, accessible full labels and event order. No publication.'
+acceptance:
+  - id: A1
+    given: 'a localized calendar at default and enlarged type'
+    when: 'weekday text needs extra space'
+    then: 'rendered lines fit their cells and align over the corresponding days'
+  - id: A2
+    given: 'external Compose consumers with the localized date resolver'
+    when: 'changing locale or selecting a day'
+    then: 'correct day controls remain reachable and RTL and controlled navigation preserve callback order'
+non_functional: {}
+contracts:
+  - name: 'calendar'
+    type: behavior
+    path: 'packages/ds-contracts/components/Calendar/Calendar.contract.json'

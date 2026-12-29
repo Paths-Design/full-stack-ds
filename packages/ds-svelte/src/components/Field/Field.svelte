@@ -7,7 +7,8 @@ export type FieldStatus = "idle" | "validating" | "valid" | "invalid";
 <script lang="ts">
 // @generated:start imports
 import { useField } from "./useField.svelte.js";
-import { provideFieldAssociation } from "../../primitives/index.js";
+import { isolateFieldAssociation } from "../../primitives/behaviors/fieldAssociation.js";
+import FieldControlScope from "../../primitives/FieldControlScope.svelte";
 // @generated:end
 
 // @custom:start imports
@@ -68,10 +69,14 @@ const classes = $derived(
 // @generated:start fieldAssociation
 const instanceId = $props.id();
 const fieldAssociationValue = $derived({
-  controlId: `${instanceId}-control`,
+  controlId: id || (name ? name.replace(/\s+/g, "-") + "-" : "") + `${instanceId}-control`,
+  name: name,
+  value: value,
+  onChange: onChange,
+  defaultValue: defaultValue,
   describedBy: [help && status !== 'invalid' ? `${instanceId}-help` : null, error && status === 'invalid' ? `${instanceId}-error` : null].filter(Boolean).join(' ') || undefined,
 });
-provideFieldAssociation(() => fieldAssociationValue);
+isolateFieldAssociation();
 // @generated:end
 
 // @custom:start trailing
@@ -81,12 +86,12 @@ provideFieldAssociation(() => fieldAssociationValue);
 
 <div class={classes} aria-labelledby={label ? `${instanceId}-label` : undefined} data-fsds-component="field" data-fsds-box="" role="group">
   <div class={'field__header'}>
-    <label class={'field__label'} id={`${instanceId}-label`} for={`${instanceId}-control`}>
+    <label class={'field__label'} id={`${instanceId}-label`} for={fieldAssociationValue.controlId}>
       {@render label?.()}
     </label>
   </div>
   <div class={'field__control'}>
-    {@render control?.()}
+    <FieldControlScope association={() => fieldAssociationValue} content={control} />
   </div>
   <div class={'field__meta'}>
     <span class={'field__help'} id={`${instanceId}-help`}>
