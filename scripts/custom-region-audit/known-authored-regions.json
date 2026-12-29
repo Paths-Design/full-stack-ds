@@ -658,6 +658,27 @@
       "kind": "test",
       "spec": "DS-CARD-HEADER-VUE-TESTID-01",
       "note": "Card landmark coverage (DS-CARD-HEADER-VUE-TESTID-01): two composed Cards expose no header/footer element and no banner/contentinfo role, walking nested shadow roots, plus axe's duplicate-landmark rules. The generated suite cannot compose subcomponents, so this is a hand-written instance of the rule 'a part's computed platform role must agree with its contract anatomy role'. When that rule is emitted from the IR for every compound part, this region empties and the entry surfaces as stale."
+    },
+    {
+      "file": "packages/ds-lit/src/components/Progress/__tests__/Progress.test.ts",
+      "label": "tests",
+      "kind": "test",
+      "spec": "NPM-WEB-PROGRESS-01",
+      "note": "Removing the value attribute from a mounted element restores the CSS fallback fill, and zero stays distinct from absence, in both variants. The generated suite renders fixed props and has no attribute-removal step."
+    },
+    {
+      "file": "packages/ds-react/src/components/Image/__tests__/Image.test.tsx",
+      "label": "tests",
+      "kind": "test",
+      "spec": "NPM-PRESENTATION-INPUTS-01",
+      "note": "A source change writes srcset before src, so the browser never pairs a new primary URL with the previous responsive candidate. The generated suite checks attribute values and does not observe write order."
+    },
+    {
+      "file": "packages/ds-vue/src/components/Image/__tests__/Image.test.ts",
+      "label": "tests",
+      "kind": "test",
+      "spec": "NPM-PRESENTATION-INPUTS-01",
+      "note": "A source change writes srcset before src, so the browser never pairs a new primary URL with the previous responsive candidate. The generated suite checks attribute values and does not observe write order."
     }
   ]
 }

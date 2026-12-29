@@ -298,6 +298,32 @@ check(
   ).verdict,
   "unrealized",
 );
+const vueField = (bound) => ({
+  own: `<label :class="'x__label'" :for="${bound}"></label>\n<div :class="'x__control'"><slot name="control" /></div>\n`,
+  relationship: `<label :class="'x__label'" :for="${bound}"></label>\n<div :class="'x__control'"><slot name="control" /></div>
+const labelTarget = computed(() => child.value ??
+    association.value.controlId);
+const unrelated = computed(() => props.name);
+return { controlId: field.controlId };
+`,
+  ownFiles: [],
+});
+const slottedLabel = { class: "relationship", key: "for", from: "label", to: "control", cssPrefix: "x", targetSlotted: true };
+check(
+  "Vue label binding follows its exact computed control ID",
+  classify(slottedLabel, "web-dom", vueField("labelTarget"), new Set()).verdict,
+  "realized",
+);
+check(
+  "Vue label binding cannot borrow the control ID from a sibling computed",
+  classify(slottedLabel, "web-dom", vueField("unrelated"), new Set()).verdict,
+  "unrealized",
+);
+check(
+  "Vue label binding to an undeclared name is not credited",
+  classify(slottedLabel, "web-dom", vueField("missing"), new Set()).verdict,
+  "unrealized",
+);
 const angularDecoratorBundle = {
   own: [
     "@Component({",

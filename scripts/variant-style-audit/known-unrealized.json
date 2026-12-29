@@ -191,51 +191,6 @@
       "note": "unresolved-contract-semantics \u2014 image/video/audio name distinct media kinds, but the contract renders no per-kind element and authors no per-kind chrome. Nothing in the contract says whether the axis owes a different element, different styling, or neither. Remedy: Decide what type means before painting it \u2014 per-kind media element (structural) or per-kind chrome (visual). Retire the axis if neither."
     },
     {
-      "component": "Progress",
-      "axis": "variant",
-      "value": "linear",
-      "carrier": "progress--linear",
-      "disposition": "no-styling-intent",
-      "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "unresolved-contract-semantics \u2014 circular cannot be delivered by a modifier class over the linear anatomy; it needs a different subtree (an SVG arc). The carrier is emitted, so the axis claims a distinction the current anatomy cannot express. Remedy: Either give Progress a per-variant anatomy (a contract change, and the honest fix) or retire circular."
-    },
-    {
-      "component": "Progress",
-      "axis": "variant",
-      "value": "circular",
-      "carrier": "progress--circular",
-      "disposition": "no-styling-intent",
-      "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "unresolved-contract-semantics \u2014 circular cannot be delivered by a modifier class over the linear anatomy; it needs a different subtree (an SVG arc). The carrier is emitted, so the axis claims a distinction the current anatomy cannot express. Remedy: Either give Progress a per-variant anatomy (a contract change, and the honest fix) or retire circular."
-    },
-    {
-      "component": "Progress",
-      "axis": "size",
-      "value": "sm",
-      "carrier": "progress--sm",
-      "disposition": "no-styling-intent",
-      "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "visual-obligation \u2014 No per-size block or token; bar thickness is fixed across sm/md/lg. Remedy: Author per-size track thickness."
-    },
-    {
-      "component": "Progress",
-      "axis": "size",
-      "value": "md",
-      "carrier": "progress--md",
-      "disposition": "no-styling-intent",
-      "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "visual-obligation \u2014 No per-size block or token; bar thickness is fixed across sm/md/lg. Remedy: Author per-size track thickness."
-    },
-    {
-      "component": "Progress",
-      "axis": "size",
-      "value": "lg",
-      "carrier": "progress--lg",
-      "disposition": "no-styling-intent",
-      "spec": "RAIL-WEB-STYLE-CARRIER-REACHABILITY-01",
-      "note": "visual-obligation \u2014 No per-size block or token; bar thickness is fixed across sm/md/lg. Remedy: Author per-size track thickness."
-    },
-    {
       "component": "Select",
       "axis": "position",
       "value": "bottom",
@@ -905,71 +860,6 @@
       "note": "deferred-carrier \u2014 Animation is withheld: the emitter exposes Variant/Animate/Density carriers but no USS rule selects the animate values, and no shimmer timeline is emitted. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
       "adjudication": "deferred-carrier",
       "evidence": "Animation is withheld: the emitter exposes Variant/Animate/Density carriers but no USS rule selects the animate values, and no shimmer timeline is emitted.",
-      "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
-    },
-    {
-      "target": "unity",
-      "component": "Progress",
-      "axis": "variant",
-      "value": "linear",
-      "carrier": "progress--linear",
-      "disposition": "no-styling-intent",
-      "spec": "UNITY-PROGRESS-01",
-      "note": "deferred-carrier \u2014 The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
-      "adjudication": "deferred-carrier",
-      "evidence": "The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule.",
-      "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
-    },
-    {
-      "target": "unity",
-      "component": "Progress",
-      "axis": "variant",
-      "value": "circular",
-      "carrier": "progress--circular",
-      "disposition": "no-styling-intent",
-      "spec": "UNITY-PROGRESS-01",
-      "note": "deferred-carrier \u2014 The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
-      "adjudication": "deferred-carrier",
-      "evidence": "The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule.",
-      "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
-    },
-    {
-      "target": "unity",
-      "component": "Progress",
-      "axis": "size",
-      "value": "sm",
-      "carrier": "progress--sm",
-      "disposition": "no-styling-intent",
-      "spec": "UNITY-PROGRESS-01",
-      "note": "deferred-carrier \u2014 The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
-      "adjudication": "deferred-carrier",
-      "evidence": "The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule.",
-      "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
-    },
-    {
-      "target": "unity",
-      "component": "Progress",
-      "axis": "size",
-      "value": "md",
-      "carrier": "progress--md",
-      "disposition": "no-styling-intent",
-      "spec": "UNITY-PROGRESS-01",
-      "note": "deferred-carrier \u2014 The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
-      "adjudication": "deferred-carrier",
-      "evidence": "The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule.",
-      "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
-    },
-    {
-      "target": "unity",
-      "component": "Progress",
-      "axis": "size",
-      "value": "lg",
-      "carrier": "progress--lg",
-      "disposition": "no-styling-intent",
-      "spec": "UNITY-PROGRESS-01",
-      "note": "deferred-carrier \u2014 The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule. Remedy: Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation.",
-      "adjudication": "deferred-carrier",
-      "evidence": "The value-fill behavior realizes the numeric prop; the variant/size axes are pending and their emitted classes have no USS rule.",
       "remedy": "Paint the carrier in the Unity USS projection, or retire the axis from the contract if it is not a visual obligation."
     },
     {
