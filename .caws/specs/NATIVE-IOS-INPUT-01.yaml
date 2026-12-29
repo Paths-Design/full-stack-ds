@@ -42,3 +42,9 @@ contracts:
   - name: 'otp'
     type: behavior
     path: 'packages/ds-contracts/components/OTP/OTP.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "FsdsInput installed through CocoaPods from the packed library and exercised in an external simulator app (probe.log, 1 test passed)"
+    recorded_at: "2026-12-29T02:37:39.494Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
