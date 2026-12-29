@@ -4,7 +4,7 @@ mode: fix
 lifecycle_state: active
 worktree: progress-swift-label
 created_at: '2026-12-20T03:47:22.758Z'
-updated_at: '2026-12-29T02:09:51.289Z'
+updated_at: '2026-12-29T02:12:52.540Z'
 created_by_session: '01a29188-d0eb-7fb3-93b8-aa7c42e887e1'
 blast_radius:
   modules:
@@ -45,6 +45,7 @@ scope:
   out: []
   support:
     - packages/ds-swiftui/Tests/DsSwiftUITests/ComponentSmokeTests.swift
+    - examples/settings/react-native/src/App.tsx
 invariants:
   - 'Component semantics remain contract driven without component identity branches'
 acceptance:
