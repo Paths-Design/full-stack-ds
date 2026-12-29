@@ -38,3 +38,8 @@ evidence:
     evidence_ref: "a11y, custom-region (97/97), variant (98/98) and Compose parity audits exit 0 with no unledgered finding or stale entry"
     recorded_at: "2026-12-29T02:36:59.778Z"
     commit_sha: "5877c52de115b7b2e498c93f701e5cf665265ab1"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "selfcheck.mjs: a label bound to an unrelated or undeclared computed is reported unrealized; the exact control-ID computed is credited"
+    recorded_at: "2026-12-29T02:37:00.976Z"
+    commit_sha: "5877c52de115b7b2e498c93f701e5cf665265ab1"
