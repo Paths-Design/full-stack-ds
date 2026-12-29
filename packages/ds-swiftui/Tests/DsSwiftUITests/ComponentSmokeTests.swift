@@ -37,7 +37,7 @@ final class ComponentSmokeTests: XCTestCase {
         cases.append(("List", { AnyView(List { SwiftUI.Text("i") }) }))
         cases.append(("Checkbox", { AnyView(Checkbox()) }))
         cases.append(("Divider", { AnyView(FsdsDivider()) }))
-        cases.append(("Progress", { AnyView(Progress(value: 50)) }))
+        cases.append(("Progress", { AnyView(Progress(value: 50, label: "التقدم")) }))
         cases.append(("Spinner", { AnyView(Spinner()) }))
         cases.append(("Icon", { AnyView(Icon(name: "check")) }))
         cases.append(("Toast", { AnyView(Toast(open: .constant(false), title: { SwiftUI.Text("t") })) }))

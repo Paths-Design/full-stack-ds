@@ -77,9 +77,9 @@ export function App() {
         <Card>
           <Stack>
             <Text>Storage</Text>
-            <Progress value={64} label="Storage used" showValue>
-              64%
-            </Progress>
+            <Progress value={64} label="Storage used" showValue
+              formatValue={value => `${value}%`}
+            />
             <ShowMore showMoreLabel="Show more" showLessLabel="Show less"
               expanded={expanded}
               onExpandedChange={setExpanded}
