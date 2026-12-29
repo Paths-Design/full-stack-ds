@@ -42,6 +42,7 @@ const props = withDefaults(defineProps<Props>(), {
 // @generated:end
 
 // @generated:start hook
+const fieldAssociation = useFieldAssociation(false);
 const behavior = useSwitch({
   checked: () => props.checked,
   defaultChecked: props.defaultChecked,
@@ -60,10 +61,6 @@ const classNames = computed(() => [
 ].filter(Boolean).join(" "));
 // @generated:end
 
-// @generated:start fieldAssociation
-const fieldAssociation = useFieldAssociation();
-// @generated:end
-
 // @custom:start trailing
 
 // @custom:end
@@ -71,7 +68,7 @@ const fieldAssociation = useFieldAssociation();
 
 <template>
   <label :class="classNames" :data-testid="props.dataTestid" data-fsds-component="switch" data-fsds-box="">
-    <input :class="'switch__input'" v-native-form-reset type="checkbox" role="switch" @change="(e) => behavior.setChecked((e.target as HTMLInputElement).checked)" :checked="behavior.checked.value" :disabled="props.disabled" :name="props.name" :value="props.value" :id="fieldAssociation?.controlId" :aria-describedby="fieldAssociation?.describedBy" />
+    <input :class="'switch__input'" v-native-form-reset type="checkbox" role="switch" @change="(e) => behavior.setChecked((e.target as HTMLInputElement).checked)" :checked="behavior.checked.value" :disabled="props.disabled" :name="props.name ?? fieldAssociation?.name" :value="props.value" :id="fieldAssociation?.controlId" :aria-describedby="fieldAssociation?.describedBy" />
     <span :class="'switch__track'" aria-hidden="true">
       <span :class="'switch__thumb'"></span>
     </span>

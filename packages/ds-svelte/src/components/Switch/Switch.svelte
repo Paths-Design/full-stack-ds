@@ -40,6 +40,7 @@ let { checked, defaultChecked, onChange, size = "md", disabled, name, value, cla
 // @generated:end
 
 // @generated:start hook
+const fieldAssociation = useFieldAssociation();
 const behavior = useSwitch({
   checked: () => checked,
   defaultChecked: () => defaultChecked,
@@ -60,17 +61,13 @@ const classes = $derived(
 );
 // @generated:end
 
-// @generated:start fieldAssociation
-const fieldAssociation = useFieldAssociation();
-// @generated:end
-
 // @custom:start trailing
 
 // @custom:end
 </script>
 
 <label class={classes} data-fsds-component="switch" data-fsds-box="">
-  <input class={'switch__input'} use:nativeFormReset type="checkbox" role="switch" onchange={(e) => nativeFormReset.requestChange(e.currentTarget as HTMLInputElement, () => behavior.setChecked((e.currentTarget as HTMLInputElement).checked))} checked={behavior.checked} disabled={disabled} name={name} value={value} id={fieldAssociation?.().controlId} aria-describedby={fieldAssociation?.().describedBy} />
+  <input class={'switch__input'} use:nativeFormReset type="checkbox" role="switch" onchange={(e) => nativeFormReset.requestChange(e.currentTarget as HTMLInputElement, () => behavior.setChecked((e.currentTarget as HTMLInputElement).checked))} checked={behavior.checked} disabled={disabled} name={name ?? fieldAssociation?.().name} value={value} id={fieldAssociation?.().controlId} aria-describedby={fieldAssociation?.().describedBy} />
   <span class={'switch__track'} aria-hidden="true">
     <span class={'switch__thumb'}></span>
   </span>

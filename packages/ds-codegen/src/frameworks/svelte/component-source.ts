@@ -2,6 +2,7 @@ import { formattedPropRead } from "../../formatted-prop.js";
 import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -1385,7 +1386,12 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   if (hasHook) {
     importLines.push(`import { use${ir.name} } from "./use${ir.name}.svelte.js";`);
   }
-  if (assocProvides) {
+  if (assocProvides?.controlSlot) {
+    importLines.push(
+      `import { isolateFieldAssociation } from "../../primitives/behaviors/fieldAssociation.js";`,
+      `import FieldControlScope from "../../primitives/FieldControlScope.svelte";`,
+    );
+  } else if (assocProvides) {
     importLines.push(
       `import { provideFieldAssociation } from "../../primitives/index.js";`,
     );
@@ -1465,9 +1471,17 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
   const propsBody = generatePropsBlock(ir);
 
   const hookLines: string[] = [];
+  if (assocConsumerPart) hookLines.push(`const fieldAssociation = useFieldAssociation();`);
   if (hasHook) {
     hookLines.push(`const ${hookVar} = use${ir.name}({`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, jsAccessorFor, "fieldAssociation?.()");
+        hookLines.push(`  ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) hookLines.push(`  ${ch.defaultValueProp}: () => ${adapter.initial},`);
+        hookLines.push(`  ${ch.changeHandlerProp}: () => ${adapter.request},`);
+        continue;
+      }
       const accessor = jsAccessorFor(ch.valueProp);
       hookLines.push(`  ${ch.valueProp}: () => ${accessor},`);
       if (ch.defaultValueProp) {
@@ -1695,16 +1709,16 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     fieldAssocLines.push(`const instanceId = $props.id();`);
   }
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, jsAccessorFor, svelteGeneratedIdExpr(assocProvides.controlSlug));
     fieldAssocLines.push(
       `const fieldAssociationValue = $derived({`,
-      `  controlId: ${svelteGeneratedIdExpr(assocProvides.controlSlug)},`,
+      ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${svelteIdRefListExpr(assocProvides.describedBy, undefined, hookVar)},`,
       `});`,
-      `provideFieldAssociation(() => fieldAssociationValue);`,
+      assocProvides.controlSlot
+        ? `isolateFieldAssociation();`
+        : `provideFieldAssociation(() => fieldAssociationValue);`,
     );
-  }
-  if (assocConsumerPart) {
-    fieldAssocLines.push(`const fieldAssociation = useFieldAssociation();`);
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
 
@@ -1721,6 +1735,8 @@ function generateSvelteDomTreeComponentSource(ir: ComponentIR): string {
     isRoot: true,
     cssPrefix: ir.cssPrefix,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootUsePortal,
     rootSelectorAnchored: selectorAnchor !== null,
@@ -1832,6 +1848,8 @@ interface SvelteRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   formResetPart?: string;
   /** When true, attach auto-dismiss pause listeners to the root element. */
   sequence?: boolean;
@@ -1947,6 +1965,9 @@ function renderSvelteDomNode(
     if (node.slotName) {
       // Svelte 5: named slot maps to a Snippet-typed prop. Consumers pass
       // `<MyComponent {title}>` or via children-with-snippets syntax.
+      if (node.slotName === ctx.fieldAssociationControlSlot) {
+        return `${pad}<FieldControlScope association={() => fieldAssociationValue} content={${node.slotName}} />`;
+      }
       return `${pad}{@render ${node.slotName}?.()}`;
     }
     return `${pad}{@render children?.()}`;
@@ -2198,6 +2219,10 @@ function renderSvelteDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`name={${renderSvelteBindingValue(expr, ctx)} ?? fieldAssociation?.().name}`);
+      continue;
+    }
     const rendered = renderSvelteBinding(svelteAttrName(key), expr, ctx, node.tag);
     if (rendered === null) continue;
     attrs.push(rendered);
@@ -2209,6 +2234,11 @@ function renderSvelteDomNode(
     attrs.push(`id={${svelteGeneratedIdExpr(node.generatedIdSlug)}}`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`for={fieldAssociationValue.controlId}`);
+      continue;
+    }
     attrs.push(
       `${refAttr.attribute}={${svelteIdRefListExpr(refAttr.refs, refAttr.passthroughProp, ctx.hookVar)}}`,
     );

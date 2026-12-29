@@ -2,6 +2,7 @@ import { formattedPropRead } from "../../formatted-prop.js";
 import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -1595,7 +1596,12 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.styledProps.some(p => p.propType.kind === "node")) {
     importLines.push(`const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;`);
   }
-  if (assocProvides) {
+  if (assocProvides?.controlSlot) {
+    importLines.push(
+      `import { createFieldScope } from "../../primitives/hooks/useFieldAssociation.js";`,
+      `import FieldControlScope from "../../primitives/FieldControlScope.vue";`,
+    );
+  } else if (assocProvides) {
     importLines.push(
       `import { provideFieldAssociation } from "../../primitives/index.js";`,
     );
@@ -1670,7 +1676,11 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
 
   const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsInterfaceBody = generatePropsInterface(ir);
-  const definePropsBody = (ir.dom?.disabledActivation || ir.dom?.ownedRangeAttributes ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
+  const rootControl = assocConsumerPart && ir.dom.part === assocConsumerPart;
+  const options = rootControl
+    ? "defineOptions({ inheritAttrs: false, fsdsFieldControlRoot: true });\n\n"
+    : ir.dom?.disabledActivation || ir.dom?.ownedRangeAttributes ? "defineOptions({ inheritAttrs: false });\n\n" : "";
+  const definePropsBody = options + generateDefineProps(ir);
 
   // Build the hook call. Vue's primitives expect getter-shaped controlled
   // values (`() => boolean | undefined`), and value-shaped onChange.
@@ -1681,9 +1691,22 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   // identifier resolution prefers the prop in that case (silently rendering
   // stale data). `behavior.open` is unambiguous.
   const hookLines: string[] = [];
+  if (assocConsumerPart) {
+    // Vue applies fallthrough attributes to the root, which can be a
+    // wrapper around the actual control part.
+    const controlIsRoot = ir.dom.part === assocConsumerPart;
+    hookLines.push(`const fieldAssociation = useFieldAssociation(${controlIsRoot ? "" : "false"});`);
+  }
   if (hasHook) {
     hookLines.push(`const behavior = use${ir.name}({`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "props." + propAccess(prop), "fieldAssociation?.value");
+        hookLines.push(`  ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) hookLines.push(`  ${ch.defaultValueProp}: ${adapter.initial},`);
+        hookLines.push(`  ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       hookLines.push(`  ${ch.valueProp}: () => props.${propAccess(ch.valueProp)},`);
       if (ch.defaultValueProp) {
         hookLines.push(`  ${ch.defaultValueProp}: props.${propAccess(ch.defaultValueProp)},`);
@@ -1920,16 +1943,16 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (needsInstanceId) fieldAssocLines.push(`const instanceId = useId();`);
   if (providerNeedsSlots) fieldAssocLines.push(`const slots = useSlots();`);
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, prop => "props." + propAccess(prop), vueGeneratedIdExpr(assocProvides.controlSlug));
     fieldAssocLines.push(
       `const fieldAssociationValue = computed(() => ({`,
-      `  controlId: ${vueGeneratedIdExpr(assocProvides.controlSlug)},`,
+      ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${vueIdRefListExpr(assocProvides.describedBy, undefined, "script")},`,
       `}));`,
-      `provideFieldAssociation(fieldAssociationValue);`,
+      assocProvides.controlSlot
+        ? `const { fieldContext, fieldLabelTarget, FieldControlContent } = createFieldScope(fieldAssociationValue, ${JSON.stringify(assocProvides.controlSlot)});`
+        : `const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);`,
     );
-  }
-  if (assocConsumerPart) {
-    fieldAssocLines.push(`const fieldAssociation = useFieldAssociation();`);
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
 
@@ -1951,6 +1974,8 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     rootPolymorphicTag: ir.root.polymorphicTagProp,
     iconGlyphIdents,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootSelectorAnchored: selectorAnchor !== null,
     // FEAT-A11Y-COMPOSITE-KEYBOARD-01: keyboard-action facts for the walker's
@@ -2098,6 +2123,8 @@ interface VueRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   formResetPart?: string;
   /**
    * Selector-anchored root panel: the root element gets the anchored
@@ -2228,6 +2255,9 @@ function renderVueDomNode(
 
   if (node.tag === "slot" || node.tag === "children") {
     if (node.slotName) {
+      if (node.slotName === ctx.fieldAssociationControlSlot) {
+        return `${pad}<FieldControlScope :context="fieldContext"><FieldControlContent /></FieldControlScope>`;
+      }
       return `${pad}<slot name="${node.slotName}" />`;
     }
     return `${pad}<slot />`;
@@ -2459,6 +2489,10 @@ function renderVueDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`:name="${renderVueBindingValue(expr, ctx)} ?? fieldAssociation?.name"`);
+      continue;
+    }
     const rendered = renderVueBinding(vueAttrName(key), expr, ctx);
     if (rendered === null) continue;
     // ARIA boolean-ish attributes have type `Booleanish`. Boolean sources
@@ -2485,6 +2519,11 @@ function renderVueDomNode(
     attrs.push(`:id="${vueGeneratedIdExpr(node.generatedIdSlug)}"`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`:for="fieldLabelTarget"`);
+      continue;
+    }
     attrs.push(
       `:${refAttr.attribute}="${vueIdRefListExpr(refAttr.refs, refAttr.passthroughProp, "template")}"`,
     );
@@ -2577,8 +2616,17 @@ function renderVueDomNode(
     // Template scope auto-unwraps the injected ComputedRef (top-level
     // script-setup binding), so the accessor is `.controlId`, not
     // `.value.controlId`.
-    attrs.push(`:id="fieldAssociation?.controlId"`);
-    attrs.push(`:aria-describedby="fieldAssociation?.describedBy"`);
+    if (ctx.isRoot) {
+      // A present but undefined fallthrough id must not erase the inherited ID.
+      attrs.push(`v-bind="$attrs"`, `:id="($attrs.id as string | undefined) || fieldAssociation?.controlId"`);
+    } else {
+      attrs.push(`:id="fieldAssociation?.controlId"`);
+    }
+    // Root controls receive caller attributes here. Keep their description
+    // references alongside the active Field references during SSR and updates.
+    attrs.push(ctx.isRoot
+      ? `:aria-describedby="[fieldAssociation?.describedBy, $attrs['aria-describedby']].filter(Boolean).join(' ') || undefined"`
+      : `:aria-describedby="fieldAssociation?.describedBy"`);
   }
 
   if (ctx.isRoot) {

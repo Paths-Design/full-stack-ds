@@ -3,6 +3,7 @@ import { resultFilterSource } from "../../result-filter.js";
 import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
@@ -1881,6 +1882,8 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     iconGlyphIdents,
     contentTransformGetters,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     idRefGetters,
     rootSelectorAnchored: selectorAnchor !== null,
     keyboardActionsByPart: groupKeyboardActionsByPart(ir.keyboardActions),
@@ -1966,12 +1969,15 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     // service instance.
     lines.push(`  providers: [FieldAssociationService],`);
   }
+  // A static Angular id input also creates a host attribute. Only the
+  // associated native control should own that id for label activation.
+  const hostId = assocProvides?.controlIdProp ? ', "[attr.id]": "null"' : "";
   const hostAttributes = nativeItemHost
     ? Object.entries(ir.dom.attrs)
       .filter(([name]) => name !== "role")
       .map(([name, value]) => `, ${JSON.stringify(name)}: ${JSON.stringify(value)}`).join("")
     : "";
-  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes} },`);
+  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes}${hostId} },`);
   lines.push(`  template: \`${escapeAngularTemplateLiteral(template)}\`,`);
   lines.push(`  changeDetection: ChangeDetectionStrategy.OnPush,`);
   lines.push(`})`);
@@ -2044,14 +2050,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       ir.transfer?.optionsProp === p.name;
     const sequenceText = ir.motion.sequence && ir.messages.some(message =>
       message.sourceProp === p.name && Object.values(ir.motion.sequence!.labels).includes(message.key));
-    if (sequenceText) {
+    if (sequenceText || p.name === assocProvides?.controlNameProp) {
       // The sequence effect must observe live text input changes even when slide state is unchanged.
       const signalName = `input${capitalizeAngular(p.safeName)}`;
       lines.push(`  private readonly ${signalName} = signal<string>("");`);
       lines.push(`  @Input({ required: true }) get ${p.safeName}(): string { return this.${signalName}(); }`);
       lines.push(`  set ${p.safeName}(value: string) { this.${signalName}.set(value); }`);
       declaredProps.add(p.name);
-    } else if (dateGridProp) {
+    } else if (dateGridProp || p.name === assocProvides?.controlIdProp ||
+        assocProvides?.describedBy.some(ref => ref.when?.prop === p.name)) {
+      // A projected OnPush control reads description guards through the
+      // provider. Invalidate that read even when its own inputs are stable.
       const type = lowerAngularPropType(p.propType);
       const fallback = p.defaultExpr !== undefined ? ` ?? ${p.defaultExpr}` : "";
       lines.push(`  private readonly input${capitalizeAngular(p.safeName)} = signal<${type} | undefined>(undefined);`);
@@ -2096,16 +2105,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     );
   }
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, prop => "this." + prop, `\`\${this.instanceId}-${assocProvides.controlSlug}\``);
     lines.push(
-      `  private fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
-      `    controlId: \`\${this.instanceId}-${assocProvides.controlSlug}\`,`,
+      `  protected fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
+      ...adapter.entries.map(entry => "    " + entry),
       `    describedBy: ${angularIdRefListExpr(assocProvides.describedBy, undefined)},`,
-      `  }));`,
+      assocProvides.controlSlot ? `  }), this.instanceId);` : `  }));`,
     );
   }
   if (assocConsumerPart) {
     lines.push(
-      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true });`,
+      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();`,
     );
   }
   // Event handlers (channel onChange) — emit as @Input callbacks. Angular
@@ -2165,6 +2175,13 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       }
     }
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "this." + prop, "this.fieldAssociation?.current");
+        lines.push(`    ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) lines.push(`    ${ch.defaultValueProp}: ${adapter.initial},`);
+        lines.push(`    ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       lines.push(`    ${ch.valueProp}: () => this.${ch.valueProp},`);
       if (ch.defaultValueProp) {
         lines.push(`    ${ch.defaultValueProp}: this.${ch.defaultValueProp},`);
@@ -2931,6 +2948,8 @@ interface AngularRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   /**
    * Class-getter names for idref attributes that need conditions or
    * joining (FEAT-A11Y-LABEL-ID-ASSOCIATION-01), keyed by node identity
@@ -3135,6 +3154,10 @@ function renderAngularDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`[attr.name]="${renderAngularBindingValue(expr, ctx)} ?? fieldAssociation?.current?.name ?? null"`);
+      continue;
+    }
     const rendered = renderAngularBinding(
       key,
       expr,
@@ -3189,6 +3212,11 @@ function renderAngularDomNode(
     attrs.push(`[attr.id]="instanceId + '-${node.generatedIdSlug}'"`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`[attr.for]="fieldAssociation.current?.controlId"`);
+      continue;
+    }
     const getter = ctx.idRefGetters?.get(node)?.get(refAttr.attribute);
     if (getter) {
       attrs.push(`[attr.${refAttr.attribute}]="${getter}"`);
@@ -3199,6 +3227,9 @@ function renderAngularDomNode(
     }
   }
 
+  if (ctx.fieldAssociationControlSlot && ctx.fieldAssociationControlSlug === node.part) {
+    attrs.push('data-fsds-field-control-slot=""');
+  }
   if (
     ctx.fieldAssociationConsumerPart &&
     ctx.fieldAssociationConsumerPart === node.part

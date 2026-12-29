@@ -859,6 +859,13 @@ export interface IdRefAttrIR {
  * references to the assigned light DOM nodes across shadow boundaries.
  */
 export interface FieldAssociationProviderIR {
+  /** Named slot that supplies the semantic control, independent of the part name. */
+  controlSlot?: string;
+  /** Native identity inputs on the composer, separate from its own root. */
+  controlIdProp?: string;
+  controlNameProp?: string;
+  /** Accepted text, reset default and change request for a slotted text control. */
+  textChannel?: NormalizedChannelIR;
   /** Slug of the slotted control's generated id (used by the label's `for`). */
   controlSlug: string;
   /** Ids delivered to the control's aria-describedby, each optionally gated. */
@@ -867,6 +874,8 @@ export interface FieldAssociationProviderIR {
 
 export interface FieldAssociationIR {
   provides?: FieldAssociationProviderIR;
+  /** The text channel can inherit field inputs. Boolean controls keep their own state. */
+  consumerTextChannel?: string;
   /** Target part when this control consumes ambient field association. */
   consumerPart: string | undefined;
 }
@@ -2323,6 +2332,27 @@ export function buildComponentIR(
     }
     if (provides || consumerPart) {
       fieldAssociation = { provides, consumerPart };
+      if (provides) {
+        const slotOf = (node: DomNodeIR): string | undefined => {
+          if (node.part === provides.controlSlug) {
+            return node.slotName ?? node.children.find(child => child.slotName)?.slotName;
+          }
+          for (const child of node.children) {
+            const name = slotOf(child);
+            if (name) return name;
+          }
+          return undefined;
+        };
+        if (dom) provides.controlSlot = slotOf(dom);
+        if (propNames.has("id")) provides.controlIdProp = "id";
+        if (propNames.has("name")) provides.controlNameProp = "name";
+        provides.textChannel = behavior.normalizedChannels.find(channel =>
+          channel.valueProp === "value" && channel.valueType === "string" && channel.callbackKind === "value");
+      }
+      if (consumerPart && formControl?.valueModel === "text" && formControl.channel.valueType === "string" &&
+          formControl.channel.callbackKind === "value") {
+        fieldAssociation.consumerTextChannel = formControl.channel.name;
+      }
     }
   }
 

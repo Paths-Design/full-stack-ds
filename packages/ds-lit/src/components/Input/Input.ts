@@ -176,9 +176,10 @@ export class InputElement extends LitElement {
   formResetCallback() { this.formAssociation.reset(); }
   formDisabledCallback(disabled: boolean) { this.formAssociation.disable(disabled); }
 
+  private readonly fieldAssociation: ReturnType<typeof consumeField>;
   constructor() {
     super();
-    consumeField(this);
+    this.fieldAssociation = consumeField(this);
   }
 
   @property({ type: String }) type?: string;
@@ -195,11 +196,20 @@ export class InputElement extends LitElement {
   @property({ type: String }) ariaLabelledby?: string;
 
   private initializedBehavior?: InputBehavior;
+  private fieldOwner?: Element;
   private get behavior(): InputBehavior {
+    const owner = this.fieldAssociation.current?.owner;
+    if (owner !== this.fieldOwner) {
+      this.fieldOwner = owner;
+      if (this.initializedBehavior && this.defaultValue === undefined) {
+        this.removeController(this.initializedBehavior.valueState);
+        this.initializedBehavior = undefined;
+      }
+    }
     return this.initializedBehavior ??= new InputBehavior(this, {
-    value: () => this.value,
-    defaultValue: this.defaultValue,
-    onChange: (v) => this.onChange?.(v),
+    value: () => this.value ?? (this.defaultValue === undefined ? this.fieldAssociation.current?.value : undefined),
+    defaultValue: this.defaultValue ?? this.fieldAssociation.current?.defaultValue,
+    onChange: next => { const child = this.onChange; const owner = this.fieldAssociation.current?.onChange; child?.(next); if (owner !== child) owner?.(next); },
   });
   }
 
@@ -217,7 +227,7 @@ export class InputElement extends LitElement {
   }
 
   override render() {
-    return html`<input class="${this.computeClasses()}" @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setValue((e.currentTarget as HTMLInputElement).value), () => this.behavior.value)} type=${ifDefined(this.type)} .value=${this.type?.toLowerCase() === "file" ? "" : this.behavior.value} ?disabled=${this.formAssociation.disabledByForm || (this.disabled ?? false)} aria-invalid=${ifDefined(this.invalid === undefined ? undefined : (this.invalid ? 'true' : 'false'))} placeholder=${ifDefined(this.placeholder)} name=${ifDefined(this.name)} ?required=${this.required ?? false} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} data-fsds-field-control data-fsds-box="" />`;
+    return html`<input class="${this.computeClasses()}" @input=${(e: Event) => requestNativeTextChange(e, () => this.behavior.setValue((e.currentTarget as HTMLInputElement).value), () => this.behavior.value)} type=${ifDefined(this.type)} .value=${this.type?.toLowerCase() === "file" ? "" : this.behavior.value} ?disabled=${this.formAssociation.disabledByForm || (this.disabled ?? false)} aria-invalid=${ifDefined(this.invalid === undefined ? undefined : (this.invalid ? 'true' : 'false'))} placeholder=${ifDefined(this.placeholder)} name=${ifDefined(this.name ?? this.fieldAssociation.current?.name)} ?required=${this.required ?? false} aria-label=${ifDefined(this.ariaLabel ?? undefined)} aria-labelledby=${ifDefined(this.ariaLabelledby)} data-fsds-field-control id=${ifDefined(this.fieldAssociation.current?.controlId)} data-fsds-box="" />`;
   }
 }
 
