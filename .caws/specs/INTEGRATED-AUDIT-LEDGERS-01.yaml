@@ -1,9 +1,10 @@
 id: INTEGRATED-AUDIT-LEDGERS-01
 title: 'Reconcile the realization audits with the integrated web and native lanes'
 mode: chore
-lifecycle_state: draft
+lifecycle_state: active
+worktree: audit-ledgers
 created_at: '2026-12-29T01:57:17.838Z'
-updated_at: '2026-12-29T01:57:17.838Z'
+updated_at: '2026-12-29T01:58:02.024Z'
 created_by_session: '0022966e-dc7b-4c10-8a95-8baaae8687a7'
 blast_radius:
   modules:
