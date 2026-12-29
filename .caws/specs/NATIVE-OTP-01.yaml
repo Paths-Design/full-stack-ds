@@ -49,3 +49,8 @@ evidence:
     evidence_ref: "OTP.behavior.test.tsx: refused, disabled and read-only edits show and complete nothing; three deliberate adapter breaks failed 3, 9 and 22 tests"
     recorded_at: "2026-12-29T02:37:36.519Z"
     commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
+  - criterion_id: A3
+    status: unchecked
+    evidence_ref: "Android traces exist for earlier packed revisions; the integrated package has not been replayed on a device"
+    recorded_at: "2026-12-29T02:37:38.154Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
