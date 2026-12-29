@@ -310,6 +310,8 @@ function chromeRoleForPath(path) {
  * declared reference can never be dropped silently.
  */
 export const REFERENCE_DIVERGENCES = {
+  "Sheet:(unparted)": "the close glyph sits in a close button Compose does not render",
+  "Toast:(unparted)": "the dismiss glyph sits in a dismiss button Compose does not render",
 };
 
 /** Generated components this source composes by reference. The committed
