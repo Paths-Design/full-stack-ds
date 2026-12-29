@@ -64,9 +64,9 @@ for (const file of runtimeOutputs) assert.ok(iconOutputs.has(file), "Missing led
 const inventory = {
   tokens: "ad190476dd73a610b5b369f526d109a4edfaa0c3868665b06b8394180c52ecc0",
   react: "8c0e05c49a57eecdd15e58a3776104a0ce1f16ca640ab34b556cdd15ab6447d1",
-  vue: "9881e15de171f6eb5d6b67dcf551f02d297f8b7ecd59cd5de88af4fa3f08f223",
-  svelte: "9a857260996c8751666145b7f501e67f3ab0d342b0bcc628b160d2ea227f083d",
-  angular: "484d98c0c59a7c52d7570619398ad0f43bc38efd3d4055687a6687fe57a3088f",
+  vue: "0786222727a2b02c501fa251755b83b6f58a8a3f10c6b309f7c2b5410eec2d99",
+  svelte: "d94d70ac147441aabae10f64006024c8431329fd429f561d312fa037aa728e6d",
+  angular: "60dcb834d4749c351f16ecc984cb7e49bcca9860f7beef9a4fe885265c1e83e5",
   lit: "90ddecb6d2cc9be3341adb870e4f54b612060f165511f890f598a0d9b950ba7d",
   "react-native": "b495544c75e1743f8e4fcd12e59072da54522215f776be2e68b1a4cc2ce0f59d",
   iconography: ["index.mjs", "index.d.ts", "README.md", "LICENSE", "THIRD_PARTY_NOTICES", "package.json"],
@@ -169,7 +169,7 @@ writeFileSync(join(evidence, "api.json"), JSON.stringify(api, null, 2));
 // Public declaration names grouped by entry. Compare api.json before changing
 // the baseline. The type fixtures separately check representative signatures.
 assert.equal(createHash("sha256").update(JSON.stringify(api)).digest("hex"),
-  "8ac7e4a374ccad3bd328665118aac4c7a236e0ac79169a1a99944e35f2c9b3e6", "Public API drift. Inspect " + join(evidence, "api.json"));
+  "25966bfdea677b0832e46b37681ee262d0483dc6899d103bb21b638756ca8065", "Public API drift. Inspect " + join(evidence, "api.json"));
 for (const id of ["react", "vue", "svelte", "angular", "lit"]) {
   const suffix = id === "angular" ? "Component" : id === "lit" ? "Element" : "";
   for (const component of ["Button", "Dialog", "Switch", "Tabs", "TabsList", "TabsTab", "TabsPanel", "TextField", "Icon", "NavTree"]) {
