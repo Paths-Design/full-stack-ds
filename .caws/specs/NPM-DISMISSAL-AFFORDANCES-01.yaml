@@ -1,0 +1,96 @@
+id: NPM-DISMISSAL-AFFORDANCES-01
+title: 'Render usable close controls and honor declared dismissal triggers'
+mode: fix
+lifecycle_state: active
+created_at: '2026-12-26T07:13:10.088Z'
+updated_at: '2026-12-26T20:17:34.215Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Contract-driven dismissal behavior and visible close affordances'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src'
+    - 'packages/ds-godot/verification/capability-inventory.json'
+    - 'packages/ds-contracts/components/Sheet'
+    - 'packages/ds-react/src/components/Sheet'
+    - 'packages/ds-svelte/src/components/Sheet'
+    - 'packages/ds-lit/src/components/Sheet'
+    - 'packages/ds-angular/src/components/Sheet'
+    - 'packages/ds-vue/src/components/Sheet'
+    - 'packages/ds-react-native/src/components/Sheet'
+    - 'packages/ds-gpui/src/components/Sheet'
+    - 'packages/ds-figma-plugin/src/generated/components/Sheet'
+    - 'packages/ds-godot/addons/full_stack_ds/components/Sheet'
+    - 'packages/ds-unity/Runtime/Components/Sheet'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Sheet'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Sheet'
+    - 'packages/ds-contracts/components/Toast'
+    - 'packages/ds-react/src/components/Toast'
+    - 'packages/ds-svelte/src/components/Toast'
+    - 'packages/ds-lit/src/components/Toast'
+    - 'packages/ds-angular/src/components/Toast'
+    - 'packages/ds-vue/src/components/Toast'
+    - 'packages/ds-react-native/src/components/Toast'
+    - 'packages/ds-gpui/src/components/Toast'
+    - 'packages/ds-figma-plugin/src/generated/components/Toast'
+    - 'packages/ds-godot/addons/full_stack_ds/components/Toast'
+    - 'packages/ds-unity/Runtime/Components/Toast'
+    - 'packages/ds-swiftui/Sources/DsSwiftUI/Components/Toast'
+    - 'packages/ds-jetpack-compose/library/src/main/kotlin/com/fullstackds/components/Toast'
+    - packages/ds-contracts/components/Dialog/Dialog.styles.json
+    - packages/ds-contracts/components/Dialog/Dialog.tokens.json
+    - packages/ds-react/src/components/Dialog/Dialog.css
+    - packages/ds-react/src/components/Dialog/Dialog.tokens.css
+    - packages/ds-vue/src/components/Dialog/Dialog.css
+    - packages/ds-vue/src/components/Dialog/Dialog.tokens.css
+    - packages/ds-svelte/src/components/Dialog/Dialog.css
+    - packages/ds-svelte/src/components/Dialog/Dialog.tokens.css
+    - packages/ds-angular/src/components/Dialog/Dialog.css
+    - packages/ds-angular/src/components/Dialog/Dialog.tokens.css
+    - packages/ds-lit/src/components/Dialog/Dialog.css
+    - packages/ds-lit/src/components/Dialog/Dialog.tokens.css
+    - packages/ds-lit/src/components/Dialog/Dialog.ts
+    - packages/ds-figma-plugin/src/generated/components/Dialog/Dialog.figma.json
+    - packages/ds-unity/Runtime/Components/Dialog/Dialog.cs
+    - packages/ds-gpui/src/components/Dialog/Dialog.rs
+    - packages/ds-svelte/src/primitives/behaviors/createAnchorToggle.svelte.ts
+    - packages/ds-lit/src/primitives/controllers/AnchorToggleController.ts
+    - packages/ds-angular/src/primitives/hooks/createAnchorToggle.ts
+    - docs/architecture/presence-surfaces.md
+    - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.uss
+    - packages/ds-unity/Runtime/Resources/FullStackDS/Controls.unsupported.json
+    - packages/ds-vue/src/components/Calendar/useCalendar.ts
+    - packages/ds-vue/src/components/Walkthrough/useWalkthrough.ts
+    - packages/ds-swiftui/Tests/DsSwiftUITests/ComponentSmokeTests.swift
+    - examples/operations-dashboard/swift/Sources/OperationsDashboard/Overlays.swift
+    - docs/architecture/component-layering.md
+    - docs/architecture/composer-slot-projection.md
+    - docs/architecture/design/box-model-primitive.md
+    - docs/architecture/design/component-design-bindings.md
+    - docs/architecture/unity-target.md
+    - docs/normal-form.md
+    - docs/specifications/states-to-css.md
+    - docs/architecture/design/component-token-naming.md
+  out: []
+invariants:
+  - 'Preserve required caller text, focus and intentional outside activation, with no component name cases in emitters'
+acceptance:
+  - id: A1
+    given: 'a localized Sheet and Toast with their respective close controls'
+    when: 'an installed consumer shows and activates them'
+    then: 'visible icons have actionable geometry and keep the caller name and dispatch one close request'
+  - id: A2
+    given: 'a Toast with an action and no outside trigger'
+    when: 'using action, inside and unrelated pointer targets'
+    then: 'the outside handler cannot consume the action or close the toast, and consumers with declared outside dismissal retain it'
+non_functional: {}
+contracts:
+  - name: 'Toast'
+    type: behavior
+    path: 'packages/ds-contracts/components/Toast/Toast.contract.json'
+  - name: 'Sheet'
+    type: behavior
+    path: 'packages/ds-contracts/components/Sheet/Sheet.contract.json'

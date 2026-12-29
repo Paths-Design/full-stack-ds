@@ -86,6 +86,44 @@
         }
       }
     },
+    "resultFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputPart",
+        "itemPart",
+        "queryChannel",
+        "enabledProp",
+        "predicateProp",
+        "valueAttribute"
+      ],
+      "properties": {
+        "inputPart": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemPart": {
+          "type": "string",
+          "minLength": 1
+        },
+        "queryChannel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enabledProp": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicateProp": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valueAttribute": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "name": {
       "type": "string",
       "pattern": "^[A-Z][a-zA-Z0-9]+$",
@@ -963,7 +1001,7 @@
               }
             }
           ],
-          "description": "Inner content: either a single binding expression (string form) or a content-transform directive (object form). Mutually exclusive with `children` on the same node \u2014 wrap a content value in its own child if you need both."
+          "description": "Inner content: either a single binding expression (string form; format:callback(prop:number,literal:maximum) invokes a declared (number, number) => string callback for a present numeric source, falling back to numeric text) or a content-transform directive (object form). Mutually exclusive with `children` on the same node \u2014 wrap a content value in its own child if you need both."
         },
         "children": {
           "type": "array",
@@ -1684,6 +1722,17 @@
         "valueType": {
           "type": "string",
           "description": "Short type hint for the channel's value (e.g. \"number\", \"string | string[]\"). Use when the prop's TS type alone is not descriptive cross-language."
+        },
+        "cardinality": {
+          "description": "Sibling mode prop selecting the scalar or array arm of a value channel.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "single", "multiple"],
+          "properties": {
+            "prop": { "type": "string", "minLength": 1 },
+            "single": { "type": "string", "minLength": 1 },
+            "multiple": { "type": "string", "minLength": 1 }
+          }
         },
         "callbackKind": {
           "type": "string",

@@ -1,3 +1,5 @@
+import { formattedPropRead } from "../../formatted-prop.js";
+import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, isFormResetChannel, type FormSubmissionIR } from "../../form-submission.js";
 import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
@@ -5,7 +7,7 @@ import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions, dateGridValueType } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions, dateGridValueType } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName } from "../../messages.js";
@@ -257,7 +259,7 @@ export function generateReactComponentSource(
   // below can detect identifiers (`CSSProperties`) that appear only in
   // generated output, not in styled prop types. Mirrors the Lit emitter's
   // `usesIfDefined` pattern (line 1031).
-  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = generateTypes(ir).trimEnd() + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
   const propsBody = generatePropsInterface(ir);
 
   const isDisclosure = isCompound && isDisclosureContainer(ir);
@@ -387,6 +389,7 @@ export function generateReactComponentSource(
     }
     if (needsUseIdHook) runtimeHooks.add("useId");
     if (ir.collectionFilter || ir.fieldAssociation?.provides) runtimeHooks.add("useState");
+    if (ir.resultFilter) { runtimeHooks.add("useEffect"); runtimeHooks.add("useState"); }
     if (needsUseMemoHook) runtimeHooks.add("useMemo");
     if (needsAnchoredHooks) {
       runtimeHooks.add("useEffect");
@@ -837,6 +840,7 @@ function buildHostAttrsExtendsClause(
   // match — but omit it anyway for consistency, so the interface body
   // is the single source of truth for that field.
   omit.add("children");
+  for (const attr of ir.dom?.ownedRangeAttributes ?? []) omit.add(attr);
   if (ir.dom?.disabledActivation) {
     // The contract owns disabled discovery and semantics; inherited host
     // props must not advertise overrides the generated host cannot honor.
@@ -2311,6 +2315,11 @@ function generateDomTreeRootComponent(ir: ComponentIR): string {
     lines.push(`  });`);
     lines.push(``);
   }
+  if (ir.resultFilter) {
+    const f = ir.resultFilter;
+    lines.push(`  const [resultFilterInput, setResultFilterInput] = useState<HTMLElement | null>(null);`,
+      `  useEffect(() => fsdsFilterResults(resultFilterInput, ${f.queryChannel}, ${f.enabledProp}, ${f.predicateProp}, ${JSON.stringify(f.selector)}, ${JSON.stringify(f.valueAttribute)}, () => ${f.queryChannel}));`);
+  }
   // source fact: native form-control IR and HTML reset default properties.
   // applies by: participating native carrier; removable when the renderer preserves reset targets.
   const resetChannel = (ir.behavior.form?.participates === false ? undefined : ir.formControl?.channel) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl.channel : undefined);
@@ -2896,6 +2905,7 @@ function renderReactDomNode(
 
   // Build attribute list. Order: static attrs, then bound attrs, then class, then root-only data-testid + ...rest.
   const attrs: string[] = [];
+  if (node.resultFilterInput) attrs.push("ref={setResultFilterInput}");
   if (node.collectionQueryInput) attrs.push('value={collectionQuery} onChange={event => setCollectionQuery(event.currentTarget.value)}');
   const classParts: string[] = [];
 
@@ -3194,6 +3204,7 @@ function renderReactDomNode(
   }
 
   if (node.focusContainer || node.keyboardPanel) attrs.push(`ref={panelRef}`);
+  if (isDateGridHost(node)) attrs.push(`ref={dateGrid.bindGrid}`);
   if (node.keyboardAnchor) attrs.push(`ref={element => { anchorRef.current = element; }}`);
 
   // FEAT-A11Y-LABEL-ID-ASSOCIATION-01: generated per-instance id on
@@ -3310,7 +3321,7 @@ function renderReactDomNode(
         `style={{ position: "fixed", top: \`\${anchoredPosition.top}px\`, left: \`\${anchoredPosition.left}px\`, visibility: anchoredPosition.ready ? "visible" : "hidden" }}`,
       );
     }
-    if (node.disabledActivation) attrs.unshift(`{...rest}`);
+    if (node.disabledActivation || node.ownedRangeAttributes) attrs.unshift(`{...rest}`);
     else attrs.push(`{...rest}`);
     if (ctx.fieldAssociationConsumerPart && ctx.fieldAssociationConsumerPart === node.part) {
       attrs.push(`id={rest.id || fieldAssociation?.controlId}`);
@@ -3638,7 +3649,7 @@ function renderReactBinding(
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderReactBinding(attr, expr.arg, ctx) ?? "undefined" : undefined);
     case "prop": {
       const base = expr.prop.includes("-") ? toCamelCase(expr.prop) : expr.prop;
-      return appendPath(base, expr.path);
+      return formattedPropRead(expr, appendPath(base, expr.path), name => name);
     }
     case "literal":
       return numericLiterals && /^-?\d+$/.test(expr.value)

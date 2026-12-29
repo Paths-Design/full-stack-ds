@@ -8,6 +8,7 @@ import {
   buildComponentTestPlan,
   findIndeterminateAriaCheckedFact,
   runtimeRequiredPropExpression,
+  focusedEscapeChecks,
 } from "../../test-plan.js";
 
 export function generateSvelteTest(ir: ComponentIR): string {
@@ -240,6 +241,7 @@ export function generateSvelteTest(ir: ComponentIR): string {
       lines.push(
         `    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));`,
       );
+      lines.push(...focusedEscapeChecks(testCase, plan.cssPrefix, "document").map(line => "    " + line));
       lines.push(`    expect(${testCase.spyName}).toHaveBeenCalledWith(false);`);
       lines.push(`  });`);
     }

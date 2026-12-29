@@ -3,12 +3,12 @@
   "limitations": "API presence is not semantic support. A lowered disposition states the family has a lowering; pending and refused leaves block full-parity claims, and a component's emitted flag says whether the planner admits it at all. variance records plan-shape exclusions of target-lowered facts; it is a recorded disagreement, not support. Regenerate with --write; --check fails on drift.",
   "boundary": {
     "schema": "godot-support-boundary.v1",
-    "rules": 174,
+    "rules": 178,
     "corpusComponents": 55,
     "counts": {
-      "lowered": 9016,
+      "lowered": 9049,
       "pending": 16,
-      "refused": 8701
+      "refused": 8815
     },
     "deadRules": []
   },
@@ -20,7 +20,7 @@
       "emitted": true,
       "operation": "toggle-item",
       "diagnostic": null,
-      "contractSha256": "ba64a3dcad3f1c84f5a3db5ef3a35f86121e73dc1f467a0962009de49d6af5da",
+      "contractSha256": "009272c9138043725d0b904d1572843505a4cf301e193ca664d02a800cc67abe",
       "sidecarSha256": {
         "tokens": "e6230f43d49a43f7fa0a68fd2fdb4b8f105d6ec4816426399d1d59dbdeb29427",
         "styles": "7baa7c4c95bbb69f6b649ac76dd34027b355be2cebee56a053b1594abd4bc8c8"
@@ -42,11 +42,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 206,
+          "lowered": 209,
           "pending": 0,
           "refused": 231
         },
-        "digest": "66b4e4d64f3a46c8af73dc07cf98615c02a20ee0c3f01c971222cdec191e0ffa"
+        "digest": "d8063c9fefd30c99ebe9a3565c57245a93025ec7c4e3c76bf6e0aed5b56c9eef"
       }
     },
     {
@@ -326,10 +326,10 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "ca1d35f1f386101c01499cd223c242bb3ab75c86caef0f0a7c9de2de5ec702f4",
+      "contractSha256": "b01e5698f95e2d7a9b462cf0d6e94fa67dbb4f293fe5d1dc3430f468fb34c4b3",
       "sidecarSha256": {
         "tokens": "51532280a8b8b5a5da1952dc0174f49eb08aa8f21fc08b3bb75ad05d06b909f5",
-        "styles": "b4ea922ccdc8e0cca691b3d6d7a07867dfc1b61d4759258bbcc7cd16a3dc36b6"
+        "styles": "11f699a6a0120d7df5777292886f6b8e9c9e9143134b6e643139a8e4a7d7ac5d"
       },
       "receipt": {
         "operation": "anatomy",
@@ -354,7 +354,7 @@
           "nextMonthLabel"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 97
+        "nonClaimCount": 103
       },
       "variance": [
         {
@@ -404,11 +404,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 292,
+          "lowered": 295,
           "pending": 3,
-          "refused": 325
+          "refused": 346
         },
-        "digest": "c232599b8ec8cd73cabd0d78a50907147f83e761fb41aab5172f4ea76431a569"
+        "digest": "b121e7144a3855e50891cdc545ae7ee1f16afb765b2814cd7956a767fec37d24"
       }
     },
     {
@@ -680,7 +680,7 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "4620086da818865cb106941a935bddcf3045452052147406af3d935376286699",
+      "contractSha256": "2bbc08c55c0536a43458301b27903dca0e81a6153d5dd7e726013cb520271316",
       "sidecarSha256": {
         "tokens": "cb02a4ccf6875924a4afd3a62e3446128a5a802e55f6c093e97f25615597f372",
         "styles": "2a062e441ac3651419bf9085295d4bfaed3c6c6d28dc4bced091634729dcf1e0"
@@ -701,7 +701,7 @@
           "filter"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 27
+        "nonClaimCount": 29
       },
       "variance": [
         {
@@ -739,11 +739,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 271,
+          "lowered": 276,
           "pending": 0,
-          "refused": 434
+          "refused": 441
         },
-        "digest": "30542830854683defc67f00a7c944866b6020396a9cfcdf2bf06a28232796f4e"
+        "digest": "45399fe1ba35c6091a53411c353e3d55273ae549ee6eced495b4aa38f4ffb92c"
       }
     },
     {
@@ -813,8 +813,8 @@
       "diagnostic": null,
       "contractSha256": "10198d43da74a7500c70e903beb7351400b9f88790bf8ced1d4290ab1f6649cf",
       "sidecarSha256": {
-        "tokens": "0fb3f5913378510c1418715fbd876503b4e9b26c7de394c27bba2215aa4282c9",
-        "styles": "8aca0ad5d8d49b2f7831d68e69d96b8b352f536c2625d5f0b3611ec612831705"
+        "tokens": "45f610c10ce836b299993c0052695281fd5f73cb60dace5118bde3d6ba697a82",
+        "styles": "35788a5c365390b9df765bd495f383d41c8942471afab1277c718dd671a9197a"
       },
       "receipt": {
         "operation": "surface",
@@ -871,11 +871,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 284,
+          "lowered": 289,
           "pending": 0,
-          "refused": 339
+          "refused": 341
         },
-        "digest": "f709a481eb8fa10ff5ddf818ddc1e78db13b7e22b2bff031d19a3f057585156a"
+        "digest": "acf1072b9484968aa6737262cff07c05f961bad0a1d3e9550c23ac57200805ca"
       }
     },
     {
@@ -1657,10 +1657,10 @@
       "emitted": true,
       "operation": "anatomy",
       "diagnostic": null,
-      "contractSha256": "ca7823b6d1676709e07bd1fb6dde6c9e73aaa58c3730289dfc62b2486f982937",
+      "contractSha256": "38223cf28879990229271a7e333614cea6e296b81ae9b9a32d393dec7713165e",
       "sidecarSha256": {
         "tokens": "f37902f05189d9f00354d3d8bd298b6483cee4d4ba1fbc2a692832f599429e4d",
-        "styles": "64f9f162b8255f07e507f493af78972351da45570124623abdbb121e2b3723ca"
+        "styles": "b753b0728872763884df52dabd6624e4719b3b88e50d93c457537ffbd74d2835"
       },
       "receipt": {
         "operation": "anatomy",
@@ -1673,7 +1673,7 @@
           "formatValue"
         ],
         "proof": "requires-runtime-witness",
-        "nonClaimCount": 30
+        "nonClaimCount": 53
       },
       "variance": [
         {
@@ -1695,11 +1695,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 112,
+          "lowered": 117,
           "pending": 0,
-          "refused": 94
+          "refused": 160
         },
-        "digest": "1ec2ceca425749f842adfbc831873cda6ca95a6001ce985ef76da8f473af3913"
+        "digest": "b9631d3d2a8a27ac3509a3b1af212676376a9c570337e152abdd978c2c0f22af"
       }
     },
     {
@@ -1844,10 +1844,10 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "4e9be70fceed25d56599dee9c6fc9946ad32490381339be3fe7eaf9abd64bfc6",
+      "contractSha256": "895589538dbc0ba2a7957c23574f0f1cbf920297a8403b26ab6f6b62dc52e83f",
       "sidecarSha256": {
-        "tokens": "d2f481459ae44f40e0789118db193146a01847707c054f37aa87c8367d8d7950",
-        "styles": "b452252e4b7f3a73a07387d6df2bcd01ba5d71323d8b0d71dda03f124cf84532"
+        "tokens": "f8be2783c89a829a5cb5d8e412658db6207b5beeb1f076b87d1997ab7487c1c3",
+        "styles": "0d2bba462154daa51d3c4e4f26c7eaf024bef43deb280dac3a109adcfbaec516"
       },
       "receipt": {
         "operation": "surface",
@@ -1879,11 +1879,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 258,
+          "lowered": 262,
           "pending": 0,
-          "refused": 361
+          "refused": 364
         },
-        "digest": "9a7d2a15abfc5765e9d19735d2ec5867b294d6d928dceb0e91be24fa812a141d"
+        "digest": "1f973340ff1aee0f9d8700025349006bad472a3529b19c658c68299dc9853bda"
       }
     },
     {
@@ -2359,10 +2359,10 @@
       "emitted": true,
       "operation": "surface",
       "diagnostic": null,
-      "contractSha256": "cebd2ccd3665f07929411bbb2a9c7ad619c30392b692f7d241f2568189f57dd7",
+      "contractSha256": "5bba95fe7dbab0d85b3b9a19023a30c7289f36dc4a87cba74d84f33df6147f85",
       "sidecarSha256": {
-        "tokens": "5ef9f3d1d7b745bcda5f0eba8230f6449b4fa696313d79c658d2580ef8ecb44f",
-        "styles": "be952401c87a0d247a16b99f417758f0c5a35fd4848fb3e2d7c3ed4be8951018"
+        "tokens": "f885b3f4ed3d0007690e1f6201c7bbfe558122fad33992ed7043bc4160a07cc5",
+        "styles": "84dedf6ac008a7e6fc203d26f9bc9ee6495d99447e9c211306b5302fccd43a90"
       },
       "receipt": {
         "operation": "surface",
@@ -2401,11 +2401,11 @@
       ],
       "boundary": {
         "counts": {
-          "lowered": 238,
+          "lowered": 246,
           "pending": 0,
-          "refused": 239
+          "refused": 254
         },
-        "digest": "cc7a9e79ab745c1f52cf16e27d1e7cc1d1dbdbfaf8d33a4981eab2b44eb6b551"
+        "digest": "6b23f7f9a1226586636fc3b8503bbadbf289afb8be1313ac24f8c80705399242"
       }
     },
     {

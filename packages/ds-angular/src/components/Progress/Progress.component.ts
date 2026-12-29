@@ -27,30 +27,26 @@ export type ProgressIntent = "info" | "success" | "warning" | "danger";
   <span [ngClass]="'progress__track'" aria-hidden="true">
     <span [ngClass]="'progress__fill'" [style.--fsds-progress-fill-width]="value"></span>
   </span>
-  <ng-container *ngIf="showValue">
-    <span [ngClass]="'progress__value'">
-      <ng-content />
-    </span>
-  </ng-container>
+<ng-container *ngIf="showValue"><span [ngClass]="'progress__value'">{{ (value == null ? '' : (formatValue ? formatValue(value, 100) : '' + value)) }}</span></ng-container>
 </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgressComponent {
   @Input() value?: number;
-  @Input() variant?: ProgressVariant;
-  @Input() size?: ProgressSize;
-  @Input() intent?: ProgressIntent;
-  @Input() label?: string;
-  @Input() showValue?: boolean;
+  @Input() variant?: ProgressVariant = "linear";
+  @Input() size?: ProgressSize = "md";
+  @Input() intent?: ProgressIntent = "info";
+  @Input({ required: true }) label!: string;
+  @Input() showValue?: boolean = false;
   @Input() formatValue?: (value: number, max: number) => string;
   @Input() class?: string;
 
   classes(): string {
     return [
       "progress",
-      this.variant ? `progress--${this.variant}` : null,
-      this.size ? `progress--${this.size}` : null,
-      this.intent ? `progress--${this.intent}` : null,
+      (this.variant ?? "linear") ? `progress--${(this.variant ?? "linear")}` : null,
+      (this.size ?? "md") ? `progress--${(this.size ?? "md")}` : null,
+      (this.intent ?? "info") ? `progress--${(this.intent ?? "info")}` : null,
       this.class,
     ].filter(Boolean).join(" ");
   }

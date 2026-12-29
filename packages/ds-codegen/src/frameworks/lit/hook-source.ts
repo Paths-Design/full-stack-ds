@@ -1,7 +1,7 @@
 import { activeDescendantBody } from "../../active-descendant-source.js";
 import { acceptedChannelType, hasOptionalSelection } from "../../form-submission.js";
 import { selectionChangeHandler } from "../selection-dismissal.js";
-import { dismissalGateProps } from "../../dismissal-gates.js";
+import { dismissalGateProps, documentDismissalPlan, focusedEscapeBody } from "../../dismissal-gates.js";
 /**
  * Lit behavior class emitter — the framework-equivalent of
  * `frameworks/vue/hook-source.ts`. Produces a `${Name}Behavior.ts` file
@@ -41,6 +41,7 @@ interface PrimitiveBindings {
   useScrollLock: boolean;
   usePortal: boolean;
   useAnchorToggle: boolean;
+  hasEscapeTrigger: boolean;
   /** Standalone Escape dismissal for trap-focus components (Modal). */
   useDismissal: boolean;
   /** Prop name that gates Escape dismissal (e.g. closeOnEscape). */
@@ -69,7 +70,7 @@ function blockingExpr(ir: ComponentIR, openExpr: string): string {
 function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   const channels = ir.behavior.normalizedChannels;
   const focus = ir.behavior.focus;
-  const triggers = ir.behavior.normalizedDismissalTriggers;
+  const { useAnchor, useDismissal, hasEscapeTrigger, escapeEnabledByProp } = documentDismissalPlan(ir.behavior);
 
   const hasFocusTrap = focus?.strategy === "trap";
   const hasScrollLock = focus?.scrollLock === true;
@@ -79,23 +80,6 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
   // Lit components. React (the only framework with a consumer) gates on
   // portalsRootToBody; the cross-framework portal path is a successor feature.
   const hasPortal = false;
-  const escapeTrigger = triggers.find((t) => t.event === "escape");
-  const hasEscape = escapeTrigger !== undefined;
-  const hasOutsideClick = triggers.some(
-    (t) => t.event === "outsideClick" || t.event === "overlayClick",
-  );
-  // AnchorToggle needs a boolean "open" state to drive escape/outside-click
-  // dismissal. Components like Walkthrough that have a non-boolean "step
-  // index" channel can't bind AnchorToggle without a type mismatch — fall
-  // through to standalone Dismissal in that case.
-  const hasBooleanOpenChannel = channels.some(
-    (c) => c.isDisclosureChannel,
-  );
-  const useAnchor =
-    !hasFocusTrap && (hasEscape || hasOutsideClick) && hasBooleanOpenChannel;
-  // Standalone dismissal for trap-focus components: outside-click is handled
-  // template-side (overlay onClick), so only Escape needs a document listener.
-  const useDismissal = !useAnchor && hasEscape;
 
   const compoundContainer =
     isCompoundStateContainer(ir) && !isDisclosureContainer(ir);
@@ -118,8 +102,9 @@ function resolveBindings(ir: ComponentIR): PrimitiveBindings | null {
     useScrollLock: hasScrollLock,
     usePortal: hasPortal,
     useAnchorToggle: useAnchor,
+    hasEscapeTrigger,
     useDismissal,
-    escapeEnabledByProp: escapeTrigger?.enabledByProp,
+    escapeEnabledByProp,
     isCompoundStateContainer: compoundContainer,
   };
 }
@@ -274,7 +259,10 @@ function emitLitKeyboardHandlerMethods(
       : `event: KeyboardEvent`;
     lines.push(``);
     lines.push(`  ${ident}(${param}): void {`);
-    if (actions.every(a => a.op.startsWith("active-"))) {
+    if (actions.every(a => a.op === "dismiss")) {
+      if (!openChannel) throw new Error("Focused dismissal requires a disclosure channel.");
+      lines.push(...focusedEscapeBody(`this.set${capitalize(openChannel.name)}`).map(line => "    " + line));
+    } else if (actions.every(a => a.op.startsWith("active-"))) {
       lines.push(...activeDescendantBody(ir, actions).map(line => "    " + line));
     } else if (actions.some((a) => a.op === "select")) {
       const control = ir.compositeControl;
@@ -484,14 +472,14 @@ function generateClassBody(ir: ComponentIR, bindings: PrimitiveBindings): string
     lines.push(`    this.anchorToggle = new AnchorToggleController(`);
     lines.push(`      host as ReactiveControllerHost & EventTarget,`);
     lines.push(`      {`);
+    if (!bindings.hasEscapeTrigger) lines.push("        closeOnEscape: false,");
     lines.push(`        open: opts.${openChannel.valueProp},`);
     if (needsKeyboardPanelBinding(ir)) {
       lines.push(`        getAnchor: () => opts.anchorEl,`);
       lines.push(`        getPanel: () => opts.containerEl,`);
     }
     // Only emit defaultOpen if the contract declares one for this channel.
-    // Components like Toast omit `defaultValue` since they have an external
-    // controller (ToastProvider) managing state.
+    // A channel can be controlled entirely by its caller.
     if (openChannel.defaultValueProp) {
       lines.push(`        defaultOpen: opts.${openChannel.defaultValueProp} ?? false,`);
     } else {

@@ -31,10 +31,10 @@ enum class ProgressIntent { Info, Success, Warning, Danger }
 fun Progress(
     modifier: Modifier = Modifier,
     value: Float? = null,
-    label: String? = null,
+    label: String,
     showValue: Boolean = false,
     variant: ProgressVariant = ProgressVariant.Linear,
-    size: ProgressSize = ProgressSize.Sm,
+    size: ProgressSize = ProgressSize.Md,
     intent: ProgressIntent = ProgressIntent.Info,
     content: @Composable () -> Unit = {},
 ) {

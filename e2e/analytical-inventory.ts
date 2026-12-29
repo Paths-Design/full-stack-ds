@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
@@ -101,6 +101,70 @@ async function observeInventory(root: Locator, rows: StockRow[], metric = true) 
 }
 
 export function testInventory() {
+  test("dated lot comparison carries each day and withholds incomplete pairs", async ({ page }, info) => {
+    const dir = "scripts/analytical-inventory/regional/";
+    const prediction = readFileSync(dir + "comparison.json");
+    expect(createHash("sha256").update(prediction).digest("hex")).toBe("34ae9843d9f6dd6bbb136213f83e1b48de5579dd392204e4840b8f70168fc18e");
+    const { answer } = JSON.parse(prediction.toString()) as { answer: [string | number, string, number, number][] };
+    const { stock, locations, products } = JSON.parse(readFileSync(dir + "experiment.json", "utf8")) as {
+      stock: [number, number | string, string, number][]; locations: unknown[]; products: unknown[];
+    };
+    const root = page.getByRole("region", { name: "Stock inventory", exact: true });
+    await root.getByText("Analyze a stock file", { exact: true }).click();
+    const table = root.getByRole("table", { name: "Stock by warehouse and product (items)" });
+    for (const offset of [0, 6]) {
+      const days = [1 + offset, 2 + offset];
+      const comparison = { days, locations, products, locationField: "warehouse",
+        stock: stock.map(([day, ...lot]) => [day + offset, ...lot]) };
+      const exchange = await uploadInventory(page, root, { comparison });
+      expect(exchange.response).toMatchObject({ kind: "comparison", result: { status: "selected", considered: 9 } });
+      await expect(table).toBeVisible();
+      await expect(table.getByRole("columnheader")).toHaveText(["Warehouse", "Product", ...days.map(d => "Day " + d), "Change"]);
+      const rows = await table.locator("tbody tr").evaluateAll(trs => trs.map(tr => Array.from(tr.children, c => c.textContent)));
+      expect(rows).toEqual(answer.map(([w, p, a, b]) => [JSON.stringify(w), JSON.stringify(p), String(a), String(b), a < b ? "+" + (b-a) : String(b-a)]));
+      const path = info.outputPath("lots-" + offset + ".json");
+      writeFileSync(path, JSON.stringify({ exchange, rows }, null, 2));
+      await info.attach("lots-" + offset, { contentType: "application/json", path });
+      await table.screenshot({ path: info.outputPath("lots-" + offset + ".png") });
+    }
+    const textOnly = await uploadInventory(page, root, { capability: "readback",
+      comparison: { days: [1, 2], locations, products, locationField: "warehouse", stock } });
+    expect(textOnly.response).toMatchObject({ kind: "comparison", result: { status: "selected", considered: 52,
+      artifact: { carrier: { composition: { policy: { text: "shared" }, parts: [
+        { composite: { parts: [{ channel: "text" }, { channel: "text" }] } },
+      ] } } } } });
+    await expect(table).toBeVisible();
+    const cells = await table.locator("tbody tr").evaluateAll(trs => trs.map(tr => Array.from(tr.children, c => c.textContent)));
+    expect(cells).toEqual(answer.map(([w, p, a, b]) => [JSON.stringify(w), JSON.stringify(p), String(a), String(b), a < b ? "+" + (b-a) : String(b-a)]));
+    writeFileSync(info.outputPath("text-only.json"), JSON.stringify({ exchange: textOnly, rows: cells }, null, 2));
+    const labels = ["A B", "A  B"];
+    await uploadInventory(page, root, { comparison: {
+      days: labels, locations, products, locationField: "warehouse",
+      stock: stock.map(([day, ...lot]) => [labels[day - 1], ...lot]),
+    } });
+    await expect(table).toBeVisible();
+    const headers = await table.getByRole("columnheader").allInnerTexts();
+    writeFileSync(info.outputPath("headers.json"), JSON.stringify(headers));
+    await table.screenshot({ path: info.outputPath("headers.png") });
+    expect(headers.slice(2, 4)).toEqual(['Day "A B"', 'Day "A  B"']);
+    const textMissing = await uploadInventory(page, root, { capability: "readback", comparison: {
+      days: [1, 2], locations, products, locationField: "warehouse",
+      stock: stock.filter(([day,,p]) => day !== 2 || p !== "q"),
+    } });
+    expect(textMissing.response).toMatchObject({ kind: "comparison", result: { status: "unproven" } });
+    await expect(root.locator("[data-inventory-standing]")).toContainText(
+      '[{"field":"product","value":"q"},{"field":"warehouse","value":1}]');
+    await expect(table).toHaveCount(0);
+    writeFileSync(info.outputPath("text-missing.json"), JSON.stringify(textMissing, null, 2));
+    const missing = await uploadInventory(page, root, { comparison: { days: [1, 2], locations, products,
+      locationField: "warehouse", stock: stock.filter(([day,,p]) => day !== 2 || p !== "q") } });
+    const path = info.outputPath("missing.json");
+    writeFileSync(path, JSON.stringify(missing, null, 2));
+    await info.attach("missing", { contentType: "application/json", path });
+    await expect(root.locator("[data-inventory-standing]")).toContainText("unproven");
+    await expect(table).toHaveCount(0);
+  });
+
   test("bound stock upload preserves typed associations through rebind and recovery", async ({page},info)=>{
     const bytes = readFileSync("scripts/analytical-inventory/lookup/web-expected.json");
     expect(createHash("sha256").update(bytes).digest("hex")).toBe("9277f848aa9e18c2cf97fc72eaf9f44b2fcfe8ef968574c0f1e112ab64cd425f");

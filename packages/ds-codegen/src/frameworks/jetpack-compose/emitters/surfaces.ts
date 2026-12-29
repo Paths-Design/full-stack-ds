@@ -578,9 +578,6 @@ export function emitCoachmarkSurface(ir: ComponentIR): string {
  *     the ring is drawn inside the cell bounds;
  *   - the today ring reuses the declared focus-ring width — the contract
  *     declares no separate today-ring geometry;
- *   - `focus.strategy = "roving"` and the grid's arrow and page keys are not
- *     lowered: every enabled day is a focus stop, and TalkBack and switch
- *     access traverse the grid through its collection semantics;
  *   - today (`aria-current="date"`) is drawn as a ring but not announced: the
  *     JVM has no system-localized "today" and Compose no current-item state;
  *   - formatting is ISO-Gregorian with the locale's digits, so a Buddhist- or
@@ -697,7 +694,9 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`import androidx.compose.foundation.layout.Row`);
   lines.push(`import androidx.compose.foundation.layout.padding`);
   lines.push(`import androidx.compose.foundation.layout.requiredSizeIn`);
+  if (weekdays) lines.push(`import androidx.compose.foundation.layout.requiredWidth`);
   lines.push(`import androidx.compose.foundation.layout.size`);
+  if (weekdays) lines.push(`import androidx.compose.foundation.layout.width`);
   lines.push(`import androidx.compose.foundation.selection.selectable`);
   lines.push(`import androidx.compose.foundation.shape.RoundedCornerShape`);
   lines.push(`import androidx.compose.foundation.text.BasicText`);
@@ -711,6 +710,7 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`import androidx.compose.ui.draw.clip`);
   lines.push(`import androidx.compose.ui.focus.onFocusChanged`);
   lines.push(`import androidx.compose.ui.graphics.Color`);
+  if (weekdays) lines.push(`import androidx.compose.ui.platform.LocalDensity`);
   lines.push(`import androidx.compose.ui.semantics.CollectionInfo`);
   lines.push(`import androidx.compose.ui.semantics.CollectionItemInfo`);
   if (live) lines.push(`import androidx.compose.ui.semantics.LiveRegionMode`);
@@ -722,16 +722,20 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   if (live) lines.push(`import androidx.compose.ui.semantics.liveRegion`);
   lines.push(`import androidx.compose.ui.semantics.semantics`);
   lines.push(`import androidx.compose.ui.text.TextStyle`);
+  if (weekdays) lines.push(`import androidx.compose.ui.text.rememberTextMeasurer`);
+  if (weekdays) lines.push(`import androidx.compose.ui.text.style.TextAlign`);
   lines.push(`import androidx.compose.ui.unit.TextUnit`);
   lines.push(`import androidx.compose.ui.unit.dp`);
   lines.push(`import com.fullstackds.date.FsdsDateGrid`);
   lines.push(`import com.fullstackds.date.FsdsDateGridDay`);
+  lines.push(`import com.fullstackds.focus.rememberDateGridFocus`);
   lines.push(`import com.fullstackds.tokens.LocalFsdsTheme`);
   if (bgSlot || fgSlot || mutedSlot || borderSlot || hoverSlot || selectedBgSlot || selectedFgSlot || todayRingSlot || focusRingSlot) {
     lines.push(`import com.fullstackds.tokens.toFsdsColor`);
   }
   lines.push(`import com.fullstackds.tokens.toFsdsDp`);
   if (captionSizeSlot || daySizeSlot) lines.push(`import com.fullstackds.tokens.toFsdsSp`);
+  if (weekdays) lines.push(`import java.time.DayOfWeek`);
   lines.push(`import java.util.Date`);
   lines.push(`// @generated:end`);
   lines.push(``);
@@ -799,6 +803,7 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`        }`);
   lines.push(`        showMonth(day.date)`);
   lines.push(`    }`);
+  lines.push(`    val dayFocus = rememberDateGridFocus(dateGrid, ${minDateProp?.safeName ?? "null"}, ${maxDateProp?.safeName ?? "null"}, ::showMonth, ::select)`);
   if (consumesTokens) {
     lines.push(`    val fsdsTheme = LocalFsdsTheme.current`);
     lines.push(`    fun layeredSlot(slotName: String): String? {`);
@@ -907,15 +912,33 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`            verticalArrangement = Arrangement.spacedBy(gridGap),`);
   lines.push(`        ) {`);
   if (weekdays) {
-    lines.push(`            Row(horizontalArrangement = Arrangement.spacedBy(gridGap)) {`);
+    lines.push(`            // Choose one localized width for the whole row at the current text scale.`);
+    lines.push(`            val weekdayWidth = cellSize + gridGap`);
+    lines.push(`            val headingWidth = weekdayWidth * dateGrid.weekdays.size`);
+    lines.push(`            val headingStyle = TextStyle(color = ${muted} ?: Color.Unspecified, fontSize = daySize, textAlign = TextAlign.Center)`);
+    lines.push(`            val headingMeasurer = rememberTextMeasurer()`);
+    lines.push(`            val columnPixels = with(LocalDensity.current) { weekdayWidth.roundToPx() }`);
+    lines.push(`            val useNarrow = dateGrid.weekdays.any {`);
+    lines.push(`                headingMeasurer.measure(it.short, style = headingStyle, softWrap = false).size.width > columnPixels`);
+    lines.push(`            }`);
+    lines.push(`            Row(`);
+    lines.push(`                modifier = Modifier.width(headingWidth - gridGap).requiredWidth(headingWidth),`);
+    lines.push(`                verticalAlignment = Alignment.CenterVertically,`);
+    lines.push(`            ) {`);
     lines.push(`                dateGrid.weekdays.forEach { weekday ->`);
     lines.push(`                    Box(`);
-    lines.push(`                        Modifier.size(cellSize).semantics { contentDescription = weekday.long },`);
+    lines.push(`                        Modifier.width(weekdayWidth).requiredSizeIn(minHeight = cellSize)`);
+    lines.push(`                            .clearAndSetSemantics { contentDescription = weekday.long },`);
     lines.push(`                        contentAlignment = Alignment.Center,`);
     lines.push(`                    ) {`);
     lines.push(`                        BasicText(`);
-    lines.push(`                            text = weekday.short,`);
-    lines.push(`                            style = TextStyle(color = ${muted} ?: Color.Unspecified, fontSize = daySize),`);
+    lines.push(`                            text = if (useNarrow) {`);
+    lines.push(`                                DayOfWeek.valueOf(weekday.key).getDisplayName(`);
+    lines.push(`                                    java.time.format.TextStyle.NARROW_STANDALONE, FsdsDateGrid.locale(${localeProp.safeName}),`);
+    lines.push(`                                )`);
+    lines.push(`                            } else weekday.short,`);
+    lines.push(`                            modifier = Modifier.width(weekdayWidth),`);
+    lines.push(`                            style = headingStyle,`);
     lines.push(`                        )`);
     lines.push(`                    }`);
     lines.push(`                }`);
@@ -948,6 +971,8 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`                                .clip(dayShape)`);
   lines.push(`                                .then(if (dayBackground != null) Modifier.background(dayBackground, dayShape) else Modifier)`);
   lines.push(`                                .hoverable(interactionSource, enabled = !day.disabled)`);
+  lines.push(`                                .then(dayFocus(day, column))`);
+  lines.push(`                                .onFocusChanged { focused = it.isFocused }`);
   lines.push(`                                .selectable(`);
   lines.push(`                                    selected = day.selected,`);
   lines.push(`                                    enabled = !day.disabled,`);
@@ -958,7 +983,6 @@ export function emitDateGridSurface(ir: ComponentIR): string {
   lines.push(`                                    contentDescription = day.fullLabel`);
   lines.push(`                                    collectionItemInfo = CollectionItemInfo(rowIndex = row, rowSpan = 1, columnIndex = column, columnSpan = 1)`);
   lines.push(`                                }`);
-  lines.push(`                                .onFocusChanged { focused = it.isFocused }`);
   lines.push(`                                .then(if (dayRing != null && ringWidth > 0.dp) Modifier.border(ringWidth, dayRing, dayShape) else Modifier),`);
   lines.push(`                            contentAlignment = Alignment.Center,`);
   lines.push(`                        ) {`);

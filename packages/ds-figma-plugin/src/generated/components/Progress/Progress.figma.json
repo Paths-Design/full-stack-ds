@@ -57,7 +57,7 @@
       "type": "ProgressVariant",
       "required": false,
       "description": "Progress variant.",
-      "defaultExpr": null,
+      "defaultExpr": "\"linear\"",
       "nodeKind": null
     },
     {
@@ -66,7 +66,7 @@
       "type": "ProgressSize",
       "required": false,
       "description": "Size token.",
-      "defaultExpr": null,
+      "defaultExpr": "\"md\"",
       "nodeKind": null
     },
     {
@@ -75,14 +75,14 @@
       "type": "ProgressIntent",
       "required": false,
       "description": "Visual intent / color.",
-      "defaultExpr": null,
+      "defaultExpr": "\"info\"",
       "nodeKind": null
     },
     {
       "name": "label",
       "safeName": "label",
       "type": "string",
-      "required": false,
+      "required": true,
       "description": "Accessible label.",
       "defaultExpr": null,
       "nodeKind": null
@@ -93,7 +93,7 @@
       "type": "boolean",
       "required": false,
       "description": "Show the percentage label inside the component.",
-      "defaultExpr": null,
+      "defaultExpr": "false",
       "nodeKind": null
     },
     {
@@ -140,22 +140,6 @@
       "selector": ".progress"
     },
     {
-      "property": "motion.duration",
-      "group": "motion",
-      "valueType": "duration",
-      "slot": "progress.design.root.motion.duration",
-      "cssVar": "--fsds-progress-design-root-motion-duration",
-      "cssProperty": "transition-duration",
-      "selectorKey": "root",
-      "part": "root",
-      "defaultValue": "1500ms",
-      "resolvesTo": "progress.motion.duration.indeterminate",
-      "editableTargets": [
-        "web"
-      ],
-      "selector": ".progress"
-    },
-    {
       "property": "background.fill",
       "group": "background",
       "valueType": "color",
@@ -166,6 +150,21 @@
       "part": "track",
       "defaultValue": "#f7f7f7",
       "resolvesTo": "progress.color.track.background",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".progress__track"
+    },
+    {
+      "property": "shape.radius",
+      "group": "shape",
+      "valueType": "dimension",
+      "slot": "progress.design.track.shape.radius",
+      "cssVar": "--fsds-progress-design-track-shape-radius",
+      "cssProperty": "border-radius",
+      "selectorKey": "track",
+      "part": "track",
+      "defaultValue": "999px",
       "editableTargets": [
         "web"
       ],
@@ -281,17 +280,109 @@
         "web"
       ],
       "selector": ".progress--danger .progress__fill"
+    },
+    {
+      "property": "shape.radius",
+      "group": "shape",
+      "valueType": "dimension",
+      "slot": "progress.design.condition-f391690cb91b.shape.radius",
+      "cssVar": "--fsds-progress-design-condition-f391690cb91b-shape-radius",
+      "cssProperty": "border-radius",
+      "selectorKey": ".progress--circular .progress__track",
+      "part": null,
+      "defaultValue": "50%",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".progress--circular .progress__track"
+    },
+    {
+      "property": "appearance.opacity",
+      "group": "appearance",
+      "valueType": "number",
+      "slot": "progress.design.condition-ebc7df489d24.appearance.opacity",
+      "cssVar": "--fsds-progress-design-condition-ebc7df489d24-appearance-opacity",
+      "cssProperty": "opacity",
+      "selectorKey": ".progress[aria-valuenow] .progress__fill",
+      "part": null,
+      "defaultValue": "1",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".progress[aria-valuenow] .progress__fill"
     }
   ],
   "motion": {
     "realization": "descriptor-only",
     "facts": {
-      "reducedMotion": null,
+      "reducedMotion": "respect",
       "ports": [],
       "honorsReducedMotion": true,
       "countdown": null,
       "sequence": null,
-      "loops": [],
+      "loops": [
+        {
+          "name": "indeterminate",
+          "target": {
+            "name": "fill",
+            "semanticElement": "div",
+            "isCompound": false,
+            "isRootOnly": false,
+            "nativeTag": "span",
+            "details": {
+              "tag": "span",
+              "description": "Visual fill segment sized from the current progress value.",
+              "role": "decoration"
+            }
+          },
+          "driver": "repeat",
+          "effect": {
+            "kind": "opacity",
+            "keyframes": [
+              {
+                "offset": 0,
+                "value": 0.3
+              },
+              {
+                "offset": 0.5,
+                "value": 1
+              },
+              {
+                "offset": 1,
+                "value": 0.3
+              }
+            ]
+          },
+          "timing": {
+            "duration": {
+              "name": "progress.motion.duration.indeterminate",
+              "cssVar": "--fsds-progress-motion-duration-indeterminate",
+              "category": "motion",
+              "layer": "core",
+              "source": "tokens-sidecar",
+              "isLiteral": false,
+              "resolvesTo": "core.motion.duration.extra.long1",
+              "rawValue": "1500ms"
+            },
+            "multiplier": 1,
+            "easing": {
+              "cubicBezier": [
+                0,
+                0,
+                1,
+                1
+              ]
+            }
+          },
+          "reducedMotion": {
+            "value": 1
+          },
+          "realization": {
+            "web": "css-keyframes",
+            "nonWeb": "unrealized"
+          }
+        }
+      ],
       "transitions": []
     }
   },
@@ -330,15 +421,18 @@
     "valueModifiers": [
       {
         "propName": "variant",
-        "safeName": "variant"
+        "safeName": "variant",
+        "defaultExpr": "\"linear\""
       },
       {
         "propName": "size",
-        "safeName": "size"
+        "safeName": "size",
+        "defaultExpr": "\"md\""
       },
       {
         "propName": "intent",
-        "safeName": "intent"
+        "safeName": "intent",
+        "defaultExpr": "\"info\""
       }
     ],
     "booleanModifiers": []
@@ -382,7 +476,7 @@
           "--fsds-progress-color-fill-success": "var(--fsds-semantic-color-status-success, #497f21)",
           "--fsds-progress-color-fill-warning": "var(--fsds-semantic-color-status-warning, #ae5d00)",
           "--fsds-progress-color-fill-danger": "var(--fsds-semantic-color-status-danger, #d92d2e)",
-          "display": "block",
+          "display": "flex",
           "box-sizing": "border-box",
           "padding-block-start": "var(--fsds-box-model-padding-block-start)",
           "padding-block-end": "var(--fsds-box-model-padding-block-end)",
@@ -392,11 +486,13 @@
           "width": "var(--fsds-box-model-width)",
           "min-width": "var(--fsds-box-model-min-width)",
           "max-width": "var(--fsds-box-model-max-width)",
-          "height": "var(--fsds-box-model-height)",
+          "height": "auto",
           "min-height": "var(--fsds-box-model-min-height)",
           "max-height": "var(--fsds-box-model-max-height)",
           "color": "var(--fsds-progress-color-text, #474647)",
-          "transition-duration": "var(--fsds-progress-motion-duration-indeterminate, 1500ms)"
+          "flex-direction": "column",
+          "--fsds-progress-thickness": "8px",
+          "--fsds-progress-diameter": "40px"
         }
       },
       {
@@ -405,8 +501,9 @@
           "background-color": "var(--fsds-progress-color-track-background, #f7f7f7)",
           "display": "block",
           "width": "100%",
-          "height": "100%",
-          "overflow": "hidden"
+          "height": "var(--fsds-progress-thickness)",
+          "overflow": "hidden",
+          "border-radius": "999px"
         }
       },
       {
@@ -449,6 +546,68 @@
         "selector": ".progress--danger .progress__fill",
         "declarations": {
           "background-color": "var(--fsds-progress-color-fill-danger, #d92d2e)"
+        }
+      },
+      {
+        "selector": ".progress--sm",
+        "declarations": {
+          "--fsds-progress-thickness": "4px",
+          "--fsds-progress-diameter": "24px"
+        }
+      },
+      {
+        "selector": ".progress--md",
+        "declarations": {
+          "--fsds-progress-thickness": "8px",
+          "--fsds-progress-diameter": "40px"
+        }
+      },
+      {
+        "selector": ".progress--lg",
+        "declarations": {
+          "--fsds-progress-thickness": "12px",
+          "--fsds-progress-diameter": "64px"
+        }
+      },
+      {
+        "selector": ".progress--circular .progress__track",
+        "declarations": {
+          "width": "var(--fsds-progress-diameter)",
+          "height": "var(--fsds-progress-diameter)",
+          "border-radius": "50%",
+          "mask-image": "radial-gradient(farthest-side, transparent calc(100% - var(--fsds-progress-thickness)), #000 0)"
+        }
+      },
+      {
+        "selector": ".progress--circular .progress__fill",
+        "declarations": {
+          "width": "100%",
+          "mask-image": "conic-gradient(#000 calc(var(--fsds-progress-fill-width, 25) * 1%), transparent 0)"
+        }
+      },
+      {
+        "selector": ".progress:not([aria-valuenow]) .progress__fill",
+        "declarations": {
+          "width": "35%"
+        }
+      },
+      {
+        "selector": ".progress--circular:not([aria-valuenow]) .progress__fill",
+        "declarations": {
+          "width": "100%"
+        }
+      },
+      {
+        "selector": ".progress[aria-valuenow] .progress__fill",
+        "declarations": {
+          "animation": "none",
+          "opacity": "1"
+        }
+      },
+      {
+        "selector": ".progress:not([aria-valuenow]) .progress__value",
+        "declarations": {
+          "display": "none"
         }
       }
     ],

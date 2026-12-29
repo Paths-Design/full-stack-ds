@@ -19,6 +19,8 @@ const componentAxeOptions = {
   },
 };
 
+const requiredProps = { "label": "placeholder" };
+
 describe("Progress — unit", () => {
   it("renders with default props", async () => {
     const { element } = await renderElement("fsds-progress");
@@ -88,7 +90,7 @@ describe("Progress — unit", () => {
 
 describe("Progress — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-progress", { "label": "Test Progress" }, [{"html":"<span>content</span>"}]);
+    const { element } = await renderElement("fsds-progress", { "label": "Test Progress" });
     const results = await axe(element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
@@ -114,6 +116,7 @@ function classTokens(element: Element | null | undefined): string[] {
 }
 
 async function renderElement(tagName: string, props: Record<string, unknown> = {}, content: AccessibilityContent[] = []): Promise<RenderedElement> {
+  await customElements.whenDefined(tagName);
   const element = document.createElement(tagName) as LitTestElement;
   for (const fixture of content) {
     const template = document.createElement("template");
@@ -122,12 +125,7 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
     if (child && fixture.slotName) child.slot = fixture.slotName;
     element.append(template.content.cloneNode(true));
   }
-  const container = document.createElement("div");
-  container.append(element);
-  renderedContainers.add(container);
-  document.body.append(container);
-  await customElements.whenDefined(tagName);
-  for (const [key, value] of Object.entries(props)) {
+  for (const [key, value] of Object.entries({ ...requiredProps, ...props })) {
     (element as unknown as Record<string, unknown>)[key] = value;
     if (typeof value === "boolean") {
       if (value) element.setAttribute(key, "");
@@ -135,6 +133,10 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
       element.setAttribute(key, String(value));
     }
   }
+  const container = document.createElement("div");
+  container.append(element);
+  renderedContainers.add(container);
+  document.body.append(container);
   element.requestUpdate?.();
   await element.updateComplete;
   // Named slots can schedule one follow-up render via slotchange.
@@ -145,5 +147,27 @@ async function renderElement(tagName: string, props: Record<string, unknown> = {
 // @generated:end
 
 // @custom:start tests
+import { LitElement } from "lit";
+
+it.each(["linear", "circular"])("restores the absent %s fill when the value attribute is removed", async variant => {
+  const { element } = await renderElement("fsds-progress", { variant, label: "التقدم" });
+  if (!(element instanceof LitElement)) throw new Error("Expected an upgraded Lit element");
+  const fill = element.shadowRoot!.querySelector<HTMLElement>(".progress__fill")!;
+  const bar = element.shadowRoot!.querySelector('[role="progressbar"]')!;
+  const width = () => fill.style.getPropertyValue("--fsds-progress-fill-width");
+  expect(width()).toBe("");
+  element.setAttribute("value", "50");
+  await element.updateComplete;
+  expect(width()).toBe("50");
+  expect(bar.getAttribute("aria-valuenow")).toBe("50");
+  element.removeAttribute("value");
+  await element.updateComplete;
+  expect(bar.hasAttribute("aria-valuenow")).toBe(false);
+  expect(width()).toBe("");
+  element.setAttribute("value", "0");
+  await element.updateComplete;
+  expect(bar.getAttribute("aria-valuenow")).toBe("0");
+  expect(width()).toBe("0");
+});
 
 // @custom:end

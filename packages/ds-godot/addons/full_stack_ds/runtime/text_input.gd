@@ -85,8 +85,11 @@ func _wire_label_relation(value: Variant) -> void:
 
 func set_value_without_notify(next: String) -> void:
 	_assigned = true
-	_syncing = true
 	_current = next
+	# Reassigning a native edit clears the caret, selection and undo history.
+	if text == next:
+		return
+	_syncing = true
 	text = next
 	_syncing = false
 
@@ -100,15 +103,27 @@ func request_value(next: String) -> void:
 func _on_text_changed(next: String) -> void:
 	if _syncing or next == _current:
 		return
-	if not editable or controlled:
+	if controlled and editable:
+		# Keep the accepted channel unchanged while the owner decides. LineEdit
+		# already holds the proposed text. Only reconcile a refusal or rewrite.
+		var column := caret_column
+		value_requested.emit(next)
+		if text != _current:
+			# A refused insertion should leave the next key at the original
+			# insertion point, including in the middle of the field.
+			var inserted := next.length() - _current.length()
+			if inserted > 0 and column >= inserted and next.erase(column - inserted, inserted) == _current:
+				column -= inserted
+			set_value_without_notify(_current)
+			caret_column = mini(column, _current.length())
+		return
+	if not editable:
 		_syncing = true
 		text = _current
 		_syncing = false
-		if not editable:
-			return
-	else:
-		_current = next
-		_assigned = true
+		return
+	_current = next
+	_assigned = true
 	value_requested.emit(next)
 
 func _apply_colors() -> void:

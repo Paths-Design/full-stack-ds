@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { corpusIR } from "../corpus-fixtures.js";
+import { buildComponentIR } from "../../ir.js";
+import { corpusIR, loadCorpusContract } from "../corpus-fixtures.js";
 import { generateVueHookSource } from "./hook-source.js";
 
 describe("generateVueHookSource — real corpus contracts", () => {
@@ -41,10 +42,11 @@ describe("generateVueHookSource — real corpus contracts", () => {
     expect(source).toContain(`useScrollLock`);
   });
 
-  it("emits anchor-toggle wiring for Toast's auto-dismiss surface", () => {
+  it("binds Toast Escape to its item without document or pointer dismissal", () => {
     const source = generateVueHookSource(corpusIR("Toast"));
 
-    expect(source).toContain(`useAnchorToggle`);
+    expect(source).not.toMatch(/AnchorToggle|useDismissal|createDismissal|DismissalController/);
+    expect(source).toContain("handleItemKeydown");
     expect(source).toContain(`export interface UseToastOptions`);
   });
 
@@ -58,21 +60,33 @@ describe("generateVueHookSource — real corpus contracts", () => {
 });
 
 describe("CODEGEN-EMIT-LINT-HYGIENE-01: vue hook import hygiene", () => {
-  it("Toast imports only what its types+hook text references (no ref, no useControllableState)", () => {
+  it("Toast imports only the state primitive it consumes", () => {
     const source = generateVueHookSource(corpusIR("Toast"));
 
     expect(source).toContain(`import { type Ref } from "vue";`);
     expect(source).toContain(
-      `import { useAnchorToggle } from "../../primitives/index.js";`,
+      `import { useControllableState } from "../../primitives/index.js";`,
     );
-    expect(source).not.toContain("useControllableState");
+    expect(source).not.toContain("useAnchorToggle");
   });
 
-  it("Command's hook never references ref( so it must not import ref", () => {
+  it("Command imports the panel ref used by its open-gated focus trap", () => {
     const source = generateVueHookSource(corpusIR("Command"));
 
-    expect(source).toContain(`import { type Ref } from "vue";`);
-    expect(source).not.toMatch(/import \{[^}]*\bref\b[^}]*\} from "vue";/);
+    expect(source).toContain(`import { ref, type Ref } from "vue";`);
+    expect(source).toContain("const panelRef = ref<HTMLElement | null>(null);");
+    expect(source).toMatch(/useFocusTrap\(panelRef, \{\s*active: open,/);
+    const contract = loadCorpusContract("Command");
+    contract.focus!.strategy = "manual";
+    const manual = buildComponentIR(contract);
+    expect(manual.interaction?.focusContainer).toBe(false);
+    const withoutTrap = generateVueHookSource(manual);
+    expect(withoutTrap).toContain("useDismissal({");
+    expect(withoutTrap).not.toContain("panelRef");
+    expect(withoutTrap).not.toContain("useAnchorToggle");
+    expect(withoutTrap).not.toContain("useFocusTrap");
+    expect(withoutTrap).toContain(`import { type Ref } from "vue";`);
+    expect(withoutTrap).not.toMatch(/import \{[^}]*\bref\b[^}]*\} from "vue";/);
   });
 
   it("Tabs keeps the full compound import set it actually uses", () => {

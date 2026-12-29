@@ -1,0 +1,71 @@
+id: REL-ENUM-RECOVERY-01
+title: 'Require independent retained readings to recover reported analytical enum values'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Require joint retained observations to distinguish each derived enum value while preserving open Stage 2 standings'
+created_at: '2026-12-18T07:25:39.009Z'
+updated_at: '2026-12-27T04:16:31.099Z'
+created_by_session: '01a284d4-3255-7c70-a3e8-812f003341c4'
+blast_radius:
+  modules:
+    - 'analytical'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/analytical/final-quotient.ts'
+    - 'packages/ds-codegen/src/analytical/final-quotient.test.ts'
+    - 'packages/ds-codegen/src/analytical/subtraction.ts'
+    - 'packages/ds-contracts/analytical-fixtures/subtraction-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/subtraction-stage2-enum-leaf.json'
+    - 'packages/ds-contracts/analytical-fixtures/closures-stage2.json'
+    - 'packages/ds-contracts/analytical-fixtures/erasure-footprints.json'
+    - 'packages/ds-contracts/analytical-fixtures/stage2-freeze.json'
+    - 'packages/ds-contracts/analytical-fixtures/evidence-map.json'
+    - 'docs/architecture/analytical-relation-doctrine.md'
+  out: []
+invariants:
+  - 'No changes to semantic outcomes, primitive standing, legacy evidence, oracle or closure obligations. Preserve distinction between implied necessity and full recoverability.'
+acceptance:
+  - id: A1
+    given: 'declared enum leaf recovery'
+    when: 'one pair collapses two other values or no independent carrier survives'
+    then: 'reject even if self or substring appears in explanatory prose'
+  - id: A2
+    given: 'live retained members of the declared enum'
+    when: 'their joint reads distinguish every member'
+    then: 'accept independent of order and preserve binary control'
+  - id: A3
+    given: 'authority digest changes'
+    when: 'checking analytical ledgers'
+    then: 'existing outcomes and standings preserved and each drift check passes while open subtraction and closures remain visible'
+non_functional: {}
+contracts:
+  - name: 'enum-recovery'
+    type: behavior
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Integrated 25 checks pass. Empty, self-only, substring and insufficient retained pairs rejected. Independent enum/main.json 18 observations matched. Witnessed-only experiment main-settled.json reproduced two collisions."
+    recorded_at: "2026-12-18T07:52:49.521Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/final-quotient.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/final-quotient.test.ts
+    commit_sha: ef59dffb27aac231dda28ec740a3c8f09f1b5ea6
+  - criterion_id: A2
+    status: pass
+    evidence_ref: Joint sufficient subsets and their reversals recover seven and four classes. Binary control recovers two. Separate primitive survival still applies.
+    recorded_at: "2026-12-18T07:52:50.930Z"
+    command: pnpm exec vitest run packages/ds-codegen/src/analytical/final-quotient.test.ts
+    exit_code: 0
+    artifact_path: packages/ds-codegen/src/analytical/final-quotient.test.ts
+    commit_sha: ef59dffb27aac231dda28ec740a3c8f09f1b5ea6
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "166 erasures and 130 verdicts match. Footprints zero illegal over 223, 22 consistent closures, final quotient passes. Subtraction and closure gates exit 1 with 65 plus 4 plus 2 unresolved and 22 provisional. No ratification."
+    recorded_at: "2026-12-18T07:52:52.343Z"
+    command: "pnpm run analytical:freeze:check"
+    exit_code: 0
+    artifact_path: packages/ds-contracts/analytical-fixtures/stage2-freeze.json
+    commit_sha: ef59dffb27aac231dda28ec740a3c8f09f1b5ea6

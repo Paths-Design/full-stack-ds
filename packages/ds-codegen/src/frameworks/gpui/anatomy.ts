@@ -18,6 +18,7 @@
 import type { ComponentIR, DomNodeIR } from '../../ir.js';
 import { hasChildrenPlaceholder } from '../../ir.js';
 import { collectDomSlots } from '../native-emission-class.js';
+import { canHostFormattedValue } from '../native-formatted-content.js';
 import { classifyProp, loadBoundary, type GpuiBoundary } from './boundary.js';
 import { supported, validScalar } from './style-vocabulary.js';
 import type { GpuiActivationPlan, GpuiCallbackPlan, GpuiOmission, GpuiPlan, GpuiPresencePlan, GpuiRefPlan, GpuiStyleOmission, GpuiStylePlan, GpuiValueChannelPlan } from './plan-types.js';
@@ -210,7 +211,7 @@ function omit(state: AnatomyState, omission: GpuiOmission): void {
 }
 
 /** Strip facts the anatomy projection cannot carry, recording each one. */
-function transformNode(node: DomNodeIR, state: AnatomyState): DomNodeIR | null {
+function transformNode(node: DomNodeIR, state: AnatomyState, root = node): DomNodeIR | null {
   if (node.componentRef) {
     // By-reference composition: the node renders a retained child component.
     // Nested references become that child's content; other nested children are
@@ -240,6 +241,8 @@ function transformNode(node: DomNodeIR, state: AnatomyState): DomNodeIR | null {
     return null;
   }
   const copy: DomNodeIR = structuredClone(node);
+  // Project each original child so host checks can verify its direct parent.
+  copy.children = [...node.children];
   if (copy.projectedCollection) {
     const collection = copy.projectedCollection;
     const support = boundaryReason(state.boundary, 'anatomy-projected-collection', 'projected child separator insertion has no GPUI lowering');
@@ -260,7 +263,13 @@ function transformNode(node: DomNodeIR, state: AnatomyState): DomNodeIR | null {
   }
   if (copy.content && !('transform' in copy.content)) {
     const content = copy.content;
-    if (content.kind === 'prop' && !state.realizedText.has(content.prop)) {
+    if (content.kind === 'prop' && content.format) {
+      omit(state, { kind: 'content', source: copy.part ?? 'root', ...boundaryReason(state.boundary, 'anatomy-formatted-content', 'numeric formatting has no GPUI callback') });
+      copy.content = undefined;
+      if (canHostFormattedValue(root, node)) {
+        copy.children.push({ ...emptyRoot(), tag: 'children', part: undefined });
+      }
+    } else if (content.kind === 'prop' && !state.realizedText.has(content.prop)) {
       omit(state, { kind: 'content', source: copy.part ?? 'root', ...boundaryReason(state.boundary, 'anatomy-content', 'content prop is not realized by this projection') });
       copy.content = undefined;
     } else if (content.kind !== 'prop' && content.kind !== 'literal') {
@@ -354,7 +363,7 @@ function transformNode(node: DomNodeIR, state: AnatomyState): DomNodeIR | null {
   }
   const children: DomNodeIR[] = [];
   for (const child of copy.children) {
-    const transformed = transformNode(child, state);
+    const transformed = transformNode(child, state, root);
     if (transformed) children.push(transformed);
   }
   copy.children = children;

@@ -826,6 +826,17 @@
       "via": "walker.ts (Expansion)/ExpansionControl: the conditional label content becomes the runtime trigger label painted from the declared expanded/collapsed label props."
     },
     {
+      "id": "anatomy-formatted-numeric-content",
+      "match": [
+        "contract:/anatomy/dom/content",
+        "contract:/anatomy/dom/**/children/*/content"
+      ],
+      "valuePattern": "^format:",
+      "disposition": "pending",
+      "phase": "P4",
+      "reason": "Numeric callback formatting has no native delegate projection. The text host and existing native behavior remain; the formatter callback is not treated as a string property."
+    },
+    {
       "id": "anatomy-content-string-prop-lowered",
       "match": ["contract:/anatomy/dom/content", "contract:/anatomy/dom/content/**", "contract:/anatomy/dom/**/children/*/content", "contract:/anatomy/dom/**/children/*/content/**"],
       "requiresAny": [{ "match": ["contract:/props/*/members/*/propType/kind"], "valueIn": ["string"] }],
@@ -1393,7 +1404,7 @@
     {
       "id": "prop-motion-loop-refused",
       "match": ["contract:/props/*/members/plain:ariaHidden/**", "contract:/props/*/members/plain:label/**", "contract:/props/*/members/plain:inline/**", "contract:/props/*/members/plain:showAfterMs/**", "contract:/props/*/members/plain:size/**", "contract:/props/*/members/plain:thickness/**"],
-      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}, {"match": ["contract:/motion/loops/*/driver/kind"], "valueIn": ["repeat"]}],
+      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}],
       "disposition": "refused",
       "reason": "The aria-hidden/label wiring, the inline/delay presentation and the size/thickness variant knobs are withheld: the runtime renders a decorative rotating visual with an explicit reduced-motion input and no assistive labels, delay/inline behaviour or native variant-carrier projection."
     },
@@ -1782,6 +1793,19 @@
       "via": "walker.ts (Command)/CommandControl: the open and search channels are exposed as generated API with commit/request semantics; the palette owns no second selected-channel realisation."
     },
     {
+      "id": "web-result-filter-refused",
+      "match": [
+        "contract:/resultFilter/inputPart",
+        "contract:/resultFilter/itemPart",
+        "contract:/resultFilter/queryChannel",
+        "contract:/resultFilter/enabledProp",
+        "contract:/resultFilter/predicateProp",
+        "contract:/resultFilter/valueAttribute"
+      ],
+      "disposition": "refused",
+      "reason": "CommandControl exposes search state and consumer slots. It does not filter slotted result items or read DOM option attributes."
+    },
+    {
       "id": "channels",
       "match": ["contract:/channels/**"],
       "disposition": "lowered",
@@ -1805,7 +1829,7 @@
     {
       "id": "types-motion-loop-refused",
       "match": ["contract:/types/**"],
-      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}, {"match": ["contract:/motion/loops/*/driver/kind"], "valueIn": ["repeat"]}],
+      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}],
       "disposition": "refused",
       "reason": "The size/thickness unions only back the withheld variant carriers; no generated option type is claimed."
     },
@@ -1864,7 +1888,7 @@
     {
       "id": "variants-motion-loop-refused",
       "match": ["contract:/variants/**"],
-      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}, {"match": ["contract:/motion/loops/*/driver/kind"], "valueIn": ["repeat"]}],
+      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}],
       "disposition": "refused",
       "reason": "The authored size/thickness variant conditions are carried by custom-property and descendant-modifier selectors that the native carrier projection does not express; no variant attributes are generated."
     },
@@ -1889,14 +1913,14 @@
     {
       "id": "motion-loops-lowered",
       "match": ["contract:/motion/loops/**"],
-      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}, {"match": ["contract:/motion/loops/*/driver/kind"], "valueIn": ["repeat"]}],
+      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}],
       "disposition": "lowered",
       "via": "walker.ts (MotionLoop)/MotionLoopControl: the declared full-turn repeat rotation loop becomes the runtime rotation of the declared target on its declared period and easing."
     },
     {
       "id": "motion-loop-reduced-lowered",
       "match": ["contract:/motion/reducedMotion"],
-      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}, {"match": ["contract:/motion/loops/*/driver/kind"], "valueIn": ["repeat"]}],
+      "requiresAny": [{"match": ["contract:/motion/loops/*/effect/kind"], "valueIn": ["rotation"]}],
       "disposition": "lowered",
       "via": "walker.ts (MotionLoop)/MotionLoopControl: the declared respect preference is honoured through the explicit ReducedMotion input, which holds the loop's authored static value; OS preference integration is not claimed."
     },
@@ -2002,6 +2026,21 @@
       "requiresAny": [{ "match": ["contract:/transfer/valueChannel"], "valueIn": ["selection"] }],
       "disposition": "lowered",
       "via": "walker.ts (Transfer)/TransferControl: the declared transfer value channel and options prop drive the runtime dual-list derivation."
+    },
+    {
+      "id": "interaction-external-trigger-list",
+      "match": ["contract:/interaction/triggers"],
+      "requiresAny": [{ "match": ["contract:/resultFilter/inputPart"] }],
+      "disposition": "refused",
+      "reason": "An empty trigger collection declares no trigger to render. CommandControl exposes the open channel to the caller."
+    },
+    {
+      "id": "result-surface-behavior",
+      "match": ["contract:/focus/strategy", "contract:/focus/orientation", "contract:/focus/wrap", "contract:/interaction/presence"],
+      "requiresAny": [{ "match": ["contract:/resultFilter/inputPart"] }],
+      "disposition": "pending",
+      "phase": "P4",
+      "reason": "CommandControl hides the permanent dialog via display. It does not unmount it, trap focus or navigate projected results."
     },
     {
       "id": "interaction-close-operation",
@@ -2538,6 +2577,12 @@
       "requiresAny": [{ "match": ["contract:/transfer/valueChannel"], "valueIn": ["selection"] }],
       "disposition": "refused",
       "reason": "The transfer list min-size presentations depend on the authored list markup the runtime recreates without those size slots; they are withheld rather than emitted partially."
+    },
+    {
+      "id": "styles-custom-dimensions",
+      "match": ["styles:/*/--fsds-*-diameter/**", "styles:/*/--fsds-*-thickness/**"],
+      "disposition": "lowered",
+      "via": "uss.ts emits component-scoped scalar variables on the owning selector and each variant. Track width and height reference those definitions."
     },
     {
       "id": "styles-logical-minimum-inline-size-refused",

@@ -1,0 +1,10 @@
+{
+  "law": "The analytical difference between two complete, differently ordered subtotal operands belongs to order. Renaming declarations with every reference cannot turn that difference into a change of membership.",
+  "base": "FX_PROJECT_DROPS_NEST_LEVEL",
+  "sources": ["aggregate-to-grain/orchard/orchard/0/correct","aggregate-to-grain/orchard/orchard/0/permutation"],
+  "maps": ["identity","owners","fields","both"],
+  "cross": "independent map on each side. Both raw operands have the same multiset after name blinding. Outcomes are admissible and illegal with only REL_GRAIN_SUBTOTAL_MISMATCH on the renamed orchard.",
+  "orderAccepted":16,
+  "incidenceAccepted":0,
+  "incidenceRefusal":"DIFFERENCE_MISATTRIBUTED"
+}

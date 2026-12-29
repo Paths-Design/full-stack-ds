@@ -137,7 +137,16 @@
                   },
                   "bindings": {
                     "aria-label": "message:close"
-                  }
+                  },
+                  "children": [
+                    {
+                      "componentRef": "fsds.Icon",
+                      "attrs": {
+                        "name": "x",
+                        "size": "sm"
+                      }
+                    }
+                  ]
                 }
               ]
             },

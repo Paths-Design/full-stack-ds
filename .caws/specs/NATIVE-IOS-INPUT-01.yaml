@@ -1,0 +1,44 @@
+id: NATIVE-IOS-INPUT-01
+title: 'Preserve settled segmented edits through the iOS input lifecycle'
+mode: fix
+lifecycle_state: active
+created_at: '2026-12-26T17:57:16.428Z'
+updated_at: '2026-12-26T19:16:42.048Z'
+created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
+blast_radius:
+  modules:
+    - 'React Native iOS input and CocoaPods integration'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-react-native/ios'
+    - 'packages/ds-react-native/FsdsInput.podspec'
+    - 'packages/ds-react-native/react-native.config.cjs'
+    - 'packages/ds-react-native/package.json'
+    - 'packages/ds-react-native/src/primitives/settled-text-input.tsx'
+    - 'packages/ds-react-native/src/primitives/settled-text-input.test.tsx'
+    - scripts/release-package-check/verify.mjs
+    - scripts/release-package-check/native-ios.mjs
+    - scripts/release-package-check/native-ios.test.mjs
+  out: []
+invariants:
+  - 'Preserve public API, native editable fields and accessibility, controlled owner authority, Android behavior and no publication.'
+acceptance:
+  - id: A1
+    given: 'an external installed React Native package'
+    when: 'autolinked via CocoaPods'
+    then: 'compile the packed adapter and exercise its real iOS fields without local source substitution'
+  - id: A2
+    given: 'active marked text'
+    when: 'composition changes or is cancelled'
+    then: 'no provisional request, focus move or completion and exactly one edit after confirmation'
+  - id: A3
+    given: 'rapid input and controlled refusal'
+    when: 'six characters arrive'
+    then: 'preserve order, accessible cells and accepted focus without duplicate completion or unauthorized edits'
+non_functional: {}
+contracts:
+  - name: 'otp'
+    type: behavior
+    path: 'packages/ds-contracts/components/OTP/OTP.contract.json'

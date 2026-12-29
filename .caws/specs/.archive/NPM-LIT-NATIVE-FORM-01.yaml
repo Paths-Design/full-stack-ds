@@ -1,0 +1,50 @@
+id: NPM-LIT-NATIVE-FORM-01
+title: 'Associate Lit controls with native outer forms and synchronize values and validity'
+mode: fix
+lifecycle_state: archived
+resolution: completed
+closure_notes: 'Verified Lit native submission, validation, synchronous edits, files, controlled state and form reset for the named controls across three browser engines.'
+created_at: '2026-12-19T22:54:13.557Z'
+updated_at: '2026-12-27T04:16:19.060Z'
+created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
+blast_radius:
+  modules:
+    - 'Lit form serialization, validation and control reset'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-codegen/src/frameworks/lit'
+    - 'packages/ds-lit/src'
+  out: []
+invariants:
+  - 'Form participation follows contract facts and native successful controls. Controlled values remain authoritative.'
+acceptance:
+  - id: A1
+    given: 'named and unnamed shadow inputs, text fields, checkbox, switch and radio controls'
+    when: 'filled, validated and serialized by an outer form'
+    then: 'appropriate native entries and validity agree with light DOM controls'
+  - id: A2
+    given: 'a reset, form move or fieldset disable'
+    when: 'the installed Lit consumer observes controls and FormData'
+    then: 'state, association, validation and successful controls track the current form and defaults'
+non_functional: {}
+contracts:
+  - name: 'form-participation'
+    type: behavior
+    path: 'packages/ds-lit/src/primitives/form-association.ts'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Immediate text and checkbox callbacks, outer form validation, successful native entries, empty and selected File and omitted button values match the tested references in Chromium 148, Firefox 150 and WebKit 26.4. Raw sync and file observations in .caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04. The 11 focused controller tests also passed."
+    recorded_at: "2026-12-19T23:52:51.446Z"
+    command: "node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/sync.mjs /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04 && node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/types.mjs /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04"
+    exit_code: 0
+    commit_sha: "0400bb787a53f3fa0b0827e355ad73dbdb311f3f"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "All six installed native reference stages and controlled refusal, parent acceptance, silent reset, explicit ownership and disabled survival passed on the same three engines. See .caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/final-forms.log and packed-04/controlled-*.json. Input, TextField, Checkbox, Switch and RadioGroup only."
+    recorded_at: "2026-12-19T23:52:54.834Z"
+    command: node /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/extra.mjs /Users/darianrosebrook/Desktop/Projects/full-stack-ds/.caws/state/release-evidence/NPM-LIT-NATIVE-FORM-01/packed-04 chromium webkit firefox
+    exit_code: 0
+    commit_sha: "0400bb787a53f3fa0b0827e355ad73dbdb311f3f"

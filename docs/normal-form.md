@@ -4,9 +4,17 @@ authority: architecture
 status: active
 title: The Normal Form of Compositional Systems
 owner: "@darianrosebrook"
-updated: 2026-10-18
-verified_at_commit: d2ade4e91
+updated: 2026-12-26
+verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
 governs:
+  - fsds.targets.json
+  - packages/ds-codegen/src/validation/admission-descriptor.ts
+  - packages/ds-codegen/src/cli.ts
+  - packages/ds-codegen/src/box-model.ts
+  - packages/ds-codegen/src/list-ownership.ts
+  - packages/ds-codegen/src/form-submission.ts
+  - packages/ds-codegen/src/active-descendant-source.ts
+  - packages/ds-lit/src/primitives/form-association.ts
   - packages/ds-contracts/**/*.contract.json
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-contracts/primitives/Stack.primitive.json
@@ -23,25 +31,22 @@ governs:
 
 # The Normal Form of Compositional Systems
 
-This repository is not, primarily, a design system. It is a falsifiable claim about compositional systems, with a design system as the existence proof.
+This design system tests a hypothesis about systems that assemble higher-order artifacts from smaller ones under shared constraints.
 
-The claim, stated plainly:
+> Compositional systems that preserve meaning across heterogeneous targets, regenerate safely and survive transfer to new substrates converge on one architectural shape. The seven properties below are proposed as necessary and jointly sufficient for those outcomes.
 
-> Compositional systems — systems where higher-order artifacts are assembled from lower-order ones under shared constraints — converge on a single architectural shape. That shape can be written down. Systems that conform to it compose cleanly across heterogeneous targets, regenerate safely, and survive transfer to new substrates. Systems that resist it accumulate a predictable family of symptoms — shadow files, stubbed-out implementations, force-pushes around quality gates, runtime drift between layers, irreproducible builds — that no amount of after-the-fact tooling fully fixes.
+That is a claim about observable results. A competing system that achieves the same results without one of the properties would refute necessity. An implementation with all seven that loses consumer behavior under composition would challenge sufficiency. Both tests require independently specified outcomes. This repository provides one case to examine.
 
-The constraint of "<!-- component-count -->55 components, 1 rendered primitive, <!-- web-framework-count -->5 Web DOM frameworks" exists to test this claim — a constraint now carried by <!-- registered-target-count -->12 registered codegen targets: the five web frameworks plus React Native (rail-admitted, a different substrate) and, outside the rail, Figma descriptors, SwiftUI, Jetpack Compose, GPUI, and the bounded Unity UI Toolkit and Godot Control pilots. The five web frameworks remain the falsification surface with teeth — the only family proven end-to-end, from emission through admission to runtime — while the native targets are the adversarial extension of the same test at graded proof strength. If the same contract can drive React (function components with hooks), Vue (reactive composables), Svelte (compiler-driven runes), Angular (signals with dependency injection), and Lit (web components with reactive controllers) without leaking implementation detail into any of them — and without the contract growing per-framework escape hatches — then the contract is at the right level of abstraction for those realized facts. If it cannot, the abstraction leak should appear as target friction. Agreement across targets still does not establish that a contract fact is correct—or even influential—which is measured separately through authored review and contract mutation.
-
-This document names the architectural shape, identifies the load-bearing pieces of this codebase that encode it, and states the falsification conditions. It is intended for readers who want to evaluate the architecture as a claim, not just use the codegen.
+The Web DOM targets put pressure on the same contract through hooks, reactive templates, dependency injection and custom elements. If a target needs to infer the meaning of an action from a component name, the abstraction has leaked. If every target agrees on an action that does nothing, the leakage test alone misses the defect. Change the declared fact and observe the effect in a real consumer.
 
 ## Evidence status
 
 This document argues from one concrete codebase. The current evidence is:
 
-- <!-- component-count -->55 component contracts generated through one primitive. (Count is loader-derived — `contracts-fs.ts` walks `components/*/<Name>.contract.json`; do not hand-maintain this number, re-derive it.)
-- Five Web DOM framework emitters consuming a shared IR, plus React Native on a different substrate consuming the same IR and admitted by the same rail.
-- SwiftUI and Jetpack Compose are registered native targets outside the admission rail, consuming the same IR and allowlisted for <!-- target-component-count:swiftui -->55 and <!-- target-component-count:jetpack-compose -->52 contracts respectively. Both generated roots are byte-drift-gated and compile through dedicated native CI lanes over hand-authored example consumers. SwiftUI additionally has CI-run body/state/resolver and sampled token-paint tests plus a separately invoked macOS press-proof harness for named interactions; Compose has resolver conformance tests but no UI-runtime lane. These are bounded facts, not broad native behavioral parity or device correctness.
-- [GPUI](architecture/gpui-target.md) realizes its <!-- target-component-count:gpui -->55-component allowlist (the whole corpus, matching Unity) through normalized anatomy, native activation keys and additive style-rule IR. Mounted GPUI tests exercise owner requests, complete keyboard cycles, focus, variants, fractional device alignment and token geometry. Retained children and typed named anatomy slots now consume insertion/presence facts; mounted witnesses preserve child identity, state, focus and subscriptions across parent redraws and reject duplicate supplied placement. Separate macOS gallery inspection covers bounded pixels and pointer/keyboard requests. The exact upstream renderer pin incorporates baseline snapping and native glyph dilation; its live font/raster metrics and image inspection remain distinct from complete pixel parity. Its dedicated native CI lane is configured but remote execution remains unverified. It is outside the TypeScript rail and retains explicit semantic omissions.
-- A bounded Unity UI Toolkit target with generated Switch, Accordion, Popover and Tabs controls, compound items, and a local UPM package. Real Unity EditMode tests verify UXML import and named interactions; this target is outside the TypeScript admission rail and has no full visual, accessibility or player-build parity claim. See [Unity pilot evidence](architecture/unity-target.md).
+- The [contract loader](../packages/ds-codegen/src/contracts-fs.ts) discovers <!-- component-count -->55 components. The corpus has one rendered primitive contract, [Stack](../packages/ds-contracts/primitives/Stack.primitive.json).
+- The [target registry](../fsds.targets.json) contains <!-- registered-target-count -->12 targets. The [admission rail](specifications/admission-rail.md) covers <!-- rail-admitted-target-count -->6, comprising the <!-- web-framework-count -->5 Web DOM frameworks and React Native. Admission checks generated artifacts. Behavior needs a separate observation for each claimed target.
+- The SwiftUI and Jetpack Compose allowlists cover <!-- target-component-count:swiftui -->55 and <!-- target-component-count:jetpack-compose -->52 contracts respectively. The [implementation snapshot](current-implementation-snapshot.md) distinguishes compile, resolver, mounted and device evidence. Figma consumes descriptor data.
+- [GPUI](architecture/gpui-target.md), [Unity](architecture/unity-target.md) and [Godot](architecture/godot-target.md) register <!-- target-component-count:gpui -->55, <!-- target-component-count:unity -->55 and <!-- target-component-count:godot -->55 contracts respectively. A registry entry selects a component for generation. Each target guide identifies the smaller claims supported by mounted, editor or exported application checks.
 - Boundary checks in the IR that fail on unresolved contract references.
 - Regeneration semantics that preserve custom regions while rewriting generated regions.
 - An A2UI projection that exposes consumer-facing capability without renderer internals.
@@ -86,27 +91,46 @@ design overrides retain clearing behavior. These are bounded source and browser
 facts. Component-scoped declarations and their readers migrate together within
 the packages; consumer design-binding addresses retain their identities.
 
-The operative concern is governance, not composition. "Compositional" describes the result; governance describes the work. A system has the normal form when the rules about what can be composed with what, by whom, and under what guarantees are encoded structurally — in contracts, IRs, fail-loud boundaries, mutable/immutable site discipline, and consumer-facing descriptors — rather than encoded socially in convention, review culture, or institutional memory.
+A durable rule tells a contributor which combinations are valid, who owns the decision and what a consumer can rely on. The contract states the rule. The intermediate representation makes it available to each adapter. Checks at the boundary tell us when a new combination violates it.
 
-The point of encoding governance structurally is not control for its own sake. It is to **raise the floor so the quality bar is easier to hit**. Without the normal form, doing the right thing requires heroic effort by every contributor on every change. With it, the right thing is the path of least resistance, and the wrong thing is loud enough to be visible before it ships. A system in normal form does not produce better work by demanding better people; it produces consistent work by removing the choices that lead to drift.
+Choose the check according to what can go wrong. A schema can reject an unknown prop. A compiler can identify a missing required input. A reviewer can spot a misleading example. None of those observations establishes that a mounted control uses its input. A test for that promise needs to change the input through the public API and observe the effect where the user encounters it.
 
-The same discipline calibrates to the reliability of the consumer. When the consumer is a reasonably disciplined human, advisory linting and visual review can carry property 5 (fail-loud boundaries). When the consumer is a stochastic generator that will silently fabricate references it cannot resolve, property 5 has to be enforced harder — hashing, schema validation, fail-closed throws. The shape of the property is the same; the strictness scales with how much the consumer can be trusted to follow rules it has not been forced to follow. Whether this re-scaling generalizes cleanly to other substrates is a question this codebase alone cannot settle.
+Apply the same standard to human and machine consumers. If either can supply an invalid combination, identify the boundary that rejects it and exercise that path. If the failure is only observable at runtime, make the failing interaction repeatable. A digest can identify which artifact was exercised. Its contents and behavior still need independent checks.
 
 The [ordered-set composition](architecture/paged-collections.md) adds a bounded example of contract semantics below component presentation. A `pagedSet` descriptor and closed value/action bindings normalize into IR; shared target runtimes validate finite requests and keep a one-based field draft independent of accepted position. Pagination and PageNavigator consume those facts, while Carousel retains sequence timing and content ownership. A renamed contract lowers through every Web emitter, and display-only/selectable projection fixtures retain independently supplied completion and progress. These witnesses establish the represented position policy; they do not establish arbitrary activity workflows, validation-gated progression, stable identity under reordering, or native keyboard/visual parity.
 
-## The move that produces normal-form systems
+## Finding the shared rule
 
-The seven properties are the outcome of a recurring methodological move. Naming it makes the doc actionable rather than descriptive:
+A family is defined by a shared obligation. A single component can belong to several families, and a single rule can have only one current adopter. Counting changed files or framework outputs answers a different question.
 
-1. **Refuse the surface request.** "Add a new component," "add a new variant," "add a new framework target," "add a new primitive" — these are usually requests to extend the surface rather than fix the underlying abstraction. Take the request seriously enough to ask what it is actually asking for.
-2. **Diagnose the actual ask.** What is under-represented in the current contract? What state, what behavior, what consumer need is the surface request a proxy for? The diagnostic question is "what is the contract missing that makes the obvious answer wrong?"
-3. **Name the domain-scoped trap.** Most surface requests are domain-specific solutions to under-represented general problems. Identify the place where one consumer's problem is being mistaken for the system's problem. That is where the wrong abstraction lives.
-4. **Lower the primitive while raising the governance.** Push the new capability down into a primitive or a contract field that all consumers can use, not up into a new component or escape hatch. Simultaneously raise the governance to cover the new composition, so the lowering does not create a new ungoverned surface.
-5. **Validate that governance survives the composition.** The test of the move is not "does the new thing work." It is "does the existing governance still apply to the new composition." If governance has to be relaxed to make the composition work, the move was wrong; the abstraction is still in the wrong place.
+1. **Reproduce the action.** Name the caller, input, state owner and expected observation. For example, submit a form, change the selection, reset it and read its entries again.
+2. **Find where the promise breaks.** Trace the authored fact through normalization, emitted bindings, runtime ownership and the installed package. Repair the first layer that loses or invents meaning. When the IR already distinguishes the cases, a single adapter can be the right place to fix them.
+3. **Derive membership.** Enumerate matches from the loaded contracts and IR. Exercise a real sibling and a similar case that must stay outside the rule. If there is just one match, rename or vary the fixture to challenge name-based dispatch. A synthetic fixture tests the rule without adding another production adopter.
+4. **Replay the same action.** Check the affected consumers and the excluded case. Change or remove the binding in a controlled test and require a failure at the promised observation. Run the existing gates on the combined change.
 
-This is the move that, applied consistently, produces the constraint of "one primitive, many components" in this codebase. Each time a surface request for a new primitive was refused, the contract grew the fields that made the new primitive unnecessary instead. The result is a corpus where the primitive count has stayed at one across <!-- component-count -->55 components; it is not a proof that the primitive count would stay at one indefinitely.
+Test transitions as well as initial values. A fresh component with an omitted input and a mounted one after removal can look identical in the contract yet reach different browser states. For an optional CSS custom property, compare fresh absence, an explicit value and removal on the same node. Check zero separately when it is valid. A present declaration containing the text `null` can suppress a CSS fallback.
 
-The seven properties below are what falls out of running this move consistently. Read them as the residue of the methodology, not as a checklist that produces the methodology.
+Progress, Truncate and Image expose different observations for this test. Inspect the loading mask, the height of genuinely overflowing text and the image’s computed fit and position. A short paragraph can occupy the same space with or without a line clamp. For an input with a contract default, check that the declared default takes effect. Omitting a custom property is appropriate only when the consumer should inherit or use a CSS fallback.
+
+A shared function can have more callers than the change has beneficiaries. Trace the condition inside the function back to each public input. For example, [activation](../packages/ds-codegen/src/interaction-runtime.ts) can cancel a native default and can also suppress a callback. Check those outcomes separately. A disabled link must prevent navigation. A summary whose native toggle is already canceled can use the same function without gaining anything from that cancellation rule. Setting an attribute directly on an internal button can help isolate the condition. To claim a second adopter, show how a caller reaches it through the supported API.
+
+Calendar and OTP share an obligation to serialize an assembled value for a form. The former submits date endpoints for a range. The latter combines segments into a string that must retain leading zeros. In light DOM, a successful native input already contributes its own entry. Adding another carrier would duplicate it. In Lit, a shadow input has no outer form owner. The [host adapter](../packages/ds-lit/src/primitives/form-association.ts) uses `ElementInternals` to submit the entries. Segment editing remains a separate OTP behavior. See [data participation](architecture/contract-group-axes.md#axis-7-data-participation).
+
+A relationship can narrow the family inside one instance. The [Field contract](../packages/ds-contracts/components/Field/Field.contract.json) gives a label to its control. An Input in the control slot and an Input in help have the same type and a common ancestor. Only the former should inherit the field’s submission name. Move the same child between those slots and inspect the label target, the submitted entries and the callbacks after an edit. For a checked Checkbox in the control slot, require the same label and submission name while keeping the checked channel separate from the field’s text channel. This test separates membership in the relationship from the mechanism a framework uses to deliver context.
+
+The same distinction applies to structure. Breadcrumbs, NavList and NavTree have projected list items. Only NavTree also matches the native list-item root rule. A list-shaped option must keep its option semantics. Even an identical tag can mislead. Calendar and Table use header cells, but only Table exposes a header cell for the caller to compose.
+
+A runtime version can change which consumers reach a shared operation. Consider the React [Stack primitive](../packages/ds-codegen/src/frameworks/react/primitive-source.ts). Carousel needs its root element to manage the slide sequence. Walkthrough needs its root element to position the tour. On each supported React peer, compare a native button with a Stack rendered as a button. Check the ref on mount and on removal. Then click Next and observe the visible slide and callback. Place the tour against a known anchor and measure its bounds. Identical markup can survive a lost ref, so markup equality alone would miss both failures.
+
+Use the [implementation guide](codegen-authority.md#find-the-smallest-shared-fix) to locate the owner, [consumer projection doctrine](architecture/consumer-projection-doctrine.md#prove-a-promise-at-the-point-of-use) to design the observation and [release procedure](release-procedure.md#qualifying-consumer-evidence) to bind it to installed archives.
+
+One contract can exercise two rules with different reach. The web
+[numeric formatter](architecture/localization.md#formatting-a-numeric-value)
+reads Progress content. The Lit style binding also affects Image and
+Truncate. Test the formatter with zero and an absent value. Test the
+style binding by removing an attribute from a mounted element and
+comparing the result with fresh omission. These checks isolate the
+callback contract from the adapter's handling of missing values.
 
 ## The seven properties
 
@@ -120,43 +144,31 @@ The word "semantic" is doing work. The contract owns what the component *means*:
 
 ### 2. A framework-neutral intermediate representation derived from the contract by deterministic projection
 
-Between contract and target sits an IR — assembled in `packages/ds-codegen/src/ir.ts` with focused semantic builders such as `interaction.ts` — that is built once per contract by `buildComponentIR` and consumed by all emitters. The IR is the single place where contract field interpretation happens. "Which props become BEM value modifiers", "which role is implicit on the chosen root element", "which surface attachment selects a controller", and "when does this form control commit its value" — these decisions are made once, in the IR, never in target-specific code.
+The generator assembles a component IR in [ir.ts](../packages/ds-codegen/src/ir.ts) with focused builders such as [interaction.ts](../packages/ds-codegen/src/interaction.ts). A form control declares when to commit. The IR resolves its channel and target part. The adapter chooses the framework listener that implements that commit.
 
-The IR matters because it is what makes adding a new framework target *cheap*. Without it, each framework's emitter would re-interpret raw contract fields, and the cost of adding the sixth framework would be a multiple of the cost of adding the fifth. With it, a new emitter consumes the IR and produces idiomatic source — no contract semantics to relearn.
+A reproducible projection requires the full input set. The [CLI](../packages/ds-codegen/src/cli.ts) loads validated components with style and token sidecars, merges box-model defaults and supplies the contract map for cross-component references. A change to a referenced part can affect its caller even when the caller's JSON is identical. Fix the inputs and generator revision when comparing IR. For generated files, also account for the target, environment and preserved custom regions. The [admission rail](specifications/admission-rail.md) describes the checks on those files.
 
-The projection from contract to IR is deterministic: a pure function, no I/O, no clock, no randomness. Given the same contract bytes, the IR is byte-identical. This is what makes regeneration safe.
+### 3. A small set of typed primitives for composition
 
-### 3. One small set of typed primitives that compose into all higher-order constructs
+The Web DOM corpus declares one rendered primitive, `Stack`. That constrains the vocabulary available to contract authors. It does not prescribe a component tree.
 
-The Web DOM component realization is composed around one rendered primitive: `Stack`, defined in `packages/ds-contracts/primitives/Stack.primitive.json`. There is no `Button` primitive, no `Input` primitive, no `Dialog` primitive. `Button` is `<Stack as="button">` with a contract that constrains its props. `Dialog` is `<Stack as="div" role="dialog">` plus compound parts, also stacks.
+Compare the generated [React Button](../packages/ds-react/src/components/Button/Button.tsx) with the [Angular Button](../packages/ds-angular/src/components/Button/Button.component.ts). React delegates to `Stack` with `layout="native"` and `as="button"`. Angular renders the native button directly. In [React Dialog](../packages/ds-react/src/components/Dialog/Dialog.tsx), a frame uses Stack and a distinct panel owns `role="dialog"`. Check focus and labeling on the panel. Counting Stack calls would miss the owner.
 
-This is the constraint that pins the contract at the right level of abstraction. If a contract needs to escape into a new primitive to express something, the contract is missing a field. The intent is that every new behavior must be expressible *in the contract*, not in a new primitive. Across the current <!-- component-count -->55 components, no second primitive has been required; whether that continues under broader component pressure is open.
+Runtime helpers such as focus traps and field association carry behavior to a target. Introducing a missing adapter for an existing relation leaves the rendered primitive vocabulary unchanged. A proposal for a new rendered primitive should identify the composition the existing vocabulary cannot express and the contract that would govern it.
 
-Here “one primitive” means one rendered primitive **contract**. Runtime adapters also exist: focus hooks, state adapters and `InteractionHost` bind behavior to a target element. React's host adapter can adopt an existing child without an additional wrapper. These adapters do not add component semantics to the primitive-contract corpus.
-
-The number of primitives is part of the claim. One is not a magic number — two or three might also be in normal form for a different problem — but the claim is that the set is small, fixed, and chosen at the highest level of abstraction the domain permits. Systems that have a sprawling primitive catalog have not yet found the right abstraction.
-
-### 4. Multiple realization targets, each idiomatic, each derived from the IR with zero contract interpretation in target code
+### 4. Idiomatic targets that leave contract interpretation to the IR
 
 The five Web DOM framework emitters under `packages/ds-codegen/src/frameworks/<framework>/` each consume the IR and produce framework-idiomatic source. "Idiomatic" is the operative word: the React output uses hooks, the Vue output uses composables, the Svelte output uses `.svelte.ts` rune-based stores, the Angular output uses signals with standalone components, the Lit output uses reactive controllers on `LitElement`. These are structurally opposed paradigms — immutable virtual-DOM with hooks vs. mutable shadow-DOM with controllers — and the contract abstraction spans both.
 
-Critically, zero contract interpretation happens in target code. The React emitter does not know that `behavior.channels` exists; it knows only that the IR has `normalizedChannels` with a `callbackKind` already inferred. A target emitter that finds itself reading raw contract fields is a signal that the IR is missing a derivation, not that the target needs a new escape hatch.
+The rule for contributors is to interpret shared meaning once. When a backend needs to read a raw contract field or switch on a component name, identify the missing normalized fact. Check [codegen authority](codegen-authority.md) and test the emitter with the component and part names varied where the contract permits. The name check has a bounded scope. A backend can still lose an event, bind the wrong host or ignore a fact without mentioning a component name.
 
-The prediction the IR/emitter split underwrites is that adding a sixth target costs roughly one emitter against a stable IR. That prediction has now been tested, and the honest result is **partially confirmed**.
-
-React Native is the sixth emitter (`frameworks/react-native/`, rail-admitted alongside the five web targets — see `packages/ds-codegen/src/validation/admission-descriptor.ts`). It consumes the same IR and required no per-component lore in the emitter. But it was **not** free: the IR had to grow substrate-aware facts to accommodate it and the other native targets — `tokenFacts`, `tokenScopes`, `BehaviorIR.normalizedChannels`, `SurfaceIR`, and the ARIA `RootSemanticsIR` projection all landed under `FEAT-MOBILE-IR-001`.
-
-That is the informative outcome. The split held in the direction it claims — the *emitter* stayed thin and the contract grew no per-framework escape hatches — while the IR absorbed the cost, which is exactly where this architecture says cost should land. A sixth target that had forced contract changes, or per-component branches in an emitter, would have falsified the claim. One that forces IR extension refines it: the IR is the substrate-neutrality boundary, and reaching a genuinely new substrate is what moves it.
-
-The seventh and eighth targets extend that result at graded proof strength. SwiftUI (`frameworks/swift/`, outside the admission rail) now emits its allowlisted <!-- target-component-count:swiftui -->55 contracts from the corpus, and Jetpack Compose (`frameworks/jetpack-compose/`, allowlisting <!-- target-component-count:jetpack-compose -->52) follows the same shape. Both consume the same substrate-aware IR facts, avoid per-component emitter-name lore in the enforced scope, are byte-drift-gated, and compile in dedicated native CI lanes. SwiftUI goes further: `swift test` evaluates every admitted component body and pins state, resolver, and sampled token-paint facts, while `PressProofHarness` separately exercises a bounded set of macOS interactions. Compose has no equivalent UI-runtime fact surface. None of that proves broad native behavioral or visual parity.
+A strong prediction would be that adding a target requires just an emitter against a fixed IR. Native targets put pressure on that prediction. The IR carries token facts and scopes, normalized channels, surfaces and root semantics so that a target can choose appropriate platform mechanisms. A new substrate can require new shared facts. This repository does not measure a constant cost per target.
 
 The native work also found the boundary of the claim: the contract and IR own portable shape, channel, and static token facts; substrate interaction physics remain target-runtime responsibility unless the contract explicitly models them. That is not a framework escape hatch, but it is a narrower claim than "all UI semantics are substrate-neutral." For those native extensions, additional representation cost landed in the IR. The bounded Unity UI Toolkit pilot subsequently reused existing boolean-control, item-interaction and anchored-surface facts without extending the IR. Its shared C# runtime owns Unity event delivery and panel geometry; its initial visual skin and supported option adapters are bounded backend work, not proof of universal design portability.
 
 ### 5. Boundary linters that fail loud on references to non-existent contract entities
 
-The cleanest example in this codebase is `validateDomBindings` in `ir.ts`. When a contract's `anatomy.dom` block contains `bindings: { onChange: "channel:checked.onChange" }`, the IR builder walks the tree, looks up `checked` in the normalized-channels set, and *throws a descriptive error* if it does not exist. It does not silently emit a literal string `channel:checked.onChange` into the generated output. It does not log a warning. It fails the build.
-
-This is fail-closed governance at codegen time. The principle: when the system has more information than the author (it knows what channels exist; the author might have mistyped), it rejects ambiguity loudly rather than guessing. The alternative — silent fallthrough to a literal string in the generated output — is common enough in codegen tools that we treat it as a default to be refused, not a discovery. The fail-closed choice keeps the contract authoritative; silent fallthrough lets the generated output become a second, accidental source of truth.
+In the [Checkbox contract](../packages/ds-contracts/components/Checkbox/Checkbox.contract.json), the input's `checked` binding reads `channel:checked.value`. In a test fixture, change just the reference to a nonexistent channel. The DOM validator must reject the reference during IR construction. A value read belongs in the binding. An action such as the [Select](../packages/ds-contracts/components/Select/Select.contract.json) trigger's `channel:open.onChange` belongs in the event map.
 
 A system in normal form has fail-loud linters at *every* boundary where the system can detect ambiguity the author could not. The DOM-binding check and schema validation against `component.contract.schema.json` are fail-closed. So is component-owned text: an unparseable `message:` reference fails the IR build rather than rendering its own text, and the localization gate refuses a letter-bearing literal on every route text could take into a component (see [component message catalogs](architecture/localization.md)). Unresolved type references are reported, but generation continues with `unknown` unless `--strict-types` is supplied; that diagnostic is not a default fail-closed type boundary.
 
@@ -166,7 +178,7 @@ Generated files in this repo use `@generated:start`/`@generated:end` and `@custo
 
 The discipline matters because the alternative is the file mode every code generator eventually adopts: "generate once, then never regenerate, because the team has hand-edited the output." That mode means the contract is no longer authoritative. The marker discipline keeps the contract authoritative while permitting humans to extend the artifact at known sites.
 
-The boundary itself is enforced by the system, not by the user. Editing outside a `@custom` block is allowed but documented as lossy; on the next regeneration the edit is overwritten. The user does not need to remember the rule; the rule is encoded in the output and the regeneration semantics.
+Put durable edits at the owning layer. In generated source, use only an admitted custom region. Regeneration and committed-tree comparison expose changes to generated bytes, while the custom-region audit checks the occupied sites.
 
 ### 7. A consumer-facing descriptor projected from the contract that strips renderer-internal seams and exposes only what the consumer is allowed to depend on
 
@@ -178,31 +190,31 @@ A system in normal form has at least one such descriptor for every class of cons
 
 ## How the seven properties hang together
 
-Property 1 (typed contract) gives the system a single authoritative source. Property 2 (IR) makes that source consumable by many targets at acceptable cost. Property 3 (small primitive set) forces the contract to live at the right level of abstraction by removing the escape valve of "just add a new primitive." Property 4 (idiomatic emitters with zero contract interpretation) makes the per-target cost roughly constant. Property 5 (fail-loud linters) keeps the contract authoritative by refusing to silently paper over author error. Property 6 (mutable/immutable site discipline) keeps the contract authoritative across human edits. Property 7 (consumer-facing descriptors) extends the contract's authority to consumers without exposing them to renderer detail they have no business depending on.
+The contract defines the obligation. The IR resolves references and hands the same decision to each emitter. A small primitive vocabulary limits how many independent realizations the author must specify. Validation checks the references before emission, regeneration preserves designated edits and consumer descriptors expose supported choices.
 
-Drop any one of these and a predictable failure mode appears.
+These properties predict different failure modes. To test the diagnosis, identify an observation that could contradict it.
 
-- Drop **property 1** and authority diffuses; multiple files become "kind of" the source of truth and they drift.
-- Drop **property 2** and per-target cost compounds; the fifth framework costs 5× the first because each emitter re-derives semantics.
-- Drop **property 3** and the primitive set grows without bound; "compositional" becomes aspirational.
-- Drop **property 4** and the contract leaks; targets accumulate framework-specific escape hatches that the contract has to track.
-- Drop **property 5** and the contract becomes suggestive; consumers learn not to trust it and start reading the generated output instead, which becomes the de facto source.
-- Drop **property 6** and the contract stops being authoritative the first time a human edits a generated file.
-- Drop **property 7** and consumers couple to renderer internals; the contract owns semantics on paper but cannot be changed in practice without breaking everyone.
+| Suspected gap | What to check |
+| --- | --- |
+| Competing authorities | Change a single authored fact and inspect every dependent projection. |
+| Repeated interpretation | Rename the component while preserving its semantics and compare the emitted bindings across adapters. |
+| Too many independent primitives | Try the same composition through both paths and compare ownership of state and focus. |
+| Target leakage | Find the fact that would let a second backend realize the same action without guessing its meaning. |
+| Missing validation | Break a reference and require rejection at the boundary that can resolve it. |
+| Unstable edit ownership | Regenerate with edits inside and outside a custom region and compare bytes. |
+| Leaking implementation details | Change a renderer detail and replay a consumer that uses only the published interface. |
 
-These are not hypothetical. They are the symptoms that show up across the broader software industry whenever a system that *should* be compositional is not. Shadow file proliferation, stubbed-out implementations, force-pushes around quality gates, runtime drift between layers, irreproducible builds — these are not unrelated quality problems. They are the symptom catalog of compositional systems missing the normal form, and they are mostly diagnostic of which property is missing.
+## Semantic builders worth reading
 
-## Two functions worth reading carefully
+The builders in [ir.ts](../packages/ds-codegen/src/ir.ts) and [interaction.ts](../packages/ds-codegen/src/interaction.ts) illustrate the distinction between validating a fact, attaching a binding and observing its effect.
 
-`validateDomBindings` and `buildFormControlIR` in `ir.ts` are two clear instances of the discipline in this codebase. Most of the IR is mechanical translation; these functions encode architectural choices.
+**`validateDomBindings`** derives the known channels and props, resolves iteration sources and delegates the tree walk to `validateDomNode`. This catches unresolved references. A reference to the wrong existing channel could still resolve. Exercise the action and check which value and callback actually change.
 
-**`validateDomBindings`** is property 5 made concrete. It walks the IR's `DomNodeIR` tree, looks up every `channel:X` reference against the normalized-channel set and every `prop:Y` reference against the styled-prop set, and throws on the first violation. The comment in the source makes the intent explicit: "Throws a descriptive error so contract authors see exactly what went wrong... rather than silently emitting a literal string in the generated output." The function could have been a no-op. It could have logged a warning. It could have emitted the literal string and let the framework reject it at runtime. It throws. That is the discipline.
-
-**`buildFormControlIR`** separates semantic intent from framework event idiom. A control contract names its rendered interactive part, value channel/model, and commit semantic (`input`, `change`, or `activation`). The builder validates that the part exists, is interactive, renders exactly once, and that the channel type agrees with the value model. It then injects one normalized event binding on that part. React, Vue, Svelte, Angular, and Lit spell the listener differently—including React's idiomatic `onChange` for the same per-input text commit that the other Web targets spell as `input`—but none decides whether a text field is per-keystroke or blur-timed. The same target part also receives ambient Field association, so a compound checkbox labels its native input rather than its wrapper. Native form serialization remains a separate `form` fact: ToggleSwitch is a boolean control without falsely claiming that its button realization contributes to `FormData`.
+**`buildFormControlIR`** resolves the interactive part, value model and commit semantic (`input`, `change` or `activation`). It checks part identity, cardinality and channel compatibility and attaches a normalized event. React can spell a per-input text commit `onChange` where other web targets use `input`. The native element that receives a label may sit inside a wrapper. Check the label target again after replacing the control. Submission is a separate `form` obligation. A boolean channel on a button such as ToggleSwitch does not by itself produce a form entry.
 
 `buildInteractionIR` in `interaction.ts` applies the same discipline to trigger/content relationships. Contracts name the channel, triggering parts, operation and presence policy. It validates those references, synthesizes plain activation bindings, and binds trapped content to a focus handle. The shared web runtime owns controlled-state commits, cancellation and repeated-item transitions; framework adapters own reactive inputs and host attachment. Renamed-contract tests and browser witnesses cover this migration, including the matrix disclosure and real inactive-panel visibility. They do not establish complete focus-policy or accessibility parity; see [Interaction substrate](architecture/interaction-substrate.md).
 
-`buildKeyboardActions` in `ir.ts` shows what the discipline buys when a realization has to reach every target at once. A structured `a11y.keyboard` entry may declare a `behavior` drawn from a closed vocabulary — `open`, `select`, and the four `roving-*` moves — and the IR lowers it into a keydown realization bound to the `when` part's rendered node. The op sequence is derived from declared facts only: the boolean channel for `open`, the `compositeControl` part for `select`, and `focus.strategy`, `focus.orientation` and `focus.wrap` for the roving moves. All five web emitters consume that op sequence; none of them knows which component it came from. The vocabulary being closed is the load-bearing part — an open one would let a contract smuggle a per-component instruction through as data. An entry that omits `behavior` produces no IR fact at all and stays declaration-only, realized by native host semantics or a behavior primitive, which keeps the declaration honest about what it does and does not attach.
+**`buildKeyboardActions`** lowers a declared keyboard behavior on its owning part. The [schema](../packages/ds-contracts/component.contract.schema.json) defines the allowed operations. Compare [Select](../packages/ds-contracts/components/Select/Select.contract.json) with [Command](../packages/ds-contracts/components/Command/Command.contract.json). A roving operation moves DOM focus between options. Command keeps focus on the input and [updates its active descendant](../packages/ds-codegen/src/active-descendant-source.ts). Both can change the highlighted option on ArrowDown. Check which element retains focus, which option is referenced and what Enter activates. Highlight alone cannot distinguish the two policies. A keyboard entry without a behavior can describe native or primitive handling without generating a keydown operation.
 
 These builders make the distinction between declared intent and an attached, observable realization explicit.
 
@@ -220,17 +232,11 @@ The five Web DOM frameworks were chosen for paradigm spread, not popularity. The
 
 Hooks vs. controllers, virtual DOM vs. shadow DOM, immutable props vs. mutable reactive properties, synthetic events vs. native events, function components vs. classes. These paradigms are not minor variations on a theme. They are different answers to the same questions, and the contract must give an answer that is correct in each idiom without being framed in any of them.
 
-The contract currently drives all five idiomatically, with hundreds of passing tests per framework. One leak mechanism is concrete: target code wanting component-specific interpretation rather than a shared IR fact. `no-component-name-lore.test.ts` rejects that form in the enforced emitter scope. It is not the only leak mechanism. A contract field can also be accepted and carried without affecting any realization. The expanded full contract-oracle profile detects nine of eleven curated one-leaf mutants and lets two survive end to end: the exact Badge mutations `rtl.flipIcon` true→false and `ssr.hydrateOn` none→interaction. Dialog's first state-machine event `open`→`reveal` survived the 2026-09-05 measurement and was killed at `generate-check` by the trigger-binding semantic rule (`FEAT-STATEMACHINE-TRIGGER-BINDING-01`, targeted full-profile run at `0641cf9f`): a transition event must now resolve to a declared trigger referent, so a name that references nothing fails the structural gate. Card's `actions` slot `required` false→true was killed at `root-tests` by the usage-audit obligation (`FEAT-SLOT-REQUIRED-USAGE-BINDING-01`, targeted full-profile run at `e6303029`): consumer-supplied required regions must be supplied by every curated frame. In contrast, a wrong `textOverflow.line` binding reaches the IR but is contradicted by a hand-authored IR-authority test, while a motion-property change is caught by the contract-derived motion ledger. The IR is centralized and shared, but neither its size nor emitter agreement proves every declared fact is consumed or correct.
+The emitter check `no-component-name-lore.test.ts` rejects a class of name-based special cases in its enforced scope. A different failure is agreeing across frameworks while ignoring a fact. The [implementation snapshot](current-implementation-snapshot.md) records the full contract-oracle measurement at `71dbe276` and separate targeted detections for Dialog at `0641cf9f` and Card at `e6303029`. Treat each observation as evidence for its measured revision. For a new release, test the affected consumers together on the candidate.
 
-The earlier non-web extensions have graded proof strength: React Native (rail-admitted with package runtime tests), SwiftUI (allowlisted emission, CI compile/test and sampled paint facts, plus a separately invoked macOS interaction harness), and Jetpack Compose (partial-corpus compile and resolver-test evidence). The question this section used to close on — whether a sixth or seventh framework would expose a leak — has been partially answered: three further targets landed without contract escape hatches or per-component emitter-name lore in the enforced scope. Whether the same line holds under broad native device behavior, accessibility, and visual pressure remains open.
+## Limits of the argument
 
-## What this is not
-
-This document does not claim that this codebase is the only well-designed compositional system. It claims that compositional systems that work well exhibit these seven properties, and that the codebase is one demonstration that the properties are achievable in practice for a non-trivial domain.
-
-It does not claim that the codebase is feature-complete or production-grade beyond its own scope. The <!-- component-count -->55 components were chosen to exercise the contract; they are not optimized for adoption.
-
-It does not claim that this is the only architectural shape compositional systems converge on. It claims this is *one* shape, written down, and offered for comparison against others.
+One implementation can demonstrate that these properties coexist. It cannot establish that all successful systems require them. Testing that stronger hypothesis requires a comparison against other designs. The number of generated targets alone cannot establish production readiness, accessibility or the cost of extending them.
 
 ## Falsification conditions
 
@@ -291,9 +297,9 @@ that a native backend supports arbitrary CSS-variable bindings. React Native's
 runtime-use collection now follows only the CSS bindings its existing native
 lowerings actually consume. See [the page attempts](architecture/design/retoken-page-attempts.md).
 
-It demonstrates that, for the <!-- component-count -->55 components built so far, a single typed contract corpus drives idiomatic source across React, Vue, Svelte, Angular, and Lit through one shared IR and one primitive — with React Native admitted to the same rail, the allowlisted SwiftUI emitter carrying bounded compile/test/paint/host-interaction facts outside it, and the partial-corpus Jetpack Compose emitter carrying compile and resolver-test facts outside it — with fail-closed boundary checks and preserved custom regions across regenerations. The IR centralizes semantic interpretation in the codegen layer, with focused builders beside its main assembly module; that relocation is an observable complexity cost, not evidence that the IR is small. A reader can clone the repo, regenerate, and inspect the IR and representative contracts directly.
+The corpus shows how the same typed inputs and shared IR drive several idiomatic outputs. Focused builders, runtime adapters and consumer checks are part of the work. Inspect their respective obligations before attributing a result to the rendered primitive.
 
-It does not demonstrate that every compositional system must take this shape, that the contract will continue to hold past 100 components, that native behavior is broadly runtime-correct, that macOS host facts transfer to iOS/Android devices, or that the architecture transfers to substrates outside UI engineering. The Unity pilot adds a further bounded import/interaction witness. The Godot comparative pilot adds shared state traces across a Unity Editor panel and a Godot exported application, plus a narrow foreground-token projection. Neither establishes a broader native guarantee. Those are open questions, named here so the reader does not have to infer them.
+Claims about platform behavior stop at the observed consumer. A macOS host check cannot establish iOS or Android behavior. A Unity Editor panel and a Godot exported application can agree on state traces while differing in foreground paint or accessibility. Transfer beyond UI engineering remains an open question.
 
 The Compose supplied-source follow-up restores consumption of the shared
 minimum-height slot in its outer chrome. All source branches use a minimum
@@ -306,11 +312,11 @@ establish rendered layout on Android devices.
 Carousel adds normalized sequence and motion facts without another rendered primitive contract. Renamed-contract tests exercise each web emitter to guard against component-name dispatch. React Native derives navigation, controlled index, reading-budget and token-resolved movement bindings from that sequence IR. A generated consumer's own autoplay clock drives a recorded iOS Simulator slide transition, with intermediate pixels observed; its controls, icons and progress presentation remain incomplete. SwiftUI emits Carousel; the Compose allowlist excludes it. See [native implementation boundaries](architecture/carousel-sequences.md#native-implementation-work-in-progress) and the [bounded iOS witness](testing/native-carousel-probe.md).
 
 Each progress binding declares its presentation condition in the motion contract.
-The IR validates the variant axis and choices; web runtimes project visibility
-without restarting the shared budget. Browser tests cover the default and explicit
-indicator modes. The bounded Godot probe consumes the same conditions and composed
-part ownership, with mutation controls for presentation and timer validity; it is
-outside the registered component allowlist and does not establish native styling parity.
+The IR validates the variant axis and choices. Web runtimes project visibility
+without restarting the shared budget. Browser tests cover default and explicit
+indicator modes. Carousel is on the [Godot allowlist](../fsds.targets.json).
+The bounded Godot probe checks presentation conditions, part ownership and
+timer validity. Registration and those checks leave native styling parity open.
 
 Figma descriptors carry normalized motion facts with a `descriptor-only`
 realization label. Their serialized sequence metadata preserves the control

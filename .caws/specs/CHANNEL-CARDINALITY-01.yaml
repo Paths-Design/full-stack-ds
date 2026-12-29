@@ -1,0 +1,43 @@
+id: CHANNEL-CARDINALITY-01
+title: 'Derive channel cardinality from a finite mode prop for public consumers'
+mode: feature
+lifecycle_state: active
+created_at: '2026-12-26T07:01:00.682Z'
+updated_at: '2026-12-26T20:19:55.320Z'
+created_by_session: '01a290a8-52b9-7093-a3bb-cc9bb377d53c'
+blast_radius:
+  modules:
+    - 'Shared contract and normalized channel IR for mode-dependent values'
+  data_migration: false
+operational_rollback_slo: 5m
+scope:
+  in:
+    - 'packages/ds-contracts/component.contract.schema.json'
+    - 'packages/ds-contracts/components/Accordion/Accordion.contract.json'
+    - 'packages/ds-codegen/src/contract.ts'
+    - 'packages/ds-codegen/src/ir.ts'
+    - 'packages/ds-codegen/src/channel-cardinality.test.ts'
+    - 'packages/ds-codegen/src/channel-cardinality.ts'
+    - packages/ds-figma-plugin/src/generated/components/Accordion/Accordion.figma.json
+    - packages/ds-godot/verification/capability-inventory.json
+  out: []
+invariants:
+  - 'Keep unconditional channels unchanged and preserve valid dynamic and uncontrolled usage. No publication or changes to web package emitters.'
+acceptance:
+  - id: A1
+    given: 'a channel with single and multiple modes'
+    when: 'its contract is normalized'
+    then: 'the mode prop, default, scalar and array branches are available to consumers without component-name checks'
+  - id: A2
+    given: 'inconsistent props, mode choices, defaults or channel types'
+    when: 'normalization runs'
+    then: 'reject the inconsistent declaration before generation'
+  - id: A3
+    given: 'literal and dynamic consumer inputs'
+    when: 'checked against the derived TypeScript type'
+    then: 'reject mismatched literal modes and permit valid controlled, uncontrolled and dynamic uses'
+non_functional: {}
+contracts:
+  - name: 'disclosure'
+    type: behavior
+    path: 'packages/ds-contracts/components/Accordion/Accordion.contract.json'

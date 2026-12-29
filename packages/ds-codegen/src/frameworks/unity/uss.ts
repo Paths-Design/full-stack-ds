@@ -889,6 +889,12 @@ export function projectComponent(ir: ComponentIR, lowering: UnityLowering = unit
   const definitions = new Map<string, { value: string; part: string; selector: string; conditional: boolean }[]>();
   /** Declarations whose var() must be resolved once every definition is known. */
   const deferred = new Map<[string, string], { rule: NativeStyleRuleIR; property: string; value: string; map?: (value: string) => string | undefined }>();
+  // Raw, component-owned custom properties keep their CSS spelling. The
+  // scalar validator and state-scoped definition tracking apply to both
+  // those properties and the dotted token declarations.
+  const localVariable = (property: string) =>
+    property.startsWith(`--fsds-${ir.cssPrefix}-`) && /^--fsds-[a-z0-9-]+$/.test(property);
+  const definesVariable = (d: NativeStyleDeclarationIR) => isDefinition(d) || localVariable(d.property);
   const rules = ir.nativeStyleRules?.rules ?? [];
   for (const rule of rules) {
     const lowered = lowerSelector(ctx, rule);
@@ -904,13 +910,14 @@ export function projectComponent(ir: ComponentIR, lowering: UnityLowering = unit
     const scopesFloating = floatingRoot !== undefined && !floatingTarget &&
       (ctx.selectorOf.get(rule.part) === ctx.rootSelector || [...ctx.floating].some(f => isAncestor(ctx, rule.part, f)));
     const declarations: [string, string][] = [];
-    const siblings = new Map(rule.declarations.filter(d => !isDefinition(d)).map(d => [d.property, d.value]));
+    const siblings = new Map(rule.declarations.filter(d => !definesVariable(d)).map(d => [d.property, d.value]));
     const focus = rule.predicates.some(p => p.kind === "focus");
     for (const d of rule.declarations) {
-      if (isDefinition(d)) {
+      if (definesVariable(d)) {
         const fallback = tokenScalar(d.value);
         if (fallback === undefined) { ledger(rule, d.property, d.value, "uss-scalar"); continue; }
-        const definition: [string, string] = [cssVar(d.property), reference(d.token)(fallback)];
+        const name = localVariable(d.property) ? d.property : cssVar(d.property);
+        const definition: [string, string] = [name, reference(d.token)(fallback)];
         declarations.push(definition);
         definitions.set(definition[0], [...(definitions.get(definition[0]) ?? []), { value: definition[1], part: rule.part, selector: lowered.selector, conditional: rule.predicates.length > 0 }]);
         if (scopesFloating && rule.predicates.length) ledger({ sourceKey: rule.sourceKey, part: floatingRoot }, d.property, d.value, "uss-floating-scope");

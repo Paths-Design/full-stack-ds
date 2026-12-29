@@ -98,6 +98,31 @@ export interface EscapeDismissalTestCase {
 
 export type OverlayClickDismissalTestCase = EscapeDismissalTestCase;
 
+/**
+ * Exercise the trigger at its ownership boundary. A document event alone
+ * cannot establish that only the focused instance responds.
+ */
+export function focusedEscapeChecks(
+  { trigger, spyName }: EscapeDismissalTestCase,
+  prefix: string,
+  root: string,
+): string[] {
+  if (!trigger.targetPart) return [];
+  return [
+    `expect(${spyName}).not.toHaveBeenCalled();`,
+    `const owner = ${root}.querySelector<HTMLElement>(".${prefix}__${trigger.targetPart}");`,
+    `expect(owner).not.toBeNull();`,
+    `const control = owner!.querySelector<HTMLElement>("button, input, [tabindex]") ?? owner!;`,
+    `control.focus();`,
+    `expect((control.getRootNode() as Document | ShadowRoot).activeElement).toBe(control);`,
+    `control.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));`,
+    `control.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }));`,
+    `expect(${spyName}).not.toHaveBeenCalled();`,
+    `control.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));`,
+    `expect(${spyName}).toHaveBeenCalledTimes(1);`,
+  ];
+}
+
 export interface AccessibilityLabelInput {
   /** Public input name used by a generated axe fixture. */
   name: string;
@@ -766,8 +791,13 @@ function findAuthoredRoleLabelProp(
 ): string | undefined {
   if (!ir.dom) return undefined;
 
-  const boundLabelProp = (node: DomNodeIR): string | undefined => {
+  const boundLabelProp = (node: DomNodeIR, ownsName = false): string | undefined => {
     const binding = node.bindings["aria-label"];
+    // A message can also name a nested action. Only use the caller input
+    // of the naming host, never a descendant dismissal or navigation label.
+    if (ownsName && binding?.kind === "message" && !binding.params?.length) {
+      return binding.sourceProp;
+    }
     if (binding?.kind === "prop" && (!binding.path || binding.path.length === 0)) {
       return binding.prop;
     }
@@ -780,7 +810,7 @@ function findAuthoredRoleLabelProp(
     isRoot = false,
   ): string | undefined => {
     if (predicate(node, isRoot)) {
-      const prop = boundLabelProp(node);
+      const prop = boundLabelProp(node, true);
       if (prop) return prop;
     }
     for (const child of node.children) {
@@ -809,7 +839,7 @@ function findAuthoredRoleLabelProp(
   // explicit a11y role. A prop-bound aria-label is still stronger evidence
   // than injecting an arbitrary host attribute, especially for Svelte and
   // shadow-DOM targets where host attributes do not fall through.
-  return find(ir.dom, (node) => boundLabelProp(node) !== undefined, true);
+  return boundLabelProp(ir.dom, true) ?? find(ir.dom, (node) => boundLabelProp(node) !== undefined, true);
 }
 
 

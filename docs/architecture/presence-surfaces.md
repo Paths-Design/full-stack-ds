@@ -4,7 +4,7 @@ authority: architecture
 status: active
 title: Presence Surfaces — the architectural family for tooltips, popovers, dialogs, menus, selects, toasts, coachmarks, and sheets
 owner: "@darianrosebrook"
-updated: 2026-09-30
+updated: 2026-12-26
 governs:
   - packages/ds-contracts/components/Tooltip/Tooltip.contract.json
   - packages/ds-contracts/components/Popover/Popover.contract.json
@@ -128,7 +128,7 @@ The `surface` block is the **semantic classifier and controller-selection descri
 |---|---|
 | `surface` | Family classification (`kind`), behavioral axes (`presence`, `modality`), part participation (`anchor.part`, `content.part`), placement strategy, semantic dismissal list, semantic timing. |
 | `portal` (existing) | Portal target, layering, backdrop. |
-| `dismissal` (existing) | Per-trigger `enabledBy` prop wiring (e.g. `closeOnEscape`). |
+| `dismissal` | Trigger event, optional target part and enabling props. |
 | `focus` (existing) | Trap, return focus, initial focus, scroll lock, wrap. |
 
 Codegen retains `surface.kind` as semantic vocabulary, but controller selection
@@ -167,7 +167,44 @@ is axis-derived. `buildSurfaceIR` normalizes attachment to `part`, `selector`,
 }
 ```
 
-**`surface.dismissal` is the semantic list** — which dismissal modes this surface supports conceptually. The existing top-level `dismissal.triggers[].enabledBy` carries the prop-gated implementation policy (e.g. `closeOnEscape: boolean`). The two compose; they do not replace each other.
+The surface lists dismissal modes. Each `dismissal.triggers[]` entry
+locates an event and can name a caller-controlled gate. Keep the event
+boundary in the contract so a backend cannot infer an outside click from
+the presence of an Escape handler.
+
+### Event ownership in web adapters
+
+[The IR builder](../../packages/ds-codegen/src/ir.ts) maps an Escape
+trigger with a `targetPart` to a keyboard action on that part. The focused
+descendant owns the key only when the native event path contains the
+target part. React can deliver a portalled child's key to its logical
+parent. A Dialog opened from a Toast action must receive its own Escape
+and leave the Toast open. A repeated, composing or already handled event
+leaves the surface alone. An Escape dispatched on the document must leave
+other instances open. A conflicting key handler or an ambiguous close
+channel fails generation.
+
+[The shared dismissal plan](../../packages/ds-codegen/src/dismissal-gates.ts)
+selects a document listener for an untargeted Escape. An anchored disclosure
+that watches outside pointers must declare `outsideClick`. If Escape is
+absent, the adapter disables the anchor primitive's default Escape behavior.
+An overlay click belongs to the overlay node. Keep those cases separate in
+[the trigger tests](../../packages/ds-codegen/src/dismissal-gates.test.ts)
+and the framework hook tests.
+
+Check the consumer on both sides of the boundary. With a Toast action
+focused, press Escape and observe one close request on that instance.
+Repeat outside the item and expect none. Press and release the pointer on
+the action and observe its callback. Then open a Select and click an
+unrelated focusable control. The Select should close once and leave focus
+on the clicked control. A synthetic click alone misses a dismissal that
+unmounts an action during pointer down.
+
+For an icon-only close action, give the button a caller-supplied accessible
+name and visible content. Reserve space for the control in the layout.
+Check the button's hit area and title bounds together under narrow
+right-to-left layout. A role query can succeed even when the control is
+empty or overlaps the title.
 
 **`surface.timing` names the props**, not the values. Prop default values live in the existing `props.styled.members[].default` field, as today.
 

@@ -1,5 +1,5 @@
 // @generated:start imports
-import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
+import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, ViewChild, ElementRef, Injector, runInInjectionContext, untracked } from "@angular/core";
 import { NgClass, NgFor } from "@angular/common";
 import { createReactiveDateGrid } from "../../primitives/date-grid-signal.js";
 import { watchFormReset } from "../../primitives/watch-form-reset.js";
@@ -117,7 +117,7 @@ function fsdsResetSubmission(
       </span>
     </button>
   </div>
-  <table [ngClass]="'calendar__grid'" role="grid" (keydown)="dateGrid.keydown($event)" [attr.aria-label]="dateGrid.state.caption" [attr.aria-multiselectable]="dateGrid.state.multiselectable">
+  <table [ngClass]="'calendar__grid'" #dateGridElement role="grid" (keydown)="dateGrid.keydown($event)" [attr.aria-label]="dateGrid.state.caption" [attr.aria-multiselectable]="dateGrid.state.multiselectable">
     <thead>
       <tr role="row">
         <ng-container *ngFor="let item of (dateGrid.state.weekdays ?? []); let index = index; trackBy: trackByIndex">
@@ -212,6 +212,9 @@ export class CalendarComponent {
   }
   protected dateGrid = createReactiveDateGrid(() => ({ value: this.behavior.value(), month: this.behavior.month(), mode: this.mode, locale: this.locale, minDate: this.minDate, maxDate: this.maxDate, disabled: this.disabled, caption: this.caption, onValueChange: (next) => this.behavior.setValue(next), onMonthChange: (next) => this.behavior.setMonth(next) }));
   private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());
+  @ViewChild("dateGridElement") set dateGridElement(element: ElementRef<HTMLElement> | undefined) {
+    this.dateGrid.bindGrid(element?.nativeElement);
+  }
   ngAfterViewChecked(): void { this.dateGrid.afterRender(); }
 
   classes(): string {

@@ -1,6 +1,7 @@
 // @generated:start imports
 import { type HTMLAttributes, type ReactNode, useId } from "react";
 import { Stack } from "../../primitives";
+import { Icon } from "../Icon/Icon";
 import { useToast } from "./useToast";
 import { useAutoDismiss } from "../../primitives/hooks";
 import "./Toast.css";
@@ -114,7 +115,7 @@ export function Toast({
   slots,
   ...rest
 }: ToastProps) {
-  const { open, setOpen, renderInPortal } = useToast({
+  const { open, setOpen, handleItemKeydown, renderInPortal } = useToast({
     open: controlledOpen,
     onOpenChange,
   });
@@ -142,7 +143,7 @@ export function Toast({
     renderInPortal(
     <Stack layout="native" className={`${classNames}`} aria-label={regionLabel} aria-live={politeness} role="region" data-testid={testId} data-fsds-component="toast" data-fsds-box="" {...autoDismissPauseProps} {...rest}>
       {open ? (
-        <div className="toast__item" role="status" aria-labelledby={title ? `${instanceId}-title` : undefined}>
+        <div className="toast__item" role="status" onKeyDown={handleItemKeydown} tabIndex={-1} aria-labelledby={title ? `${instanceId}-title` : undefined}>
           <div className="toast__row">
             {title ? (
               <div className="toast__title" id={`${instanceId}-title`}>
@@ -157,7 +158,9 @@ export function Toast({
                 {slots?.action}
               </div>
             ) : null}
-            <button className="toast__close" type="button" onClick={() => setOpen(!open)} aria-label={dismissLabel} />
+            <button className="toast__close" type="button" onClick={() => setOpen(!open)} aria-label={dismissLabel}>
+              <Icon name="x" size="sm" />
+            </button>
           </div>
           <div className="toast__progress" hidden ref={autoDismiss.bindProgress} aria-hidden="true" />
         </div>

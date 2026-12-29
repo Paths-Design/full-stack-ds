@@ -41,10 +41,11 @@ describe("generateAngularHookSource — real corpus contracts", () => {
     expect(source).toContain(`createScrollLock`);
   });
 
-  it("emits anchor-toggle wiring for Toast's auto-dismiss surface", () => {
+  it("binds Toast Escape to its item without document or pointer dismissal", () => {
     const source = generateAngularHookSource(corpusIR("Toast"));
 
-    expect(source).toContain(`createAnchorToggle`);
+    expect(source).not.toMatch(/AnchorToggle|useDismissal|createDismissal|DismissalController/);
+    expect(source).toContain("handleItemKeydown");
     expect(source).toContain(`export interface UseToastOptions`);
   });
 

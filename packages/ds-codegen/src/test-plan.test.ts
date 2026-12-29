@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ComponentContract } from "./contract.js";
 import { buildComponentIR } from "./ir.js";
+import { corpusIR } from "./frameworks/corpus-fixtures.js";
 import {
   buildComponentTestPlan,
   runtimeRequiredPropExpression,
@@ -14,6 +15,26 @@ describe("runtimeRequiredPropExpression", () => {
 });
 
 describe("buildComponentTestPlan", () => {
+  it("uses the direct message input that names the notification region", () => {
+    expect(buildComponentTestPlan(corpusIR("Toast")).accessibility.labelInput).toEqual({
+      kind: "prop",
+      name: "regionLabel",
+      value: "Test Toast",
+    });
+  });
+
+  it("does not use a descendant action label as the region name", () => {
+    const ir = corpusIR("Toast");
+    const { ["aria-label"]: removed, ...bindings } = ir.dom!.bindings;
+    expect(removed).toMatchObject({ kind: "message", sourceProp: "regionLabel" });
+    const unnamed = { ...ir, dom: { ...ir.dom!, bindings } };
+    expect(buildComponentTestPlan(unnamed).accessibility.labelInput).toEqual({
+      kind: "attribute",
+      name: "aria-label",
+      value: "Test Toast",
+    });
+  });
+
   it("derives render, variant, channel, role, and accessibility cases", () => {
     const ir = buildComponentIR(makeContract());
     const plan = buildComponentTestPlan(ir);

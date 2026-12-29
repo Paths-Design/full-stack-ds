@@ -2,6 +2,7 @@
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { type HTMLAttributes, type ReactNode, useId } from "react";
 import { Stack } from "../../primitives";
+import { Icon } from "../Icon/Icon";
 import { useSheet } from "./useSheet";
 import "./Sheet.css";
 // @generated:end
@@ -206,7 +207,9 @@ export function Sheet({
             <p className="sheet__description" id={`${instanceId}-description`}>
               {slots?.description}
             </p>
-            <button className="sheet__close" type="button" onClick={(e) => { if (canActivateInteraction(e, false)) setOpenness(false); }} aria-label={closeLabel} />
+            <button className="sheet__close" type="button" onClick={(e) => { if (canActivateInteraction(e, false)) setOpenness(false); }} aria-label={closeLabel}>
+              <Icon name="x" size="sm" />
+            </button>
           </div>
           <div className="sheet__body">
             {children}

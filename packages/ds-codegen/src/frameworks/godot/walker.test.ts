@@ -16,6 +16,16 @@ function plan(name: string) {
 }
 
 describe("generic anatomy planner: structural projection", () => {
+  it("preserves the caller host but declines numeric formatting on a passive meter", () => {
+    const ir = structuredClone(corpusIR("Progress"));
+    const value = ir.dom!.children.find(child => child.part === "value")!;
+    const projection = godotAnatomyPlan(ir)!;
+    expect(projection.contentPart).toBe("value");
+    expect(projection.omissions).toContain("value: numeric formatting (format:formatValue(prop:value,literal:100)) is not projected into caller-provided content");
+    expect(value.content).toMatchObject({ kind: "prop", format: { valueProp: "value", maximum: 100 } });
+    value.tag = "button";
+    expect(godotAnatomyPlan(ir)?.contentPart).toBeUndefined();
+  });
   it("projects a simple passive anatomy's root content region without invented nodes", () => {
     const blockquote = plan("Blockquote");
     expect(blockquote.operation).toBe("anatomy");

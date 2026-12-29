@@ -2,116 +2,103 @@
 doc_id: ARCH-COMPOSER-SLOT-PROJECTION-001
 authority: architecture
 status: implemented
-title: Composer Slot Projection — named slots own region content, disjoint from props
+title: Composer slot projection
 owner: "@darianrosebrook"
-updated: 2026-06-25
-verified_at_commit: 2ab2509a
+updated: 2026-12-26
+verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
 governs:
   - packages/ds-codegen/src/ir.ts
   - packages/ds-contracts/components/**/*.contract.json
 ---
 
-# Composer Slot Projection
+# Composer slot projection
 
-> Companion to [`component-layering.md`](./component-layering.md) and
-> [`codegen-authority.md`](../codegen-authority.md). Names the canonical rule for how a
-> compound or composer projects content into named regions, and why content props and
-> content slots for the same region may not coexist.
+A slot identifies **where caller content renders**. A relationship identifies
+which part owns a name, description, value or action. Test those decisions
+separately. A child can appear in the right place and still submit a value
+under another control’s name.
 
-## What this proves
+## Choose a content owner
 
-A composer (or compound) that hosts content in more than one named region routes each
-region through a **named slot** (`{"tag": "slot", "name": "<part>"}`), not through the
-single default-children hole and not through a content-carrying prop. The named-slot
-machinery is already admitted in all five emitters — React `{slots?.X}`, Vue
-`<slot name="X">`, Svelte `Snippet`, Angular `<ng-content select="[slot=X]">`, Lit
-`<slot name="X">` — and proven by Dialog, Sheet, and Walkthrough.
+Use a named slot for a region the caller composes. Reserve default children
+for one unambiguous destination. Keep a required accessible name or localized
+control label as a direct string input even when a catalog provider is present.
+Do not offer two ways to supply the same region’s content.
 
-The rule has one non-negotiable invariant that the rest of this doc exists to justify:
-
-> **A region's content is owned by exactly one surface: a named slot OR a prop, never
-> both. A named slot's name must not equal any designed prop name.**
-
-## Why: the lowest-common-denominator framework is Svelte
-
-React, Vue, Lit, and Angular expose slots in a namespace *separate* from props — React
-nests them under a `slots` object, Vue/Lit under the template `<slot>` registry, Angular
-under content projection. So a `label` prop and a `label` slot coexist without conflict in
-those four.
-
-Svelte does not. Svelte projects both designed props and named-slot snippets into a single
-`$props()` destructure and a single `Props` interface:
-
-```svelte
-interface Props {
-  label?: unknown;                       // the designed prop
-  label?: import('svelte').Snippet;      // the named slot  ← duplicate identifier
-}
-let { ..., label, ..., label }: Props = $props();   // ← cannot redeclare
-```
-
-`svelte-check` rejects this (`Duplicate identifier 'label'`,
-`Cannot redeclare block-scoped variable`). Because the contract is the single source of
-truth for all five targets, **a shape that only one target can express is a contract
-defect, not a Svelte bug.** Svelte is the canary: it fails loud where the other four mask
-the ambiguity. The durable contract shape is the one all five can express, which means
-slot names and prop names occupy disjoint namespaces.
-
-## The pattern: unguarded named slots, no redundant content prop
-
-The canonical multi-slot composer in this corpus is **Dialog**. It is the pattern to copy:
-
-- Each region (`title`, `body`, `footer`, …) is an **unguarded** `{"tag": "slot",
-  "name": "<part>"}`. The wrapper element renders unconditionally; an unfilled `<slot>`
-  collapses harmlessly across all five frameworks. No `if:` guard, so no guard prop.
-- Dialog declares **no content props** — the slot *is* the API for that region. There is
-  nothing to collide with.
-
-Two anti-patterns this replaces, both legacy single-children idioms leaking into a
-slot-based composer:
-
-1. **Guarding a slot region on a content prop** — `{"part": "label", "if": "label",
-   children: [{"tag": "children"}]}`. The `if:` guard forces a prop named `label` to
-   exist; the slot also wants to be named `label`; collision. Worse, the same default
-   `{children}` hole gets reused in two regions (e.g. `label` and `control`), so one set
-   of children renders twice.
-2. **A content prop and a content slot for the same region** — `label?: node` (prop)
-   alongside `slots.label`. Redundant dual API; Svelte rejects it.
-
-### What stays a prop, what becomes a slot
-
-| Prop role | Example | Belongs in |
+| Decision | Contract example | Check at the receiving element |
 | --- | --- | --- |
-| Rendered content for a region | `label`, `helpText`, an `error` *message string* | **a named slot** for that region |
-| Behavioral state / identity / callbacks | `name`, `id`, `required`, `disabled`, `value`, `onChange`, `validate`, `status` | **a prop** |
-| A boolean that gates a region's *presence* | (none needed) | nothing — the empty slot collapses |
+| Name a region and leave one default destination | [Dialog](../../packages/ds-contracts/components/Dialog/Dialog.contract.json) projects title and footer separately from its body children | Give each destination different content. Each appears once in the intended region. |
+| Name an action independently of the content | Dialog’s `closeLabel` | The close button has the caller’s accessible name, including with a translated title. |
+| Gate a region on state | [Field](../../packages/ds-contracts/components/Field/Field.contract.json) guards the validating indicator with `validating` | Toggle the flag while keeping the supplied content unchanged. |
+| Gate on content availability | [Toast](../../packages/ds-contracts/components/Toast/Toast.contract.json) uses `slot:action` | Mount with and without an action. Inspect the action, its wrapper, spacing and tab order separately. |
 
-Region presence does **not** need a guard prop. An unfilled named slot renders nothing;
-the wrapper is cheap and inert. If a region must be *structurally absent* (not just
-empty) under some state, model that as a state variant on the root
-(`.field--no-error`), not as an `if:`-on-content-prop on the slot.
+### Why names matter
 
-## The invariant, stated for enforcement
+The [IR builder](../../packages/ds-codegen/src/ir.ts) checks the names of
+slots in the rendered tree against the resolved props, including styled
+props. In Svelte,
+a snippet and a designed prop share the same props interface and destructuring
+scope. A duplicate `label` would have to mean both a value and a function.
+The shared check catches that collision before framework emission.
 
-> For every component: the set of designed prop names and the set of named-slot names are
-> disjoint. No `{"tag": "slot", "name": N}` may exist where `N` is also a designed prop.
+A metadata entry in `slots` is not evidence of a rendered outlet. Toast
+names its title in the metadata and renders the title prop. Its action is
+a projected slot. The name check also cannot detect repeated outlets.
+Give each region a distinct sentinel and check its location and count.
 
-This is enforced at IR-build time (alongside the existing `if:`-guard resolution check),
-so a future composer cannot reintroduce the Svelte collision. A contract that needs a
-region's content **moves** the content prop to a slot; it does not keep both.
+A distinct spelling can still duplicate intent. A `headerContent` prop and
+a `header` slot pass a name comparison. Inspect their destinations before
+admitting both. A direct string used only to name a button is a different
+obligation from caller content rendered inside the panel.
 
-## Applying it (the migration shape)
+## Follow the outlet across targets
 
-1. In `anatomy.dom`, replace each region's `{"tag": "children"}` (or unbound empty part)
-   with `{"tag": "slot", "name": "<part>"}`. Remove the `if:` guard on that region.
-2. In `slots`, declare every projected region.
-3. In `props.designed`, **remove** the content-carrying prop that the slot now owns
-   (`label`, `helpText`, an `error` message). Keep behavioral props.
-4. Update consumers (usage sidecars, showcase demos) to pass `slots={{ … }}` hosting the
-   real primitive (`control: <Input/>`, `label: <Label/>`), not raw children.
-5. Regenerate all five targets; verify each renders distinct regions and Svelte typechecks.
+| Target | Caller content reaches the outlet through |
+| --- | --- |
+| React | A member of the `slots` object |
+| Vue | A named template slot |
+| Svelte | A snippet prop |
+| Angular | Projected content selected by the `slot` attribute |
+| Lit | A named slot with assigned light DOM nodes |
 
-The win compounds: the region now hosts a **real primitive component** by reference
-(an `<Input>` with its own border, states, and a11y), so the composer stops re-drawing
-primitive DOM — the `if (component === "X")` anti-pattern from `codegen-authority.md`,
-resolved at the contract layer.
+A `slot:action` guard must refer to an action outlet in its subtree.
+React, Vue, Svelte and Lit use the slot guard on Toast’s action wrapper.
+[Angular](../../packages/ds-codegen/src/frameworks/angular/component-source.ts)
+projects directly inside the wrapper. The [Toast styles](../../packages/ds-contracts/components/Toast/Toast.styles.json)
+hide an empty action. Field’s `validating` guard instead follows an
+ordinary state input across the Web targets.
+
+To check the effect in Toast, measure the row with the action omitted.
+Temporarily remove the empty wrapper in a test and compare the row, then
+restore the wrapper and disable just the `:empty` display rule. A flex
+item with zero width can still add a gap. Check the order of actual tab
+stops at the body portal, including controls outside the original mount.
+
+Emptiness and absence have different effects. An empty wrapper can still
+occupy a grid track, add a gap or supply an ID. In Angular, inspect the
+compiled projection and the rendered wrapper separately. For Lit, inspect
+assigned nodes as well as the shadow tree. The
+[named-slot tests](../../packages/ds-codegen/src/frameworks/named-slots.test.ts)
+check generated source. An installed consumer can establish geometry,
+focus order and accessible names.
+
+## Test the relationship
+
+Start with a Field, a visible label, one Input in the control slot and plain
+help. Replace the help text with a separate checked Checkbox. The label
+must still activate the primary input, and the form must submit exactly one
+value under the Field name. Editing the secondary control must leave the
+primary callback untouched. Then move the Checkbox into the control slot.
+Check the label and submission name again, keeping the checked channel
+separate from the text channel.
+
+Inspect server markup before hydration where supported. Repeat after
+hydration, replacement and reset. A wrapper with a caller ID is a separate
+element from its nested input. Verify uniqueness and the actual label
+target. A quiet hydration console cannot establish either property.
+
+Use the [family test](../normal-form.md#finding-the-shared-rule) to decide
+whether a failure belongs to the contract, normalization, the adapter or
+the consumer. See [codegen authority](../codegen-authority.md) for the
+ownership boundary and [component layering](./component-layering.md) for
+the CSS that determines whether an unfilled wrapper takes space.
