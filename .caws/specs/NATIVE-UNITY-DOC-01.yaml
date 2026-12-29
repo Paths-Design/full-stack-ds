@@ -36,3 +36,9 @@ contracts:
   - name: 'unity'
     type: behavior
     path: 'packages/ds-unity/package.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "docs:check-claims reports 16 fresh stamps and 88 matching claims; docs:check-links exit 0; 12 Unity corrections checked against source; two clean Unity 6000.6.7f1 imports resolved 167 identities"
+    recorded_at: "2026-12-29T02:37:03.775Z"
+    commit_sha: "0cf87d713768fcb05766235fb881d81ffe4372f2"
