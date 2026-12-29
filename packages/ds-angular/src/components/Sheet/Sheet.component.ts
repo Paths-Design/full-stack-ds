@@ -3,6 +3,7 @@ import { Component, Input, DestroyRef, inject, ChangeDetectionStrategy, signal, 
 import { NgClass, NgIf } from "@angular/common";
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { StackComponent } from "../../primitives/index.js";
+import { IconComponent } from "../Icon/Icon.component.js";
 import { useSheet } from "./useSheet.js";
 // @generated:end
 
@@ -24,7 +25,7 @@ let nextInstanceId = 0;
 @Component({
   selector: "fsds-sheet",
   standalone: true,
-  imports: [NgClass, NgIf],
+  imports: [NgClass, NgIf, IconComponent],
   host: { "data-fsds-component": "sheet" },
   template: `<div [ngClass]="classes()" data-fsds-box="">
   <ng-container *ngIf="behavior.openness()">
@@ -39,7 +40,9 @@ let nextInstanceId = 0;
         <p [ngClass]="'sheet__description'" [attr.id]="instanceId + '-description'">
           <ng-content select="[slot=description]" />
         </p>
-        <button [ngClass]="'sheet__close'" type="button" (click)="canActivateInteraction($event, false) && behavior.setOpenness(false)" [attr.aria-label]="closeLabel"></button>
+        <button [ngClass]="'sheet__close'" type="button" (click)="canActivateInteraction($event, false) && behavior.setOpenness(false)" [attr.aria-label]="closeLabel">
+          <fsds-icon name="x" size="sm"></fsds-icon>
+        </button>
       </div>
       <div [ngClass]="'sheet__body'">
         <ng-content />

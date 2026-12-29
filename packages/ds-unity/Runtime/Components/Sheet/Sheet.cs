@@ -57,6 +57,10 @@ namespace FullStackDS
             Close.name = "close";
             Close.AddToClassList("sheet__close");
             Header.Add(Close);
+            var node1 = new Icon();
+            node1.Name = "x";
+            node1.Size = "sm";
+            Close.Add(node1);
             Body.name = "body";
             Body.AddToClassList("sheet__body");
             Content.Add(Body);

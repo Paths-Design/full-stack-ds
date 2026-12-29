@@ -98,6 +98,31 @@ export interface EscapeDismissalTestCase {
 
 export type OverlayClickDismissalTestCase = EscapeDismissalTestCase;
 
+/**
+ * Exercise the trigger at its ownership boundary. A document event alone
+ * cannot establish that only the focused instance responds.
+ */
+export function focusedEscapeChecks(
+  { trigger, spyName }: EscapeDismissalTestCase,
+  prefix: string,
+  root: string,
+): string[] {
+  if (!trigger.targetPart) return [];
+  return [
+    `expect(${spyName}).not.toHaveBeenCalled();`,
+    `const owner = ${root}.querySelector<HTMLElement>(".${prefix}__${trigger.targetPart}");`,
+    `expect(owner).not.toBeNull();`,
+    `const control = owner!.querySelector<HTMLElement>("button, input, [tabindex]") ?? owner!;`,
+    `control.focus();`,
+    `expect((control.getRootNode() as Document | ShadowRoot).activeElement).toBe(control);`,
+    `control.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));`,
+    `control.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }));`,
+    `expect(${spyName}).not.toHaveBeenCalled();`,
+    `control.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));`,
+    `expect(${spyName}).toHaveBeenCalledTimes(1);`,
+  ];
+}
+
 export interface AccessibilityLabelInput {
   /** Public input name used by a generated axe fixture. */
   name: string;

@@ -17,6 +17,7 @@ struct AssignSheet: View {
         // component's native sheet surface; Esc / backdrop dismissal closes
         // with no queue change.
         Sheet(
+            closeLabel: "Close assignment",
             open: Binding(
                 get: { controller.assignOpen },
                 set: { open in open ? controller.openAssign() : controller.closeAssign() }

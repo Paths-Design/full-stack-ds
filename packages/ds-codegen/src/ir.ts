@@ -905,9 +905,10 @@ export interface CompositeControlIR {
 
 /**
  * Closed keyboard-realization vocabulary (FEAT-A11Y-COMPOSITE-KEYBOARD-01) —
- * mirrors `ContractKeyboardBehavior` from contract.ts.
+ * Includes part-owned dismissal alongside the declared keyboard behaviors.
  */
 export type KeyboardActionOp =
+  | "dismiss"
   | "open"
   | "select"
   | "roving-next"
@@ -2198,6 +2199,30 @@ export function buildComponentIR(
     compositeControl,
     behavior.focus,
   );
+  // A part-owned Escape uses the keyboard carrier. Document dismissal would
+  // close unrelated instances and an anchor would also listen to pointers.
+  const triggers = behavior.normalizedDismissalTriggers;
+  const targeted = triggers.find(t => t.event === "escape" && t.targetPart);
+  if (targeted?.targetPart) {
+    const part = targeted.targetPart;
+    if (triggers.some(t => t !== targeted && (t.event === "escape" || t.event === "outsideClick"))) {
+      throw new Error(`Contract "${contract.name}": a focused Escape cannot share the anchor primitive's document dismissal.`);
+    }
+    if (targeted.enabledByProp || !targeted.defaultEnabled) {
+      throw new Error(`Contract "${contract.name}": focused Escape requires an unconditional trigger.`);
+    }
+    if (behavior.normalizedChannels.filter(c => c.valueType === "boolean").length !== 1) {
+      throw new Error(`Contract "${contract.name}": focused Escape requires exactly one boolean channel.`);
+    }
+    const node = findDomNodeByPart(dom, part);
+    if (!node || node.tag === "slot" || node.tag === "children" || node.componentRef) {
+      throw new Error(`Contract "${contract.name}": target "${part}" has no node to receive Escape.`);
+    }
+    if (node.events?.keydown || keyboardActions.some(action => action.part === part)) {
+      throw new Error(`Contract "${contract.name}": focused Escape conflicts with keyboard handling on "${part}".`);
+    }
+    keyboardActions.push({ part, key: "Escape", op: "dismiss" });
+  }
   attachKeyboardActions(dom, keyboardActions, contract.name);
   const interaction = buildInteractionIR(contract, parts, behavior.normalizedChannels, dom);
   if (interaction?.presence === "hidden") {

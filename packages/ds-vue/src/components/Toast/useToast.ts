@@ -1,6 +1,6 @@
 // @generated:start imports
 import { type Ref } from "vue";
-import { useAnchorToggle } from "../../primitives/index.js";
+import { useControllableState } from "../../primitives/index.js";
 // @generated:end
 
 // @custom:start imports
@@ -16,8 +16,7 @@ export interface UseToastOptions {
 export interface UseToastResult {
   open: Ref<boolean>;
   setOpen: (next: boolean) => void;
-  panelRef: Ref<HTMLElement | null>;
-  anchorRef: Ref<HTMLElement | null>;
+  handleItemKeydown: (event: KeyboardEvent) => void;
 }
 // @generated:end
 
@@ -27,17 +26,26 @@ export interface UseToastResult {
 
 // @generated:start hook
 export function useToast(options: UseToastOptions = {}): UseToastResult {
-  const anchorToggle = useAnchorToggle({
-    open: options.open,
-    defaultOpen: false,
-    onOpenChange: options.onOpenChange,
+  const { value: open, set: setOpen } = useControllableState<boolean>({
+    controlled: options.open,
+    defaultValue: false,
+    onChange: options.onOpenChange,
   });
 
+  function handleItemKeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;
+    if (!event.currentTarget || !event.composedPath().includes(event.currentTarget)) return;
+    const target = event.target;
+    if (!(target instanceof Element) || target !== (target.getRootNode() as Document | ShadowRoot).activeElement) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+  }
+
   return {
-    open: anchorToggle.open,
-    setOpen: anchorToggle.setOpen,
-    anchorRef: anchorToggle.anchorRef,
-    panelRef: anchorToggle.panelRef,
+    open,
+    setOpen,
+    handleItemKeydown,
   };
 }
 // @generated:end

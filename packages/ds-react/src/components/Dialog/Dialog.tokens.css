@@ -17,6 +17,7 @@
   --fsds-dialog-size-full-height: 100vh;
   --fsds-dialog-size-close-button-size: var(--fsds-core-spacing-size-08, 32px);
   --fsds-dialog-elevation: var(--fsds-semantic-elevation-surface-dialog, 0px 12px 16px #0000000f, 0px 25px 50px #00000026);
+  --fsds-dialog-spacing-header-gap: var(--fsds-core-spacing-size-04, 8px);
   --fsds-dialog-spacing-header-padding-top: var(--fsds-core-spacing-size-06, 16px);
   --fsds-dialog-spacing-body-padding-right: var(--fsds-core-spacing-size-07, 24px);
   --fsds-dialog-spacing-footer-gap: var(--fsds-core-spacing-size-03, 4px);

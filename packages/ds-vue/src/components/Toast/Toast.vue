@@ -3,6 +3,7 @@
 import { computed, useId } from "vue";
 import { useToast } from "./useToast.js";
 import { useAutoDismiss } from "../../primitives/index.js";
+import Icon from "../Icon/Icon.vue";
 // @generated:end
 
 // @custom:start imports
@@ -76,7 +77,7 @@ const instanceId = useId();
 <template>
   <Teleport to="body">
     <div :class="classNames" :aria-label="props.regionLabel" :aria-live="props.politeness" role="region" :data-testid="props.dataTestid" data-fsds-component="toast" data-fsds-box="" v-on="autoDismiss.pauseListeners">
-      <div v-if="behavior.open.value" :class="'toast__item'" role="status" :aria-labelledby="props.title ? `${instanceId}-title` : undefined">
+      <div v-if="behavior.open.value" :class="'toast__item'" role="status" @keydown="behavior.handleItemKeydown" tabindex="-1" :aria-labelledby="props.title ? `${instanceId}-title` : undefined">
         <div :class="'toast__row'">
           <div v-if="props.title" :class="'toast__title'" :id="`${instanceId}-title`">
             {{ props.title }}
@@ -87,7 +88,9 @@ const instanceId = useId();
           <div v-if="$slots.action" :class="'toast__action'">
             <slot name="action" />
           </div>
-          <button :class="'toast__close'" type="button" @click="() => behavior.setOpen(!behavior.open.value)" :aria-label="props.dismissLabel"></button>
+          <button :class="'toast__close'" type="button" @click="() => behavior.setOpen(!behavior.open.value)" :aria-label="props.dismissLabel">
+            <Icon name="x" size="sm" />
+          </button>
         </div>
         <div :class="'toast__progress'" hidden :ref="autoDismiss.bindProgress" aria-hidden="true"></div>
       </div>

@@ -6,6 +6,7 @@ import { MotionPart, MotionPartScope } from "../../primitives/motion-parts";
 import { renderTextChildren } from "../../primitives/text-children";
 import { useFsdsTheme } from "../../tokens";
 import { createSheetStyles } from "./Sheet.styles";
+import { Icon } from "../Icon/Icon";
 // @generated:end
 
 // @generated:start types
@@ -110,7 +111,12 @@ export function Sheet({
             accessibilityLabel={closeLabel}
             onPress={() => setOpennessValue(false)}
             accessibilityRole="button"
-          />
+          >
+            <Icon
+              name="x"
+              size="sm"
+            />
+          </Pressable>
         </View>
         <View
           style={styles.body}

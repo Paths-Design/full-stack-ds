@@ -65,6 +65,7 @@
   border-bottom-style: var(--fsds-dialog-design-header-border-bottom-style, solid);
   border-bottom-width: var(--fsds-dialog-design-header-border-bottom-width, 1px);
   flex-shrink: 0;
+  gap: var(--fsds-dialog-design-header-spacing-gap, var(--fsds-dialog-spacing-header-gap, 8px));
 }
 
 .dialog__title {
@@ -73,6 +74,8 @@
   font-weight: var(--fsds-dialog-design-title-typography-weight, var(--fsds-dialog-typography-title-font-weight, 700));
   line-height: var(--fsds-dialog-design-title-typography-line-height, var(--fsds-dialog-typography-title-line-height, 1));
   color: var(--fsds-dialog-design-title-foreground-color, var(--fsds-dialog-color-foreground, #141414));
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
 }
 
 .dialog__body {
@@ -103,9 +106,6 @@
 }
 
 .dialog__closeButton {
-  position: absolute;
-  top: var(--fsds-dialog-spacing-header-padding-top, 16px);
-  inset-inline-end: var(--fsds-dialog-spacing-body-padding-right, 24px);
   width: var(--fsds-dialog-design-close-button-sizing-width, var(--fsds-dialog-size-close-button-size, 32px));
   height: var(--fsds-dialog-design-close-button-sizing-height, var(--fsds-dialog-size-close-button-size, 32px));
   display: inline-flex;
@@ -115,6 +115,7 @@
   border: 0;
   border-radius: var(--fsds-dialog-design-close-button-shape-radius, 9999px);
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .dialog--sm .dialog__modal {

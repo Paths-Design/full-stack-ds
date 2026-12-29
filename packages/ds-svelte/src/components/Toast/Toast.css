@@ -51,12 +51,14 @@
   margin: 0;
   font-weight: var(--fsds-toast-design-title-typography-weight, 600);
   flex: 1 1 auto;
+  overflow-wrap: anywhere;
 }
 
 .toast__description {
   flex: 1 1 auto;
   color: var(--fsds-toast-design-description-foreground-color, var(--fsds-toast-color, #141414));
   font-size: var(--fsds-toast-design-description-typography-size, inherit);
+  overflow-wrap: anywhere;
 }
 
 .toast__action {
@@ -78,6 +80,9 @@
   cursor: pointer;
   color: var(--fsds-toast-design-close-foreground-color, var(--fsds-toast-color, #141414));
   flex-shrink: 0;
+  width: var(--fsds-toast-design-close-sizing-width, var(--fsds-toast-size-close, 32px));
+  height: var(--fsds-toast-design-close-sizing-height, var(--fsds-toast-size-close, 32px));
+  padding: var(--fsds-toast-design-close-spacing-padding, 0);
 }
 
 .toast__action:empty {

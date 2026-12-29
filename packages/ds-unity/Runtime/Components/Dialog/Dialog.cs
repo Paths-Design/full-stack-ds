@@ -67,6 +67,7 @@ namespace FullStackDS
             FooterSlot.AddToClassList("dialog__footer");
             Footer.Add(FooterSlot);
             Gap.Attach(this);
+            Gap.Attach(Header);
             Gap.Attach(Footer);
             Gap.Attach(FooterSlot);
             Surface = ModalSurface.Attach(this, content: Modal, overlay: Backdrop, trigger: CloseButton, stateClass: "is-open");

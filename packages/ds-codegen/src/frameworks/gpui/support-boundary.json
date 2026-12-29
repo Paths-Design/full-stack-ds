@@ -1930,6 +1930,14 @@
       "reason": "CSS shorthand families are not projected as shorthands"
     },
     {
+      "id": "styles-logical-max-width",
+      "match": [
+        "styles:/**/max-inline-size/**"
+      ],
+      "disposition": "refused",
+      "reason": "The GPUI style substrate admits the physical max-width. It neither resolves nor emits the logical size."
+    },
+    {
       "id": "styles-layout",
       "match": [
         "styles:/**/display/**",

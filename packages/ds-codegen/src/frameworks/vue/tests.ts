@@ -8,6 +8,7 @@ import {
   buildComponentTestPlan,
   findIndeterminateAriaCheckedFact,
   runtimeRequiredPropExpression,
+  focusedEscapeChecks,
 } from "../../test-plan.js";
 
 export function generateVueTest(ir: ComponentIR): string {
@@ -26,9 +27,7 @@ export function generateVueTest(ir: ComponentIR): string {
   // component's own class is the only reliable handle. Safe because each
   // portal-mode test resets document.body in afterEach.
   const rootDecl = `    const root = document.body.querySelector<HTMLElement>(".${plan.cssPrefix}");\n    expect(root).not.toBeNull();`;
-  // Escape dismissals rely on a document-level keydown listener that is only
-  // wired by the dom-tree behavior hook. Stack-only components have no such
-  // listener, so Escape tests would always fail and are omitted here.
+  // Escape needs a rendered target or a live document listener.
   const emitEscape = plan.escapeDismissals.length > 0 && !!ir.dom;
   // Overlay-click tests click the root wrapper; only valid for dom-tree components
   // where the overlay backdrop is rendered and the dismissal listener is wired.
@@ -192,6 +191,7 @@ export function generateVueTest(ir: ComponentIR): string {
     lines.push(
       `    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));`,
     );
+    lines.push(...focusedEscapeChecks(testCase, plan.cssPrefix, "document").map(line => "    " + line));
     lines.push(`    expect(${testCase.spyName}).toHaveBeenCalledWith(false);`);
     lines.push(`  });`);
   }
