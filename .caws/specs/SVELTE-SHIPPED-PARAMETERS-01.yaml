@@ -1,9 +1,11 @@
 id: SVELTE-SHIPPED-PARAMETERS-01
 title: 'Ship Svelte helpers that compile on every supported Svelte install'
 mode: fix
-lifecycle_state: active
+lifecycle_state: closed
+resolution: completed
+closure_notes: 'Svelte package compiles with the newest esrap its supported range resolves'
 created_at: '2026-12-29T03:01:10.902Z'
-updated_at: '2026-12-29T03:28:46.327Z'
+updated_at: '2026-12-29T03:30:15.772Z'
 created_by_session: '0022966e-dc7b-4c10-8a95-8baaae8687a7'
 blast_radius:
   modules:
