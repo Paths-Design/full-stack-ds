@@ -62,3 +62,9 @@ contracts:
   - name: 'Calendar'
     type: behavior
     path: 'packages/ds-contracts/components/Calendar/Calendar.contract.json'
+evidence:
+  - criterion_id: A1
+    status: fail
+    evidence_ref: "Installed check passes 30 of 30 container cases, but a Calendar itself set to 240px inside a wider parent overflows its border by 14px"
+    recorded_at: "2026-12-29T02:37:43.854Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
