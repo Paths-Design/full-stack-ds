@@ -38,3 +38,9 @@ contracts:
   - name: 'disclosure'
     type: behavior
     path: 'packages/ds-contracts/components/Accordion/Accordion.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Emulator trace .caws/state/release-evidence/NATIVE-OTP-01/key-group/android-e84652cda/touch.log: arrows, Home and End follow live enabled order with wrap after reordering, event log unchanged. Java source identical to the landed revision"
+    recorded_at: "2026-12-29T02:37:09.708Z"
+    commit_sha: "6a4e2b82dab2c4f4c43a43e3ccd48a627395d553"
