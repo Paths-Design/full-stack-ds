@@ -13,7 +13,7 @@ import { watchPostEffect as watchResults, shallowRef as resultInputRef } from "v
 
 // @generated:start types
 
-function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: boolean | undefined, predicate: ((value: string, search: string) => number) | undefined, selector: string, valueAttribute: string, readQuery?: () => string, readValue?: (item: HTMLElement) => string | null, itemHost?: string): () => void {
+function fsdsFilterResults(input: HTMLElement | null, query: string, enabled: boolean | undefined, predicate: ((value: string, search: string) => number) | undefined, selector: string, valueAttribute: string, readQuery: (() => string) | undefined = undefined, readValue: ((item: HTMLElement) => string | null) | undefined = undefined, itemHost: string | undefined = undefined): () => void {
   if (!input) return () => {};
   const root = input.getRootNode() as ParentNode;
   const list = Array.from(root.querySelectorAll<HTMLElement>('[id]')).find(node => node.id === input.getAttribute('aria-controls'));

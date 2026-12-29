@@ -19,7 +19,7 @@ export function mediaFallbackHelperSource(ir: ComponentIR): string {
   if (!ir.dom || !needsFallback(ir.dom)) return "";
   return `
 
-function fsdsImageError(target: EventTarget | null, primary?: string, fallback?: string): void {
+function fsdsImageError(target: EventTarget | null, primary: string | undefined, fallback: string | undefined): void {
   const image = target as HTMLImageElement | null;
   if (!image || !fallback) return;
   // An active candidate set wins over src. Keep src intact so removing
