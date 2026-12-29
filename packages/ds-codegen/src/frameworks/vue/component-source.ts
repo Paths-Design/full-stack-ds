@@ -1,11 +1,13 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { resultFilterSource } from "../../result-filter.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -78,6 +80,9 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
+import { mediaFallbackHelperSource, needsForwardedSrcSet } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -114,6 +119,7 @@ const VUE_SKIP_PROPS = new Set(["class", "style", "children", "className"]);
  * users override entire SFCs rather than splice template fragments).
  */
 export function generateVueComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir))) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: compound-state Vue components do not resolve contract messages`);
   }
@@ -1594,7 +1600,12 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (ir.styledProps.some(p => p.propType.kind === "node")) {
     importLines.push(`const FsdsNodeContent = (props: { value?: import('vue').VNodeChild }) => props.value;`);
   }
-  if (assocProvides) {
+  if (assocProvides?.controlSlot) {
+    importLines.push(
+      `import { createFieldScope } from "../../primitives/hooks/useFieldAssociation.js";`,
+      `import FieldControlScope from "../../primitives/FieldControlScope.vue";`,
+    );
+  } else if (assocProvides) {
     importLines.push(
       `import { provideFieldAssociation } from "../../primitives/index.js";`,
     );
@@ -1667,9 +1678,14 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   importLines.push(...vueMessageImports(ir));
   const importsBody = importLines.join("\n");
 
-  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const typesBody = emitNonReactTypeAliases(ir).join("\n") + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission);
+  const entryDirective = hasDelayedEntry(ir) ? "const vAlignEntry = { mounted: fsdsAlignEntry };" : "";
   const propsInterfaceBody = generatePropsInterface(ir);
-  const definePropsBody = (ir.dom?.disabledActivation ? "defineOptions({ inheritAttrs: false });\n\n" : "") + generateDefineProps(ir);
+  const rootControl = assocConsumerPart && ir.dom.part === assocConsumerPart;
+  const options = rootControl
+    ? "defineOptions({ inheritAttrs: false, fsdsFieldControlRoot: true });\n\n"
+    : ir.dom?.disabledActivation || ir.dom?.ownedRangeAttributes ? "defineOptions({ inheritAttrs: false });\n\n" : "";
+  const definePropsBody = options + generateDefineProps(ir);
 
   // Build the hook call. Vue's primitives expect getter-shaped controlled
   // values (`() => boolean | undefined`), and value-shaped onChange.
@@ -1680,9 +1696,23 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   // identifier resolution prefers the prop in that case (silently rendering
   // stale data). `behavior.open` is unambiguous.
   const hookLines: string[] = [];
+  if (entryDirective) hookLines.push(entryDirective);
+  if (assocConsumerPart) {
+    // Vue applies fallthrough attributes to the root, which can be a
+    // wrapper around the actual control part.
+    const controlIsRoot = ir.dom.part === assocConsumerPart;
+    hookLines.push(`const fieldAssociation = useFieldAssociation(${controlIsRoot ? "" : "false"});`);
+  }
   if (hasHook) {
     hookLines.push(`const behavior = use${ir.name}({`);
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "props." + propAccess(prop), "fieldAssociation?.value");
+        hookLines.push(`  ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) hookLines.push(`  ${ch.defaultValueProp}: ${adapter.initial},`);
+        hookLines.push(`  ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       hookLines.push(`  ${ch.valueProp}: () => props.${propAccess(ch.valueProp)},`);
       if (ch.defaultValueProp) {
         hookLines.push(`  ${ch.defaultValueProp}: props.${propAccess(ch.defaultValueProp)},`);
@@ -1919,16 +1949,16 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
   if (needsInstanceId) fieldAssocLines.push(`const instanceId = useId();`);
   if (providerNeedsSlots) fieldAssocLines.push(`const slots = useSlots();`);
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, prop => "props." + propAccess(prop), vueGeneratedIdExpr(assocProvides.controlSlug));
     fieldAssocLines.push(
       `const fieldAssociationValue = computed(() => ({`,
-      `  controlId: ${vueGeneratedIdExpr(assocProvides.controlSlug)},`,
+      ...adapter.entries.map(entry => "  " + entry),
       `  describedBy: ${vueIdRefListExpr(assocProvides.describedBy, undefined, "script")},`,
       `}));`,
-      `provideFieldAssociation(fieldAssociationValue);`,
+      assocProvides.controlSlot
+        ? `const { fieldContext, fieldLabelTarget, FieldControlContent } = createFieldScope(fieldAssociationValue, ${JSON.stringify(assocProvides.controlSlot)});`
+        : `const fieldLabelTarget = provideFieldAssociation(fieldAssociationValue);`,
     );
-  }
-  if (assocConsumerPart) {
-    fieldAssocLines.push(`const fieldAssociation = useFieldAssociation();`);
   }
   const fieldAssocBody = fieldAssocLines.join("\n");
 
@@ -1945,11 +1975,14 @@ function generateVueDomTreeComponentSource(ir: ComponentIR): string {
     cssPrefix: ir.cssPrefix,
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: Boolean(autoDismissPolicy && autoDismissChannel),
     rootRole: ir.root.rootRole,
     rootPolymorphicTag: ir.root.polymorphicTagProp,
     iconGlyphIdents,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     formResetPart: ((ir.behavior.form?.participates === false ? undefined : ir.formControl) ?? (ir.compositeControl?.nativeRadio ? ir.compositeControl : undefined))?.part.name,
     rootSelectorAnchored: selectorAnchor !== null,
     // FEAT-A11Y-COMPOSITE-KEYBOARD-01: keyboard-action facts for the walker's
@@ -2074,6 +2107,7 @@ interface VueRenderContext {
   componentName?: string;
   channelByName: Map<string, NormalizedChannelIR>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /** Component cssPrefix for the root's data-fsds-component identification attr. */
   cssPrefix?: string;
   /** When true, bind the auto-dismiss pause listeners on the root via v-on. */
@@ -2097,6 +2131,8 @@ interface VueRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   formResetPart?: string;
   /**
    * Selector-anchored root panel: the root element gets the anchored
@@ -2227,6 +2263,9 @@ function renderVueDomNode(
 
   if (node.tag === "slot" || node.tag === "children") {
     if (node.slotName) {
+      if (node.slotName === ctx.fieldAssociationControlSlot) {
+        return `${pad}<FieldControlScope :context="fieldContext"><FieldControlContent /></FieldControlScope>`;
+      }
       return `${pad}<slot name="${node.slotName}" />`;
     }
     return `${pad}<slot />`;
@@ -2258,6 +2297,7 @@ function renderVueDomNode(
   // action's post-open focus target) both receive the interaction panel ref.
   if (ctx.formResetPart && node.part === ctx.formResetPart) attrs.push("v-native-form-reset");
   if (node.focusContainer || node.keyboardPanel) attrs.push(`:ref="bindInteractionPanel"`);
+  if (isDateGridHost(node)) attrs.push(`:ref="dateGrid.bindGrid"`);
   if (node.keyboardAnchor) attrs.push(`:ref="bindInteractionAnchor"`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -2377,6 +2417,11 @@ function renderVueDomNode(
     attrs.push(rendered);
   }
 
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`@error="fsdsImageError($event.currentTarget, props.${sourceProp}, props.${fallbackProp})"`);
+  }
+
   if (node.disabledActivation && !node.events.click && !node.activation) {
     const disabled = renderVueBindingValue(node.disabledActivation.disabled, ctx);
     attrs.push(`@click="(e: MouseEvent) => { canActivateInteraction(e, false, isActivationDisabled(${disabled})); }"`);
@@ -2413,6 +2458,12 @@ function renderVueDomNode(
   }
 
   if (node.receivesNaming) attrs.push(':id="props.id"', ':aria-labelledby="props.ariaLabelledby"');
+  // Vue appends fallthrough attributes after explicit bindings. Reserve
+  // srcset before src on an image root so changing both cannot request
+  // the previous candidate when the primary is assigned.
+  if (ctx.isRoot && needsForwardedSrcSet(node)) {
+    attrs.push(':srcset="$attrs.srcset as string | undefined"');
+  }
   const fieldBindings = { ...node.bindings };
   if (node.segmentPolicy) {
     attrs.push(`:inputmode="props.${node.segmentPolicy.modeProp} === 'alphanumeric' ? 'text' : 'numeric'"`);
@@ -2457,6 +2508,10 @@ function renderVueDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`:name="${renderVueBindingValue(expr, ctx)} ?? fieldAssociation?.name"`);
+      continue;
+    }
     const rendered = renderVueBinding(vueAttrName(key), expr, ctx);
     if (rendered === null) continue;
     // ARIA boolean-ish attributes have type `Booleanish`. Boolean sources
@@ -2483,6 +2538,11 @@ function renderVueDomNode(
     attrs.push(`:id="${vueGeneratedIdExpr(node.generatedIdSlug)}"`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`:for="fieldLabelTarget"`);
+      continue;
+    }
     attrs.push(
       `:${refAttr.attribute}="${vueIdRefListExpr(refAttr.refs, refAttr.passthroughProp, "template")}"`,
     );
@@ -2575,12 +2635,21 @@ function renderVueDomNode(
     // Template scope auto-unwraps the injected ComputedRef (top-level
     // script-setup binding), so the accessor is `.controlId`, not
     // `.value.controlId`.
-    attrs.push(`:id="fieldAssociation?.controlId"`);
-    attrs.push(`:aria-describedby="fieldAssociation?.describedBy"`);
+    if (ctx.isRoot) {
+      // A present but undefined fallthrough id must not erase the inherited ID.
+      attrs.push(`v-bind="$attrs"`, `:id="($attrs.id as string | undefined) || fieldAssociation?.controlId"`);
+    } else {
+      attrs.push(`:id="fieldAssociation?.controlId"`);
+    }
+    // Root controls receive caller attributes here. Keep their description
+    // references alongside the active Field references during SSR and updates.
+    attrs.push(ctx.isRoot
+      ? `:aria-describedby="[fieldAssociation?.describedBy, $attrs['aria-describedby']].filter(Boolean).join(' ') || undefined"`
+      : `:aria-describedby="fieldAssociation?.describedBy"`);
   }
 
   if (ctx.isRoot) {
-    if (node.disabledActivation) attrs.unshift(`v-bind="$attrs"`);
+    if (node.disabledActivation || node.ownedRangeAttributes) attrs.unshift(`v-bind="$attrs"`);
     if (classParts.length > 0) {
       // The root node's BEM class is included in `classNames` (computed).
       // The dom-tree's root part class is the same as classRecipe.base, so
@@ -2609,6 +2678,7 @@ function renderVueDomNode(
       );
     }
     if (ctx.sequence) attrs.push(`:ref="sequence.bindRoot"`);
+    if (ctx.alignEntry) attrs.push(`v-align-entry`);
     if (ctx.autoDismissPause) {
       attrs.push(`v-on="autoDismiss.pauseListeners"`);
     }
@@ -2645,7 +2715,7 @@ function renderVueDomNode(
         ? `behavior.${matchingChannel.name}.value`
         : `props.${propAccess(ifGuard)}`;
     }
-    const finalExpr = node.ifNegated ? `!${expr}` : expr;
+    const finalExpr = defaultIconCondition(node, prop => `props.${propAccess(prop)}`) ?? (node.ifNegated ? `!${expr}` : expr);
     attrs.unshift(`v-if="${finalExpr}"`);
   } else if (iconGlyphEntry) {
     // iconGlyph null-guard: an unknown icon name resolves the computed ref
@@ -2879,7 +2949,7 @@ function renderVueTextContent(
     case "dateGrid": return `{{ ${dateGridBindingExpression(expr, "dateGrid")} }}`;
     case "transfer": return `{{ ${transferBindingExpression(expr, "transfer")} }}`;
     case "prop":
-      return `{{ ${appendPath(vuePropAccessor(expr.prop, ctx), expr.path)} }}`;
+      return `{{ ${formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx))} }}`;
     case "literal":
       return escapeAttrString(expr.value);
     case "message": {
@@ -2973,7 +3043,7 @@ function renderVueBinding(
     case "dateGrid": return `:${attr}="${dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}"`;
     case "transfer": return `:${attr}="${transferBindingExpression(expr, "transfer", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined)}"`;
     case "prop":
-      return `:${attr}="${appendPath(vuePropAccessor(expr.prop, ctx), expr.path)}"`;
+      return `:${attr}="${formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx))}"`;
     case "literal":
       return `${attr}="${escapeAttrString(expr.value)}"`;
     case "message": {
@@ -3138,7 +3208,7 @@ function renderVueBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "transfer": return transferBindingExpression(expr, "transfer", expr.arg ? renderVueBindingValue(expr.arg, ctx) ?? "undefined" : undefined);
     case "prop":
-      return appendPath(vuePropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(vuePropAccessor(expr.prop, ctx), expr.path), name => vuePropAccessor(name, ctx));
     case "literal":
       return singleQuotedJsString(expr.value);
     case "message":

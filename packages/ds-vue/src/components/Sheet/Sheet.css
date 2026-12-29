@@ -68,12 +68,14 @@
   font-weight: var(--fsds-sheet-design-title-typography-weight, var(--fsds-sheet-text-weight-title, 500));
   color: var(--fsds-sheet-design-title-foreground-color, var(--fsds-sheet-color-text-title, #141414));
   flex: 1 1 auto;
+  overflow-wrap: anywhere;
 }
 
 .sheet__description {
   margin: 0;
   color: var(--fsds-sheet-design-description-foreground-color, var(--fsds-sheet-color-text-description, #474647));
   font-size: var(--fsds-sheet-design-description-typography-size, var(--fsds-sheet-text-size, 16px));
+  overflow-wrap: anywhere;
 }
 
 .sheet__body {
@@ -95,11 +97,8 @@
 }
 
 .sheet__close {
-  position: absolute;
-  top: var(--fsds-sheet-spacing-padding, 16px);
-  inset-inline-end: var(--fsds-sheet-spacing-padding, 16px);
-  width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, 16px));
-  height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, 16px));
+  width: var(--fsds-sheet-design-close-sizing-width, var(--fsds-sheet-size-close, 32px));
+  height: var(--fsds-sheet-design-close-sizing-height, var(--fsds-sheet-size-close, 32px));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -108,6 +107,8 @@
   border-radius: var(--fsds-sheet-design-close-shape-radius, 9999px);
   color: var(--fsds-sheet-design-close-foreground-color, var(--fsds-sheet-color-text-description, #474647));
   cursor: pointer;
+  flex-shrink: 0;
+  padding: var(--fsds-sheet-design-close-spacing-padding, 0);
 }
 
 .sheet--right .sheet__content {

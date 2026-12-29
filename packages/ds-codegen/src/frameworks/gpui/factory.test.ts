@@ -25,6 +25,23 @@ const emitter = createGpuiEmitter();
 const options = { componentsRoot: "", contractsRoot };
 
 describe("GPUI native style and control lowering", () => {
+  it("preserves the guarded caller content API for a passive formatted meter value", () => {
+    const ir = buildComponentIR(fixture("Progress"));
+    const projection = gpuiAnatomyPlan(ir);
+    expect(projection.plan.childContent).toBe(true);
+    expect(projection.omissions).toContainEqual(expect.objectContaining({
+      kind: "content", source: "value", boundary: "anatomy-formatted-content", disposition: "pending",
+    }));
+    const source = emitter.emitComponent(ir, options)[0]!.contents;
+    for(const name of ["content","set_content","clear_content","has_content"]) expect(source).toContain("pub fn " + name + "(");
+    expect(source).toMatch(/when\(self\.show_value,.*"progress-value".*self\.render_content\(/);
+    expect(source).toContain("Some(content)=>content.render(window,cx)");
+    expect(source).toContain("child(self.label.clone())");
+    const value = ir.dom!.children.find(n => n.part === "value")!;
+    expect(value.content).toMatchObject({kind:"prop",format:{valueProp:"value",maximum:100}});
+    value.tag = "button";
+    expect(gpuiAnatomyPlan(ir).plan.childContent).toBe(false);
+  });
   it("withholds cancellable anchor callbacks and activation without narrowing their payload", () => {
     const ir = buildComponentIR(fixture("Links"));
     ir.name = "DestinationControl";
@@ -254,6 +271,27 @@ describe("GPUI native style and control lowering", () => {
       if(!ir.formControl) expect(source).not.toContain('self.state.value()');
     }
     for(const name of ['Checkbox','ToggleSwitch','Divider']) expect(gpuiPlan(buildComponentIR(fixture(name))).childContent).toBe(false);
+  });
+  it("keeps a rule's native API bounded when its border token has a web override", () => {
+    const ir = buildComponentIR(fixture("Divider"));
+    ir.name = "AnotherRule";
+    const files = emitter.emitComponent(ir, options);
+    const capabilities = JSON.parse(files.find(file => file.relativePath.endsWith("/capabilities.json"))!.contents);
+    expect(capabilities.operation).toBe("static-anatomy");
+    expect(capabilities.excludedProps).toEqual(expect.arrayContaining(["decorative", "thickness", "title"]));
+    const source = files[0]!.contents;
+    expect(source).toContain("pub fn set_orientation(");
+    expect(source).not.toMatch(/pub (?:fn (?:set_)?)?(?:thickness|decorative|title)\b/);
+    const binding = ir.dom!.cssVarBindings[0]!;
+    expect(gpuiPlan(ir).childContent).toBe(false);
+    for (const bindings of [
+      [{ ...binding, value: { kind: "prop" as const, prop: "title" } }],
+      [{ ...binding, varName: "--fsds-divider-color" }],
+      [binding, { ...binding, varName: "--fsds-divider-color" }],
+    ]) {
+      ir.dom!.cssVarBindings = bindings;
+      expect(() => gpuiPlan(ir)).toThrow("GPUI_UNSUPPORTED_SHAPE");
+    }
   });
   it('rejects repeated default or named insertion placements before retaining an entity twice',()=>{
     const ir=buildComponentIR(fixture('Stat'));

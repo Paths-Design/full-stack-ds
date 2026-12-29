@@ -1,5 +1,6 @@
-import { computed, onBeforeUnmount, onUpdated, shallowRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, onUpdated, shallowRef } from "vue";
 import { createDateGrid, type DateGridOptions } from "../date/date-grid.js";
+import { createWeekdayFit, displayWeekdays } from "../date/weekday-fit.js";
 
 /**
  * Vue binding for the date-grid core: the grid is a computed over the
@@ -14,10 +15,19 @@ export function useDateGrid(options: () => DateGridOptions) {
     void version.value;
     return dateGrid.sync(options());
   });
-  onUpdated(() => dateGrid.afterRender());
-  onBeforeUnmount(unsubscribe);
+  const narrow = shallowRef(false);
+  const fit = createWeekdayFit(next => { narrow.value = next; });
+  const displayed = computed(() => displayWeekdays(state.value, options().locale, narrow.value));
+  const afterRender = () => {
+    dateGrid.afterRender();
+    fit.afterRender(state.value);
+  };
+  onMounted(afterRender);
+  onUpdated(afterRender);
+  onBeforeUnmount(() => { fit.destroy(); unsubscribe(); });
   return {
-    get state() { return state.value; },
+    bindGrid: fit.bindGrid,
+    get state() { return displayed.value; },
     previous: dateGrid.previous,
     next: dateGrid.next,
     select: dateGrid.select,

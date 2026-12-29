@@ -18,6 +18,22 @@ export type ImageRadius = "none" | "sm" | "md" | "lg" | "full";
 
 // @generated:start types
 
+
+function fsdsImageError(target: EventTarget | null, primary?: string, fallback?: string): void {
+  const image = target as HTMLImageElement | null;
+  if (!image || !fallback) return;
+  // An active candidate set wins over src. Keep src intact so removing
+  // the set restores the original source, including after a failed retry.
+  if (image.srcset.trim()) {
+    let url: string;
+    try { url = new URL(fallback, image.baseURI).href; } catch { return; }
+    const candidate = url + " 1x";
+    if (image.currentSrc !== url && image.srcset !== candidate) image.srcset = candidate;
+    return;
+  }
+  if (!primary || primary === fallback || image.getAttribute("src") !== primary) return;
+  image.setAttribute("src", fallback);
+}
 // @generated:end
 
 // @custom:start types
@@ -61,4 +77,4 @@ const classes = $derived(
 // @custom:end
 </script>
 
-<img class={classes} src={src} alt={alt} width={width} height={height} loading={loading} sizes={sizes} style:--fsds-image-prop-aspect-ratio={(aspectRatio === "square" ? "1 / 1" : (aspectRatio === "video" ? "16 / 9" : (aspectRatio === "photo" ? "4 / 3" : (aspectRatio === "wide" ? "21 / 9" : (aspectRatio === "portrait" ? "2 / 3" : "auto")))))} style:--fsds-image-prop-object-fit={objectFit} style:--fsds-image-prop-object-position={objectPosition} data-fsds-component="image" data-fsds-box="" />
+<img class={classes} onerror={(event) => fsdsImageError(event.currentTarget, src, fallbackSrc)} src={src} alt={alt} width={width} height={height} loading={loading} sizes={sizes} style:--fsds-image-prop-aspect-ratio={(aspectRatio === "square" ? "1 / 1" : (aspectRatio === "video" ? "16 / 9" : (aspectRatio === "photo" ? "4 / 3" : (aspectRatio === "wide" ? "21 / 9" : (aspectRatio === "portrait" ? "2 / 3" : "auto")))))} style:--fsds-image-prop-object-fit={objectFit} style:--fsds-image-prop-object-position={objectPosition} data-fsds-component="image" data-fsds-box="" />

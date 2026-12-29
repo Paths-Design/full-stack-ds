@@ -4,6 +4,28 @@ import type { ComponentContract } from "../../contract.js";
 import { buildComponentIR } from "../../ir.js";
 import { generateLitComponentSource } from "./component-source.js";
 
+describe("Lit ARIA property forwarding", () => {
+  it("serializes a Boolean source for a referenced ARIAMixin property", () => {
+    const leaf: ComponentContract = {
+      name: "Signal", layer: "primitive",
+      anatomy: { parts: ["root"], dom: { tag: "span", part: "root", bindings: { "aria-hidden": "prop:ariaHidden" } } },
+      props: { designed: { members: [{ name: "ariaHidden", propType: { kind: "boolean" } }] } },
+    };
+    const owner: ComponentContract = {
+      name: "Container", layer: "composer",
+      props: { designed: { members: [{ name: "busy", propType: { kind: "boolean" } }] } },
+      anatomy: { parts: ["root"], dom: { tag: "div", part: "root", bindings: { "aria-busy": "prop:busy" }, children: [
+        { componentRef: "fsds.Signal", bindings: { ariaHidden: "prop:busy" } },
+      ] } },
+    };
+    const ir = buildComponentIR(owner, { allContracts: new Map([[leaf.name, leaf], [owner.name, owner]]) });
+    const source = generateLitComponentSource(ir);
+    expect(source).toContain("aria-busy=${ifDefined(this.busy === undefined ? undefined : (this.busy ? 'true' : 'false'))}");
+    expect(source).not.toContain("?ariaHidden=");
+    expect(source).toContain(".ariaHidden=${this.busy == null ? null : (this.busy ? 'true' : 'false')}");
+  });
+});
+
 describe("Lit static component-instance props", () => {
   it.each(["boolean", "number"] as const)("rejects string attrs targeting %s props instead of bypassing native value types", kind => {
     const leaf: ComponentContract = { name: "TypedLeaf", layer: "primitive", props: { designed: { members: [{ name: "value", propType: { kind } }] } } };

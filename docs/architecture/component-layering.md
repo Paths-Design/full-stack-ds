@@ -4,8 +4,8 @@ authority: architecture
 status: implemented
 title: Component Layering — .css is structure, .tokens.css is resolution
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: 665d7a0d38e6c703f94e114e530f69377b7a254e
+updated: 2026-12-26
+verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
 governs:
   - packages/ds-codegen/src/ir.ts
   - packages/ds-codegen/src/css.ts

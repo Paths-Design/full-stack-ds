@@ -309,6 +309,20 @@ public enum GlyphCatalog {
                 ]
             ),
         ],
+        "star": [
+            16: GlyphVariant(
+                viewBox: 16,
+                paths: [
+                    GlyphStroke(d: "M8 1.5L10 5.25L14.18 5.99L11.23 9.05L11.82 13.26L8 11.4L4.18 13.26L4.77 9.05L1.82 5.99L6 5.25Z", width: 1.5),
+                ]
+            ),
+            24: GlyphVariant(
+                viewBox: 24,
+                paths: [
+                    GlyphStroke(d: "M12 2L14.94 7.95L21.51 8.91L16.76 13.55L17.88 20.09L12 17L6.12 20.09L7.24 13.55L2.49 8.91L9.06 7.95Z", width: 1.75),
+                ]
+            ),
+        ],
         "triangle-alert": [
             16: GlyphVariant(
                 viewBox: 16,
@@ -383,6 +397,7 @@ public enum GlyphCatalog {
         "panel-right",
         "placeholder",
         "search",
+        "star",
         "triangle-alert",
         "user",
         "x",

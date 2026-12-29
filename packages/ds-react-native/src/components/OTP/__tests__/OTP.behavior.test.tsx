@@ -1,6 +1,29 @@
 // Hand-written behavioral companion to the generated OTP scaffold.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
+import type { TextInputProps } from "react-native";
+
+type NativeFieldProps = Record<string, unknown> & { focusRequest: number };
+const nativeField = vi.hoisted(() => ({ focus: (_: NativeFieldProps) => {} }));
+
+// The iOS field takes focus when its request number changes, as FsdsIOSInput.m does.
+vi.mock("react-native", async importOriginal => {
+  const { createElement, useLayoutEffect, useRef } = await import("react");
+  return {
+    ...await importOriginal<typeof import("react-native")>(),
+    requireNativeComponent: (name: string) => function NativeField(props: NativeFieldProps) {
+      const handled = useRef(0);
+      useLayoutEffect(() => {
+        if (handled.current === props.focusRequest) return;
+        handled.current = props.focusRequest;
+        nativeField.focus(props);
+      });
+      return createElement(name, props);
+    },
+  };
+});
+
+import { SettledTextInput } from "../../../primitives/settled-text-input";
 import { OTP } from "../OTP";
 
 function mountOtp(props: Record<string, unknown> = {}) {
@@ -26,8 +49,26 @@ describe("OTP — behavioral surfaces", () => {
   });
 });
 
-const cells = (renderer: ReactTestRenderer) =>
-  renderer.root.findAll(node => String(node.type) === "TextInput");
+const nativeFields = (renderer: ReactTestRenderer) =>
+  renderer.root.findAll(node => String(node.type) === "FsdsIOSInput");
+let edits = 0;
+// Values and events cross the native field. The remaining props are the
+// generated component's request to the shared input.
+function cells(renderer: ReactTestRenderer) {
+  const requested = renderer.root.findAllByType(SettledTextInput);
+  return nativeFields(renderer).map(({ props }, index) => ({
+    props: {
+      ...(requested[index]!.props as TextInputProps),
+      value: props.owner.text,
+      editable: props.editable,
+      onFocus: props.onFieldFocus,
+      onBlur: props.onFieldBlur,
+      onKeyPress: props.onFieldKey,
+      onChangeText: (text: string) =>
+        props.onSettledText({ nativeEvent: { text, eventCount: ++edits } }),
+    },
+  }));
+}
 const displayed = (renderer: ReactTestRenderer) =>
   cells(renderer).map(cell => cell.props.value);
 const input = (renderer: ReactTestRenderer, index: number, value: string) =>
@@ -160,20 +201,12 @@ describe("segmented focus requests", () => {
   function focusProbe(value?: string, onChange?: (next: string) => void, length = 3) {
     const focused: number[] = [];
     let renderer!: ReactTestRenderer;
+    nativeField.focus = props => {
+      focused.push(nativeFields(renderer).findIndex(field => field.props.onSettledText === props.onSettledText));
+    };
     act(() => {
       renderer = TestRenderer.create(
         <OTP label="Verification" fieldLabel="Digit" value={value} onChange={onChange} length={length} />,
-        {
-          createNodeMock(element) {
-            if (String(element.type) !== "TextInput") return null;
-            // Resolve the current host instance by its ref rather than mount
-            // order. Callback refs can be reattached on every render.
-            const ref = (element.props as { ref: unknown }).ref;
-            return { focus: () => {
-              focused.push(cells(renderer).findIndex(cell => cell.props.ref === ref));
-            } };
-          },
-        },
       );
     });
     return { renderer, focused };

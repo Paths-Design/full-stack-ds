@@ -18,7 +18,7 @@ const NATIVE_ROOTS = {
  * semantics slice. The ledger only shrinks: an entry whose key starts
  * resolving must be removed.
  */
-const UNRENDERED = ["compose Sheet.close", "compose Toast.dismiss", "compose Toast.regionLabel", "swiftui Carousel.roleDescription", "swiftui Carousel.slidePosition", "swiftui Carousel.slideRoleDescription", "swiftui Sheet.close", "swiftui Toast.dismiss", "swiftui Toast.regionLabel"];
+const UNRENDERED = ["compose Sheet.close", "compose Toast.dismiss", "compose Toast.regionLabel", "swiftui Carousel.roleDescription", "swiftui Carousel.slidePosition", "swiftui Carousel.slideRoleDescription", "swiftui Toast.dismiss", "swiftui Toast.regionLabel"];
 
 function committedSource(dir: string): string | null {
   if (!fs.existsSync(dir)) return null;
@@ -64,6 +64,16 @@ describe("native message reach", () => {
       }
     }
     expect(authored).toEqual([]);
+  });
+
+  it.each(["Dialog", "Sheet"])("connects the required %s label to the SwiftUI close action", name => {
+    const source = committedSource(path.join(REPO_ROOT, NATIVE_ROOTS.swiftui, name))!;
+    const message = loadCorpusContract(name).messages!.close!;
+    expect(message.sourceProp).toBe("closeLabel");
+    expect(source).toContain("`closeLabel`: String,");
+    const button = source.split("SwiftUI.Button(action: { open.set(false) }) {")[1];
+    expect(button).toBeDefined();
+    expect(button!.split("SwiftUI.Button(")[0]).toContain(".accessibilityLabel(SwiftUI.Text(`closeLabel`))");
   });
 
   it("direct native labels have no implicit catalog fallback", () => {

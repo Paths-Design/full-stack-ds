@@ -4,8 +4,8 @@ authority: architecture
 status: active
 title: The Normal Form of Compositional Systems
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
+updated: 2026-12-26
+verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
 governs:
   - fsds.targets.json
   - packages/ds-codegen/src/validation/admission-descriptor.ts
@@ -124,6 +124,14 @@ A runtime version can change which consumers reach a shared operation. Consider 
 
 Use the [implementation guide](codegen-authority.md#find-the-smallest-shared-fix) to locate the owner, [consumer projection doctrine](architecture/consumer-projection-doctrine.md#prove-a-promise-at-the-point-of-use) to design the observation and [release procedure](release-procedure.md#qualifying-consumer-evidence) to bind it to installed archives.
 
+One contract can exercise two rules with different reach. The web
+[numeric formatter](architecture/localization.md#formatting-a-numeric-value)
+reads Progress content. The Lit style binding also affects Divider,
+Image, ShowMore, Spinner and Truncate. Test the formatter with zero and an absent value. Test the
+style binding by removing an attribute from a mounted element and
+comparing the result with fresh omission. These checks isolate the
+callback contract from the adapter's handling of missing values.
+
 ## The seven properties
 
 A system in normal form has all seven of these properties. They are not independent — several imply the others — but each is worth naming because the failure modes look different when each is absent.
@@ -174,7 +182,7 @@ Put durable edits at the owning layer. In generated source, use only an admitted
 
 ### 7. A consumer-facing descriptor projected from the contract that strips renderer-internal seams and exposes only what the consumer is allowed to depend on
 
-In this repo, the clearest instance is `packages/ds-contracts/a2ui/derive.ts`. The A2UI descriptor takes a component contract and projects it into an agent-facing view: prop allowlist, accepts, enum, required, events, form. It excludes by name (`className`, `style`, `ref`) and by type (`React.AllHTMLAttributes`, function-component shapes) — the seams that exist for renderer reasons and have no semantic meaning to a downstream consumer.
+In this repo, the clearest instance is `packages/ds-contracts/a2ui/derive.ts`. The A2UI descriptor takes a component contract and projects it into an agent-facing view: prop allowlist, accepts, enum, required, events, form. It excludes by name (such as `className`, `style`, `id`, names ending in `Ref` and `on*` handlers) and by type (such as `Ref<…>`, `HTMLAttributes` and function types) — the seams that exist for renderer reasons and have no semantic meaning to a downstream consumer.
 
 The point is not that agents are the only consumer. The point is that *every* consumer gets a projection of the contract scoped to what they are allowed to depend on. Documentation sites get prop tables. Design tools get tokens and variants. Test generators get behavior channels. Each projection is a deterministic derivation from the contract, and each one strips the seams that would let a consumer take a dependency on something that is not contractually stable.
 
@@ -206,7 +214,7 @@ The builders in [ir.ts](../packages/ds-codegen/src/ir.ts) and [interaction.ts](.
 
 `buildInteractionIR` in `interaction.ts` applies the same discipline to trigger/content relationships. Contracts name the channel, triggering parts, operation and presence policy. It validates those references, synthesizes plain activation bindings, and binds trapped content to a focus handle. The shared web runtime owns controlled-state commits, cancellation and repeated-item transitions; framework adapters own reactive inputs and host attachment. Renamed-contract tests and browser witnesses cover this migration, including the matrix disclosure and real inactive-panel visibility. They do not establish complete focus-policy or accessibility parity; see [Interaction substrate](architecture/interaction-substrate.md).
 
-**`buildKeyboardActions`** lowers a declared keyboard behavior on its owning part. The [schema](../packages/ds-contracts/component.contract.schema.json) defines the allowed operations. Compare [Select](../packages/ds-contracts/components/Select/Select.contract.json) with [Command](../packages/ds-contracts/components/Command/Command.contract.json). A roving operation moves DOM focus between options. Command keeps focus on the input and [updates its active descendant](../packages/ds-codegen/src/active-descendant-source.ts). Both can change the highlighted option on ArrowDown. Check which element retains focus, which option is referenced and what Enter activates. Highlight alone cannot distinguish the two policies. A keyboard entry without a behavior can describe native or primitive handling without generating a keydown operation.
+**`buildKeyboardActions`** lowers a declared keyboard behavior on its owning part. The [schema](../packages/ds-contracts/component.contract.schema.json) defines the allowed operations. Compare [Select](../packages/ds-contracts/components/Select/Select.contract.json) with [Command](../packages/ds-contracts/components/Command/Command.contract.json). A roving operation moves DOM focus between options. Command keeps focus on the input and [updates its active descendant](../packages/ds-codegen/src/active-descendant-source.ts). Both can change the highlighted option on ArrowDown. Check which element retains focus, which option is referenced and what Enter activates. Highlight alone cannot distinguish the two policies. A keyboard entry without a behavior can describe native or primitive handling without generating a keydown operation. An Escape in `dismissal.triggers` that names a `targetPart` generates a keydown on that part, and the IR rejects it beside another keyboard behavior there.
 
 These builders make the distinction between declared intent and an attached, observable realization explicit.
 
@@ -262,8 +270,8 @@ control input test those lifecycle edges. This realizes a bounded composition
 path without adding component-name dispatch; compound parts, referenced-component
 lowering and general view-placement ownership remain separate obligations.
 
-The motion-port reconciliation at the current stamp adds normalized decorative
-part ownership and repeated ancestry to the shared IR. React Native delivers
+The shared IR carries normalized decorative part ownership and repeated
+ancestry for motion ports. React Native delivers
 one owner's elapsed sample through an explicit composition edge and clears the
 binding before nested consumers. Generated and host-shim regressions cover
 that boundary and preservation of remaining reading time. This extends the

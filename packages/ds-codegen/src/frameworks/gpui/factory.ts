@@ -3,7 +3,8 @@ import path from 'node:path';
 import type { FrameworkEmitter } from '../../emitter.js';
 import type { ComponentIR, DomNodeIR } from '../../ir.js';
 import { hasChildrenPlaceholder } from '../../ir.js';
-import { collectDomSlots } from '../native-emission-class.js';
+import { collectDomSlots, isRuleThicknessOverride } from '../native-emission-class.js';
+import { canHostFormattedValue } from '../native-formatted-content.js';
 import type { NativeStyleDeclarationIR, NativeStyleRuleIR } from '../../native-style-rules.js';
 import { collectRefs, gpuiAnatomyPlan, gpuiAnatomyStylePlan, type AnatomyState } from './anatomy.js';
 import type { GpuiActivationPlan, GpuiOmission, GpuiPlan, GpuiRefPlan, GpuiStylePlan } from './plan-types.js';
@@ -67,7 +68,10 @@ function disclosureControl(ir: ComponentIR): ComponentIR['formControl'] {
 export function gpuiPlan(ir: ComponentIR): GpuiPlan {
  const nodes = nodesOf(ir), disclosure = disclosureControl(ir), control = ir.formControl ?? disclosure;
  if (ir.dom?.tag==='children'||ir.dom?.tag==='slot') throw new Error(`GPUI_UNSUPPORTED_ROOT_INSERTION: ${ir.name}`);
- if (!ir.dom || ir.surface || (ir.interaction && !disclosure) || ir.compositeControl || ir.pagedSet || ir.motion.sequence || nodes.some(node => (node.componentRef && !disclosure) || node.iteration || node.iconGlyph || node.cssVarBindings.length || node.content && 'transform' in node.content)) throw new Error(`GPUI_UNSUPPORTED_SHAPE: ${ir.name}`);
+ // Bounded rules paint the token and exclude its CSS-only override from the Rust API.
+ const unsupportedBinding = (node: DomNodeIR) => node.cssVarBindings.length > 0 &&
+   !(node === ir.dom && isRuleThicknessOverride(ir));
+ if (!ir.dom || ir.surface || (ir.interaction && !disclosure) || ir.compositeControl || ir.pagedSet || ir.motion.sequence || nodes.some(node => (node.componentRef && !disclosure) || node.iteration || node.iconGlyph || unsupportedBinding(node) || node.content && 'transform' in node.content)) throw new Error(`GPUI_UNSUPPORTED_SHAPE: ${ir.name}`);
  if (control && (control.valueModel !== 'boolean' || !['change','activation'].includes(control.commit))) throw new Error(`GPUI_UNSUPPORTED_SHAPE: ${ir.name}`);
  if (control && (control.channel.valueType !== 'boolean' || control.channel.callbackKind !== 'value' || control.channel.enabledByProp || ir.behavior.normalizedChannels.length !== 1)) throw new Error(`GPUI_UNSUPPORTED_CHANNEL: ${ir.name}`);
  if (control && !control.activationKeys?.length) throw new Error(`GPUI_UNSUPPORTED_ACTIVATION_HOST: ${ir.name}`);
@@ -434,6 +438,31 @@ function refEmission(ref: GpuiRefPlan): string {
 function mountWitness(ir: ComponentIR, plan: GpuiPlan): string {
  const rootPart = ir.dom?.part ?? 'root';
  const selector = `${ir.cssPrefix}-${rootPart}`;
+ const value = ir.dom?.children.find(node => canHostFormattedValue(ir.dom!, node));
+ const valueWitness = plan.childContent && value?.ifProp && plan.boolProps.includes(value.ifProp) ? `
+#[gpui::test]
+fn guarded_value_content(cx: &mut gpui::TestAppContext) {
+    use gpui::prelude::*;
+    use crate::content::NativeContent;
+    let content = NativeContent::factory(|_, _| gpui::div().w(gpui::px(31.)).h(gpui::px(9.)).debug_selector(|| "caller-value".into()));
+    let (view, cx) = cx.add_window_view(|_, _| super::${ir.name}::default().label("fallback").${snake(value.ifProp)}(true).content(content));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds(${q(ir.cssPrefix+'-'+value.part)}).is_some());
+    assert_eq!(cx.debug_bounds("caller-value").unwrap().size.width, gpui::px(31.));
+    assert!(cx.debug_bounds(${q(ir.cssPrefix+'-label')}).is_none());
+    view.update(cx, |view, cx| view.set_${snake(value.ifProp)}(false, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds(${q(ir.cssPrefix+'-'+value.part)}).is_none());
+    assert!(cx.debug_bounds("caller-value").is_none());
+    view.update(cx, |view, cx| {
+        view.set_${snake(value.ifProp)}(true, cx);
+        view.clear_content(cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("caller-value").is_none());
+    assert!(cx.debug_bounds(${q(ir.cssPrefix+'-label')}).is_some());
+}
+` : '';
  const setters = plan.boolProps.map(name => `.${snake(name)}(true)`).join('');
  const rootGuard = ir.dom?.ifProp === 'children' || (ir.dom?.ifSlot && plan.slots.length > 0);
  const assertion = rootGuard
@@ -445,7 +474,7 @@ fn mounts(cx: &mut gpui::TestAppContext) {
     let (_view, cx) = cx.add_window_view(|_, _| super::${ir.name}::default()${setters});
 ${assertion}
 }
-`;
+${valueWitness}`;
 }
 
 export function createGpuiEmitter(): FrameworkEmitter {

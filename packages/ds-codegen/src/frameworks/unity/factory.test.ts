@@ -43,7 +43,12 @@ describe("Unity capability lowering", () => {
   it("routes channel-free content and rule leaves through a passive host and lowers blocking dialogs", () => {
     expect(unityLowering(buildComponentIR(fixture("Text"))).behavior).toBe("Passive");
     expect(unityLowering(buildComponentIR(fixture("Divider"))).behavior).toBe("Passive");
-    for (const name of ["Text", "Divider", "Icon"]) expect(emit(fixture(name))).toContain("Theme.AddStyleSheet(this);");
+    // The border token consumer in the style sidecar establishes the
+    // thickness override's owner. Classification alone cannot prove it.
+    expect(() => emit(fixture("Divider"))).toThrow("UNITY_UNSUPPORTED_PASSIVE_ANATOMY");
+    for (const name of ["Text", "Divider", "Icon"]) {
+      expect(emit(completeFixture(name))).toContain("Theme.AddStyleSheet(this);");
+    }
     const dialogIr = buildComponentIR(fixture("Dialog"));
     expect(unityLowering(dialogIr).behavior).toBe("Modal");
     const unsupportedDismissal = fixture("Dialog") as unknown as Record<string, any>;

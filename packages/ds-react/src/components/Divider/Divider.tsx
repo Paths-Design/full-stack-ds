@@ -1,5 +1,5 @@
 // @generated:start imports
-import { type HTMLAttributes } from "react";
+import { type CSSProperties, type HTMLAttributes } from "react";
 import { Stack } from "../../primitives";
 import "./Divider.css";
 // @generated:end
@@ -36,9 +36,9 @@ export function Divider({
   orientation,
   className,
   "data-testid": testId,
-  decorative: _decorative,
-  thickness: _thickness,
-  title: _title,
+  decorative,
+  thickness,
+  title,
   ...rest
 }: DividerProps) {
   const classNames = [
@@ -50,7 +50,7 @@ export function Divider({
     .join(" ");
 
   return (
-  <Stack layout="native" as="hr" className={`${classNames}`} data-testid={testId} data-fsds-component="divider" data-fsds-box="" {...rest} />
+  <Stack layout="native" as="hr" className={`${classNames}`} role={(decorative ? "presentation" : "separator")} aria-hidden={(decorative ? "true" : "false")} aria-orientation={orientation} title={title} data-testid={testId} data-fsds-component="divider" data-fsds-box="" {...rest} style={{ "--fsds-divider-size-thickness": thickness, ...rest.style } as CSSProperties} />
   );
 }
 // @generated:end

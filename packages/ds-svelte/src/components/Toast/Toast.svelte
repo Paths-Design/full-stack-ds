@@ -10,6 +10,7 @@ export type ToastPoliteness = "polite" | "assertive";
 import { useToast } from "./useToast.svelte.js";
 import { createAutoDismiss } from "../../primitives/index.js";
 import { portal } from "../../primitives/index.js";
+import Icon from "../Icon/Icon.svelte";
 // @generated:end
 
 // @custom:start imports
@@ -82,7 +83,7 @@ const instanceId = $props.id();
 
 <div class={classes} aria-label={regionLabel} aria-live={politeness} data-fsds-component="toast" data-fsds-box="" use:portal={{ enabled: true }} onpointerenter={autoDismiss.pauseListeners.onpointerenter} onpointerleave={autoDismiss.pauseListeners.onpointerleave} onfocusin={autoDismiss.pauseListeners.onfocusin} onfocusout={autoDismiss.pauseListeners.onfocusout} role="region">
   {#if behavior.open}
-  <div class={'toast__item'} role="status" aria-labelledby={title ? `${instanceId}-title` : undefined}>
+  <div class={'toast__item'} role="status" onkeydown={behavior.handleItemKeydown} tabindex="-1" aria-labelledby={title ? `${instanceId}-title` : undefined}>
     <div class={'toast__row'}>
       {#if title}
       <div class={'toast__title'} id={`${instanceId}-title`}>{title}</div>
@@ -95,7 +96,9 @@ const instanceId = $props.id();
         {@render action?.()}
       </div>
       {/if}
-      <button class={'toast__close'} type="button" onclick={() => behavior.setOpen(!behavior.open)} aria-label={dismissLabel}></button>
+      <button class={'toast__close'} type="button" onclick={() => behavior.setOpen(!behavior.open)} aria-label={dismissLabel}>
+        <Icon name="x" size="sm" />
+      </button>
     </div>
     <div class={'toast__progress'} hidden use:autoDismiss.bindProgress aria-hidden="true"></div>
   </div>

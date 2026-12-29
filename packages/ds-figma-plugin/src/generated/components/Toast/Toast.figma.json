@@ -426,6 +426,53 @@
       "selector": ".toast__close"
     },
     {
+      "property": "sizing.width",
+      "group": "sizing",
+      "valueType": "dimension",
+      "slot": "toast.design.close.sizing.width",
+      "cssVar": "--fsds-toast-design-close-sizing-width",
+      "cssProperty": "width",
+      "selectorKey": "close",
+      "part": "close",
+      "defaultValue": "32px",
+      "resolvesTo": "toast.size.close",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".toast__close"
+    },
+    {
+      "property": "sizing.height",
+      "group": "sizing",
+      "valueType": "dimension",
+      "slot": "toast.design.close.sizing.height",
+      "cssVar": "--fsds-toast-design-close-sizing-height",
+      "cssProperty": "height",
+      "selectorKey": "close",
+      "part": "close",
+      "defaultValue": "32px",
+      "resolvesTo": "toast.size.close",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".toast__close"
+    },
+    {
+      "property": "spacing.padding",
+      "group": "spacing",
+      "valueType": "dimension",
+      "slot": "toast.design.close.spacing.padding",
+      "cssVar": "--fsds-toast-design-close-spacing-padding",
+      "cssProperty": "padding",
+      "selectorKey": "close",
+      "part": "close",
+      "defaultValue": "0",
+      "editableTargets": [
+        "web"
+      ],
+      "selector": ".toast__close"
+    },
+    {
       "property": "shape.end-start.radius",
       "group": "shape",
       "valueType": "dimension",
@@ -677,6 +724,7 @@
           "--fsds-toast-timing-auto-dismiss": "var(--fsds-semantic-motion-dwell-notification, 6000ms)",
           "--fsds-toast-progress-color": "var(--fsds-semantic-color-foreground-primary, #141414)",
           "--fsds-toast-progress-height": "var(--fsds-core-spacing-size-02, 2px)",
+          "--fsds-toast-size-close": "var(--fsds-core-spacing-size-08, 32px)",
           "padding-block-start": "var(--fsds-box-model-padding-block-start)",
           "padding-block-end": "var(--fsds-box-model-padding-block-end)",
           "padding-inline-start": "var(--fsds-box-model-padding-inline-start)",
@@ -729,7 +777,8 @@
         "declarations": {
           "margin": "0",
           "font-weight": "600",
-          "flex": "1 1 auto"
+          "flex": "1 1 auto",
+          "overflow-wrap": "anywhere"
         }
       },
       {
@@ -737,7 +786,8 @@
         "declarations": {
           "flex": "1 1 auto",
           "color": "var(--fsds-toast-color, #141414)",
-          "font-size": "inherit"
+          "font-size": "inherit",
+          "overflow-wrap": "anywhere"
         }
       },
       {
@@ -762,7 +812,10 @@
           "border-radius": "9999px",
           "cursor": "pointer",
           "color": "var(--fsds-toast-color, #141414)",
-          "flex-shrink": "0"
+          "flex-shrink": "0",
+          "width": "var(--fsds-toast-size-close, 32px)",
+          "height": "var(--fsds-toast-size-close, 32px)",
+          "padding": "0"
         }
       },
       {
@@ -846,7 +899,8 @@
     "dismissalTriggers": [
       {
         "event": "escape",
-        "defaultEnabled": true
+        "defaultEnabled": true,
+        "targetPart": "item"
       },
       {
         "event": "userDismiss",

@@ -103,5 +103,32 @@ describe("Image — accessibility", () => {
 // @generated:end
 
 // @custom:start tests
+it("replaces the responsive candidate before assigning a new primary URL", async () => {
+  const wrapper = mount(Image as Component, {
+    props: { alt: "صورة", srcset: "/previous.svg 1x" },
+  });
+  try {
+    const element = wrapper.get("img").element;
+    expect(element.getAttribute("srcset")).toBe("/previous.svg 1x");
+    const writes: (string | null)[] = [];
+    const capture = (records: MutationRecord[]) => writes.push(...records.map(record => record.attributeName));
+    const mutations = new MutationObserver(capture);
+    mutations.observe(element, { attributes: true, attributeFilter: ["src", "srcset"] });
+    try {
+      await wrapper.setProps({ src: "/base.svg", srcset: "/next.svg 1x" });
+      expect(element.getAttribute("src")).toBe("/base.svg");
+      expect(element.getAttribute("srcset")).toBe("/next.svg 1x");
+      capture(mutations.takeRecords());
+      expect(writes).toEqual(["srcset", "src"]);
+      await wrapper.setProps({ srcset: undefined });
+      expect(element.hasAttribute("srcset")).toBe(false);
+      expect(element.getAttribute("src")).toBe("/base.svg");
+    } finally {
+      mutations.disconnect();
+    }
+  } finally {
+    wrapper.unmount();
+  }
+});
 
 // @custom:end

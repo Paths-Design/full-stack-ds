@@ -4,6 +4,7 @@ import { useNativeFormReset } from "../../primitives/useNativeFormReset";
 import { useNativeTextValue } from "../../primitives/useNativeTextValue";
 import { Stack } from "../../primitives";
 import { useInput } from "./useInput";
+import { fieldControlRoot } from "../../primitives/hooks/useFieldAssociation";
 import { useFieldAssociation } from "../../primitives/hooks";
 import "./Input.css";
 // @generated:end
@@ -59,10 +60,11 @@ export function Input({
   ariaLabelledby,
   ...rest
 }: InputProps) {
+  const fieldAssociation = useFieldAssociation(rest.id);
   const { value, setValue, resetValue, getValueResetTarget } = useInput({
-    value: controlledValue,
-    defaultValue,
-    onChange,
+    value: controlledValue ?? (defaultValue === undefined ? fieldAssociation?.value : undefined),
+    defaultValue: defaultValue ?? fieldAssociation?.defaultValue,
+    onChange: next => { const child = onChange; const owner = fieldAssociation?.onChange; child?.(next); if (owner !== child) owner?.(next); },
   });
 
   const observeNativeForm = useNativeFormReset(resetValue, getValueResetTarget);
@@ -76,12 +78,11 @@ export function Input({
     .filter(Boolean)
     .join(" ");
 
-  const fieldAssociation = useFieldAssociation();
-
   return (
-  <Stack layout="native" as="input" className={`${classNames}`} onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = nativeTextValue.onChange; request(event); }} type={type} value={nativeTextValue.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} data-testid={testId} data-fsds-component="input" data-fsds-box="" {...rest} />
+  <Stack layout="native" as="input" className={`${classNames}`} onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = nativeTextValue.onChange; request(event); }} type={type} value={nativeTextValue.value} disabled={disabled} aria-invalid={invalid} placeholder={placeholder} name={name ?? fieldAssociation?.name} required={required} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} aria-describedby={fieldAssociation?.describedBy} data-testid={testId} data-fsds-component="input" data-fsds-box="" {...rest} id={rest.id || fieldAssociation?.controlId} />
   );
 }
+Object.defineProperty(Input, fieldControlRoot, { value: true });
 // @generated:end
 
 // @custom:start trailing

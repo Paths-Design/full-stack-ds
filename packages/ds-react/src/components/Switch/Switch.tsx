@@ -52,6 +52,7 @@ export function Switch({
   value,
   ...rest
 }: SwitchProps) {
+  const fieldAssociation = useFieldAssociation();
   const { checked, setChecked, resetChecked, getCheckedResetTarget } = useSwitch({
     checked: controlledChecked,
     defaultChecked,
@@ -69,11 +70,9 @@ export function Switch({
     .filter(Boolean)
     .join(" ");
 
-  const fieldAssociation = useFieldAssociation();
-
   return (
   <Stack layout="native" as="label" className={`${classNames}`} data-testid={testId} data-fsds-component="switch" data-fsds-box="" {...rest}>
-    <input className="switch__input" type="checkbox" role="switch" onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = (e) => setChecked((e.currentTarget as HTMLInputElement).checked); request(event); }} checked={checked} disabled={disabled} name={name} value={value ?? "on"} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} />
+    <input className="switch__input" type="checkbox" role="switch" onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = (e) => setChecked((e.currentTarget as HTMLInputElement).checked); request(event); }} checked={checked} disabled={disabled} name={name ?? fieldAssociation?.name} value={value ?? "on"} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} />
     <span className="switch__track" aria-hidden="true">
       <span className="switch__thumb" />
     </span>

@@ -42,9 +42,11 @@ const componentAxeOptions = { rules: { region: { enabled: false } } };
 @Component({
   standalone: true,
   imports: [DividerComponent],
-  template: "<fsds-divider></fsds-divider>",
+  template: "<fsds-divider [decorative]=\"decorative\"></fsds-divider>",
 })
-class DividerAxeHost {}
+class DividerAxeHost {
+  readonly decorative = false;
+}
 
 describe("Divider — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {

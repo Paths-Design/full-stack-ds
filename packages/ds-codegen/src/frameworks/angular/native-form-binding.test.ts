@@ -6,7 +6,9 @@ import { generateReactComponentSource } from "../react/component-source.js";
 describe("native successful-control metadata", () => {
   it.each(["Input", "TextField"])("omits absent string metadata in Angular %s without changing live text values", name => {
     const source = generateAngularComponentSource(corpusIR(name));
-    expect(source).toContain('[attr.name]="name"');
+    expect(source).toContain(name === "Input"
+      ? '[attr.name]="name ?? fieldAssociation?.current?.name ?? null"'
+      : '[attr.name]="name"');
     expect(source).toContain('[attr.type]="type"');
     expect(source).toContain('[value]="behavior.value()"');
     expect(source).not.toContain('[name]="name"');
@@ -14,7 +16,7 @@ describe("native successful-control metadata", () => {
   it.each(["Checkbox", "Switch"])("preserves native default value in Angular %s", name => {
     const source = generateAngularComponentSource(corpusIR(name));
     expect(source).toContain('[attr.value]="value"');
-    expect(source).toContain('[attr.name]="name"');
+    expect(source).toContain('[attr.name]="name ?? fieldAssociation?.current?.name ?? null"');
     expect(source).toContain('[checked]="behavior.checked()"');
   });
   it.each(["Checkbox", "Switch"])("supplies React native checkbox default for %s", name => {

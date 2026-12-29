@@ -45,7 +45,7 @@ describe("Divider — unit", () => {
 
 describe("Divider — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { container } = render(Divider as unknown as Component<Record<string, unknown>>, { props: {} });
+    const { container } = render(Divider as unknown as Component<Record<string, unknown>>, { props: { "decorative": false } });
     const results = await axe(container, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

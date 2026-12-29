@@ -4,8 +4,8 @@ authority: architecture
 status: implemented
 title: Box-Model Primitive Slot Pool
 owner: "@darianrosebrook"
-updated: 2026-12-25
-verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
+updated: 2026-12-26
+verified_at_commit: c763bbb4e64713aee7d39ea6b57ce6750d627573
 governs:
   - packages/ds-contracts/box-model.primitive.schema.json
   - packages/ds-contracts/primitives/BoxModel.primitive.json
@@ -104,9 +104,8 @@ The token lowering tests include shared-box exclusion and corpus boundary checks
 installed Card and Button browser consumers exercise inherited component values
 separately from shared box controls.
 
-Motion reconciliation reviewed the declaration-custody and loading-loop changes
-since the prior stamp. `webCssBlocks` now also consumes resolved loop facts; the
-box default merge, boundary reset, and consumer fallback rules remain unchanged.
+`webCssBlocks` also consumes resolved loop facts. The box default merge,
+boundary reset, and consumer fallback rules do not depend on them.
 The root suite retains the box-model and framework boundary witnesses. Loading
 loops do not introduce a geometry resolver or size-sensitive timing policy.
 
@@ -126,8 +125,7 @@ clearing and nested isolation after regeneration.
 
 Pagination extraction and PageNavigator reuse the existing component boundary and box markers. The added paged-set IR and composed-part resolution do not change primitive defaults, morphology precedence, public box slots, or shared reset emission. Corpus box-boundary checks include the new compositions; the admission rail validates their generated sources. This reconciliation adds no new geometry or cross-platform visual claim.
 
-The motion-port addition at the current stamp records decorative part ownership
-and repeated ancestry in the IR. It does not change box-model normalization or
+The motion-port IR records decorative part ownership and repeated ancestry. It does not change box-model normalization or
 Web boundary emission. Native projections read the receiving part's geometry;
 the binding supplies elapsed time without defining a new box override API.
 The box-model unit suite passed with this IR addition. Native Carousel styling

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // @generated:start imports
 import { computed, useId, useSlots } from "vue";
-import { provideFieldAssociation } from "../../primitives/index.js";
+import { createFieldScope } from "../../primitives/hooks/useFieldAssociation.js";
+import FieldControlScope from "../../primitives/FieldControlScope.vue";
 import { useField } from "./useField.js";
 // @generated:end
 
@@ -65,10 +66,14 @@ const classNames = computed(() => [
 const instanceId = useId();
 const slots = useSlots();
 const fieldAssociationValue = computed(() => ({
-  controlId: `${instanceId}-control`,
+  controlId: props.id || (props.name ? props.name.replace(/\s+/g, "-") + "-" : "") + `${instanceId}-control`,
+  name: props.name,
+  value: props.value,
+  onChange: props.onChange,
+  defaultValue: props.defaultValue,
   describedBy: [slots.help && props.status !== 'invalid' ? `${instanceId}-help` : null, slots.error && props.status === 'invalid' ? `${instanceId}-error` : null].filter(Boolean).join(' ') || undefined,
 }));
-provideFieldAssociation(fieldAssociationValue);
+const { fieldContext, fieldLabelTarget, FieldControlContent } = createFieldScope(fieldAssociationValue, "control");
 // @generated:end
 
 // @custom:start trailing
@@ -79,12 +84,12 @@ provideFieldAssociation(fieldAssociationValue);
 <template>
   <div :class="classNames" :aria-labelledby="$slots.label ? `${instanceId}-label` : undefined" role="group" :data-testid="props.dataTestid" data-fsds-component="field" data-fsds-box="">
     <div :class="'field__header'">
-      <label :class="'field__label'" :id="`${instanceId}-label`" :for="`${instanceId}-control`">
+      <label :class="'field__label'" :id="`${instanceId}-label`" :for="fieldLabelTarget">
         <slot name="label" />
       </label>
     </div>
     <div :class="'field__control'">
-      <slot name="control" />
+      <FieldControlScope :context="fieldContext"><FieldControlContent /></FieldControlScope>
     </div>
     <div :class="'field__meta'">
       <span :class="'field__help'" :id="`${instanceId}-help`">

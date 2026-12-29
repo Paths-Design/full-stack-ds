@@ -1,7 +1,7 @@
 {
   "$schema": "../../component.contract.schema.json",
   "name": "Divider",
-  "description": "Visual separator between content sections. Renders as an hr or div depending on orientation.",
+  "description": "Horizontal or vertical rule separating content sections.",
   "layer": "primitive",
   "category": "display",
   "anatomy": {
@@ -23,7 +23,16 @@
     },
     "dom": {
       "tag": "hr",
-      "part": "root"
+      "part": "root",
+      "bindings": {
+        "role": "conditional:prop:decorative|literal:presentation|literal:separator",
+        "aria-hidden": "conditional:prop:decorative|literal:true|literal:false",
+        "aria-orientation": "prop:orientation",
+        "title": "prop:title"
+      },
+      "cssVariableBindings": {
+        "--fsds-divider-size-thickness": "prop:thickness"
+      }
     }
   },
   "props": {

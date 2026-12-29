@@ -32,6 +32,24 @@ describe("native loop visual plan", () => {
     expect(nativeLoopVisualPlan(ir)?.sizePixels.lg).toBe(28);
   });
 
+  it("retains the web entry omission without admitting unrelated native selectors or delays", () => {
+    const ir = fixture();
+    expect(ir.nativeStyleRules!.unsupported.map(rule => rule.sourceKey)).toEqual(["@starting-style"]);
+    expect(nativeLoopVisualPlan(ir)?.excluded).toContain("showAfterMs");
+    ir.nativeStyleRules!.unsupported.push({ sourceKey: ".other", reason: "unsupported" });
+    expect(() => nativeLoopVisualPlan(ir)).toThrow("unlowered native style selector");
+    const wrongTarget = fixture();
+    wrongTarget.cssBlocks.find(block => block.startingStyle)!.selector = ".other";
+    expect(() => nativeLoopVisualPlan(wrongTarget)).toThrow("unlowered native style selector");
+    const shared = fixture();
+    const root = shared.nativeStyleRules!.rules.find(rule => rule.sourceKey === "root")!;
+    delete root.declarations.find(decl => decl.property === "transition-delay")!.platforms;
+    expect(() => nativeLoopVisualPlan(shared)).toThrow("unhandled style rule root");
+    const redirected = fixture();
+    redirected.dom!.cssVarBindings[0]!.value = { kind: "prop", prop: "size" };
+    expect(() => nativeLoopVisualPlan(redirected)).toThrow("unlowered native style selector");
+  });
+
   it("rejects a missing style carrier or a new native declaration", () => {
     const absent = fixture();
     absent.nativeStyleRules!.rules = absent.nativeStyleRules!.rules.filter(rule =>

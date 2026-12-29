@@ -10,6 +10,7 @@
  * item-group option vocabulary, applied only when the ItemGroup behavior was
  * selected by fact.
  */
+import { isRuleThicknessOverride } from "../native-emission-class.js";
 import type { ComponentIR, DomNodeIR, PartIR, ResolvedPropIR } from "../../ir.js";
 import { isGuardedActionChrome } from "../native-emission-class.js";
 import { resolveAnchoredSurfacePolicy } from "../../semantics.js";
@@ -349,7 +350,18 @@ function walkChildren(ctx: Context, cls: ClassPlan, parent: ElementPlan, nodes: 
       cls.members.push(host);
       continue;
     }
-    const type = elementType(ctx, node);
+    // Unity hosts caller-provided value content. The web formatter has no
+    // native callback, so its guarded value part remains the insertion host.
+    const formattedValue = node.content && "kind" in node.content && node.content.kind === "prop"
+      ? node.content.format : undefined;
+    const nativeType = elementType(ctx, node);
+    if (formattedValue && (nativeType !== "Label" || node.activation || Object.keys(node.events).length ||
+        ctx.lowering.behavior !== "Progress" || !ctx.lowering.value ||
+        node.part !== ctx.lowering.value.part.name || formattedValue.valueProp !== ctx.lowering.valueProp ||
+        formattedValue.maximum !== ctx.lowering.max || node.children.length || node.componentRef !== undefined)) {
+      throw new Error(`UNITY_UNSUPPORTED_ANATOMY: ${ctx.ir.name} formatted value must match the value fill`);
+    }
+    const type = formattedValue ? "VisualElement" : nativeType;
     const avatarImage = ctx.lowering.behavior === "Avatar" && node.componentRef !== undefined && node.part !== undefined;
     if (node.componentRef !== undefined &&
         (Object.keys(node.events).length || node.children.length ||
@@ -367,7 +379,7 @@ function walkChildren(ctx: Context, cls: ClassPlan, parent: ElementPlan, nodes: 
     // the walker asserts the prop exists and is a string so no binding is
     // silently dropped. The passive lowering already omits such nodes.
     const contentBinding = node.content !== undefined && "kind" in node.content &&
-      node.content.kind === "prop" && !node.content.path?.length ? node.content.prop : undefined;
+      node.content.kind === "prop" && !node.content.format && !node.content.path?.length ? node.content.prop : undefined;
     const projected = ctx.lowering.behavior === "ProjectedText" && node.content !== undefined && "kind" in node.content &&
       node.content.kind === "prop" && (node.content.path?.length ?? 0) > 0 ? node.content : undefined;
     const message = ctx.lowering.behavior === "ProjectedText" && node.content !== undefined && "kind" in node.content &&
@@ -398,6 +410,10 @@ function walkChildren(ctx: Context, cls: ClassPlan, parent: ElementPlan, nodes: 
       ? { ref: identifier(pascal(node.part)) + (isEmittedApiName(ctx, node.part) && (ctx.lowering.behavior === "Toast" || ctx.lowering.behavior === "TextInput" || !ctx.compound.has(node.part)) ? "Control" : ""), declaration: "property", type, identity: identityFor(ctx, node.part), part: node.part, children: [] }
       : { ref: `node${++cls.locals}`, declaration: "local", type, children: [] };
     element.node = node;
+    if (formattedValue) {
+      if (++holes.count > 1) throw new Error(`UNITY_UNSUPPORTED_ANATOMY: ${ctx.ir.name} ${cls.name} declares more than one children insertion point`);
+      cls.contentContainer = element.ref;
+    }
     if (text !== undefined) element.text = text;
     if (contentBinding !== undefined) {
       element.textBinding = contentBinding;
@@ -667,7 +683,12 @@ function assertPassiveAnatomy(ir: ComponentIR, node: DomNodeIR | undefined, glyp
   // role/aria and DOM tab-order attributes, `data-*` attributes on any node, and the
   // root's field-association and citation attributes (htmlFor, form, cite). The admission boundary
   // classifies their leaves.
-  const unsupportedBindings = Object.entries(node.bindings).some(([attribute]) => {
+  // DOM rule metadata has no native API. The passive-rule boundary
+  // withholds the title and the CSS override of the authored border token.
+  // Keep unrelated, projected and redirected bindings fail-closed.
+  const rule = node === ir.dom && node.tag === "hr";
+  const unsupportedBindings = Object.entries(node.bindings).some(([attribute, binding]) => {
+    if (rule && attribute === "title" && binding.kind === "prop" && binding.prop === attribute && !binding.path?.length) return false;
     if (attribute === "role" || attribute === "tabindex" || attribute.startsWith("aria-")) return false;
     if (/^data-[a-z][a-z0-9-]*$/.test(attribute)) return false;
     const rootMetadataBinding = node === ir.dom && (attribute === "htmlFor" || attribute === "form" || attribute === "cite");
@@ -680,7 +701,8 @@ function assertPassiveAnatomy(ir: ComponentIR, node: DomNodeIR | undefined, glyp
   const unhandled = unsupportedBindings || Object.keys(node.propertyBindings).length || Object.keys(node.events).length ||
     node.componentRef !== undefined || (node.iconGlyph !== undefined && !glyphNode) || node.activation !== undefined || node.focusContainer === true ||
     !!node.keyboardActions?.length || node.keyboardPanel === true || node.keyboardAnchor === true ||
-    node.cssVarBindings.some(binding => !isOwnedProjectedCollectionCssBinding(node, binding)) ||
+    (node.cssVarBindings.some(binding => !isOwnedProjectedCollectionCssBinding(node, binding)) &&
+      !(rule && isRuleThicknessOverride(ir))) ||
     node.generatedIdSlug !== undefined || !!node.idRefAttrs.length || node.nativeTextChannel !== undefined || node.nativeRadioChannel !== undefined ||
     (node.content !== undefined && !(node === ir.dom && textProp !== undefined && "kind" in node.content && node.content.kind === "prop" && node.content.prop === textProp) &&
       (node === ir.dom || (node.part !== undefined && ir.compoundParts.some(part => part.name === node.part)) ||

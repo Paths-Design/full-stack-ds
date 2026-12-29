@@ -4885,7 +4885,7 @@
 }
 
 .divider.divider--vertical {
-    width: 1px;
+    width: 0;
     height: auto;
     align-self: stretch;
     border-top-width: 0;
@@ -7036,6 +7036,11 @@
 .progress {
     color: var(--fsds-progress-color-text, #474647);
     --fsds-gap: var(--fsds-progress-spacing-gap, 2px);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    --fsds-progress-thickness: 8px;
+    --fsds-progress-diameter: 40px;
 }
 
 .progress__track {
@@ -7043,8 +7048,9 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100%;
+    height: var(--fsds-progress-thickness);
     overflow: hidden;
+    border-radius: 999px;
 }
 
 .progress__fill {
@@ -7075,6 +7081,31 @@
 
 .progress--danger .progress__fill {
     background-color: var(--fsds-progress-color-fill-danger, #d92d2e);
+}
+
+.progress.progress--sm {
+    --fsds-progress-thickness: 4px;
+    --fsds-progress-diameter: 24px;
+}
+
+.progress.progress--md {
+    --fsds-progress-thickness: 8px;
+    --fsds-progress-diameter: 40px;
+}
+
+.progress.progress--lg {
+    --fsds-progress-thickness: 12px;
+    --fsds-progress-diameter: 64px;
+}
+
+.progress--circular .progress__track {
+    width: var(--fsds-progress-diameter);
+    height: var(--fsds-progress-diameter);
+    border-radius: 50%;
+}
+
+.progress--circular .progress__fill {
+    width: 100%;
 }
 
 /* Chip (.chip) */
@@ -7299,6 +7330,7 @@
     --fsds-dialog-size-lg-width: 700px;
     --fsds-dialog-size-xl-width: 900px;
     --fsds-dialog-size-close-button-size: var(--fsds-core-spacing-size-08, 32px);
+    --fsds-dialog-spacing-header-gap: var(--fsds-core-spacing-size-04, 8px);
     --fsds-dialog-spacing-header-padding-top: var(--fsds-core-spacing-size-06, 16px);
     --fsds-dialog-spacing-body-padding-right: var(--fsds-core-spacing-size-07, 24px);
     --fsds-dialog-spacing-footer-gap: var(--fsds-core-spacing-size-03, 4px);
@@ -7359,6 +7391,7 @@
     border-bottom-color: var(--fsds-dialog-color-border, #d0d0d0);
     border-bottom-width: 1px;
     flex-shrink: 0;
+    --fsds-gap: var(--fsds-dialog-spacing-header-gap, 8px);
 }
 
 .dialog__title {
@@ -7366,6 +7399,7 @@
     font-size: var(--fsds-dialog-typography-title-font-size, 18px);
     -unity-font-style: bold;
     color: var(--fsds-dialog-color-foreground, #141414);
+    flex: 1 1 auto;
 }
 
 .dialog__body {
@@ -7395,9 +7429,6 @@
 }
 
 .dialog__closeButton {
-    position: absolute;
-    top: var(--fsds-dialog-spacing-header-padding-top, 16px);
-    right: var(--fsds-dialog-spacing-body-padding-right, 24px);
     width: var(--fsds-dialog-size-close-button-size, 32px);
     height: var(--fsds-dialog-size-close-button-size, 32px);
     display: flex;
@@ -7408,6 +7439,7 @@
     border-width: 0;
     border-radius: 16px;
     --fsds-dialog-color-foreground: var(--fsds-semantic-color-foreground-secondary, #474647);
+    flex-shrink: 0;
 }
 
 .dialog__closeButton:hover {
@@ -7456,7 +7488,7 @@
     --fsds-sheet-border-radius: var(--fsds-semantic-shape-control-radius-default, 6px);
     --fsds-sheet-size-width: 400px;
     --fsds-sheet-size-height: 300px;
-    --fsds-sheet-size-close: var(--fsds-core-spacing-size-06, 16px);
+    --fsds-sheet-size-close: var(--fsds-core-spacing-size-08, 32px);
     --fsds-sheet-spacing-padding: var(--fsds-core-spacing-size-06, 16px);
     --fsds-sheet-spacing-gap: var(--fsds-core-spacing-size-04, 8px);
     --fsds-sheet-text-size: var(--fsds-semantic-typography-body-02, 16px);
@@ -7544,19 +7576,18 @@
 }
 
 .sheet__close {
-    position: absolute;
-    top: var(--fsds-sheet-spacing-padding, 16px);
-    right: var(--fsds-sheet-spacing-padding, 16px);
-    width: var(--fsds-sheet-size-close, 16px);
-    height: var(--fsds-sheet-size-close, 16px);
+    width: var(--fsds-sheet-size-close, 32px);
+    height: var(--fsds-sheet-size-close, 32px);
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
-    border-radius: 8px;
+    border-radius: 16px;
     color: var(--fsds-sheet-color-text-description, #474647);
+    flex-shrink: 0;
+    padding: 0;
 }
 
 .sheet--right .sheet__content {
@@ -7840,6 +7871,7 @@
     --fsds-toast-timing-auto-dismiss: var(--fsds-semantic-motion-dwell-notification, 6000ms);
     --fsds-toast-progress-color: var(--fsds-semantic-color-foreground-primary, #141414);
     --fsds-toast-progress-height: var(--fsds-core-spacing-size-02, 2px);
+    --fsds-toast-size-close: var(--fsds-core-spacing-size-08, 32px);
 }
 
 .toast {
@@ -7912,9 +7944,12 @@
     justify-content: center;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
-    border-radius: 9999px;
+    border-radius: 16px;
     color: var(--fsds-toast-color, #141414);
     flex-shrink: 0;
+    width: var(--fsds-toast-size-close, 32px);
+    height: var(--fsds-toast-size-close, 32px);
+    padding: 0;
 }
 
 .toast.toast--info {
@@ -9639,6 +9674,13 @@
 .calendar__grid {
     --fsds-gap: 2px;
     width: 100%;
+}
+
+.calendar__weekday {
+    padding-left: 0;
+    padding-right: 0;
+    white-space: nowrap;
+    min-width: 0;
 }
 
 .calendar__day {

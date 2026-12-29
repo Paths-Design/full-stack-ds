@@ -34,6 +34,9 @@
         "aria-label": "prop:label",
         "aria-hidden": "prop:ariaHidden"
       },
+      "cssVariableBindings": {
+        "--fsds-spinner-delay": "prop:showAfterMs"
+      },
       "children": [
         {
           "tag": "span",

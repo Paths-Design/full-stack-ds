@@ -270,15 +270,18 @@ describe("IR-DOM-ITERATE-CAPABILITY-01: count iteration lowering", () => {
       expect(src).not.toMatch(/data-index=\$\{ifDefined\(index\)\}/);
     });
 
-    it("emits bare alias inside styleMap directive value", () => {
-      // The undefined-guard ternary is uniform across all sources
-      // (iteration aliases included), even though loop-locals can't
-      // be undefined in scope. Keeping the emit shape branch-free
-      // makes the codegen path simpler than threading per-source
-      // nullability through styleMap construction.
-      expect(src).toMatch(
-        /styleMap\(\{\s*'--fsds-fixture-count-dot-index':\s*index === undefined \? undefined : String\(index\)\s*\}\)/,
+    it("uses the loop index and preserves zero in the shared styleMap conversion", () => {
+      // Iteration locals are present. The same conversion also processes
+      // optional property values and null from attribute removal.
+      const binding = src.match(
+        /styleMap\(\{\s*'--fsds-fixture-count-dot-index':\s*(index == null \? undefined : String\(index\))\s*\}\)/,
       );
+      expect(binding).not.toBeNull();
+      const evaluate = new Function("index", "return " + binding![1]);
+      expect(evaluate(0)).toBe("0");
+      expect(evaluate(3)).toBe("3");
+      expect(evaluate(undefined)).toBeUndefined();
+      expect(evaluate(null)).toBeUndefined();
     });
 
     it("does not emit `this.index` anywhere", () => {

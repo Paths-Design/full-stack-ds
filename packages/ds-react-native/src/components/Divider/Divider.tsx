@@ -28,6 +28,7 @@ export interface DividerProps {
 // @generated:start component
 export function Divider({
   orientation,
+  decorative,
   children,
   style,
   testID,
@@ -41,6 +42,8 @@ export function Divider({
     <View
       testID={testID}
       style={[styles.root, variantStyleForOrientation, style]}
+      accessibilityRole={((decorative) ? "none" : undefined)}
+      accessible={!(String(((decorative) ? "true" : "false")) === "true")}
       accessibilityLabel={accessibilityLabel}
       accessibilityLabelledBy={accessibilityLabelledBy}
     >

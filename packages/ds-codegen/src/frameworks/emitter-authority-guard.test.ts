@@ -187,6 +187,9 @@ const FROZEN_SUBSTRATE_INVENTORY: readonly string[] = [
   "isInteractiveComposite", "isLabeledTextControl", "isMediaLeaf",
   "isNamedSlotComposer", "isPagedNavigatorComposite", "isPagedPositionSet",
   "isPassiveTreeItem", "isProjectedChildrenAction", "isReferencedActionComposite",
+  // Unity, Godot and GPUI share this check for the single direct CSS override
+  // of a rule's own border token. Redirected and additional bindings still fail.
+  "isRuleThicknessOverride",
   "isReferencedContentComposite", "isSelectionControl", "isSequencePager",
   "isStaticContent", "isTransferSurface", "isValueChannelControl",
   "isViewportEdgeSurface", "isVisualOnlyLeaf", "orientationEnumValues",

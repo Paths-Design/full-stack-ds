@@ -98,7 +98,10 @@ describe("Unity capability accounting", () => {
     expect(prop(text, "as")).toMatchObject({ disposition: "not-emitted", boundary: { disposition: "refused", rule: "prop-polymorphic-tag" } });
     expect(prop(text, "truncate")).toMatchObject({ disposition: "not-emitted", boundary: { disposition: "pending", rule: "prop-passive-text-layout" } });
     expect(prop(divider, "orientation")).toMatchObject({ disposition: "emitted-api", boundary: { disposition: "lowered", rule: "prop-item-group-options" } });
-    expect(prop(divider, "decorative")).toMatchObject({ disposition: "not-emitted", boundary: { disposition: "refused", rule: "prop-passive-semantic-options" } });
+    // The conditional role is the pending decorative-state family. The
+    // separate DOM title remains a refused semantic option.
+    expect(prop(divider, "decorative")).toMatchObject({ disposition: "not-emitted", boundary: { disposition: "pending", rule: "prop-decorative-state-pending" } });
+    expect(prop(divider, "title")).toMatchObject({ disposition: "not-emitted", boundary: { disposition: "refused", rule: "prop-passive-semantic-options" } });
     expect(prop(divider, "thickness")).toMatchObject({ disposition: "not-emitted", boundary: { disposition: "pending", rule: "prop-passive-rule-override" } });
   });
   it("finds no ledgered declaration behind a lowered leaf, and names the entry when a rule claims one", async () => {
@@ -210,6 +213,10 @@ describe("Unity capability accounting", () => {
       "ledger NavTree .nav-tree__item > *[aria-current=\"page\"] (uss-selector)",
       "ledger Pagination .pagination__fill:dir(rtl) (uss-selector)",
       "ledger Pagination .pagination__fill[hidden] (uss-selector)",
+      "ledger Progress .progress--circular:not([aria-valuenow]) .progress__fill (uss-selector)",
+      "ledger Progress .progress:not([aria-valuenow]) .progress__fill (uss-selector)",
+      "ledger Progress .progress:not([aria-valuenow]) .progress__value (uss-selector)",
+      "ledger Progress .progress[aria-valuenow] .progress__fill (uss-selector)",
       "ledger RadioGroup .radio-group__item:focus-within (uss-selector)",
       "ledger RadioGroup .radio-group__item[data-checked=\"true\"] (uss-selector)",
       "ledger RadioGroup .radio-group__item[data-disabled=\"true\"] (uss-selector)",
@@ -218,6 +225,7 @@ describe("Unity capability accounting", () => {
       "ledger Shuttle .shuttle__item[aria-selected=\"true\"] (uss-selector)",
       "ledger Skeleton .skeleton:has(.skeleton__stack) (uss-selector)",
       "ledger Skeleton .skeleton:has(.skeleton__stack) .skeleton__shape (uss-selector)",
+      "ledger Spinner @starting-style (uss-selector)",
       "ledger Switch .switch:dir(rtl) .switch__track (uss-selector)",
       "ledger Table selected (uss-selector)",
       "ledger Tabs --pills __tab--active (uss-selector)", "ledger Tabs tab--active (uss-selector)",

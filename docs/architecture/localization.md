@@ -5,7 +5,7 @@ status: active
 title: Component message catalogs
 owner: "@darianrosebrook"
 updated: 2026-12-25
-verified_at_commit: fa195a68780f7af55806846cbac9f9ec116f7df4
+verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
 governs:
   - packages/ds-contracts/component.contract.schema.json
   - packages/ds-codegen/src/messages.ts
@@ -72,6 +72,29 @@ check who controls the empty message.
 The preview supplies sample options for RadioGroup
 and Shuttle and sample steps for Walkthrough. Their library defaults are empty
 collections.
+
+### Formatting a numeric value
+
+A formatter receives data directly. In [Progress](../../packages/ds-contracts/components/Progress/Progress.contract.json),
+`format:formatValue(prop:value,literal:100)` calls the supplied function
+with the current number and the maximum. Make locale part of the function
+you pass. Swapping a message catalog alone cannot change this read.
+
+Check a visible value of zero, an absent value and a change of formatter
+on the mounted component. Zero reaches the formatter. An absent value
+supplies no text. Without a formatter, the [web read](../../packages/ds-codegen/src/formatted-prop.ts)
+uses the number's string representation. Inspect the label and the
+progressbar's numeric ARIA attributes separately from its visible text.
+
+A bound range has one source for its name, current value and limits.
+Forward native attributes before those bindings in adapters that permit
+host attributes. A caller spreading an optional `aria-valuenow` with value
+`undefined` must leave a determinate bar determinate. Exercise that case
+alongside an omitted `value`, a caller-provided description and a localized
+label. Inspect the accessible value, visible fraction and motion together.
+[The range fixture](../../packages/ds-codegen/src/formatted-prop.test.ts)
+checks ownership and attribute order on a renamed contract. Browser
+measurements still have to establish the resulting layout and motion.
 
 ## Gates
 
@@ -164,7 +187,8 @@ the following values from the locale.
 
 - the caption (month and year), each day's number, and its full date as the
   day control's accessible name;
-- the weekday headers, short as visible text and long as the accessible name;
+- the weekday headers, short as visible text and long as the accessible name
+  (the web targets and Compose show narrow names when a short name does not fit);
 - the first day of the week, which orders the columns;
 - the locale's digits, so `ar-EG` shows `١٨`.
 
@@ -195,8 +219,8 @@ Compose has none on the JVM and does not announce it.
   properties; `translatable: false`, letterless text and non-string instance
   props are admitted.
 - `packages/ds-codegen/src/frameworks/native-message-reach.test.ts`: every
-  message of an emitted SwiftUI or Compose component has a direct text
-  expression, a catalog lookup or a recorded rendering gap.
+  message of an emitted SwiftUI or Compose component has its prop or catalog
+  key in the native source, or a recorded rendering gap.
   `native-string-literals.test.ts` pins literal escaping in both emitters.
 - `packages/ds-react/src/primitives/hooks/__tests__/messages.contract.ts` runs
   one obligation set against React, Vue, Svelte, Angular and Lit harnesses:
@@ -238,11 +262,13 @@ Compose has none on the JVM and does not announce it.
   native accessibility semantics slice, and `audit:a11y-realization` counts
   those facts as unrealized.
 - SwiftUI and Compose leave some messages unrendered: the native realization
-  has no such part (dismiss and close buttons, a search field), or renders
+  has no such part (Toast's dismiss button on both targets, Sheet's close
+  button on Compose), or renders
   the element without the contract's accessible name
   (OTP fields, Command search, group and region labels). The Compose
   Walkthrough emits no skip control. `native-message-reach.test.ts` ledgers
-  unrendered message bindings. Required props without a message binding,
+  messages whose prop or key never appears in the native source. It does not
+  catch a declared but unused parameter, such as Walkthrough's skip text. Required props without a message binding,
   including Command search and Breadcrumbs navigation, are outside that check.
 - React Native has no role-description equivalent; `roleDescription`
   messages are not rendered there.

@@ -38,10 +38,11 @@ describe("generateLitHookSource — real corpus contracts", () => {
     expect(source).toContain(`ScrollLockController`);
   });
 
-  it("emits anchor-toggle controller wiring for Toast", () => {
+  it("binds Toast Escape to its item without document or pointer dismissal", () => {
     const source = generateLitHookSource(corpusIR("Toast"));
 
-    expect(source).toContain(`AnchorToggleController`);
+    expect(source).not.toMatch(/AnchorToggle|useDismissal|createDismissal|DismissalController/);
+    expect(source).toContain("handleItemKeydown");
     expect(source).toContain(`export class ToastBehavior`);
   });
 

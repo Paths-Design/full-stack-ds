@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -52,6 +54,7 @@ import com.fullstackds.tokens.LocalFsdsTheme
 import com.fullstackds.tokens.toFsdsColor
 import com.fullstackds.tokens.toFsdsDp
 import com.fullstackds.tokens.toFsdsSp
+import java.time.DayOfWeek
 import java.util.Date
 // @generated:end
 
@@ -206,9 +209,15 @@ fun Calendar(
                 .padding(gridPadding),
             verticalArrangement = Arrangement.spacedBy(gridGap),
         ) {
-            // Center each heading over its day column and let wrapped labels grow vertically.
+            // Choose one localized width for the whole row at the current text scale.
             val weekdayWidth = cellSize + gridGap
             val headingWidth = weekdayWidth * dateGrid.weekdays.size
+            val headingStyle = TextStyle(color = gridMuted ?: gridForeground ?: Color.Unspecified, fontSize = daySize, textAlign = TextAlign.Center)
+            val headingMeasurer = rememberTextMeasurer()
+            val columnPixels = with(LocalDensity.current) { weekdayWidth.roundToPx() }
+            val useNarrow = dateGrid.weekdays.any {
+                headingMeasurer.measure(it.short, style = headingStyle, softWrap = false).size.width > columnPixels
+            }
             Row(
                 modifier = Modifier.width(headingWidth - gridGap).requiredWidth(headingWidth),
                 verticalAlignment = Alignment.CenterVertically,
@@ -216,13 +225,17 @@ fun Calendar(
                 dateGrid.weekdays.forEach { weekday ->
                     Box(
                         Modifier.width(weekdayWidth).requiredSizeIn(minHeight = cellSize)
-                            .semantics { contentDescription = weekday.long },
+                            .clearAndSetSemantics { contentDescription = weekday.long },
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
-                            text = weekday.short,
+                            text = if (useNarrow) {
+                                DayOfWeek.valueOf(weekday.key).getDisplayName(
+                                    java.time.format.TextStyle.NARROW_STANDALONE, FsdsDateGrid.locale(locale),
+                                )
+                            } else weekday.short,
                             modifier = Modifier.width(weekdayWidth),
-                            style = TextStyle(color = gridMuted ?: gridForeground ?: Color.Unspecified, fontSize = daySize, textAlign = TextAlign.Center),
+                            style = headingStyle,
                         )
                     }
                 }

@@ -5,7 +5,7 @@ status: implemented
 title: Component design property bindings
 owner: "@darianrosebrook"
 updated: 2026-12-17
-verified_at_commit: 801f030ec0c6eab26a27276ce38fac743d078d48
+verified_at_commit: 8f811343005bd176265acc1a621f06965f79a296
 governs:
   - packages/ds-codegen/src/design-properties.ts
   - packages/ds-codegen/src/validation/component-design-policy.ts
@@ -96,8 +96,8 @@ selectors to Web entry states: the values an element transitions from when it
 first acquires a style. The CSS realization emits those blocks verbatim in one
 `@starting-style` at-rule and applies no design binding to them. A transient
 from-value is not override surface, and wrapping it would resolve it to the open
-state's own value, erasing the transition. Native style projections do not
-receive the key.
+state's own value, erasing the transition. Native targets do not
+realize the key. Native style rules record it as unsupported.
 
 `generate:check` enforces that common-property coverage through the same
 `requiresDesignBinding` rule used by the migration script. Removing a binding

@@ -26,7 +26,7 @@ import { FieldAssociationService } from "../../primitives/index.js";
   standalone: true,
   imports: [NgClass],
   host: { "data-fsds-component": "input" },
-  template: `<input [ngClass]="classes()" (input)="requestNativeTextValue($event)" [attr.type]="type" [value]="behavior.value()" [disabled]="disabled" [attr.aria-invalid]="invalid" [attr.placeholder]="placeholder" [attr.name]="name" [required]="required" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" data-fsds-box="" />`,
+  template: `<input [ngClass]="classes()" (input)="requestNativeTextValue($event)" [attr.type]="type" [value]="behavior.value()" [disabled]="disabled" [attr.aria-invalid]="invalid" [attr.placeholder]="placeholder" [attr.name]="name ?? fieldAssociation?.current?.name ?? null" [required]="required" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.id]="fieldAssociation?.current?.controlId" [attr.aria-describedby]="fieldAssociation?.current?.describedBy" data-fsds-box="" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputComponent {
@@ -44,16 +44,16 @@ export class InputComponent {
   @Input() ariaLabel?: string;
   @Input() ariaLabelledby?: string;
   @Input() class?: string;
-  protected fieldAssociation = inject(FieldAssociationService, { optional: true });
+  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();
 
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
   private initializedBehavior?: ReturnType<typeof useInput>;
   protected get behavior(): ReturnType<typeof useInput> {
     return this.initializedBehavior ??= untracked(() => runInInjectionContext(this.injector, () => useInput({
-    value: () => this.value,
-    defaultValue: this.defaultValue,
-    onChange: (v) => this.onChange?.(v),
+    value: () => this.value ?? (this.defaultValue === undefined ? this.fieldAssociation?.current?.value : undefined),
+    defaultValue: this.defaultValue ?? this.fieldAssociation?.current?.defaultValue,
+    onChange: next => { const child = this.onChange; const owner = this.fieldAssociation?.current?.onChange; child?.(next); if (owner !== child) owner?.(next); },
     destroyRef: this.destroyRef,
   })));
   }

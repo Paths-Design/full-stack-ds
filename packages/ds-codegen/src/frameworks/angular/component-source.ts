@@ -1,12 +1,14 @@
+import { formattedPropRead } from "../../formatted-prop.js";
 import { resultFilterSource } from "../../result-filter.js";
 import { isProjectedListItem, nativeListItemRoot } from "../../list-ownership.js";
 import { segmentEditorSource } from "../../segment-editor.js";
 import { formSerializerSource, type FormSubmissionIR } from "../../form-submission.js";
+import { fieldProviderAdapter, fieldTextAdapter } from "../../field-association.js";
 import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -77,6 +79,9 @@ import {
 } from "../../non-react-types.js";
 import { renderSections, type Section } from "../../preserve.js";
 import { decorativeContentHelperSource, cssVariableValue } from "../../projected-collection.js";
+import { defaultIconCondition, withDefaultIcons } from "../../ir.js";
+import { mediaFallbackHelperSource } from "../../media-fallback.js";
+import { entryAlignmentSource, hasDelayedEntry } from "../../entry-alignment.js";
 import {
   resolveSurfaceAutoDismiss,
   portalsRootToBody,
@@ -135,6 +140,7 @@ function angularCoreImportLine(candidates: readonly string[], body: string): str
  * custom regions over.
  */
 export function generateAngularComponentSource(ir: ComponentIR): string {
+  ir = withDefaultIcons(ir);
   if (needsCatalog(ir) && (isDisclosureContainer(ir) || isCompoundStateContainer(ir) || !ir.dom)) {
     throw new Error(`[MESSAGE_UNLOWERED] ${ir.name}: only dom-tree Angular components resolve contract messages`);
   }
@@ -150,7 +156,7 @@ export function generateAngularComponentSource(ir: ComponentIR): string {
   // Body first: import specifier sets are derived from the assembled body
   // (CODEGEN-EMIT-LINT-HYGIENE-01), so no specifier is emitted that the
   // file body never references.
-  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) + (ir.resultFilter ? '\nimport { afterEveryRender } from "@angular/core";\n' : "");
+  const typesBody = generateTypes(ir) + decorativeContentHelperSource(ir) + mediaFallbackHelperSource(ir) + entryAlignmentSource(ir) + resultFilterSource(ir) + formSerializerSource(ir, true) + segmentEditorSource(ir, !!ir.formSubmission) + (ir.resultFilter ? '\nimport { afterEveryRender } from "@angular/core";\n' : "");
   const compoundClasses = ir.compoundParts
     .map((part) => generateCompoundPartComponent(ir, part))
     .join("\n\n");
@@ -1310,8 +1316,8 @@ function generateComponent(ir: ComponentIR): string {
   return lines.join("\n");
 }
 
-function generateInputProp(p: ResolvedPropIR): string | null {
-  const type = lowerAngularPropType(p.propType);
+function generateInputProp(p: ResolvedPropIR, nullable = false): string | null {
+  const type = lowerAngularPropType(p.propType) + (nullable ? ' | null' : '');
   // A message-defaulted prop has no static default; template and class
   // accessors resolve `explicit ?? fsdsMessages().<key>` at each read.
   const defaultPart = p.defaultExpr !== undefined && !p.defaultMessage ? ` = ${p.defaultExpr}` : "";
@@ -1875,11 +1881,14 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     rootRole: ir.root.rootRole,
     countdownPart: ir.motion.countdown?.target.name,
     sequence: Boolean(ir.motion.sequence),
+    alignEntry: hasDelayedEntry(ir),
     autoDismissPause: autoDismissActive,
     rootPolymorphicTag: ir.root.polymorphicTagProp,
     iconGlyphIdents,
     contentTransformGetters,
     fieldAssociationConsumerPart: assocConsumerPart,
+    fieldAssociationControlSlug: assocProvides?.controlSlug,
+    fieldAssociationControlSlot: assocProvides?.controlSlot,
     idRefGetters,
     rootSelectorAnchored: selectorAnchor !== null,
     keyboardActionsByPart: groupKeyboardActionsByPart(ir.keyboardActions),
@@ -1965,12 +1974,15 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     // service instance.
     lines.push(`  providers: [FieldAssociationService],`);
   }
+  // A static Angular id input also creates a host attribute. Only the
+  // associated native control should own that id for label activation.
+  const hostId = assocProvides?.controlIdProp ? ', "[attr.id]": "null"' : "";
   const hostAttributes = nativeItemHost
     ? Object.entries(ir.dom.attrs)
       .filter(([name]) => name !== "role")
       .map(([name, value]) => `, ${JSON.stringify(name)}: ${JSON.stringify(value)}`).join("")
     : "";
-  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes} },`);
+  lines.push(`  host: { "data-fsds-component": "${ir.cssPrefix}"${nativeItemHost ? ', "[class]": "classes()", "role": "listitem", "data-fsds-box": ""' : ""}${hostAttributes}${hostId} },`);
   lines.push(`  template: \`${escapeAngularTemplateLiteral(template)}\`,`);
   lines.push(`  changeDetection: ChangeDetectionStrategy.OnPush,`);
   lines.push(`})`);
@@ -1992,10 +2004,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   } else {
     lines.push(`export class ${className} {`);
   }
+  const nullableContent = new Set<string>();
+  const collectNullable = (node: DomNodeIR) => {
+    if (node.defaultIcon && node.ifProp) nullableContent.add(node.ifProp);
+    node.children.forEach(collectNullable);
+  };
+  if (ir.dom) collectNullable(ir.dom);
+  const nullableSuffix = nullableContent.size ? " | null" : "";
   if (ir.styledProps.some(p => p.propType.kind === "node")) {
     lines.push(
-      `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
-      `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
+      `  protected contentTemplate(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined${nullableSuffix}): import('@angular/core').TemplateRef<unknown> | null { return value != null && typeof value === "object" ? value : null; }`,
+      `  protected contentText(value: import('@angular/core').TemplateRef<unknown> | string | number | undefined${nullableSuffix}): string | number { return typeof value === "string" || typeof value === "number" ? value : ""; }`,
     );
   }
   if (ir.resultFilter) {
@@ -2023,6 +2042,16 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     );
   }
   if (decorativeContentHelperSource(ir)) lines.push(`  protected readonly fsdsDecorativeContent = fsdsDecorativeContent;`);
+  if (mediaFallbackHelperSource(ir)) lines.push(`  protected readonly fsdsImageError = fsdsImageError;`);
+  if (hasDelayedEntry(ir)) {
+    lines.push(
+      // A programmatic consumer can run local detection before the next
+      // application render. Align the transition while it is still pending.
+      `  @ViewChild("entryRoot") private set entryRoot(root: ElementRef<Element> | undefined) {`,
+      `    fsdsAlignEntry(root?.nativeElement ?? null);`,
+      `  }`,
+    );
+  }
   // Resolved messages: a computed signal over the injected catalog, read by
   // template (`fsdsMessages().key`) and class (`this.fsdsMessages().key`).
   if (needsCatalog(ir)) {
@@ -2034,7 +2063,7 @@ function generateDomTreeComponent(ir: ComponentIR): string {
   const declaredProps = new Set<string>();
   for (const p of ir.styledProps) {
     if (ANGULAR_RESERVED.has(p.name)) continue;
-    const propLine = generateInputProp(p);
+    const propLine = generateInputProp(p, nullableContent.has(p.name));
     const sequencePresentationProp = ir.motion.sequence?.progress.some(binding => binding.when?.axis === p.name);
     // Inputs a date-grid or transfer-list computed reads are signal-backed so
     // the runtime recomputes when they change, and keep their contract defaults.
@@ -2043,14 +2072,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       ir.transfer?.optionsProp === p.name;
     const sequenceText = ir.motion.sequence && ir.messages.some(message =>
       message.sourceProp === p.name && Object.values(ir.motion.sequence!.labels).includes(message.key));
-    if (sequenceText) {
+    if (sequenceText || p.name === assocProvides?.controlNameProp) {
       // The sequence effect must observe live text input changes even when slide state is unchanged.
       const signalName = `input${capitalizeAngular(p.safeName)}`;
       lines.push(`  private readonly ${signalName} = signal<string>("");`);
       lines.push(`  @Input({ required: true }) get ${p.safeName}(): string { return this.${signalName}(); }`);
       lines.push(`  set ${p.safeName}(value: string) { this.${signalName}.set(value); }`);
       declaredProps.add(p.name);
-    } else if (dateGridProp) {
+    } else if (dateGridProp || p.name === assocProvides?.controlIdProp ||
+        assocProvides?.describedBy.some(ref => ref.when?.prop === p.name)) {
+      // A projected OnPush control reads description guards through the
+      // provider. Invalidate that read even when its own inputs are stable.
       const type = lowerAngularPropType(p.propType);
       const fallback = p.defaultExpr !== undefined ? ` ?? ${p.defaultExpr}` : "";
       lines.push(`  private readonly input${capitalizeAngular(p.safeName)} = signal<${type} | undefined>(undefined);`);
@@ -2095,16 +2127,17 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     );
   }
   if (assocProvides) {
+    const adapter = fieldProviderAdapter(assocProvides, prop => "this." + prop, `\`\${this.instanceId}-${assocProvides.controlSlug}\``);
     lines.push(
-      `  private fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
-      `    controlId: \`\${this.instanceId}-${assocProvides.controlSlug}\`,`,
+      `  protected fieldAssociation = inject(FieldAssociationService).connect(() => ({`,
+      ...adapter.entries.map(entry => "    " + entry),
       `    describedBy: ${angularIdRefListExpr(assocProvides.describedBy, undefined)},`,
-      `  }));`,
+      assocProvides.controlSlot ? `  }), this.instanceId);` : `  }));`,
     );
   }
   if (assocConsumerPart) {
     lines.push(
-      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true });`,
+      `  protected fieldAssociation = inject(FieldAssociationService, { optional: true })?.forControl();`,
     );
   }
   // Event handlers (channel onChange) — emit as @Input callbacks. Angular
@@ -2164,6 +2197,13 @@ function generateDomTreeComponent(ir: ComponentIR): string {
       }
     }
     for (const ch of channels) {
+      if (ch.name === ir.fieldAssociation?.consumerTextChannel) {
+        const adapter = fieldTextAdapter(ch, prop => "this." + prop, "this.fieldAssociation?.current");
+        lines.push(`    ${ch.valueProp}: () => ${adapter.value},`);
+        if (ch.defaultValueProp) lines.push(`    ${ch.defaultValueProp}: ${adapter.initial},`);
+        lines.push(`    ${ch.changeHandlerProp}: ${adapter.request},`);
+        continue;
+      }
       lines.push(`    ${ch.valueProp}: () => this.${ch.valueProp},`);
       if (ch.defaultValueProp) {
         lines.push(`    ${ch.defaultValueProp}: this.${ch.defaultValueProp},`);
@@ -2317,7 +2357,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     const safe = (name: string) => ir.styledProps.find((prop) => prop.name === name)?.safeName ?? name;
     lines.push(`  protected dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, (prop) => `this.${safe(prop)}`,
       (channel) => `this.behavior.${channel}()`, (channel) => `(next) => this.behavior.set${capitalizeAngular(channel)}(next)`)}));`,
-      `  private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());`);
+      `  private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());`,
+      `  @ViewChild("dateGridElement") set dateGridElement(element: ElementRef<HTMLElement> | undefined) {`,
+      `    this.dateGrid.bindGrid(element?.nativeElement);`,
+      `  }`);
   }
   if (ir.transfer) {
     const safe = (name: string) => ir.styledProps.find((prop) => prop.name === name)?.safeName ?? name;
@@ -2862,6 +2905,7 @@ interface AngularRenderContext {
   /** Prop-name → resolved styled-prop lookup, mirroring the lit emitter's `styledByName`. Populated at root construction and carried into nested contexts via the `{ ...ctx }` spread. */
   styledByName: Map<string, { type: string; defaultExpr?: string; defaultMessage?: string }>;
   isRoot: boolean;
+  alignEntry?: boolean;
   /**
    * Role synthesized on the rendered DOM root from `a11y.role` when the
    * authored tree does not already assign it. Parity with the React, Vue,
@@ -2927,6 +2971,8 @@ interface AngularRenderContext {
    * Anatomy part that consumes ambient field association.
    */
   fieldAssociationConsumerPart?: string;
+  fieldAssociationControlSlug?: string;
+  fieldAssociationControlSlot?: string;
   /**
    * Class-getter names for idref attributes that need conditions or
    * joining (FEAT-A11Y-LABEL-ID-ASSOCIATION-01), keyed by node identity
@@ -2965,7 +3011,10 @@ function renderAngularDomNode(
 ): string {
   // HTML preformatted context must carry only authored content. Suppress
   // generator whitespace while leaving interpolated source values untouched.
-  const compact = ctx.preformatted || node.tag === "pre";
+  // Angular retains spaces next to an interpolation, even if its result is empty.
+  const textSource = node.content && contentBindingOrTransformSource(node.content);
+  const compact = ctx.preformatted || node.tag === "pre" ||
+    (textSource?.kind === "prop" && textSource.format !== undefined);
   if (compact) indent = 0;
   const childIndent = compact ? 0 : indent + 2;
   const separator = compact ? "" : "\n";
@@ -3003,6 +3052,7 @@ function renderAngularDomNode(
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // action's post-open focus target) both receive the interaction panel ref.
   if (node.focusContainer || node.keyboardPanel) attrs.push(`#interactionPanel`);
+  if (isDateGridHost(node)) attrs.push(`#dateGridElement`);
   if (node.keyboardAnchor) attrs.push(`#interactionAnchor`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);
@@ -3053,6 +3103,11 @@ function renderAngularDomNode(
       : renderAngularEvent(eventName, expr, ctx, node.tag);
     if (rendered === null) continue;
     attrs.push(rendered);
+  }
+
+  if (node.mediaFallback) {
+    const { sourceProp, fallbackProp } = node.mediaFallback;
+    attrs.push(`(error)="fsdsImageError($event.currentTarget, ${sourceProp}, ${fallbackProp})"`);
   }
 
   if (node.disabledActivation && !node.events.click && !node.activation) {
@@ -3127,6 +3182,10 @@ function renderAngularDomNode(
       const evt = key.slice(2).toLowerCase();
       if (node.events[evt]) continue;
     }
+    if (key === "name" && ctx.fieldAssociationConsumerPart && node.part === ctx.fieldAssociationConsumerPart) {
+      attrs.push(`[attr.name]="${renderAngularBindingValue(expr, ctx)} ?? fieldAssociation?.current?.name ?? null"`);
+      continue;
+    }
     const rendered = renderAngularBinding(
       key,
       expr,
@@ -3181,6 +3240,11 @@ function renderAngularDomNode(
     attrs.push(`[attr.id]="instanceId + '-${node.generatedIdSlug}'"`);
   }
   for (const refAttr of node.idRefAttrs) {
+    if (refAttr.attribute === "for" && ctx.fieldAssociationControlSlug && refAttr.refs.length === 1 &&
+        refAttr.refs[0]!.slug === ctx.fieldAssociationControlSlug && !refAttr.refs[0]!.when && !refAttr.passthroughProp) {
+      attrs.push(`[attr.for]="fieldAssociation.current?.controlId"`);
+      continue;
+    }
     const getter = ctx.idRefGetters?.get(node)?.get(refAttr.attribute);
     if (getter) {
       attrs.push(`[attr.${refAttr.attribute}]="${getter}"`);
@@ -3191,6 +3255,9 @@ function renderAngularDomNode(
     }
   }
 
+  if (ctx.fieldAssociationControlSlot && ctx.fieldAssociationControlSlug === node.part) {
+    attrs.push('data-fsds-field-control-slot=""');
+  }
   if (
     ctx.fieldAssociationConsumerPart &&
     ctx.fieldAssociationConsumerPart === node.part
@@ -3208,6 +3275,7 @@ function renderAngularDomNode(
       attrs.push(`role="${ctx.rootRole}"`);
     }
     if (ctx.sequence) attrs.push(`#sequenceRoot`);
+    if (ctx.alignEntry) attrs.push(`#entryRoot`);
     if (ctx.autoDismissPause) {
       attrs.push(
         `(pointerenter)="autoDismiss.pauseListeners.pointerenter()"`,
@@ -3471,7 +3539,7 @@ function renderAngularDomNode(
       const expr = matchingChannel
         ? `behavior.${matchingChannel.name}()`
         : ifWrap;
-      const condition = node.ifNegated ? `!${expr}` : expr;
+      const condition = defaultIconCondition(node, prop => prop) ?? (node.ifNegated ? `!${expr}` : expr);
       withIfGuard = [
         `${pad}<ng-container *ngIf="${condition}">`,
         (compact ? body : body.replace(/^/gm, "  ")),
@@ -3832,7 +3900,7 @@ function renderAngularBinding(
     case "dateGrid": return `${angularAttrBinding(attr, tag, refBinding)}="${dateGridBindingExpression(expr, "dateGrid")}"`;
     case "transfer": return `${angularAttrBinding(attr, tag, refBinding)}="${transferBindingExpression(expr, "transfer")}"`;
     case "prop":
-      return `${angularAttrBinding(attr, tag, refBinding)}="${appendPath(angularPropAccessor(expr.prop, ctx), expr.path)}"`;
+      return `${angularAttrBinding(attr, tag, refBinding)}="${formattedPropRead(expr, appendPath(angularPropAccessor(expr.prop, ctx), expr.path), name => angularPropAccessor(name, ctx))}"`;
     case "literal":
       return `${attr}="${escapeAngularAttr(expr.value)}"`;
     case "message": {
@@ -3952,7 +4020,7 @@ function renderAngularBindingValue(
     case "dateGrid": return dateGridBindingExpression(expr, "dateGrid");
     case "transfer": return transferBindingExpression(expr, "transfer");
     case "prop":
-      return appendPath(angularPropAccessor(expr.prop, ctx), expr.path);
+      return formattedPropRead(expr, appendPath(angularPropAccessor(expr.prop, ctx), expr.path), name => angularPropAccessor(name, ctx));
     case "literal":
       return angularExpressionString(expr.value);
     case "message":

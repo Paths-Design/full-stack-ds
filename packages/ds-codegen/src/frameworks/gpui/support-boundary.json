@@ -190,6 +190,12 @@
       "reason": "content transforms (Markdown, highlighted code) have no GPUI renderer"
     },
     {
+      "id": "anatomy-formatted-content",
+      "match": ["contract:/anatomy/dom/**/formatted-content"],
+      "disposition": "pending",
+      "reason": "The caller can supply native content at a passive value host. GPUI does not invoke numeric web formatters."
+    },
+    {
       "id": "anatomy-content",
       "match": [
         "contract:/anatomy/dom/content",
@@ -207,6 +213,18 @@
       ],
       "disposition": "pending",
       "reason": "no glyph/svg rendering is realized; anatomy parts render without their glyph"
+    },
+    {
+      "id": "anatomy-default-icon",
+      "match": ["contract:/anatomy/dom/**/children/*/defaultIcon/name", "contract:/anatomy/dom/**/children/*/defaultIcon/size", "contract:/anatomy/dom/**/children/*/defaultIcon/variantProp", "contract:/anatomy/dom/**/children/*/defaultIcon/variant", "contract:/anatomy/dom/**/children/*/defaultIcon/enabledProp"],
+      "disposition": "pending",
+      "reason": "The native decoration host does not select a default glyph from omitted content, variant and visibility inputs."
+    },
+    {
+      "id": "anatomy-media-fallback",
+      "match": ["contract:/anatomy/dom/mediaFallback"],
+      "disposition": "pending",
+      "reason": "The native media projection has no handler for browser image errors or alternate URL loading."
     },
     {
       "id": "anatomy-projected-collection",
@@ -1632,6 +1650,21 @@
       "via": "translate/transform declarations project onto the style resolution; values outside the admitted scalar vocabulary are named omissions"
     },
     {
+      "id": "styles-custom-dimensions",
+      "match": [
+        "styles:/*/--fsds-*-diameter/literal",
+        "styles:/*/--fsds-*-thickness/literal"
+      ],
+      "disposition": "refused",
+      "reason": "The GPUI renderer cannot resolve CSS cascade dimensions."
+    },
+    {
+      "id": "styles-mask-image",
+      "match": ["styles:/*/mask-image/literal"],
+      "disposition": "refused",
+      "reason": "The GPUI paint projection has no CSS mask image."
+    },
+    {
       "id": "styles-motion",
       "match": [
         "styles:/**/transition/**",
@@ -1928,6 +1961,14 @@
       ],
       "disposition": "pending",
       "reason": "CSS shorthand families are not projected as shorthands"
+    },
+    {
+      "id": "styles-logical-max-width",
+      "match": [
+        "styles:/**/max-inline-size/**"
+      ],
+      "disposition": "refused",
+      "reason": "The GPUI style substrate admits the physical max-width. It neither resolves nor emits the logical size."
     },
     {
       "id": "styles-layout",

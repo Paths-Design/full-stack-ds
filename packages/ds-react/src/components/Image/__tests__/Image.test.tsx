@@ -107,5 +107,23 @@ describe("Image — accessibility", () => {
 // @generated:end
 
 // @custom:start tests
+it("replaces the responsive candidate before updating the primary source", () => {
+  const { rerender } = render(<Image alt="صورة" srcSet="/previous.svg 1x" />);
+  const image = screen.getByRole("img", { name: "صورة" });
+  const observer = new MutationObserver(() => {});
+  observer.observe(image, { attributes: true, attributeFilter: ["src", "srcset"] });
+  try {
+    rerender(<Image alt="صورة" src="/primary.svg" srcSet="/next.svg 1x" />);
+    expect(screen.getByRole("img", { name: "صورة" })).toBe(image);
+    expect(observer.takeRecords().map(record => record.attributeName)).toEqual(["srcset", "src"]);
+    expect(image).toHaveAttribute("srcset", "/next.svg 1x");
+    expect(image).toHaveAttribute("src", "/primary.svg");
+    rerender(<Image alt="صورة" src="/primary.svg" />);
+    expect(image).not.toHaveAttribute("srcset");
+    expect(image).toHaveAttribute("src", "/primary.svg");
+  } finally {
+    observer.disconnect();
+  }
+});
 
 // @custom:end

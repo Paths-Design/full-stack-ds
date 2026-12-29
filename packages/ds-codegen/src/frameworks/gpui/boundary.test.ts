@@ -9,6 +9,16 @@ const root = path.resolve(__dirname, "../../../../..");
 const contractsRoot = path.join(root, "packages/ds-contracts");
 
 describe("GPUI support boundary", () => {
+  it("distinguishes numeric formatting from retained native text and refuses web paint variables", () => {
+    const contract = loadContractWithSidecars(root, "Progress");
+    const leaves = classifyLeaves(contract, validateBoundary(boundaryJson));
+    expect(leaves.find(leaf => leaf.pointer === "/anatomy/dom/children/1/content")).toMatchObject({
+      rule: "anatomy-formatted-content", disposition: "pending",
+    });
+    const paint = leaves.filter(leaf => /\/(?:--fsds-progress-(?:diameter|thickness)|mask-image)\/literal$/.test(leaf.keyed));
+    expect(paint.length).toBe(10);
+    for (const leaf of paint) expect(leaf.disposition).toBe("refused");
+  });
   it("keeps source citation metadata pending without a native carrier", () => {
     const contract = loadContractWithSidecars(root, "Blockquote");
     (contract.anatomy as { dom: { bindings?: Record<string, string> } }).dom.bindings = { cite: "prop:cite" };
@@ -28,8 +38,8 @@ describe("GPUI support boundary", () => {
   const boundary = validateBoundary(boundaryJson);
   // Building IR for the whole corpus is the expensive part; classify once and
   // assert from the cached results so both directions stay inside the timeout.
-  let admittedViolations: string[] = [];
-  let corpusViolations: string[] = [];
+  const admittedViolations: string[] = [];
+  const corpusViolations: string[] = [];
   beforeAll(() => {
     const admitted = new Set(gpuiAllowlist(root));
     for (const entry of listComponentContracts(contractsRoot)) {

@@ -89,6 +89,11 @@
     "fallback": "0px 12px 16px #0000000f, 0px 25px 50px #00000026",
     "layer": "semantic"
   },
+  "dialog.spacing.header.gap": {
+    "resolvesTo": "core.spacing.size.04",
+    "fallback": "8px",
+    "layer": "core"
+  },
   "dialog.spacing.header.paddingTop": {
     "resolvesTo": "core.spacing.size.06",
     "fallback": "16px",

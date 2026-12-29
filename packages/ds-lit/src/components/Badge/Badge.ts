@@ -1,6 +1,7 @@
 // @generated:start imports
 import { LitElement, html, css, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import '../Icon/Icon.js';
 // @generated:end
 
 // @custom:start imports
@@ -220,8 +221,13 @@ export class BadgeElement extends LitElement {
 
   override render() {
     return html`<span class="${this.computeClasses()}" data-fsds-box="">
-  ${this.icon ? html`
+  ${this.icon !== undefined && this.icon !== null ? html`
   <span class=${'badge__icon'} aria-hidden="true">${this.icon}</span>
+  ` : nothing}
+  ${this.icon === undefined && this.variant === 'status' && this.showStatusIcon !== false ? html`
+  <span class=${'badge__icon'} aria-hidden="true">
+    <fsds-icon .name=${"star"} .size=${"sm"}></fsds-icon>
+  </span>
   ` : nothing}
   <span class=${'badge__content'}>
     <slot></slot>

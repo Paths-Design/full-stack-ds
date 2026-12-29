@@ -56,6 +56,7 @@ export function Checkbox({
   ariaLabelledby,
   ...rest
 }: CheckboxProps) {
+  const fieldAssociation = useFieldAssociation();
   const { checked, setChecked, resetChecked, getCheckedResetTarget } = useCheckbox({
     checked: controlledChecked,
     defaultChecked,
@@ -73,8 +74,6 @@ export function Checkbox({
     .filter(Boolean)
     .join(" ");
 
-  const fieldAssociation = useFieldAssociation();
-
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (inputRef.current) {
@@ -84,7 +83,7 @@ export function Checkbox({
 
   return (
   <Stack layout="native" as="label" className={`${classNames}`} data-testid={testId} data-fsds-component="checkbox" data-fsds-box="" {...rest}>
-    <input className="checkbox__input" type="checkbox" onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = (e) => setChecked((e.currentTarget as HTMLInputElement).checked); request(event); }} checked={checked} disabled={disabled} name={name} value={value ?? "on"} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} aria-checked={(indeterminate ? "mixed" : checked) as "mixed" | "true" | "false" | boolean} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} ref={inputRef} />
+    <input className="checkbox__input" type="checkbox" onChange={(event) => { observeNativeForm(event.currentTarget); const request: (value: typeof event) => void = (e) => setChecked((e.currentTarget as HTMLInputElement).checked); request(event); }} checked={checked} disabled={disabled} name={name ?? fieldAssociation?.name} value={value ?? "on"} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} aria-checked={(indeterminate ? "mixed" : checked) as "mixed" | "true" | "false" | boolean} id={fieldAssociation?.controlId} aria-describedby={fieldAssociation?.describedBy} ref={inputRef} />
     <span className="checkbox__indicator" aria-hidden="true" />
   </Stack>
   );

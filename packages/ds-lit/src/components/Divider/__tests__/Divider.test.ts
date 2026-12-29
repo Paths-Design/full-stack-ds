@@ -46,7 +46,7 @@ describe("Divider — unit", () => {
 
 describe("Divider — accessibility", () => {
   it("has no unexpected axe violations with default props", async () => {
-    const { element } = await renderElement("fsds-divider");
+    const { element } = await renderElement("fsds-divider", { "decorative": false });
     const results = await axe(element, componentAxeOptions);
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
