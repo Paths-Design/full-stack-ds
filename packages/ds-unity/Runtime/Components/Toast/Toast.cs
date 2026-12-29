@@ -53,6 +53,10 @@ namespace FullStackDS
             Close.name = "close";
             Close.AddToClassList("toast__close");
             Row.Add(Close);
+            var node1 = new Icon();
+            node1.Name = "x";
+            node1.Size = "sm";
+            Close.Add(node1);
             Progress.name = "progress";
             Progress.AddToClassList("toast__progress");
             Item.Add(Progress);

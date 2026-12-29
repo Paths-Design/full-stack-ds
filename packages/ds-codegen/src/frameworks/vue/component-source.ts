@@ -6,7 +6,7 @@ import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -2259,6 +2259,7 @@ function renderVueDomNode(
   // action's post-open focus target) both receive the interaction panel ref.
   if (ctx.formResetPart && node.part === ctx.formResetPart) attrs.push("v-native-form-reset");
   if (node.focusContainer || node.keyboardPanel) attrs.push(`:ref="bindInteractionPanel"`);
+  if (isDateGridHost(node)) attrs.push(`:ref="dateGrid.bindGrid"`);
   if (node.keyboardAnchor) attrs.push(`:ref="bindInteractionAnchor"`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);

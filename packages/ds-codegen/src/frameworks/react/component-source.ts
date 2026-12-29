@@ -6,7 +6,7 @@ import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions, dateGridValueType } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions, dateGridValueType } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions, transferValueType } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName } from "../../messages.js";
@@ -3167,6 +3167,7 @@ function renderReactDomNode(
   }
 
   if (node.focusContainer || node.keyboardPanel) attrs.push(`ref={panelRef}`);
+  if (isDateGridHost(node)) attrs.push(`ref={dateGrid.bindGrid}`);
   if (node.keyboardAnchor) attrs.push(`ref={element => { anchorRef.current = element; }}`);
 
   // FEAT-A11Y-LABEL-ID-ASSOCIATION-01: generated per-instance id on

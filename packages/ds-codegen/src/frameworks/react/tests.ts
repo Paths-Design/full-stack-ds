@@ -9,6 +9,7 @@ import { renderSections, type Section } from "../../preserve.js";
 import {
   buildComponentTestPlan,
   findIndeterminateAriaCheckedFact,
+  focusedEscapeChecks,
 } from "../../test-plan.js";
 import { isSurfaceComponent } from "./surface-emit.js";
 import { generateReactSurfaceTest } from "./surface-tests.js";
@@ -270,6 +271,7 @@ export function generateReactTest(
     lines.push(
       `      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));`,
     );
+    lines.push(...focusedEscapeChecks(testCase, plan.cssPrefix, "document").map(line => "      " + line));
     lines.push(`    });`);
     lines.push(`    expect(${testCase.spyName}).toHaveBeenCalledWith(false);`);
     lines.push(`  });`);

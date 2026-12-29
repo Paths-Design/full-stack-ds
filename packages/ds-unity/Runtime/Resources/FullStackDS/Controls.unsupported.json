@@ -5283,6 +5283,46 @@
     },
     {
       "component": "Calendar",
+      "sourceKey": ".calendar__weekday::before",
+      "part": "weekday",
+      "property": "content",
+      "value": "attr(data-fsds-weekday-short)",
+      "reason": "uss-pseudo-element"
+    },
+    {
+      "component": "Calendar",
+      "sourceKey": ".calendar__weekday::before",
+      "part": "weekday",
+      "property": "display",
+      "value": "block",
+      "reason": "uss-pseudo-element"
+    },
+    {
+      "component": "Calendar",
+      "sourceKey": ".calendar__weekday::before",
+      "part": "weekday",
+      "property": "height",
+      "value": "0",
+      "reason": "uss-pseudo-element"
+    },
+    {
+      "component": "Calendar",
+      "sourceKey": ".calendar__weekday::before",
+      "part": "weekday",
+      "property": "overflow",
+      "value": "hidden",
+      "reason": "uss-pseudo-element"
+    },
+    {
+      "component": "Calendar",
+      "sourceKey": ".calendar__weekday::before",
+      "part": "weekday",
+      "property": "visibility",
+      "value": "hidden",
+      "reason": "uss-pseudo-element"
+    },
+    {
+      "component": "Calendar",
       "sourceKey": "caption",
       "part": "caption",
       "property": "line-height",
@@ -5360,6 +5400,22 @@
       "property": "box-shadow",
       "value": "0px 4px 6px #0000000d, 0px 10px 15px #0000001a",
       "reason": "uss-property"
+    },
+    {
+      "component": "Calendar",
+      "sourceKey": "root",
+      "part": "root",
+      "property": "max-inline-size",
+      "value": "min(100%, var(--fsds-box-model-max-width, 100%))",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Calendar",
+      "sourceKey": "root",
+      "part": "root",
+      "property": "padding-inline",
+      "value": "clamp(0px, (100% - 7 * max(1.5em, var(--fsds-calendar-design-cell-sizing-min-width, var(--fsds-calendar-size-cell, 32px))) - 6 * var(--fsds-calendar-design-grid-spacing-gap, 2px) - 2 * var(--fsds-calendar-design-root-border-width, 1px)) / 2, var(--fsds-calendar-design-root-spacing-padding, var(--fsds-calendar-size-padding, 16px)))",
+      "reason": "uss-scalar"
     },
     {
       "component": "Calendar",
@@ -7576,6 +7632,14 @@
       "part": "title",
       "property": "line-height",
       "value": "1",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Dialog",
+      "sourceKey": "title",
+      "part": "title",
+      "property": "overflow-wrap",
+      "value": "anywhere",
       "reason": "uss-property"
     },
     {
@@ -9852,6 +9916,14 @@
     },
     {
       "component": "Sheet",
+      "sourceKey": "description",
+      "part": "description",
+      "property": "overflow-wrap",
+      "value": "anywhere",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Sheet",
       "sourceKey": "overlay",
       "part": "overlay",
       "property": "inset",
@@ -9905,6 +9977,14 @@
       "property": "font-weight",
       "value": "500",
       "reason": "uss-scalar"
+    },
+    {
+      "component": "Sheet",
+      "sourceKey": "title",
+      "part": "title",
+      "property": "overflow-wrap",
+      "value": "anywhere",
+      "reason": "uss-property"
     },
     {
       "component": "Sheet",
@@ -11024,6 +11104,14 @@
     },
     {
       "component": "Toast",
+      "sourceKey": "description",
+      "part": "description",
+      "property": "overflow-wrap",
+      "value": "anywhere",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Toast",
       "sourceKey": "item",
       "part": "item",
       "property": "box-shadow",
@@ -11092,6 +11180,14 @@
       "part": "root",
       "property": "z-index",
       "value": "1000",
+      "reason": "uss-property"
+    },
+    {
+      "component": "Toast",
+      "sourceKey": "title",
+      "part": "title",
+      "property": "overflow-wrap",
+      "value": "anywhere",
       "reason": "uss-property"
     },
     {

@@ -138,7 +138,16 @@
                   },
                   "events": {
                     "click": "channel:open.onChange"
-                  }
+                  },
+                  "children": [
+                    {
+                      "componentRef": "fsds.Icon",
+                      "attrs": {
+                        "name": "x",
+                        "size": "sm"
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -384,7 +393,8 @@
   "dismissal": {
     "triggers": [
       {
-        "event": "escape"
+        "event": "escape",
+        "targetPart": "item"
       },
       {
         "event": "userDismiss"

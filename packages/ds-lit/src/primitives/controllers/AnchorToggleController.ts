@@ -4,6 +4,7 @@ import { ControllableStateController } from './ControllableStateController.js';
 export interface AnchorToggleOptions {
   open?: () => boolean | undefined;
   defaultOpen?: boolean;
+  closeOnEscape?: boolean;
   getAnchor?: () => HTMLElement | undefined;
   getPanel?: () => HTMLElement | undefined;
   onOpenChange?: (value: boolean) => void;
@@ -55,7 +56,7 @@ export class AnchorToggleController {
   };
 
   hostConnected() {
-    document.addEventListener('keydown', this._onKeydown);
+    if (this.opts.closeOnEscape !== false) document.addEventListener('keydown', this._onKeydown);
     document.addEventListener('pointerdown', this._onPointerDown);
   }
 

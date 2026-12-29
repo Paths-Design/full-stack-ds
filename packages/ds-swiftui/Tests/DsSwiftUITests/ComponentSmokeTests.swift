@@ -30,7 +30,7 @@ final class ComponentSmokeTests: XCTestCase {
         cases.append(("Tooltip", { AnyView(Tooltip(trigger: { SwiftUI.Text("tr") }, content: { SwiftUI.Text("c") })) }))
         cases.append(("Command", { AnyView(Command(open: .constant(false), placeholder: "Search...")) }))
         cases.append(("Details", { AnyView(Details(summary: "s") { SwiftUI.Text("b") }) }))
-        cases.append(("Sheet", { AnyView(Sheet(open: .constant(false), content: { SwiftUI.Text("c") })) }))
+        cases.append(("Sheet", { AnyView(Sheet(closeLabel: "إغلاق اللوحة", open: .constant(false), content: { SwiftUI.Text("c") })) }))
         cases.append(("Label", { AnyView(FsdsLabel { SwiftUI.Text("l") }) }))
         cases.append(("Blockquote", { AnyView(Blockquote { SwiftUI.Text("q") }) }))
         cases.append(("Links", { AnyView(Links { SwiftUI.Text("l") }) }))

@@ -89,6 +89,7 @@ export class DialogElement extends LitElement {
       --_fsds-dialog-size-full-height: 100vh;
       --_fsds-dialog-size-close-button-size: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-dialog-elevation: var(--fsds-semantic-elevation-surface-dialog, 0px 12px 16px #0000000f, 0px 25px 50px #00000026);
+      --_fsds-dialog-spacing-header-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-dialog-spacing-header-padding-top: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-dialog-spacing-body-padding-right: var(--fsds-core-spacing-size-07, 24px);
       --_fsds-dialog-spacing-footer-gap: var(--fsds-core-spacing-size-03, 4px);
@@ -176,6 +177,7 @@ export class DialogElement extends LitElement {
       border-bottom-style: var(--fsds-dialog-design-header-border-bottom-style, solid);
       border-bottom-width: var(--fsds-dialog-design-header-border-bottom-width, 1px);
       flex-shrink: 0;
+      gap: var(--fsds-dialog-design-header-spacing-gap, var(--fsds-dialog-spacing-header-gap, var(--_fsds-dialog-spacing-header-gap, 8px)));
     }
 
     .dialog__title {
@@ -184,6 +186,8 @@ export class DialogElement extends LitElement {
       font-weight: var(--fsds-dialog-design-title-typography-weight, var(--fsds-dialog-typography-title-font-weight, var(--_fsds-dialog-typography-title-font-weight, 700)));
       line-height: var(--fsds-dialog-design-title-typography-line-height, var(--fsds-dialog-typography-title-line-height, var(--_fsds-dialog-typography-title-line-height, 1)));
       color: var(--fsds-dialog-design-title-foreground-color, var(--fsds-dialog-color-foreground, var(--_fsds-dialog-color-foreground, #141414)));
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .dialog__body {
@@ -214,9 +218,6 @@ export class DialogElement extends LitElement {
     }
 
     .dialog__closeButton {
-      position: absolute;
-      top: var(--fsds-dialog-spacing-header-padding-top, var(--_fsds-dialog-spacing-header-padding-top, 16px));
-      inset-inline-end: var(--fsds-dialog-spacing-body-padding-right, var(--_fsds-dialog-spacing-body-padding-right, 24px));
       width: var(--fsds-dialog-design-close-button-sizing-width, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       height: var(--fsds-dialog-design-close-button-sizing-height, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       display: inline-flex;
@@ -226,6 +227,7 @@ export class DialogElement extends LitElement {
       border: 0;
       border-radius: var(--fsds-dialog-design-close-button-shape-radius, 9999px);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .dialog--sm .dialog__modal {
@@ -432,6 +434,7 @@ export class DialogHeaderElement extends LitElement {
       --_fsds-dialog-size-full-height: 100vh;
       --_fsds-dialog-size-close-button-size: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-dialog-elevation: var(--fsds-semantic-elevation-surface-dialog, 0px 12px 16px #0000000f, 0px 25px 50px #00000026);
+      --_fsds-dialog-spacing-header-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-dialog-spacing-header-padding-top: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-dialog-spacing-body-padding-right: var(--fsds-core-spacing-size-07, 24px);
       --_fsds-dialog-spacing-footer-gap: var(--fsds-core-spacing-size-03, 4px);
@@ -519,6 +522,7 @@ export class DialogHeaderElement extends LitElement {
       border-bottom-style: var(--fsds-dialog-design-header-border-bottom-style, solid);
       border-bottom-width: var(--fsds-dialog-design-header-border-bottom-width, 1px);
       flex-shrink: 0;
+      gap: var(--fsds-dialog-design-header-spacing-gap, var(--fsds-dialog-spacing-header-gap, var(--_fsds-dialog-spacing-header-gap, 8px)));
     }
 
     .dialog__title {
@@ -527,6 +531,8 @@ export class DialogHeaderElement extends LitElement {
       font-weight: var(--fsds-dialog-design-title-typography-weight, var(--fsds-dialog-typography-title-font-weight, var(--_fsds-dialog-typography-title-font-weight, 700)));
       line-height: var(--fsds-dialog-design-title-typography-line-height, var(--fsds-dialog-typography-title-line-height, var(--_fsds-dialog-typography-title-line-height, 1)));
       color: var(--fsds-dialog-design-title-foreground-color, var(--fsds-dialog-color-foreground, var(--_fsds-dialog-color-foreground, #141414)));
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .dialog__body {
@@ -557,9 +563,6 @@ export class DialogHeaderElement extends LitElement {
     }
 
     .dialog__closeButton {
-      position: absolute;
-      top: var(--fsds-dialog-spacing-header-padding-top, var(--_fsds-dialog-spacing-header-padding-top, 16px));
-      inset-inline-end: var(--fsds-dialog-spacing-body-padding-right, var(--_fsds-dialog-spacing-body-padding-right, 24px));
       width: var(--fsds-dialog-design-close-button-sizing-width, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       height: var(--fsds-dialog-design-close-button-sizing-height, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       display: inline-flex;
@@ -569,6 +572,7 @@ export class DialogHeaderElement extends LitElement {
       border: 0;
       border-radius: var(--fsds-dialog-design-close-button-shape-radius, 9999px);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .dialog--sm .dialog__modal {
@@ -671,6 +675,7 @@ export class DialogTitleElement extends LitElement {
       --_fsds-dialog-size-full-height: 100vh;
       --_fsds-dialog-size-close-button-size: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-dialog-elevation: var(--fsds-semantic-elevation-surface-dialog, 0px 12px 16px #0000000f, 0px 25px 50px #00000026);
+      --_fsds-dialog-spacing-header-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-dialog-spacing-header-padding-top: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-dialog-spacing-body-padding-right: var(--fsds-core-spacing-size-07, 24px);
       --_fsds-dialog-spacing-footer-gap: var(--fsds-core-spacing-size-03, 4px);
@@ -758,6 +763,7 @@ export class DialogTitleElement extends LitElement {
       border-bottom-style: var(--fsds-dialog-design-header-border-bottom-style, solid);
       border-bottom-width: var(--fsds-dialog-design-header-border-bottom-width, 1px);
       flex-shrink: 0;
+      gap: var(--fsds-dialog-design-header-spacing-gap, var(--fsds-dialog-spacing-header-gap, var(--_fsds-dialog-spacing-header-gap, 8px)));
     }
 
     .dialog__title {
@@ -766,6 +772,8 @@ export class DialogTitleElement extends LitElement {
       font-weight: var(--fsds-dialog-design-title-typography-weight, var(--fsds-dialog-typography-title-font-weight, var(--_fsds-dialog-typography-title-font-weight, 700)));
       line-height: var(--fsds-dialog-design-title-typography-line-height, var(--fsds-dialog-typography-title-line-height, var(--_fsds-dialog-typography-title-line-height, 1)));
       color: var(--fsds-dialog-design-title-foreground-color, var(--fsds-dialog-color-foreground, var(--_fsds-dialog-color-foreground, #141414)));
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .dialog__body {
@@ -796,9 +804,6 @@ export class DialogTitleElement extends LitElement {
     }
 
     .dialog__closeButton {
-      position: absolute;
-      top: var(--fsds-dialog-spacing-header-padding-top, var(--_fsds-dialog-spacing-header-padding-top, 16px));
-      inset-inline-end: var(--fsds-dialog-spacing-body-padding-right, var(--_fsds-dialog-spacing-body-padding-right, 24px));
       width: var(--fsds-dialog-design-close-button-sizing-width, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       height: var(--fsds-dialog-design-close-button-sizing-height, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       display: inline-flex;
@@ -808,6 +813,7 @@ export class DialogTitleElement extends LitElement {
       border: 0;
       border-radius: var(--fsds-dialog-design-close-button-shape-radius, 9999px);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .dialog--sm .dialog__modal {
@@ -910,6 +916,7 @@ export class DialogBodyElement extends LitElement {
       --_fsds-dialog-size-full-height: 100vh;
       --_fsds-dialog-size-close-button-size: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-dialog-elevation: var(--fsds-semantic-elevation-surface-dialog, 0px 12px 16px #0000000f, 0px 25px 50px #00000026);
+      --_fsds-dialog-spacing-header-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-dialog-spacing-header-padding-top: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-dialog-spacing-body-padding-right: var(--fsds-core-spacing-size-07, 24px);
       --_fsds-dialog-spacing-footer-gap: var(--fsds-core-spacing-size-03, 4px);
@@ -997,6 +1004,7 @@ export class DialogBodyElement extends LitElement {
       border-bottom-style: var(--fsds-dialog-design-header-border-bottom-style, solid);
       border-bottom-width: var(--fsds-dialog-design-header-border-bottom-width, 1px);
       flex-shrink: 0;
+      gap: var(--fsds-dialog-design-header-spacing-gap, var(--fsds-dialog-spacing-header-gap, var(--_fsds-dialog-spacing-header-gap, 8px)));
     }
 
     .dialog__title {
@@ -1005,6 +1013,8 @@ export class DialogBodyElement extends LitElement {
       font-weight: var(--fsds-dialog-design-title-typography-weight, var(--fsds-dialog-typography-title-font-weight, var(--_fsds-dialog-typography-title-font-weight, 700)));
       line-height: var(--fsds-dialog-design-title-typography-line-height, var(--fsds-dialog-typography-title-line-height, var(--_fsds-dialog-typography-title-line-height, 1)));
       color: var(--fsds-dialog-design-title-foreground-color, var(--fsds-dialog-color-foreground, var(--_fsds-dialog-color-foreground, #141414)));
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .dialog__body {
@@ -1035,9 +1045,6 @@ export class DialogBodyElement extends LitElement {
     }
 
     .dialog__closeButton {
-      position: absolute;
-      top: var(--fsds-dialog-spacing-header-padding-top, var(--_fsds-dialog-spacing-header-padding-top, 16px));
-      inset-inline-end: var(--fsds-dialog-spacing-body-padding-right, var(--_fsds-dialog-spacing-body-padding-right, 24px));
       width: var(--fsds-dialog-design-close-button-sizing-width, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       height: var(--fsds-dialog-design-close-button-sizing-height, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       display: inline-flex;
@@ -1047,6 +1054,7 @@ export class DialogBodyElement extends LitElement {
       border: 0;
       border-radius: var(--fsds-dialog-design-close-button-shape-radius, 9999px);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .dialog--sm .dialog__modal {
@@ -1149,6 +1157,7 @@ export class DialogFooterElement extends LitElement {
       --_fsds-dialog-size-full-height: 100vh;
       --_fsds-dialog-size-close-button-size: var(--fsds-core-spacing-size-08, 32px);
       --_fsds-dialog-elevation: var(--fsds-semantic-elevation-surface-dialog, 0px 12px 16px #0000000f, 0px 25px 50px #00000026);
+      --_fsds-dialog-spacing-header-gap: var(--fsds-core-spacing-size-04, 8px);
       --_fsds-dialog-spacing-header-padding-top: var(--fsds-core-spacing-size-06, 16px);
       --_fsds-dialog-spacing-body-padding-right: var(--fsds-core-spacing-size-07, 24px);
       --_fsds-dialog-spacing-footer-gap: var(--fsds-core-spacing-size-03, 4px);
@@ -1236,6 +1245,7 @@ export class DialogFooterElement extends LitElement {
       border-bottom-style: var(--fsds-dialog-design-header-border-bottom-style, solid);
       border-bottom-width: var(--fsds-dialog-design-header-border-bottom-width, 1px);
       flex-shrink: 0;
+      gap: var(--fsds-dialog-design-header-spacing-gap, var(--fsds-dialog-spacing-header-gap, var(--_fsds-dialog-spacing-header-gap, 8px)));
     }
 
     .dialog__title {
@@ -1244,6 +1254,8 @@ export class DialogFooterElement extends LitElement {
       font-weight: var(--fsds-dialog-design-title-typography-weight, var(--fsds-dialog-typography-title-font-weight, var(--_fsds-dialog-typography-title-font-weight, 700)));
       line-height: var(--fsds-dialog-design-title-typography-line-height, var(--fsds-dialog-typography-title-line-height, var(--_fsds-dialog-typography-title-line-height, 1)));
       color: var(--fsds-dialog-design-title-foreground-color, var(--fsds-dialog-color-foreground, var(--_fsds-dialog-color-foreground, #141414)));
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
     }
 
     .dialog__body {
@@ -1274,9 +1286,6 @@ export class DialogFooterElement extends LitElement {
     }
 
     .dialog__closeButton {
-      position: absolute;
-      top: var(--fsds-dialog-spacing-header-padding-top, var(--_fsds-dialog-spacing-header-padding-top, 16px));
-      inset-inline-end: var(--fsds-dialog-spacing-body-padding-right, var(--_fsds-dialog-spacing-body-padding-right, 24px));
       width: var(--fsds-dialog-design-close-button-sizing-width, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       height: var(--fsds-dialog-design-close-button-sizing-height, var(--fsds-dialog-size-close-button-size, var(--_fsds-dialog-size-close-button-size, 32px)));
       display: inline-flex;
@@ -1286,6 +1295,7 @@ export class DialogFooterElement extends LitElement {
       border: 0;
       border-radius: var(--fsds-dialog-design-close-button-shape-radius, 9999px);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .dialog--sm .dialog__modal {

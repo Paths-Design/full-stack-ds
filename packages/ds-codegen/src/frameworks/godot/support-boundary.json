@@ -2174,6 +2174,7 @@
         "styles:/**/margin/**",
         "styles:/**/margin-*/**",
         "styles:/**/max-width/**",
+        "styles:/**/max-inline-size/**",
         "styles:/**/max-height/**",
         "styles:/**/width/**",
         "styles:/**/height/**",

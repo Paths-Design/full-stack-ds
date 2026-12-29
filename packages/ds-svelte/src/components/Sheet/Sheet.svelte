@@ -9,6 +9,7 @@ export type SheetSide = "top" | "right" | "bottom" | "left";
 import { canActivateInteraction } from "../../primitives/interaction.js";
 import { useSheet } from "./useSheet.svelte.js";
 import { portal } from "../../primitives/index.js";
+import Icon from "../Icon/Icon.svelte";
 // @generated:end
 
 // @custom:start imports
@@ -86,7 +87,9 @@ const instanceId = $props.id();
       <p class={'sheet__description'} id={`${instanceId}-description`}>
         {@render description?.()}
       </p>
-      <button class={'sheet__close'} type="button" onclick={(e) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }} aria-label={closeLabel}></button>
+      <button class={'sheet__close'} type="button" onclick={(e) => { if (canActivateInteraction(e, false)) behavior.setOpenness(false); }} aria-label={closeLabel}>
+        <Icon name="x" size="sm" />
+      </button>
     </div>
     <div class={'sheet__body'}>
       {@render children?.()}

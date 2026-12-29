@@ -7,7 +7,7 @@ import { tabNavigationCandidates } from "../tab-navigation.js";
 import { collectionFilterExpression } from "../../ir.js";
 import { pagedBindingExpression } from "../../paging.js";
 import { dismissalGateExpression, dismissalGateProps } from "../../dismissal-gates.js";
-import { dateGridBindingExpression, dateGridOptions } from "../../date-grid.js";
+import { dateGridBindingExpression, isDateGridHost, dateGridOptions } from "../../date-grid.js";
 import { transferBindingExpression, transferOptions } from "../../transfer.js";
 import { sequenceConfig, sequenceMessages, sequencePresentation } from "../../sequence.js";
 import { composeMessageExpression, sequenceMessageSource, needsCatalog, messageDefaultsLiteral, messageDefaultsName, usesMessageFormatting } from "../../messages.js";
@@ -2318,7 +2318,10 @@ function generateDomTreeComponent(ir: ComponentIR): string {
     const safe = (name: string) => ir.styledProps.find((prop) => prop.name === name)?.safeName ?? name;
     lines.push(`  protected dateGrid = createReactiveDateGrid(() => (${dateGridOptions(ir.dateGrid, (prop) => `this.${safe(prop)}`,
       (channel) => `this.behavior.${channel}()`, (channel) => `(next) => this.behavior.set${capitalizeAngular(channel)}(next)`)}));`,
-      `  private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());`);
+      `  private dateGridCleanup = this.destroyRef.onDestroy(() => this.dateGrid.destroy());`,
+      `  @ViewChild("dateGridElement") set dateGridElement(element: ElementRef<HTMLElement> | undefined) {`,
+      `    this.dateGrid.bindGrid(element?.nativeElement);`,
+      `  }`);
   }
   if (ir.transfer) {
     const safe = (name: string) => ir.styledProps.find((prop) => prop.name === name)?.safeName ?? name;
@@ -3007,6 +3010,7 @@ function renderAngularDomNode(
   // focusContainer (trap/portal panels) and keyboardPanel (a keyboard `open`
   // action's post-open focus target) both receive the interaction panel ref.
   if (node.focusContainer || node.keyboardPanel) attrs.push(`#interactionPanel`);
+  if (isDateGridHost(node)) attrs.push(`#dateGridElement`);
   if (node.keyboardAnchor) attrs.push(`#interactionAnchor`);
   const classParts: string[] = [];
   if (ctx.countdownPart && node.part === ctx.countdownPart) attrs.push(`hidden`);

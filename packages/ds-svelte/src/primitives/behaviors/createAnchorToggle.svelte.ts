@@ -4,6 +4,7 @@ import { createControllableState } from './createControllableState.svelte.js';
 export interface AnchorToggleOptions {
   open?: () => boolean | undefined;
   defaultOpen?: boolean;
+  closeOnEscape?: boolean;
   onOpenChange?: (value: boolean) => void;
 }
 
@@ -45,7 +46,7 @@ export function createAnchorToggle(opts: AnchorToggleOptions = {}): AnchorToggle
   }
 
   onMount(() => {
-    document.addEventListener('keydown', onKeydown);
+    if (opts.closeOnEscape !== false) document.addEventListener('keydown', onKeydown);
     document.addEventListener('pointerdown', onPointerDown);
     return () => {
       document.removeEventListener('keydown', onKeydown);

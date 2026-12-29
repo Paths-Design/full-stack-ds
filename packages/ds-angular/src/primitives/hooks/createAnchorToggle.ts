@@ -4,6 +4,7 @@ import { createControllableState } from './createControllableState.js';
 export interface AnchorToggleOptions {
   open?: () => boolean | undefined;
   defaultOpen?: boolean;
+  closeOnEscape?: boolean;
   onOpenChange?: (value: boolean) => void;
   destroyRef: DestroyRef;
 }
@@ -57,7 +58,7 @@ export function createAnchorToggle(opts: AnchorToggleOptions): AnchorToggleResul
     }
   }
 
-  document.addEventListener('keydown', onKeydown);
+  if (opts.closeOnEscape !== false) document.addEventListener('keydown', onKeydown);
   document.addEventListener('pointerdown', onPointerDown);
 
   opts.destroyRef.onDestroy(() => {

@@ -2,9 +2,8 @@ id: NPM-WEB-WEEKDAY-FIT-01
 title: 'Keep localized weekday rows legible during container and text resizing'
 mode: fix
 lifecycle_state: active
-worktree: npm-web-weekday-fit
 created_at: '2026-12-26T19:53:06.630Z'
-updated_at: '2026-12-27T04:43:38.308Z'
+updated_at: '2026-12-27T05:15:54.258Z'
 created_by_session: '01a2826d-6291-7b70-a249-9b35876cff23'
 blast_radius:
   modules:
@@ -46,6 +45,7 @@ scope:
     - packages/ds-gpui/src/components/Calendar
     - packages/ds-unity/Runtime/Resources/FullStackDS
     - packages/ds-godot/verification/capability-inventory.json
+    - packages/ds-codegen/src/frameworks/godot/support-boundary.json
 invariants:
   - 'The date grid owns weekday order, full localized accessible names, selection and roving focus. Select a whole row through shared layout behavior. No component-name forks, English fallback, native changes or publication.'
 acceptance:

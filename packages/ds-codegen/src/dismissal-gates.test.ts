@@ -12,6 +12,49 @@ function fixture(): ComponentContract {
   return JSON.parse(readFileSync(resolve(__dirname, "../../ds-contracts/components/Dialog/Dialog.contract.json"), "utf8"));
 }
 
+describe("Escape owned by a rendered part", () => {
+  function targeted(): ComponentContract {
+    const contract: ComponentContract = JSON.parse(readFileSync(resolve(__dirname, "../../ds-contracts/components/Toast/Toast.contract.json"), "utf8"));
+    contract.name = "TransientMessage";
+    contract.dismissal = { triggers: [{ event: "escape", targetPart: "row" }] };
+    return contract;
+  }
+
+  it("uses the trigger's declared part, including on a renamed contract", () => {
+    const ir = buildComponentIR(targeted());
+    expect(ir.keyboardActions).toEqual([{ part: "row", key: "Escape", op: "dismiss" }]);
+    expect(generateVueComponentSource(ir)).toContain("handleRowKeydown");
+    expect(generateAngularComponentSource(ir)).toContain("handleRowKeydown");
+    expect(generateLitComponentSource(ir)).toContain("handleRowKeydown");
+    expect(buildComponentIR(fixture()).keyboardActions).toEqual([]);
+  });
+
+  it("refuses a target that cannot receive Escape", () => {
+    const contract = targeted();
+    contract.dismissal!.triggers![0].targetPart = "missing";
+    expect(() => buildComponentIR(contract)).toThrow(/missing.*no node/);
+  });
+
+  it("rejects a gated focused Escape or an absent disclosure channel", () => {
+    const gated = targeted();
+    gated.dismissal!.triggers![0].defaultEnabled = false;
+    expect(() => buildComponentIR(gated)).toThrow(/unconditional trigger/);
+    const noChannel = targeted();
+    // Isolate the key binding. The timer also requires a visibility channel.
+    delete noChannel.motion?.countdown;
+    noChannel.channels = {};
+    expect(() => buildComponentIR(noChannel)).toThrow(/exactly one boolean channel/);
+  });
+
+  it("refuses a second Escape owner and ambiguous outside-click ownership", () => {
+    for (const event of ["escape", "outsideClick"] as const) {
+      const contract = targeted();
+      contract.dismissal!.triggers!.push({ event });
+      expect(() => buildComponentIR(contract)).toThrow(/document dismissal/);
+    }
+  });
+});
+
 describe("dismissal conjunction", () => {
   it("forwards renamed dismissal policies as live properties to persistent behaviors", () => {
     const contract = fixture();
