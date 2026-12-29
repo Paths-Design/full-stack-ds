@@ -42,3 +42,8 @@ evidence:
     evidence_ref: "Emulator check .caws/state/release-evidence/NATIVE-OTP-01/calendar-layout/adaptive/device/verify.log: Arabic at 1.0 shows seven short names and at 1.5 seven narrow names, each centered in its column; CalendarSemanticsTest 11/11"
     recorded_at: "2026-12-29T02:37:16.336Z"
     commit_sha: e2589898d500c5c1caa0282391d9eca358454916
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Android keyboard-verify exit 0 and desktop CalendarSemanticsTest: arrows, Home, End, Page keys, activation and month refusal match date-grid.md"
+    recorded_at: "2026-12-29T02:37:17.041Z"
+    commit_sha: e2589898d500c5c1caa0282391d9eca358454916
