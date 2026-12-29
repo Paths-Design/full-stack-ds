@@ -44,3 +44,8 @@ evidence:
     evidence_ref: "Emulator trace .caws/state/release-evidence/NATIVE-OTP-01/key-group/android-e84652cda/touch.log: arrows, Home and End follow live enabled order with wrap after reordering, event log unchanged. Java source identical to the landed revision"
     recorded_at: "2026-12-29T02:37:09.708Z"
     commit_sha: "6a4e2b82dab2c4f4c43a43e3ccd48a627395d553"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Same trace: Tab, activation, nested group, disabled trigger and text editor keep their own behavior"
+    recorded_at: "2026-12-29T02:37:10.437Z"
+    commit_sha: "6a4e2b82dab2c4f4c43a43e3ccd48a627395d553"
