@@ -52,3 +52,8 @@ evidence:
     evidence_ref: "channel-cardinality.test.ts: inconsistent props, choices, defaults and channel types rejected before generation"
     recorded_at: "2026-12-29T02:37:06.996Z"
     commit_sha: e7e2baaeb7835998529a510d3fe86cd0e46429ed
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "channel-cardinality.test.ts typechecks literal and dynamic uses of the derived type. Scope is the derived type: React Native AccordionProps does not use it yet"
+    recorded_at: "2026-12-29T02:37:07.783Z"
+    commit_sha: e7e2baaeb7835998529a510d3fe86cd0e46429ed
