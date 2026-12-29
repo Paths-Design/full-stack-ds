@@ -48,3 +48,8 @@ evidence:
     evidence_ref: "FsdsInput installed through CocoaPods from the packed library and exercised in an external simulator app (probe.log, 1 test passed)"
     recorded_at: "2026-12-29T02:37:39.494Z"
     commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Simulator probes: marked text sends nothing, confirmation sends one edit, cancellation leaves the owner empty and focus in place"
+    recorded_at: "2026-12-29T02:37:40.615Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
