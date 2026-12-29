@@ -128,3 +128,8 @@ evidence:
     evidence_ref: "Frame-timed Chromium, Firefox and WebKit replays at 662b95168 in normal and reduced motion. One Firefox React sample was late (1452ms for 1100ms) and passed on repeat"
     recorded_at: "2026-12-29T02:37:29.468Z"
     commit_sha: "2d18751831bb2f198b4af563f22b63f1b8674e7c"
+  - criterion_id: A4
+    status: pass
+    evidence_ref: "Installed examples at 49e317f06: star only for the default status badge; suppressed and supplied icons preserved"
+    recorded_at: "2026-12-29T02:37:31.104Z"
+    commit_sha: "2d18751831bb2f198b4af563f22b63f1b8674e7c"
