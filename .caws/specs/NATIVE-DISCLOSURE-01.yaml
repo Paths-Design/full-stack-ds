@@ -39,3 +39,9 @@ contracts:
   - name: 'disclosure'
     type: behavior
     path: 'packages/ds-contracts/components/Accordion/Accordion.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "disclosure.test.tsx (single, collapsible, multiple) and the packed Android touch trace: panels, expanded state and ordered requests agree. Changing type on a mounted uncontrolled instance is not covered"
+    recorded_at: "2026-12-29T02:37:12.859Z"
+    commit_sha: bff3f625bd72c34fcb0031d90ae7a5fc97a52721
