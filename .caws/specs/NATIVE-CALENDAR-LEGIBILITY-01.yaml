@@ -36,3 +36,9 @@ contracts:
   - name: 'calendar'
     type: behavior
     path: 'packages/ds-contracts/components/Calendar/Calendar.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "Emulator check .caws/state/release-evidence/NATIVE-OTP-01/calendar-layout/adaptive/device/verify.log: Arabic at 1.0 shows seven short names and at 1.5 seven narrow names, each centered in its column; CalendarSemanticsTest 11/11"
+    recorded_at: "2026-12-29T02:37:16.336Z"
+    commit_sha: e2589898d500c5c1caa0282391d9eca358454916
