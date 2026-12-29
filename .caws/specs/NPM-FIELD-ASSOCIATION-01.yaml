@@ -79,3 +79,8 @@ evidence:
     evidence_ref: "Direct controls pass on five frameworks, but Vue server HTML labels an opaque custom wrapper incorrectly until hydration (2 of 14 scenarios)"
     recorded_at: "2026-12-29T02:37:46.139Z"
     commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "FieldAssociation suites and installed native replays: accepted values, one callback per edit, no callback on reset"
+    recorded_at: "2026-12-29T02:37:47.219Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
