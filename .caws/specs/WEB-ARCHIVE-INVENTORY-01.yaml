@@ -27,3 +27,9 @@ acceptance:
     then: 'each digest equals the previous pin'
 non_functional: {}
 contracts: []
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "node scripts/release-package-check/verify.mjs --web at b9d807167 exit 0: seven archives match and ten registry consumers pass"
+    recorded_at: "2026-12-29T03:30:16.422Z"
+    commit_sha: f15aabdf082849aa8dc5895e1987a2b802b1816e
