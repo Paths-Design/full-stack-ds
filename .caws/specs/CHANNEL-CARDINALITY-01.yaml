@@ -41,3 +41,9 @@ contracts:
   - name: 'disclosure'
     type: behavior
     path: 'packages/ds-contracts/components/Accordion/Accordion.contract.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "channel-cardinality.test.ts: mode prop, default, scalar and array branches normalized from the contract; no component-name check"
+    recorded_at: "2026-12-29T02:37:06.204Z"
+    commit_sha: e7e2baaeb7835998529a510d3fe86cd0e46429ed
