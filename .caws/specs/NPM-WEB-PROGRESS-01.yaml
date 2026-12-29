@@ -2,7 +2,6 @@ id: NPM-WEB-PROGRESS-01
 title: 'Realize web Progress geometry and localized values'
 mode: fix
 lifecycle_state: active
-worktree: progress-swift-label
 created_at: '2026-12-20T03:47:22.758Z'
 updated_at: '2026-12-29T02:12:52.540Z'
 created_by_session: '01a29188-d0eb-7fb3-93b8-aa7c42e887e1'
