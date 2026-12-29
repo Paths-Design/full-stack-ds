@@ -33,3 +33,8 @@ evidence:
     evidence_ref: "node scripts/release-package-check/verify.mjs --web at b9d807167 exit 0: seven archives match and ten registry consumers pass"
     recorded_at: "2026-12-29T03:30:16.422Z"
     commit_sha: f15aabdf082849aa8dc5895e1987a2b802b1816e
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Hashing the Vue, Svelte and Angular lists without weekday-fit and FieldControlScope reproduced all three previous pins; removing only iconography star reproduced the previous API pin"
+    recorded_at: "2026-12-29T03:30:17.097Z"
+    commit_sha: f15aabdf082849aa8dc5895e1987a2b802b1816e
