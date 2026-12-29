@@ -38,3 +38,9 @@ contracts:
   - name: 'otp'
     type: behavior
     path: 'packages/ds-contracts/components/OTP/OTP.contract.json'
+evidence:
+  - criterion_id: A1
+    status: fail
+    evidence_ref: "OTP.behavior.test.tsx 32/32 through the native field, and paced simulator entry passes, but very fast entry on the iOS simulator can still drop a digit (InstalledOTP: 12456)"
+    recorded_at: "2026-12-29T02:37:35.125Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
