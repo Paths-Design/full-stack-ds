@@ -45,3 +45,9 @@ contracts:
   - name: 'svelte-package'
     type: behavior
     path: 'packages/ds-svelte/package.json'
+evidence:
+  - criterion_id: A1
+    status: pass
+    evidence_ref: "packages/ds-svelte/src/primitives/__tests__/shipped-parameters.test.ts: failed naming five parameters in Command and Image before the change, passes after"
+    recorded_at: "2026-12-29T03:30:13.926Z"
+    commit_sha: "4897bdb44898433fce4a290a6b97869a27332be5"
