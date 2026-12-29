@@ -1,9 +1,10 @@
 id: SVELTE-SHIPPED-PARAMETERS-01
 title: 'Ship Svelte helpers that compile on every supported Svelte install'
 mode: fix
-lifecycle_state: draft
+lifecycle_state: active
+worktree: svelte-parameters
 created_at: '2026-12-29T03:01:10.902Z'
-updated_at: '2026-12-29T03:01:10.902Z'
+updated_at: '2026-12-29T03:01:14.985Z'
 created_by_session: '0022966e-dc7b-4c10-8a95-8baaae8687a7'
 blast_radius:
   modules:
