@@ -67,3 +67,8 @@ evidence:
     evidence_ref: "Installed replay at c763bbb4e and the 275-case installed examples at 49e317f06: zero, fifty and absent values, localized label, formatter arguments; forwarded ARIA cannot erase the value"
     recorded_at: "2026-12-29T02:37:22.326Z"
     commit_sha: "79bc784de02e29e873a4123455a2cb88b4e5eaa8"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Installed Chromium replay at c763bbb4e: linear 4/8/12px and circular 24/40/64px, normal and reduced motion, exit 0"
+    recorded_at: "2026-12-29T02:37:23.627Z"
+    commit_sha: "79bc784de02e29e873a4123455a2cb88b4e5eaa8"
