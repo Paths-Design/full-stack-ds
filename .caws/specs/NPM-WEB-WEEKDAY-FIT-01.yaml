@@ -68,3 +68,8 @@ evidence:
     evidence_ref: "Installed check passes 30 of 30 container cases, but a Calendar itself set to 240px inside a wider parent overflows its border by 14px"
     recorded_at: "2026-12-29T02:37:43.854Z"
     commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Installed check at a11993951: 54 of 54 live resize, text-size, fixed line-height and Lit reconnect steps keep focus, selection and full names"
+    recorded_at: "2026-12-29T02:37:45.017Z"
+    commit_sha: "2f70f2c21fe45dc0c9439258671ed0703b3e7a85"
