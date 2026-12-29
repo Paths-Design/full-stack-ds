@@ -2,6 +2,7 @@ id: SVELTE-SHIPPED-PARAMETERS-01
 title: 'Ship Svelte helpers that compile on every supported Svelte install'
 mode: fix
 lifecycle_state: active
+worktree: localization-stamp
 created_at: '2026-12-29T03:01:10.902Z'
 updated_at: '2026-12-29T03:28:46.327Z'
 created_by_session: '0022966e-dc7b-4c10-8a95-8baaae8687a7'
