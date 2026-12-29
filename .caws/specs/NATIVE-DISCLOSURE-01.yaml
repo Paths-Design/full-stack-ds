@@ -50,3 +50,8 @@ evidence:
     evidence_ref: "disclosure.test.tsx and the Android trace: refused, disabled and owner-changed cases show only accepted state"
     recorded_at: "2026-12-29T02:37:13.593Z"
     commit_sha: bff3f625bd72c34fcb0031d90ae7a5fc97a52721
+  - criterion_id: A3
+    status: pass
+    evidence_ref: "Packed consumer .caws/state/release-evidence/NATIVE-OTP-01/accordion/consumer.log imports Accordion, Item, Trigger and Content and observes request and panel visibility"
+    recorded_at: "2026-12-29T02:37:14.384Z"
+    commit_sha: bff3f625bd72c34fcb0031d90ae7a5fc97a52721
