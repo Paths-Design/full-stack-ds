@@ -118,3 +118,8 @@ evidence:
     evidence_ref: "Installed examples at 49e317f06: fallback decodes with caller alt text in five frameworks; live-image replays at d9061c22d onward cover a changed source"
     recorded_at: "2026-12-29T02:37:27.107Z"
     commit_sha: "2d18751831bb2f198b4af563f22b63f1b8674e7c"
+  - criterion_id: A2
+    status: pass
+    evidence_ref: "Installed examples at 49e317f06: titles, axis thickness and separator exposure for decorative and semantic dividers"
+    recorded_at: "2026-12-29T02:37:28.350Z"
+    commit_sha: "2d18751831bb2f198b4af563f22b63f1b8674e7c"
